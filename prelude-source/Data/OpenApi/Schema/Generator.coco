@@ -1,0 +1,189 @@
+"""
+Data.OpenApi.Schema.Generator: arbitrary JSON that fits a schema, for checking
+that a type can be parsed from whatever its schema allows.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM, traverse
+from prelude.base.types import Left, Right
+from prelude.Data.Aeson import (
+    Array,
+    Bool,
+    Null,
+    Number,
+    Object,
+    parseJSON,
+    String,
+    toJSON,
+    Value,
+)
+from prelude.Data.OpenApi.Declare import runDeclare
+from prelude.Data.OpenApi.Internal import (
+    Definitions,
+    OpenApiArray,
+    OpenApiBoolean,
+    OpenApiInteger,
+    OpenApiNull,
+    OpenApiNumber,
+    OpenApiObject,
+    OpenApiString,
+    OpenApiType,
+    Ref,
+    Referenced,
+    Schema,
+)
+from prelude.Data.OpenApi.Schema import declareSchema
+from prelude.Data.OpenApi.Schema.Validation import inferSchemaTypes
+from prelude.Test.QuickCheck import (
+    arbitrary,
+    choose,
+    counterexample,
+    elements,
+    forAll,
+    Gen,
+    oneof,
+    \property,
+    Property,
+    resize,
+    shuffle,
+    sized,
+    vectorOf,
+)
+
+
+def dereference(definitions: Definitions[Schema], schema: Referenced[Schema]) -> Schema =
+    """
+    dereference :: Definitions a -> Referenced a -> a
+    """
+    definitions[schema.name] if schema `isinstance` Ref else T.cast(Schema, schema)
+
+
+def schemaGen(
+    definitions: Definitions[Schema],
+    schema: Referenced[Schema],
+) -> Gen[Value] =
+    """
+    schemaGen :: Definitions Schema -> Schema -> Gen Value
+    """
+    _generate(definitions, dereference(definitions, schema))
+
+
+def _generate(definitions: Definitions[Schema], schema: Schema) -> Gen[Value]:
+    if schema.enum_ is not None:
+        return elements(list(map(toJSON, schema.enum_)))
+    variants = schema.oneOf ?? schema.anyOf
+    if variants is not None:
+        # (what's inside of itself has to end)
+        return sized(n => elements(
+            variants
+            if n
+            else [variant for variant in variants if _is_simple(definitions, variant)]
+            or variants
+        ).__bind__(schemaGen$(definitions)))
+    types = [schema.type_] if schema.type_ is not None else inferSchemaTypes(schema)
+    # (anything fits a schema that doesn't say anything)
+    return (
+        arbitrary(Value)
+        if not types
+        else oneof([_of_type(definitions, schema, tp) for tp in types])
+    )
+
+
+def _is_simple(definitions: Definitions[Schema], variant: Referenced[Schema]) -> bool =
+    all(
+        not inner `isinstance` Ref and T.cast(Schema, inner).items is None
+        for inner in dereference(definitions, variant).properties.values()
+    )
+
+
+case def _of_type:
+    type(definitions: Definitions[Schema], schema: Schema, tp: OpenApiType) -> Gen[Value]
+    case(_, _, OpenApiBoolean()) = arbitrary(bool) |> fmap$(Bool)
+    case(_, _, OpenApiNull()) = pure(Null())
+    case(_, schema, OpenApiNumber()) = _number(schema, arbitrary(float)) |> fmap$(Number)
+    case(_, schema, OpenApiInteger()) = _number(schema, arbitrary(int)) |> fmap$(
+        int ..> Number
+    )
+    case(definitions, schema, OpenApiArray()) = (
+        _array(definitions, schema, schema.items) |> fmap$(tuple ..> Array)
+    )
+    case(_, schema, OpenApiString()) = _length(schema.minLength, schema.maxLength).__bind__(
+        n => vectorOf(n, _character)
+    ) |> fmap$("".join ..> String)
+    case(definitions, schema, OpenApiObject()) = _object(definitions, schema)
+
+
+_character = arbitrary(str) |> fmap$(s => s[:1] or "a")
+
+
+def _number(schema: Schema, unlimited: Gen[T.Any]) -> Gen[T.Any] =
+    unlimited if schema.minimum_ is None and schema.maximum_ is None else unlimited.__bind__(x => (
+        choose((schema.minimum_, schema.maximum_))
+        if schema.minimum_ is not None and schema.maximum_ is not None
+        else pure(
+            schema.minimum_ + abs(x)
+            if schema.maximum_ is None
+            else schema.maximum_ - abs(x)
+        )
+    ))
+
+
+def _length(least: int?, most: int?) -> Gen[int] =
+    sized(n => choose((least ?? 0, max(least ?? 0, most ?? n))))
+
+
+case def _array:
+    type(definitions: Definitions[Schema], schema: Schema, items: T.Any) -> Gen[Value[]]
+    case(_, _, None) = pure([])
+    case(definitions, schema, items `isinstance` (Schema, Ref)) = _length(schema.minItems, schema.maxItems).__bind__(
+        n => _smaller(vectorOf(n, schemaGen(definitions, items)))
+    )
+    case(definitions, _, items) = mapM(schemaGen$(definitions), items)
+
+
+def _smaller[A](gen: Gen[A]) -> Gen[A] = sized(n => resize(n // 2, gen))
+
+
+@do
+async def _object(definitions: Definitions[Schema], schema: Schema) -> Gen[Value]:
+    optional = await shuffle(
+        [name for name in schema.properties if name not in schema.required]
+    )
+    n = await _length(schema.minProperties ?? len(schema.required), schema.maxProperties)
+    names = {*schema.required, *optional[: max(0, n - len(schema.required))]}
+    known = {name: inner for name, inner in schema.properties.items() if name in names}
+    others = {} if not schema.additionalProperties `isinstance` (Schema, Ref) else {
+        name: schema.additionalProperties
+        for name in await vectorOf(max(0, n - len(known)), arbitrary(str))
+        if name not in schema.properties
+    }
+    return _smaller(traverse(schemaGen$(definitions), {**known, **others})) |> fmap$(
+        Object
+    )
+
+
+def genValue(tp: T.Any) -> Gen[Value] =
+    """
+    genValue :: ToSchema a => Proxy a -> Gen Value
+    """
+    schemaGen(*runDeclare(declareSchema(tp)))
+
+
+def validateFromJSON(tp: T.Any) -> Property =
+    """
+    validateFromJSON :: (ToSchema a, FromJSON a) => Proxy a -> Property
+    -- that a type can be parsed from any JSON that fits its schema
+    """
+    forAll(genValue(tp), _parses$(tp))
+
+
+def _parses(tp: T.Any, value: Value) -> Property =
+    match parseJSON(tp, value):
+        case Right(_) = \property(True)
+        case Left(error) = counterexample(error, False)
+
+
+__all__ = ["schemaGen", "genValue", "validateFromJSON", "dereference"]

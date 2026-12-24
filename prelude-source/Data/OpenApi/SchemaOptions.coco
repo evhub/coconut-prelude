@@ -1,0 +1,76 @@
+"""
+Data.OpenApi.SchemaOptions: how a type's schema is made from its fields, which
+should be how it's converted to JSON. (Data.Aeson.TH's deriveJSON does both.)
+"""
+
+import typing as T
+
+import prelude.Data.Aeson as _A
+from prelude.base.instances import defines, instance, method
+from prelude.Data.Aeson import defaultTaggedObject, SumEncoding
+
+
+data SchemaOptions(
+    fieldLabelModifier: str -> str = ident,
+    constructorTagModifier: str -> str = ident,
+    datatypeNameModifier: str -> str = ident,
+    allNullaryToStringTag: bool = True,
+    unwrapUnaryRecords: bool = False,
+    sumEncoding: SumEncoding = defaultTaggedObject,
+):
+    """
+    data SchemaOptions = SchemaOptions {fieldLabelModifier :: String -> String, constructorTagModifier :: String -> String, datatypeNameModifier :: String -> String, allNullaryToStringTag :: Bool, unwrapUnaryRecords :: Bool, sumEncoding :: SumEncoding}
+    """
+
+
+#: defaultSchemaOptions :: SchemaOptions
+defaultSchemaOptions: SchemaOptions = SchemaOptions()
+
+
+def fromAesonOptions(opts: _A.Options) -> SchemaOptions =
+    """
+    fromAesonOptions :: Options -> SchemaOptions
+    """
+    SchemaOptions(
+        **{
+            name: getattr(opts, name)
+            for name in SchemaOptions._fields
+            if opts `hasattr` name
+        }
+    )
+
+
+def deriveSchema(opts: SchemaOptions) -> T.Any =
+    """
+    Makes a type's schema as opts say, as a decorator for it:
+
+        @deriveSchema(defaultSchemaOptions._replace(datatypeNameModifier=.lower()))
+        data Person(name: str)
+
+    in place of
+        instance ToSchema Person where declareNamedSchema = genericDeclareNamedSchema opts
+        instance ToParamSchema Person where toParamSchema = genericToParamSchema opts
+    """
+    tp => _derive(opts, tp)
+
+
+def _derive(opts: SchemaOptions, tp: T.Any) -> T.Any:
+    @instance(tp)
+    class _Derived:
+        @staticmethod
+        def __schemaOptions__() -> SchemaOptions = opts
+
+    return tp
+
+
+case def optionsOf:
+    """The options that a type was derived with."""
+    type(tp: T.Any) -> SchemaOptions
+    case(tp if tp `defines` "__schemaOptions__") = method(tp, "__schemaOptions__")()
+    case(tp if tp `defines` "__jsonOptions__") = fromAesonOptions(
+        method(tp, "__jsonOptions__")()
+    )
+    case(_) = defaultSchemaOptions
+
+
+__all__ = ["SchemaOptions", "defaultSchemaOptions", "fromAesonOptions", "deriveSchema"]

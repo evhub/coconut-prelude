@@ -1,0 +1,841 @@
+"""
+What an OpenAPI document is made of, and how each part of it is written.
+
+A part's fields are what the specification calls them, except that those whose
+names are Python's have an underscore after them (type_, in_, not_, enum_,
+default_, ...), as Haskell's lenses do. One that can be left out is None, rather
+than Nothing, since there are so many of them, and the rest are empty.
+
+Haskell's Referenced a is either a Ref or the thing itself, which doesn't need
+to be Inline.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import mappend
+from prelude.base.deriving import constructors_of
+from prelude.base.types import Either, Left, Right
+from prelude.Data.Aeson import (
+    defaultOptions,
+    genericParseJSON,
+    Object,
+    parseJSON,
+    String,
+    toJSON,
+    typeMismatch,
+    Value,
+)
+
+
+def _json_name(name: str) -> str = name.rstrip("_")
+
+
+_OPTIONS = defaultOptions._replace(fieldLabelModifier=_json_name)
+
+
+# (what's parsed is a list too, so that documents that are the same are equal)
+_NONE: T.List[T.Any] = []
+
+
+class Part:
+    """
+    A part of a document. It's written as an Object, without any fields that
+    are empty; `_always` is the ones that are there anyway, and `_inside` is one
+    whose own fields go beside the others. Parts are combined a field at a time:
+    lists are joined, and otherwise the second one's are used, if it has them.
+    """
+    _fields: T.ClassVar[T.Tuple[str, ...]]
+    _field_defaults: T.ClassVar[T.Dict[str, T.Any]]
+    _always: T.ClassVar[T.Tuple[str, ...]] = ()
+    _inside: T.ClassVar[str?] = None
+    # (these are combined with the ones that have the same names, and these have no duplicates)
+    _by_name: T.ClassVar[T.Tuple[str, ...]] = ()
+    _distinct: T.ClassVar[T.Tuple[str, ...]] = ()
+
+    def __toJSON__(self) -> Value = Object(frozendict({
+        key: value for name in self._fields for key, value in self._written(name)
+    }))
+
+    def _written(self, name: str) -> (str; Value)$[]:
+        x = getattr(self, name)
+        if (
+            x is None
+            or name not in self._always
+            and x `is_empty` self._field_defaults.get(name)
+        ):
+            return []
+        json = toJSON(x)
+        return (
+            T.cast(Object, json).items.items()
+            if name == self._inside
+            else [(_json_name(name), json)]
+        )
+
+    @classmethod
+    def __parseJSON__(cls, v: Value, *_args: T.Any) -> Either = genericParseJSON(
+        _OPTIONS, cls, v
+    )
+
+    def __mappend__[P](self: P, other: P) -> P = T.cast(T.Any, type(self))(*(
+        T.cast(T.Any, self)._combined(name, getattr(self, name), getattr(other, name))
+        for name in T.cast(T.Any, self)._fields
+    ))
+
+    def _combined(self, name: str, x: T.Any, y: T.Any) -> T.Any:
+        if name in self._by_name:
+            return combinedByName(x, y)
+        if self._field_defaults.get(name) is None and (x is None or y is None):
+            return x if y is None else y
+        if x `isinstance` Part and self._field_defaults.get(name) is not None:
+            return mappend(x, y)
+        if x `isinstance` T.Mapping:
+            return frozendict({**x, **y})
+        if self._field_defaults.get(name) is _NONE:
+            # (as they were, where there's nothing to combine)
+            return (
+                x
+                if not y
+                else [
+                    *T.cast(T.Any, x),
+                    *(new for new in y if name not in self._distinct or new not in x),
+                ]
+            )
+        return y if y != "" else x
+
+    @classmethod
+    def __mempty__[P](cls: T.Type[P]) -> P = cls()
+
+
+def is_empty(x: T.Any, default: T.Any) -> bool =
+    """Whether x is an empty list or mapping, where that's what it is by default."""
+    default is _NONE and len(x) == 0 or type(default) is frozendict and not x
+
+
+def combinedByName(
+    xs: T.Mapping[T.Any, T.Any],
+    ys: T.Mapping[T.Any, T.Any],
+) -> T.Mapping[T.Any, T.Any] =
+    frozendict(
+        {**xs, **{key: mappend(xs[key], y) if key in xs else y for key, y in ys.items()}}
+    )
+
+
+def _named(prefix: str) -> T.Any =
+    """A decorator for a union that's written as its variants' names, without this before them."""
+    tp => _add_names(prefix, tp)
+
+
+def _add_names(prefix: str, tp: T.Any) -> T.Any:
+    def name_of(con: T.Any) -> str = con.__name__[len(prefix)].lower() + con.__name__[
+        len(prefix) + 1 :
+    ]
+
+    def parse(v: Value, *_args: T.Any) -> Either =
+        found[0] if found else Left(f"unknown {prefix.lower()} {toJSON(v)}") where:
+            found = [
+                Right(con()) for con in constructors_of(tp) if v == String(name_of(con))
+            ]
+
+    tp.__toJSON__ = self => String(name_of(type(self)))  # NOQA (as a decorator does)
+    tp.__parseJSON__ = staticmethod(parse)  # NOQA (as a decorator does)
+    return tp
+
+
+# References:
+
+
+data Ref(name: str, kind: str = "schemas"):
+    """
+    data Referenced a = Ref Reference | Inline a
+    -- something that's in the document's Components, whose kind is the name of
+    --  its field there: Ref("Address"), or Ref("NotFound", "responses")
+    """
+
+    def __toJSON__(self) -> Value = Object(
+        fd{"$ref": String(f"#/components/{self.kind}/{self.name}")}
+    )
+
+    @staticmethod
+    def __parseJSON__(v: Value) -> Either = _parse_ref(v)
+
+
+case def _parse_ref:
+    type(v: Value) -> Either
+    case(Object(items) if "$ref" in items and items["$ref"] `isinstance` String) = (
+        Right(Ref(found[2], found[1])) if found
+        else Left(f'expected a $ref of the form "#/components/schemas/*", but got {text}')
+    ) where:
+        text = T.cast(String, items["$ref"]).text
+        found = _re.fullmatch(r"#/components/(\w+)/(.+)", text)
+    case(v) = typeMismatch("Reference", v)
+
+
+type Referenced[A] = Ref | A
+
+
+# About the API:
+
+
+data ExternalDocs(url: str = "", description: str? = None) from Part:
+    """
+    data ExternalDocs = ExternalDocs {_externalDocsDescription :: Maybe Text, _externalDocsUrl :: URL}
+    """
+
+
+data Contact(name: str? = None, url: str? = None, email: str? = None) from Part:
+    """
+    data Contact = Contact {_contactName :: Maybe Text, _contactUrl :: Maybe URL, _contactEmail :: Maybe Text}
+    """
+
+
+data License(name: str = "", url: str? = None) from Part:
+    """
+    data License = License {_licenseName :: Text, _licenseUrl :: Maybe URL}
+    """
+
+
+data Info(
+    title: str = "",
+    version: str = "",
+    description: str? = None,
+    termsOfService: str? = None,
+    contact: Contact? = None,
+    license: License? = None,
+) from Part:
+    """
+    data Info = Info {_infoTitle :: Text, _infoVersion :: Text, _infoDescription :: Maybe Text, _infoTermsOfService :: Maybe Text, _infoContact :: Maybe Contact, _infoLicense :: Maybe License}
+    """
+
+
+data Tag(
+    name: str = "",
+    description: str? = None,
+    externalDocs: ExternalDocs? = None,
+) from Part:
+    """
+    data Tag = Tag {_tagName :: TagName, _tagDescription :: Maybe Text, _tagExternalDocs :: Maybe ExternalDocs}
+    """
+
+
+data ServerVariable(
+    default_: str = "",
+    enum_: str[]? = None,
+    description: str? = None,
+) from Part:
+    """
+    data ServerVariable = ServerVariable {_serverVariableEnum :: Maybe (InsOrdHashSet Text), _serverVariableDefault :: Text, _serverVariableDescription :: Maybe Text}
+    """
+
+
+data Server(
+    url: str = "",
+    description: str? = None,
+    variables: T.Mapping[str, ServerVariable] = frozendict(),
+) from Part:
+    """
+    data Server = Server {_serverUrl :: Text, _serverDescription :: Maybe Text, _serverVariables :: InsOrdHashMap Text ServerVariable}
+    """
+
+
+# Schemas:
+
+
+@_named("OpenApi")
+union OpenApiType:
+    """
+    data OpenApiType = OpenApiString | OpenApiNumber | OpenApiInteger | OpenApiBoolean | OpenApiArray | OpenApiNull | OpenApiObject
+    """
+    data OpenApiString()
+    data OpenApiNumber()
+    data OpenApiInteger()
+    data OpenApiBoolean()
+    data OpenApiArray()
+    data OpenApiNull()
+    data OpenApiObject()
+
+
+data Discriminator(
+    propertyName: str = "",
+    mapping: T.Mapping[str, str] = frozendict(),
+) from Part:
+    """
+    data Discriminator = Discriminator {_discriminatorPropertyName :: Text, _discriminatorMapping :: InsOrdHashMap Text Text}
+    """
+
+
+data Xml(
+    name: str? = None,
+    namespace: str? = None,
+    prefix: str? = None,
+    attribute: bool? = None,
+    wrapped: bool? = None,
+) from Part:
+    """
+    data Xml = Xml {_xmlName :: Maybe Text, _xmlNamespace :: Maybe Text, _xmlPrefix :: Maybe Text, _xmlAttribute :: Maybe Bool, _xmlWrapped :: Maybe Bool}
+    """
+
+
+data Schema(
+    type_: OpenApiType? = None,
+    format: str? = None,
+    title: str? = None,
+    description: str? = None,
+    properties: T.Mapping[str, Referenced[Schema]] = frozendict(),
+    required: str[] = _NONE,
+    items: Referenced[Schema] | Referenced[Schema][] | None = None,
+    additionalProperties: bool | Referenced[Schema] | None = None,
+    enum_: T.Any[]? = None,
+    example: T.Any = None,
+    default_: T.Any = None,
+    nullable: bool? = None,
+    allOf: Referenced[Schema][]? = None,
+    oneOf: Referenced[Schema][]? = None,
+    anyOf: Referenced[Schema][]? = None,
+    not_: Referenced[Schema]? = None,
+    discriminator: Discriminator? = None,
+    readOnly: bool? = None,
+    writeOnly: bool? = None,
+    xml: Xml? = None,
+    externalDocs: ExternalDocs? = None,
+    deprecated: bool? = None,
+    minimum_: int | float | None = None,
+    exclusiveMinimum: bool? = None,
+    maximum_: int | float | None = None,
+    exclusiveMaximum: bool? = None,
+    multipleOf: int | float | None = None,
+    minLength: int? = None,
+    maxLength: int? = None,
+    pattern: str? = None,
+    minItems: int? = None,
+    maxItems: int? = None,
+    uniqueItems: bool? = None,
+    minProperties: int? = None,
+    maxProperties: int? = None,
+) from Part:
+    """
+    data Schema = Schema {_schemaTitle :: Maybe Text, _schemaDescription :: Maybe Text, _schemaRequired :: [ParamName], ...}
+    -- what a value can be, such as Schema(OpenApiInteger(), minimum_=1). An
+    --  array's items are one Schema for all of them, or a list with one for
+    --  each. example, default_, and enum_'s elements are anything with a toJSON.
+    """
+
+    def __toJSON__(self) -> Value = _with_no_items(self)
+
+    @classmethod
+    def __parseJSON__(cls, v: Value, *args: T.Any) -> Either = _without_no_items(
+        Part.__parseJSON__.__func__(cls, v, *args)
+    )
+
+
+# (OpenAPI 3.0 can't say that an array has a schema for each element, and least of all that it has none)
+def _with_no_items(s: Schema) -> Value =
+    Object({
+        **T.cast(Object, json).items, "items": Object(fd{}), "maxItems": toJSON(0), "example": toJSON([])
+    }) if (
+        s.items is not None and s.items == []
+    ) else json where:
+        json = Part.__toJSON__(s)
+
+
+def _without_no_items(parsed: Either) -> Either =
+    parsed |> fmap$(s => s._replace(items=[], maxItems=None, example=None) if (
+        s.items == Schema() and s.maxItems == 0 and s.example == []
+    ) else s)
+
+
+data NamedSchema(name: str?, schema: Schema):
+    """
+    data NamedSchema = NamedSchema {_namedSchemaName :: Maybe Text, _namedSchemaSchema :: Schema}
+    -- a schema that has a name is referred to, rather than being written
+    --  wherever it's needed
+    """
+
+
+#: type Definitions = InsOrdHashMap Text
+type Definitions[A] = T.Mapping[str, A]
+
+
+# Parameters, requests, and responses:
+
+
+data Example(
+    summary: str? = None,
+    description: str? = None,
+    value: T.Any = None,
+    externalValue: str? = None,
+) from Part:
+    """
+    data Example = Example {_exampleSummary :: Maybe Text, _exampleDescription :: Maybe Text, _exampleValue :: Maybe Value, _exampleExternalValue :: Maybe URL}
+    """
+
+
+@_named("Style")
+union Style:
+    """
+    data Style = StyleMatrix | StyleLabel | StyleForm | StyleSimple | StyleSpaceDelimited | StylePipeDelimited | StyleDeepObject
+    """
+    data StyleMatrix()
+    data StyleLabel()
+    data StyleForm()
+    data StyleSimple()
+    data StyleSpaceDelimited()
+    data StylePipeDelimited()
+    data StyleDeepObject()
+
+
+data Header(
+    description: str? = None,
+    required: bool? = None,
+    deprecated: bool? = None,
+    allowEmptyValue: bool? = None,
+    explode: bool? = None,
+    example: T.Any = None,
+    examples: T.Mapping[str, Referenced[Example]] = frozendict(),
+    schema: Referenced[Schema]? = None,
+) from Part:
+    """
+    data Header = Header {_headerDescription :: Maybe HeaderName, _headerRequired :: Maybe Bool, ..., _headerSchema :: Maybe (Referenced Schema)}
+    """
+
+
+data Encoding(
+    contentType: str? = None,
+    headers: T.Mapping[str, Referenced[Header]] = frozendict(),
+    style: Style? = None,
+    explode: bool? = None,
+    allowReserved: bool? = None,
+) from Part:
+    """
+    data Encoding = Encoding {_encodingContentType :: Maybe MediaType, _encodingHeaders :: InsOrdHashMap Text (Referenced Header), _encodingStyle :: Maybe Style, _encodingExplode :: Maybe Bool, _encodingAllowReserved :: Maybe Bool}
+    """
+
+
+data MediaTypeObject(
+    schema: Referenced[Schema]? = None,
+    example: T.Any = None,
+    examples: T.Mapping[str, Referenced[Example]] = frozendict(),
+    encoding: T.Mapping[str, Encoding] = frozendict(),
+) from Part:
+    """
+    data MediaTypeObject = MediaTypeObject {_mediaTypeObjectSchema :: Maybe (Referenced Schema), _mediaTypeObjectExample :: Maybe Value, _mediaTypeObjectExamples :: InsOrdHashMap Text (Referenced Example), _mediaTypeObjectEncoding :: InsOrdHashMap Text Encoding}
+    """
+
+
+data RequestBody(
+    content: T.Mapping[str, MediaTypeObject] = frozendict(),
+    description: str? = None,
+    required: bool? = None,
+) from Part:
+    """
+    data RequestBody = RequestBody {_requestBodyDescription :: Maybe Text, _requestBodyContent :: InsOrdHashMap MediaType MediaTypeObject, _requestBodyRequired :: Maybe Bool}
+    -- content is by type, such as "application/json"
+    """
+
+
+@_named("Param")
+union ParamLocation:
+    """
+    data ParamLocation = ParamQuery | ParamHeader | ParamPath | ParamCookie
+    """
+    data ParamQuery()
+    data ParamHeader()
+    data ParamPath()
+    data ParamCookie()
+
+
+data Param(
+    name: str = "",
+    in_: ParamLocation = ParamQuery(),
+    schema: Referenced[Schema]? = None,
+    description: str? = None,
+    required: bool? = None,
+    deprecated: bool? = None,
+    allowEmptyValue: bool? = None,
+    allowReserved: bool? = None,
+    style: Style? = None,
+    explode: bool? = None,
+    example: T.Any = None,
+    examples: T.Mapping[str, Referenced[Example]] = frozendict(),
+) from Part:
+    """
+    data Param = Param {_paramName :: Text, _paramDescription :: Maybe Text, _paramRequired :: Maybe Bool, ..., _paramIn :: ParamLocation, ..., _paramSchema :: Maybe (Referenced Schema), ...}
+    """
+
+
+data Link(
+    operationRef: str? = None,
+    operationId: str? = None,
+    parameters: T.Mapping[str, T.Any] = frozendict(),
+    requestBody: T.Any = None,
+    description: str? = None,
+    server: Server? = None,
+) from Part:
+    """
+    data Link = Link {_linkOperationRef :: Maybe Text, _linkOperationId :: Maybe Text, _linkParameters :: InsOrdHashMap Text ExpressionOrValue, _linkRequestBody :: Maybe ExpressionOrValue, _linkDescription :: Maybe Text, _linkServer :: Maybe Server}
+    -- a str is an expression, and anything else a value
+    """
+
+
+data Response(
+    description: str = "",
+    content: T.Mapping[str, MediaTypeObject] = frozendict(),
+    headers: T.Mapping[str, Referenced[Header]] = frozendict(),
+    links: T.Mapping[str, Referenced[Link]] = frozendict(),
+) from Part:
+    """
+    data Response = Response {_responseDescription :: Text, _responseContent :: InsOrdHashMap MediaType MediaTypeObject, _responseHeaders :: InsOrdHashMap HeaderName (Referenced Header), _responseLinks :: InsOrdHashMap Text (Referenced Link)}
+    """
+
+
+data Responses(
+    responses: T.Mapping[int, Referenced[Response]] = frozendict(),
+    default_: Referenced[Response]? = None,
+) from Part:
+    """
+    data Responses = Responses {_responsesDefault :: Maybe (Referenced Response), _responsesResponses :: InsOrdHashMap HttpStatusCode (Referenced Response)}
+    -- by status
+    """
+    _inside = "responses"
+
+    @classmethod
+    def __parseJSON__(cls, v: Value, *_args: T.Any) -> Either = _parse_responses(v)
+
+
+case def _parse_responses:
+    type(v: Value) -> Either
+    case(Object(items)) = Part.__parseJSON__.__func__(Responses, Object(fd{
+        "responses": Object(
+            frozendict({key: item for key, item in items.items() if key != "default"})
+        ),
+        **{key: item for key, item in items.items() if key == "default"},
+    }))
+    case(v) = typeMismatch("Responses", v)
+
+
+type SecurityRequirement = T.Mapping[str, str[]]
+
+
+data Operation(
+    tags: str[] = _NONE,
+    summary: str? = None,
+    description: str? = None,
+    externalDocs: ExternalDocs? = None,
+    operationId: str? = None,
+    parameters: Referenced[Param][] = _NONE,
+    requestBody: Referenced[RequestBody]? = None,
+    responses: Responses = Responses(),
+    callbacks: T.Mapping[str, Referenced[T.Mapping[str, PathItem]]] = frozendict(),
+    deprecated: bool? = None,
+    security: SecurityRequirement[] = _NONE,
+    servers: Server[] = _NONE,
+) from Part:
+    """
+    data Operation = Operation {_operationTags :: InsOrdHashSet TagName, _operationSummary :: Maybe Text, ..., _operationParameters :: [Referenced Param], _operationRequestBody :: Maybe (Referenced RequestBody), _operationResponses :: Responses, ...}
+    -- what a method does at a path. A Callback is a mapping from expressions
+    --  to PathItems, and a SecurityRequirement one from names in the
+    --  Components' securitySchemes to scopes.
+    """
+    _distinct = ("tags", "parameters", "security")
+
+
+data PathItem(
+    get: Operation? = None,
+    put: Operation? = None,
+    post: Operation? = None,
+    delete: Operation? = None,
+    options: Operation? = None,
+    head_: Operation? = None,
+    patch: Operation? = None,
+    trace: Operation? = None,
+    summary: str? = None,
+    description: str? = None,
+    servers: Server[] = _NONE,
+    parameters: Referenced[Param][] = _NONE,
+) from Part:
+    """
+    data PathItem = PathItem {_pathItemSummary :: Maybe Text, _pathItemDescription :: Maybe Text, _pathItemGet :: Maybe Operation, ..., _pathItemServers :: [Server], _pathItemParameters :: [Referenced Param]}
+    """
+
+    def _combined(self, name: str, x: T.Any, y: T.Any) -> T.Any =
+        # (ways to do the same thing, such as routes that differ in what they accept)
+        (
+            mappend(x, y)
+            if x `isinstance` Operation and y `isinstance` Operation
+            else Part._combined(self, name, x, y)
+        )
+
+
+# Security:
+
+
+@_named("ApiKey")
+union ApiKeyLocation:
+    """
+    data ApiKeyLocation = ApiKeyQuery | ApiKeyHeader | ApiKeyCookie
+    """
+    data ApiKeyQuery()
+    data ApiKeyHeader()
+    data ApiKeyCookie()
+
+
+data OAuth2Flow(
+    authorizationUrl: str? = None,
+    tokenUrl: str? = None,
+    refreshUrl: str? = None,
+    scopes: T.Mapping[str, str] = frozendict(),
+) from Part:
+    """
+    data OAuth2Flow p = OAuth2Flow {_oAuth2Params :: p, _oAath2RefreshUrl :: Maybe URL, _oAuth2Scopes :: InsOrdHashMap Text Text}
+    -- an implicit flow needs an authorizationUrl, an authorizationCode flow
+    --  both, and the others a tokenUrl
+    """
+    _always = ("scopes",)
+
+
+def _flow(x: OAuth2Flow?, y: OAuth2Flow?) -> OAuth2Flow? = (
+    x if y is None else y if x is None else mappend(x, y)
+)
+
+
+data OAuth2Flows(
+    implicit: OAuth2Flow? = None,
+    password: OAuth2Flow? = None,
+    clientCredentials: OAuth2Flow? = None,
+    authorizationCode: OAuth2Flow? = None,
+) from Part:
+    """
+    data OAuth2Flows = OAuth2Flows {_oAuth2FlowsImplicit :: Maybe (OAuth2Flow OAuth2ImplicitFlow), _oAuth2FlowsPassword :: Maybe (OAuth2Flow OAuth2PasswordFlow), _oAuth2FlowsClientCredentials :: Maybe (OAuth2Flow OAuth2ClientCredentialsFlow), _oAuth2FlowsAuthorizationCode :: Maybe (OAuth2Flow OAuth2AuthorizationCodeFlow)}
+    """
+
+    def _combined(self, name: str, x: T.Any, y: T.Any) -> T.Any = _flow(x, y)
+
+
+union SecuritySchemeType:
+    """
+    data SecuritySchemeType
+        = SecuritySchemeHttp HttpSchemeType | SecuritySchemeApiKey ApiKeyParams
+        | SecuritySchemeOAuth2 OAuth2Flows | SecuritySchemeOpenIdConnect URL
+    -- an HTTP scheme is "basic", "bearer" (which can have a bearerFormat, such
+    --  as "JWT"), or any other
+    """
+    data SecuritySchemeHttp(scheme: str, bearerFormat: str? = None)
+    data SecuritySchemeApiKey(apiKeyName: str, apiKeyIn: ApiKeyLocation)
+    data SecuritySchemeOAuth2(flows: OAuth2Flows)
+    data SecuritySchemeOpenIdConnect(openIdConnectUrl: str)
+
+    with:
+        case def __toJSON__:
+            type(self) -> Value
+            case(SecuritySchemeHttp(scheme, None)) = _object(type="http", scheme=scheme)
+            case(SecuritySchemeHttp(scheme, form)) = _object(
+                type="http", scheme=scheme, bearerFormat=form
+            )
+            case(SecuritySchemeApiKey(name, place)) = toJSON(
+                {"type": "apiKey", "name": name, "in": place}
+            )
+            case(SecuritySchemeOAuth2(flows)) = _object(type="oauth2", flows=flows)
+            case(SecuritySchemeOpenIdConnect(url)) = _object(
+                type="openIdConnect", openIdConnectUrl=url
+            )
+
+        @staticmethod
+        def __parseJSON__(v: Value) -> Either = _parse_scheme(v)
+
+
+def _object(**items: T.Any) -> Value = toJSON(items)
+
+
+case def _parse_scheme:
+    type(v: Value) -> Either
+    case(Object({"type": String("http"), "scheme": String(scheme), "bearerFormat": String(form)})) = Right(
+        SecuritySchemeHttp(scheme, form)
+    )
+    case(
+        Object({"type": String("http"), "scheme": String(scheme)}),
+    ) = Right(SecuritySchemeHttp(scheme))
+    case(Object({"type": String("apiKey"), "name": String(name), "in": place})) =
+        parseJSON(ApiKeyLocation, place) |> fmap$(SecuritySchemeApiKey$(name))
+    case(Object({"type": String("oauth2"), "flows": flows})) =
+        parseJSON(OAuth2Flows, flows) |> fmap$(SecuritySchemeOAuth2)
+    case(Object({"type": String("openIdConnect"), "openIdConnectUrl": String(url)})) = Right(
+        SecuritySchemeOpenIdConnect(url)
+    )
+    case(_) = Left("expected a type of security scheme, with what it needs")
+
+
+data SecurityScheme(type_: SecuritySchemeType, description: str? = None) from Part:
+    """
+    data SecurityScheme = SecurityScheme {_securitySchemeType :: SecuritySchemeType, _securitySchemeDescription :: Maybe Text}
+    """
+    _inside = "type_"
+
+    @classmethod
+    def __parseJSON__(cls, v: Value, *_args: T.Any) -> Either = parseJSON(SecuritySchemeType, v) |> fmap$(
+        tp => SecurityScheme(tp, _description_in(v))
+    )
+
+    def _combined(self, name: str, x: T.Any, y: T.Any) -> T.Any =
+        _merged_schemes(x, y) if name == "type_" else y ?? x
+
+
+case def _description_in:
+    type(v: Value) -> str?
+    case(Object({"description": String(text)})) = text
+    case(_) = None
+
+
+case def _merged_schemes:
+    type(x: SecuritySchemeType, y: SecuritySchemeType) -> SecuritySchemeType
+    case(
+        SecuritySchemeOAuth2(xs),
+        SecuritySchemeOAuth2(ys),
+    ) = SecuritySchemeOAuth2(mappend(xs, ys))
+    case(x, _) = x
+
+
+# The whole of it:
+
+
+data Components(
+    schemas: Definitions[Schema] = frozendict(),
+    responses: Definitions[Response] = frozendict(),
+    parameters: Definitions[Param] = frozendict(),
+    examples: Definitions[Example] = frozendict(),
+    requestBodies: Definitions[RequestBody] = frozendict(),
+    headers: Definitions[Header] = frozendict(),
+    securitySchemes: Definitions[SecurityScheme] = frozendict(),
+    links: Definitions[Link] = frozendict(),
+    callbacks: Definitions[T.Mapping[str, PathItem]] = frozendict(),
+) from Part:
+    """
+    data Components = Components {_componentsSchemas :: Definitions Schema, _componentsResponses :: Definitions Response, ..., _componentsSecuritySchemes :: SecurityDefinitions, ...}
+    -- what a Ref can refer to
+    """
+    _by_name = ("securitySchemes",)
+
+
+#: lowerOpenApiSpecVersion :: Version
+lowerOpenApiSpecVersion = "3.0.0"
+#: upperOpenApiSpecVersion :: Version
+upperOpenApiSpecVersion = "3.0.3"
+
+
+data OpenApi(
+    info: Info = Info(),
+    paths: T.Mapping[str, PathItem] = frozendict(),
+    components: Components = Components(),
+    servers: Server[] = _NONE,
+    security: SecurityRequirement[] = _NONE,
+    tags: Tag[] = _NONE,
+    externalDocs: ExternalDocs? = None,
+    openapi: str = lowerOpenApiSpecVersion,
+) from Part:
+    """
+    data OpenApi = OpenApi {_openApiInfo :: Info, _openApiServers :: [Server], _openApiPaths :: InsOrdHashMap FilePath PathItem, _openApiComponents :: Components, _openApiSecurity :: [SecurityRequirement], _openApiTags :: InsOrdHashSet Tag, _openApiExternalDocs :: Maybe ExternalDocs, _openApiOpenapi :: OpenApiSpecVersion}
+    -- encode it to get the document
+    """
+    _always = ("paths",)
+    _by_name = ("paths",)
+    _distinct = ("tags",)
+
+    @classmethod
+    def __parseJSON__(cls, v: Value, *args: T.Any) -> Either =
+        Part.__parseJSON__.__func__(cls, v, *args).__bind__(_right_version)
+
+    @staticmethod
+    def __declareNamedSchema__() -> NamedSchema = NamedSchema("OpenApi", Schema(
+        OpenApiObject(), description="An OpenAPI document", additionalProperties=True
+    ))
+
+    def _combined(self, name: str, x: T.Any, y: T.Any) -> T.Any =
+        (
+            max(x, y, key=_version)
+            if name == "openapi"
+            else Part._combined(self, name, x, y)
+        )
+
+
+def _version(s: str) -> T.List[int] = [int(n) for n in s.split(".")]
+
+
+def _right_version(api: OpenApi) -> Either:
+    if not _re.fullmatch(r"\d+(\.\d+)*", api.openapi):
+        return Left(f"Failed to parse as a version string {api.openapi}")
+    if (
+        not _version(lowerOpenApiSpecVersion)
+        <= _version(api.openapi)
+        <= _version(upperOpenApiSpecVersion)
+    ):
+        return Left(
+            f"The provided version {api.openapi} is out of the allowed range"
+            + f" >={lowerOpenApiSpecVersion} && <={upperOpenApiSpecVersion}"
+        )
+    return Right(api)
+
+
+__all__ = [
+    "OpenApi",
+    "Info",
+    "Contact",
+    "License",
+    "Server",
+    "ServerVariable",
+    "Components",
+    "Definitions",
+    "PathItem",
+    "Operation",
+    "Tag",
+    "ExternalDocs",
+    "RequestBody",
+    "MediaTypeObject",
+    "Encoding",
+    "Style",
+    "StyleMatrix",
+    "StyleLabel",
+    "StyleForm",
+    "StyleSimple",
+    "StyleSpaceDelimited",
+    "StylePipeDelimited",
+    "StyleDeepObject",
+    "Param",
+    "ParamLocation",
+    "ParamQuery",
+    "ParamHeader",
+    "ParamPath",
+    "ParamCookie",
+    "Header",
+    "Example",
+    "Link",
+    "Schema",
+    "NamedSchema",
+    "OpenApiType",
+    "OpenApiString",
+    "OpenApiNumber",
+    "OpenApiInteger",
+    "OpenApiBoolean",
+    "OpenApiArray",
+    "OpenApiNull",
+    "OpenApiObject",
+    "Discriminator",
+    "Xml",
+    "Responses",
+    "Response",
+    "SecurityScheme",
+    "SecuritySchemeType",
+    "SecuritySchemeHttp",
+    "SecuritySchemeApiKey",
+    "SecuritySchemeOAuth2",
+    "SecuritySchemeOpenIdConnect",
+    "SecurityRequirement",
+    "ApiKeyLocation",
+    "ApiKeyQuery",
+    "ApiKeyHeader",
+    "ApiKeyCookie",
+    "OAuth2Flow",
+    "OAuth2Flows",
+    "Ref",
+    "Referenced",
+    "lowerOpenApiSpecVersion",
+    "upperOpenApiSpecVersion",
+]

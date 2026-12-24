@@ -34,9 +34,9 @@ To change how a data type or union converts, give deriveJSON some Options:
 
     A.deriveJSON(A.defaultOptions._replace(sumEncoding=A.ObjectWithSingleField()))(Shape)  # a union
 
-or define __toJSON__ (returning a Value) and a static __parseJSON__ (taking
-a Value, and any arguments of the type, and returning Either an error or the
-result), in the type or in an @instance for it.
+or define __toJSON__ (returning a Value, or anything that toJSON takes) and a
+static __parseJSON__ (taking a Value, and any arguments of the type, and
+returning Either an error or the result), in the type or in an @instance for it.
 
 The aeson operators (.:) and (.:?) can't be custom operators (Coconut
 operators can't contain ':'), and (.=) is Coconut's own, so they are the
@@ -288,7 +288,7 @@ case def toJSON:
     """
     type(x: T.Any) -> Value
     case(x `isinstance` Value) = x
-    case(x if x `defines` "__toJSON__") = method(x, "__toJSON__")()
+    case(x if x `defines` "__toJSON__") = toJSON(method(x, "__toJSON__")())
     case(None) = Null()
     case(x `isinstance` bool) = Bool(x)
     case(x if x `isinstance` float and _math.isnan(x)) = Null()
@@ -732,9 +732,13 @@ def _parse_int_type(tp: T.Any, v: Value) -> Either =
 
 
 def _parse_union(tp: T.Any, args: T.Tuple[T.Any, ...], v: Value) -> Either =
-    next((r for r in (_parse(a, v) for a in args) if r `isinstance` Right), None) ?? Left(
-        f"parsing {_type_name(tp)} failed, no alternative matched {_value_type_name(v)}"
-    )
+    """The first type that v can be, or else the error of the one that got the furthest into it."""
+    next((r for r in results if r `isinstance` Right), None) ?? Left(max(
+        (r.x for r in results if r.x.startswith((".", "["))),
+        key=msg => len(_split_path(msg)[0]),
+        default=f"parsing {_type_name(tp)} failed, no alternative matched {_value_type_name(v)}",
+    )) where:
+        results = reiterable(_parse(a, v) for a in args)
 
 
 def _parse_either(args: T.Tuple[T.Any, ...], items: T.Mapping[str, Value]) -> Either = (
@@ -988,6 +992,10 @@ def _derive_json[A](opts: Options, tp: A) -> A:
     @instance(tp)
     class _Derived:
         def __toJSON__(self) -> Value = genericToJSON(opts, self)
+
+        # (for whatever else follows from them, such as a schema)
+        @staticmethod
+        def __jsonOptions__() -> Options = opts
 
         @classmethod
         def __parseJSON__(cls, v: Value, *args: T.Any) -> Either =

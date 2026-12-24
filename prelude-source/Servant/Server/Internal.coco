@@ -474,7 +474,12 @@ case def checksOf:
         ]
     case(
         _ `isinstance` (
-            str, _A.Summary, _A.Description, _A.Fragment, _A.WithNamedContext
+            str,
+            _A.Summary,
+            _A.Description,
+            _A.OperationId,
+            _A.Fragment,
+            _A.WithNamedContext
         ),
         _,
     ) = []

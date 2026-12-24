@@ -1,0 +1,87 @@
+"""
+Data.OpenApi.Declare: a monad for things that need some definitions, such as a
+schema that refers to others. It's State, whose state is what's been declared so
+far.
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Control.Monad.State import evalState, gets, modify, runState, State
+
+#: newtype DeclareT d m a = DeclareT {runDeclareT :: d -> m (d, a)}
+type Declare[A] = State[T.Any, A]
+type _Definitions = T.Mapping[T.Any, T.Any]
+
+
+data Note(tp: T.Any):
+    """What a type is called, among what's been declared."""
+
+
+def declare(definitions: _Definitions) -> Declare[Unit] =
+    """
+    declare :: MonadDeclare d m => d -> m ()
+    -- unless there are already some with the same names
+    """
+    modify(
+        known => frozendict(
+            {**known, **{key: x for key, x in definitions.items() if key not in known}}
+        )
+    )
+
+
+def look() -> Declare[_Definitions] =
+    """
+    look :: MonadDeclare d m => m d
+    -- what's been declared
+    """
+    looks(ident)
+
+
+def looks[A](func: _Definitions -> A) -> Declare[A] =
+    """
+    looks :: MonadDeclare d m => (d -> a) -> m a
+    """
+    gets(func)
+
+
+def runDeclare[A](m: Declare[A], known: _Definitions = frozendict()) -> (_Definitions; A) =
+    """
+    runDeclare :: Declare d a -> d -> (d, a)
+    -- the definitions that weren't known before, and the result
+    """
+    (frozendict({key: x for key, x in end.items() if key not in known and not key `isinstance` Note}), result) where:
+        result, end = runState(m, known)
+
+
+def evalDeclare[A](m: Declare[A], known: _Definitions = frozendict()) -> A =
+    """
+    evalDeclare :: Declare d a -> d -> a
+    """
+    evalState(m, known)
+
+
+def execDeclare(m: Declare[T.Any], known: _Definitions = frozendict()) -> _Definitions =
+    """
+    execDeclare :: Declare d a -> d -> d
+    """
+    runDeclare(m, known)[0]
+
+
+def undeclare[A](m: Declare[A]) -> A =
+    """
+    undeclare :: Monoid d => Declare d a -> a
+    """
+    evalDeclare(m)
+
+
+__all__ = [
+    "Declare",
+    "declare",
+    "look",
+    "looks",
+    "runDeclare",
+    "evalDeclare",
+    "execDeclare",
+    "undeclare",
+]

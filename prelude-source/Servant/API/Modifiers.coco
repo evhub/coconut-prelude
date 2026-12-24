@@ -13,7 +13,7 @@ from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothin
 
 
 class Modifier:
-    """What can be said of an argument."""
+    """What can be said of an argument (which can have a Description too)."""
 
 
 class Required(Modifier):
@@ -44,12 +44,12 @@ class Strict(Modifier):
     """
 
 
-type Modifiers = T.Type[Modifier][]
+type Modifiers = (T.Type[Modifier] | Modifier)[]
 
 
 def _last(mods: Modifiers, *options: T.Type[Modifier]) -> T.Type[Modifier] =
     """Which of the options is given last, or the first of them."""
-    [options[0], *[mod for mod in mods if mod in options]][-1]
+    [options[0], *[option for mod in mods for option in options if mod is option]][-1]
 
 
 def isRequired(mods: Modifiers) -> bool =

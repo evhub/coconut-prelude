@@ -1,0 +1,397 @@
+"""
+Servant.OpenApi (the servant-openapi3 package): the OpenAPI document that
+describes an API.
+
+    data User(id: int, name: str)
+
+    api = "users" / Capture("id", int) / Summary("One user") / Get([JSON], User)
+
+    document = toOpenApi(api)._replace(info=Info("Users", "1.0"))
+
+    # which the server can have too
+    serve("openapi.json" / Get([JSON], OpenApi) | api, (() => pure(document), getUser))
+
+What captures, parameters, and headers are of needs a schema from toParamSchema,
+and what's in bodies one from declareNamedSchema, which data types have already:
+see Data.OpenApi. Say more about some of an API's operations by way of
+subOperations:
+
+    applyTagsFor(subOperations(users, api), [Tag("users", "Who there is")], document)
+
+For a part of a route that you've made, define
+    def __openApiFor__(self, document: OpenApi) -> OpenApi
+which is given the document of the routes under it (see addParam).
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, pure
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import Maybe, maybe
+from prelude.Control.Lens import over, Traversal
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.OpenApi import (
+    allOperations,
+    Components,
+    declareSchemaRef,
+    Definitions,
+    Header,
+    MediaTypeObject,
+    OpenApi,
+    OpenApiArray,
+    OpenApiBoolean,
+    Operation,
+    operationsOf,
+    Param,
+    ParamHeader,
+    ParamPath,
+    ParamQuery,
+    PathItem,
+    prependPath,
+    RequestBody,
+    Response,
+    Responses,
+    runDeclare,
+    Schema,
+    SecurityScheme,
+    SecuritySchemeHttp,
+    setResponseWith,
+    toParamSchema,
+    validatePrettyToJSON,
+    validateToJSONWithPatternChecker,
+    renderValidationErrors,
+)
+from prelude.Network.HTTP.Media import MediaType, renderHeader
+from prelude.Network.HTTP.Types.Method import renderStdMethod, StdMethod
+import prelude.Servant.API.Internal as _A
+from prelude.Servant.API.ContentTypes import Accept, JSON, NoContent
+from prelude.Servant.API.Internal import Api, routesOf
+from prelude.Servant.API.Modifiers import isRequired, Modifiers
+from prelude.Servant.API.ResponseHeaders import HeadersOf
+from prelude.Test.Hspec import describe, Spec
+from prelude.Test.Hspec.QuickCheck import prop
+from prelude.Test.QuickCheck import (
+    arbitrary,
+    counterexample,
+    forAll,
+    property as _property,
+    Property,
+)
+from prelude.util import unalias
+
+
+def toOpenApi(api: Api[T.Any, T.Any]) -> OpenApi =
+    """
+    toOpenApi :: HasOpenApi api => Proxy api -> OpenApi
+    """
+    reduce(mappend, map(_document, routesOf(api)), OpenApi())
+
+
+def subOperations(sub: Api[T.Any, T.Any], api: Api[T.Any, T.Any]) -> Traversal:
+    """
+    subOperations :: (HasOpenApi sub, IsSubAPI sub api) => Proxy sub -> Proxy api -> Traversal' OpenApi Operation
+    -- the operations of a part of an API
+    """
+    whole = [(route.parts, route.endpoint) for route in routesOf(api)]
+    missing = [
+        route for route in routesOf(sub) if (route.parts, route.endpoint) not in whole
+    ]
+    if missing:
+        raise ValueError(
+            f"not a part of the API: {[*missing[0].parts, missing[0].endpoint]}"
+        )
+    return operationsOf(toOpenApi(sub))
+
+
+def _document(route: _A.Route) -> OpenApi = reduce(
+    (document, part) => _under(part, document),
+    reversed(route.parts),
+    _endpoint(route.endpoint),
+)
+
+
+case def _endpoint:
+    type(end: T.Any) -> OpenApi
+    case(end `isinstance` _A.Verb) = _with_responses(
+        end.method, end.contentTypes, {end.status: end.result}
+    )
+    case(end `isinstance` _A.UVerb) = _with_responses(
+        end.method, end.contentTypes, end.results
+    )
+    case(end `isinstance` _A.StreamOf) = _with_responses(
+        end.method, [end.contentType], {end.status: end.result}
+    )
+    case(end `isinstance` _A.NoContentVerb) = _operation(
+        end.method, {204: Response()}, frozendict()
+    )
+    case(_A.Raw()) = OpenApi(paths={"/": PathItem()})
+    case(end if end `defines` "__openApiFor__") = method(end, "__openApiFor__")(
+        OpenApi()
+    )
+    case(end) = noInstance("HasOpenApi", end)
+
+
+def _operation(
+    verb: StdMethod,
+    responses: T.Mapping[int, Response],
+    definitions: Definitions[Schema],
+) -> OpenApi =
+    OpenApi(
+        paths={"/": T.cast(T.Any, PathItem)(**{
+            "head_" if name == "head" else name: Operation(responses=Responses(responses))
+        })},
+        components=Components(definitions),
+    ) where:
+        name = renderStdMethod(verb).decode().lower()
+
+
+def _with_responses(
+    verb: StdMethod,
+    ctypes: T.Type[Accept][],
+    results: T.Mapping[int, T.Any],
+) -> OpenApi =
+    _operation(
+        verb,
+        {status: res for status, (_, res) in found.items()},
+        frozendict({name: schema for definitions, _ in found.values() for name, schema in definitions.items()}),
+    ) where:
+        found = {status: _response(ctypes, tp) for status, tp in results.items()}
+
+
+case def _response:
+    type(ctypes: T.Type[Accept][], result: T.Any) -> (Definitions[Schema]; Response)
+    case(ctypes, HeadersOf(headers, result)) = (definitions, res._replace(headers={
+        header.headerName: Header(schema=toParamSchema(header.headerType)) for header in headers
+    })) where:
+        definitions, res = _response(ctypes, result)
+    case(ctypes, result) = (definitions, Response(content=content)) where:
+        definitions, content = _content(ctypes, result)
+
+
+case def _content:
+    """A body, in each of the content types that it can have."""
+    type(ctypes: T.Type[Accept][], tp: T.Any) -> (Definitions[Schema]; T.Mapping[str, MediaTypeObject])
+    case(ctypes, ==NoContent) = (
+        frozendict(), {name: MediaTypeObject() for name in map(_media_name, ctypes)}
+    )
+    case(ctypes, tp) = (definitions, {name: MediaTypeObject(ref) for name in map(_media_name, ctypes)}) where:
+        definitions, ref = runDeclare(declareSchemaRef(tp))
+
+
+def _media_name(ctype: T.Type[Accept]) -> str =
+    """What a content type is sent as, without the charset, which isn't anything to choose."""
+    renderHeader(MediaType(first.mainType, first.subType, {
+        name: x for name, x in first.parameters.items() if name != mk(b"charset")
+    })).decode() where:
+        first = ctype.contentTypes()[0]
+
+
+case def _under:
+    """The document of what's under a part of a path."""
+    type(part: T.Any, document: OpenApi) -> OpenApi
+    case(name `isinstance` str, document) = prependPath(name, document)
+    case(
+        part,
+        document if part `defines` "__openApiFor__"
+    ) = method(part, "__openApiFor__")(document)
+    case(part `isinstance` (_A.CaptureOf, _A.CaptureAll), document) =
+        document |> addParam$(Param(
+            part.captureName,
+            ParamPath(),
+            toParamSchema(part.captureType),
+            _description(getattr(part, "mods", ())),
+            required=True,
+        )) |> prependPath$("{" + part.captureName + "}") |> _not_found$(part.captureName)
+    case(part `isinstance` _A.QueryParamOf, document) = document |> _with_checked$(Param(
+        part.paramName,
+        ParamQuery(),
+        toParamSchema(part.paramType),
+        _description(part.mods),
+        required=isRequired(part.mods),
+    ))
+    case(part `isinstance` _A.QueryParams, document) = document |> _with_checked$(Param(
+        part.paramName,
+        ParamQuery(),
+        Schema(OpenApiArray(), items=toParamSchema(part.paramType)),
+    ))
+    case(part `isinstance` _A.QueryFlag, document) = document |> _with_checked$(Param(
+        part.paramName,
+        ParamQuery(),
+        Schema(OpenApiBoolean(), default_=False),
+        allowEmptyValue=True,
+    ))
+    case(part `isinstance` _A.HeaderOf, document) = document |> _with_checked$(Param(
+        part.headerName,
+        ParamHeader(),
+        toParamSchema(part.headerType),
+        _description(part.mods),
+        required=isRequired(part.mods),
+    ))
+    case(part `isinstance` _A.ReqBodyOf, document) =
+        _with_body(part.contentTypes, part.bodyType, _description(part.mods), document)
+    case(part `isinstance` _A.StreamBody, document) =
+        _with_body([part.contentType], part.bodyType, None, document)
+    case(_A.Summary(text), document) = over(
+        allOperations, op => op._replace(summary=text + (op.summary ?? "")), document
+    )
+    case(_A.Description(text), document) =
+        over(
+            allOperations,
+            op => op._replace(description=text + (op.description ?? "")),
+            document,
+        )
+    case(_A.OperationId(name), document) =
+        over(
+            allOperations,
+            op => op._replace(operationId=name + (op.operationId ?? "")),
+            document,
+        )
+    # (which Haskell's doesn't have)
+    case(_A.BasicAuth(realm, _), document) = over(
+        allOperations, op => op._replace(security=[*op.security, {realm: []}]), document
+    ) |> mappend$(OpenApi(components=Components(securitySchemes={
+        realm: SecurityScheme(SecuritySchemeHttp("basic"))
+    })))
+    # (what's left either doesn't change what a request is, or can't be described)
+    case(_, document) = document
+
+
+def _description(mods: Modifiers) -> str? =
+    "".join(mod.description for mod in mods if mod `isinstance` _A.Description) or None
+
+
+def addParam(param: Param, document: OpenApi) -> OpenApi =
+    """
+    addParam :: Param -> OpenApi -> OpenApi
+    -- to every operation
+    """
+    over(allOperations, op => op._replace(parameters=[param, *op.parameters]), document)
+
+
+def addRequestBody(body: RequestBody, document: OpenApi) -> OpenApi =
+    """
+    addRequestBody :: RequestBody -> OpenApi -> OpenApi
+    -- to every operation
+    """
+    over(allOperations, op => op._replace(requestBody=body), document)
+
+
+def _with_checked(param: Param, document: OpenApi) -> OpenApi = (
+    document
+    |> addParam$(param)
+    |> _invalid$(param.name)
+)
+
+
+def _with_body(
+    ctypes: T.Type[Accept][],
+    tp: T.Any,
+    about: str?,
+    document: OpenApi,
+) -> OpenApi =
+    mappend(
+        document |> addRequestBody$(RequestBody(content, about)) |> _invalid$("body"),
+        OpenApi(components=Components(definitions)),
+    ) where:
+        definitions, content = _content(ctypes, tp)
+
+
+def _not_found(name: str, document: OpenApi) -> OpenApi = setResponseWith(
+    (old, _) => old._replace(description=f"`{name}` or {old.description}"),
+    404,
+    pure(Response(f"`{name}` not found")),
+    document,
+)
+
+
+def _invalid(name: str, document: OpenApi) -> OpenApi = setResponseWith(
+    (old, _) => old._replace(description=f"{old.description} or `{name}`"),
+    400,
+    pure(Response(f"Invalid `{name}`")),
+    document,
+)
+
+
+# Tests:
+
+
+def bodyTypes(ctype: T.Type[Accept], api: Api[T.Any, T.Any]) -> T.List[T.Any] =
+    """
+    type BodyTypes c api = Nub (BodyTypes' c api)
+    -- of everything that's sent and received in a content type
+    """
+    list(dict.fromkeys(
+        unalias(tp)
+        for route in routesOf(api)
+        for ctypes, tp in map(_body_of, route.parts) :: _results_of(route.endpoint)
+        if ctype in ctypes and tp is not NoContent
+    ))
+
+
+case def _body_of:
+    type(part: T.Any) -> (T.Type[Accept][]; T.Any)
+    case(part `isinstance` _A.ReqBodyOf) = (part.contentTypes, part.bodyType)
+    case(_) = ((), None)
+
+
+case def _results_of:
+    type(end: T.Any) -> (T.Type[Accept][]; T.Any)[]
+    case(end `isinstance` _A.Verb) = [(end.contentTypes, _without_headers(end.result))]
+    case(end `isinstance` _A.UVerb) = [
+        (end.contentTypes, _without_headers(tp)) for tp in end.results.values()
+    ]
+    case(_) = []
+
+
+def _without_headers(result: T.Any) -> T.Any = (
+    result.result if result `isinstance` HeadersOf else result
+)
+
+
+def validateEveryToJSON(api: Api[T.Any, T.Any]) -> Spec =
+    """
+    validateEveryToJSON :: TMap (Every [Typeable, Show, Arbitrary, ToJSON, ToSchema]) (BodyTypes JSON api) => proxy api -> Spec
+    -- that whatever is sent and received as JSON fits its schema:
+    --  hspec(describe("JSON", validateEveryToJSON(api)))
+    """
+    _every(api, tp => validatePrettyToJSON$(tp))
+
+
+def validateEveryToJSONWithPatternChecker(
+    checker: (str, str) -> bool,
+    api: Api[T.Any, T.Any],
+) -> Spec =
+    """
+    validateEveryToJSONWithPatternChecker :: TMap (Every [Typeable, Show, Arbitrary, ToJSON, ToSchema]) (BodyTypes JSON api) => (Pattern -> Text -> Bool) -> proxy api -> Spec
+    """
+    _every(
+        api,
+        tp => renderValidationErrors$(
+            validateToJSONWithPatternChecker$(checker, tp), tp
+        ),
+    )
+
+
+def _every(api: Api[T.Any, T.Any], explain: T.Any -> T.Any -> Maybe[str]) -> Spec =
+    describe("ToJSON matches ToSchema", *(
+        prop(_name(tp), forAll(arbitrary(tp), explain(tp) ..> _none_wrong))
+        for tp in bodyTypes(JSON, api)
+    ))
+
+
+def _name(tp: T.Any) -> str = tp.__name__ if tp `isinstance` type else str(tp)
+
+
+def _none_wrong(explanation: Maybe[str]) -> Property =
+    maybe(_property(True), text => counterexample(text, False), explanation)
+
+
+__all__ = [
+    "toOpenApi",
+    "subOperations",
+    "addParam",
+    "addRequestBody",
+    "bodyTypes",
+    "validateEveryToJSON",
+    "validateEveryToJSONWithPatternChecker",
+]

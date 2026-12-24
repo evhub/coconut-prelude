@@ -6,6 +6,8 @@ description of its API (Servant), with a command line for both ends of it.
     python -m prelude.examples.todo add "Write a server" 3000
     python -m prelude.examples.todo done 1 3000
     python -m prelude.examples.todo list 3000
+
+GET /openapi.json describes it, for programs such as Swagger UI.
 """
 
 from prelude import *  # NOQA (everything in the Prelude)
@@ -19,6 +21,7 @@ from prelude.Control.Concurrent.STM import (
     readTVarIO,
     writeTVar,
 )
+from prelude.Data.OpenApi import Info, OpenApi
 from prelude.Network.HTTP.Client import defaultManagerSettings, newManager
 from prelude.Network.Wai import Application
 from prelude.Network.Wai.Handler.Warp import run
@@ -49,6 +52,7 @@ from prelude.Servant.Client import (
     mkClientEnv,
     runClientM,
 )
+from prelude.Servant.OpenApi import toOpenApi
 from prelude.System.Environment import getArgs
 from prelude.Web.HttpApiData import toUrlPiece
 
@@ -72,6 +76,9 @@ finishItem = "items" / Capture("id", int) / DeleteNoContent
 
 api = listItems | addItem | getItem | finishItem
 
+getDocument = "openapi.json" / Get([JSON], OpenApi)
+document: OpenApi = toOpenApi(api)._replace(info=Info("To do", "1.0"))
+
 
 # The server, whose handlers have to have the types that the API gives them:
 
@@ -86,7 +93,7 @@ def change[A](store: Store, func: frozendict[int, Item] -> (A; frozendict[int, I
 
 
 def app(store: Store) -> Application =
-    serve(api, (every, add, one, finish)) where:
+    serve(getDocument | api, (() => return_(document), (every, add, one, finish))) where:
         def every(finished: bool) -> Handler[Items] =
             liftIO(readTVarIO(store)).__fmap__(
                 items => [item for item in items.values() if finished or not item.done]

@@ -12,7 +12,14 @@ from prelude.Network.HTTP.Types.URI import Query
 from prelude.Network.HTTP.Types.Version import HttpVersion as _HttpVersion
 from prelude.Network.Wai import Application, SockAddr
 from prelude.Servant.API.ContentTypes import Accept, ContentTypes, NoContent
-from prelude.Servant.API.Modifiers import Lenient, Modifiers, Optional, Required, Strict
+from prelude.Servant.API.Modifiers import (
+    Lenient,
+    Modifier,
+    Modifiers,
+    Optional,
+    Required,
+    Strict,
+)
 from prelude.Servant.Internal import ClientM, Handler, Response
 from prelude.typevars import TypeForm
 import prelude.Data.Vault.Lazy as _Vault
@@ -166,7 +173,13 @@ def Capture[A](name: str, tp: TypeForm[A]) -> CaptureOf[(A;), (A;)] =
     CaptureOf([], name, tp)
 
 
-def Capture_[A](mods: (T.Type[Lenient] | T.Type[Required])[], name: str, tp: TypeForm[A]) -> CaptureOf[(Either[str, A];), (A;)] =
+@T.overload
+def Capture_[A](mods: (T.Type[Strict] | T.Type[Required] | Description)[], name: str, tp: TypeForm[A]) -> CaptureOf[(A;), (A;)]: ...  # pyright: ignore[reportOverlappingOverload]
+@T.overload
+def Capture_[A](mods: (T.Type[Lenient] | T.Type[Required] | Description)[], name: str, tp: TypeForm[A]) -> CaptureOf[(Either[str, A];), (A;)]: ...
+
+
+def Capture_(mods: Modifiers, name: str, tp: T.Any) -> T.Any =
     """
     data Capture' (mods :: [Type]) (sym :: Symbol) (a :: Type)
     -- Capture_([Lenient], "id", int) is an Either, for a handler that wants to
@@ -207,13 +220,13 @@ def QueryParam[A](name: str, tp: TypeForm[A]) -> QueryParamOf[(Maybe[A];), (Mayb
 
 
 @T.overload
-def QueryParam_[A](mods: (T.Type[Optional] | T.Type[Strict])[], name: str, tp: TypeForm[A]) -> QueryParamOf[(Maybe[A];), (Maybe[A];)]: ...  # pyright: ignore[reportOverlappingOverload]
+def QueryParam_[A](mods: (T.Type[Optional] | T.Type[Strict] | Description)[], name: str, tp: TypeForm[A]) -> QueryParamOf[(Maybe[A];), (Maybe[A];)]: ...  # pyright: ignore[reportOverlappingOverload]
 @T.overload
-def QueryParam_[A](mods: (T.Type[Required] | T.Type[Strict])[], name: str, tp: TypeForm[A]) -> QueryParamOf[(A;), (A;)]: ...
+def QueryParam_[A](mods: (T.Type[Required] | T.Type[Strict] | Description)[], name: str, tp: TypeForm[A]) -> QueryParamOf[(A;), (A;)]: ...
 @T.overload
-def QueryParam_[A](mods: (T.Type[Optional] | T.Type[Strict] | T.Type[Lenient])[], name: str, tp: TypeForm[A]) -> QueryParamOf[(Maybe[Either[str, A]];), (Maybe[A];)]: ...
+def QueryParam_[A](mods: (T.Type[Optional] | T.Type[Strict] | T.Type[Lenient] | Description)[], name: str, tp: TypeForm[A]) -> QueryParamOf[(Maybe[Either[str, A]];), (Maybe[A];)]: ...
 @T.overload
-def QueryParam_[A](mods: (T.Type[Required] | T.Type[Strict] | T.Type[Lenient])[], name: str, tp: TypeForm[A]) -> QueryParamOf[(Either[str, A];), (A;)]: ...
+def QueryParam_[A](mods: (T.Type[Required] | T.Type[Strict] | T.Type[Lenient] | Description)[], name: str, tp: TypeForm[A]) -> QueryParamOf[(Either[str, A];), (A;)]: ...
 
 
 def QueryParam_(mods: T.Any, name: str, tp: T.Any) -> T.Any =
@@ -270,13 +283,13 @@ def Header[A](name: str, tp: TypeForm[A]) -> HeaderOf[(Maybe[A];), (Maybe[A];)] 
 
 
 @T.overload
-def Header_[A](mods: (T.Type[Optional] | T.Type[Strict])[], name: str, tp: TypeForm[A]) -> HeaderOf[(Maybe[A];), (Maybe[A];)]: ...  # pyright: ignore[reportOverlappingOverload]
+def Header_[A](mods: (T.Type[Optional] | T.Type[Strict] | Description)[], name: str, tp: TypeForm[A]) -> HeaderOf[(Maybe[A];), (Maybe[A];)]: ...  # pyright: ignore[reportOverlappingOverload]
 @T.overload
-def Header_[A](mods: (T.Type[Required] | T.Type[Strict])[], name: str, tp: TypeForm[A]) -> HeaderOf[(A;), (A;)]: ...
+def Header_[A](mods: (T.Type[Required] | T.Type[Strict] | Description)[], name: str, tp: TypeForm[A]) -> HeaderOf[(A;), (A;)]: ...
 @T.overload
-def Header_[A](mods: (T.Type[Optional] | T.Type[Strict] | T.Type[Lenient])[], name: str, tp: TypeForm[A]) -> HeaderOf[(Maybe[Either[str, A]];), (Maybe[A];)]: ...
+def Header_[A](mods: (T.Type[Optional] | T.Type[Strict] | T.Type[Lenient] | Description)[], name: str, tp: TypeForm[A]) -> HeaderOf[(Maybe[Either[str, A]];), (Maybe[A];)]: ...
 @T.overload
-def Header_[A](mods: (T.Type[Required] | T.Type[Strict] | T.Type[Lenient])[], name: str, tp: TypeForm[A]) -> HeaderOf[(Either[str, A];), (A;)]: ...
+def Header_[A](mods: (T.Type[Required] | T.Type[Strict] | T.Type[Lenient] | Description)[], name: str, tp: TypeForm[A]) -> HeaderOf[(Either[str, A];), (A;)]: ...
 
 
 def Header_(mods: T.Any, name: str, tp: T.Any) -> T.Any =
@@ -315,7 +328,13 @@ case def ReqBody[A]:
     case(ctypes, tp) = ReqBodyOf([Required, Strict], ctypes, tp)
 
 
-def ReqBody_[A](mods: (T.Type[Lenient] | T.Type[Required])[], ctypes: ContentTypes, tp: TypeForm[A]) -> ReqBodyOf[(Either[str, A];), (A;)] =
+@T.overload
+def ReqBody_[A](mods: (T.Type[Strict] | T.Type[Required] | Description)[], ctypes: ContentTypes, tp: TypeForm[A]) -> ReqBodyOf[(A;), (A;)]: ...  # pyright: ignore[reportOverlappingOverload]
+@T.overload
+def ReqBody_[A](mods: (T.Type[Lenient] | T.Type[Required] | Description)[], ctypes: ContentTypes, tp: TypeForm[A]) -> ReqBodyOf[(Either[str, A];), (A;)]: ...
+
+
+def ReqBody_(mods: Modifiers, ctypes: ContentTypes, tp: T.Any) -> T.Any =
     """
     data ReqBody' (mods :: [Type]) (contentTypes :: [Type]) (a :: Type)
     -- ReqBody_([Lenient], [JSON], User) is an Either, for a handler that wants
@@ -374,10 +393,21 @@ data Summary(description: str) from Combinator[T.Tuple[()], T.Tuple[()]]:
     clientArgs = 0
 
 
-data Description(description: str) from Combinator[T.Tuple[()], T.Tuple[()]]:
+data Description(description: str) from Combinator[T.Tuple[()], T.Tuple[()]], Modifier:
     """
     data Description (sym :: Symbol)
-    -- more words on what a route is for
+    -- more words on what a route is for, or, as one of its modifiers, on what an
+    --  argument is: Capture_([Description("Which user")], "id", int)
+    """
+    serverArgs = 0
+    clientArgs = 0
+
+
+data OperationId(operationId: str) from Combinator[T.Tuple[()], T.Tuple[()]]:
+    """
+    data OperationId (sym :: Symbol)
+    -- a name for a route, which programs that are made from a description of
+    --  the API call it
     """
     serverArgs = 0
     clientArgs = 0
@@ -843,6 +873,7 @@ __all__ = [
     "WithResource",
     "Summary",
     "Description",
+    "OperationId",
     "Fragment",
     "WithNamedContext",
     "BasicAuthData",

@@ -286,6 +286,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Network.Wai` (`.Parse`, `.Test`, `.EventSource`, `.UrlMap`, `.Middleware.*`), `prelude.Network.Wai.Handler.Warp`, `.WarpTLS` | Haskell's interface between web applications and servers (wai, wai-extra, wai-cors, and wai-middleware-static), with middleware for logs, gzip, CORS, basic auth, static files, limits on sizes and times, and so on; and a server (warp, for HTTP/1.1) that streams, keeps connections alive, serves ranges of files, and shuts down gracefully |
 | `prelude.Network.Wai.Application.Static`, `prelude.WaiAppStatic` (`.Types`, `.Listing`, `.Storage.Filesystem`, `.Storage.Embedded`, `.CmdLine`) | Serving a folder of files, or files from memory (wai-app-static): index files, lists of what's in a folder, ETags and dates, and `python -m prelude.WaiAppStatic.CmdLine` |
 | `prelude.Servant` (`.API`, `.Server`, `.Links`), `prelude.Servant.Client` | Web APIs whose server, client, and links all come from one description (the servant packages): `"users" / Capture("id", int) / Get([JSON], User) \| "users" / ReqBody([JSON], User) / PostCreated([JSON], User)`. A type checker knows from it what the handlers in `serve(api, handlers)` have to be, and what the functions in `client(api)` are |
+| `prelude.Servant.Docs` | Documentation for a Servant API, in Markdown, with examples of what's sent and what comes back (servant-docs) |
+| `prelude.Data.OpenApi`, `prelude.Servant.OpenApi` | OpenAPI 3.0 documents, and schemas for types, that values can be checked with and made from (openapi3); `toOpenApi(api)` describes a Servant API (servant-openapi3) |
 | `prelude.Network.HTTP.Media` | Media types, languages, and encodings, and choosing what an `Accept` header wants the most (the http-media package) |
 | `prelude.Network.HTTP.Client` (`.TLS`, `.MultipartFormData`), `prelude.Network.HTTP.Simple`, `prelude.Network.HTTP.Conduit` | Making requests (the http-client and http-conduit packages): `httpJSON(User, "https://...")`, connections that are used again, redirects, cookies, proxies, timeouts, and bodies that are streamed either way |
 | `prelude.Network.Wreq` (`.Session`, `.Cache`, `.Lens`) | The easiest way to use a web service (the wreq package): `get(url)`, `post(url, [("name", "Ann")])`, `getWith(defaults \|> param("q") .~ ["x"], url)`, `asJSON(User, response)`, and lenses for what's in a response |
@@ -485,6 +487,16 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.46.0
+
+- New: `Data.OpenApi` (**openapi3**): the parts of an OpenAPI 3.0 document as `data` types that are read and written as JSON, and `toSchema(User)`, the schema of a type. It comes from the type's fields and from the options that `deriveJSON` was given for it, so it's right about its JSON without saying anything twice; fields that have defaults aren't required. `validateToJSON` checks values against schemas, and `validateFromJSON` makes values from one. There aren't any lenses of its own, since `field("paths")` is one onto any attribute.
+- New: `Servant.OpenApi` (**servant-openapi3**): `toOpenApi(api)`, `subOperations`, and `validateEveryToJSON(api)`, a test that everything an API sends fits what its document says. It describes basic authentication too, which Haskell's doesn't. `examples/todo.coco` serves its own document.
+- New: `Servant.Docs` (**servant-docs**), whose Markdown for servant's own test API is the same as Haskell's, to the letter.
+- Servant has `OperationId`, and arguments can have descriptions: `Capture_([Description("Which user")], "id", int)`.
+- Fixed: a `__toJSON__` that returns a plain number or the like was written as `null`; it can now return anything that `toJSON` takes. When JSON fits none of a union's types, the error is that of the one that got the furthest, with the place where it's wrong.
+- Fixed: QuickCheck's values of types that are inside of each other could go on forever, and `resize`, `vectorOf`, and `forAll` didn't take `pure(x)`.
+- Compiled with coconut-develop 3.4.0.post0.dev39.
 
 ## Changes in 0.45.0
 

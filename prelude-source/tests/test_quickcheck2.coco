@@ -254,3 +254,33 @@ def test_monadic_exceptions() -> None:
     assert Q.isSuccess(check(QM.monadicIO(raising)))
     assert not Q.isSuccess(check(QM.monadicIO(QM.assertException(const(True), () => 1))))
     assert not Q.isSuccess(check(QM.monadicIO(QM.stop(False))))
+
+
+data Tree(branches: Branch[])
+
+
+union Branch:
+    data Leaf()
+    data Under(tree: Tree)
+    data Both(left: Tree, right: Tree)
+
+
+def _count(tree: Tree) -> int = 1 + sum(
+    _count(field) for branch in tree.branches for field in branch
+)
+
+
+def test_mutually_recursive_types() -> None:
+    sizes = [_count(run_gen(Q.arbitrary(Tree), seed)) for seed in range(200)]
+    assert 10 < max(sizes) < 500
+
+
+def test_placeholders_are_generators() -> None:
+    gens = [
+        Q.resize(3, pure(1)),
+        Q.scale((.+1), pure(1)),
+        Q.vectorOf(1, pure(1)) |> fmap$(.[0]),
+        Q.suchThat(pure(1), bool),
+    ]
+    assert [run_gen(gen) for gen in gens] == [1, 1, 1, 1]
+    assert Q.isSuccess(check(Q.forAll(pure(1), (==)$(1))))

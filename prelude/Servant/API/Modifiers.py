@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x170421d4
+# __coconut_hash__ = 0xfdf3a8d5
 
-# Compiled with Coconut version 3.4.0-post_dev38
+# Compiled with Coconut version 3.4.0-post_dev39
 # This file was compiled from ../../../prelude-source/Servant/API/Modifiers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -107,7 +107,7 @@ from prelude.base.types import nothing  #12 (line in Coconut source)
 
 
 class Modifier():  #15 (line in Coconut source)
-    """What can be said of an argument."""  #16 (line in Coconut source)
+    """What can be said of an argument (which can have a Description too)."""  #16 (line in Coconut source)
 
 
 class Required(Modifier):  #19 (line in Coconut source)
@@ -139,15 +139,15 @@ class Strict(Modifier):  #40 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #47 (line in Coconut source)
-    Modifiers = _coconut.TypeAliasType("Modifiers", '_coconut.typing.Sequence[T.Type[Modifier]]')  # type: _coconut.typing.TypeAlias  #47 (line in Coconut source)
+    Modifiers = _coconut.TypeAliasType("Modifiers", '_coconut.typing.Sequence[(_coconut.typing.Union[T.Type[Modifier], Modifier])]')  # type: _coconut.typing.TypeAlias  #47 (line in Coconut source)
 else:  #47 (line in Coconut source)
-    Modifiers = _coconut_type_alias('Modifiers', '_coconut.typing.Sequence[T.Type[Modifier]]', _coconut.globals())  #47 (line in Coconut source)
+    Modifiers = _coconut_type_alias('Modifiers', '_coconut.typing.Sequence[(_coconut.typing.Union[T.Type[Modifier], Modifier])]', _coconut.globals())  #47 (line in Coconut source)
 
 
 
 def _last(mods: Modifiers, *options: T.Type[Modifier]) -> T.Type[Modifier]:  #50 (line in Coconut source)
     """Which of the options is given last, or the first of them."""  #51 (line in Coconut source)
-    return [options[0], *[mod for mod in mods if mod in options]][-1]  #52 (line in Coconut source)
+    return [options[0], *[option for mod in mods for option in options if mod is option]][-1]  #52 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_last)  #50 (line in Coconut source)

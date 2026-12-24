@@ -1,0 +1,784 @@
+"""
+Data.OpenApi.Schema: the schemas of types, which say what their JSON looks like.
+
+A data type's or a union's schema comes from its fields, and from the options
+that deriveJSON was given for it. Give anything that has a __toJSON__ of its own
+a schema too:
+
+    data Celsius(degrees: float):
+        def __toJSON__(self) = self.degrees
+
+        @staticmethod
+        def __declareNamedSchema__() = NamedSchema("Celsius", Schema(OpenApiNumber(), description="In degrees"))
+
+__declareNamedSchema__ is a static or class method, or in an @instance, that's
+given the type's arguments, if there are any. It can also be an action of the
+Declare monad, to refer to the schemas of other types with declareSchemaRef.
+
+A field that's a Maybe, or that has a default, isn't required.
+"""
+
+import re as _re
+import typing as T
+from collections import abc as _abc
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.deriving import _union_variants as _variants
+from prelude.base.do_notation import do
+from prelude.base.enum import enumFromTo, maxBound, minBound
+from prelude.base.foldable import mapM
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Either, either, Just, Maybe, Nothing
+from prelude.Control.Monad.State import State
+from prelude.Data.Aeson import (
+    Array,
+    Bool,
+    encode,
+    Null,
+    Number,
+    Object,
+    parseJSON,
+    ObjectWithSingleField,
+    String,
+    SumEncoding,
+    TaggedObject,
+    toJSON,
+    toJSONKey,
+    TwoElemArray,
+    UntaggedValue,
+    Value,
+)
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.OpenApi.Declare import (
+    Declare,
+    declare,
+    evalDeclare,
+    looks,
+    Note,
+    runDeclare,
+)
+from prelude.Data.OpenApi.Internal import (
+    Definitions,
+    NamedSchema,
+    OpenApiArray,
+    OpenApiBoolean,
+    OpenApiNull,
+    OpenApiNumber,
+    OpenApiObject,
+    OpenApiString,
+    Ref,
+    Referenced,
+    Schema,
+)
+from prelude.Data.OpenApi.ParamSchema import (
+    _LISTS,
+    _SETS,
+    binarySchema,
+    byteSchema,
+    is_basic,
+    is_subtype,
+    passwordSchema,
+    toParamSchema,
+    toSchemaBoundedIntegral,
+    wrapped_type,
+)
+from prelude.Data.OpenApi.SchemaOptions import (
+    defaultSchemaOptions,
+    optionsOf,
+    SchemaOptions,
+)
+from prelude.Data.Time import (
+    Day,
+    fromGregorian,
+    hoursToTimeZone,
+    LocalTime,
+    localTimeToUTC,
+    TimeOfDay,
+    utc,
+    UTCTime,
+    ZonedTime,
+)
+from prelude.Data.UUID import nil, UUID
+from prelude.util import field_types, type_parts
+
+# How to find a type's schema:
+
+
+def declareNamedSchema(tp: T.Any) -> Declare[NamedSchema] =
+    """
+    declareNamedSchema :: ToSchema a => Proxy a -> Declare (Definitions Schema) NamedSchema
+    -- a type's schema, and its name if it has one, declaring those that it
+    --  refers to
+    """
+    _declared(origin, args, tp) where:
+        origin, args = type_parts(tp)
+
+
+def declareSchema(tp: T.Any) -> Declare[Schema] =
+    """
+    declareSchema :: ToSchema a => Proxy a -> Declare (Definitions Schema) Schema
+    """
+    declareNamedSchema(tp) |> fmap$(.schema)
+
+
+@do
+async def declareSchemaRef(tp: T.Any) -> Declare[Referenced[Schema]]:
+    """
+    declareSchemaRef :: ToSchema a => Proxy a -> Declare (Definitions Schema) (Referenced Schema)
+    -- a Ref, after declaring the schema that it refers to, if it has a name
+    """
+    note = Note(_same_schema_as(tp))
+    before = await looks(ident)
+    if note in before:
+        if before[note] is None:
+            _needs_itself(note)
+        # (if it isn't finished yet, there'll be something else there when it is)
+        await declare({before[note]: _UNFINISHED})
+        return pure(Ref(before[note]))
+    name, schema = await declareNamedSchema(note.tp)
+    if name is None:
+        return pure(schema)
+    # (what's outermost comes first)
+    await State(after => ((), frozendict({
+        **before,
+        name: before.get(name, schema),
+        **{key: x for key, x in after.items() if key != name},
+        note: name,
+    })))
+    return pure(Ref(name))
+
+
+def _needs_itself(note: Note) -> T.NoReturn:
+    raise TypeError(
+        f"the schema of {_label(note.tp)} is needed to work itself out:"
+        + " use genericDeclareNamedSchema in it, or Ref for its own name"
+    )
+
+
+_UNFINISHED = Schema(title="?")
+
+
+@do
+async def _noting(
+    note: Note,
+    name: str?,
+    m: () -> Declare[NamedSchema],
+) -> Declare[NamedSchema]:
+    """m, which refers to what it's of by its name (or fails to, if that isn't known)."""
+    before = await looks(ident)
+    if name is None and note in before:
+        _needs_itself(note)
+    await State(known => ((), frozendict({**known, note: name})))
+    named = await m()
+    await State(after => ((), frozendict({
+        key: named.schema if x is _UNFINISHED and key == name else x
+        for key, x in after.items()
+        if key != note or note in before
+    })))
+    return pure(named)
+
+
+def _unnamed(schema: Schema) -> NamedSchema = NamedSchema(None, schema)
+
+
+case def _same_schema_as:
+    """tp, or a type that has the same schema and doesn't have one of its own."""
+    type(tp: T.Any) -> T.Any
+    case(tp if _transparent(*type_parts(tp))) = _same_schema_as(_inside(*type_parts(tp)))
+    case(tp) = tp
+
+
+def _transparent(origin: T.Any, args: T.Tuple[T.Any, ...]) -> bool =
+    # (a newtype that has an argument, such as Sum[int], doesn't have a name)
+    len(args) == 1 and not origin `defines` "__declareNamedSchema__" and (
+        origin is Maybe or origin is Just or origin `is_subtype` Wrapper
+    ) or origin is T.Union and len(_not_none(args)) == 1
+
+
+def _inside(origin: T.Any, args: T.Tuple[T.Any, ...]) -> T.Any =
+    wrapped_type(origin, args) if origin `is_subtype` Wrapper else _not_none(args)[0]
+
+
+def _not_none(args: T.Tuple[T.Any, ...]) -> T.List[T.Any] = [
+    arg for arg in args if arg is not type(None)
+]
+
+
+case def _declared:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> Declare[NamedSchema]
+    case(origin, args, tp if origin `defines` "__declareNamedSchema__") = _noting(
+        Note(tp), None, () => _as_action(method(origin, "__declareNamedSchema__")(*args))
+    )
+    case(
+        origin,
+        args,
+        _ if _transparent(origin, args)
+    ) = declareNamedSchema(_inside(origin, args))
+    case(origin, _, _ if origin in _EXAMPLES) = pure(NamedSchema(
+        origin.__name__,
+        toParamSchema(origin)._replace(example=_in_json(_EXAMPLES[origin])),
+    ))
+    case(origin `is_basic`, _, _) = pure(_unnamed(toParamSchema(origin)))
+    case(
+        origin,
+        _,
+        _ if origin is T.Any or origin is object or origin is Value
+    ) = pure(_unnamed(Schema()))
+    case(origin `is_subtype` Value, _, _) = pure(_VALUES[origin])
+    case(
+        origin,
+        _,
+        _ if origin is None or origin is type(None)
+    ) = pure(_unnamed(Schema(OpenApiNull())))
+    case(==T.Union, args, _) = mapM(declareSchemaRef, args) |> fmap$(
+        found => _unnamed(Schema(anyOf=found))
+    )
+    case(==Either, args, tp) = _of_type(
+        _label(tp),
+        tp,
+        _of_variants(
+            defaultSchemaOptions._replace(sumEncoding=ObjectWithSingleField()),
+            [
+                (side, declareSchema(arg))
+                for side, arg in zip(("Left", "Right"), args or (T.Any, T.Any))
+            ],
+        ),
+    )
+    case(==tuple, args, _ if Ellipsis not in args) =
+        mapM(declareSchemaRef, args) |> fmap$(_array_of ..> _unnamed)
+    case(origin, args, _ if origin in _LISTS or origin is tuple) =
+        _elements_of(args)(minItems=1 if origin is NonEmpty else None)
+    case(origin, args, _ if origin in _SETS) = _elements_of(args)(uniqueItems=True)
+    case(origin, args, _ if origin in _MAPPINGS) = _mapping(*(args or (str, T.Any)))
+    case(origin, _, tp if origin `defines` "__toJSON__" and not any(
+        origin `defines` name for name in ("__jsonOptions__", "__schemaOptions__")
+    )):
+        raise TypeError(
+            f"{_label(tp)} has a __toJSON__, so it needs a __declareNamedSchema__ that says what that makes"
+        )
+    case(origin, _, tp) = genericDeclareNamedSchema(optionsOf(origin), tp)
+
+
+_MAPPINGS = (dict, _abc.Mapping, frozendict)
+
+_VALUES = frozendict({
+    Object: NamedSchema("Object", Schema(
+        OpenApiObject(), description="Arbitrary JSON object.", additionalProperties=True
+    )),
+    Array: _unnamed(Schema(OpenApiArray(), items=Schema())),
+    String: _unnamed(Schema(OpenApiString())),
+    Number: _unnamed(Schema(OpenApiNumber())),
+    Bool: _unnamed(Schema(OpenApiBoolean())),
+    Null: _unnamed(Schema(OpenApiNull())),
+})
+
+_time_of_day = TimeOfDay(7, 40, 0)
+_day = fromGregorian(2016, 7, 22)
+_EXAMPLES = frozendict({
+    Day: _day,
+    TimeOfDay: TimeOfDay(12, 33, 15),
+    LocalTime: LocalTime(_day, _time_of_day),
+    ZonedTime: ZonedTime(LocalTime(_day, _time_of_day), hoursToTimeZone(3)),
+    UTCTime: localTimeToUTC(utc, LocalTime(_day, TimeOfDay(0, 0, 0))),
+    UUID: nil,
+})
+
+
+case def _as_action:
+    type(found: T.Any) -> Declare[NamedSchema]
+    case(found `isinstance` NamedSchema) = pure(found)
+    case(found `isinstance` Schema) = pure(_unnamed(found))
+    case(action) = action
+
+
+def _in_json(x: T.Any) -> T.Any =
+    """What x would be if it was parsed from a document."""
+    either(const(None), ident, parseJSON(T.Any, toJSON(x)))
+
+
+def _elements_of(args: T.Tuple[T.Any, ...]) -> (...) -> Declare[NamedSchema] =
+    (**limits) => declareSchemaRef(args[0] if args else T.Any) |> fmap$(
+        found => _unnamed(Schema(OpenApiArray(), items=found, **limits))
+    )
+
+
+#: nullarySchema :: Schema
+nullarySchema: Schema = Schema(OpenApiArray(), items=[])
+
+
+def _array_of(elements: Referenced[Schema][]) -> Schema =
+    """An array that has exactly these."""
+    (
+        Schema(
+            OpenApiArray(),
+            items=elements,
+            minItems=len(elements),
+            maxItems=len(elements),
+        )
+        if elements
+        else nullarySchema
+    )
+
+
+def _mapping(key: T.Any, value: T.Any) -> Declare[NamedSchema] =
+    declareSchemaRef(value) |> fmap$(found => _unnamed(Schema(OpenApiObject(), additionalProperties=found))) if (
+        _is_text(key)
+    ) else declareNamedSchema(T.List[T.Tuple[key, value]])
+
+
+case def _is_text:
+    """Whether a mapping with keys of this type is written as an Object."""
+    type(key: T.Any) -> bool
+    case(key if type_parts(key)[0] `defines` "__toJSONKey__") = True
+    case(key `is_subtype` (int, float, str)) = True
+    case(
+        key if type_parts(key)[0] `is_subtype` Wrapper
+    ) = _is_text(wrapped_type(*type_parts(key)))
+    case(key) = bool(_variants(key)) and not any(con._fields for con in _variants(key))
+
+
+def _label(tp: T.Any) -> str =
+    """What to call a type: its own name and those of its arguments."""
+    "_".join([getattr(origin, "__name__", None) ?? str(origin), *map(_label, args)]) |> (
+        _re.sub$(r"[^\w.\-]+", "_", flags=_re.ASCII)
+    ) where:
+        origin, args = type_parts(tp)
+
+
+# From a type's fields:
+
+
+def genericDeclareNamedSchema(opts: SchemaOptions, tp: T.Any) -> Declare[NamedSchema] =
+    """
+    genericDeclareNamedSchema :: (Generic a, GToSchema (Rep a), Typeable a) => SchemaOptions -> Proxy a -> Declare (Definitions Schema) NamedSchema
+    -- of a data type or a union
+    """
+    _of_type(opts.datatypeNameModifier(_label(tp)), tp, _of_constructors(opts, origin, args, tp)) where:
+        origin, args = type_parts(tp)
+
+
+def genericDeclareSchema(opts: SchemaOptions, tp: T.Any) -> Declare[Schema] =
+    """
+    genericDeclareSchema :: (Generic a, GToSchema (Rep a), Typeable a) => SchemaOptions -> Proxy a -> Declare (Definitions Schema) Schema
+    """
+    genericDeclareNamedSchema(opts, tp) |> fmap$(.schema)
+
+
+def _of_type(name: str, tp: T.Any, schema: Declare[Schema]) -> Declare[NamedSchema] =
+    _noting(Note(tp), name, () => schema |> fmap$(NamedSchema$(name)))
+
+
+case def _of_constructors:
+    type(
+        opts: SchemaOptions,
+        origin: T.Any,
+        args: T.Tuple[T.Any, ...],
+        tp: T.Any,
+    ) -> Declare[Schema]
+    case(opts, origin, args, _ if _variants(origin)) = _of_variants(opts, [
+        (con.__name__, _of_fields(opts, con, args, origin) if con._fields else None)
+        for con in _variants(origin)
+    ])
+    case(_, origin `is_subtype` Wrapper, args, _) = declareSchema(
+        wrapped_type(origin, args)
+    )
+    case(
+        opts,
+        origin,
+        args,
+        _
+        if origin `hasattr` "_fields"
+        and len(origin._fields) == 1
+        and opts.unwrapUnaryRecords
+    ) =
+        declareSchema(wrapped_type(origin, args))
+    case(
+        opts,
+        origin,
+        args,
+        _ if origin `hasattr` "_fields"
+    ) = _of_fields(opts, origin, args, origin)
+    case(_, _, _, tp) = noInstance("ToSchema", tp)
+
+
+@do
+async def _of_fields(
+    opts: SchemaOptions,
+    con: T.Any,
+    args: T.Tuple[T.Any, ...],
+    owner: T.Any,
+) -> Declare[Schema]:
+    types = field_types(con, args, owner)
+    refs = await mapM(declareSchemaRef, list(types.values()))
+    return pure(Schema(
+        OpenApiObject(),
+        properties=frozendict({
+            opts.fieldLabelModifier(name): _with_default(
+                ref, con._field_defaults.get(name)
+            )
+            for name, ref in zip(types, refs)
+        }),
+        required=[
+            opts.fieldLabelModifier(name) for name, tp in types.items()
+            if not _is_optional(tp) and name not in con._field_defaults
+        ],
+    ))
+
+
+def _is_optional(tp: T.Any) -> bool = origin is Maybe or origin is Just or origin is T.Union and type(None) in args where:
+    origin, args = type_parts(tp)
+
+
+case def _with_default:
+    type(ref: Referenced[Schema], default: T.Any) -> Referenced[Schema]
+    case(ref, None | Nothing()) = ref
+    # (nothing can go beside a Ref)
+    case(ref `isinstance` Ref, _) = ref
+    case(schema, default) = schema._replace(
+        default_=safe_call(_in_json, default).result_or(None)
+    )
+
+
+@do
+async def _of_variants(opts: SchemaOptions, variants: (str; Declare[Schema]?)[]) -> Declare[Schema]:
+    """A union, from its variants' names and the schemas of those that have fields."""
+    names = [opts.constructorTagModifier(name) for name, _ in variants]
+    if opts.allNullaryToStringTag and all(fields is None for _, fields in variants):
+        return pure(Schema(OpenApiString(), enum_=names))
+    found = await mapM((def ((_, fields)) => pure(None) if fields is None else fields), variants)
+    return pure(Schema(oneOf=[
+        _variant(opts.sumEncoding, tag, fields)._replace(title=name)
+        for tag, (name, _), fields in zip(names, variants, found)
+    ]))
+
+
+def _only(tag: str) -> Schema = Schema(OpenApiString(), enum_=[tag])
+
+
+case def _variant:
+    """One variant, as it's encoded, from the schema of its fields, if it has some."""
+    type(encoding: SumEncoding, tag: str, fields: Schema?) -> Schema
+    case(TaggedObject(key, _), tag, None) = Schema(
+        OpenApiObject(), properties=fd{key: _only(tag)}, required=[key]
+    )
+    case(TaggedObject(key, _), tag, fields) = fields._replace(
+        properties=frozendict({**fields.properties, key: _only(tag)}),
+        required=[*fields.required, key],
+    )
+    case(ObjectWithSingleField(), tag, fields) =
+        Schema(
+            OpenApiObject(), properties=fd{tag: fields ?? nullarySchema}, required=[tag]
+        )
+    case(UntaggedValue(), tag, fields) = fields ?? _only(tag)
+    case(TwoElemArray(), tag, fields) = _array_of([_only(tag), fields ?? nullarySchema])
+
+
+def genericNameSchema(opts: SchemaOptions, tp: T.Any, schema: Schema) -> NamedSchema =
+    """
+    genericNameSchema :: (Generic a, Rep a ~ D1 d f, Datatype d) => SchemaOptions -> Proxy a -> Schema -> NamedSchema
+    """
+    NamedSchema(opts.datatypeNameModifier(_label(tp)), schema)
+
+
+def genericToNamedSchemaBoundedIntegral(opts: SchemaOptions, tp: T.Any) -> NamedSchema =
+    """
+    genericToNamedSchemaBoundedIntegral :: (Bounded a, Integral a, Generic a, Rep a ~ D1 d f, Datatype d) => SchemaOptions -> Proxy a -> NamedSchema
+    """
+    genericNameSchema(opts, tp, toSchemaBoundedIntegral(tp))
+
+
+def genericDeclareNamedSchemaNewtype(
+    opts: SchemaOptions,
+    func: T.Any -> Declare[Schema],
+    tp: T.Any,
+) -> Declare[NamedSchema] =
+    """
+    genericDeclareNamedSchemaNewtype :: (Generic a, Datatype d, ...) => SchemaOptions -> (Proxy inner -> Declare (Definitions Schema) Schema) -> Proxy a -> Declare (Definitions Schema) NamedSchema
+    -- with the schema that func makes of the type inside
+    """
+    func(wrapped_type(*type_parts(tp))) |> fmap$(genericNameSchema$(opts, tp))
+
+
+def paramSchemaToNamedSchema(opts: SchemaOptions, tp: T.Any) -> NamedSchema =
+    """
+    paramSchemaToNamedSchema :: (ToParamSchema a, Generic a, Rep a ~ D1 d f, Datatype d) => SchemaOptions -> Proxy a -> NamedSchema
+    """
+    genericNameSchema(opts, tp, toParamSchema(tp))
+
+
+def paramSchemaToSchema(tp: T.Any) -> Schema =
+    """
+    paramSchemaToSchema :: ToParamSchema a => Proxy a -> Schema
+    """
+    toParamSchema(tp)
+
+
+def declareSchemaBoundedEnumKeyMapping(tp: T.Any) -> Declare[Schema] =
+    """
+    declareSchemaBoundedEnumKeyMapping :: (Bounded key, Enum key, ToJSONKey key, ToSchema key, ToSchema value) => Proxy (map key value) -> Declare (Definitions Schema) Schema
+    -- of a mapping, naming all of the keys that it can have
+    """
+    declareSchemaRef(value) |> fmap$(found => Schema(OpenApiObject(), properties=frozendict({
+        name.x: found for name in map(toJSONKey, enumFromTo(minBound(key), maxBound(key))) if name `isinstance` Just
+    }))) where:
+        key, value = type_parts(tp)[1]
+
+
+def toSchemaBoundedEnumKeyMapping(tp: T.Any) -> Schema =
+    """
+    toSchemaBoundedEnumKeyMapping :: (Bounded key, Enum key, ToJSONKey key, ToSchema key, ToSchema value) => Proxy (map key value) -> Schema
+    """
+    evalDeclare(declareSchemaBoundedEnumKeyMapping(tp))
+
+
+# What they make:
+
+
+def toNamedSchema(tp: T.Any) -> NamedSchema =
+    """
+    toNamedSchema :: ToSchema a => Proxy a -> NamedSchema
+    """
+    evalDeclare(declareNamedSchema(tp))
+
+
+def schemaName(tp: T.Any) -> str? =
+    """
+    schemaName :: ToSchema a => Proxy a -> Maybe Text
+    """
+    toNamedSchema(tp).name
+
+
+def toSchema(tp: T.Any) -> Schema =
+    """
+    toSchema :: ToSchema a => Proxy a -> Schema
+    -- without the ones it refers to: runDeclare(declareSchema(tp)) has both
+    """
+    toNamedSchema(tp).schema
+
+
+def toSchemaRef(tp: T.Any) -> Referenced[Schema] =
+    """
+    toSchemaRef :: ToSchema a => Proxy a -> Referenced Schema
+    """
+    evalDeclare(declareSchemaRef(tp))
+
+
+def toInlinedSchema(tp: T.Any) -> Schema =
+    """
+    toInlinedSchema :: ToSchema a => Proxy a -> Schema
+    -- with every other schema inside of it, which is only for types that aren't
+    --  inside of themselves
+    """
+    inlineAllSchemas(*runDeclare(declareSchema(tp)))
+
+
+def _over_refs(
+    func: Referenced[Schema] -> Referenced[Schema],
+    schema: Schema,
+) -> Schema =
+    """func applied to each of the schemas that are inside one."""
+    schema._replace(**{name: _over(func, getattr(schema, name)) for name in (
+        "allOf", "oneOf", "anyOf", "not_", "items", "properties", "additionalProperties"
+    )})
+
+
+case def _over:
+    type(func: Referenced[Schema] -> Referenced[Schema], x: T.Any) -> T.Any
+    case(func, x `isinstance` (Schema, Ref)) = func(x)
+    case(func, x `isinstance` _abc.Mapping) = frozendict(
+        {key: func(inner) for key, inner in x.items()}
+    )
+    case(func, x `isinstance` (list, tuple)) = [func(inner) for inner in x]
+    case(_, x) = x
+
+
+def inlineSchemasWhen(
+    pred: str -> bool,
+    definitions: Definitions[Schema],
+    schema: Schema,
+) -> Schema =
+    """
+    inlineSchemasWhen :: Data s => (T.Text -> Bool) -> Definitions Schema -> s -> s
+    """
+    _over_refs(_inlined$(pred, definitions), schema)
+
+
+case def _inlined:
+    type(
+        pred: str -> bool,
+        definitions: Definitions[Schema],
+        x: Referenced[Schema],
+    ) -> Referenced[Schema]
+    case(pred, definitions, Ref(name, "schemas") if name in definitions and pred(name)) =
+        inlineSchemasWhen(pred, definitions, definitions[name])
+    case(_, _, x `isinstance` Ref) = x
+    case(pred, definitions, x) = inlineSchemasWhen(pred, definitions, T.cast(Schema, x))
+
+
+def inlineSchemas(
+    names: str[],
+    definitions: Definitions[Schema],
+    schema: Schema,
+) -> Schema =
+    """
+    inlineSchemas :: Data s => [T.Text] -> Definitions Schema -> s -> s
+    -- puts only the schemas that have these names in place of their Refs
+    """
+    inlineSchemasWhen((in)$(?, names), definitions, schema)
+
+
+def inlineAllSchemas(definitions: Definitions[Schema], schema: Schema) -> Schema =
+    """
+    inlineAllSchemas :: Data s => Definitions Schema -> s -> s
+    """
+    inlineSchemasWhen(const(True), definitions, schema)
+
+
+def inlineNonRecursiveSchemas(
+    definitions: Definitions[Schema],
+    schema: Schema,
+) -> Schema =
+    """
+    inlineNonRecursiveSchemas :: Data s => Definitions Schema -> s -> s
+    -- all but those that are inside of themselves
+    """
+    inlineSchemasWhen(
+        name => name not in _reachable(
+            definitions, _names_in(definitions[name]), frozenset()
+        ),
+        definitions,
+        schema,
+    )
+
+
+case def _names_in:
+    """The schemas that something refers to."""
+    type(x: T.Any) -> frozenset[str]
+    case(Ref(name, _)) = frozenset({name})
+    case(x `isinstance` Schema) = frozenset().union(*map(_names_in, (
+        x.allOf, x.oneOf, x.anyOf, x.not_, x.items, x.properties, x.additionalProperties
+    )))
+    case(x `isinstance` _abc.Mapping) = frozenset().union(*map(_names_in, x.values()))
+    case(x `isinstance` (list, tuple)) = frozenset().union(*map(_names_in, x))
+    case(_) = frozenset()
+
+
+case def _reachable:
+    type(
+        definitions: Definitions[Schema],
+        names: frozenset[str],
+        seen: frozenset[str],
+    ) -> frozenset[str]
+    case(_, names, seen if names <= seen) = seen
+    case(definitions, names, seen) = _reachable(
+        definitions,
+        frozenset().union(
+            *(
+                _names_in(definitions[name])
+                for name in names - seen
+                if name in definitions
+            )
+        ),
+        seen | names,
+    )
+
+
+# From an example:
+
+
+def sketchSchema(x: T.Any) -> Schema =
+    """
+    sketchSchema :: ToJSON a => a -> Schema
+    -- a schema that x fits, for when there's something to start from
+    """
+    _sketched(json) if json == Null() else _sketched(json)._replace(example=json) where:
+        json = toJSON(x)
+
+
+case def _sketched:
+    type(json: Value) -> Schema
+    case(Array(elements)) = Schema(OpenApiArray(), items=(
+        sketches[0] if sketches and sketches.count(sketches[0]) == len(sketches) else sketches
+    )) where:
+        sketches = list(map(_sketched, elements))
+    case(Object(items)) = Schema(
+        OpenApiObject(),
+        required=sorted(items),
+        properties=frozendict({key: _sketched(item) for key, item in items.items()}),
+    )
+    case(json) = _VALUES[type(json)].schema
+
+
+def sketchStrictSchema(x: T.Any) -> Schema =
+    """
+    sketchStrictSchema :: ToJSON a => a -> Schema
+    -- a schema that nothing but x fits
+    """
+    _strict(toJSON(x))
+
+
+case def _strict:
+    type(json: Value) -> Schema
+    case(Null()) = Schema(OpenApiNull())
+    case(Bool(_) as json) = Schema(OpenApiBoolean(), enum_=[json])
+    case(String(s) as json) = Schema(
+        OpenApiString(), minLength=len(s), maxLength=len(s), pattern=s, enum_=[json]
+    )
+    case(Number(n) as json) =
+        exactly = T.cast(T.Any, n)
+        Schema(
+            OpenApiNumber(),
+            minimum_=exactly,
+            maximum_=exactly,
+            multipleOf=exactly,
+            enum_=[json],
+        )
+    case(Array(elements) as json) = Schema(
+        OpenApiArray(),
+        items=list(map(_strict, elements)),
+        minItems=len(elements),
+        maxItems=len(elements),
+        uniqueItems=len(set(map(encode, elements))) == len(elements),
+        enum_=[json],
+    )
+    case(Object(items) as json) = Schema(
+        OpenApiObject(),
+        required=sorted(items),
+        properties=frozendict({key: _strict(item) for key, item in items.items()}),
+        minProperties=len(items),
+        maxProperties=len(items),
+        enum_=[json],
+    )
+
+
+__all__ = [
+    "declareNamedSchema",
+    "declareSchema",
+    "declareSchemaRef",
+    "toNamedSchema",
+    "toSchema",
+    "toSchemaRef",
+    "schemaName",
+    "toInlinedSchema",
+    "genericDeclareNamedSchema",
+    "genericDeclareSchema",
+    "genericDeclareNamedSchemaNewtype",
+    "genericNameSchema",
+    "genericToNamedSchemaBoundedIntegral",
+    "toSchemaBoundedIntegral",
+    "declareSchemaBoundedEnumKeyMapping",
+    "toSchemaBoundedEnumKeyMapping",
+    "paramSchemaToNamedSchema",
+    "paramSchemaToSchema",
+    "nullarySchema",
+    "passwordSchema",
+    "binarySchema",
+    "byteSchema",
+    "sketchSchema",
+    "sketchStrictSchema",
+    "inlineNonRecursiveSchemas",
+    "inlineAllSchemas",
+    "inlineSchemas",
+    "inlineSchemasWhen",
+]

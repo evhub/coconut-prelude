@@ -1,0 +1,1009 @@
+"""
+Servant.Docs (the servant-docs package): documentation for an API, in Markdown,
+with examples of what's sent and what comes back.
+
+    data User(id: int, name: str):
+        @staticmethod
+        def __toSamples__() -> (str; User)[] = singleSample(User(1, "Ada"))
+
+    user = "users" / Capture("id", int) / Get([JSON], User)
+
+    putStr(markdown(docsWith(
+        defaultDocOptions._replace(described=[
+            (Capture("id", int), DocCapture("id", "the number of the user")),
+        ]),
+        [DocIntro("Users", ["What there is to know about them."])],
+        extraInfo(user, defAction._replace(notes=[DocNote("Names", ["Not everyone has one."])])),
+        user,
+    )))
+
+The examples are of types that have a __toSamples__ (or an @instance for it),
+such as User. If all of a type's fields have some, it does too. In Haskell, what
+captures and parameters are for comes from instances too, but here they're in
+DocOptions, by what they're for: a capture, a query parameter or flag, a
+fragment, or a kind of authentication.
+
+This is best imported qualified, since it has an Endpoint, an API, and a
+Response of its own. For a part of a route that you've made, define
+    def __docsFor__(self, endpoint: Endpoint, action: Action, options: DocOptions) -> (Endpoint; Action)
+"""
+
+import typing as T
+from collections import abc as _abc
+from itertools import islice as _islice
+
+from prelude.base.classes import mappend
+from prelude.base.deriving import Bounded, constructors_of, deriving, Enum, Ord, Read
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.show import \show
+from prelude.base.types import EQ, GT, Just, LT, Maybe, Ordering, maybe, nothing
+from prelude.Data.Aeson import encodePretty
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.List import lookup
+from prelude.Network.HTTP.Media import MediaType, renderHeader
+from prelude.Network.HTTP.Types.Header import Header
+from prelude.Network.HTTP.Types.Method import renderStdMethod
+import prelude.Servant.API.Internal as _A
+from prelude.Servant.API.Internal import Api, routesOf, Several, Under
+from prelude.Servant.API.ContentTypes import allMime, ContentTypes, JSON, NoContent
+from prelude.Servant.API.ResponseHeaders import HeadersOf
+from prelude.typevars import TypeForm
+from prelude.util import field_types, type_parts
+from prelude.Web.HttpApiData import toHeader
+
+
+# What there is to say:
+
+
+@deriving(Ord)
+data Endpoint(path: T.Tuple[str, ...] = (), method: bytes = b"GET"):
+    """
+    data Endpoint = Endpoint {_path :: [String], _method :: Method}
+    -- it's shown as "GET" /users/:id
+    """
+
+    def __repr__(self) -> str = f'"{self.method.decode()}" {showPath(self.path)}'
+
+
+def showPath(path: str[]) -> str =
+    """
+    showPath :: [String] -> String
+    """
+    "".join("/" + name for name in path) or "/"
+
+
+#: defEndpoint :: Endpoint
+defEndpoint: Endpoint = Endpoint()
+
+
+data DocCapture(capSymbol: str, capDesc: str):
+    """
+    data DocCapture = DocCapture {_capSymbol :: String, _capDesc :: String}
+    """
+
+
+union ParamKind:
+    """
+    data ParamKind = Normal | List | Flag
+    -- for a QueryParam, QueryParams, or QueryFlag
+    """
+    data Normal()
+    data List()
+    data Flag()
+
+
+data DocQueryParam(
+    paramName: str,
+    paramValues: str[],
+    paramDesc: str,
+    paramKind: ParamKind = Normal(),
+):
+    """
+    data DocQueryParam = DocQueryParam {_paramName :: String, _paramValues :: [String], _paramDesc :: String, _paramKind :: ParamKind}
+    -- paramValues are examples, or all of them if there are only a few
+    """
+
+
+data DocFragment(fragSymbol: str, fragDesc: str):
+    """
+    data DocFragment = DocFragment {_fragSymbol :: String, _fragDesc :: String}
+    """
+
+
+data DocIntro(introTitle: str, introBody: str[]):
+    """
+    data DocIntro = DocIntro {_introTitle :: String, _introBody :: [String]}
+    -- a section to start with, and its paragraphs
+    """
+
+
+data DocAuthentication(authIntro: str, authDataRequired: str):
+    """
+    data DocAuthentication = DocAuthentication {_authIntro :: String, _authDataRequired :: String}
+    """
+
+
+data DocNote(noteTitle: str, noteBody: str[]):
+    """
+    data DocNote = DocNote {_noteTitle :: String, _noteBody :: [String]}
+    """
+
+
+type _Body = (str; MediaType; bytes)
+
+
+data Response(
+    respStatus: int = 200,
+    respTypes: MediaType[] = (),
+    respBody: _Body[] = (),
+    respHeaders: Header[] = (),
+):
+    """
+    data Response = Response {_respStatus :: Int, _respTypes :: [MediaType], _respBody :: [(Text, MediaType, ByteString)], _respHeaders :: [Header]}
+    -- each example has a few words on when it's what you get
+    """
+
+
+#: defResponse :: Response
+defResponse: Response = Response()
+
+
+def combineResponse(res: Response, other: Response) -> Response =
+    """
+    combineResponse :: Response -> Response -> Response
+    -- with the first one's status
+    """
+    Response(
+        res.respStatus,
+        (*res.respTypes, *other.respTypes),
+        (*res.respBody, *other.respBody),
+        (*res.respHeaders, *other.respHeaders),
+    )
+
+
+data Action(
+    authInfo: DocAuthentication[] = (),
+    captures: DocCapture[] = (),
+    headers: Header[] = (),
+    params: DocQueryParam[] = (),
+    fragment: Maybe[DocFragment] = nothing,
+    notes: DocNote[] = (),
+    rqtypes: MediaType[] = (),
+    rqbody: _Body[] = (),
+    response: Response = defResponse,
+):
+    """
+    data Action = Action {_authInfo :: [DocAuthentication], _captures :: [DocCapture], _headers :: [Header], _params :: [DocQueryParam], _fragment :: Maybe DocFragment, _notes :: [DocNote], _rqtypes :: [MediaType], _rqbody :: [(Text, MediaType, ByteString)], _response :: Response}
+    -- all that there is to say about an Endpoint
+    """
+
+
+#: defAction :: Action
+defAction: Action = Action()
+
+
+def _adding(action: Action, **more: T.Any) -> Action = action._replace(**{
+    name: (*getattr(action, name), *xs) for name, xs in more.items()
+})
+
+
+def combineAction(action: Action, other: Action) -> Action =
+    """
+    combineAction :: Action -> Action -> Action
+    -- with the first one's status and fragment
+    """
+    _adding(action, **{
+        name: getattr(other, name)
+        for name in Action._fields
+        if name not in ("fragment", "response")
+    })._replace(
+        fragment=other.fragment if action.fragment == nothing else action.fragment,
+        response=combineResponse(action.response, other.response),
+    )
+
+
+type _Endpoints = T.Mapping[Endpoint, Action]
+
+
+def _combined(endpoints: _Endpoints, others: _Endpoints) -> _Endpoints = frozendict({
+    **endpoints,
+    **{
+        key: combineAction(endpoints[key], action) if key in endpoints else action
+        for key, action in others.items()
+    },
+})
+
+
+data API(apiIntros: DocIntro[] = (), apiEndpoints: _Endpoints = frozendict()):
+    """
+    data API = API {_apiIntros :: [DocIntro], _apiEndpoints :: HashMap Endpoint Action}
+    """
+
+    def __mappend__(self, other: API) -> API = API(
+        (*self.apiIntros, *other.apiIntros),
+        _combined(self.apiEndpoints, other.apiEndpoints),
+    )
+
+    @staticmethod
+    def __mempty__() -> API = API()
+
+
+#: emptyAPI :: API
+emptyAPI: API = API()
+
+
+def single(endpoint: Endpoint, action: Action) -> API =
+    """
+    single :: Endpoint -> Action -> API
+    """
+    API((), frozendict({endpoint: action}))
+
+
+data ExtraInfo(endpoints: _Endpoints = frozendict()):
+    """
+    newtype ExtraInfo api = ExtraInfo (HashMap Endpoint Action)
+    """
+
+    def __mappend__(self, other: ExtraInfo) -> ExtraInfo = ExtraInfo(
+        _combined(self.endpoints, other.endpoints)
+    )
+
+    @staticmethod
+    def __mempty__() -> ExtraInfo = ExtraInfo()
+
+
+type Description = DocCapture | DocQueryParam | DocFragment | DocAuthentication
+
+
+data DocOptions(maxSamples: int = 5, described: (Api[T.Any, T.Any] | _A.Combinator[T.Any, T.Any]; Description)[] = ()):
+    """
+    data DocOptions = DocOptions {_maxSamples :: Int}
+    -- maxSamples is how many examples there can be of each body, and described
+    --  what the parts of routes are for (which Haskell has ToCapture, ToParam,
+    --  ToFragment, and ToAuthInfo for)
+    """
+
+
+#: defaultDocOptions :: DocOptions
+defaultDocOptions: DocOptions = DocOptions()
+
+
+# Samples:
+
+
+type Samples[A] = (str; A)[]
+
+# more than anyone would read
+_ENOUGH = 100
+
+
+def toSamples[A](tp: TypeForm[A]) -> Samples[A] =
+    """
+    toSamples :: ToSample a => Proxy a -> [(Text, a)]
+    -- some values of a type, and a few words (or "") on when they're what you
+    --  get. Define a __toSamples__, a static or class method that's given the
+    --  type's arguments, or an @instance with one, such as for int:
+
+        @instance(int)
+        class IntSamples:
+            @staticmethod
+            def __toSamples__() = samples([1, 2])
+
+    -- Any other data type's are made from its fields', and a list's is of all
+    --  of its elements'. (In Haskell, it's of any number of them.)
+    """
+    _samples(tp, ())
+
+
+def _samples(tp: T.Any, within: T.Tuple[T.Any, ...]) -> T.Any =
+    # (a type that's inside of itself has to end somewhere)
+    [] if within.count(tp) > 1 else _samples_of(origin, args, tp, _samples$(?, (*within, tp))) where:
+        origin, args = type_parts(tp)
+
+
+case def _samples_of:
+    type(
+        origin: T.Any,
+        args: T.Tuple[T.Any, ...],
+        tp: T.Any,
+        inside: T.Any -> Samples[T.Any],
+    ) -> Samples[T.Any]
+    case(==bool, _, _, _) = samples([False, True])
+    case(
+        origin,
+        args,
+        _,
+        _ if origin `defines` "__toSamples__"
+    ) = method(origin, "__toSamples__")(*args)
+    case(None, _, _, _) = singleSample(None)
+    case(==type(None), _, _, _) = singleSample(None)
+    case(==Ordering, _, _, _) = samples([LT(), EQ(), GT()])
+    case(==T.Union, args, _, inside) = [found for arg in args for found in inside(arg)]
+    case(==tuple, (tp, ==Ellipsis), _, inside) = _all_of(tuple, inside(tp))
+    case(==tuple, args, _, inside) = _products(
+        (*xs) => xs, [inside(arg) for arg in args]
+    )
+    case(
+        origin,
+        (tp,),
+        _,
+        inside if origin in (list, _abc.Sequence, _abc.Iterable)
+    ) = _all_of(list, inside(tp))
+    case(origin, args, _, inside if constructors_of(origin)) = _sums([
+        _products(
+            con, [inside(field) for field in field_types(con, args, origin).values()]
+        )
+        for con in constructors_of(origin)
+    ])
+    case(_, _, tp, _) = noInstance("ToSample", tp)
+
+
+def _all_of(make: T.Any, found: Samples[T.Any]) -> Samples[T.Any] = singleSample(
+    make(x for _, x in found)
+)
+
+
+def _products(make: T.Any, fields: Samples[T.Any][]) -> Samples[T.Any] = [
+    (about, make(*xs)) for about, xs in _paired(fields)
+]
+
+
+case def _paired:
+    """Every way to choose one from each, starting with the first of all of them."""
+    type(fields: Samples[T.Any][]) -> (str; T.Tuple[T.Any, ...])[]
+    case([]) = [("", ())]
+    case([found]) = [(about, (x,)) for about, x in found]
+    case(fields) =
+        half = len(fields) // 2
+        firsts, seconds = _paired(fields[:half]), _paired(fields[half:])
+        both = (
+            (firsts[i], seconds[n - i])
+            for n in range(len(firsts) + len(seconds))
+            for i in range(n + 1)
+            if i < len(firsts) and n - i < len(seconds)
+        )
+        [
+            (", ".join(filter(None, (first, second))), (*xs, *ys))
+            for (first, xs), (second, ys) in _islice(both, _ENOUGH)
+        ]
+
+
+case def _sums:
+    """Some from each, in turn."""
+    type(found: Samples[T.Any][]) -> Samples[T.Any]
+    case([]) = []
+    case([one]) = one
+    case(several) =
+        half = len(several) // 2
+        sides = [_sums(several[:half]), _sums(several[half:])]
+        [side[i] for i in range(max(map(len, sides))) for side in sides if i < len(side)]
+
+
+def toSample[A](tp: TypeForm[A]) -> Maybe[A] =
+    """
+    toSample :: ToSample a => Proxy a -> Maybe a
+    -- the first one
+    """
+    Just(found[0][1]) if found else nothing where:
+        found = toSamples(tp)
+
+
+#: noSamples :: [(Text, a)]
+noSamples: Samples[T.Any] = []
+
+
+def singleSample[A](x: A) -> Samples[A] =
+    """
+    singleSample :: a -> [(Text, a)]
+    """
+    [("", x)]
+
+
+def samples[A](xs: A$[]) -> Samples[A] =
+    """
+    samples :: [a] -> [(Text, a)]
+    """
+    [("", x) for x in xs]
+
+
+def sampleByteStrings(ctypes: ContentTypes, tp: T.Any) -> _Body[] =
+    """
+    sampleByteStrings :: (ToSample a, AllMimeRender ctypes a) => Proxy ctypes -> Proxy a -> [(Text, MediaType, ByteString)]
+    -- each sample in each content type
+    """
+    [
+        (about, media, b"" if x `isinstance` NoContent else ctype.mimeRender(x))
+        for about, x in toSamples(tp)
+        for ctype in ctypes
+        for media in ctype.contentTypes()
+    ]
+
+
+def sampleByteString(ctypes: ContentTypes, tp: T.Any) -> (MediaType; bytes)[] =
+    """
+    sampleByteString :: (ToSample a, AllMimeRender ctypes a) => Proxy ctypes -> Proxy a -> [(MediaType, ByteString)]
+    -- the first sample in each content type
+    """
+    [
+        (media, b"" if x `isinstance` NoContent else ctype.mimeRender(x))
+        for _, x in toSamples(tp)[:1]
+        for ctype in ctypes
+        for media in ctype.contentTypes()
+    ]
+
+
+def _sample_header(header: _A.HeaderOf[T.Any, T.Any]) -> Header =
+    # (it's not worth an error if there isn't one, unlike for a body)
+    (
+        mk(header.headerName.encode()),
+        maybe(
+            b"<no header sample provided>",
+            toHeader,
+            safe_call(toSample, header.headerType).handle(
+                TypeError, const(nothing)
+            ).unwrap(),
+        ),
+    )
+
+
+# From an API:
+
+
+def docs(api: Api[T.Any, T.Any]) -> API =
+    """
+    docs :: HasDocs api => Proxy api -> API
+    """
+    docsWithOptions(api, defaultDocOptions)
+
+
+def docsWithOptions(api: Api[T.Any, T.Any], options: DocOptions) -> API =
+    """
+    docsWithOptions :: HasDocs api => Proxy api -> DocOptions -> API
+    """
+    docsFor(api, (defEndpoint, defAction), options)
+
+
+def docsWithIntros(intros: DocIntro[], api: Api[T.Any, T.Any]) -> API =
+    """
+    docsWithIntros :: HasDocs api => [DocIntro] -> Proxy api -> API
+    """
+    docsWith(defaultDocOptions, intros, ExtraInfo(), api)
+
+
+def docsWith(
+    options: DocOptions,
+    intros: DocIntro[],
+    extra: ExtraInfo,
+    api: Api[T.Any, T.Any],
+) -> API:
+    """
+    docsWith :: HasDocs api => DocOptions -> [DocIntro] -> ExtraInfo api -> Proxy api -> API
+    """
+    found = docsWithOptions(api, options)
+    unknown = [key for key in extra.endpoints if key not in found.apiEndpoints]
+    if unknown:
+        raise ValueError(
+            f"docsWith: there's extra information about {unknown[0]}, which isn't in the API"
+        )
+    return API(
+        (*found.apiIntros, *intros), _combined(found.apiEndpoints, extra.endpoints)
+    )
+
+
+def extraInfo(endpoint: Api[T.Any, T.Any], action: Action) -> ExtraInfo =
+    """
+    extraInfo :: (IsIn endpoint api, HasLink endpoint, HasDocs endpoint) => Proxy endpoint -> Action -> ExtraInfo api
+    -- more about a route, such as notes, which can be combined with <>
+    """
+    ExtraInfo(frozendict({
+        _endpoint_of(route): action for route in routesOf(endpoint)
+    }))
+
+
+def _endpoint_of(route: _A.Route) -> Endpoint = Endpoint(
+    tuple(name for part in route.parts for name in _in_path(part)),
+    _method_of(route.endpoint),
+)
+
+
+case def _in_path:
+    type(part: T.Any) -> str[]
+    case(name `isinstance` str) = [name]
+    case(part `isinstance` (_A.CaptureOf, _A.CaptureAll)) = [":" + part.captureName]
+    case(part if part `defines` "__docsFor__") = method(part, "__docsFor__")(
+        defEndpoint, defAction, defaultDocOptions
+    )[0].path
+    case(_) = []
+
+
+def _method_of(end: Api[T.Any, T.Any]) -> bytes =
+    (
+        renderStdMethod(end.method)
+        if end `isinstance` (_A.Verb, _A.NoContentVerb, _A.UVerb, _A.StreamOf)
+        else b"GET"
+    )
+
+
+def docsFor(api: Api[T.Any, T.Any], start: (Endpoint; Action), options: DocOptions) -> API =
+    """
+    docsFor :: HasDocs api => Proxy api -> (Endpoint, Action) -> DocOptions -> API
+    -- for an API that comes after something else
+    """
+    reduce(
+        mappend, (_docs_of(route, start, options) for route in routesOf(api)), emptyAPI
+    )
+
+
+def _docs_of(route: _A.Route, start: (Endpoint; Action), options: DocOptions) -> API =
+    single(endpoint._replace(method=_method_of(route.endpoint)), _finished(route.endpoint, action, options)) where:
+        endpoint, action = reduce(
+            (so_far, part) => _after_part(part, *so_far, options), route.parts, start
+        )
+
+
+case def _after_part:
+    type(part: T.Any, endpoint: Endpoint, action: Action, options: DocOptions) -> (Endpoint; Action)
+    case(part, endpoint, action, options if part `defines` "__docsFor__") = method(part, "__docsFor__")(
+        endpoint, action, options
+    )
+    case(
+        name `isinstance` str,
+        endpoint,
+        action,
+        _,
+    ) = (_adding_name(endpoint, name), action)
+    case(part `isinstance` (_A.CaptureOf, _A.CaptureAll), endpoint, action, options) = (
+        _adding_name(endpoint, ":" + part.captureName),
+        _adding(action, captures=[
+            _described(
+                part, options, DocCapture(part.captureName, _type_name(part.captureType))
+            )
+        ]),
+    )
+    case(part, endpoint, action, options) = (
+        endpoint, _about_part(part, action, options)
+    )
+
+
+def _adding_name(endpoint: Endpoint, name: str) -> Endpoint = endpoint._replace(
+    path=(*endpoint.path, name)
+)
+
+
+def _type_name(tp: T.Any) -> str = getattr(tp, "__name__", None) ?? str(tp)
+
+
+def _described(part: T.Any, options: DocOptions, default: T.Any) -> T.Any =
+    """What the options say that a part is for, whatever its modifiers are."""
+    maybe(
+        default,
+        ident,
+        lookup(
+            _plain(part), [(_plain(known), what) for known, what in options.described]
+        ),
+    )
+
+
+def _plain(part: T.Any) -> T.Any =
+    part._replace(mods=()) if part `isinstance` (_A.CaptureOf, _A.QueryParamOf) else part
+
+
+case def _about_part:
+    type(part: T.Any, action: Action, options: DocOptions) -> Action
+    case(part `isinstance` _A.HeaderOf, action, _) = _adding(
+        action, headers=[_sample_header(part)]
+    )
+    case(part `isinstance` _A.QueryParamOf, action, options) = _with_param(
+        part,
+        action,
+        options,
+        DocQueryParam(part.paramName, [], _type_name(part.paramType), Normal()),
+    )
+    case(part `isinstance` _A.QueryParams, action, options) = _with_param(
+        part,
+        action,
+        options,
+        DocQueryParam(part.paramName, [], _type_name(part.paramType), List()),
+    )
+    case(part `isinstance` _A.QueryFlag, action, options) = _with_param(
+        part, action, options, DocQueryParam(part.paramName, [], "", Flag())
+    )
+    case(part `isinstance` _A.Fragment, action, options) = action._replace(fragment=Just(
+        _described(part, options, DocFragment("fragment", _type_name(part.fragmentType)))
+    ))
+    case(part `isinstance` (_A.Summary, _A.Description), action, _) = _adding(
+        action, notes=[DocNote(part.description, [])]
+    )
+    case(part `isinstance` _A.ReqBodyOf, action, options) = action._replace(
+        rqtypes=allMime(part.contentTypes),
+        rqbody=sampleByteStrings(part.contentTypes, part.bodyType)[: options.maxSamples],
+    )
+    case(part `isinstance` _A.StreamBody, action, _) = action._replace(
+        rqtypes=allMime([part.contentType])
+    )
+    case(part `isinstance` _A.BasicAuth, action, options) = _adding(action, authInfo=[_described(
+        part,
+        options,
+        DocAuthentication(
+            f"HTTP basic authentication, for {part.realm}.", "A name and a password"
+        ),
+    )])
+    case(part `isinstance` _A.AuthProtect, action, options) = _adding(action, authInfo=[_described(
+        part,
+        options,
+        DocAuthentication(
+            f"Authentication is by {part.tag}.", "Whatever proves who you are"
+        ),
+    )])
+    case(_, action, _) = action
+
+
+def _with_param(
+    part: T.Any,
+    action: Action,
+    options: DocOptions,
+    default: DocQueryParam,
+) -> Action =
+    _adding(action, params=[_described(part, options, default)])
+
+
+case def _finished:
+    type(end: T.Any, action: Action, options: DocOptions) -> Action
+    case(end `isinstance` _A.Verb, action, options) =
+        _with_result(end.status, end.contentTypes, end.result, action, options)
+    case(
+        end `isinstance` _A.NoContentVerb,
+        action,
+        _,
+    ) = action._replace(response=Response(204))
+    # (Haskell's doesn't have these yet: the first result is the response, and there are notes on any others)
+    case(end `isinstance` _A.UVerb, action, options) =
+        (status, result), *others = end.results.items()
+        _adding(
+            _with_result(status, end.contentTypes, result, action, options),
+            notes=[
+                DocNote(f"Status code {code}", _examples(end.contentTypes, tp, options))
+                for code, tp in others
+            ],
+        )
+    case(end `isinstance` _A.StreamOf, action, _) = action._replace(response=action.response._replace(
+        respStatus=end.status, respTypes=allMime([end.contentType])
+    ))
+    case(_, action, _) = action
+
+
+def _with_result(
+    status: int,
+    ctypes: ContentTypes,
+    result: T.Any,
+    action: Action,
+    options: DocOptions,
+) -> Action = action._replace(response=action.response._replace(
+    respStatus=status,
+    respTypes=allMime(ctypes),
+    respBody=sampleByteStrings(ctypes, _body_type(result))[: options.maxSamples],
+    respHeaders=[
+        _sample_header(header) for header in result.headers
+    ] if result `isinstance` HeadersOf else [],
+))
+
+
+def _body_type(result: T.Any) -> T.Any = (
+    result.result if result `isinstance` HeadersOf else result
+)
+
+
+def _examples(ctypes: ContentTypes, result: T.Any, options: DocOptions) -> str[] = [
+    "\n".join(
+        _format_bodies(
+            FirstContentType(),
+            sampleByteStrings(ctypes, _body_type(result))[: options.maxSamples],
+        )
+    ).rstrip()
+]
+
+
+class PrettyJSON(JSON):
+    """
+    data PrettyJSON
+    -- JSON on several lines
+    """
+
+    @staticmethod
+    def mimeRender(x: T.Any) -> bytes = encodePretty(x)
+
+
+def pretty(api: Api[T.Any, T.Any]) -> Api[T.Any, T.Any] =
+    """
+    pretty :: Proxy api -> Proxy (Pretty api)
+    -- the same API, whose JSON is easier to read: markdown(docs(pretty(api)))
+    """
+    Several(tuple(
+        Under(tuple(map(_pretty_part, route.parts)), _pretty_part(route.endpoint))
+        for route in routesOf(api)
+    ))
+
+
+def _pretty_part(part: T.Any) -> T.Any =
+    part._replace(contentTypes=[PrettyJSON if ctype is JSON else ctype for ctype in part.contentTypes]) if (
+        part `isinstance` (_A.ReqBodyOf, _A.Verb, _A.UVerb)
+    ) else part
+
+
+# Markdown:
+
+
+@deriving(Ord, Read, Enum, Bounded)
+union ShowContentTypes:
+    """
+    data ShowContentTypes = AllContentTypes | FirstContentType
+    -- whether to say every content type that an example is the same in
+    """
+    data AllContentTypes()
+    data FirstContentType()
+
+
+data RenderingOptions(
+    requestExamples: ShowContentTypes = AllContentTypes(),
+    responseExamples: ShowContentTypes = AllContentTypes(),
+    notesHeading: Maybe[str] = nothing,
+    renderCurlBasePath: Maybe[str] = nothing,
+):
+    """
+    data RenderingOptions = RenderingOptions {_requestExamples :: ShowContentTypes, _responseExamples :: ShowContentTypes, _notesHeading :: Maybe String, _renderCurlBasePath :: Maybe String}
+    -- with a renderCurlBasePath, such as Just("http://localhost:8080"), there are
+    --  commands to try
+    """
+
+
+#: defRenderingOptions :: RenderingOptions
+defRenderingOptions: RenderingOptions = RenderingOptions()
+
+
+def markdown(api: API) -> str =
+    """
+    markdown :: API -> String
+    """
+    markdownWith(defRenderingOptions, api)
+
+
+def markdownWith(options: RenderingOptions, api: API) -> str =
+    """
+    markdownWith :: RenderingOptions -> API -> String
+    """
+    "".join(line + "\n" for line in (
+        *(
+            line
+            for intro in api.apiIntros
+            for line in _section("## " + intro.introTitle, _paragraphs(intro.introBody))
+        ),
+        *(
+            line
+            for endpoint, action in sorted(api.apiEndpoints.items(), key=.[0])
+            for line in _endpoint(options, endpoint, action)
+        ),
+    ))
+
+
+def _section(title: str, lines: str[]) -> str[] = [title, "", *lines, ""]
+
+
+def _section_of(title: str, lines: str[]) -> str[] =
+    """A section, if there's anything in it."""
+    _section(title, lines) if lines else []
+
+
+def _paragraphs(paragraphs: str[]) -> str[] = (
+    "\n\n".join(paragraphs).split("\n") if paragraphs else []
+)
+
+
+def _endpoint(options: RenderingOptions, endpoint: Endpoint, action: Action) -> str[] = [
+    f"## {verb} {showPath(endpoint.path)}",
+    "",
+    *_notes(options, action.notes),
+    *_auth(action.authInfo),
+    *_section_of("### Captures:", [f"- *{cap.capSymbol}*: {cap.capDesc}" for cap in action.captures]),
+    *_section_of("### Headers:", [
+        f"- This endpoint is sensitive to the value of the **{name.original.decode()}** HTTP header."
+        for name, _ in action.headers
+    ]),
+    *_section_of(f"### {verb} Parameters:", [line for param in action.params for line in _param(verb, param)]),
+    *maybe([], frag => _section("### Fragment:", [f"- *{frag.fragSymbol}*: {frag.fragDesc}"]), action.fragment),
+    *_request(options, action),
+    *_response(options, action.response),
+    *maybe([], base => _curl(base, endpoint, action), options.renderCurlBasePath),
+] where:
+    verb = endpoint.method.decode()
+
+
+def _notes(options: RenderingOptions, notes: DocNote[]) -> str[] = maybe(
+    lines("###"), heading => [f"### {heading}", "", *lines("####")] if notes else [], options.notesHeading
+) where:
+    lines = level => [
+        line
+        for note in notes
+        for line in _section(f"{level} {note.noteTitle}", _paragraphs(note.noteBody))
+    ]
+
+
+def _auth(infos: DocAuthentication[]) -> str[] = [
+    *_section("### Authentication", [info.authIntro for info in infos]),
+    "Clients must supply the following data",
+    "",
+    *(info.authDataRequired for info in infos),
+    "",
+] if infos else []
+
+
+def _param(verb: str, param: DocQueryParam) -> str[] = [
+    f"- {param.paramName}",
+    *(
+        [f"     - **Values**: *{', '.join(param.paramValues)}*"]
+        if param.paramValues
+        else []
+    ),
+    f"     - **Description**: {param.paramDesc}",
+    *([
+        f"     - This parameter is a **list**. All {verb} parameters with the name {param.paramName}[]"
+        + " will forward their values in a list to the handler."
+    ] if param.paramKind == List() else []),
+    *([
+        "     - This parameter is a **flag**. This means no value is expected to be associated to this parameter."
+    ] if param.paramKind == Flag() else []),
+    "",
+]
+
+
+def _request(options: RenderingOptions, action: Action) -> str[] = [
+    "### Request:",
+    "",
+    *_format_types(action.rqtypes),
+    *_format_bodies(options.requestExamples, action.rqbody),
+] if action.rqtypes or action.rqbody else []
+
+
+def _response(options: RenderingOptions, res: Response) -> str[] = [
+    "### Response:",
+    "",
+    f"- Status code {res.respStatus}",
+    f"- Headers: {\show([(name.original.decode(), given.decode()) for name, given in res.respHeaders])}",
+    "",
+    *_format_types(res.respTypes),
+    *_format_body_of(options, res.respBody),
+]
+
+
+case def _format_body_of:
+    type(options: RenderingOptions, bodies: _Body[]) -> str[]
+    case(_, []) = ["- No response body", ""]
+    case(_, [("", media, body)]) = ["- Response body as below.", *_contents(media, body)]
+    case(options, bodies) = _format_bodies(options.responseExamples, bodies)
+
+
+def _shown_media(media: MediaType) -> str = renderHeader(media).decode()
+
+
+def _format_types(types: MediaType[]) -> str[] =
+    (
+        _section(
+            "- Supported content types are:",
+            [f"    - `{_shown_media(media)}`" for media in types],
+        )
+        if types
+        else []
+    )
+
+
+def _format_bodies(shown: ShowContentTypes, bodies: _Body[]) -> str[] =
+    """Each example once, with all of the types that it's the same in."""
+    [
+        line
+        for (about, body), medias in collectby(
+            body => (body[0], body[2]), bodies, value_func=.[1]
+        ).items()
+        for line in (
+            "- {} ({}):".format(
+                about or "Example",
+                ", ".join(f"`{_shown_media(media)}`" for media in (
+                    medias if shown == AllContentTypes() else medias[:1]
+                )),
+            ),
+            *_contents(medias[0], body),
+        )
+    ]
+
+
+_LANGUAGES = frozendict({
+    "text/html": "html",
+    "application/xml": "xml",
+    "text/xml": "xml",
+    "application/json": "json",
+    "application/javascript": "javascript",
+    "text/css": "css",
+})
+
+
+def _contents(media: MediaType, body: bytes) -> str[] = [
+    "",
+    "```" + _LANGUAGES.get(_shown_media(media).split(";")[0], ""),
+    body.decode("utf-8", "replace"),
+    "```",
+    "",
+]
+
+
+def _curl(base: str, endpoint: Endpoint, action: Action) -> str[] = _section("### Sample Request:", [
+    "```bash",
+    " \\\n".join([
+        f"curl -X{endpoint.method.decode()}",
+        *(
+            f"  -H {_quoted(f'Content-Type: {_shown_media(media)}')}"
+            for _, media, _ in action.rqbody[:1]
+        ),
+        *(
+            f"  -H {_quoted(f'{name.original.decode()}: {given.decode()}')}"
+            for name, given in action.headers
+        ),
+        *(f"  -d {_quoted(body.decode())}" for _, _, body in action.rqbody[:1]),
+        f"  {base}{showPath(endpoint.path)}",
+    ]),
+    "```",
+])
+
+
+def _quoted(s: str) -> str = (
+    '"' + "".join("\\" + c if c in '"\\$`' else c for c in s) + '"'
+)
+
+
+__all__ = [
+    "docsFor",
+    "docs",
+    "pretty",
+    "PrettyJSON",
+    "markdown",
+    "markdownWith",
+    "RenderingOptions",
+    "defRenderingOptions",
+    "ShowContentTypes",
+    "AllContentTypes",
+    "FirstContentType",
+    "docsWith",
+    "docsWithIntros",
+    "docsWithOptions",
+    "ExtraInfo",
+    "extraInfo",
+    "DocOptions",
+    "defaultDocOptions",
+    "Samples",
+    "toSamples",
+    "toSample",
+    "noSamples",
+    "singleSample",
+    "samples",
+    "sampleByteString",
+    "sampleByteStrings",
+    "Endpoint",
+    "defEndpoint",
+    "showPath",
+    "API",
+    "emptyAPI",
+    "DocAuthentication",
+    "DocCapture",
+    "DocQueryParam",
+    "ParamKind",
+    "Normal",
+    "List",
+    "Flag",
+    "DocFragment",
+    "DocNote",
+    "DocIntro",
+    "Response",
+    "combineResponse",
+    "defResponse",
+    "Action",
+    "combineAction",
+    "defAction",
+    "single",
+]

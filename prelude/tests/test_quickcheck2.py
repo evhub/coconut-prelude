@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4f695380
+# __coconut_hash__ = 0xb9ba8be9
 
-# Compiled with Coconut version 3.4.0-post_dev38
+# Compiled with Coconut version 3.4.0-post_dev39
 # This file was compiled from ../../prelude-source/tests/test_quickcheck2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev38', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -499,4 +499,141 @@ def test_monadic_exceptions() -> None:  #252 (line in Coconut source)
     assert not Q.isSuccess(check(QM.monadicIO(QM.assertException(const(True), lambda: 1))))  #255 (line in Coconut source)
     assert not Q.isSuccess(check(QM.monadicIO(QM.stop(False))))  #256 (line in Coconut source)
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_monadic_exceptions)  #252 (line in Coconut source)
+
+
+class Tree(_coconut.typing.NamedTuple("Tree", [("branches", '_coconut.typing.Sequence[Branch]')])):  #259 (line in Coconut source)
+    __slots__ = ()  #259 (line in Coconut source)
+    _coconut_is_data = True  #259 (line in Coconut source)
+    __match_args__ = ('branches',)  #259 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #259 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #259 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #259 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #259 (line in Coconut source)
+    def __eq__(self, other):  #259 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #259 (line in Coconut source)
+    def __hash__(self):  #259 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #259 (line in Coconut source)
+    if not TYPE_CHECKING:  #259 (line in Coconut source)
+        branches: _coconut.typing.Sequence[Branch]  #259 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #259 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #259 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #259 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #259 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #259 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (branches,) = _coconut.data_field_getters(1)  #259 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #259 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('branches',))  #259 (line in Coconut source)
+
+
+class _coconut_union_Branch(_coconut.union_base):  #262 (line in Coconut source)
+    __slots__ = ()  #262 (line in Coconut source)
+    if TYPE_CHECKING:  #262 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Leaf], _coconut.typing.Type[Under], _coconut.typing.Type[Both]], ...]]'  #262 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Branch]]'  #262 (line in Coconut source)
+    else:  #262 (line in Coconut source)
+        _coconut_union_variants = ('Leaf', 'Under', 'Both')  #262 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('Branch'))(_coconut_union_Branch)  #262 (line in Coconut source)
+class Leaf(_coconut_union_Branch, _coconut.collections.namedtuple("Leaf", ()), _coconut.union_variant):  #263 (line in Coconut source)
+    __slots__ = ()  #263 (line in Coconut source)
+    _coconut_is_data = True  #263 (line in Coconut source)
+    __match_args__ = ()  #263 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #263 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #263 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #263 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #263 (line in Coconut source)
+    def __eq__(self, other):  #263 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #263 (line in Coconut source)
+    def __hash__(self):  #263 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #263 (line in Coconut source)
+    if not TYPE_CHECKING:  #263 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #263 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #263 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #263 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #263 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #263 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #263 (line in Coconut source)
+
+class Under(_coconut_union_Branch, _coconut.typing.NamedTuple("Under", [("tree", 'Tree')]), _coconut.union_variant):  #264 (line in Coconut source)
+    __slots__ = ()  #264 (line in Coconut source)
+    _coconut_is_data = True  #264 (line in Coconut source)
+    __match_args__ = ('tree',)  #264 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #264 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #264 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #264 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #264 (line in Coconut source)
+    def __eq__(self, other):  #264 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #264 (line in Coconut source)
+    def __hash__(self):  #264 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #264 (line in Coconut source)
+    if not TYPE_CHECKING:  #264 (line in Coconut source)
+        tree: Tree  #264 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #264 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #264 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #264 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #264 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #264 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (tree,) = _coconut.data_field_getters(1)  #264 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #264 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tree',))  #264 (line in Coconut source)
+class Both(_coconut_union_Branch, _coconut.typing.NamedTuple("Both", [("left", 'Tree'), ("right", 'Tree')]), _coconut.union_variant):  #265 (line in Coconut source)
+    __slots__ = ()  #265 (line in Coconut source)
+    _coconut_is_data = True  #265 (line in Coconut source)
+    __match_args__ = ('left', 'right')  #265 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #265 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #265 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #265 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #265 (line in Coconut source)
+    def __eq__(self, other):  #265 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #265 (line in Coconut source)
+    def __hash__(self):  #265 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #265 (line in Coconut source)
+    if not TYPE_CHECKING:  #265 (line in Coconut source)
+        left: Tree  #265 (line in Coconut source)
+        right: Tree  #265 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #265 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #265 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #265 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #265 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #265 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (left, right,) = _coconut.data_field_getters(2)  #265 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #265 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('left', 'right'))  #265 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #262 (line in Coconut source)
+    Branch = Leaf | Under | Both  #262 (line in Coconut source)
+else:  #262 (line in Coconut source)
+    _coconut_union_Branch.__union_variants__ = (Leaf, Under, Both)  #262 (line in Coconut source)
+    _coconut_union_Branch.__union__ = _coconut_union_Branch  #262 (line in Coconut source)
+    Branch = _coconut_union_Branch  #262 (line in Coconut source)
+
+def _count(tree: Tree) -> int:  #268 (line in Coconut source)
+    return 1 + sum(  #268 (line in Coconut source)
+        (_count(field) for branch in tree.branches for field in branch))  #269 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_count)  #268 (line in Coconut source)
+
+
+def test_mutually_recursive_types() -> None:  #273 (line in Coconut source)
+    sizes = [_count(run_gen(Q.arbitrary(Tree), seed)) for seed in range(200)]  #274 (line in Coconut source)
+    assert 10 < max(sizes) < 500  #275 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mutually_recursive_types)  #273 (line in Coconut source)
+
+
+def test_placeholders_are_generators() -> None:  #278 (line in Coconut source)
+    gens = [  #279 (line in Coconut source)
+        Q.resize(3, pure(1)),  #280 (line in Coconut source)
+        Q.scale((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), pure(1)),  #281 (line in Coconut source)
+        (fmap)(_coconut.operator.itemgetter((0)),  #282 (line in Coconut source)
+        Q.  #283 (line in Coconut source)
+        vectorOf(1, pure(1))),  #282 (line in Coconut source)
+        Q.suchThat(pure(1), bool)]  #283 (line in Coconut source)
+    assert [run_gen(gen) for gen in gens] == [1, 1, 1, 1]  #285 (line in Coconut source)
+    assert Q.isSuccess(check(Q.forAll(pure(1), _coconut_partial((_coconut.operator.eq), 1))))  #286 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_placeholders_are_generators)  #278 (line in Coconut source)

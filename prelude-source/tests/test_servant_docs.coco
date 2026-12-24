@@ -1,0 +1,393 @@
+"""Tests for Servant.Docs (the servant-docs package)."""
+
+import typing as T
+
+from prelude import instance, Just, mappend, Maybe
+from prelude.Network.HTTP.Types import GET
+from prelude.Servant import *
+import prelude.Servant.Docs as D
+from prelude.Servant.Docs import (
+    DocCapture,
+    DocIntro,
+    DocNote,
+    DocQueryParam,
+    docs,
+    markdown,
+    samples,
+    singleSample,
+    toSample,
+    toSamples,
+)
+from prelude.tests.helpers import raised
+
+
+union TT:
+    data TT1()
+    data TT2()
+
+    with:
+        @staticmethod
+        def __toSamples__() -> T.Any = [("eins", TT1()), ("zwei", TT2())]
+
+
+union UT:
+    data UT1()
+    data UT2()
+
+    with:
+        @staticmethod
+        def __toSamples__() -> T.Any = [("yks", UT1()), ("kaks", UT2())]
+
+
+data Num(value: int):
+    @staticmethod
+    def __toSamples__() -> T.Any = singleSample(Num(17))
+
+    def __toJSON__(self) -> int = self.value
+
+    def __toHeader__(self) -> bytes = str(self.value).encode()
+
+
+data Greet(msg: str):
+    @staticmethod
+    def __toSamples__() -> T.Any = [
+        ("If you use ?capital=true", Greet("HELLO, HASKELLER")),
+        ("If you use ?capital=false", Greet("Hello, haskeller")),
+    ]
+
+
+data Pair[A](first: A, second: bool)
+
+
+union Tree:
+    data Leaf()
+    data Node(left: Tree, right: Tree)
+
+
+class PlainGreet(Accept):
+    @staticmethod
+    def contentTypes() = PlainText.contentTypes()
+
+    @staticmethod
+    def mimeRender(x: Greet) -> bytes = f'"{x.msg}"'.encode()
+
+
+hello = (
+    "hello"
+    / Capture("name", str)
+    / Header("X-Num-Fairies", Num)
+    / QueryParam("capital", bool)
+    / Get([JSON, PlainGreet], Greet)
+)
+greet = (
+    "greet"
+    / ReqBody([JSON], Greet)
+    / Post([JSON], WithHeaders([Header("X-Example", Num)], Greet))
+)
+delete = "greet" / Capture("greetid", str) / Delete([JSON], NoContent)
+api = hello | greet | delete
+
+
+def test_samples() -> None:
+    assert toSample(type (TT; UT)) == Just((TT1(), UT1()))
+    assert toSamples(type (TT; UT; UT)) == [
+        ("eins, yks, yks", (TT1(), UT1(), UT1())),
+        ("eins, yks, kaks", (TT1(), UT1(), UT2())),
+        ("zwei, yks, yks", (TT2(), UT1(), UT1())),
+        ("eins, kaks, yks", (TT1(), UT2(), UT1())),
+        ("zwei, yks, kaks", (TT2(), UT1(), UT2())),
+        ("eins, kaks, kaks", (TT1(), UT2(), UT2())),
+        ("zwei, kaks, yks", (TT2(), UT2(), UT1())),
+        ("zwei, kaks, kaks", (TT2(), UT2(), UT2())),
+    ]
+    assert [x for _, x in toSamples(Pair[Num])] == [
+        Pair(Num(17), False), Pair(Num(17), True)
+    ]
+    assert (
+        Just(Num(17)) in [x for _, x in toSamples(Maybe[Num])]
+        and toSamples(type Num[]) == [("", [Num(17)])]
+    )
+    assert ("", Node(Leaf(), Leaf())) in toSamples(Tree)
+    assert "ToSample" in str(raised(() => toSamples(T.Dict[str, str])))
+
+
+def test_instances() -> None:
+    data Outside(x: str)
+
+    @instance(Outside)
+    class _OutsideSamples:
+        @staticmethod
+        def __toSamples__() -> T.Any = samples([Outside("a"), Outside("b")])
+
+    assert toSamples(Outside) == [("", Outside("a")), ("", Outside("b"))]
+
+
+def test_markdown() -> None:
+    options = D.defaultDocOptions._replace(described=[
+        (
+            Capture_([Lenient], "name", str),
+            DocCapture("name", "name of the person to greet"),
+        ),
+        (
+            QueryParam("capital", bool),
+            DocQueryParam("capital", ["true", "false"], "whether to shout"),
+        ),
+    ])
+    extra = D.extraInfo(
+        delete,
+        D.defAction._replace(
+            notes=[DocNote("Title", ["This is some text", "and more"])]
+        ),
+    )
+    given = D.docsWith(
+        options, [DocIntro("Introduction", ["Hello there.", "Well."])], extra, api
+    )
+    assert D.markdownWith(D.defRenderingOptions._replace(renderCurlBasePath=Just("http://localhost:80")), given) == '''\
+## Introduction
+
+Hello there.
+
+Well.
+
+## POST /greet
+
+### Request:
+
+- Supported content types are:
+
+    - `application/json;charset=utf-8`
+    - `application/json`
+
+- If you use ?capital=true (`application/json;charset=utf-8`, `application/json`):
+
+```json
+{"msg":"HELLO, HASKELLER"}
+```
+
+- If you use ?capital=false (`application/json;charset=utf-8`, `application/json`):
+
+```json
+{"msg":"Hello, haskeller"}
+```
+
+### Response:
+
+- Status code 200
+- Headers: [("X-Example","17")]
+
+- Supported content types are:
+
+    - `application/json;charset=utf-8`
+    - `application/json`
+
+- If you use ?capital=true (`application/json;charset=utf-8`, `application/json`):
+
+```json
+{"msg":"HELLO, HASKELLER"}
+```
+
+- If you use ?capital=false (`application/json;charset=utf-8`, `application/json`):
+
+```json
+{"msg":"Hello, haskeller"}
+```
+
+### Sample Request:
+
+```bash
+curl -XPOST \\
+  -H "Content-Type: application/json;charset=utf-8" \\
+  -d "{\\"msg\\":\\"HELLO, HASKELLER\\"}" \\
+  http://localhost:80/greet
+```
+
+## DELETE /greet/:greetid
+
+### Title
+
+This is some text
+
+and more
+
+### Captures:
+
+- *greetid*: str
+
+### Response:
+
+- Status code 200
+- Headers: []
+
+- Supported content types are:
+
+    - `application/json;charset=utf-8`
+    - `application/json`
+
+- Example (`application/json;charset=utf-8`, `application/json`):
+
+```json
+
+```
+
+### Sample Request:
+
+```bash
+curl -XDELETE \\
+  http://localhost:80/greet/:greetid
+```
+
+## GET /hello/:name
+
+### Captures:
+
+- *name*: name of the person to greet
+
+### Headers:
+
+- This endpoint is sensitive to the value of the **X-Num-Fairies** HTTP header.
+
+### GET Parameters:
+
+- capital
+     - **Values**: *true, false*
+     - **Description**: whether to shout
+
+
+### Response:
+
+- Status code 200
+- Headers: []
+
+- Supported content types are:
+
+    - `application/json;charset=utf-8`
+    - `application/json`
+    - `text/plain;charset=utf-8`
+
+- If you use ?capital=true (`application/json;charset=utf-8`, `application/json`):
+
+```json
+{"msg":"HELLO, HASKELLER"}
+```
+
+- If you use ?capital=true (`text/plain;charset=utf-8`):
+
+```
+"HELLO, HASKELLER"
+```
+
+- If you use ?capital=false (`application/json;charset=utf-8`, `application/json`):
+
+```json
+{"msg":"Hello, haskeller"}
+```
+
+### Sample Request:
+
+```bash
+curl -XGET \\
+  -H "X-Num-Fairies: 17" \\
+  http://localhost:80/hello/:name
+```
+
+'''
+
+
+def test_every_part() -> None:
+    parts = {
+        "all": CaptureAll("foo", int) / Get([JSON], NoContent),
+        "flag": QueryFlag("foo") / Get([JSON], NoContent),
+        "params": QueryParams("foo", int) / Get([JSON], NoContent),
+        "fragment": Fragment(int) / Get([JSON], NoContent),
+        "summary": Summary("what it's for") / PostNoContent,
+        "raw": Raw(),
+        "none": EmptyAPI(),
+        "auth": BasicAuth("the realm", Num) / GetNoContent,
+        "protect": AuthProtect("cookie", Num) / GetNoContent,
+        "address": RemoteHost() / IsSecure() / GetNoContent,
+        "stream": StreamBody(NewlineFraming, JSON, Num) / StreamGet(
+            NewlineFraming, JSON, Num
+        ),
+        "union": UVerb(GET(), [JSON], {200: Num, 404: Greet}),
+        "unknown": Header("X-None", complex) / GetNoContent,
+    }
+    # (each is a part of the documentation of all of them)
+    found = {name: markdown(docs(name / part)) for name, part in parts.items()}
+    whole = markdown(docs(reduce((|), [name / part for name, part in parts.items()])))
+    assert found["none"] == "" and all(one in whole for one in found.values())
+    assert "## GET /all/:foo\n" in found["all"] and "- *foo*: int" in found["all"]
+    assert "This parameter is a **flag**" in found["flag"] and "**Values**" not in found[
+        "flag"
+    ]
+    assert (
+        "This parameter is a **list**. All GET parameters with the name foo[] will"
+        in found["params"]
+    )
+    assert "### Fragment:\n\n- *fragment*: int" in found["fragment"]
+    assert (
+        found["summary"].startswith("## POST /summary\n\n### what it's for\n\n")
+        and "Status code 204" in found["summary"]
+    )
+    assert "Status code 200" in found["raw"] and "- No response body" in found["raw"]
+    assert (
+        "### Authentication\n\nHTTP basic authentication, for the realm.\n"
+        in found["auth"]
+        and "cookie" in found["protect"]
+    )
+    assert "### Request:" in found["stream"] and "- No response body" in found["stream"]
+    assert "### Status code 404" in found["union"] and "```json\n17\n```" in found[
+        "union"
+    ]
+    assert "HTTP header" in found["unknown"]
+
+
+def test_options_and_api() -> None:
+    first = D.RenderingOptions(D.FirstContentType(), D.FirstContentType(), Just("Notes"))
+    shown = D.markdownWith(first, docs(Summary("Hello") / hello))
+    assert (
+        "- If you use ?capital=true (`application/json;charset=utf-8`):" in shown
+        and "### Notes\n\n#### Hello" in shown
+    )
+    # (routes that are at the same place are described together)
+    both = docs("same" / Get([JSON], Greet) | "same" / Get([PlainGreet], Greet))
+    assert (
+        [*both.apiEndpoints] == [D.Endpoint(("same",), b"GET")]
+        and "text/plain" in markdown(both)
+    )
+    assert (
+        docs(api) == reduce(mappend, map(docs, [hello, greet, delete]))
+        and mappend(D.emptyAPI, both) == both
+    )
+    assert (
+        repr(D.Endpoint(("a", ":b"), b"PUT")) == '"PUT" /a/:b'
+        and repr(D.defEndpoint) == '"GET" /'
+    )
+    assert (
+        len(
+            D.docsWithOptions(greet, D.DocOptions(1))
+            .apiEndpoints[D.Endpoint(("greet",), b"POST")]
+            .rqbody
+        )
+        == 1
+    )
+    assert '{\n    "msg": "HELLO, HASKELLER"\n}' in markdown(docs(D.pretty(greet)))
+    assert "isn't in the API" in str(
+        raised(
+            () => D.docsWith(
+                D.defaultDocOptions, [], D.extraInfo(greet, D.defAction), hello
+            )
+        )
+    )
+
+
+def test_ones_own_parts() -> None:
+    class Versioned(Combinator[T.Tuple[()], T.Tuple[()]]):
+        serverArgs = 0
+        clientArgs = 0
+
+        def __docsFor__(self, endpoint: D.Endpoint, action: D.Action, _: D.DocOptions) -> (D.Endpoint; D.Action) = (
+            endpoint._replace(path=("v1", *endpoint.path)), action._replace(notes=[DocNote("Versioned", [])])
+        )
+
+    shown = markdown(docs(Versioned() / "a" / GetNoContent))
+    assert shown.startswith("## GET /v1/a\n\n### Versioned\n")

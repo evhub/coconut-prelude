@@ -1,0 +1,384 @@
+"""
+Data.OpenApi.Schema.Validation: whether values fit their types' schemas, such as
+in tests (see also Servant.OpenApi.Test):
+
+    prop("User", forAll(arbitrary(User), x => validateToJSON(User, x) == []))
+
+Strings aren't checked against a schema's pattern unless a checker is given,
+which can be lambda pattern, s -> re.search(pattern, s) is not None.
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Data.Aeson import (
+    Array,
+    Bool,
+    encode,
+    encodePretty,
+    Null,
+    Number,
+    Object,
+    String,
+    toJSON,
+    Value,
+)
+from prelude.Data.OpenApi.Declare import runDeclare
+from prelude.Data.OpenApi.Internal import (
+    Definitions,
+    Discriminator,
+    OpenApiArray,
+    OpenApiBoolean,
+    OpenApiInteger,
+    OpenApiNull,
+    OpenApiNumber,
+    OpenApiObject,
+    OpenApiString,
+    OpenApiType,
+    Ref,
+    Referenced,
+    Schema,
+)
+from prelude.Data.OpenApi.Schema import declareSchema
+
+#: type ValidationError = String
+type ValidationError = str
+type _Checker = (str, str) -> bool
+
+
+def validateToJSON(tp: T.Any, x: T.Any) -> ValidationError[] =
+    """
+    validateToJSON :: (ToJSON a, ToSchema a) => a -> [ValidationError]
+    -- what's wrong with x's JSON, for something of type tp
+    """
+    validateToJSONWithPatternChecker(_unchecked, tp, x)
+
+
+def _unchecked(_pattern: str, _s: str) -> bool = True
+
+
+def validateToJSONWithPatternChecker(
+    checker: _Checker,
+    tp: T.Any,
+    x: T.Any,
+) -> ValidationError[] =
+    """
+    validateToJSONWithPatternChecker :: (ToJSON a, ToSchema a) => (Pattern -> Text -> Bool) -> a -> [ValidationError]
+    """
+    validateJSONWithPatternChecker(checker, definitions, schema, toJSON(x)) where:
+        definitions, schema = runDeclare(declareSchema(tp))
+
+
+def validatePrettyToJSON(tp: T.Any, x: T.Any) -> Maybe[str] =
+    """
+    validatePrettyToJSON :: (ToJSON a, ToSchema a) => a -> Maybe String
+    -- an explanation, if there's anything wrong
+    """
+    renderValidationErrors(validateToJSON$(tp), tp, x)
+
+
+def renderValidationErrors(
+    func: T.Any -> ValidationError[],
+    tp: T.Any,
+    x: T.Any,
+) -> Maybe[str] =
+    """
+    renderValidationErrors :: (ToJSON a, ToSchema a) => (a -> [ValidationError]) -> a -> Maybe String
+    """
+    Just("\n".join([
+        "Validation against the schema fails:",
+        *("  * " + error for error in errors),
+        "",
+        "JSON value:",
+        encodePretty(x).decode(),
+        "",
+        "Schema:",
+        encodePretty(schema).decode(),
+        "",
+        "Schemas that it refers to:",
+        encodePretty(definitions).decode(),
+        "",
+    ])) if errors else nothing where:
+        errors = func(x)
+        definitions, schema = runDeclare(declareSchema(tp))
+
+
+def validateJSON(
+    definitions: Definitions[Schema],
+    schema: Schema,
+    value: Value,
+) -> ValidationError[] =
+    """
+    validateJSON :: Definitions Schema -> Schema -> Value -> [ValidationError]
+    """
+    validateJSONWithPatternChecker(_unchecked, definitions, schema, value)
+
+
+def validateJSONWithPatternChecker(
+    checker: _Checker,
+    definitions: Definitions[Schema],
+    schema: Schema,
+    value: Value,
+) -> ValidationError[] =
+    """
+    validateJSONWithPatternChecker :: (Pattern -> Text -> Bool) -> Definitions Schema -> Schema -> Value -> [ValidationError]
+    """
+    list(_errors(Config(checker, definitions), schema, value))
+
+
+data Config(
+    configPatternChecker: _Checker = _unchecked,
+    configDefinitions: Definitions[Schema] = frozendict(),
+):
+    """
+    data Config = Config {configPatternChecker :: Pattern -> Text -> Bool, configDefinitions :: Definitions Schema}
+    """
+
+
+def _show(json: Value) -> str = encode(json).decode()
+
+
+case def _errors:
+    type(config: Config, schema: Referenced[Schema], value: Value) -> str$[]
+    case(config, Ref(name, _), value if name in config.configDefinitions) =
+        _errors(config, config.configDefinitions[name], value)
+    case(_, Ref(name, _), _) = [f"unknown schema {name!r}"]
+    case(config, schema, value) = _type_errors(config, T.cast(Schema, schema), value) :: _enum_errors(
+        T.cast(Schema, schema), value
+    )
+
+
+def _enum_errors(schema: Schema, value: Value) -> str$[] =
+    [
+        f"expected one of {_show(toJSON(schema.enum_))} but got {_show(value)}"
+    ] if schema.enum_ is not None and value not in map(toJSON, schema.enum_) else []
+
+
+def _type_errors(config: Config, schema: Schema, value: Value) -> str$[]:
+    if schema.oneOf is not None:
+        fitting = [
+            variant
+            for variant in schema.oneOf
+            if not any(True for _ in _errors(config, variant, value))
+        ]
+        return [] if len(fitting) == 1 else [
+            f"Value matches more than one of 'oneOf' schemas: {_show(value)}" if fitting
+            else f"Value not valid under any of 'oneOf' schemas: {_show(value)}"
+        ]
+    if schema.anyOf is not None:
+        return [] if any(not any(True for _ in _errors(config, variant, value)) for variant in schema.anyOf) else [
+            f"Value not valid under any of 'anyOf' schemas: {_show(value)}"
+        ]
+    if schema.allOf is not None:
+        return [error for part in schema.allOf for error in _errors(config, part, value)]
+    if value == Null() and schema.nullable:
+        return []
+    return _value_errors(config, schema, schema.type_, value)
+
+
+case def _value_errors:
+    type(config: Config, schema: Schema, tp: OpenApiType?, value: Value) -> str$[]
+    case(_, _, None | OpenApiNull(), Null()) = []
+    case(_, _, None | OpenApiBoolean(), Bool(_)) = []
+    case(_, schema, OpenApiInteger(), Number(n) if _exactly(n).denominator != 1) =
+        ["not an integer"] :: _number_errors(schema, n)
+    case(
+        _,
+        schema,
+        None | OpenApiInteger() | OpenApiNumber(),
+        Number(n),
+    ) = _number_errors(schema, n)
+    case(
+        config,
+        schema,
+        None | OpenApiString(),
+        String(s),
+    ) = _string_errors(config, schema, s)
+    case(
+        config,
+        schema,
+        None | OpenApiArray(),
+        Array(elements),
+    ) = _array_errors(config, schema, elements)
+    case(
+        config,
+        schema,
+        None | OpenApiObject(),
+        Object(items),
+    ) = _object_errors(config, schema, items)
+    case(_, _, tp, value) = [
+        f"expected JSON value of type {type(tp).__name__}, but got {_show(value)}"
+    ]
+
+
+def _exactly(n: T.Any) -> _Fraction = _Fraction(str(n))
+
+
+def _failing(*checks: (bool; str)) -> str[] = [error for failed, error in checks if failed]
+
+
+def _number_errors(schema: Schema, n: T.Any) -> str[] = _failing(
+    (
+        most is not None and (n >= most if schema.exclusiveMaximum else n > most),
+        f"value {n} exceeds maximum (should be {'<' if schema.exclusiveMaximum else '<='}{most})",
+    ),
+    (
+        least is not None and (n <= least if schema.exclusiveMinimum else n < least),
+        f"value {n} falls below minimum (should be {'>' if schema.exclusiveMinimum else '>='}{least})",
+    ),
+    (
+        schema.multipleOf is not None and (_exactly(n) / _exactly(schema.multipleOf)).denominator != 1,
+        f"expected a multiple of {schema.multipleOf} but got {n}",
+    ),
+) where:
+    most, least = schema.maximum_, schema.minimum_
+
+
+def _string_errors(config: Config, schema: Schema, s: str) -> str[] = _failing(
+    (
+        schema.maxLength is not None and len(s) > schema.maxLength,
+        f"string is too long (length should be <={schema.maxLength})",
+    ),
+    (
+        schema.minLength is not None and len(s) < schema.minLength,
+        f"string is too short (length should be >={schema.minLength})",
+    ),
+    (
+        schema.pattern is not None and not config.configPatternChecker(
+            schema.pattern, s
+        ),
+        f"string does not match pattern {schema.pattern!r}",
+    ),
+)
+
+
+def _array_errors(config: Config, schema: Schema, elements: Value[]) -> str$[] = _failing(
+    (
+        schema.maxItems is not None and len(elements) > schema.maxItems,
+        f"array exceeds maximum size (should be <={schema.maxItems})",
+    ),
+    (
+        schema.minItems is not None and len(elements) < schema.minItems,
+        f"array is too short (size should be >={schema.minItems})",
+    ),
+    (
+        bool(schema.uniqueItems) and len(set(map(encode, elements))) != len(elements),
+        "array is expected to contain unique items, but it does not",
+    ),
+) :: _element_errors(config, schema.items, elements)
+
+
+case def _element_errors:
+    type(config: Config, items: T.Any, elements: Value[]) -> str$[]
+    case(_, None, _) = []
+    case(config, items `isinstance` (Schema, Ref), elements) =
+        (error for x in elements for error in _errors(config, items, x))
+    case(config, items, elements) = _failing((
+        len(items) != len(elements),
+        f"array size is invalid (should be exactly {len(items)})",
+    )) :: (error for item, x in zip(items, elements) for error in _errors(config, item, x))
+
+
+def _object_errors(
+    config: Config,
+    schema: Schema,
+    items: T.Mapping[str, Value],
+) -> str$[] =
+    _discriminated(config, schema.discriminator, items) if schema.discriminator is not None else _failing(
+        (
+            schema.maxProperties is not None and len(items) > schema.maxProperties,
+            f"object size exceeds maximum (total number of properties should be <={schema.maxProperties})",
+        ),
+        (
+            schema.minProperties is not None and len(items) < schema.minProperties,
+            f"object size is too small (total number of properties should be >={schema.minProperties})",
+        ),
+        *((
+            name not in items,
+            f"property {name!r} is required, but not found in {_show(Object(items))}",
+        ) for name in schema.required),
+    ) :: (
+        error for key, x in items.items()
+        # (null is fine for something that needn't be there)
+        if x != Null() or key in schema.required
+        for error in _property_errors(config, schema, key, x)
+    )
+
+
+def _discriminated(
+    config: Config,
+    by: Discriminator,
+    items: T.Mapping[str, Value],
+) -> str$[] =
+    match items.get(by.propertyName):
+        case String(name) = _errors(config, Ref(by.mapping.get(name, name)), Object(items))
+        case None = [f"discriminator property {by.propertyName!r} is missing"]
+        case other = [f"failed to parse discriminator property {by.propertyName!r}: {_show(other)}"]
+
+
+def _property_errors(config: Config, schema: Schema, key: str, x: Value) -> str$[] =
+    _errors(config, schema.properties[key], x) if key in schema.properties else _additional_errors(
+        config,
+        schema.additionalProperties ?? (True if _is_anything(schema) else None),
+        key,
+        x,
+    )
+
+
+def _is_anything(schema: Schema) -> bool = schema.type_ is None and not schema.properties
+
+
+case def _additional_errors:
+    type(config: Config, allowed: T.Any, key: str, x: Value) -> str$[]
+    case(_, True, _, _) = []
+    case(_, False, key, _) = [
+        f"additionalProperties=false but extra property {key!r} found"
+    ]
+    case(_, None, key, _) = [
+        f"property {key!r} is found in JSON value, but it is not mentioned in the schema"
+    ]
+    case(config, schema, _, x) = _errors(config, T.cast(Schema, schema), x)
+
+
+def inferSchemaTypes(schema: Schema) -> OpenApiType[] =
+    """
+    inferSchemaTypes :: Schema -> [OpenApiType]
+    -- what a schema without a type could be of, from what else it has
+    """
+    [tp for tp, names in (
+        (OpenApiArray(), ("items", "maxItems", "minItems", "uniqueItems")),
+        (
+            OpenApiInteger(),
+            (
+                "exclusiveMaximum",
+                "exclusiveMinimum",
+                "maximum_",
+                "minimum_",
+                "multipleOf",
+            ),
+        ),
+        (OpenApiString(), ("maxLength", "minLength", "pattern")),
+        (
+            OpenApiObject(),
+            (
+                "additionalProperties",
+                "maxProperties",
+                "minProperties",
+                "properties",
+                "required",
+            ),
+        ),
+    ) if any(getattr(schema, name) != Schema._field_defaults[name] for name in names)]
+
+
+__all__ = [
+    "ValidationError",
+    "validateToJSON",
+    "validateToJSONWithPatternChecker",
+    "validatePrettyToJSON",
+    "renderValidationErrors",
+    "validateJSON",
+    "validateJSONWithPatternChecker",
+    "inferSchemaTypes",
+]

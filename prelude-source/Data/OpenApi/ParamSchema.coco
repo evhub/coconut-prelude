@@ -1,0 +1,204 @@
+"""
+Data.OpenApi.ParamSchema: the schemas of types that are written as plain text,
+which parameters and headers are, and which don't refer to any others.
+"""
+
+import typing as T
+from collections import abc as _abc
+from fractions import Fraction as _Fraction
+
+from prelude.base.deriving import constructors_of
+from prelude.base.enum import maxBound, minBound
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Maybe
+from prelude.Data.Fixed import Fixed, resolution
+from prelude.Data.Int import FixedInt
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Monoid import All, Any
+from prelude.Data.OpenApi.Internal import (
+    OpenApiArray,
+    OpenApiBoolean,
+    OpenApiInteger,
+    OpenApiNumber,
+    OpenApiString,
+    Schema,
+)
+from prelude.Data.OpenApi.SchemaOptions import optionsOf, SchemaOptions
+from prelude.Data.Scientific import Scientific
+from prelude.Data.Sequence import Seq
+from prelude.Data.Time import (
+    Day,
+    DiffTime,
+    LocalTime,
+    NominalDiffTime,
+    TimeOfDay,
+    UTCTime,
+    ZonedTime,
+)
+from prelude.Data.UUID import UUID
+from prelude.Data.Version import Version
+from prelude.Numeric.Natural import Natural
+from prelude.Web.Cookie import SetCookie
+from prelude.util import field_types, type_parts
+
+#: binarySchema :: Schema
+binarySchema: Schema = Schema(OpenApiString(), "binary")
+#: byteSchema :: Schema
+byteSchema: Schema = Schema(OpenApiString(), "byte")
+#: passwordSchema :: Schema
+passwordSchema: Schema = Schema(OpenApiString(), "password")
+
+
+def toParamSchema(tp: T.Any) -> Schema =
+    """
+    toParamSchema :: ToParamSchema a => Proxy a -> Schema
+    -- define a __toParamSchema__, a static or class method that's given the
+    --  type's arguments, for other ones. A data type that has one field has the
+    --  field's, and a union without any is one of its variants' names.
+    """
+    genericToParamSchema(optionsOf(type_parts(tp)[0]), tp)
+
+
+def genericToParamSchema(opts: SchemaOptions, tp: T.Any) -> Schema =
+    """
+    genericToParamSchema :: (Generic a, GToParamSchema (Rep a)) => SchemaOptions -> Proxy a -> Schema
+    """
+    _param(origin, args, tp, opts) where:
+        origin, args = type_parts(tp)
+
+
+# (their formats are only the size of what they have to be stored in)
+_FORMATS = frozendict(
+    {"Int32": "int32", "Word32": "int32", "Int64": "int64", "Word64": "int64"}
+)
+_LISTS = (list, _abc.Sequence, _abc.Iterable, Seq, NonEmpty)
+_SETS = (frozenset, set, _abc.Set)
+_TIMES = frozendict({
+    Day: "date",
+    TimeOfDay: "hh:MM:ss",
+    LocalTime: "yyyy-mm-ddThh:MM:ss",
+    ZonedTime: "date-time",
+    UTCTime: "yyyy-mm-ddThh:MM:ssZ",
+})
+
+
+def is_basic(origin: T.Any) -> bool =
+    """Whether a type's JSON is a single value too, which has the same schema."""
+    origin in (bytes, str, bool, All, Any, int, float, Scientific, NominalDiffTime, DiffTime, UUID, Version, *_TIMES) or any(
+        origin `is_subtype` tp for tp in (Natural, FixedInt, Fixed)
+    )
+
+
+def is_subtype(origin: T.Any, tp: type) -> bool = (
+    origin `isinstance` type and origin `issubclass` tp
+)
+
+
+case def _param:
+    type(
+        origin: T.Any,
+        args: T.Tuple[T.Any, ...],
+        tp: T.Any,
+        opts: SchemaOptions,
+    ) -> Schema
+    case(
+        origin,
+        args,
+        _,
+        _ if origin `defines` "__toParamSchema__"
+    ) = method(origin, "__toParamSchema__")(*args)
+    case(==str, _, _, _) = Schema(OpenApiString())
+    case(origin, _, _, _ if origin in (bool, All, Any)) = Schema(OpenApiBoolean())
+    case(==int, _, _, _) = Schema(OpenApiInteger())
+    case(==float, _, _, _) = Schema(OpenApiNumber(), "double")
+    case(==Natural, _, _, _) = Schema(
+        OpenApiInteger(), minimum_=0, exclusiveMinimum=False
+    )
+    case(origin `is_subtype` FixedInt, _, _, _) =
+        toParamSchemaBoundedIntegral(origin)._replace(
+            format=_FORMATS.get(origin.__name__)
+        )
+    case(==Scientific, _, _, _) = Schema(OpenApiNumber())
+    case(
+        origin,
+        _,
+        _,
+        _ if origin in (NominalDiffTime, DiffTime)
+    ) = Schema(OpenApiNumber(), multipleOf=1e-12)
+    case(origin `is_subtype` Fixed, _, _, _) = Schema(
+        OpenApiNumber(), multipleOf=1 / resolution(origin)
+    )
+    case(origin, _, _, _ if origin in _TIMES) = Schema(OpenApiString(), _TIMES[origin])
+    case(==UUID, _, _, _) = Schema(OpenApiString(), "uuid")
+    case(==Version, _, _, _) = Schema(OpenApiString(), pattern=r"^\d+(\.\d+)*$")
+    case(==SetCookie, _, _, _) = Schema(OpenApiString())
+    case(origin, (elem,), _, _ if origin in _LISTS) = Schema(
+        OpenApiArray(), items=toParamSchema(elem)
+    )
+    case(==tuple, (elem, ==Ellipsis), _, _) = Schema(
+        OpenApiArray(), items=toParamSchema(elem)
+    )
+    case(origin, (elem,), _, _ if origin in _SETS) =
+        Schema(OpenApiArray(), items=toParamSchema(elem), uniqueItems=True)
+    case(==tuple, (), _, _) = Schema(OpenApiString(), enum_=["_"])
+    case(origin, (inner,), _, _ if origin is Maybe) = toParamSchema(inner)
+    case(origin, _, tp, _ if origin in (bytes, _Fraction)):
+        raise TypeError(
+            f"there's no schema for {tp.__name__}: make a type of its own for what it means,"
+            + " whose schema can be binarySchema or byteSchema"
+        )
+    case(origin `is_subtype` Wrapper, args, _, _) = toParamSchema(
+        wrapped_type(origin, args)
+    )
+    case(origin, args, _, _ if _is_unary(origin)) = toParamSchema(
+        wrapped_type(origin, args)
+    )
+    case(
+        origin,
+        _,
+        _,
+        opts
+        if constructors_of(origin)
+        and not any(con._fields for con in constructors_of(origin))
+    ) =
+        Schema(OpenApiString(), enum_=[
+            opts.constructorTagModifier(con.__name__) for con in constructors_of(origin)
+        ])
+    case(_, _, tp, _) = noInstance("ToParamSchema", tp)
+
+
+def _is_unary(origin: T.Any) -> bool = (
+    origin `hasattr` "_fields" and len(origin._fields) == 1
+)
+
+
+def wrapped_type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> T.Any =
+    """The type of the only field that a type has."""
+    (
+        field_types(origin, args).values()
+        |> iter
+        |> next
+    )
+
+
+def toParamSchemaBoundedIntegral(tp: T.Any) -> Schema =
+    """
+    toParamSchemaBoundedIntegral :: (Bounded a, Integral a) => Proxy a -> Schema
+    """
+    Schema(OpenApiInteger(), minimum_=int(minBound(tp)), maximum_=int(maxBound(tp)))
+
+
+#: toSchemaBoundedIntegral :: (Bounded a, Integral a) => Proxy a -> Schema
+toSchemaBoundedIntegral = toParamSchemaBoundedIntegral
+
+
+__all__ = [
+    "toParamSchemaBoundedIntegral",
+    "toParamSchema",
+    "genericToParamSchema",
+    "toSchemaBoundedIntegral",
+    "binarySchema",
+    "byteSchema",
+    "passwordSchema",
+]

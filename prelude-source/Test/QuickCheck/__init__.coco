@@ -122,21 +122,21 @@ def resize[A](n: int, g: Gen[A]) -> Gen[A] =
     """
     resize :: Int -> Gen a -> Gen a
     """
-    Gen((_, r) => g.run(n, r))
+    Gen((_, r) => asGen(g).run(n, r))
 
 
 def scale[A](func: int -> int, g: Gen[A]) -> Gen[A] =
     """
     scale :: (Int -> Int) -> Gen a -> Gen a
     """
-    Gen((n, r) => g.run(func(n), r))
+    Gen((n, r) => asGen(g).run(func(n), r))
 
 
 def vectorOf[A](k: int, g: Gen[A]) -> Gen[T.List[A]] =
     """
     vectorOf :: Int -> Gen a -> Gen [a]
     """
-    Gen((n, r) => [g.run(n, r) for _ in range(k)])
+    Gen((n, r) => [asGen(g).run(n, r) for _ in range(k)])
 
 
 def listOf[A](g: Gen[A]) -> Gen[T.List[A]] =
@@ -158,7 +158,7 @@ def listOf1[A](g: Gen[A]) -> Gen[T.List[A]] =
 def _such_that(g: Gen, pred: T.Any -> bool, n: int, r: _random.Random) -> T.Any =
     (
         iterate(k => k + 1, n)
-        |> fmap$(k => g.run(k, r))
+        |> fmap$(k => asGen(g).run(k, r))
         |> filter$(pred)
         |> next
     )
@@ -177,7 +177,7 @@ def suchThatMaybe[A](g: Gen[A], pred: A -> bool) -> Gen[Maybe[A]] =
     suchThatMaybe :: Gen a -> (a -> Bool) -> Gen (Maybe a)
     -- like suchThat, but gives up (with Nothing) after a few tries
     """
-    Gen((n, r) => find(pred, map(k => g.run(k, r), range(n, 2 * n + 20))))
+    Gen((n, r) => find(pred, map(k => asGen(g).run(k, r), range(n, 2 * n + 20))))
 
 
 def sublistOf[A](xs: A$[]) -> Gen[T.List[A]] =
@@ -235,9 +235,39 @@ def _arbitrary_char(n: int, r: _random.Random) -> str =
 
 
 def _mentions(tp: T.Any, owner: T.Any) -> bool =
-    """Whether a field of type tp can hold an owner."""
-    origin is owner or _builtins.any(arg `_mentions` owner for arg in args) where:
-        origin, args = type_parts(tp)
+    """Whether a field of type tp can hold an owner, however far inside."""
+    owner in _types_inside(tp)
+
+
+@memoize(1024)
+def _types_inside(tp: T.Any) -> frozenset[T.Any] = _types_within([tp], frozenset())
+
+
+case def _types_within:
+    """The types that are parts of some, or in the fields of their parts, and those that are known already."""
+    type(tps: T.Any[], known: frozenset[T.Any]) -> frozenset[T.Any]
+    case([], known) = known
+    case(tps, known) =
+        parts = [type_parts(tp) for tp in tps if not tp `isinstance` list]
+        new = frozenset(origin for origin, _ in parts) - known
+        _types_within(
+            [
+                *(arg for _, args in parts for arg in args),
+                *(
+                    field
+                    for origin, args in dict(parts).items()
+                    # (one that makes its own values has to see to their size too)
+                    if origin in new and origin `isinstance` type and not origin `defines` "__arbitrary__"
+                    for con in (
+                        (origin,)
+                        if origin `hasattr` "_fields"
+                        else _union_variants(origin)
+                    )
+                    for field in field_types(con, args, origin).values()
+                ),
+            ],
+            known | new,
+        )
 
 
 def _arbitrary_data(cls: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any) -> Gen =
@@ -677,7 +707,7 @@ def _for_all_rose(
     r: _random.Random,
 ) -> _Rose =
     _rose_for(shrinker, func, show_arg, n, r.getrandbits(64), x) where:
-        x = gen.run(n, r)
+        x = asGen(gen).run(n, r)
 
 
 def forAllShrinkShow(

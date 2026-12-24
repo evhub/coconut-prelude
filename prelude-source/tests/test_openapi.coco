@@ -1,0 +1,829 @@
+"""Tests for Data.OpenApi (the openapi3 package), with its tests' documents."""
+
+import json
+import re
+import typing as T
+
+from prelude import (
+    Bounded,
+    deriving,
+    Either,
+    Enum,
+    instance,
+    Just,
+    Left,
+    mappend,
+    Maybe,
+    nothing,
+    Right,
+)
+from prelude.base.io import unIO
+from prelude.Control.Lens import field, over, toListOf
+import prelude.Data.Aeson as A
+from prelude.Data.Int import Int64, Int8
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Monoid import Sum
+from prelude.Data.OpenApi import *
+from prelude.Data.OpenApi.Schema.Generator import validateFromJSON
+from prelude.Data.Scientific import Scientific
+from prelude.Data.Time import Day, TimeOfDay, UTCTime, ZonedTime
+from prelude.Data.UUID import UUID
+from prelude.Data.Version import Version
+from prelude.Data.Word import Word32, Word64, Word8
+from prelude.Numeric.Natural import Natural
+from prelude.Test.QuickCheck import arbitrary, forAll, quickCheckResult, isSuccess
+from prelude.tests.helpers import raised
+
+
+def as_json(x: T.Any) -> T.Any = json.loads(A.encode(x))
+
+
+def round_trip(tp: T.Any, x: T.Any, expected: T.Any) -> None:
+    assert as_json(x) == expected
+    assert A.eitherDecode(tp, json.dumps(expected)) == Right(x)
+
+
+text = Schema(OpenApiString())
+number = {"type": "number", "format": "double"}
+
+# The types of openapi3's tests:
+
+
+@deriving(Enum, Bounded)
+union Color:
+    data Red()
+    data Green()
+    data Blue()
+
+
+@A.deriveJSON(
+    A.defaultOptions._replace(
+        constructorTagModifier=.lower() <.. .removeprefix("Status")
+    )
+)
+union Status:
+    data StatusOk()
+    data StatusError()
+
+
+data Paint(color: Color)
+
+@A.deriveJSON(A.defaultOptions._replace(unwrapUnaryRecords=True))
+data Email(getEmail: str)
+
+data Person(
+    name: str,
+    phone: int,
+    email: Maybe[str],
+    nickname: str = "",
+    age: int? = None,
+)
+
+@A.deriveJSON(
+    A.defaultOptions._replace(fieldLabelModifier=.lower() <.. .removeprefix("point"))
+)
+data Point(pointX: float, pointY: float)
+
+data Player(position: Point)
+
+
+union Character:
+    data PC(player: Player)
+    data NPC(npcName: str, npcPosition: Point)
+
+
+@deriveSchema(defaultSchemaOptions._replace(datatypeNameModifier=.removeprefix("My")))
+data MyRoseTree(root: str, trees: MyRoseTree[])
+
+
+union Light:
+    data NoLight()
+    data LightFreq(frequency: float)
+    data LightColor(color: Color)
+
+
+@A.deriveJSON(A.defaultOptions._replace(sumEncoding=A.ObjectWithSingleField()))
+union Light1:
+    data NoLight1()
+    data LightColor1(color: Color)
+
+
+@A.deriveJSON(A.defaultOptions._replace(sumEncoding=A.UntaggedValue()))
+union Light2:
+    data NoLight2()
+    data LightColor2(color: Color)
+
+
+@A.deriveJSON(A.defaultOptions._replace(sumEncoding=A.TwoElemArray()))
+union Light3:
+    data NoLight3()
+    data LightColor3(color: Color)
+
+
+union Predicate:
+    data PredicateNoun(noun: Noun)
+    data PredicateOmitted(omitted: Omitted)
+
+
+data Noun(nounSurf: LangWord, nounModify: Modifier[])
+
+data LangWord(langWordSurf: str, langWordBase: str)
+
+
+union Modifier:
+    data ModifierNoun(noun: Noun)
+    data ModifierOmitted(omitted: Omitted)
+
+
+data Omitted(omittedModify: Modifier[])
+
+data Box[A](contents: A, more: Box[A]?)
+
+
+data ButtonImages(images: T.Mapping[Color, str]):
+    def __toJSON__(self) = self.images
+
+    @staticmethod
+    def __parseJSON__(v: A.Value) -> Either = (
+        A.parseJSON(T.Mapping[Color, str], v) |> fmap$(ButtonImages)
+    )
+
+    @classmethod
+    def __declareNamedSchema__(cls) -> Declare[NamedSchema] = genericDeclareNamedSchemaNewtype(
+        defaultSchemaOptions, declareSchemaBoundedEnumKeyMapping, cls
+    )
+
+
+color_json = {"type": "string", "enum": ["Red", "Green", "Blue"]}
+
+
+def ref(name: str) -> T.Dict[str, str] = {"$ref": "#/components/schemas/" + name}
+
+
+def tagged(name: str, **properties: T.Any) -> T.Dict[str, T.Any] = {
+    "title": name,
+    "type": "object",
+    "properties": {**properties, "tag": {"type": "string", "enum": [name]}},
+    "required": [*properties, "tag"],
+}
+
+
+def test_schemas_of_types() -> None:
+    point = {
+        "type": "object",
+        "properties": {"x": number, "y": number},
+        "required": ["x", "y"],
+    }
+    assert as_json(toSchema(Color)) == color_json
+    assert as_json(toSchema(Status)) == {"type": "string", "enum": ["ok", "error"]}
+    assert as_json(toSchema(Paint)) == {
+        "type": "object", "properties": {"color": ref("Color")}, "required": ["color"]
+    }
+    assert as_json(toSchema(Email)) == {"type": "string"}
+    assert as_json(toSchema(Point)) == point
+    # (what can be left out isn't required, and defaults are there)
+    assert as_json(toSchema(Person)) == {
+        "type": "object",
+        "properties": {
+            "name": {"type": "string"},
+            "phone": {"type": "integer"},
+            "email": {"type": "string"},
+            "nickname": {"type": "string", "default": ""},
+            "age": {"type": "integer"},
+        },
+        "required": ["name", "phone"],
+    }
+    assert as_json(toSchema(Character)) == {"oneOf": [
+        tagged("PC", player=ref("Player")),
+        tagged("NPC", npcName={"type": "string"}, npcPosition=ref("Point")),
+    ]}
+    assert as_json(toSchema(MyRoseTree)) == {
+        "type": "object",
+        "properties": {
+            "root": {"type": "string"},
+            "trees": {"type": "array", "items": ref("RoseTree")},
+        },
+        "required": ["root", "trees"],
+    }
+    assert as_json(toSchema(ButtonImages)) == {
+        "type": "object",
+        "properties": {name: {"type": "string"} for name in ("Red", "Green", "Blue")},
+    }
+    assert as_json(toSchema(type (int; str))) == {
+        "type": "array", "items": [{"type": "integer"}, {"type": "string"}], "minItems": 2, "maxItems": 2
+    }
+
+
+def test_other_encodings() -> None:
+    color = {
+        "type": "object", "properties": {"color": ref("Color")}, "required": ["color"]
+    }
+    assert as_json(toSchema(Light)) == {"oneOf": [
+        tagged("NoLight"),
+        tagged("LightFreq", frequency=number),
+        tagged("LightColor", color=ref("Color")),
+    ]}
+    nothing_there = {"type": "array", "items": {}, "maxItems": 0, "example": []}
+    assert as_json(toSchema(Light1)) == {"oneOf": [
+        {
+            "title": name,
+            "type": "object",
+            "properties": {name: inner},
+            "required": [name],
+        }
+        for name, inner in (("NoLight1", nothing_there), ("LightColor1", color))
+    ]}
+    assert as_json(toSchema(Light2)) == {"oneOf": [
+        {"title": "NoLight2", "type": "string", "enum": ["NoLight2"]},
+        {"title": "LightColor2", **color},
+    ]}
+    assert as_json(toSchema(type Either[int, str])) == {"oneOf": [
+        {
+            "title": name,
+            "type": "object",
+            "properties": {name: {"type": tp}},
+            "required": [name],
+        }
+        for name, tp in (("Left", "integer"), ("Right", "string"))
+    ]}
+
+
+def test_simple_types() -> None:
+    assert [as_json(toSchema(tp)) for tp in (Int8, Int64, Word32, Natural, Scientific, T.Any, None, TimeOfDay)] == [
+        {"type": "integer", "minimum": -128, "maximum": 127},
+        {"type": "integer", "format": "int64", "minimum": -2**63, "maximum": 2**63 - 1},
+        {"type": "integer", "format": "int32", "minimum": 0, "maximum": 2**32 - 1},
+        {"type": "integer", "minimum": 0, "exclusiveMinimum": False},
+        {"type": "number"},
+        {},
+        {"type": "null"},
+        {"type": "string", "format": "hh:MM:ss", "example": "12:33:15"},
+    ]
+    assert as_json(toSchema(UTCTime))["example"] == "2016-07-22T00:00:00Z"
+    assert as_json(toSchema(ZonedTime))["example"] == "2016-07-22T07:40:00+03:00"
+    assert as_json(toSchema(T.Mapping[str, int])) == {
+        "type": "object", "additionalProperties": {"type": "integer"}
+    }
+    assert as_json(toSchema(T.Mapping[Color, int])) == {
+        "type": "object", "additionalProperties": {"type": "integer"}
+    }
+    assert as_json(toSchema(T.Mapping[Point, int]))["type"] == "array"
+    assert as_json(toSchema(frozenset[int])) == {
+        "type": "array", "items": {"type": "integer"}, "uniqueItems": True
+    }
+    assert as_json(toSchema(NonEmpty[int])) == {
+        "type": "array", "items": {"type": "integer"}, "minItems": 1
+    }
+    assert as_json(toSchema(Sum[int])) == {"type": "integer"}
+    assert as_json(toSchema(type int | str)) == {
+        "anyOf": [{"type": "integer"}, {"type": "string"}]
+    }
+
+
+def test_names_and_references() -> None:
+    names = [schemaName(tp) for tp in (str, type (int; float), Person, Maybe[Person], MyRoseTree, Box[int], Box[Box[int]], UUID, Sum[int])]
+    assert names == [
+        None,
+        None,
+        "Person",
+        "Person",
+        "RoseTree",
+        "Box_int",
+        "Box_Box_int",
+        "UUID",
+        None,
+    ]
+    assert [list(runDeclare(declareSchema(tp))[0]) for tp in (
+        Paint, Light, Character, MyRoseTree, type frozenset[(Status; Maybe[Color])][], Box[Color]
+    )] == [["Color"], ["Color"], ["Player", "Point"], ["RoseTree"], ["Status", "Color"], ["Color", "Box_Color"]]
+    # (these are all inside of each other)
+    definitions, found = runDeclare(declareSchemaRef(Predicate))
+    assert found == Ref("Predicate") and list(definitions) == [
+        "Predicate", "Noun", "LangWord", "Modifier", "Omitted"
+    ]
+    assert as_json(definitions["Noun"]) == {
+        "type": "object",
+        "properties": {
+            "nounSurf": ref("LangWord"),
+            "nounModify": {"type": "array", "items": ref("Modifier")},
+        },
+        "required": ["nounSurf", "nounModify"],
+    }
+    assert as_json(definitions["Modifier"]) == {"oneOf": [
+        tagged("ModifierNoun", noun=ref("Noun")),
+        tagged("ModifierOmitted", omitted=ref("Omitted")),
+    ]}
+
+
+def test_inlining() -> None:
+    assert as_json(toInlinedSchema(Paint))["properties"] == {"color": color_json}
+    assert as_json(toInlinedSchema(Light))["oneOf"][2] == tagged(
+        "LightColor", color=color_json
+    )
+    definitions, schema = runDeclare(declareSchema(Character))
+    player = as_json(inlineSchemas(["Player"], definitions, schema))["oneOf"][0][
+        "properties"
+    ]["player"]
+    assert player == {
+        "type": "object",
+        "properties": {"position": ref("Point")},
+        "required": ["position"],
+    }
+    assert toSchema(MyRoseTree) == inlineNonRecursiveSchemas(
+        *runDeclare(declareSchema(MyRoseTree))
+    )
+    noun = inlineNonRecursiveSchemas(*runDeclare(declareSchema(Noun)))
+    assert as_json(noun)["properties"]["nounSurf"]["type"] == "object"
+    assert as_json(noun)["properties"]["nounModify"]["items"] == ref("Modifier")
+
+
+def test_schemas_of_ones_own() -> None:
+    data Celsius(degrees: float):
+        def __toJSON__(self) = self.degrees
+
+    data Kelvin(degrees: float):
+        def __toJSON__(self) = self.degrees
+
+        @staticmethod
+        def __declareNamedSchema__() = NamedSchema(
+            "Kelvin", Schema(OpenApiNumber(), minimum_=0)
+        )
+
+    data Loop(again: T.Any):
+        @staticmethod
+        def __declareNamedSchema__() = declareSchema(Loop) |> fmap$(NamedSchema$("Loop"))
+
+    assert "needs a __declareNamedSchema__" in str(raised(() => toSchema(Celsius)))
+    assert toSchemaRef(Kelvin) == Ref("Kelvin") and toSchema(Kelvin).minimum_ == 0
+    assert "to work itself out" in str(raised(() => toSchemaRef(Loop)))
+    assert "binarySchema" in str(raised(() => toSchema(bytes)))
+
+    @instance(Celsius)
+    class _CelsiusSchema:
+        @staticmethod
+        def __declareNamedSchema__() = Schema(OpenApiNumber(), description="in degrees")
+
+    assert toSchemaRef(Celsius) == Schema(OpenApiNumber(), description="in degrees")
+
+
+def test_param_schemas() -> None:
+    assert (
+        as_json(toParamSchema(Color)) == color_json
+        and as_json(toParamSchema(Email)) == {"type": "string"}
+    )
+    assert as_json(toParamSchema(type int[])) == {
+        "type": "array", "items": {"type": "integer"}
+    }
+    assert as_json(toParamSchema(TimeOfDay)) == {"type": "string", "format": "hh:MM:ss"}
+    assert as_json(toParamSchema(type (;))) == {"type": "string", "enum": ["_"]}
+    assert "ToParamSchema" in str(raised(() => toParamSchema(Person)))
+
+
+def test_sketches() -> None:
+    assert as_json(sketchSchema([1, 2])) == {
+        "type": "array", "items": {"type": "number"}, "example": [1, 2]
+    }
+    assert as_json(sketchSchema({"b": True, "a": "x"})) == {
+        "type": "object",
+        "required": ["a", "b"],
+        "properties": {"b": {"type": "boolean"}, "a": {"type": "string"}},
+        "example": {"b": True, "a": "x"},
+    }
+    strict = sketchStrictSchema({"a": [1, "x"]})
+    assert validateJSON({}, strict, A.toJSON({"a": [1, "x"]})) == []
+    assert len(validateJSON({}, strict, A.toJSON({"a": [2, "x"]}))) == 4
+
+
+# Documents:
+
+
+def test_parts() -> None:
+    round_trip(
+        Info,
+        Info(
+            "Swagger Sample App",
+            "1.0.1",
+            "This is a sample server Petstore server.",
+            "http://swagger.io/terms/",
+            Contact(
+                "API Support", "http://www.swagger.io/support", "support@swagger.io"
+            ),
+            License("Apache 2.0", "http://www.apache.org/licenses/LICENSE-2.0.html"),
+        ),
+        {
+            "title": "Swagger Sample App",
+            "description": "This is a sample server Petstore server.",
+            "termsOfService": "http://swagger.io/terms/",
+            "contact": {
+                "name": "API Support",
+                "url": "http://www.swagger.io/support",
+                "email": "support@swagger.io",
+            },
+            "license": {
+                "name": "Apache 2.0",
+                "url": "http://www.apache.org/licenses/LICENSE-2.0.html",
+            },
+            "version": "1.0.1",
+        },
+    )
+    round_trip(
+        Operation,
+        Operation(
+            tags=["pet"],
+            summary="Updates a pet in the store with form data",
+            description="",
+            operationId="updatePetWithForm",
+            parameters=[
+                Param(
+                    "petId",
+                    ParamPath(),
+                    text,
+                    "ID of pet that needs to be updated",
+                    required=True,
+                )
+            ],
+            requestBody=RequestBody({"application/x-www-form-urlencoded": MediaTypeObject(Schema(properties={
+                "petId": text._replace(description="Updated name of the pet"),
+                "status": text._replace(description="Updated status of the pet"),
+            }))}),
+            responses=Responses(
+                {200: Response("Pet updated."), 405: Response("Invalid input")}
+            ),
+            security=[{"petstore_auth": ["write:pets", "read:pets"]}],
+        ),
+        {
+            "tags": ["pet"],
+            "summary": "Updates a pet in the store with form data",
+            "description": "",
+            "operationId": "updatePetWithForm",
+            "parameters": [{
+                "required": True,
+                "schema": {"type": "string"},
+                "in": "path",
+                "name": "petId",
+                "description": "ID of pet that needs to be updated",
+            }],
+            "requestBody": {"content": {"application/x-www-form-urlencoded": {"schema": {"properties": {
+                "petId": {"type": "string", "description": "Updated name of the pet"},
+                "status": {"type": "string", "description": "Updated status of the pet"},
+            }}}}},
+            "responses": {
+                "200": {"description": "Pet updated."},
+                "405": {"description": "Invalid input"},
+            },
+            "security": [{"petstore_auth": ["write:pets", "read:pets"]}],
+        },
+    )
+
+
+def test_schema_objects() -> None:
+    round_trip(
+        Schema,
+        Schema(
+            OpenApiObject(),
+            required=["name"],
+            properties={
+                "name": text,
+                "address": Ref("Address"),
+                "age": Schema(OpenApiInteger(), "int32", minimum_=0),
+            },
+            example={"name": "Puma", "id": 1},
+        ),
+        {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+                "name": {"type": "string"},
+                "address": {"$ref": "#/components/schemas/Address"},
+                "age": {"type": "integer", "format": "int32", "minimum": 0},
+            },
+            "example": {"name": "Puma", "id": 1},
+        },
+    )
+    round_trip(
+        Schema,
+        Schema(OpenApiObject(), additionalProperties=text),
+        {"type": "object", "additionalProperties": {"type": "string"}},
+    )
+    round_trip(
+        Schema,
+        Schema(OpenApiObject(), additionalProperties=True),
+        {"type": "object", "additionalProperties": True},
+    )
+    round_trip(
+        Schema,
+        Schema(
+            allOf=[Ref("Other"), Schema(OpenApiObject(), properties={"greet": text})]
+        ),
+        {"allOf": [
+            {"$ref": "#/components/schemas/Other"},
+            {"type": "object", "properties": {"greet": {"type": "string"}}},
+        ]},
+    )
+    round_trip(
+        Schema,
+        nullarySchema,
+        {"type": "array", "items": {}, "maxItems": 0, "example": []},
+    )
+    round_trip(Schema, Schema(items=[text]), {"items": [{"type": "string"}]})
+
+
+def flow(scopes: T.Mapping[str, str]) -> Components = Components(securitySchemes={"petstore_auth": SecurityScheme(
+    SecuritySchemeOAuth2(
+        OAuth2Flows(
+            implicit=OAuth2Flow("http://swagger.io/api/oauth/dialog", scopes=scopes)
+        )
+    )
+)})
+
+
+def test_security() -> None:
+    round_trip(
+        Components,
+        Components(securitySchemes={
+            "api_key": SecurityScheme(
+                SecuritySchemeApiKey("api_key", ApiKeyHeader()), "A key"
+            ),
+            "token": SecurityScheme(SecuritySchemeHttp("bearer", "JWT")),
+            "name": SecurityScheme(SecuritySchemeHttp("basic")),
+            "id": SecurityScheme(SecuritySchemeOpenIdConnect("https://example.com/id")),
+        }),
+        {"securitySchemes": {
+            "api_key": {
+                "in": "header",
+                "name": "api_key",
+                "type": "apiKey",
+                "description": "A key",
+            },
+            "token": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+            "name": {"type": "http", "scheme": "basic"},
+            "id": {
+                "type": "openIdConnect", "openIdConnectUrl": "https://example.com/id"
+            },
+        }},
+    )
+    writing, reading = {"write:pets": "modify pets"}, {"read:pets": "read your pets"}
+    round_trip(Components, flow({}), {"securitySchemes": {"petstore_auth": {
+        "type": "oauth2",
+        "flows": {
+            "implicit": {
+                "scopes": {}, "authorizationUrl": "http://swagger.io/api/oauth/dialog"
+            }
+        },
+    }}})
+    # (scopes for the same flow are put together)
+    apis = [OpenApi(components=flow(scopes)) for scopes in (writing, reading, {})]
+    assert reduce(mappend, apis) == OpenApi(components=flow({**writing, **reading}))
+
+
+petstore = {
+    "openapi": "3.0.3",
+    "info": {
+        "version": "1.0.0", "title": "Swagger Petstore", "license": {"name": "MIT"}
+    },
+    "servers": [{"url": "http://petstore.swagger.io/v1"}],
+    "paths": {"/pets": {
+        "get": {
+            "summary": "List all pets",
+            "operationId": "listPets",
+            "tags": ["pets"],
+            "parameters": [{
+                "name": "limit",
+                "in": "query",
+                "description": "How many items to return at one time (max 100)",
+                "required": False,
+                "schema": {"type": "integer", "format": "int32"},
+            }],
+            "responses": {
+                "200": {
+                    "description": "A paged array of pets",
+                    "headers": {"x-next": {
+                        "description": "A link to the next page of responses",
+                        "schema": {"type": "string"},
+                    }},
+                    "content": {
+                        "application/json": {
+                            "schema": {"$ref": "#/components/schemas/Pets"}
+                        }
+                    },
+                },
+                "404": {"$ref": "#/components/responses/NotFound"},
+                "default": {"description": "unexpected error"},
+            },
+        },
+        "head": {"responses": {"201": {"description": "Null response"}}, "callbacks": {"done": {
+            "{$request.body#/url}": {
+                "post": {"responses": {"200": {"description": "Heard"}}}
+            }
+        }}},
+    }},
+    "components": {
+        "schemas": {
+            "Pet": {
+                "type": "object",
+                "required": ["id"],
+                "properties": {"id": {"type": "integer", "format": "int64"}},
+            },
+            "Pets": {
+                "type": "array",
+                "items": {"$ref": "#/components/schemas/Pet"},
+                "maxItems": 100,
+            },
+        },
+        "responses": {"NotFound": {"description": "There isn't one"}},
+    },
+}
+
+
+def test_documents() -> None:
+    empty = {
+        "openapi": "3.0.0",
+        "info": {"version": "", "title": ""},
+        "paths": {},
+        "components": {},
+    }
+    round_trip(OpenApi, OpenApi(), empty)
+    wrong = A.eitherDecode(OpenApi, json.dumps({**empty, "openapi": "3.0.4"}))
+    assert (
+        "The provided version 3.0.4 is out of the allowed range >=3.0.0 && <=3.0.3"
+        in T.cast(T.Any, wrong).x
+    )
+    api = T.cast(T.Any, A.eitherDecode(OpenApi, json.dumps(petstore))).x
+    assert as_json(api) == petstore
+    found = api.paths["/pets"].get.responses.responses
+    assert (
+        found[404] == Ref("NotFound", "responses")
+        and found[200].headers["x-next"].schema == text
+    )
+    assert (
+        api.paths["/pets"].head_.callbacks["done"]["{$request.body#/url}"].post
+        is not None
+    )
+    # (the error is of the place that's wrong, however many things could have been there)
+    pets = petstore["components"]["schemas"] | {
+        "Pets": {"items": {"properties": {"id": {"type": "text"}}}}
+    }
+    error = A.eitherDecode(
+        OpenApi, json.dumps(petstore | {"components": {"schemas": pets}})
+    )
+    assert ".components.schemas.Pets.items.properties.id.type" in T.cast(T.Any, error).x
+
+
+def test_combining() -> None:
+    first = OpenApi(
+        Info("A", "1"),
+        {"/a": PathItem(get=Operation())},
+        tags=[Tag("x")],
+        openapi="3.0.3",
+    )
+    second = OpenApi(
+        Info(version="2"),
+        {"/a": PathItem(put=Operation()), "/b": PathItem()},
+        tags=[Tag("x"), Tag("y")],
+    )
+    both = mappend(first, second)
+    assert (
+        both.info == Info("A", "2")
+        and both.openapi == "3.0.3"
+        and both.tags == [Tag("x"), Tag("y")]
+    )
+    assert both.paths == {
+        "/a": PathItem(get=Operation(), put=Operation()), "/b": PathItem()
+    }
+    assert mappend(first, OpenApi()) == mappend(OpenApi(), first)
+
+
+def test_operations() -> None:
+    api = OpenApi(
+        paths={
+            "/a": PathItem(Operation(), post=Operation()), "/b": PathItem(Operation())
+        }
+    )
+    assert len(toListOf(allOperations, api)) == 3
+    some = operationsOf(OpenApi(paths={"/a": PathItem(Operation())}))
+    found = applyTagsFor(some, [Tag("x", "The first")], api)
+    assert found.tags == [Tag("x", "The first")] and found.paths["/a"] == PathItem(
+        Operation(tags=["x"]), post=Operation()
+    ) and found.paths["/b"] == api.paths["/b"]
+    assert [op.tags for op in toListOf(allOperations, applyTags([Tag("y")], found))] == [
+        ["x", "y"], ["y"], ["y"]
+    ]
+    problem = declareResponse("application/json", Paint)
+    with_errors = T.cast(T.Any, setResponse(400, problem, api))
+    assert list(with_errors.components.schemas) == ["Paint", "Color"]
+    assert with_errors.paths["/b"].get.responses.responses[400].content == {
+        "application/json": MediaTypeObject(Ref("Paint"))
+    }
+    described = T.cast(
+        T.Any,
+        setResponseWith(
+            (old, _) => old._replace(description="Wrong"), 400, problem, with_errors
+        ),
+    )
+    assert described.paths["/b"].get.responses.responses[400].description == "Wrong"
+    assert list(prependPath("v1/", api).paths) == ["/v1/a", "/v1/b"]
+    assert list(prependPath("v1", OpenApi(paths={"/": PathItem()})).paths) == ["/v1"]
+    assert (
+        over(field("info") <.. field("title"), .upper(), OpenApi(Info("a"))).info.title
+        == "A"
+    )
+
+
+# Validation:
+
+
+types = [
+    bool, float, int, Int8, Int64, Word8, Word64, Natural, str, Scientific, Day, TimeOfDay, UTCTime, ZonedTime, Version,
+    UUID, type str[], type (int; str), type (int; str; float; int[]), T.Mapping[str, int], T.Mapping[Color, bool],
+    frozenset[bool], NonEmpty[bool], Either[int, str], Person, Color, Status, Paint, Email, Point, Character, Light,
+    Light1, Light2, Light3, MyRoseTree, Predicate, ButtonImages, Box[int], type (;), Sum[int], A.Value,
+]
+
+
+def test_values_fit() -> None:
+    checked = {
+        str(tp): unIO(
+            quickCheckResult(forAll(arbitrary(tp), x => validateToJSON(tp, x) == []))
+        )
+        for tp in types
+    }
+    assert [name for name, result in checked.items() if not isSuccess(result)] == []
+
+
+def test_what_fits_can_be_parsed() -> None:
+    # (a schema can't say what a time or a version is like, or by itself what a mapping's keys are)
+    some = [
+        tp for tp in types
+        if tp not in (
+            Day, TimeOfDay, UTCTime, ZonedTime, Version, UUID, T.Mapping[Color, bool]
+        )
+    ]
+    checked = {str(tp): unIO(quickCheckResult(validateFromJSON(tp))) for tp in some}
+    assert [name for name, result in checked.items() if not isSuccess(result)] == []
+
+
+def test_values_that_do_not_fit() -> None:
+    def errors(tp: T.Any, value: T.Any) -> T.List[str] =
+        definitions, schema = runDeclare(declareSchema(tp))
+        list(validateJSON(definitions, schema, A.toJSON(value)))
+
+    assert errors(Person, {"personName": "x", "phone": 1.5, "email": None}) == [
+        "property 'name' is required, but not found in " + '{"personName":"x","phone":1.5,"email":null}',
+        "property 'personName' is found in JSON value, but it is not mentioned in the schema",
+        "not an integer",
+    ]
+    assert errors(Color, "red") == [
+        'expected one of ["Red","Green","Blue"] but got "red"'
+    ]
+    assert errors(Paint, "Red") == [
+        'expected JSON value of type OpenApiObject, but got "Red"'
+    ]
+    assert errors(Int8, 200) == ["value 200 exceeds maximum (should be <=127)"]
+    assert errors(Natural, -1) == ["value -1 falls below minimum (should be >=0)"]
+    assert errors(NonEmpty[int], []) == ["array is too short (size should be >=1)"]
+    assert errors(frozenset[int], [1, 1]) == [
+        "array is expected to contain unique items, but it does not"
+    ]
+    assert errors(Light, {"tag": "Dark"}) == [
+        """Value not valid under any of 'oneOf' schemas: {"tag":"Dark"}"""
+    ]
+    assert errors(type (int; str), [1]) != []
+    checked = validateToJSONWithPatternChecker(
+        (pattern, s) => bool(re.search(pattern, s)), str, "x"
+    )
+    assert checked == [] and validateJSONWithPatternChecker(
+        (pattern, s) => bool(re.search(pattern, s)),
+        {},
+        Schema(pattern="^a"),
+        A.String("b"),
+    ) == ["string does not match pattern '^a'"]
+    animal = Schema(discriminator=Discriminator("kind", {"cat": "Cat"}))
+    known = {"Cat": Schema(OpenApiObject(), properties={"kind": text})}
+    assert validateJSON(known, animal, A.toJSON({"kind": "cat"})) == []
+    assert validateJSON(known, animal, A.toJSON({"kind": "dog"})) == [
+        "unknown schema 'dog'"
+    ]
+    assert validateJSON(known, animal, A.toJSON({})) == [
+        "discriminator property 'kind' is missing"
+    ]
+
+
+def test_explanations() -> None:
+    data Wrong(name: str, phone: int):
+        def __toJSON__(self) = {"name": self.name}
+
+        @classmethod
+        def __declareNamedSchema__(cls) = genericDeclareNamedSchema(
+            defaultSchemaOptions, cls
+        )
+
+    assert validatePrettyToJSON(Person, Person("x", 1, nothing)) == nothing
+    shown = T.cast(T.Any, validatePrettyToJSON(Wrong, Wrong("John", 123456))).x
+    assert (
+        "  * property 'phone' is required" in shown
+        and '"name": "John"' in shown
+        and '"required": [' in shown
+    )
+    assert validatePrettyToJSON(Wrong, Wrong("", 0)) != Just("") and Left("") != Right(
+        ""
+    )

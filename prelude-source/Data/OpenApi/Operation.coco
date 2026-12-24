@@ -1,0 +1,185 @@
+"""
+Data.OpenApi.Operation: changing the operations of an API, all of them or only
+some, which optics from Control.Lens choose.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.foldable import traverse
+from prelude.Control.Lens import over, traversal, Traversal
+from prelude.Data.OpenApi.Declare import Declare, runDeclare
+from prelude.Data.OpenApi.Internal import (
+    MediaTypeObject,
+    OpenApi,
+    Operation,
+    PathItem,
+    Ref,
+    Response,
+    Schema,
+    Tag,
+)
+from prelude.Data.OpenApi.Schema import declareSchemaRef
+
+_METHODS = ("get", "put", "post", "delete", "options", "head_", "patch", "trace")
+
+
+def _methods_of(names: str[], func: T.Any -> T.Any, item: PathItem) -> T.Any =
+    traverse(func, {name: getattr(item, name) for name in names if getattr(item, name) is not None}) |> fmap$(
+        changed => item._replace(**changed)
+    )
+
+
+def _paths(func: (str, PathItem) -> T.Any, api: OpenApi) -> T.Any =
+    traverse((def ((path, item)) => func(path, item) |> fmap$(new => (path, new))), list(api.paths.items())) |> fmap$(
+        changed => api._replace(paths=frozendict(changed))
+    )
+
+
+#: allOperations :: Traversal' OpenApi Operation
+allOperations: Traversal = traversal(
+    (func, api) => _paths((_, item) => _methods_of(_METHODS, func, item), api)
+)
+
+
+def operationsOf(sub: OpenApi) -> Traversal =
+    """
+    operationsOf :: OpenApi -> Traversal' OpenApi Operation
+    -- only those at the paths, and with the methods, that sub has
+    """
+    traversal(
+        (func, api) => _paths(
+            (path, item) => _operations_in(sub.paths.get(path), func, item), api
+        )
+    )
+
+
+case def _operations_in:
+    type(sub: PathItem?, func: T.Any -> T.Any, item: PathItem) -> T.Any
+    case(None, _, item) = pure(item)
+    case(sub, func, item) = _methods_of(
+        [name for name in _METHODS if getattr(sub, name) is not None], func, item
+    )
+
+
+def prependPath(path: str, api: OpenApi) -> OpenApi =
+    """
+    prependPath :: FilePath -> OpenApi -> OpenApi
+    """
+    api._replace(paths=frozendict({
+        "/" + "/".join(part for part in (path.strip("/"), old.strip("/")) if part): item
+        for old, item in api.paths.items()
+    }))
+
+
+def applyTags(tags: Tag[], api: OpenApi) -> OpenApi =
+    """
+    applyTags :: [Tag] -> OpenApi -> OpenApi
+    -- to every operation
+    """
+    applyTagsFor(allOperations, tags, api)
+
+
+def applyTagsFor(ops: Traversal, tags: Tag[], api: OpenApi) -> OpenApi =
+    """
+    applyTagsFor :: Traversal' OpenApi Operation -> [Tag] -> OpenApi -> OpenApi
+    """
+    over(ops, op => op._replace(tags=_with_new(op.tags, [tag.name for tag in tags])), api) |> (
+        tagged => tagged._replace(tags=_with_new(api.tags, tags))
+    )
+
+
+def _with_new(xs: T.Any[], ys: T.Any[]) -> T.Any[] = [
+    *xs, *(y for y in ys if y not in xs)
+]
+
+
+def declareResponse(ctype: str, tp: T.Any) -> Declare[Response] =
+    """
+    declareResponse :: ToSchema a => MediaType -> Proxy a -> Declare (Definitions Schema) Response
+    -- such as declareResponse("application/json", Problem)
+    """
+    declareSchemaRef(tp) |> fmap$(
+        found => Response(content=fd{ctype: MediaTypeObject(found)})
+    )
+
+
+def setResponse(code: int, res: Declare[Response], api: OpenApi) -> OpenApi =
+    """
+    setResponse :: HttpStatusCode -> Declare (Definitions Schema) Response -> OpenApi -> OpenApi
+    -- what every operation answers with this status
+    """
+    setResponseFor(allOperations, code, res, api)
+
+
+def setResponseWith(
+    func: (Response, Response) -> Response,
+    code: int,
+    res: Declare[Response],
+    api: OpenApi,
+) -> OpenApi =
+    """
+    setResponseWith :: (Response -> Response -> Response) -> HttpStatusCode -> Declare (Definitions Schema) Response -> OpenApi -> OpenApi
+    -- where func combines the old one, if there is one, with the new
+    """
+    setResponseForWith(allOperations, func, code, res, api)
+
+
+def setResponseFor(
+    ops: Traversal,
+    code: int,
+    res: Declare[Response],
+    api: OpenApi,
+) -> OpenApi =
+    """
+    setResponseFor :: Traversal' OpenApi Operation -> HttpStatusCode -> Declare (Definitions Schema) Response -> OpenApi -> OpenApi
+    """
+    setResponseForWith(ops, (_, new) => new, code, res, api)
+
+
+def setResponseForWith(
+    ops: Traversal,
+    func: (Response, Response) -> Response,
+    code: int,
+    res: Declare[Response],
+    api: OpenApi,
+) -> OpenApi:
+    """
+    setResponseForWith :: Traversal' OpenApi Operation -> (Response -> Response -> Response) -> HttpStatusCode -> Declare (Definitions Schema) Response -> OpenApi -> OpenApi
+    """
+    definitions, new = runDeclare(res)
+
+    def change(op: Operation) -> Operation =
+        old = _response(op.responses.responses.get(code), api)
+        op._replace(responses=op.responses._replace(responses=frozendict({
+            **op.responses.responses, code: new if old is None else func(old, new)
+        })))
+
+    return withDefinitions(definitions, over(ops, change, api))
+
+
+case def _response:
+    type(found: Ref | Response | None, api: OpenApi) -> Response?
+    case(Ref(name, _), api) = api.components.responses.get(name)
+    case(found, _) = found
+
+
+def withDefinitions(definitions: T.Mapping[str, Schema], api: OpenApi) -> OpenApi =
+    """The API with these schemas too, among its components."""
+    api._replace(components=api.components._replace(schemas=frozendict({
+        **definitions, **api.components.schemas
+    })))
+
+
+__all__ = [
+    "allOperations",
+    "operationsOf",
+    "applyTags",
+    "applyTagsFor",
+    "setResponse",
+    "setResponseWith",
+    "setResponseFor",
+    "setResponseForWith",
+    "prependPath",
+    "declareResponse",
+]
