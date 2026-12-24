@@ -71,7 +71,8 @@ def optionsExt[A](
     -- with a --version too
     """
     liftIO(customExecParser(_prefs, _O.info(
-        helper.__ap__(version_option.__ap__(parser)), mconcat([header(head), _O.footer(foot), progDesc(desc)])
+        helper.__ap__(version_option.__ap__(parser)),
+        mconcat([header(head), _O.footer(foot), progDesc(desc)]),
     ))) where:
         version_option = _O.infoOption(
             version, _O.long("version") `mappend` _O.help("Show version")
@@ -223,12 +224,16 @@ def subcommand[A](name: CommandName, desc: Description, parser: Parser[A]) -> Pa
 
 
 def subcommandGroup(
-    title: Description, commands: (CommandName; Description; Parser[T.Any])$[]
+    title: Description,
+    commands: (CommandName; Description; Parser[T.Any])$[],
 ) -> Parser[T.Any] =
     """subcommandGroup :: Description -> [(CommandName, Description, Parser a)] -> Parser a"""
     hsubparser(mconcat([
         _O.commandGroup(title),
-        *(_O.command(name, _O.info(parser, progDesc(desc))) for name, desc, parser in cmds),
+        *(
+            _O.command(name, _O.info(parser, progDesc(desc)))
+            for name, desc, parser in cmds
+        ),
         _O.metavar(" | ".join(name for name, _, _ in cmds)),
     ])) where:
         cmds = list(commands)

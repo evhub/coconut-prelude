@@ -51,7 +51,11 @@ def saturation(x: RGB[float]) -> float =
     """
     saturation :: RGB a -> a
     """
-    (0.0 if top == bottom else (top - bottom) / (top + bottom if top + bottom <= 1 else 2 - top - bottom)) where:
+    (
+        0.0
+        if top == bottom
+        else (top - bottom) / (top + bottom if top + bottom <= 1 else 2 - top - bottom)
+    ) where:
         top, bottom = max(tuple.__iter__(x)), min(tuple.__iter__(x))
 
 

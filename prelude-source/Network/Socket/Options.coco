@@ -116,7 +116,9 @@ DropMembership: SocketOption = _option("IPPROTO_IP", "IP_DROP_MEMBERSHIP")
 UnsupportedSocketOption: SocketOption = SocketOption(-1, -1)
 
 _names: T.Dict[(int; int), str] = {
-    (option.level, option.name): name for name, option in globals().items() if option `isinstance` SocketOption and option.name >= 0
+    (option.level, option.name): name
+    for name, option in globals().items()
+    if option `isinstance` SocketOption and option.name >= 0
 } | {(-1, -1): "UnsupportedSocketOption"}
 
 

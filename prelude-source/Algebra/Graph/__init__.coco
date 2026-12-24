@@ -506,7 +506,11 @@ def _each[A](func: A -> Graph[T.Any], g: Graph[A]) -> Graph[T.Any] =
     foldg(Empty(), func, Overlay, Overlay, g)
 
 
-def _between(g: Graph[T.Any], ends: (T.Any; T.Any), new: int) -> T.List[(Graph[T.Any]; T.Any; T.Any; int)]:
+def _between(
+    g: Graph[T.Any],
+    ends: (T.Any; T.Any),
+    new: int,
+) -> T.List[(Graph[T.Any]; T.Any; T.Any; int)]:
     """
     Every part of an expression, with a source and a sink that it's between,
     where there's a new number between the two parts of each Connect, so

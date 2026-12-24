@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe7c3c25e
+# __coconut_hash__ = 0xc4e2887a
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Data/Generics/Uniplate/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -45,7 +45,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -80,7 +80,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -168,7 +168,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(uniplate)  #67 (line in Coconut
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #75 (line in Coconut source)
 
-@_coconut_tco  #75 (line in Coconut source)
+@_coconut_tco  #79 (line in Coconut source)
 def descend(func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_A_1], x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #75 (line in Coconut source)
     """
     descend :: Uniplate on => (on -> on) -> on -> on
@@ -182,7 +182,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(descend)  #75 (line in Coconut 
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #83 (line in Coconut source)
 
-@_coconut_tco  #83 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
 def descendM(func: _coconut.typing.Callable[[_coconut_typevar_A_2], T.Any], x: _coconut_typevar_A_2) -> T.Any:  #83 (line in Coconut source)
     """
     descendM :: (Applicative m, Uniplate on) => (on -> m on) -> on -> m on
@@ -202,7 +202,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pairs)  #90 (line in Coconut s
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #95 (line in Coconut source)
 
-@_coconut_tco  #95 (line in Coconut source)
+@_coconut_tco  #100 (line in Coconut source)
 def contexts(x: _coconut_typevar_A_3) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_3, _coconut.typing.Callable[[_coconut_typevar_A_3], _coconut_typevar_A_3]])]:  #95 (line in Coconut source)
     """
     contexts :: Uniplate on => on -> [(on, on -> on)]
@@ -217,7 +217,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(contexts)  #95 (line in Coconut
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #104 (line in Coconut source)
 
-@_coconut_tco  #104 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
 def holes(x: _coconut_typevar_A_4) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_4, _coconut.typing.Callable[[_coconut_typevar_A_4], _coconut_typevar_A_4]])]:  #104 (line in Coconut source)
     """
     holes :: Uniplate on => on -> [(on, on -> on)]
@@ -296,7 +296,7 @@ else:  #123 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #123 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _plate_in:', _coconut_match_args, _coconut_match_kwargs)  #123 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _plate_in', _coconut_match_args, _coconut_match_kwargs)  #123 (line in Coconut source)
 
 
 
@@ -315,7 +315,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(biplate)  #130 (line in Coconut
 
 _coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #139 (line in Coconut source)
 
-@_coconut_tco  #139 (line in Coconut source)
+@_coconut_tco  #142 (line in Coconut source)
 def descendBi(tp: T.Any, func: _coconut.typing.Callable[..., T.Any], x: _coconut_typevar_S_0) -> _coconut_typevar_S_0:  #139 (line in Coconut source)
     """
     descendBi :: Biplate from to => (to -> to) -> from -> from
@@ -339,7 +339,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(descendBiM)  #146 (line in Coco
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #153 (line in Coconut source)
 
-@_coconut_tco  #153 (line in Coconut source)
+@_coconut_tco  #157 (line in Coconut source)
 def childrenBi(tp: TypeForm[_coconut_typevar_A_5], x: T.Any) -> T.List[_coconut_typevar_A_5]:  #153 (line in Coconut source)
     """
     childrenBi :: Biplate from to => from -> [to]
@@ -353,7 +353,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(childrenBi)  #153 (line in Coco
 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #161 (line in Coconut source)
 
-@_coconut_tco  #161 (line in Coconut source)
+@_coconut_tco  #165 (line in Coconut source)
 def universeBi(tp: TypeForm[_coconut_typevar_A_6], x: T.Any) -> T.List[_coconut_typevar_A_6]:  #161 (line in Coconut source)
     """
     universeBi :: Biplate from to => from -> [to]
@@ -367,7 +367,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(universeBi)  #161 (line in Coco
 
 _coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #169 (line in Coconut source)
 
-@_coconut_tco  #169 (line in Coconut source)
+@_coconut_tco  #173 (line in Coconut source)
 def transformBi(tp: T.Any, func: _coconut.typing.Callable[..., T.Any], x: _coconut_typevar_S_1) -> _coconut_typevar_S_1:  #169 (line in Coconut source)
     """
     transformBi :: Biplate from to => (to -> to) -> from -> from
@@ -392,7 +392,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(transformBiM)  #177 (line in Co
 
 _coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #184 (line in Coconut source)
 
-@_coconut_tco  #184 (line in Coconut source)
+@_coconut_tco  #188 (line in Coconut source)
 def rewriteBi(tp: T.Any, func: _coconut.typing.Callable[..., Maybe[T.Any]], x: _coconut_typevar_S_2) -> _coconut_typevar_S_2:  #184 (line in Coconut source)
     """
     rewriteBi :: Biplate from to => (to -> Maybe to) -> from -> from
@@ -417,7 +417,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(rewriteBiM)  #192 (line in Coco
 
 _coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #199 (line in Coconut source)
 
-@_coconut_tco  #199 (line in Coconut source)
+@_coconut_tco  #202 (line in Coconut source)
 def contextsBi(tp: T.Any, x: _coconut_typevar_S_3) -> T.List[(_coconut.typing.Tuple[T.Any, _coconut.typing.Callable[[T.Any], _coconut_typevar_S_3]])]:  #199 (line in Coconut source)
     """
     contextsBi :: Biplate from to => from -> [(to, to -> from)]
@@ -430,7 +430,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(contextsBi)  #199 (line in Coco
 
 _coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #206 (line in Coconut source)
 
-@_coconut_tco  #206 (line in Coconut source)
+@_coconut_tco  #209 (line in Coconut source)
 def holesBi(tp: T.Any, x: _coconut_typevar_S_4) -> T.List[(_coconut.typing.Tuple[T.Any, _coconut.typing.Callable[[T.Any], _coconut_typevar_S_4]])]:  #206 (line in Coconut source)
     """
     holesBi :: Biplate from to => from -> [(to, to -> from)]

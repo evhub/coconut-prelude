@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd5c7392c
+# __coconut_hash__ = 0xdf94eed5
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/tests/test_fingertree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -50,7 +50,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -218,7 +218,7 @@ def valid(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _c
 
 
     if _coconut_match_check_0 is False:  #37 (line in Coconut source)
-        raise _coconut_FunctionMatchError('case def valid:', _coconut_match_args, _coconut_match_kwargs)  #37 (line in Coconut source)
+        raise _coconut_FunctionMatchError('case def valid', _coconut_match_args, _coconut_match_kwargs)  #37 (line in Coconut source)
 
 
 
@@ -296,7 +296,7 @@ def test_ends():  #54 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #62 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def view_values:', _coconut_match_args, _coconut_match_kwargs)  #62 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def view_values', _coconut_match_args, _coconut_match_kwargs)  #62 (line in Coconut source)
 
 
 
@@ -412,117 +412,117 @@ def test_words():  #161 (line in Coconut source)
     words = F.fromList(map(Word_, ["finger", "trees", "are", "fun"]))  #165 (line in Coconut source)
     assert F.measure(words) == (Sum(4), Sum(17), Max(6))  #166 (line in Coconut source)
     if TYPE_CHECKING:  #167 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(length.getSum > 12) for [_coconut_wildcard, length, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #167 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(length.getSum > 12) for [_coconut_wildcard, length, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #168 (line in Coconut source)
     else:  #167 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #167 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #167 (line in Coconut source)
-            _coconut_match_check_2 = False  #167 (line in Coconut source)
             if TYPE_CHECKING:  #167 (line in Coconut source)
                 _coconut_match_set_name_length = _coconut_sentinel  #167 (line in Coconut source)
                 length = _coconut_sentinel  #167 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #167 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #168 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #167 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #167 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0]  #167 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 3):  #167 (line in Coconut source)
-                    _coconut_match_set_name_length = _coconut_match_temp_6[1]  #167 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #167 (line in Coconut source)
-                        _coconut_match_check_2 = True  #167 (line in Coconut source)
-            if _coconut_match_check_2:  #167 (line in Coconut source)
-                length = _coconut_match_set_name_length  #167 (line in Coconut source)
-            if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #167 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'assert F.split((def ((_, length, _)) => length.getSum > 12), words) |> map$(len) |> list == [2, 2]\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #167 (line in Coconut source)
-            if _coconut_match_check_2 is False:  #167 (line in Coconut source)
-                raise _coconut_FunctionMatchError('assert F.split((def ((_, length, _)) => length.getSum > 12), words) |> map$(len) |> list == [2, 2]', _coconut_match_args, _coconut_match_kwargs)  #167 (line in Coconut source)
-            return length.getSum > 12  #167 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #167 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((_, length, _))', _coconut_match_args, _coconut_match_kwargs)  #167 (line in Coconut source)
+            _coconut_match_temp_6 = _coconut_match_args[0]  #167 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 3)):  #167 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((_, length, _))', _coconut_match_args, _coconut_match_kwargs)  #167 (line in Coconut source)
+            _coconut_match_set_name_length = _coconut_match_temp_6[1]  #167 (line in Coconut source)
+            if _coconut_match_kwargs:  #167 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((_, length, _))', _coconut_match_args, _coconut_match_kwargs)  #167 (line in Coconut source)
+            length = _coconut_match_set_name_length  #167 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #167 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((_, length, _))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #167 (line in Coconut source)
+            return length.getSum > 12  #168 (line in Coconut source)
 
-    assert (list)((map)(len, F.split((((lambda _coconut_lambda_arg_0: ([(length.getSum > 12) for [_coconut_wildcard, length, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), words))) == [2, 2]  #167 (line in Coconut source)
-
-
-
-def test_priority_queue():  #170 (line in Coconut source)
-    q = Q.fromList([(2, "eat"), (1, "cook"), (2, "wash up")])  #171 (line in Coconut source)
-    assert Q.minView(q) == Just(("cook", Q.fromList([(2, "eat"), (2, "wash up")])))  #172 (line in Coconut source)
-    assert list(q) == ["cook", "eat", "wash up"] and len(q) == 3  #173 (line in Coconut source)
-    assert list(Q.add(2, "last", Q.insert(2, "first", q))) == [  #174 (line in Coconut source)
-        "cook", "first", "eat", "wash up", "last"]  #175 (line in Coconut source)
-    assert (  #177 (line in Coconut source)
-        (fmap)(_coconut.operator.itemgetter((0)), Q.minViewWithKey(q)) == Just((1, "cook"))  #178 (line in Coconut source)
-        and Q.minView(Q.empty) == nothing)  #179 (line in Coconut source)
-    assert fmap(((lambda _coconut_obj: _coconut_obj.upper()) if TYPE_CHECKING else _coconut.operator.methodcaller("upper")), q) == Q.fromList([(1, "COOK"), (2, "EAT"), (2, "WASH UP")])  #181 (line in Coconut source)
-    assert (  #182 (line in Coconut source)
-        (mappend)(Q.singleton(1, "x"), q) == Q.insert(1, "x", q)  #183 (line in Coconut source)
-        and (mappend)(mempty, q) == q)  #184 (line in Coconut source)
-    assert show(Q.singleton(1, "x")) == 'fromList [(1,"x")]' and Q.null(Q.empty)  #186 (line in Coconut source)
-    entries = [(Random(i).randrange(20), i) for i in range(300)]  #187 (line in Coconut source)
-    assert Q.fromList(entries).assocs() == sorted(entries, key=_coconut.operator.itemgetter((0)))  #188 (line in Coconut source)
+    assert (  #167 (line in Coconut source)
+        (list)((map)(len, F.split((((lambda _coconut_lambda_arg_0: ([(length.getSum > 12) for [_coconut_wildcard, length, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), words)))  #168 (line in Coconut source)
+        == [2, 2])  #169 (line in Coconut source)
 
 
 
-composers = [  #191 (line in Coconut source)
-    (I.Interval(1685, 1750), "Bach"),  #192 (line in Coconut source)
-    (I.Interval(1685, 1759), "Handel"),  #193 (line in Coconut source)
-    (I.Interval(1732, 1809), "Haydn"),  #194 (line in Coconut source)
-    (I.Interval(1756, 1791), "Mozart"),  #195 (line in Coconut source)
-    (I.Interval(1770, 1827), "Beethoven"),  #196 (line in Coconut source)
-    (I.Interval(1782, 1840), "Paganini"),  #197 (line in Coconut source)
-    (I.Interval(1797, 1828), "Schubert"),  #198 (line in Coconut source)
-    (I.Interval(1803, 1869), "Berlioz"),  #199 (line in Coconut source)
-    (I.Interval(1810, 1849), "Chopin"),  #200 (line in Coconut source)
-    (I.Interval(1833, 1897), "Brahms"), (I.Interval(1838, 1875), "Bizet")]  #201 (line in Coconut source)
-
-
-def names(found):  #205 (line in Coconut source)
-    return [name for _, name in found]  #205 (line in Coconut source)
-
-
-
-def test_interval_map():  #208 (line in Coconut source)
-    m = I.fromList(composers)  #209 (line in Coconut source)
-    assert reduce(lambda acc, item: I.insert(*item, acc), composers, I.empty) == m  #210 (line in Coconut source)
-    assert names(I.search(1780, m)) == ["Haydn", "Mozart", "Beethoven"]  #211 (line in Coconut source)
-    assert names(I.dominators(I.Interval(1800, 1820), m)) == [  #212 (line in Coconut source)
-        "Beethoven", "Paganini", "Schubert"]  #213 (line in Coconut source)
-    assert names(I.intersections(I.Interval(1755, 1760), m)) == [  #215 (line in Coconut source)
-        "Handel", "Haydn", "Mozart"]  #216 (line in Coconut source)
-    assert I.bounds(m) == Just(I.Interval(1685, 1897)) and I.bounds(I.empty) == nothing  #218 (line in Coconut source)
-    assert (  #219 (line in Coconut source)
-        I.leastView(m) == Just((composers[0], I.fromList(composers[1:])))  #220 (line in Coconut source)
-        and I.leastView(I.empty) == nothing)  #221 (line in Coconut source)
-    assert (list)((map)(list, I.splitAfter(1770, m))) == [  #223 (line in Coconut source)
-        names(composers[:5]), names(composers[5:])]  #224 (line in Coconut source)
-    assert I.insert(I.Interval(2, 1), "backwards", m) == m and I.point(3) == I.Interval(  #226 (line in Coconut source)
-        3, 3)  #227 (line in Coconut source)
-    assert I.low(I.Interval(1, 2)) == 1 and I.high(I.Interval(1, 2)) == 2  #229 (line in Coconut source)
-    assert list(fmap(len, m)) == [len(name) for _, name in composers]  #230 (line in Coconut source)
-    assert traverse(lambda name: Just(name) if name else nothing, m) == Just(m)  #231 (line in Coconut source)
-    assert show(I.singleton(I.point(1), "x")) == 'fromList [(Interval 1 1,"x")]'  #232 (line in Coconut source)
+def test_priority_queue():  #173 (line in Coconut source)
+    q = Q.fromList([(2, "eat"), (1, "cook"), (2, "wash up")])  #174 (line in Coconut source)
+    assert Q.minView(q) == Just(("cook", Q.fromList([(2, "eat"), (2, "wash up")])))  #175 (line in Coconut source)
+    assert list(q) == ["cook", "eat", "wash up"] and len(q) == 3  #176 (line in Coconut source)
+    assert list(Q.add(2, "last", Q.insert(2, "first", q))) == [  #177 (line in Coconut source)
+        "cook", "first", "eat", "wash up", "last"]  #178 (line in Coconut source)
+    assert (  #180 (line in Coconut source)
+        (fmap)(_coconut.operator.itemgetter((0)), Q.minViewWithKey(q)) == Just((1, "cook"))  #181 (line in Coconut source)
+        and Q.minView(Q.empty) == nothing)  #182 (line in Coconut source)
+    assert fmap(((lambda _coconut_obj: _coconut_obj.upper()) if TYPE_CHECKING else _coconut.operator.methodcaller("upper")), q) == Q.fromList([(1, "COOK"), (2, "EAT"), (2, "WASH UP")])  #184 (line in Coconut source)
+    assert (  #185 (line in Coconut source)
+        (mappend)(Q.singleton(1, "x"), q) == Q.insert(1, "x", q)  #186 (line in Coconut source)
+        and (mappend)(mempty, q) == q)  #187 (line in Coconut source)
+    assert show(Q.singleton(1, "x")) == 'fromList [(1,"x")]' and Q.null(Q.empty)  #189 (line in Coconut source)
+    entries = [(Random(i).randrange(20), i) for i in range(300)]  #190 (line in Coconut source)
+    assert Q.fromList(entries).assocs() == sorted(entries, key=_coconut.operator.itemgetter((0)))  #191 (line in Coconut source)
 
 
 
-def test_interval_map_laws():  #235 (line in Coconut source)
-    rand = Random(0)  #236 (line in Coconut source)
+composers = [  #194 (line in Coconut source)
+    (I.Interval(1685, 1750), "Bach"),  #195 (line in Coconut source)
+    (I.Interval(1685, 1759), "Handel"),  #196 (line in Coconut source)
+    (I.Interval(1732, 1809), "Haydn"),  #197 (line in Coconut source)
+    (I.Interval(1756, 1791), "Mozart"),  #198 (line in Coconut source)
+    (I.Interval(1770, 1827), "Beethoven"),  #199 (line in Coconut source)
+    (I.Interval(1782, 1840), "Paganini"),  #200 (line in Coconut source)
+    (I.Interval(1797, 1828), "Schubert"),  #201 (line in Coconut source)
+    (I.Interval(1803, 1869), "Berlioz"),  #202 (line in Coconut source)
+    (I.Interval(1810, 1849), "Chopin"),  #203 (line in Coconut source)
+    (I.Interval(1833, 1897), "Brahms"), (I.Interval(1838, 1875), "Bizet")]  #204 (line in Coconut source)
 
-    @_coconut_tco  #238 (line in Coconut source)
-    def interval():  #238 (line in Coconut source)
-        _coconut_where_low_0 = rand.randrange(60)  #239 (line in Coconut source)
 
-        return _coconut_tail_call_of(I.Interval)(_coconut_where_low_0, _coconut_where_low_0 + rand.randrange(10))  #238 (line in Coconut source)
+def names(found):  #208 (line in Coconut source)
+    return [name for _, name in found]  #208 (line in Coconut source)
 
 
-    entries = [(interval(), i) for i in range(200)]  #241 (line in Coconut source)
-    m = I.fromList(entries)  #242 (line in Coconut source)
-    ordered = sorted(entries, key=_coconut.operator.itemgetter((0)))  #243 (line in Coconut source)
-    assert I.toList(m) == ordered  #244 (line in Coconut source)
-    assert all(  #245 (line in Coconut source)
-        (I.intersections(i, m) == [  #246 (line in Coconut source)
-            (j, x) for j, x in ordered if j.low <= i.high and i.low <= j.high]  #247 (line in Coconut source)
-        and I.dominators(i, m) == [  #249 (line in Coconut source)
-            (j, x) for j, x in ordered if j.low <= i.low and i.high <= j.high]  #250 (line in Coconut source)
-        for i, _ in entries[:50]))  #252 (line in Coconut source)
+
+def test_interval_map():  #211 (line in Coconut source)
+    m = I.fromList(composers)  #212 (line in Coconut source)
+    assert reduce(lambda acc, item: I.insert(*item, acc), composers, I.empty) == m  #213 (line in Coconut source)
+    assert names(I.search(1780, m)) == ["Haydn", "Mozart", "Beethoven"]  #214 (line in Coconut source)
+    assert names(I.dominators(I.Interval(1800, 1820), m)) == [  #215 (line in Coconut source)
+        "Beethoven", "Paganini", "Schubert"]  #216 (line in Coconut source)
+    assert names(I.intersections(I.Interval(1755, 1760), m)) == [  #218 (line in Coconut source)
+        "Handel", "Haydn", "Mozart"]  #219 (line in Coconut source)
+    assert I.bounds(m) == Just(I.Interval(1685, 1897)) and I.bounds(I.empty) == nothing  #221 (line in Coconut source)
+    assert (  #222 (line in Coconut source)
+        I.leastView(m) == Just((composers[0], I.fromList(composers[1:])))  #223 (line in Coconut source)
+        and I.leastView(I.empty) == nothing)  #224 (line in Coconut source)
+    assert (list)((map)(list, I.splitAfter(1770, m))) == [  #226 (line in Coconut source)
+        names(composers[:5]), names(composers[5:])]  #227 (line in Coconut source)
+    assert I.insert(I.Interval(2, 1), "backwards", m) == m and I.point(3) == I.Interval(  #229 (line in Coconut source)
+        3, 3)  #230 (line in Coconut source)
+    assert I.low(I.Interval(1, 2)) == 1 and I.high(I.Interval(1, 2)) == 2  #232 (line in Coconut source)
+    assert list(fmap(len, m)) == [len(name) for _, name in composers]  #233 (line in Coconut source)
+    assert traverse(lambda name: Just(name) if name else nothing, m) == Just(m)  #234 (line in Coconut source)
+    assert show(I.singleton(I.point(1), "x")) == 'fromList [(Interval 1 1,"x")]'  #235 (line in Coconut source)
+
+
+
+def test_interval_map_laws():  #238 (line in Coconut source)
+    rand = Random(0)  #239 (line in Coconut source)
+
+    @_coconut_tco  #241 (line in Coconut source)
+    def interval():  #241 (line in Coconut source)
+        _coconut_where_low_0 = rand.randrange(60)  #242 (line in Coconut source)
+
+        return _coconut_tail_call_of(I.Interval)(_coconut_where_low_0, _coconut_where_low_0 + rand.randrange(10))  #241 (line in Coconut source)
+
+
+    entries = [(interval(), i) for i in range(200)]  #244 (line in Coconut source)
+    m = I.fromList(entries)  #245 (line in Coconut source)
+    ordered = sorted(entries, key=_coconut.operator.itemgetter((0)))  #246 (line in Coconut source)
+    assert I.toList(m) == ordered  #247 (line in Coconut source)
+    assert all(  #248 (line in Coconut source)
+        (I.intersections(i, m) == [  #249 (line in Coconut source)
+            (j, x) for j, x in ordered if j.low <= i.high and i.low <= j.high]  #250 (line in Coconut source)
+        and I.dominators(i, m) == [  #252 (line in Coconut source)
+            (j, x) for j, x in ordered if j.low <= i.low and i.high <= j.high]  #253 (line in Coconut source)
+        for i, _ in entries[:50]))  #255 (line in Coconut source)
 # (in a union, the first map's entries come before the second's for the same interval)
-    assert (  #255 (line in Coconut source)
-        I.toList(I.union_(I.fromList(entries[:100]), I.fromList(entries[100:])))  #256 (line in Coconut source)
-        == ordered)  #257 (line in Coconut source)
-    assert (mappend)(I.fromList(entries[:3]), I.empty) == I.fromList(entries[:3])  #259 (line in Coconut source)
+    assert (  #258 (line in Coconut source)
+        I.toList(I.union_(I.fromList(entries[:100]), I.fromList(entries[100:])))  #259 (line in Coconut source)
+        == ordered)  #260 (line in Coconut source)
+    assert (mappend)(I.fromList(entries[:3]), I.empty) == I.fromList(entries[:3])  #262 (line in Coconut source)

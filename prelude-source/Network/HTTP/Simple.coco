@@ -131,7 +131,11 @@ class JSONConversionException(JSONException):
     """JSONConversionException :: Request -> Response Value -> String -> JSONException"""
 
 
-def _from_json(tp: T.Any, req: Request, res: Response[bytes]) -> Either[JSONException, T.Any] = either(
+def _from_json(
+    tp: T.Any,
+    req: Request,
+    res: Response[bytes],
+) -> Either[JSONException, T.Any] = either(
     reason => Left(JSONParseException(req, \fmap(const(()), res), reason)),
     value => _converted(tp, value, req, \fmap(const(value), res)),
     _Aeson.eitherDecode(_Aeson.Value, res.responseBody),
@@ -157,7 +161,9 @@ def httpJSONEither[A](
     httpJSONEither :: (MonadIO m, FromJSON a) => Request -> m (Response (Either JSONException a))
     -- takes the type to read, as decode does
     """
-    \fmap(res => \fmap(const(_from_json(tp, accepting, res)), res), httpBS(accepting)) where:
+    \fmap(
+        res => \fmap(const(_from_json(tp, accepting, res)), res), httpBS(accepting)
+    ) where:
         accepting = addRequestHeader(hAccept, b"application/json", req)
 
 
@@ -294,7 +300,9 @@ def setRequestHeader(name: _Name, values: (bytes | str)[], req: Request) -> Requ
     setRequestHeader :: HeaderName -> [ByteString] -> Request -> Request
     -- in place of any that it has already
     """
-    req._replace(requestHeaders=[*others, *(_to_header((name, value)) for value in values)]) where:
+    req._replace(
+        requestHeaders=[*others, *(_to_header((name, value)) for value in values)]
+    ) where:
         others = [
             header
             for header in map(_to_header, req.requestHeaders)

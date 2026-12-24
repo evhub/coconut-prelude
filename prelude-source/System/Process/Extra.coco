@@ -38,7 +38,9 @@ def systemOutput(command: str) -> IO[(ExitCode; str)] =
 
 
 def _run(command: str) -> (ExitCode; str) =
-    (ExitFailure(done.returncode) if done.returncode else ExitSuccess(), done.stdout) where:
+    (
+        ExitFailure(done.returncode) if done.returncode else ExitSuccess(), done.stdout
+    ) where:
         done = _subprocess.run(
             command,
             shell=True,

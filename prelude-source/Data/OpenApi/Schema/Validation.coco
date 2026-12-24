@@ -144,7 +144,11 @@ case def _errors:
     case(config, Ref(name, _), value if name in config.configDefinitions) =
         _errors(config, config.configDefinitions[name], value)
     case(_, Ref(name, _), _) = [f"unknown schema {name!r}"]
-    case(config, schema, value) = _type_errors(config, T.cast(Schema, schema), value) :: _enum_errors(
+    case(
+        config,
+        schema,
+        value,
+    ) = _type_errors(config, T.cast(Schema, schema), value) :: _enum_errors(
         T.cast(Schema, schema), value
     )
 
@@ -215,7 +219,9 @@ case def _value_errors:
 def _exactly(n: T.Any) -> _Fraction = _Fraction(str(n))
 
 
-def _failing(*checks: (bool; str)) -> str[] = [error for failed, error in checks if failed]
+def _failing(*checks: (bool; str)) -> str[] = [
+    error for failed, error in checks if failed
+]
 
 
 def _number_errors(schema: Schema, n: T.Any) -> str[] = _failing(
@@ -228,7 +234,9 @@ def _number_errors(schema: Schema, n: T.Any) -> str[] = _failing(
         f"value {n} falls below minimum (should be {'>' if schema.exclusiveMinimum else '>='}{least})",
     ),
     (
-        schema.multipleOf is not None and (_exactly(n) / _exactly(schema.multipleOf)).denominator != 1,
+        schema.multipleOf is not None and (
+            _exactly(n) / _exactly(schema.multipleOf)
+        ).denominator != 1,
         f"expected a multiple of {schema.multipleOf} but got {n}",
     ),
 ) where:
@@ -253,7 +261,11 @@ def _string_errors(config: Config, schema: Schema, s: str) -> str[] = _failing(
 )
 
 
-def _array_errors(config: Config, schema: Schema, elements: Value[]) -> str$[] = _failing(
+def _array_errors(
+    config: Config,
+    schema: Schema,
+    elements: Value[],
+) -> str$[] = _failing(
     (
         schema.maxItems is not None and len(elements) > schema.maxItems,
         f"array exceeds maximum size (should be <={schema.maxItems})",

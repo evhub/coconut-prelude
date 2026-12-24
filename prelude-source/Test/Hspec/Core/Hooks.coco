@@ -127,7 +127,11 @@ case def _get:
 
 
 case def _run_once:
-    type(name: str, action: IO[T.Any], memo: _Memo) -> IO[(_Memo; Either[BaseException, T.Any])]
+    type(
+        name: str,
+        action: IO[T.Any],
+        memo: _Memo,
+    ) -> IO[(_Memo; Either[BaseException, T.Any])]
     case(name, _, Just(Left(_))) = throwIO(
         PendingException(
             nothing, Just(f"exception in {name}-hook (see previous failure)")

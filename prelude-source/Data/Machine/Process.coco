@@ -260,7 +260,13 @@ def sinkPart_(split: T.Any -> (T.Any; T.Any), m: _P) -> _P:
     match force(m):
         case Await(func, _, otherwise):
             return _asking(
-                (x => (def ((keep, sink)) => Yield(keep, Later(() => sinkPart_(split, func(sink)))))(split(x))),
+                (
+                    x => (
+                        def ((keep, sink)) => Yield(
+                            keep, Later(() => sinkPart_(split, func(sink)))
+                        )
+                    )(split(x))
+                ),
                 Later(() => sinkPart_(split, otherwise))
             )
         case Acting(action):

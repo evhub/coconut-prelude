@@ -221,7 +221,11 @@ def timeValueAxis(
     big = [t for t in _covering(labels, first, last) if first <= t <= last]
     convert = tvFromUTCTime$(like)
 
-    def row(show: TimeLabelFn, sequence: TimeSeq, alignment: TimeLabelAlignment) -> (UTCTime; str)[]:
+    def row(
+        show: TimeLabelFn,
+        sequence: TimeSeq,
+        alignment: TimeLabelAlignment,
+    ) -> (UTCTime; str)[]:
         starts = _covering(sequence, first, last)
         return [
             (at, show(start)) for start, end in zip(starts, starts[1:])
@@ -298,7 +302,8 @@ def autoTimeValueAxis(xs: T.Any[]) -> AxisData[T.Any]:
         else 86400
     )
     _, ticks, (labels, shown, align), (contexts, shown_context, context_align) = next(
-        filter((def ((most, _, _, _)) => length < most), _scales), (0, years, _years, _none)
+        filter((def ((most, _, _, _)) => length < most), _scales),
+        (0, years, _years, _none),
     )
     show = def (style: str) => formatTime$(defaultTimeLocale, style)
     return timeValueAxis(

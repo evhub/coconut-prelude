@@ -422,7 +422,10 @@ def _legend_items(l: AnyLayout) -> (LegendItem[]; LegendItem[]):
     return (items(lefts), items(rights))
 
 
-def _legends(l: AnyLayout, items: (LegendItem[]; LegendItem[])) -> Renderable[LayoutPick]:
+def _legends(
+    l: AnyLayout,
+    items: (LegendItem[]; LegendItem[]),
+) -> Renderable[LayoutPick]:
     """The left axis's legend, and the right one's."""
     lefts, rights = items
     room = weights((1, 1), tval(emptyRenderable))
@@ -473,7 +476,11 @@ def _plot_area(l: AnyLayout) -> Grid[Renderable[LayoutPick]]:
         ))
 
     def titled(
-        pick: str -> LayoutPick, hta: HTextAnchor, vta: VTextAnchor, angle: float, axis: LayoutAxis
+        pick: str -> LayoutPick,
+        hta: HTextAnchor,
+        vta: VTextAnchor,
+        angle: float,
+        axis: LayoutAxis,
     ) -> (Grid[Renderable[LayoutPick]]; Grid[Renderable[LayoutPick]]) =
         """An axis's title, and the gap beside it."""
         (

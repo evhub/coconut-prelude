@@ -57,7 +57,9 @@ data LognormalDistribution(logarithm: NormalDistribution) from ContDistr:
         mean(self.logarithm) + variance(self.logarithm) / 2
     )
 
-    def __variance__(self) -> float = expm1(v) * _math.exp(2 * mean(self.logarithm) + v) where:
+    def __variance__(self) -> float = expm1(v) * _math.exp(
+        2 * mean(self.logarithm) + v
+    ) where:
         v = variance(self.logarithm)
 
     def __entropy__(self) -> float = entropy(self.logarithm) + mean(self.logarithm)
@@ -89,7 +91,8 @@ def lognormalDistrErr(mu: float, sigma: float) -> Either[str, LognormalDistribut
     lognormalDistrErr :: Double -> Double -> Either String LognormalDistribution
     """
     (
-        Left(f"lognormalDistr: sigma must be > 0 && < {limit}. Got {sigma}") if sigma >= limit
+        Left(f"lognormalDistr: sigma must be > 0 && < {limit}. Got {sigma}")
+        if sigma >= limit
         else normalDistrErr(mu, sigma) |> fmap$(LognormalDistribution)
     ) where:
         limit = _math.sqrt(max(0.0, m_max_log - 2 * mu))
@@ -103,7 +106,9 @@ def lognormalDistrMeanStddevErr(
     lognormalDistrMeanStddevErr :: Double -> Double -> Either String LognormalDistribution
     -- given its own mean and standard deviation
     """
-    normalDistrErr(_math.log(m) - v / 2, _math.sqrt(v)) |> fmap$(LognormalDistribution) where:
+    normalDistrErr(_math.log(m) - v / 2, _math.sqrt(v)) |> fmap$(
+        LognormalDistribution
+    ) where:
         v = log1p((s / m) ** 2)
 
 

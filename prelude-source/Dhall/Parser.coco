@@ -412,7 +412,8 @@ _OPERATOR = _re.compile(
     + r"|#|&&|/\\|∧|//\\\\|⩓|//|⫽|\*|==|!="
 )
 _LEVELS: T.Dict[str, int] = {
-    **{op: i for i, op in enumerate(OPERATORS)}, **{also: OPERATORS.index(op) for also, op in _unicode.items()},
+    **{op: i for i, op in enumerate(OPERATORS)},
+    **{also: OPERATORS.index(op) for also, op in _unicode.items()},
 } where:
     _unicode = {"≡": "===", "∧": "/\\", "⫽": "//", "⩓": "//\\\\"}
 
@@ -529,7 +530,9 @@ def _application_at(text: str, start: int) -> (Parsec[(str; Expr)]; int):
     )
 
 
-_application_of: Parsec[(str; Expr)] = scanned(Just("expression"), _application_at).__bind__(ident)
+_application_of: Parsec[(str; Expr)] = scanned(
+    Just("expression"), _application_at
+).__bind__(ident)
 _application: Parsec[Expr] = _application_of.__fmap__(.[1])
 
 
@@ -847,7 +850,10 @@ def _common_start(x: str, y: str) -> str =
 
 
 def _text_of(parts: (str | Expr)[]) -> Expr:
-    def step(done: (T.Tuple[(str; Expr), ...]; str), part: str | Expr) -> (T.Tuple[(str; Expr), ...]; str):
+    def step(
+        done: (T.Tuple[(str; Expr), ...]; str),
+        part: str | Expr,
+    ) -> (T.Tuple[(str; Expr), ...]; str):
         chunks, before = done
         return (
             (chunks, before + part)
@@ -896,7 +902,9 @@ def _separated_after[A](item: Parsec[A]) -> Parsec[T.List[A]] =
     )
 
 
-_field_type: Parsec[(str; Expr)] = lazy(() => _any_label_or_some.__bind__(name => _annotation.__fmap__(tp => (name, tp))))
+_field_type: Parsec[(str; Expr)] = lazy(
+    () => _any_label_or_some.__bind__(name => _annotation.__fmap__(tp => (name, tp)))
+)
 
 
 @do
@@ -938,7 +946,9 @@ async def _union() -> Parsec[Expr]:
 
 _bar = _punctuation("|")
 _alternative: Parsec[(str; Expr?)] = lazy(() => (
-    _any_label_or_some.__bind__(name => option(None, _annotation).__fmap__(tp => (name, tp)))
+    _any_label_or_some.__bind__(
+        name => option(None, _annotation).__fmap__(tp => (name, tp))
+    )
 ))
 
 

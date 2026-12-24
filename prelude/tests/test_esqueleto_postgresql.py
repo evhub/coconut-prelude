@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbb010c36
+# __coconut_hash__ = 0xbadddb35
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/tests/test_esqueleto_postgresql.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -50,7 +50,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -299,450 +299,452 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(of_all)  #135 (line in Coconut 
 
 
 @_coconut_tco  #142 (line in Coconut source)
-def sql_of(run: T.Any, query: SqlQuery[T.Any]) -> str:  #142 (line in Coconut source)
-    return _coconut_tail_call_of(run(renderQuerySelect(query))[0].replace)(  #142 (line in Coconut source)
-        '"', "")  #143 (line in Coconut source)
+def sql_of(  #142 (line in Coconut source)
+    run: T.Any,  #143 (line in Coconut source)
+    query: SqlQuery[T.Any]  #144 (line in Coconut source)
+    ) -> str:  #145 (line in Coconut source)
+    return _coconut_tail_call_of(run(renderQuerySelect(query))[0].replace)(  #145 (line in Coconut source)
+        '"', "")  #146 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sql_of)  #142 (line in Coconut source)
 
 
-names = [person.name for person in people]  #147 (line in Coconut source)
-all_words = lambda text: sorted(text.x.split(" "))  #148 (line in Coconut source)
+names = [person.name for person in people]  #150 (line in Coconut source)
+all_words = lambda text: sorted(text.x.split(" "))  #151 (line in Coconut source)
 
 
 # Functions and aggregates:
 
 
-def test_functions(run: T.Any) -> None:  #154 (line in Coconut source)
-    @do  #155 (line in Coconut source)
-    async def query() -> SqlQuery[T.Any]:  #156 (line in Coconut source)
-        return pure((chr(65), now_(), random_(), unsafeSqlFunction("now", tp=UTCTime)))  #157 (line in Coconut source)
+def test_functions(run: T.Any) -> None:  #157 (line in Coconut source)
+    @do  #158 (line in Coconut source)
+    async def query() -> SqlQuery[T.Any]:  #159 (line in Coconut source)
+        return pure((chr(65), now_(), random_(), unsafeSqlFunction("now", tp=UTCTime)))  #160 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(query, None, lambda: {"SqlQuery": lambda: SqlQuery, "T": lambda: T})  #155 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(query, None, lambda: {"SqlQuery": lambda: SqlQuery, "T": lambda: T})  #158 (line in Coconut source)
 
 
-    [(letter, now, number, again)] = run(select(query()))  #159 (line in Coconut source)
-    assert letter == "A", _coconut_assert_msg('letter == "A"', 'letter', letter)  #160 (line in Coconut source)
-    assert (isinstance)(now, UTCTime) and now == again  #161 (line in Coconut source)
-    assert 0 <= number < 1  #162 (line in Coconut source)
+    [(letter, now, number, again)] = run(select(query()))  #162 (line in Coconut source)
+    assert letter == "A", _coconut_assert_msg('letter == "A"', 'letter', letter)  #163 (line in Coconut source)
+    assert (isinstance)(now, UTCTime) and now == again  #164 (line in Coconut source)
+    assert 0 <= number < 1  #165 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_functions)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_functions)  #157 (line in Coconut source)
 
 
-def test_arrayAgg(run: T.Any) -> None:  #165 (line in Coconut source)
-    assert sorted(of_all(run, lambda p: arrayAgg(p.name)).x) == sorted(names)  #166 (line in Coconut source)
-    ages = of_all(run, lambda p: arrayAgg(p.age)).x  #167 (line in Coconut source)
-    assert ages.count(nothing) == 2 and len(ages) == 5  #168 (line in Coconut source)
-    distinct_ages = of_all(run, lambda p: arrayAggDistinct(p.age)).x  #169 (line in Coconut source)
-    assert len(distinct_ages) == 3  #170 (line in Coconut source)
-    in_order = lambda p: arrayAggWith(AggModeDistinct(), p.age, [asc(p.age),])  #171 (line in Coconut source)
-    assert of_all(run, in_order) == Just([Just(17), Just(36), nothing])  #172 (line in Coconut source)
-    by_number = lambda p: arrayAggWith(AggModeAll(), p.name, [desc(p.favNum),])  #173 (line in Coconut source)
-    assert of_all(run, by_number) == Just(names[::-1])  #174 (line in Coconut source)
+def test_arrayAgg(run: T.Any) -> None:  #168 (line in Coconut source)
+    assert sorted(of_all(run, lambda p: arrayAgg(p.name)).x) == sorted(names)  #169 (line in Coconut source)
+    ages = of_all(run, lambda p: arrayAgg(p.age)).x  #170 (line in Coconut source)
+    assert ages.count(nothing) == 2 and len(ages) == 5  #171 (line in Coconut source)
+    distinct_ages = of_all(run, lambda p: arrayAggDistinct(p.age)).x  #172 (line in Coconut source)
+    assert len(distinct_ages) == 3  #173 (line in Coconut source)
+    in_order = lambda p: arrayAggWith(AggModeDistinct(), p.age, [asc(p.age),])  #174 (line in Coconut source)
+    assert of_all(run, in_order) == Just([Just(17), Just(36), nothing])  #175 (line in Coconut source)
+    by_number = lambda p: arrayAggWith(AggModeAll(), p.name, [desc(p.favNum),])  #176 (line in Coconut source)
+    assert of_all(run, by_number) == Just(names[::-1])  #177 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_arrayAgg)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_arrayAgg)  #168 (line in Coconut source)
 
 
-def test_no_rows(run: T.Any) -> None:  #177 (line in Coconut source)
-    @do  #178 (line in Coconut source)
-    async def nobody() -> SqlQuery[T.Any]:  #179 (line in Coconut source)
-        p = await from_(Person)  #180 (line in Coconut source)
-        await where_((_coconut_op_U3d_U3d_U2e)(p.favNum, 0))  #181 (line in Coconut source)
-        return pure(  #182 (line in Coconut source)
-            (arrayAgg(p.name), maybeArray(arrayAgg(p.name)), stringAgg(p.name, " ")))  #183 (line in Coconut source)
+def test_no_rows(run: T.Any) -> None:  #180 (line in Coconut source)
+    @do  #181 (line in Coconut source)
+    async def nobody() -> SqlQuery[T.Any]:  #182 (line in Coconut source)
+        p = await from_(Person)  #183 (line in Coconut source)
+        await where_((_coconut_op_U3d_U3d_U2e)(p.favNum, 0))  #184 (line in Coconut source)
+        return pure(  #185 (line in Coconut source)
+            (arrayAgg(p.name), maybeArray(arrayAgg(p.name)), stringAgg(p.name, " ")))  #186 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(nobody, None, lambda: {"SqlQuery": lambda: SqlQuery, "T": lambda: T})  #178 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(nobody, None, lambda: {"SqlQuery": lambda: SqlQuery, "T": lambda: T})  #181 (line in Coconut source)
 
 
-    assert run(select(nobody())) == [(nothing, [], nothing),]  #186 (line in Coconut source)
+    assert run(select(nobody())) == [(nothing, [], nothing),]  #189 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_no_rows)  #177 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_no_rows)  #180 (line in Coconut source)
 
 
-def test_stringAgg(run: T.Any) -> None:  #189 (line in Coconut source)
-    assert all_words(of_all(run, lambda p: stringAgg(p.name, " "))) == sorted(names)  #190 (line in Coconut source)
-    in_order = lambda p: stringAggWith(AggModeAll(), p.name, " ", [desc(p.name),])  #191 (line in Coconut source)
-    assert of_all(run, in_order) == Just(" ".join(sorted(names, reverse=True)))  #192 (line in Coconut source)
-    run2 = lambda action: run((seqM)(insert_(p3), action))  #193 (line in Coconut source)
-    once = lambda p: stringAggWith(AggModeDistinct(), p.name, "", [])  #194 (line in Coconut source)
-    assert len(of_all(run2, once).x) == len("".join(names))  #195 (line in Coconut source)
-    assert sql_of(run, from_(Person).__fmap__(in_order)) == (  #196 (line in Coconut source)
-        "SELECT string_agg(person.name, ? ORDER BY person.name DESC) FROM person")  #197 (line in Coconut source)
+def test_stringAgg(run: T.Any) -> None:  #192 (line in Coconut source)
+    assert all_words(of_all(run, lambda p: stringAgg(p.name, " "))) == sorted(names)  #193 (line in Coconut source)
+    in_order = lambda p: stringAggWith(AggModeAll(), p.name, " ", [desc(p.name),])  #194 (line in Coconut source)
+    assert of_all(run, in_order) == Just(" ".join(sorted(names, reverse=True)))  #195 (line in Coconut source)
+    run2 = lambda action: run((seqM)(insert_(p3), action))  #196 (line in Coconut source)
+    once = lambda p: stringAggWith(AggModeDistinct(), p.name, "", [])  #197 (line in Coconut source)
+    assert len(of_all(run2, once).x) == len("".join(names))  #198 (line in Coconut source)
+    assert sql_of(run, from_(Person).__fmap__(in_order)) == (  #199 (line in Coconut source)
+        "SELECT string_agg(person.name, ? ORDER BY person.name DESC) FROM person")  #200 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stringAgg)  #189 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stringAgg)  #192 (line in Coconut source)
 
 
-def test_removing_from_arrays(run: T.Any) -> None:  #201 (line in Coconut source)
-    @do  #202 (line in Coconut source)
-    async def ages(change: T.Any) -> SqlQuery[T.Any]:  #203 (line in Coconut source)
-        p = await from_(Person)  #204 (line in Coconut source)
-        await groupBy(isEven(p.favNum))  #205 (line in Coconut source)
-        await orderBy([asc(isEven(p.favNum)),])  #206 (line in Coconut source)
-        return pure(  #207 (line in Coconut source)
-            change(maybeArray(arrayAggWith(AggModeAll(), p.age, [asc(p.favNum),]))))  #208 (line in Coconut source)
+def test_removing_from_arrays(run: T.Any) -> None:  #204 (line in Coconut source)
+    @do  #205 (line in Coconut source)
+    async def ages(change: T.Any) -> SqlQuery[T.Any]:  #206 (line in Coconut source)
+        p = await from_(Person)  #207 (line in Coconut source)
+        await groupBy(isEven(p.favNum))  #208 (line in Coconut source)
+        await orderBy([asc(isEven(p.favNum)),])  #209 (line in Coconut source)
+        return pure(  #210 (line in Coconut source)
+            change(maybeArray(arrayAggWith(AggModeAll(), p.age, [asc(p.favNum),]))))  #211 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ages, None, lambda: {"T": lambda: T, "SqlQuery": lambda: SqlQuery})  #202 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ages, None, lambda: {"T": lambda: T, "SqlQuery": lambda: SqlQuery})  #205 (line in Coconut source)
 
 
-    isEven = lambda x: unsafeSqlFunction("mod", x, 2, tp=int)  #211 (line in Coconut source)
-    assert run(select(ages(arrayRemoveNull))) == [[17,], [36, 17]]  #212 (line in Coconut source)
-    assert run(select(ages(lambda xs: arrayRemove(xs, 17)))) == [  #213 (line in Coconut source)
-        [nothing,], [Just(36), nothing]]  #214 (line in Coconut source)
+    isEven = lambda x: unsafeSqlFunction("mod", x, 2, tp=int)  #214 (line in Coconut source)
+    assert run(select(ages(arrayRemoveNull))) == [[17,], [36, 17]]  #215 (line in Coconut source)
+    assert run(select(ages(lambda xs: arrayRemove(xs, 17)))) == [  #216 (line in Coconut source)
+        [nothing,], [Just(36), nothing]]  #217 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_removing_from_arrays)  #201 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_removing_from_arrays)  #204 (line in Coconut source)
 
 
-def test_filterWhere(run: T.Any) -> None:  #218 (line in Coconut source)
-    @do  #219 (line in Coconut source)
-    async def by_age(aggregate: T.Any) -> SqlQuery[T.Any]:  #220 (line in Coconut source)
-        p = await from_(Person)  #221 (line in Coconut source)
-        await groupBy(p.age)  #222 (line in Coconut source)
-        await orderBy([asc(p.age),])  #223 (line in Coconut source)
-        return pure((  #224 (line in Coconut source)
-            p.age,  #225 (line in Coconut source)
-            (filterWhere)(aggregate(p.favNum), ((_coconut_op_U3e_U3d_U2e)(p.favNum, 2))),  #226 (line in Coconut source)
-            (filterWhere)(aggregate(p.favNum), ((_coconut_op_U3c_U2e)(p.favNum, 2)))))  #227 (line in Coconut source)
+def test_filterWhere(run: T.Any) -> None:  #221 (line in Coconut source)
+    @do  #222 (line in Coconut source)
+    async def by_age(aggregate: T.Any) -> SqlQuery[T.Any]:  #223 (line in Coconut source)
+        p = await from_(Person)  #224 (line in Coconut source)
+        await groupBy(p.age)  #225 (line in Coconut source)
+        await orderBy([asc(p.age),])  #226 (line in Coconut source)
+        return pure((  #227 (line in Coconut source)
+            p.age,  #228 (line in Coconut source)
+            (filterWhere)(aggregate(p.favNum), ((_coconut_op_U3e_U3d_U2e)(p.favNum, 2))),  #229 (line in Coconut source)
+            (filterWhere)(aggregate(p.favNum), ((_coconut_op_U3c_U2e)(p.favNum, 2)))))  #230 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(by_age, None, lambda: {"T": lambda: T, "SqlQuery": lambda: SqlQuery})  #219 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(by_age, None, lambda: {"T": lambda: T, "SqlQuery": lambda: SqlQuery})  #222 (line in Coconut source)
 
 
-    assert run(select(by_age(count))) == [  #230 (line in Coconut source)
-        (Just(17), 2, 0), (Just(36), 0, 1), (nothing, 2, 0)]  #231 (line in Coconut source)
-    assert run(select(by_age(sum_))) == [  #233 (line in Coconut source)
-        (Just(17), Just(7), nothing),  #234 (line in Coconut source)
-        (Just(36), nothing, Just(1)),  #235 (line in Coconut source)
-        (nothing, Just(7), nothing)]  #236 (line in Coconut source)
+    assert run(select(by_age(count))) == [  #233 (line in Coconut source)
+        (Just(17), 2, 0), (Just(36), 0, 1), (nothing, 2, 0)]  #234 (line in Coconut source)
+    assert run(select(by_age(sum_))) == [  #236 (line in Coconut source)
+        (Just(17), Just(7), nothing),  #237 (line in Coconut source)
+        (Just(36), nothing, Just(1)),  #238 (line in Coconut source)
+        (nothing, Just(7), nothing)]  #239 (line in Coconut source)
 
 
 # Orders:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_filterWhere)  #218 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_filterWhere)  #221 (line in Coconut source)
 
 
-@pytest.mark.parametrize("order, expected", [  #243 (line in Coconut source)
-    (ascNullsFirst, [p2, p5, p3, p4, p1]),  #244 (line in Coconut source)
-    (ascNullsLast, [p3, p4, p1, p2, p5]),  #245 (line in Coconut source)
-    (descNullsFirst, [p2, p5, p1, p3, p4]),  #246 (line in Coconut source)
-    (descNullsLast, [p1, p3, p4, p2, p5])])  #247 (line in Coconut source)
-def test_nulls(run: T.Any, order: T.Any, expected: T.List[Person]) -> None:  #249 (line in Coconut source)
-    @do  #250 (line in Coconut source)
-    async def query() -> SqlQuery[T.Any]:  #251 (line in Coconut source)
-        p = await from_(Person)  #252 (line in Coconut source)
-        await orderBy([order(p.age), asc(p.favNum)])  #253 (line in Coconut source)
-        return pure(p)  #254 (line in Coconut source)
+@pytest.mark.parametrize("order, expected", [  #246 (line in Coconut source)
+    (ascNullsFirst, [p2, p5, p3, p4, p1]),  #247 (line in Coconut source)
+    (ascNullsLast, [p3, p4, p1, p2, p5]),  #248 (line in Coconut source)
+    (descNullsFirst, [p2, p5, p1, p3, p4]),  #249 (line in Coconut source)
+    (descNullsLast, [p1, p3, p4, p2, p5])])  #250 (line in Coconut source)
+def test_nulls(run: T.Any, order: T.Any, expected: T.List[Person]) -> None:  #252 (line in Coconut source)
+    @do  #253 (line in Coconut source)
+    async def query() -> SqlQuery[T.Any]:  #254 (line in Coconut source)
+        p = await from_(Person)  #255 (line in Coconut source)
+        await orderBy([order(p.age), asc(p.favNum)])  #256 (line in Coconut source)
+        return pure(p)  #257 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(query, None, lambda: {"SqlQuery": lambda: SqlQuery, "T": lambda: T})  #250 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(query, None, lambda: {"SqlQuery": lambda: SqlQuery, "T": lambda: T})  #253 (line in Coconut source)
 
 
-    assert [row.entityVal for row in run(select(query()))] == expected  #256 (line in Coconut source)
+    assert [row.entityVal for row in run(select(query()))] == expected  #259 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_nulls)  #243 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_nulls)  #246 (line in Coconut source)
 
 
-def test_distinctOn(run: T.Any) -> None:  #259 (line in Coconut source)
-    @do  #260 (line in Coconut source)
-    async def first(ask: T.Any) -> SqlQuery[T.Any]:  #261 (line in Coconut source)
-        p = await from_(Person)  #262 (line in Coconut source)
-        await ask(p)  #263 (line in Coconut source)
-        return pure(p.name)  #264 (line in Coconut source)
+def test_distinctOn(run: T.Any) -> None:  #262 (line in Coconut source)
+    @do  #263 (line in Coconut source)
+    async def first(ask: T.Any) -> SqlQuery[T.Any]:  #264 (line in Coconut source)
+        p = await from_(Person)  #265 (line in Coconut source)
+        await ask(p)  #266 (line in Coconut source)
+        return pure(p.name)  #267 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(first, None, lambda: {"T": lambda: T, "SqlQuery": lambda: SqlQuery})  #260 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(first, None, lambda: {"T": lambda: T, "SqlQuery": lambda: SqlQuery})  #263 (line in Coconut source)
 
 
-    both = lambda p: (seqM)(distinctOn([p.age,]), orderBy([asc(p.age), desc(p.favNum)]))  #266 (line in Coconut source)
-    assert run(select(first(both))) == ["Livia", "John", "Mitch"]  #267 (line in Coconut source)
-    in_one = lambda p: distinctOnOrderBy([(asc, p.age), (desc, p.favNum)])  #268 (line in Coconut source)
-    assert sql_of(run, first(in_one)) == (  #269 (line in Coconut source)
-        "SELECT DISTINCT ON (person.age, person.favnum) person.name FROM person"  #270 (line in Coconut source)
-        + " ORDER BY person.age ASC, person.favnum DESC"  #271 (line in Coconut source)
-        ).replace("favnum", "fav_num")  #272 (line in Coconut source)
+    both = lambda p: (seqM)(distinctOn([p.age,]), orderBy([asc(p.age), desc(p.favNum)]))  #269 (line in Coconut source)
+    assert run(select(first(both))) == ["Livia", "John", "Mitch"]  #270 (line in Coconut source)
+    in_one = lambda p: distinctOnOrderBy([(asc, p.age), (desc, p.favNum)])  #271 (line in Coconut source)
+    assert sql_of(run, first(in_one)) == (  #272 (line in Coconut source)
+        "SELECT DISTINCT ON (person.age, person.favnum) person.name FROM person"  #273 (line in Coconut source)
+        + " ORDER BY person.age ASC, person.favnum DESC"  #274 (line in Coconut source)
+        ).replace("favnum", "fav_num")  #275 (line in Coconut source)
 
 
 # Tables:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_distinctOn)  #259 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_distinctOn)  #262 (line in Coconut source)
 
 
-def test_values(run: T.Any) -> None:  #278 (line in Coconut source)
-    @do  #279 (line in Coconut source)
-    async def older_than() -> SqlQuery[T.Any]:  #280 (line in Coconut source)
-        @_coconut_tco  #281 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #281 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #281 (line in Coconut source)
-            _coconut_match_check_0 = False  #281 (line in Coconut source)
-            if TYPE_CHECKING:  #281 (line in Coconut source)
-                _coconut_match_set_name_bound = _coconut_sentinel  #281 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #281 (line in Coconut source)
-                bound = _coconut_sentinel  #281 (line in Coconut source)
-                p = _coconut_sentinel  #281 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #281 (line in Coconut source)
+def test_values(run: T.Any) -> None:  #281 (line in Coconut source)
+    @do  #282 (line in Coconut source)
+    async def older_than() -> SqlQuery[T.Any]:  #283 (line in Coconut source)
+        @_coconut_tco  #284 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #284 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #284 (line in Coconut source)
+            if TYPE_CHECKING:  #284 (line in Coconut source)
+                _coconut_match_set_name_bound = _coconut_sentinel  #284 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_sentinel  #284 (line in Coconut source)
+                bound = _coconut_sentinel  #284 (line in Coconut source)
+                p = _coconut_sentinel  #284 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #284 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #281 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #281 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #281 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #281 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_temp_0[0]  #281 (line in Coconut source)
-                    _coconut_match_set_name_p = _coconut_match_temp_0[1]  #281 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #281 (line in Coconut source)
-                        _coconut_match_set_name_bound = _coconut_match_temp_1[0]  #281 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #281 (line in Coconut source)
-                            _coconut_match_check_0 = True  #281 (line in Coconut source)
-            if _coconut_match_check_0:  #281 (line in Coconut source)
-                bound = _coconut_match_set_name_bound  #281 (line in Coconut source)
-                p = _coconut_match_set_name_p  #281 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #281 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def (((bound, _), p)) => p.age >=. just(bound)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #281 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #281 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def (((bound, _), p)) => p.age >=. just(bound)', _coconut_match_args, _coconut_match_kwargs)  #281 (line in Coconut source)
-            return _coconut_tail_call_of((_coconut_op_U3e_U3d_U2e))(p.age, just(bound))  #282 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #284 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #284 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def (((bound, _), p))', _coconut_match_args, _coconut_match_kwargs)  #284 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #284 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #284 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def (((bound, _), p))', _coconut_match_args, _coconut_match_kwargs)  #284 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_temp_0[0]  #284 (line in Coconut source)
+            _coconut_match_set_name_p = _coconut_match_temp_0[1]  #284 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2)):  #284 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def (((bound, _), p))', _coconut_match_args, _coconut_match_kwargs)  #284 (line in Coconut source)
+            _coconut_match_set_name_bound = _coconut_match_temp_1[0]  #284 (line in Coconut source)
+            if _coconut_match_kwargs:  #284 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def (((bound, _), p))', _coconut_match_args, _coconut_match_kwargs)  #284 (line in Coconut source)
+            bound = _coconut_match_set_name_bound  #284 (line in Coconut source)
+            p = _coconut_match_set_name_p  #284 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #284 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def (((bound, _), p))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #284 (line in Coconut source)
+            return _coconut_tail_call_of((_coconut_op_U3e_U3d_U2e))(p.age, just(bound))  #285 (line in Coconut source)
 
-        source = (on)((innerJoin)(values([(10, "ten"), (20, "twenty"), (30, val("thirty"))]), table(Person)), (_coconut_lambda_0))  #281 (line in Coconut source)
-        (bound, _), p = await from_(source)  #284 (line in Coconut source)
-        await groupBy(bound)  #285 (line in Coconut source)
-        await orderBy([asc(bound),])  #286 (line in Coconut source)
-        return pure((bound, count(p.name)))  #287 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(older_than, None, lambda: {"SqlQuery": lambda: SqlQuery, "T": lambda: T})  #279 (line in Coconut source)
+        source = (on)((innerJoin)(values([(10, "ten"), (20, "twenty"), (30, val("thirty"))]), table(Person)), (_coconut_lambda_0))  #284 (line in Coconut source)
+        (bound, _), p = await from_(source)  #287 (line in Coconut source)
+        await groupBy(bound)  #288 (line in Coconut source)
+        await orderBy([asc(bound),])  #289 (line in Coconut source)
+        return pure((bound, count(p.name)))  #290 (line in Coconut source)
 
 
-    assert run(select(older_than())) == [(10, 3), (20, 1), (30, 1)]  #289 (line in Coconut source)
-    assert run(select(from_(values([1, 2, 3])))) == [1, 2, 3]  #290 (line in Coconut source)
-    rows = [  #291 (line in Coconut source)
-        (1, "str1", coalesce([Just(1.0), nothing])),  #292 (line in Coconut source)
-        (2, "str2", Just(2.5)),  #293 (line in Coconut source)
-        (3, "str3", nothing)]  #294 (line in Coconut source)
-    assert run(select(from_(values(rows)))) == [  #296 (line in Coconut source)
-        (1, "str1", Just(1.0)), (2, "str2", Just(2.5)), (3, "str3", nothing)]  #297 (line in Coconut source)
-    assert (isinstance)(raised(lambda: values([])), ValueError)  #299 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(older_than, None, lambda: {"SqlQuery": lambda: SqlQuery, "T": lambda: T})  #282 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_values)  #278 (line in Coconut source)
+    assert run(select(older_than())) == [(10, 3), (20, 1), (30, 1)]  #292 (line in Coconut source)
+    assert run(select(from_(values([1, 2, 3])))) == [1, 2, 3]  #293 (line in Coconut source)
+    rows = [  #294 (line in Coconut source)
+        (1, "str1", coalesce([Just(1.0), nothing])),  #295 (line in Coconut source)
+        (2, "str2", Just(2.5)),  #296 (line in Coconut source)
+        (3, "str3", nothing)]  #297 (line in Coconut source)
+    assert run(select(from_(values(rows)))) == [  #299 (line in Coconut source)
+        (1, "str1", Just(1.0)), (2, "str2", Just(2.5)), (3, "str3", nothing)]  #300 (line in Coconut source)
+    assert (isinstance)(raised(lambda: values([])), ValueError)  #302 (line in Coconut source)
 
 
-@pytest.mark.parametrize("define, sql", [  #302 (line in Coconut source)
-    (withMaterialized, "MATERIALIZED "),  #303 (line in Coconut source)
-    (withNotMaterialized, "NOT MATERIALIZED "),  #304 (line in Coconut source)
-    (with_, "")])  #305 (line in Coconut source)
-def test_materialized(run: T.Any, define: T.Any, sql: str) -> None:  #307 (line in Coconut source)
-    @do  #308 (line in Coconut source)
-    async def few() -> SqlQuery[T.Any]:  #309 (line in Coconut source)
-        p = await from_(Person)  #310 (line in Coconut source)
-        await limit(3)  #311 (line in Coconut source)
-        return pure(p)  #312 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_values)  #281 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(few, None, lambda: {"SqlQuery": lambda: SqlQuery, "T": lambda: T})  #308 (line in Coconut source)
+@pytest.mark.parametrize("define, sql", [  #305 (line in Coconut source)
+    (withMaterialized, "MATERIALIZED "),  #306 (line in Coconut source)
+    (withNotMaterialized, "NOT MATERIALIZED "),  #307 (line in Coconut source)
+    (with_, "")])  #308 (line in Coconut source)
+def test_materialized(run: T.Any, define: T.Any, sql: str) -> None:  #310 (line in Coconut source)
+    @do  #311 (line in Coconut source)
+    async def few() -> SqlQuery[T.Any]:  #312 (line in Coconut source)
+        p = await from_(Person)  #313 (line in Coconut source)
+        await limit(3)  #314 (line in Coconut source)
+        return pure(p)  #315 (line in Coconut source)
 
 
-    @do  #314 (line in Coconut source)
-    async def query() -> SqlQuery[T.Any]:  #315 (line in Coconut source)
-        cte = await define(few())  #316 (line in Coconut source)
-        p = await from_(cte)  #317 (line in Coconut source)
-        await orderBy([asc(p.name),])  #318 (line in Coconut source)
-        return pure(p)  #319 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(few, None, lambda: {"SqlQuery": lambda: SqlQuery, "T": lambda: T})  #311 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(query, None, lambda: {"SqlQuery": lambda: SqlQuery, "T": lambda: T})  #314 (line in Coconut source)
+    @do  #317 (line in Coconut source)
+    async def query() -> SqlQuery[T.Any]:  #318 (line in Coconut source)
+        cte = await define(few())  #319 (line in Coconut source)
+        p = await from_(cte)  #320 (line in Coconut source)
+        await orderBy([asc(p.name),])  #321 (line in Coconut source)
+        return pure(p)  #322 (line in Coconut source)
 
 
-    assert f"WITH cte AS {sql}(SELECT" in sql_of(run, query())  #321 (line in Coconut source)
-    assert run(select(query())) == [entities[0], entities[2], entities[1]]  #322 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(query, None, lambda: {"SqlQuery": lambda: SqlQuery, "T": lambda: T})  #317 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_materialized)  #302 (line in Coconut source)
+    assert f"WITH cte AS {sql}(SELECT" in sql_of(run, query())  #324 (line in Coconut source)
+    assert run(select(query())) == [entities[0], entities[2], entities[1]]  #325 (line in Coconut source)
 
 
-@do  #325 (line in Coconut source)
-async def posts_of(p: T.Any) -> SqlQuery[T.Any]:  #326 (line in Coconut source)
-    b = await from_(BlogPost)  #327 (line in Coconut source)
-    await where_((_coconut_op_U3d_U3d_U2e)(b.authorId, p.Id))  #328 (line in Coconut source)
-    return pure(countRows)  #329 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_materialized)  #305 (line in Coconut source)
+
+
+@do  #328 (line in Coconut source)
+async def posts_of(p: T.Any) -> SqlQuery[T.Any]:  #329 (line in Coconut source)
+    b = await from_(BlogPost)  #330 (line in Coconut source)
+    await where_((_coconut_op_U3d_U3d_U2e)(b.authorId, p.Id))  #331 (line in Coconut source)
+    return pure(countRows)  #332 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(posts_of)  #325 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(posts_of)  #328 (line in Coconut source)
 
 
-def test_lateral_joins(run: T.Any) -> None:  #332 (line in Coconut source)
-    @do  #333 (line in Coconut source)
-    async def counts(source: T.Any) -> SqlQuery[T.Any]:  #334 (line in Coconut source)
-        p, n = await from_(source)  #335 (line in Coconut source)
-        await orderBy([asc(p.Id),])  #336 (line in Coconut source)
-        return pure((p.name, n))  #337 (line in Coconut source)
+def test_lateral_joins(run: T.Any) -> None:  #335 (line in Coconut source)
+    @do  #336 (line in Coconut source)
+    async def counts(source: T.Any) -> SqlQuery[T.Any]:  #337 (line in Coconut source)
+        p, n = await from_(source)  #338 (line in Coconut source)
+        await orderBy([asc(p.Id),])  #339 (line in Coconut source)
+        return pure((p.name, n))  #340 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counts, None, lambda: {"T": lambda: T, "SqlQuery": lambda: SqlQuery})  #333 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counts, None, lambda: {"T": lambda: T, "SqlQuery": lambda: SqlQuery})  #336 (line in Coconut source)
 
 
-    number = {"John": 2, "Livia": 1}  #339 (line in Coconut source)
-    expected = [(name, number.get(name, 0)) for name in names]  #340 (line in Coconut source)
-    @_coconut_tco  #341 (line in Coconut source)
-    def _coconut_lambda_1(_):  #341 (line in Coconut source)
-        return _coconut_tail_call_of(val)(True)  #341 (line in Coconut source)
+    number = {"John": 2, "Livia": 1}  #342 (line in Coconut source)
+    expected = [(name, number.get(name, 0)) for name in names]  #343 (line in Coconut source)
+    @_coconut_tco  #344 (line in Coconut source)
+    def _coconut_lambda_1(_):  #344 (line in Coconut source)
+        return _coconut_tail_call_of(val)(True)  #344 (line in Coconut source)
 
-    always = _coconut_lambda_1  #341 (line in Coconut source)
-    assert run(select(counts((crossJoinLateral)(table(Person), posts_of)))) == expected  #342 (line in Coconut source)
-    assert (  #343 (line in Coconut source)
-        run(select(counts((on)(((innerJoinLateral)(table(Person), posts_of)), always))))  #344 (line in Coconut source)
-        == expected)  #345 (line in Coconut source)
-    assert run(select(counts((on)(((leftJoinLateral)(table(Person), posts_of)), always)))) == [  #347 (line in Coconut source)
-        (name, Just(n)) for name, n in expected]  #348 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lateral_joins)  #332 (line in Coconut source)
+    always = _coconut_lambda_1  #344 (line in Coconut source)
+    assert run(select(counts((crossJoinLateral)(table(Person), posts_of)))) == expected  #345 (line in Coconut source)
+    assert (  #346 (line in Coconut source)
+        run(select(counts((on)(((innerJoinLateral)(table(Person), posts_of)), always))))  #347 (line in Coconut source)
+        == expected)  #348 (line in Coconut source)
+    assert run(select(counts((on)(((leftJoinLateral)(table(Person), posts_of)), always)))) == [  #350 (line in Coconut source)
+        (name, Just(n)) for name, n in expected]  #351 (line in Coconut source)
 
 
-def test_lateral_join_after_a_union(run: T.Any) -> None:  #352 (line in Coconut source)
-    @do  #353 (line in Coconut source)
-    async def ages() -> SqlQuery[T.Any]:  #354 (line in Coconut source)
-        p = await from_(Person)  #355 (line in Coconut source)
-        return pure((p.Id, p.age))  #356 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lateral_joins)  #335 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ages, None, lambda: {"SqlQuery": lambda: SqlQuery, "T": lambda: T})  #353 (line in Coconut source)
+def test_lateral_join_after_a_union(run: T.Any) -> None:  #355 (line in Coconut source)
+    @do  #356 (line in Coconut source)
+    async def ages() -> SqlQuery[T.Any]:  #357 (line in Coconut source)
+        p = await from_(Person)  #358 (line in Coconut source)
+        return pure((p.Id, p.age))  #359 (line in Coconut source)
 
 
-    @do  #358 (line in Coconut source)
-    async def age_of(row: T.Any) -> SqlQuery[T.Any]:  #359 (line in Coconut source)
-        key, _ = row  #360 (line in Coconut source)
-        p = await from_(Person)  #361 (line in Coconut source)
-        await where_((_coconut_op_U3d_U3d_U2e)(p.Id, key))  #362 (line in Coconut source)
-        return pure(p.age)  #363 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ages, None, lambda: {"SqlQuery": lambda: SqlQuery, "T": lambda: T})  #356 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(age_of, None, lambda: {"T": lambda: T, "SqlQuery": lambda: SqlQuery})  #358 (line in Coconut source)
+    @do  #361 (line in Coconut source)
+    async def age_of(row: T.Any) -> SqlQuery[T.Any]:  #362 (line in Coconut source)
+        key, _ = row  #363 (line in Coconut source)
+        p = await from_(Person)  #364 (line in Coconut source)
+        await where_((_coconut_op_U3d_U3d_U2e)(p.Id, key))  #365 (line in Coconut source)
+        return pure(p.age)  #366 (line in Coconut source)
 
 
-    @do  #365 (line in Coconut source)
-    async def query() -> SqlQuery[T.Any]:  #366 (line in Coconut source)
-        cte = await with_(ages())  #367 (line in Coconut source)
-        (key, age), again = await from_(  #368 (line in Coconut source)
-            (crossJoinLateral)(((union_)(from_(cte), ages())), age_of))  #369 (line in Coconut source)
-        await orderBy([asc(key),])  #371 (line in Coconut source)
-        return pure((key, age, again))  #372 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(age_of, None, lambda: {"T": lambda: T, "SqlQuery": lambda: SqlQuery})  #361 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(query, None, lambda: {"SqlQuery": lambda: SqlQuery, "T": lambda: T})  #365 (line in Coconut source)
+    @do  #368 (line in Coconut source)
+    async def query() -> SqlQuery[T.Any]:  #369 (line in Coconut source)
+        cte = await with_(ages())  #370 (line in Coconut source)
+        (key, age), again = await from_(  #371 (line in Coconut source)
+            (crossJoinLateral)(((union_)(from_(cte), ages())), age_of))  #372 (line in Coconut source)
+        await orderBy([asc(key),])  #374 (line in Coconut source)
+        return pure((key, age, again))  #375 (line in Coconut source)
 
 
-    assert run(select(query())) == [(key, p.age, p.age) for key, p in zip(keys, people)]  #374 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(query, None, lambda: {"SqlQuery": lambda: SqlQuery, "T": lambda: T})  #368 (line in Coconut source)
+
+
+    assert run(select(query())) == [(key, p.age, p.age) for key, p in zip(keys, people)]  #377 (line in Coconut source)
 
 
 # Changing what's there:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lateral_join_after_a_union)  #352 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lateral_join_after_a_union)  #355 (line in Coconut source)
 
 
-def test_upsert(run: T.Any) -> None:  #380 (line in Coconut source)
-    u1, u2, u3 = OneUnique("First", 0), OneUnique("Second", 1), OneUnique("Third", 0)  #381 (line in Coconut source)
+def test_upsert(run: T.Any) -> None:  #383 (line in Coconut source)
+    u1, u2, u3 = OneUnique("First", 0), OneUnique("Second", 1), OneUnique("Third", 0)  #384 (line in Coconut source)
 
-    @do  #383 (line in Coconut source)
-    async def changes() -> SqlPersistT[T.Any]:  #384 (line in Coconut source)
-        a = await upsert(u1, [(_coconut_op_U3d_U2e)(U.name, "fifth"),])  #385 (line in Coconut source)
-        b = await upsert(u2, [(_coconut_op_U3d_U2e)(U.name, "fifth"),])  #386 (line in Coconut source)
-        c = await upsert(u3, [(_coconut_op_U3d_U2e)(U.name, "fifth"),])  #387 (line in Coconut source)
-        d = await upsertBy(  #388 (line in Coconut source)
-            unique(OneUnique, value=1), u2, lambda old: [(_coconut_op_U3d_U2e)(U.value, ((_coconut_op_U2b_U2e)(old.value, 10))),])  #389 (line in Coconut source)
-        e = await upsertMaybe(u1, [])  #391 (line in Coconut source)
-        f = await upsertMaybe(OneUnique("New", 5), [])  #392 (line in Coconut source)
-        return pure((a, b, c, d, e, f))  #393 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(changes, None, lambda: {"SqlPersistT": lambda: SqlPersistT, "T": lambda: T})  #383 (line in Coconut source)
+    @do  #386 (line in Coconut source)
+    async def changes() -> SqlPersistT[T.Any]:  #387 (line in Coconut source)
+        a = await upsert(u1, [(_coconut_op_U3d_U2e)(U.name, "fifth"),])  #388 (line in Coconut source)
+        b = await upsert(u2, [(_coconut_op_U3d_U2e)(U.name, "fifth"),])  #389 (line in Coconut source)
+        c = await upsert(u3, [(_coconut_op_U3d_U2e)(U.name, "fifth"),])  #390 (line in Coconut source)
+        d = await upsertBy(  #391 (line in Coconut source)
+            unique(OneUnique, value=1), u2, lambda old: [(_coconut_op_U3d_U2e)(U.value, ((_coconut_op_U2b_U2e)(old.value, 10))),])  #392 (line in Coconut source)
+        e = await upsertMaybe(u1, [])  #394 (line in Coconut source)
+        f = await upsertMaybe(OneUnique("New", 5), [])  #395 (line in Coconut source)
+        return pure((a, b, c, d, e, f))  #396 (line in Coconut source)
 
 
-    a, b, c, d, e, f = run(changes())  #395 (line in Coconut source)
-    assert [x.entityVal for x in (a, b, c, d)] == [  #396 (line in Coconut source)
-        u1, u2, OneUnique("fifth", 0), OneUnique("Second", 11)]  #397 (line in Coconut source)
-    assert e == nothing, _coconut_assert_msg('e == nothing', 'e', e, 'nothing', nothing)  #399 (line in Coconut source)
-    assert f.x.entityVal == OneUnique("New", 5)  #400 (line in Coconut source)
-    assert (  #401 (line in Coconut source)
-        (isinstance)(raised(lambda: run((seqM)(upsert(u1, []), upsert(u1, [])))), ValueError))  #402 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(changes, None, lambda: {"SqlPersistT": lambda: SqlPersistT, "T": lambda: T})  #386 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_upsert)  #380 (line in Coconut source)
+    a, b, c, d, e, f = run(changes())  #398 (line in Coconut source)
+    assert [x.entityVal for x in (a, b, c, d)] == [  #399 (line in Coconut source)
+        u1, u2, OneUnique("fifth", 0), OneUnique("Second", 11)]  #400 (line in Coconut source)
+    assert e == nothing, _coconut_assert_msg('e == nothing', 'e', e, 'nothing', nothing)  #402 (line in Coconut source)
+    assert f.x.entityVal == OneUnique("New", 5)  #403 (line in Coconut source)
+    assert (  #404 (line in Coconut source)
+        (isinstance)(raised(lambda: run((seqM)(upsert(u1, []), upsert(u1, [])))), ValueError))  #405 (line in Coconut source)
 
 
-def test_insertSelectWithConflict(run: T.Any) -> None:  #406 (line in Coconut source)
-    query = from_(Person).__fmap__(lambda p: ("test", p.favNum))  #407 (line in Coconut source)
-    if TYPE_CHECKING:  #408 (line in Coconut source)
-        _coconut_lambda_2 = (lambda found: (sorted((row.entityVal for row in found))))  #409 (line in Coconut source)
-    else:  #409 (line in Coconut source)
-        def _coconut_lambda_2(found):  #409 (line in Coconut source)
-            return sorted((row.entityVal for row in found))  #409 (line in Coconut source)
-
-    rows = select(from_(OneUnique)).__fmap__(  #408 (line in Coconut source)
-        ((lambda found: (sorted((row.entityVal for row in found)))) if TYPE_CHECKING else _coconut_lambda_2))  #409 (line in Coconut source)
-
-    @do  #412 (line in Coconut source)
-    async def twice(changes: T.Any) -> SqlPersistT[T.Any]:  #413 (line in Coconut source)
-        n1 = await insertSelectWithConflictCount(OneUnique, ["value",], query, changes)  #414 (line in Coconut source)
-        first = await rows  #415 (line in Coconut source)
-        n2 = await insertSelectWithConflictCount(OneUnique, ["value",], query, changes)  #416 (line in Coconut source)
-        second = await rows  #417 (line in Coconut source)
-        return pure((n1, first, n2, second))  #418 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_upsert)  #383 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(twice, None, lambda: {"T": lambda: T, "SqlPersistT": lambda: SqlPersistT})  #412 (line in Coconut source)
+def test_insertSelectWithConflict(run: T.Any) -> None:  #409 (line in Coconut source)
+    query = from_(Person).__fmap__(lambda p: ("test", p.favNum))  #410 (line in Coconut source)
+    if TYPE_CHECKING:  #411 (line in Coconut source)
+        _coconut_lambda_2 = (lambda found: (sorted((row.entityVal for row in found))))  #412 (line in Coconut source)
+    else:  #412 (line in Coconut source)
+        def _coconut_lambda_2(found):  #412 (line in Coconut source)
+            return sorted((row.entityVal for row in found))  #412 (line in Coconut source)
+
+    rows = select(from_(OneUnique)).__fmap__(  #411 (line in Coconut source)
+        ((lambda found: (sorted((row.entityVal for row in found)))) if TYPE_CHECKING else _coconut_lambda_2))  #412 (line in Coconut source)
+
+    @do  #415 (line in Coconut source)
+    async def twice(changes: T.Any) -> SqlPersistT[T.Any]:  #416 (line in Coconut source)
+        n1 = await insertSelectWithConflictCount(OneUnique, ["value",], query, changes)  #417 (line in Coconut source)
+        first = await rows  #418 (line in Coconut source)
+        n2 = await insertSelectWithConflictCount(OneUnique, ["value",], query, changes)  #419 (line in Coconut source)
+        second = await rows  #420 (line in Coconut source)
+        return pure((n1, first, n2, second))  #421 (line in Coconut source)
 
 
-    expected = [OneUnique("test", n) for n in range(1, 6)]  #420 (line in Coconut source)
-    assert run(twice(lambda _old, _new: [])) == (5, expected, 0, expected)  #421 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(twice, None, lambda: {"T": lambda: T, "SqlPersistT": lambda: SqlPersistT})  #415 (line in Coconut source)
+
+
+    expected = [OneUnique("test", n) for n in range(1, 6)]  #423 (line in Coconut source)
+    assert run(twice(lambda _old, _new: [])) == (5, expected, 0, expected)  #424 (line in Coconut source)
 # (5 more, so that the new values aren't those of other rows)
-    add = lambda old, new: [(_coconut_op_U3d_U2e)(U.value, ((_coconut_op_U2b_U2e)((_coconut_op_U2b_U2e)(old.value, new.value), 5))),]  #423 (line in Coconut source)
-    doubled = [OneUnique("test", 2 * n + 5) for n in range(1, 6)]  #424 (line in Coconut source)
-    assert run(twice(add)) == (5, expected, 5, doubled)  #425 (line in Coconut source)
-    assert run(insertSelectWithConflict(OneUnique, ["value",], query, add)) == ()  #426 (line in Coconut source)
+    add = lambda old, new: [(_coconut_op_U3d_U2e)(U.value, ((_coconut_op_U2b_U2e)((_coconut_op_U2b_U2e)(old.value, new.value), 5))),]  #426 (line in Coconut source)
+    doubled = [OneUnique("test", 2 * n + 5) for n in range(1, 6)]  #427 (line in Coconut source)
+    assert run(twice(add)) == (5, expected, 5, doubled)  #428 (line in Coconut source)
+    assert run(insertSelectWithConflict(OneUnique, ["value",], query, add)) == ()  #429 (line in Coconut source)
 
 
 # Locks:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_insertSelectWithConflict)  #406 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_insertSelectWithConflict)  #409 (line in Coconut source)
 
 
-def test_locks(run: T.Any) -> None:  #432 (line in Coconut source)
-    @do  #433 (line in Coconut source)
-    async def locked(*locks: T.Any) -> SqlQuery[T.Any]:  #434 (line in Coconut source)
-        p = await from_(Person)  #435 (line in Coconut source)
-        await reduce((seqM), [lock(p) for lock in locks])  #436 (line in Coconut source)
-        return pure(p.name)  #437 (line in Coconut source)
+def test_locks(run: T.Any) -> None:  #435 (line in Coconut source)
+    @do  #436 (line in Coconut source)
+    async def locked(*locks: T.Any) -> SqlQuery[T.Any]:  #437 (line in Coconut source)
+        p = await from_(Person)  #438 (line in Coconut source)
+        await reduce((seqM), [lock(p) for lock in locks])  #439 (line in Coconut source)
+        return pure(p.name)  #440 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(locked, None, lambda: {"T": lambda: T, "SqlQuery": lambda: SqlQuery})  #433 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(locked, None, lambda: {"T": lambda: T, "SqlQuery": lambda: SqlQuery})  #436 (line in Coconut source)
 
 
-    locks = [  #439 (line in Coconut source)
-        lambda p: forUpdateOf(p, skipLocked),  #440 (line in Coconut source)
-        lambda p: forNoKeyUpdateOf(p, noWait),  #441 (line in Coconut source)
-        lambda p: forShareOf(p, wait),  #442 (line in Coconut source)
-        lambda p: forKeyShareOf((p,), skipLocked)]  #443 (line in Coconut source)
-    assert sql_of(run, locked(*locks)) == (  #445 (line in Coconut source)
-        "SELECT person.name FROM person FOR UPDATE OF person SKIP LOCKED"  #446 (line in Coconut source)
-        + " FOR NO KEY UPDATE OF person NOWAIT FOR SHARE OF person FOR KEY SHARE OF person SKIP LOCKED")  #447 (line in Coconut source)
-    assert sorted(run(select(locked(locks[0])))) == sorted(names)  #449 (line in Coconut source)
-    kinds = [  #450 (line in Coconut source)
-        (forUpdate, "FOR UPDATE"),  #451 (line in Coconut source)
-        (forUpdateSkipLocked, "FOR UPDATE SKIP LOCKED"),  #452 (line in Coconut source)
-        (forShare, "FOR SHARE")]  #453 (line in Coconut source)
-    assert [sql_of(run, locked(lambda _: locking(kind))) for kind, _ in kinds] == [  #455 (line in Coconut source)
-        "SELECT person.name FROM person " + sql for _, sql in kinds]  #456 (line in Coconut source)
+    locks = [  #442 (line in Coconut source)
+        lambda p: forUpdateOf(p, skipLocked),  #443 (line in Coconut source)
+        lambda p: forNoKeyUpdateOf(p, noWait),  #444 (line in Coconut source)
+        lambda p: forShareOf(p, wait),  #445 (line in Coconut source)
+        lambda p: forKeyShareOf((p,), skipLocked)]  #446 (line in Coconut source)
+    assert sql_of(run, locked(*locks)) == (  #448 (line in Coconut source)
+        "SELECT person.name FROM person FOR UPDATE OF person SKIP LOCKED"  #449 (line in Coconut source)
+        + " FOR NO KEY UPDATE OF person NOWAIT FOR SHARE OF person FOR KEY SHARE OF person SKIP LOCKED")  #450 (line in Coconut source)
+    assert sorted(run(select(locked(locks[0])))) == sorted(names)  #452 (line in Coconut source)
+    kinds = [  #453 (line in Coconut source)
+        (forUpdate, "FOR UPDATE"),  #454 (line in Coconut source)
+        (forUpdateSkipLocked, "FOR UPDATE SKIP LOCKED"),  #455 (line in Coconut source)
+        (forShare, "FOR SHARE")]  #456 (line in Coconut source)
+    assert [sql_of(run, locked(lambda _: locking(kind))) for kind, _ in kinds] == [  #458 (line in Coconut source)
+        "SELECT person.name FROM person " + sql for _, sql in kinds]  #459 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_locks)  #432 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_locks)  #435 (line in Coconut source)

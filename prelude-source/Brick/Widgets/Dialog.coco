@@ -45,7 +45,10 @@ from prelude.Graphics.Vty.Input.Events import (
 
 
 data Dialog[A, N](
-    dialogTitle: Maybe[Widget[N]], dialogButtons: T.Tuple[(str; N; A), ...], dialogWidth: int, dialogFocus: FocusRing[N]
+    dialogTitle: Maybe[Widget[N]],
+    dialogButtons: T.Tuple[(str; N; A), ...],
+    dialogWidth: int,
+    dialogFocus: FocusRing[N],
 ):
     """
     data Dialog a n = Dialog {dialogTitle :: Maybe (Widget n), dialogButtons :: [(String, n, a)],
@@ -65,7 +68,9 @@ buttonSelectedAttr = buttonAttr + attrName("selected")
 
 
 def dialog[A, N](
-    title: Maybe[Widget[N]], buttons: Maybe[(N; (str; N; A)[])], width: int
+    title: Maybe[Widget[N]],
+    buttons: Maybe[(N; (str; N; A)[])],
+    width: int,
 ) -> Dialog[A, N] =
     """
     dialog :: Eq n => Maybe (Widget n) -> Maybe (n, [(String, n, a)]) -> Int -> Dialog a n

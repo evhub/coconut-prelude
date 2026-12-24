@@ -141,7 +141,11 @@ union RiddersStep:
             case(RiddersBisect(a, b), tolerance) = _halfway(tolerance, a, b)
 
 
-def ridders(p: RiddersParam, bracket: (float; float), func: float -> float) -> Root[float] =
+def ridders(
+    p: RiddersParam,
+    bracket: (float; float),
+    func: float -> float,
+) -> Root[float] =
     """
     ridders :: RiddersParam -> (Double, Double) -> (Double -> Double) -> Root Double
     -- a root between two numbers, where func has different signs
@@ -230,7 +234,11 @@ union NewtonStep:
             case(NewtonBisection(a, b), tolerance) = _halfway(tolerance, a, b)
 
 
-def newtonRaphson(p: NewtonParam, guess: (float; float; float), func: float -> (float; float)) -> Root[float] =
+def newtonRaphson(
+    p: NewtonParam,
+    guess: (float; float; float),
+    func: float -> (float; float),
+) -> Root[float] =
     """
     newtonRaphson :: NewtonParam -> (Double, Double, Double) -> (Double -> (Double, Double)) -> Root Double
     -- a root between the first and last of three numbers, starting from the
@@ -240,7 +248,10 @@ def newtonRaphson(p: NewtonParam, guess: (float; float; float), func: float -> (
     findRoot(p.newtonMaxIter, p.newtonTol, newtonRaphsonIterations(guess, func))
 
 
-def newtonRaphsonIterations(bracket: (float; float; float), func: float -> (float; float)) -> NewtonStep$[]:
+def newtonRaphsonIterations(
+    bracket: (float; float; float),
+    func: float -> (float; float),
+) -> NewtonStep$[]:
     """
     newtonRaphsonIterations :: (Double, Double, Double) -> (Double -> (Double, Double)) -> [NewtonStep]
     """
@@ -260,7 +271,12 @@ def newtonRaphsonIterations(bracket: (float; float; float), func: float -> (floa
     )
 
 
-def _newton_from(func: float -> (float; float), a: float, x: float, b: float) -> NewtonStep$[]:
+def _newton_from(
+    func: float -> (float; float),
+    a: float,
+    x: float,
+    b: float,
+) -> NewtonStep$[]:
     """Steps from x, where func is negative at a, and positive at b."""
     f, slope = func(x)
     if f == 0:

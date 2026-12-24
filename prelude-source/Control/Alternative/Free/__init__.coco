@@ -46,7 +46,9 @@ data Alt[A](alternatives: T.Tuple[AltF[A], ...]):
     )
 
     def __ap__(self, other: T.Any) -> Alt[T.Any] =
-        Alt(tuple(x for func in self.alternatives for x in _apply(func, xs).alternatives)) where:
+        Alt(
+            tuple(x for func in self.alternatives for x in _apply(func, xs).alternatives)
+        ) where:
             xs = other `asTypeOf` self
 
     def __alt__[B](self, other: Alt[B]) -> Alt[A | B] = Alt(

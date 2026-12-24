@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x41b4888c
+# __coconut_hash__ = 0xc8ed9723
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Property.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -52,7 +52,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -505,7 +505,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #149 (
 _coconut_typevar_M_1 = _coconut.typing.TypeVar("_coconut_typevar_M_1", infer_variance=True)  #152 (line in Coconut source)
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #152 (line in Coconut source)
 
-@_coconut_tco  #152 (line in Coconut source)
+@_coconut_tco  #156 (line in Coconut source)
 def asPropertyT(m: PropertyT[_coconut_typevar_M_1, _coconut_typevar_A_3]) -> PropertyT[_coconut_typevar_M_1, _coconut_typevar_A_3]:  #152 (line in Coconut source)
     """
     asPropertyT :: PropertyT m a -> PropertyT m a
@@ -693,7 +693,7 @@ else:  #245 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #245 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _diff_of:', _coconut_match_args, _coconut_match_kwargs)  #245 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _diff_of', _coconut_match_args, _coconut_match_kwargs)  #245 (line in Coconut source)
 
 
 
@@ -715,7 +715,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(assert_)  #256 (line in Coconut
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #264 (line in Coconut source)
 _coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #264 (line in Coconut source)
 
-@_coconut_tco  #264 (line in Coconut source)
+@_coconut_tco  #269 (line in Coconut source)
 def diff(x: _coconut_typevar_A_5, op: _coconut.typing.Callable[[_coconut_typevar_A_5, _coconut_typevar_B_4], bool], y: _coconut_typevar_B_4) -> PropertyT[T.Any, Unit]:  #264 (line in Coconut source)
     """
     diff :: (MonadTest m, Show a, Show b, HasCallStack) => a -> (a -> b -> Bool) -> b -> m ()
@@ -768,7 +768,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2f_U3d_U3d)  #287 
 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #299 (line in Coconut source)
 
-@_coconut_tco  #299 (line in Coconut source)
+@_coconut_tco  #304 (line in Coconut source)
 def eval(thunk: _coconut.typing.Callable[[], _coconut_typevar_A_6]) -> PropertyT[T.Any, _coconut_typevar_A_6]:  #299 (line in Coconut source)
     """
     eval :: (MonadTest m, HasCallStack) => a -> m a
@@ -784,7 +784,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(eval)  #299 (line in Coconut so
 
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #309 (line in Coconut source)
 
-@_coconut_tco  #309 (line in Coconut source)
+@_coconut_tco  #313 (line in Coconut source)
 def evalNF(thunk: _coconut.typing.Callable[[], _coconut_typevar_A_7]) -> PropertyT[T.Any, _coconut_typevar_A_7]:  #309 (line in Coconut source)
     """
     evalNF :: (MonadTest m, NFData a, HasCallStack) => a -> m a
@@ -839,7 +839,7 @@ if TYPE_CHECKING:  #341 (line in Coconut source)
 
 else:  #341 (line in Coconut source)
     @_coconut_tco  #341 (line in Coconut source)
-    @_coconut_match_params('0 m', {"m": 'T.Any', "return": 'T.Any'})  #342 (line in Coconut source)
+    @_coconut_match_params('0 m', {"m": 'T.Any', "return": 'T.Any'})  #341 (line in Coconut source)
     def _tried(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #341 (line in Coconut source)
         """try, which keeps what was logged before an exception if it's a property."""  #341 (line in Coconut source)
 
@@ -876,14 +876,14 @@ else:  #341 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #341 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _tried:', _coconut_match_args, _coconut_match_kwargs)  #341 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _tried', _coconut_match_args, _coconut_match_kwargs)  #341 (line in Coconut source)
 
 
 
 
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #348 (line in Coconut source)
 
-@_coconut_tco  #348 (line in Coconut source)
+@_coconut_tco  #352 (line in Coconut source)
 def evalIO(io: IO[_coconut_typevar_A_8]) -> PropertyT[T.Any, _coconut_typevar_A_8]:  #348 (line in Coconut source)
     """
     evalIO :: (MonadTest m, MonadIO m, HasCallStack) => IO a -> m a
@@ -907,7 +907,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_right)  #359 (line in Coconut 
 
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #363 (line in Coconut source)
 
-@_coconut_tco  #363 (line in Coconut source)
+@_coconut_tco  #367 (line in Coconut source)
 def evalEither(x: Either[T.Any, _coconut_typevar_A_9]) -> PropertyT[T.Any, _coconut_typevar_A_9]:  #363 (line in Coconut source)
     """
     evalEither :: (MonadTest m, Show x, HasCallStack) => Either x a -> m a
@@ -957,7 +957,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_present)  #390 (line in Coconu
 
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #398 (line in Coconut source)
 
-@_coconut_tco  #398 (line in Coconut source)
+@_coconut_tco  #402 (line in Coconut source)
 def evalMaybe(x: Maybe[_coconut_typevar_A_10]) -> PropertyT[T.Any, _coconut_typevar_A_10]:  #398 (line in Coconut source)
     """
     evalMaybe :: (MonadTest m, Show a, HasCallStack) => Maybe a -> m a
@@ -1046,7 +1046,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(footnoteShow)  #448 (line in Co
 
 _coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #458 (line in Coconut source)
 
-@_coconut_tco  #458 (line in Coconut source)
+@_coconut_tco  #462 (line in Coconut source)
 def forAllWith(render: _coconut.typing.Callable[[_coconut_typevar_A_11], str], g: GenT[T.Any, _coconut_typevar_A_11]) -> PropertyT[T.Any, _coconut_typevar_A_11]:  #458 (line in Coconut source)
     """
     forAllWith :: (Monad m, HasCallStack) => (a -> String) -> Gen a -> PropertyT m a
@@ -1073,7 +1073,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shown)  #471 (line in Coconut 
 
 _coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #476 (line in Coconut source)
 
-@_coconut_tco  #476 (line in Coconut source)
+@_coconut_tco  #480 (line in Coconut source)
 def forAll(g: GenT[T.Any, _coconut_typevar_A_12]) -> PropertyT[T.Any, _coconut_typevar_A_12]:  #476 (line in Coconut source)
     """
     forAll :: (Monad m, Show a, HasCallStack) => Gen a -> PropertyT m a
@@ -1183,153 +1183,162 @@ def journalCoverage(logs: _coconut.typing.Iterable[Log]) -> Coverage[int]:  #551
     -- 1 for each label that a test is in, and 0 for the others
     """  #555 (line in Coconut source)
     if TYPE_CHECKING:  #556 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((name, labels[-1]._replace(labelAnnotation=int(any((l.labelAnnotation for l in labels)))))) for [name, labels] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #557 (line in Coconut source)
+        _coconut_lambda_0 = (  #558 (line in Coconut source)
+            lambda _coconut_lambda_arg_0: ([((  #557 (line in Coconut source)
+                name,  #558 (line in Coconut source)
+                labels[-1]._replace(  #559 (line in Coconut source)
+                    labelAnnotation=int(any((l.labelAnnotation for l in labels)))))) for  #560 (line in Coconut source)
+            [name, labels] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #557 (line in Coconut source)
     else:  #556 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #556 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #556 (line in Coconut source)
-            _coconut_match_check_2 = False  #556 (line in Coconut source)
             if TYPE_CHECKING:  #556 (line in Coconut source)
                 _coconut_match_set_name_name = _coconut_sentinel  #556 (line in Coconut source)
                 _coconut_match_set_name_labels = _coconut_sentinel  #556 (line in Coconut source)
                 name = _coconut_sentinel  #556 (line in Coconut source)
                 labels = _coconut_sentinel  #556 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #557 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #558 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #556 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #556 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[0]  #556 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2):  #556 (line in Coconut source)
-                    _coconut_match_set_name_name = _coconut_match_temp_5[0]  #556 (line in Coconut source)
-                    _coconut_match_set_name_labels = _coconut_match_temp_5[1]  #556 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #556 (line in Coconut source)
-                        _coconut_match_check_2 = True  #556 (line in Coconut source)
-            if _coconut_match_check_2:  #556 (line in Coconut source)
-                name = _coconut_match_set_name_name  #556 (line in Coconut source)
-                labels = _coconut_match_set_name_labels  #556 (line in Coconut source)
-            if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #556 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((name, labels)) => (name, labels[-1]._replace(labelAnnotation=int(any(l.labelAnnotation for l in labels))))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #556 (line in Coconut source)
-            if _coconut_match_check_2 is False:  #556 (line in Coconut source)
-                raise _coconut_FunctionMatchError('def ((name, labels)) => (name, labels[-1]._replace(labelAnnotation=int(any(l.labelAnnotation for l in labels))))', _coconut_match_args, _coconut_match_kwargs)  #556 (line in Coconut source)
-            return (name, labels[-1]._replace(labelAnnotation=int(any((l.labelAnnotation for l in labels)))))  #557 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #556 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((name, labels))', _coconut_match_args, _coconut_match_kwargs)  #556 (line in Coconut source)
+            _coconut_match_temp_5 = _coconut_match_args[0]  #556 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #556 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((name, labels))', _coconut_match_args, _coconut_match_kwargs)  #556 (line in Coconut source)
+            _coconut_match_set_name_name = _coconut_match_temp_5[0]  #556 (line in Coconut source)
+            _coconut_match_set_name_labels = _coconut_match_temp_5[1]  #556 (line in Coconut source)
+            if _coconut_match_kwargs:  #556 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((name, labels))', _coconut_match_args, _coconut_match_kwargs)  #556 (line in Coconut source)
+            name = _coconut_match_set_name_name  #556 (line in Coconut source)
+            labels = _coconut_match_set_name_labels  #556 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #556 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((name, labels))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #556 (line in Coconut source)
+            return (name,  #558 (line in Coconut source)
+                    labels[-1]._replace(  #559 (line in Coconut source)
+                        labelAnnotation=int(any((l.labelAnnotation for l in labels)))))  #560 (line in Coconut source)
 
-    return (dict)(  #558 (line in Coconut source)
+    return (dict)(  #563 (line in Coconut source)
         (map)(  #556 (line in Coconut source)
-        ((lambda _coconut_lambda_arg_0: ([((name, labels[-1]._replace(labelAnnotation=int(any((l.labelAnnotation for l in labels)))))) for [name, labels] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0),  #557 (line in Coconut source)
+        ((lambda _coconut_lambda_arg_0: ([((  #557 (line in Coconut source)
+            name,  #558 (line in Coconut source)
+            labels[-1]._replace(  #559 (line in Coconut source)
+                labelAnnotation=int(any((l.labelAnnotation for l in labels)))))) for  #560 (line in Coconut source)
+        [name, labels] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0),  #557 (line in Coconut source)
         (collectby(((lambda _coconut_obj: _coconut_obj.labelName) if TYPE_CHECKING else _coconut.operator.attrgetter("labelName")), [log.label for log in logs if (isinstance)(log, Labelled)])).items()))  #556 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(journalCoverage)  #551 (line in Coconut source)
 
 
-def combineCoverage(old: Coverage[int], new: Coverage[int]) -> Coverage[int]:  #561 (line in Coconut source)
-    """(<>) for coverage: adds up the counts."""  #562 (line in Coconut source)
-    return {**old, **{  #563 (line in Coconut source)
-        name: l._replace(  #564 (line in Coconut source)
-            labelAnnotation=l.labelAnnotation + old[name].labelAnnotation  #565 (line in Coconut source)
-        ) if name in old else l  #566 (line in Coconut source)
-        for name, l in new.items()}}  #567 (line in Coconut source)
+def combineCoverage(old: Coverage[int], new: Coverage[int]) -> Coverage[int]:  #566 (line in Coconut source)
+    """(<>) for coverage: adds up the counts."""  #567 (line in Coconut source)
+    return {**old, **{  #568 (line in Coconut source)
+        name: l._replace(  #569 (line in Coconut source)
+            labelAnnotation=l.labelAnnotation + old[name].labelAnnotation  #570 (line in Coconut source)
+        ) if name in old else l  #571 (line in Coconut source)
+        for name, l in new.items()}}  #572 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(combineCoverage)  #561 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(combineCoverage)  #566 (line in Coconut source)
 
 
-def coverPercentage(tests: int, covered: int) -> CoverPercentage:  #571 (line in Coconut source)
+def coverPercentage(tests: int, covered: int) -> CoverPercentage:  #576 (line in Coconut source)
     """
     coverPercentage :: TestCount -> CoverCount -> CoverPercentage
     -- to one decimal place
-    """  #575 (line in Coconut source)
-    return round(covered / tests * 1000) / 10 if tests else 0.0  #576 (line in Coconut source)
+    """  #580 (line in Coconut source)
+    return round(covered / tests * 1000) / 10 if tests else 0.0  #581 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(coverPercentage)  #571 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(coverPercentage)  #576 (line in Coconut source)
 
 
-def labelCovered(tests: int, l: Label[int]) -> bool:  #579 (line in Coconut source)
+def labelCovered(tests: int, l: Label[int]) -> bool:  #584 (line in Coconut source)
     """
     labelCovered :: TestCount -> Label CoverCount -> Bool
-    """  #582 (line in Coconut source)
+    """  #587 (line in Coconut source)
 # (without any tests, there's nothing that could be covered)
-    return l.labelMinimum <= 0 or coverPercentage(tests, l.labelAnnotation) >= l.labelMinimum  #584 (line in Coconut source)
+    return l.labelMinimum <= 0 or coverPercentage(tests, l.labelAnnotation) >= l.labelMinimum  #589 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(labelCovered)  #579 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(labelCovered)  #584 (line in Coconut source)
 
 
-def coverageFailures(tests: int, coverage: Coverage[int]) -> T.List[Label[int]]:  #587 (line in Coconut source)
+def coverageFailures(tests: int, coverage: Coverage[int]) -> T.List[Label[int]]:  #592 (line in Coconut source)
     """
     coverageFailures :: TestCount -> Coverage CoverCount -> [Label CoverCount]
-    """  #590 (line in Coconut source)
-    return [l for l in coverage.values() if not labelCovered(tests, l)]  #591 (line in Coconut source)
+    """  #595 (line in Coconut source)
+    return [l for l in coverage.values() if not labelCovered(tests, l)]  #596 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(coverageFailures)  #587 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(coverageFailures)  #592 (line in Coconut source)
 
 
-def coverageSuccess(tests: int, coverage: Coverage[int]) -> bool:  #594 (line in Coconut source)
+def coverageSuccess(tests: int, coverage: Coverage[int]) -> bool:  #599 (line in Coconut source)
     """
     coverageSuccess :: TestCount -> Coverage CoverCount -> Bool
-    """  #597 (line in Coconut source)
-    return not coverageFailures(tests, coverage)  #598 (line in Coconut source)
+    """  #602 (line in Coconut source)
+    return not coverageFailures(tests, coverage)  #603 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(coverageSuccess)  #594 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(coverageSuccess)  #599 (line in Coconut source)
 
 
-def confidenceSuccess(tests: int, confidence: int, coverage: Coverage[int]) -> bool:  #601 (line in Coconut source)
+def confidenceSuccess(tests: int, confidence: int, coverage: Coverage[int]) -> bool:  #606 (line in Coconut source)
     """
     confidenceSuccess :: TestCount -> Confidence -> Coverage CoverCount -> Bool
     -- whether it's (almost) certain that every label is covered enough
-    """  #605 (line in Coconut source)
-    return all(  #606 (line in Coconut source)
-        (_bounds(tests, confidence, l)[0] >= l.labelMinimum / 100  #607 (line in Coconut source)
-        for l in coverage.values()))  #608 (line in Coconut source)
+    """  #610 (line in Coconut source)
+    return all(  #611 (line in Coconut source)
+        (_bounds(tests, confidence, l)[0] >= l.labelMinimum / 100  #612 (line in Coconut source)
+        for l in coverage.values()))  #613 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(confidenceSuccess)  #601 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(confidenceSuccess)  #606 (line in Coconut source)
 
 
-def confidenceFailure(tests: int, confidence: int, coverage: Coverage[int]) -> bool:  #612 (line in Coconut source)
+def confidenceFailure(tests: int, confidence: int, coverage: Coverage[int]) -> bool:  #617 (line in Coconut source)
     """
     confidenceFailure :: TestCount -> Confidence -> Coverage CoverCount -> Bool
     -- whether it's (almost) certain that some label isn't
-    """  #616 (line in Coconut source)
-    return any(  #617 (line in Coconut source)
-        (_bounds(tests, confidence, l)[1] < l.labelMinimum / 100  #618 (line in Coconut source)
-        for l in coverage.values()))  #619 (line in Coconut source)
+    """  #621 (line in Coconut source)
+    return any(  #622 (line in Coconut source)
+        (_bounds(tests, confidence, l)[1] < l.labelMinimum / 100  #623 (line in Coconut source)
+        for l in coverage.values()))  #624 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(confidenceFailure)  #612 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(confidenceFailure)  #617 (line in Coconut source)
 
 
-@_coconut_tco  #623 (line in Coconut source)
-def _bounds(tests: int, confidence: int, l: Label[int]) -> (_coconut.typing.Tuple[float, float]):  #623 (line in Coconut source)
-    return _coconut_tail_call_of(wilsonBounds)(l.labelAnnotation, tests, 1 / confidence)  #624 (line in Coconut source)
+@_coconut_tco  #628 (line in Coconut source)
+def _bounds(tests: int, confidence: int, l: Label[int]) -> (_coconut.typing.Tuple[float, float]):  #628 (line in Coconut source)
+    return _coconut_tail_call_of(wilsonBounds)(l.labelAnnotation, tests, 1 / confidence)  #629 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bounds)  #623 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bounds)  #628 (line in Coconut source)
 
 
-def wilsonBounds(positives: int, total: int, acceptance: float) -> (_coconut.typing.Tuple[float, float]):  #627 (line in Coconut source)
+def wilsonBounds(positives: int, total: int, acceptance: float) -> (_coconut.typing.Tuple[float, float]):  #632 (line in Coconut source)
     """
     wilsonBounds :: Integer -> Integer -> Double -> (Double, Double)
     -- the Wilson score interval for a proportion
-    """  #631 (line in Coconut source)
-    _coconut_where_p_0 = positives / total  #633 (line in Coconut source)
-    _coconut_where_z_0 = _statistics.NormalDist().inv_cdf(1 - acceptance / 2)  #634 (line in Coconut source)
-    _coconut_where_denominator_0 = 1 + _coconut_where_z_0**2 / total  #635 (line in Coconut source)
-    _coconut_where_midpoint_0 = _coconut_where_p_0 + _coconut_where_z_0**2 / (2 * total)  #636 (line in Coconut source)
-    _coconut_where_offset_0 = _coconut_where_z_0 / _coconut_where_denominator_0 * (_coconut_where_p_0 * (1 - _coconut_where_p_0) / total + _coconut_where_z_0**2 / (4 * total**2))**0.5  #637 (line in Coconut source)
+    """  #636 (line in Coconut source)
+    _coconut_where_p_0 = positives / total  #638 (line in Coconut source)
+    _coconut_where_z_0 = _statistics.NormalDist().inv_cdf(1 - acceptance / 2)  #639 (line in Coconut source)
+    _coconut_where_denominator_0 = 1 + _coconut_where_z_0**2 / total  #640 (line in Coconut source)
+    _coconut_where_midpoint_0 = _coconut_where_p_0 + _coconut_where_z_0**2 / (2 * total)  #641 (line in Coconut source)
+    _coconut_where_offset_0 = _coconut_where_z_0 / _coconut_where_denominator_0 * (_coconut_where_p_0 * (1 - _coconut_where_p_0) / total + _coconut_where_z_0**2 / (4 * total**2))**0.5  #642 (line in Coconut source)
 
 
 # Which tests to run:
 
 
-    return ((_coconut_where_midpoint_0 - _coconut_where_offset_0) / _coconut_where_denominator_0, (_coconut_where_midpoint_0 + _coconut_where_offset_0) / _coconut_where_denominator_0)  #632 (line in Coconut source)
+    return ((_coconut_where_midpoint_0 - _coconut_where_offset_0) / _coconut_where_denominator_0, (_coconut_where_midpoint_0 + _coconut_where_offset_0) / _coconut_where_denominator_0)  #637 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(wilsonBounds)  #627 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(wilsonBounds)  #632 (line in Coconut source)
 
 
-class _coconut_union_Skip(_coconut.union_base):  #643 (line in Coconut source)
+class _coconut_union_Skip(_coconut.union_base):  #648 (line in Coconut source)
     """
     data Skip
       = SkipNothing
@@ -1337,525 +1346,492 @@ class _coconut_union_Skip(_coconut.union_base):  #643 (line in Coconut source)
       | SkipToShrink TestCount DiscardCount ShrinkPath
     -- where to go straight to: a test, or one of its shrinks. A str like
     --  "12:aB2", as in the report of a failure, works too.
-    """  #651 (line in Coconut source)
-    __slots__ = ()  #643 (line in Coconut source)
-    if TYPE_CHECKING:  #643 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[SkipNothing], _coconut.typing.Type[SkipToTest], _coconut.typing.Type[SkipToShrink]], ...]]'  #643 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Skip]]'  #643 (line in Coconut source)
-    else:  #643 (line in Coconut source)
-        _coconut_union_variants = ('SkipNothing', 'SkipToTest', 'SkipToShrink')  #643 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('Skip'))(_coconut_union_Skip)  #643 (line in Coconut source)
-class SkipNothing(_coconut_union_Skip, _coconut.collections.namedtuple("SkipNothing", ()), _coconut.union_variant):  #652 (line in Coconut source)
-    __slots__ = ()  #652 (line in Coconut source)
-    _coconut_is_data = True  #652 (line in Coconut source)
-    __match_args__ = ()  #652 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #652 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #652 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #652 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #652 (line in Coconut source)
-    def __eq__(self, other):  #652 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #652 (line in Coconut source)
-    def __hash__(self):  #652 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #652 (line in Coconut source)
-    if not TYPE_CHECKING:  #652 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #652 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #652 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #652 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #652 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #652 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #652 (line in Coconut source)
+    """  #656 (line in Coconut source)
+    __slots__ = ()  #648 (line in Coconut source)
+    if TYPE_CHECKING:  #648 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[SkipNothing], _coconut.typing.Type[SkipToTest], _coconut.typing.Type[SkipToShrink]], ...]]'  #648 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Skip]]'  #648 (line in Coconut source)
+    else:  #648 (line in Coconut source)
+        _coconut_union_variants = ('SkipNothing', 'SkipToTest', 'SkipToShrink')  #648 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('Skip'))(_coconut_union_Skip)  #648 (line in Coconut source)
+class SkipNothing(_coconut_union_Skip, _coconut.collections.namedtuple("SkipNothing", ()), _coconut.union_variant):  #657 (line in Coconut source)
+    __slots__ = ()  #657 (line in Coconut source)
+    _coconut_is_data = True  #657 (line in Coconut source)
+    __match_args__ = ()  #657 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #657 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #657 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #657 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #657 (line in Coconut source)
+    def __eq__(self, other):  #657 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #657 (line in Coconut source)
+    def __hash__(self):  #657 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #657 (line in Coconut source)
+    if not TYPE_CHECKING:  #657 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #657 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #657 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #657 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #657 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #657 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #657 (line in Coconut source)
 
-class SkipToTest(_coconut_union_Skip, _coconut.typing.NamedTuple("SkipToTest", [("tests", 'int'), ("discards", 'int')]), _coconut.union_variant):  #653 (line in Coconut source)
-    __slots__ = ()  #653 (line in Coconut source)
-    _coconut_is_data = True  #653 (line in Coconut source)
-    __match_args__ = ('tests', 'discards')  #653 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #653 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #653 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #653 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #653 (line in Coconut source)
-    def __eq__(self, other):  #653 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #653 (line in Coconut source)
-    def __hash__(self):  #653 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #653 (line in Coconut source)
-    if not TYPE_CHECKING:  #653 (line in Coconut source)
-        tests: int  #653 (line in Coconut source)
-        discards: int  #653 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #653 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #653 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #653 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #653 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #653 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (tests, discards,) = _coconut.data_field_getters(2)  #653 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #653 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tests', 'discards'))  #653 (line in Coconut source)
-class SkipToShrink(_coconut_union_Skip, _coconut.typing.NamedTuple("SkipToShrink", [("tests", 'int'), ("discards", 'int'), ("path", 'T.Tuple[int, ...]')]), _coconut.union_variant):  #654 (line in Coconut source)
-    __slots__ = ()  #654 (line in Coconut source)
-    _coconut_is_data = True  #654 (line in Coconut source)
-    __match_args__ = ('tests', 'discards', 'path')  #654 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #654 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #654 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #654 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #654 (line in Coconut source)
-    def __eq__(self, other):  #654 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #654 (line in Coconut source)
-    def __hash__(self):  #654 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #654 (line in Coconut source)
-    if not TYPE_CHECKING:  #654 (line in Coconut source)
-        tests: int  #654 (line in Coconut source)
-        discards: int  #654 (line in Coconut source)
-        path: T.Tuple[int, ...]  #654 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #654 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #654 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #654 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #654 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #654 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (tests, discards, path,) = _coconut.data_field_getters(3)  #654 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #654 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tests', 'discards', 'path'))  #654 (line in Coconut source)
+class SkipToTest(_coconut_union_Skip, _coconut.typing.NamedTuple("SkipToTest", [("tests", 'int'), ("discards", 'int')]), _coconut.union_variant):  #658 (line in Coconut source)
+    __slots__ = ()  #658 (line in Coconut source)
+    _coconut_is_data = True  #658 (line in Coconut source)
+    __match_args__ = ('tests', 'discards')  #658 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #658 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #658 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #658 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #658 (line in Coconut source)
+    def __eq__(self, other):  #658 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #658 (line in Coconut source)
+    def __hash__(self):  #658 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #658 (line in Coconut source)
+    if not TYPE_CHECKING:  #658 (line in Coconut source)
+        tests: int  #658 (line in Coconut source)
+        discards: int  #658 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #658 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #658 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #658 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #658 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #658 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (tests, discards,) = _coconut.data_field_getters(2)  #658 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #658 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tests', 'discards'))  #658 (line in Coconut source)
+class SkipToShrink(_coconut_union_Skip, _coconut.typing.NamedTuple("SkipToShrink", [("tests", 'int'), ("discards", 'int'), ("path", 'T.Tuple[int, ...]')]), _coconut.union_variant):  #659 (line in Coconut source)
+    __slots__ = ()  #659 (line in Coconut source)
+    _coconut_is_data = True  #659 (line in Coconut source)
+    __match_args__ = ('tests', 'discards', 'path')  #659 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #659 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #659 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #659 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #659 (line in Coconut source)
+    def __eq__(self, other):  #659 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #659 (line in Coconut source)
+    def __hash__(self):  #659 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #659 (line in Coconut source)
+    if not TYPE_CHECKING:  #659 (line in Coconut source)
+        tests: int  #659 (line in Coconut source)
+        discards: int  #659 (line in Coconut source)
+        path: T.Tuple[int, ...]  #659 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #659 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #659 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #659 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #659 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #659 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (tests, discards, path,) = _coconut.data_field_getters(3)  #659 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #659 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tests', 'discards', 'path'))  #659 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #643 (line in Coconut source)
-    Skip = SkipNothing | SkipToTest | SkipToShrink  #643 (line in Coconut source)
-else:  #643 (line in Coconut source)
-    _coconut_union_Skip.__union_variants__ = (SkipNothing, SkipToTest, SkipToShrink)  #643 (line in Coconut source)
-    _coconut_union_Skip.__union__ = _coconut_union_Skip  #643 (line in Coconut source)
-    Skip = _coconut_union_Skip  #643 (line in Coconut source)
+if TYPE_CHECKING:  #648 (line in Coconut source)
+    Skip = SkipNothing | SkipToTest | SkipToShrink  #648 (line in Coconut source)
+else:  #648 (line in Coconut source)
+    _coconut_union_Skip.__union_variants__ = (SkipNothing, SkipToTest, SkipToShrink)  #648 (line in Coconut source)
+    _coconut_union_Skip.__union__ = _coconut_union_Skip  #648 (line in Coconut source)
+    Skip = _coconut_union_Skip  #648 (line in Coconut source)
 
-if TYPE_CHECKING:  #657 (line in Coconut source)
-    def skipCompress(skip: Skip) -> str:  #657 (line in Coconut source)
+if TYPE_CHECKING:  #662 (line in Coconut source)
+    def skipCompress(skip: Skip) -> str:  #662 (line in Coconut source)
         """
     skipCompress :: Skip -> String
-    """  #657 (line in Coconut source)
+    """  #662 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #657 (line in Coconut source)
-            if _coconut.isinstance(skip, SkipNothing) or _coconut.isinstance(skip, SkipToTest) or _coconut.isinstance(skip, SkipToShrink):  #657 (line in Coconut source)
-                pass  #657 (line in Coconut source)
-            else:  #657 (line in Coconut source)
-                _coconut.match_must_be_total(skip)  #657 (line in Coconut source)
-        if _coconut.isinstance(skip, SkipNothing):  #662 (line in Coconut source)
-            return ""  #662 (line in Coconut source)
-        if _coconut.isinstance(skip, SkipToTest) and skip.discards == 0:  #663 (line in Coconut source)
-            _coconut_case_tests_0 = skip.tests  #663 (line in Coconut source)
-            return str(_coconut_case_tests_0)  #663 (line in Coconut source)
-        if _coconut.isinstance(skip, SkipToTest):  #664 (line in Coconut source)
-            _coconut_case_tests_1 = skip.tests  #664 (line in Coconut source)
-            _coconut_case_discards_0 = skip.discards  #664 (line in Coconut source)
-            return f"{_coconut_case_tests_1}/{_coconut_case_discards_0}"  #664 (line in Coconut source)
-        if _coconut.isinstance(skip, SkipToShrink):  #665 (line in Coconut source)
-            _coconut_case_tests_2 = skip.tests  #665 (line in Coconut source)
-            _coconut_case_discards_1 = skip.discards  #665 (line in Coconut source)
-            path = skip.path  #665 (line in Coconut source)
-            return f"{skipCompress(SkipToTest(_coconut_case_tests_2, _coconut_case_discards_1))}:{shrinkPathCompress(path)}"  #666 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #662 (line in Coconut source)
+            if _coconut.isinstance(skip, SkipNothing) or _coconut.isinstance(skip, SkipToTest) or _coconut.isinstance(skip, SkipToShrink):  #662 (line in Coconut source)
+                pass  #662 (line in Coconut source)
+            else:  #662 (line in Coconut source)
+                _coconut.match_must_be_total(skip)  #662 (line in Coconut source)
+        if _coconut.isinstance(skip, SkipNothing):  #667 (line in Coconut source)
+            return ""  #667 (line in Coconut source)
+        if _coconut.isinstance(skip, SkipToTest) and skip.discards == 0:  #668 (line in Coconut source)
+            _coconut_case_tests_0 = skip.tests  #668 (line in Coconut source)
+            return str(_coconut_case_tests_0)  #668 (line in Coconut source)
+        if _coconut.isinstance(skip, SkipToTest):  #669 (line in Coconut source)
+            _coconut_case_tests_1 = skip.tests  #669 (line in Coconut source)
+            _coconut_case_discards_0 = skip.discards  #669 (line in Coconut source)
+            return f"{_coconut_case_tests_1}/{_coconut_case_discards_0}"  #669 (line in Coconut source)
+        if _coconut.isinstance(skip, SkipToShrink):  #670 (line in Coconut source)
+            _coconut_case_tests_2 = skip.tests  #670 (line in Coconut source)
+            _coconut_case_discards_1 = skip.discards  #670 (line in Coconut source)
+            path = skip.path  #670 (line in Coconut source)
+            return f"{skipCompress(SkipToTest(_coconut_case_tests_2, _coconut_case_discards_1))}:{shrinkPathCompress(path)}"  #671 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #657 (line in Coconut source)
-else:  #657 (line in Coconut source)
-    @_coconut_match_params('1 skip', {"skip": 'Skip', "return": 'str'})  #657 (line in Coconut source)
-    def skipCompress(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #657 (line in Coconut source)
+        raise _coconut.NotImplementedError  #662 (line in Coconut source)
+else:  #662 (line in Coconut source)
+    @_coconut_match_params('1 skip', {"skip": 'Skip', "return": 'str'})  #662 (line in Coconut source)
+    def skipCompress(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #662 (line in Coconut source)
         """
     skipCompress :: Skip -> String
-    """  #657 (line in Coconut source)
+    """  #662 (line in Coconut source)
 
-        _coconut_match_check_3 = False  # type: _coconut.bool  #657 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #657 (line in Coconut source)
+        _coconut_match_check_2 = False  # type: _coconut.bool  #662 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #662 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #657 (line in Coconut source)
-        if not _coconut_match_check_3:  #662 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #662 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0]  #662 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, SkipNothing):  #662 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is SkipNothing and _coconut.len(_coconut_match_temp_6) == 0 else _coconut_match_data_fields(_coconut_match_temp_6, SkipNothing, 'SkipNothing', 0)  #662 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #662 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #662 (line in Coconut source)
-                            _coconut_match_check_3 = True  #662 (line in Coconut source)
-            if _coconut_match_check_3:  #662 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #662 (line in Coconut source)
+        if not _coconut_match_check_2:  #667 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #667 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0]  #667 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, SkipNothing):  #667 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is SkipNothing and _coconut.len(_coconut_match_temp_6) == 0 else _coconut_match_data_fields(_coconut_match_temp_6, SkipNothing, 'SkipNothing', 0)  #667 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #667 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #667 (line in Coconut source)
+                            _coconut_match_check_2 = True  #667 (line in Coconut source)
+            if _coconut_match_check_2:  #667 (line in Coconut source)
 
-                return ""  #662 (line in Coconut source)
+                return ""  #667 (line in Coconut source)
 
-        if not _coconut_match_check_3:  #663 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #663 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0]  #663 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_8, SkipToTest):  #663 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_temp_8 if _coconut_type(_coconut_match_temp_8) is SkipToTest and _coconut.len(_coconut_match_temp_8) == 2 else _coconut_match_data_fields(_coconut_match_temp_8, SkipToTest, 'SkipToTest', 2)  #663 (line in Coconut source)
-                    if (_coconut_match_temp_9 is not None) and (_coconut_match_temp_9[1] == 0):  #663 (line in Coconut source)
-                        _coconut_match_set_name_tests = _coconut_match_temp_9[0]  #663 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #663 (line in Coconut source)
-                            _coconut_match_check_3 = True  #663 (line in Coconut source)
-            if _coconut_match_check_3:  #663 (line in Coconut source)
-                tests = _coconut_match_set_name_tests  #663 (line in Coconut source)
+        if not _coconut_match_check_2:  #668 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #668 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0]  #668 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, SkipToTest):  #668 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_temp_8 if _coconut_type(_coconut_match_temp_8) is SkipToTest and _coconut.len(_coconut_match_temp_8) == 2 else _coconut_match_data_fields(_coconut_match_temp_8, SkipToTest, 'SkipToTest', 2)  #668 (line in Coconut source)
+                    if (_coconut_match_temp_9 is not None) and (_coconut_match_temp_9[1] == 0):  #668 (line in Coconut source)
+                        _coconut_match_set_name_tests = _coconut_match_temp_9[0]  #668 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #668 (line in Coconut source)
+                            _coconut_match_check_2 = True  #668 (line in Coconut source)
+            if _coconut_match_check_2:  #668 (line in Coconut source)
+                tests = _coconut_match_set_name_tests  #668 (line in Coconut source)
 
-                return str(tests)  #663 (line in Coconut source)
+                return str(tests)  #668 (line in Coconut source)
 
-        if not _coconut_match_check_3:  #664 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #664 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[0]  #664 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_10, SkipToTest):  #664 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is SkipToTest and _coconut.len(_coconut_match_temp_10) == 2 else _coconut_match_data_fields(_coconut_match_temp_10, SkipToTest, 'SkipToTest', 2)  #664 (line in Coconut source)
-                    if _coconut_match_temp_11 is not None:  #664 (line in Coconut source)
-                        _coconut_match_set_name_tests = _coconut_match_temp_11[0]  #664 (line in Coconut source)
-                        _coconut_match_set_name_discards = _coconut_match_temp_11[1]  #664 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #664 (line in Coconut source)
-                            _coconut_match_check_3 = True  #664 (line in Coconut source)
-            if _coconut_match_check_3:  #664 (line in Coconut source)
-                tests = _coconut_match_set_name_tests  #664 (line in Coconut source)
-                discards = _coconut_match_set_name_discards  #664 (line in Coconut source)
+        if not _coconut_match_check_2:  #669 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #669 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[0]  #669 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_10, SkipToTest):  #669 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is SkipToTest and _coconut.len(_coconut_match_temp_10) == 2 else _coconut_match_data_fields(_coconut_match_temp_10, SkipToTest, 'SkipToTest', 2)  #669 (line in Coconut source)
+                    if _coconut_match_temp_11 is not None:  #669 (line in Coconut source)
+                        _coconut_match_set_name_tests = _coconut_match_temp_11[0]  #669 (line in Coconut source)
+                        _coconut_match_set_name_discards = _coconut_match_temp_11[1]  #669 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #669 (line in Coconut source)
+                            _coconut_match_check_2 = True  #669 (line in Coconut source)
+            if _coconut_match_check_2:  #669 (line in Coconut source)
+                tests = _coconut_match_set_name_tests  #669 (line in Coconut source)
+                discards = _coconut_match_set_name_discards  #669 (line in Coconut source)
 
-                return f"{tests}/{discards}"  #664 (line in Coconut source)
+                return f"{tests}/{discards}"  #669 (line in Coconut source)
 
-        if not _coconut_match_check_3:  #665 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #665 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[0]  #665 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_12, SkipToShrink):  #665 (line in Coconut source)
-                    _coconut_match_temp_13 = _coconut_match_temp_12 if _coconut_type(_coconut_match_temp_12) is SkipToShrink and _coconut.len(_coconut_match_temp_12) == 3 else _coconut_match_data_fields(_coconut_match_temp_12, SkipToShrink, 'SkipToShrink', 3)  #665 (line in Coconut source)
-                    if _coconut_match_temp_13 is not None:  #665 (line in Coconut source)
-                        _coconut_match_set_name_tests = _coconut_match_temp_13[0]  #665 (line in Coconut source)
-                        _coconut_match_set_name_discards = _coconut_match_temp_13[1]  #665 (line in Coconut source)
-                        _coconut_match_set_name_path = _coconut_match_temp_13[2]  #665 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #665 (line in Coconut source)
-                            _coconut_match_check_3 = True  #665 (line in Coconut source)
-            if _coconut_match_check_3:  #665 (line in Coconut source)
-                tests = _coconut_match_set_name_tests  #665 (line in Coconut source)
-                discards = _coconut_match_set_name_discards  #665 (line in Coconut source)
-                path = _coconut_match_set_name_path  #665 (line in Coconut source)
+        if not _coconut_match_check_2:  #670 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #670 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[0]  #670 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_12, SkipToShrink):  #670 (line in Coconut source)
+                    _coconut_match_temp_13 = _coconut_match_temp_12 if _coconut_type(_coconut_match_temp_12) is SkipToShrink and _coconut.len(_coconut_match_temp_12) == 3 else _coconut_match_data_fields(_coconut_match_temp_12, SkipToShrink, 'SkipToShrink', 3)  #670 (line in Coconut source)
+                    if _coconut_match_temp_13 is not None:  #670 (line in Coconut source)
+                        _coconut_match_set_name_tests = _coconut_match_temp_13[0]  #670 (line in Coconut source)
+                        _coconut_match_set_name_discards = _coconut_match_temp_13[1]  #670 (line in Coconut source)
+                        _coconut_match_set_name_path = _coconut_match_temp_13[2]  #670 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #670 (line in Coconut source)
+                            _coconut_match_check_2 = True  #670 (line in Coconut source)
+            if _coconut_match_check_2:  #670 (line in Coconut source)
+                tests = _coconut_match_set_name_tests  #670 (line in Coconut source)
+                discards = _coconut_match_set_name_discards  #670 (line in Coconut source)
+                path = _coconut_match_set_name_path  #670 (line in Coconut source)
 
-                return f"{skipCompress(SkipToTest(tests, discards))}:{shrinkPathCompress(path)}"  #666 (line in Coconut source)
-
-
-
-        if _coconut_match_check_3 is False:  #657 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def skipCompress:', _coconut_match_args, _coconut_match_kwargs)  #657 (line in Coconut source)
+                return f"{skipCompress(SkipToTest(tests, discards))}:{shrinkPathCompress(path)}"  #671 (line in Coconut source)
 
 
 
+        if _coconut_match_check_2 is False:  #662 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def skipCompress', _coconut_match_args, _coconut_match_kwargs)  #662 (line in Coconut source)
 
-def shrinkPathCompress(path: _coconut.typing.Iterable[int]) -> str:  #669 (line in Coconut source)
+
+
+
+def shrinkPathCompress(path: _coconut.typing.Iterable[int]) -> str:  #674 (line in Coconut source)
     """
     shrinkPathCompress :: ShrinkPath -> String
     -- which shrink was taken each time, in base 26, with how many times in
     --  a row, and in lowercase and uppercase by turns
-    """  #674 (line in Coconut source)
-    return "".join(  #675 (line in Coconut source)
-        (_in_letters(n, a) + (str(times) if times > 1 else "")  #676 (line in Coconut source)
-        for a,  #677 (line in Coconut source)
-        (n, times) in zip(  #678 (line in Coconut source)
-            cycle("aA"), [(n, len(list(same))) for n, same in _itertools.groupby(path)])))  #679 (line in Coconut source)
+    """  #679 (line in Coconut source)
+    return "".join(  #680 (line in Coconut source)
+        (_in_letters(n, a) + (str(times) if times > 1 else "")  #681 (line in Coconut source)
+        for a,  #682 (line in Coconut source)
+        (n, times) in zip(  #683 (line in Coconut source)
+            cycle("aA"), [(n, len(list(same))) for n, same in _itertools.groupby(path)])))  #684 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shrinkPathCompress)  #669 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shrinkPathCompress)  #674 (line in Coconut source)
 
 
-def _in_letters(n: int, a: str) -> str:  #684 (line in Coconut source)
-    return (_in_letters(n // 26, a) if n >= 26 else "") + chr(ord(a) + n % 26)  #685 (line in Coconut source)
+def _in_letters(n: int, a: str) -> str:  #689 (line in Coconut source)
+    return (_in_letters(n // 26, a) if n >= 26 else "") + chr(ord(a) + n % 26)  #690 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_letters)  #684 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_letters)  #689 (line in Coconut source)
 
 
-_skip = _re.compile(r"(\d+)(?:/(\d+))?(?::((?:(?:[a-z]+|[A-Z]+)\d*)*))?")  #688 (line in Coconut source)
-_shrink_steps = _re.compile(r"([a-z]+|[A-Z]+)(\d*)")  #689 (line in Coconut source)
+_skip = _re.compile(r"(\d+)(?:/(\d+))?(?::((?:(?:[a-z]+|[A-Z]+)\d*)*))?")  #693 (line in Coconut source)
+_shrink_steps = _re.compile(r"([a-z]+|[A-Z]+)(\d*)")  #694 (line in Coconut source)
 
 
-@_coconut_tco  #692 (line in Coconut source)
-def skipDecompress(text: str) -> Maybe[Skip]:  #692 (line in Coconut source)
+@_coconut_tco  #697 (line in Coconut source)
+def skipDecompress(text: str) -> Maybe[Skip]:  #697 (line in Coconut source)
     """
     skipDecompress :: String -> Maybe Skip
-    """  #695 (line in Coconut source)
-    _coconut_where_found_1 = _skip.fullmatch(text)  #700 (line in Coconut source)
+    """  #700 (line in Coconut source)
+    _coconut_where_found_1 = _skip.fullmatch(text)  #707 (line in Coconut source)
 
 
-    if not text:  #696 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(SkipNothing())  #696 (line in Coconut source)
-    if _coconut_where_found_1 is None:  #696 (line in Coconut source)
-        return nothing  #696 (line in Coconut source)
-    return _coconut_tail_call_of(Just)(  #696 (line in Coconut source)
-        SkipToTest(int(_coconut_where_found_1[1]), int(_coconut_where_found_1[2] or 0)) if _coconut_where_found_1[3] is None  #697 (line in Coconut source)
-        else SkipToShrink(int(_coconut_where_found_1[1]), int(_coconut_where_found_1[2] or 0), shrinkPathDecompress(_coconut_where_found_1[3])))  #698 (line in Coconut source)
+    if not text:  #701 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(SkipNothing())  #701 (line in Coconut source)
+    if _coconut_where_found_1 is None:  #701 (line in Coconut source)
+        return nothing  #701 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(  #701 (line in Coconut source)
+        SkipToTest(int(_coconut_where_found_1[1]), int(_coconut_where_found_1[2] or 0)) if _coconut_where_found_1[3] is None  #702 (line in Coconut source)
+        else SkipToShrink(  #703 (line in Coconut source)
+            int(_coconut_where_found_1[1]), int(_coconut_where_found_1[2] or 0), shrinkPathDecompress(_coconut_where_found_1[3])))  #704 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipDecompress)  #692 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipDecompress)  #697 (line in Coconut source)
 
 
-def shrinkPathDecompress(text: str) -> T.Tuple[int, ...]:  #703 (line in Coconut source)
+def shrinkPathDecompress(text: str) -> T.Tuple[int, ...]:  #710 (line in Coconut source)
     """
     shrinkPathDecompress :: String -> Maybe ShrinkPath
-    """  #706 (line in Coconut source)
-    return tuple(  #707 (line in Coconut source)
-        (n  #708 (line in Coconut source)
-        for letters, times in _shrink_steps.findall(text)  #709 (line in Coconut source)
-        for n in [_from_letters(letters),] * int(times or 1)))  #710 (line in Coconut source)
+    """  #713 (line in Coconut source)
+    return tuple(  #714 (line in Coconut source)
+        (n  #715 (line in Coconut source)
+        for letters, times in _shrink_steps.findall(text)  #716 (line in Coconut source)
+        for n in [_from_letters(letters),] * int(times or 1)))  #717 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shrinkPathDecompress)  #703 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shrinkPathDecompress)  #710 (line in Coconut source)
 
 
-def _from_letters(letters: str) -> int:  #714 (line in Coconut source)
-    return reduce(  #714 (line in Coconut source)
-        lambda acc, c: acc * 26 + ord(c) - ord("a"), letters.lower(), 0)  #715 (line in Coconut source)
+def _from_letters(letters: str) -> int:  #721 (line in Coconut source)
+    return reduce(  #721 (line in Coconut source)
+        lambda acc, c: acc * 26 + ord(c) - ord("a"), letters.lower(), 0)  #722 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_letters)  #714 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_letters)  #721 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #719 (line in Coconut source)
-    def toSkip(skip: _coconut.typing.Union[Skip, str]) -> Skip:  #719 (line in Coconut source)
-        """What fromString does for Skips (and for a Skip, nothing)."""  #719 (line in Coconut source)
+if TYPE_CHECKING:  #726 (line in Coconut source)
+    def toSkip(skip: _coconut.typing.Union[Skip, str]) -> Skip:  #726 (line in Coconut source)
+        """What fromString does for Skips (and for a Skip, nothing)."""  #726 (line in Coconut source)
 
-        if _coconut.isinstance(skip, str):  #722 (line in Coconut source)
-            text = skip  #722 (line in Coconut source)
-            _coconut_match_to_0 = skipDecompress(text)  #723 (line in Coconut source)
-            _coconut_match_check_4 = False  #723 (line in Coconut source)
-            if TYPE_CHECKING:  #723 (line in Coconut source)
-                _coconut_match_set_name_skip = _coconut_sentinel  #723 (line in Coconut source)
-                _coconut_case_skip_0 = _coconut_sentinel  #723 (line in Coconut source)
-            if _coconut.isinstance(_coconut_match_to_0, Just):  #723 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #723 (line in Coconut source)
-                if _coconut_match_temp_14 is not None:  #723 (line in Coconut source)
-                    _coconut_match_set_name_skip = _coconut_match_temp_14[0]  #723 (line in Coconut source)
-                    _coconut_match_check_4 = True  #723 (line in Coconut source)
-            if _coconut_match_check_4:  #723 (line in Coconut source)
-                _coconut_case_skip_0 = _coconut_match_set_name_skip  #723 (line in Coconut source)
-            if _coconut_match_check_4:  #723 (line in Coconut source)
-                return _coconut_case_skip_0  #724 (line in Coconut source)
-            raise ValueError(f"not a valid Skip: {text}")  #725 (line in Coconut source)
-        return skip  #726 (line in Coconut source)
-
-
-else:  #719 (line in Coconut source)
-    @_coconut_match_params('0 skip', {"skip": '_coconut.typing.Union[Skip, str]', "return": 'Skip'})  #719 (line in Coconut source)
-    def toSkip(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #719 (line in Coconut source)
-        """What fromString does for Skips (and for a Skip, nothing)."""  #719 (line in Coconut source)
-
-        _coconut_match_check_5 = False  # type: _coconut.bool  #719 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #719 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #719 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #719 (line in Coconut source)
-        if not _coconut_match_check_5:  #722 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #722 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("text" in _coconut_match_kwargs)):  #722 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("text")  #722 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_15, str):  #722 (line in Coconut source)
-                    _coconut_match_set_name_text = _coconut_match_temp_15  #722 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #722 (line in Coconut source)
-                        _coconut_match_check_5 = True  #722 (line in Coconut source)
-            if _coconut_match_check_5:  #722 (line in Coconut source)
-                text = _coconut_match_set_name_text  #722 (line in Coconut source)
-
-                _coconut_match_to_0 = skipDecompress(text)  #723 (line in Coconut source)
-                _coconut_match_check_4 = False  #723 (line in Coconut source)
-                if TYPE_CHECKING:  #723 (line in Coconut source)
-                    _coconut_match_set_name_skip = _coconut_sentinel  #723 (line in Coconut source)
-                    skip = _coconut_sentinel  #723 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_to_0, Just):  #723 (line in Coconut source)
-                    _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #723 (line in Coconut source)
-                    if _coconut_match_temp_14 is not None:  #723 (line in Coconut source)
-                        _coconut_match_set_name_skip = _coconut_match_temp_14[0]  #723 (line in Coconut source)
-                        _coconut_match_check_4 = True  #723 (line in Coconut source)
-                if _coconut_match_check_4:  #723 (line in Coconut source)
-                    skip = _coconut_match_set_name_skip  #723 (line in Coconut source)
-                if _coconut_match_check_4:  #723 (line in Coconut source)
-                    return skip  #724 (line in Coconut source)
-                raise ValueError(f"not a valid Skip: {text}")  #725 (line in Coconut source)
-
-        if not _coconut_match_check_5:  #726 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #726 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("skip" in _coconut_match_kwargs)):  #726 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("skip")  #726 (line in Coconut source)
-                _coconut_match_set_name_skip = _coconut_match_temp_16  #726 (line in Coconut source)
-                if not _coconut_match_kwargs:  #726 (line in Coconut source)
-                    _coconut_match_check_5 = True  #726 (line in Coconut source)
-            if _coconut_match_check_5:  #726 (line in Coconut source)
-                skip = _coconut_match_set_name_skip  #726 (line in Coconut source)
-
-                return skip  #726 (line in Coconut source)
+        if _coconut.isinstance(skip, str):  #729 (line in Coconut source)
+            text = skip  #729 (line in Coconut source)
+            _coconut_match_to_0 = skipDecompress(text)  #730 (line in Coconut source)
+            _coconut_match_check_3 = False  #730 (line in Coconut source)
+            if TYPE_CHECKING:  #730 (line in Coconut source)
+                _coconut_match_set_name_skip = _coconut_sentinel  #730 (line in Coconut source)
+                _coconut_case_skip_0 = _coconut_sentinel  #730 (line in Coconut source)
+            if _coconut.isinstance(_coconut_match_to_0, Just):  #730 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #730 (line in Coconut source)
+                if _coconut_match_temp_14 is not None:  #730 (line in Coconut source)
+                    _coconut_match_set_name_skip = _coconut_match_temp_14[0]  #730 (line in Coconut source)
+                    _coconut_match_check_3 = True  #730 (line in Coconut source)
+            if _coconut_match_check_3:  #730 (line in Coconut source)
+                _coconut_case_skip_0 = _coconut_match_set_name_skip  #730 (line in Coconut source)
+            if _coconut_match_check_3:  #730 (line in Coconut source)
+                return _coconut_case_skip_0  #731 (line in Coconut source)
+            raise ValueError(f"not a valid Skip: {text}")  #732 (line in Coconut source)
+        return skip  #733 (line in Coconut source)
 
 
+else:  #726 (line in Coconut source)
+    @_coconut_match_params('0 skip', {"skip": '_coconut.typing.Union[Skip, str]', "return": 'Skip'})  #726 (line in Coconut source)
+    def toSkip(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #726 (line in Coconut source)
+        """What fromString does for Skips (and for a Skip, nothing)."""  #726 (line in Coconut source)
 
-        if _coconut_match_check_5 is False:  #719 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def toSkip:', _coconut_match_args, _coconut_match_kwargs)  #719 (line in Coconut source)
+        _coconut_match_check_4 = False  # type: _coconut.bool  #726 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #726 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #726 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #726 (line in Coconut source)
+        if not _coconut_match_check_4:  #729 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #729 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("text" in _coconut_match_kwargs)):  #729 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("text")  #729 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_15, str):  #729 (line in Coconut source)
+                    _coconut_match_set_name_text = _coconut_match_temp_15  #729 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #729 (line in Coconut source)
+                        _coconut_match_check_4 = True  #729 (line in Coconut source)
+            if _coconut_match_check_4:  #729 (line in Coconut source)
+                text = _coconut_match_set_name_text  #729 (line in Coconut source)
+
+                _coconut_match_to_0 = skipDecompress(text)  #730 (line in Coconut source)
+                _coconut_match_check_3 = False  #730 (line in Coconut source)
+                if TYPE_CHECKING:  #730 (line in Coconut source)
+                    _coconut_match_set_name_skip = _coconut_sentinel  #730 (line in Coconut source)
+                    skip = _coconut_sentinel  #730 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_to_0, Just):  #730 (line in Coconut source)
+                    _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #730 (line in Coconut source)
+                    if _coconut_match_temp_14 is not None:  #730 (line in Coconut source)
+                        _coconut_match_set_name_skip = _coconut_match_temp_14[0]  #730 (line in Coconut source)
+                        _coconut_match_check_3 = True  #730 (line in Coconut source)
+                if _coconut_match_check_3:  #730 (line in Coconut source)
+                    skip = _coconut_match_set_name_skip  #730 (line in Coconut source)
+                if _coconut_match_check_3:  #730 (line in Coconut source)
+                    return skip  #731 (line in Coconut source)
+                raise ValueError(f"not a valid Skip: {text}")  #732 (line in Coconut source)
+
+        if not _coconut_match_check_4:  #733 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #733 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("skip" in _coconut_match_kwargs)):  #733 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("skip")  #733 (line in Coconut source)
+                _coconut_match_set_name_skip = _coconut_match_temp_16  #733 (line in Coconut source)
+                if not _coconut_match_kwargs:  #733 (line in Coconut source)
+                    _coconut_match_check_4 = True  #733 (line in Coconut source)
+            if _coconut_match_check_4:  #733 (line in Coconut source)
+                skip = _coconut_match_set_name_skip  #733 (line in Coconut source)
+
+                return skip  #733 (line in Coconut source)
 
 
 
+        if _coconut_match_check_4 is False:  #726 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def toSkip', _coconut_match_args, _coconut_match_kwargs)  #726 (line in Coconut source)
 
-class _coconut_union_TerminationCriteria(_coconut.union_base):  #729 (line in Coconut source)
+
+
+
+class _coconut_union_TerminationCriteria(_coconut.union_base):  #736 (line in Coconut source)
     """
     data TerminationCriteria
       = EarlyTermination Confidence TestLimit
       | NoEarlyTermination Confidence TestLimit
       | NoConfidenceTermination TestLimit
-    """  #735 (line in Coconut source)
-    __slots__ = ()  #729 (line in Coconut source)
-    if TYPE_CHECKING:  #729 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[EarlyTermination], _coconut.typing.Type[NoEarlyTermination], _coconut.typing.Type[NoConfidenceTermination]], ...]]'  #729 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_TerminationCriteria]]'  #729 (line in Coconut source)
-    else:  #729 (line in Coconut source)
-        _coconut_union_variants = ('EarlyTermination', 'NoEarlyTermination', 'NoConfidenceTermination')  #729 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('TerminationCriteria'))(_coconut_union_TerminationCriteria)  #729 (line in Coconut source)
-class EarlyTermination(_coconut_union_TerminationCriteria, _coconut.typing.NamedTuple("EarlyTermination", [("confidence", '_coconut.typing.Optional[int]'), ("tests", 'int')]), _coconut.union_variant):  #736 (line in Coconut source)
+    """  #742 (line in Coconut source)
     __slots__ = ()  #736 (line in Coconut source)
-    _coconut_is_data = True  #736 (line in Coconut source)
-    __match_args__ = ('confidence', 'tests')  #736 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #736 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #736 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #736 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #736 (line in Coconut source)
-    def __eq__(self, other):  #736 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #736 (line in Coconut source)
-    def __hash__(self):  #736 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #736 (line in Coconut source)
-    if not TYPE_CHECKING:  #736 (line in Coconut source)
-        confidence: _coconut.typing.Optional[int]  #736 (line in Coconut source)
-        tests: int  #736 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #736 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #736 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #736 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #736 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #736 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (confidence, tests,) = _coconut.data_field_getters(2)  #736 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #736 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('confidence', 'tests'))  #736 (line in Coconut source)
-class NoEarlyTermination(_coconut_union_TerminationCriteria, _coconut.typing.NamedTuple("NoEarlyTermination", [("confidence", '_coconut.typing.Optional[int]'), ("tests", 'int')]), _coconut.union_variant):  #737 (line in Coconut source)
-    __slots__ = ()  #737 (line in Coconut source)
-    _coconut_is_data = True  #737 (line in Coconut source)
-    __match_args__ = ('confidence', 'tests')  #737 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #737 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #737 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #737 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #737 (line in Coconut source)
-    def __eq__(self, other):  #737 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #737 (line in Coconut source)
-    def __hash__(self):  #737 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #737 (line in Coconut source)
-    if not TYPE_CHECKING:  #737 (line in Coconut source)
-        confidence: _coconut.typing.Optional[int]  #737 (line in Coconut source)
-        tests: int  #737 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #737 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #737 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #737 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #737 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #737 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (confidence, tests,) = _coconut.data_field_getters(2)  #737 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #737 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('confidence', 'tests'))  #737 (line in Coconut source)
-class NoConfidenceTermination(_coconut_union_TerminationCriteria, _coconut.typing.NamedTuple("NoConfidenceTermination", [("tests", 'int'), ("confidence", '_coconut.typing.Optional[int]')]), _coconut.union_variant):  #738 (line in Coconut source)
-    __slots__ = ()  #738 (line in Coconut source)
-    _coconut_is_data = True  #738 (line in Coconut source)
-    __match_args__ = ('tests', 'confidence')  #738 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #738 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #738 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #738 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #738 (line in Coconut source)
-    def __eq__(self, other):  #738 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #738 (line in Coconut source)
-    def __hash__(self):  #738 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #738 (line in Coconut source)
-    if not TYPE_CHECKING:  #738 (line in Coconut source)
-        tests: int  #738 (line in Coconut source)
-        confidence: _coconut.typing.Optional[int]  #738 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #738 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #738 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #738 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #738 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #738 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (tests, confidence,) = _coconut.data_field_getters(2)  #738 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #738 (line in Coconut source)
-    def __new__(cls, tests: int, confidence: _coconut.typing.Optional[int]=None):  #738 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (tests, confidence))  #738 (line in Coconut source)
-    if not TYPE_CHECKING:  #738 (line in Coconut source)
-        _coconut_data_defaults = {1: __new__.__defaults__[0]}  #738 (line in Coconut source)
-        _field_defaults = {"confidence": __new__.__defaults__[0]}  #738 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tests', 'confidence'))  #738 (line in Coconut source)
+    if TYPE_CHECKING:  #736 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[EarlyTermination], _coconut.typing.Type[NoEarlyTermination], _coconut.typing.Type[NoConfidenceTermination]], ...]]'  #736 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_TerminationCriteria]]'  #736 (line in Coconut source)
+    else:  #736 (line in Coconut source)
+        _coconut_union_variants = ('EarlyTermination', 'NoEarlyTermination', 'NoConfidenceTermination')  #736 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('TerminationCriteria'))(_coconut_union_TerminationCriteria)  #736 (line in Coconut source)
+class EarlyTermination(_coconut_union_TerminationCriteria, _coconut.typing.NamedTuple("EarlyTermination", [("confidence", '_coconut.typing.Optional[int]'), ("tests", 'int')]), _coconut.union_variant):  #743 (line in Coconut source)
+    __slots__ = ()  #743 (line in Coconut source)
+    _coconut_is_data = True  #743 (line in Coconut source)
+    __match_args__ = ('confidence', 'tests')  #743 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #743 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #743 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #743 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #743 (line in Coconut source)
+    def __eq__(self, other):  #743 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #743 (line in Coconut source)
+    def __hash__(self):  #743 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #743 (line in Coconut source)
+    if not TYPE_CHECKING:  #743 (line in Coconut source)
+        confidence: _coconut.typing.Optional[int]  #743 (line in Coconut source)
+        tests: int  #743 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #743 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #743 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #743 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #743 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #743 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (confidence, tests,) = _coconut.data_field_getters(2)  #743 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #743 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('confidence', 'tests'))  #743 (line in Coconut source)
+class NoEarlyTermination(_coconut_union_TerminationCriteria, _coconut.typing.NamedTuple("NoEarlyTermination", [("confidence", '_coconut.typing.Optional[int]'), ("tests", 'int')]), _coconut.union_variant):  #744 (line in Coconut source)
+    __slots__ = ()  #744 (line in Coconut source)
+    _coconut_is_data = True  #744 (line in Coconut source)
+    __match_args__ = ('confidence', 'tests')  #744 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #744 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #744 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #744 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #744 (line in Coconut source)
+    def __eq__(self, other):  #744 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #744 (line in Coconut source)
+    def __hash__(self):  #744 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #744 (line in Coconut source)
+    if not TYPE_CHECKING:  #744 (line in Coconut source)
+        confidence: _coconut.typing.Optional[int]  #744 (line in Coconut source)
+        tests: int  #744 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #744 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #744 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #744 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #744 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #744 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (confidence, tests,) = _coconut.data_field_getters(2)  #744 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #744 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('confidence', 'tests'))  #744 (line in Coconut source)
+class NoConfidenceTermination(_coconut_union_TerminationCriteria, _coconut.typing.NamedTuple("NoConfidenceTermination", [("tests", 'int'), ("confidence", '_coconut.typing.Optional[int]')]), _coconut.union_variant):  #745 (line in Coconut source)
+    __slots__ = ()  #745 (line in Coconut source)
+    _coconut_is_data = True  #745 (line in Coconut source)
+    __match_args__ = ('tests', 'confidence')  #745 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #745 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #745 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #745 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #745 (line in Coconut source)
+    def __eq__(self, other):  #745 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #745 (line in Coconut source)
+    def __hash__(self):  #745 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #745 (line in Coconut source)
+    if not TYPE_CHECKING:  #745 (line in Coconut source)
+        tests: int  #745 (line in Coconut source)
+        confidence: _coconut.typing.Optional[int]  #745 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #745 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #745 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #745 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #745 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #745 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (tests, confidence,) = _coconut.data_field_getters(2)  #745 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #745 (line in Coconut source)
+    def __new__(cls, tests: int, confidence: _coconut.typing.Optional[int]=None):  #745 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (tests, confidence))  #745 (line in Coconut source)
+    if not TYPE_CHECKING:  #745 (line in Coconut source)
+        _coconut_data_defaults = {1: __new__.__defaults__[0]}  #745 (line in Coconut source)
+        _field_defaults = {"confidence": __new__.__defaults__[0]}  #745 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tests', 'confidence'))  #745 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #729 (line in Coconut source)
-    TerminationCriteria = EarlyTermination | NoEarlyTermination | NoConfidenceTermination  #729 (line in Coconut source)
-else:  #729 (line in Coconut source)
-    _coconut_union_TerminationCriteria.__union_variants__ = (EarlyTermination, NoEarlyTermination, NoConfidenceTermination)  #729 (line in Coconut source)
-    _coconut_union_TerminationCriteria.__union__ = _coconut_union_TerminationCriteria  #729 (line in Coconut source)
-    TerminationCriteria = _coconut_union_TerminationCriteria  #729 (line in Coconut source)
+if TYPE_CHECKING:  #736 (line in Coconut source)
+    TerminationCriteria = EarlyTermination | NoEarlyTermination | NoConfidenceTermination  #736 (line in Coconut source)
+else:  #736 (line in Coconut source)
+    _coconut_union_TerminationCriteria.__union_variants__ = (EarlyTermination, NoEarlyTermination, NoConfidenceTermination)  #736 (line in Coconut source)
+    _coconut_union_TerminationCriteria.__union__ = _coconut_union_TerminationCriteria  #736 (line in Coconut source)
+    TerminationCriteria = _coconut_union_TerminationCriteria  #736 (line in Coconut source)
 
-class PropertyConfig(_coconut.typing.NamedTuple("PropertyConfig", [("propertyDiscardLimit", 'int'), ("propertyShrinkLimit", 'int'), ("propertyShrinkRetries", 'int'), ("propertyTerminationCriteria", 'TerminationCriteria'), ("propertySkip", '_coconut.typing.Optional[Skip]')])):  #741 (line in Coconut source)
+class PropertyConfig(_coconut.typing.NamedTuple("PropertyConfig", [("propertyDiscardLimit", 'int'), ("propertyShrinkLimit", 'int'), ("propertyShrinkRetries", 'int'), ("propertyTerminationCriteria", 'TerminationCriteria'), ("propertySkip", '_coconut.typing.Optional[Skip]')])):  #748 (line in Coconut source)
     """
     data PropertyConfig
-    """  #750 (line in Coconut source)
+    """  #757 (line in Coconut source)
 
 
-    __slots__ = ()  #741 (line in Coconut source)
-    _coconut_is_data = True  #741 (line in Coconut source)
-    __match_args__ = ('propertyDiscardLimit', 'propertyShrinkLimit', 'propertyShrinkRetries', 'propertyTerminationCriteria', 'propertySkip')  #741 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #741 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #741 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #741 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #741 (line in Coconut source)
-    def __eq__(self, other):  #741 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #741 (line in Coconut source)
-    def __hash__(self):  #741 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #741 (line in Coconut source)
-    if not TYPE_CHECKING:  #741 (line in Coconut source)
-        propertyDiscardLimit: int  #741 (line in Coconut source)
-        propertyShrinkLimit: int  #741 (line in Coconut source)
-        propertyShrinkRetries: int  #741 (line in Coconut source)
-        propertyTerminationCriteria: TerminationCriteria  #741 (line in Coconut source)
-        propertySkip: _coconut.typing.Optional[Skip]  #741 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #741 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #741 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #741 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #741 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #741 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (propertyDiscardLimit, propertyShrinkLimit, propertyShrinkRetries, propertyTerminationCriteria, propertySkip,) = _coconut.data_field_getters(5)  #741 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #741 (line in Coconut source)
-    def __new__(cls,  #741 (line in Coconut source)
-        propertyDiscardLimit: int=100,  #742 (line in Coconut source)
-        propertyShrinkLimit: int=1000,  #743 (line in Coconut source)
-        propertyShrinkRetries: int=0,  #744 (line in Coconut source)
-        propertyTerminationCriteria: TerminationCriteria=NoConfidenceTermination(100),  #745 (line in Coconut source)
-        propertySkip: _coconut.typing.Optional[Skip]=None):  #746 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (propertyDiscardLimit, propertyShrinkLimit, propertyShrinkRetries, propertyTerminationCriteria, propertySkip))  #741 (line in Coconut source)
-    if not TYPE_CHECKING:  #741 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3], 4: __new__.__defaults__[4]}  #741 (line in Coconut source)
-        _field_defaults = {"propertyDiscardLimit": __new__.__defaults__[0], "propertyShrinkLimit": __new__.__defaults__[1], "propertyShrinkRetries": __new__.__defaults__[2], "propertyTerminationCriteria": __new__.__defaults__[3], "propertySkip": __new__.__defaults__[4]}  #741 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('propertyDiscardLimit', 'propertyShrinkLimit', 'propertyShrinkRetries', 'propertyTerminationCriteria', 'propertySkip'))  #741 (line in Coconut source)
+    __slots__ = ()  #748 (line in Coconut source)
+    _coconut_is_data = True  #748 (line in Coconut source)
+    __match_args__ = ('propertyDiscardLimit', 'propertyShrinkLimit', 'propertyShrinkRetries', 'propertyTerminationCriteria', 'propertySkip')  #748 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #748 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #748 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #748 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #748 (line in Coconut source)
+    def __eq__(self, other):  #748 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #748 (line in Coconut source)
+    def __hash__(self):  #748 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #748 (line in Coconut source)
+    if not TYPE_CHECKING:  #748 (line in Coconut source)
+        propertyDiscardLimit: int  #748 (line in Coconut source)
+        propertyShrinkLimit: int  #748 (line in Coconut source)
+        propertyShrinkRetries: int  #748 (line in Coconut source)
+        propertyTerminationCriteria: TerminationCriteria  #748 (line in Coconut source)
+        propertySkip: _coconut.typing.Optional[Skip]  #748 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #748 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #748 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #748 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #748 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #748 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (propertyDiscardLimit, propertyShrinkLimit, propertyShrinkRetries, propertyTerminationCriteria, propertySkip,) = _coconut.data_field_getters(5)  #748 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #748 (line in Coconut source)
+    def __new__(cls,  #748 (line in Coconut source)
+        propertyDiscardLimit: int=100,  #749 (line in Coconut source)
+        propertyShrinkLimit: int=1000,  #750 (line in Coconut source)
+        propertyShrinkRetries: int=0,  #751 (line in Coconut source)
+        propertyTerminationCriteria: TerminationCriteria=NoConfidenceTermination(100),  #752 (line in Coconut source)
+        propertySkip: _coconut.typing.Optional[Skip]=None):  #753 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (propertyDiscardLimit, propertyShrinkLimit, propertyShrinkRetries, propertyTerminationCriteria, propertySkip))  #748 (line in Coconut source)
+    if not TYPE_CHECKING:  #748 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3], 4: __new__.__defaults__[4]}  #748 (line in Coconut source)
+        _field_defaults = {"propertyDiscardLimit": __new__.__defaults__[0], "propertyShrinkLimit": __new__.__defaults__[1], "propertyShrinkRetries": __new__.__defaults__[2], "propertyTerminationCriteria": __new__.__defaults__[3], "propertySkip": __new__.__defaults__[4]}  #748 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('propertyDiscardLimit', 'propertyShrinkLimit', 'propertyShrinkRetries', 'propertyTerminationCriteria', 'propertySkip'))  #748 (line in Coconut source)
 
-class Property(_coconut.typing.NamedTuple("Property", [("propertyConfig", 'PropertyConfig'), ("propertyTest", 'PropertyT[IO, T.Any]')])):  #753 (line in Coconut source)
+class Property(_coconut.typing.NamedTuple("Property", [("propertyConfig", 'PropertyConfig'), ("propertyTest", 'PropertyT[IO, T.Any]')])):  #760 (line in Coconut source)
     """
     data Property = Property {propertyConfig :: PropertyConfig, propertyTest :: PropertyT IO ()}
-    """  #756 (line in Coconut source)
-    __slots__ = ()  #753 (line in Coconut source)
-    _coconut_is_data = True  #753 (line in Coconut source)
-    __match_args__ = ('propertyConfig', 'propertyTest')  #753 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #753 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #753 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #753 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #753 (line in Coconut source)
-    def __eq__(self, other):  #753 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #753 (line in Coconut source)
-    def __hash__(self):  #753 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #753 (line in Coconut source)
-    if not TYPE_CHECKING:  #753 (line in Coconut source)
-        propertyConfig: PropertyConfig  #753 (line in Coconut source)
-        propertyTest: PropertyT[IO, T.Any]  #753 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #753 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #753 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #753 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #753 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (propertyConfig, propertyTest,) = _coconut.data_field_getters(2)  #753 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #753 (line in Coconut source)
-
-    def __repr__(self) -> str:  #757 (line in Coconut source)
-        return "<Property>"  #757 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('propertyConfig', 'propertyTest'))  #757 (line in Coconut source)
-
-class Group(_coconut.typing.NamedTuple("Group", [("groupName", 'GroupName'), ("groupProperties", '_coconut.typing.Sequence[(_coconut.typing.Tuple[PropertyName, Property])]')])):  #760 (line in Coconut source)
-    """
-    data Group = Group {groupName :: GroupName, groupProperties :: [(PropertyName, Property)]}
     """  #763 (line in Coconut source)
-
-
     __slots__ = ()  #760 (line in Coconut source)
     _coconut_is_data = True  #760 (line in Coconut source)
-    __match_args__ = ('groupName', 'groupProperties')  #760 (line in Coconut source)
+    __match_args__ = ('propertyConfig', 'propertyTest')  #760 (line in Coconut source)
     def __add__(self, other): return _coconut.NotImplemented  #760 (line in Coconut source)
     def __mul__(self, other): return _coconut.NotImplemented  #760 (line in Coconut source)
     def __rmul__(self, other): return _coconut.NotImplemented  #760 (line in Coconut source)
@@ -1865,391 +1841,425 @@ class Group(_coconut.typing.NamedTuple("Group", [("groupName", 'GroupName'), ("g
     def __hash__(self):  #760 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #760 (line in Coconut source)
     if not TYPE_CHECKING:  #760 (line in Coconut source)
-        groupName: GroupName  #760 (line in Coconut source)
-        groupProperties: _coconut.typing.Sequence[(_coconut.typing.Tuple[PropertyName, Property])]  #760 (line in Coconut source)
+        propertyConfig: PropertyConfig  #760 (line in Coconut source)
+        propertyTest: PropertyT[IO, T.Any]  #760 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #760 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #760 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #760 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #760 (line in Coconut source)
         __replace__ = _coconut.data_copy_replace  #760 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (groupName, groupProperties,) = _coconut.data_field_getters(2)  #760 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (propertyConfig, propertyTest,) = _coconut.data_field_getters(2)  #760 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #760 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('groupName', 'groupProperties'))  #760 (line in Coconut source)
 
-if TYPE_CHECKING:  #766 (line in Coconut source)
-    @_coconut.typing.overload  #766 (line in Coconut source)
-    @_coconut_tco  #766 (line in Coconut source)
-    def property(m: PropertyT[T.Any, T.Any]) -> Property:  #766 (line in Coconut source)
-        """
-    property :: HasCallStack => PropertyT IO () -> Property
-    -- property can decorate a do block (without needing do):
-    --  @property
-    --  async def prop_reverse():
-    --      xs = await forAll(Gen.list(Range.linear(0, 100), Gen.alpha))
-    --      return reverse(reverse(xs)) === xs
-    """  #766 (line in Coconut source)
-
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #766 (line in Coconut source)
-    @_coconut.typing.overload  #766 (line in Coconut source)
-    @_coconut_tco  #766 (line in Coconut source)
-    def property(m: _coconut.typing.Callable[[], PropertyT[T.Any, T.Any]]) -> Property:  #766 (line in Coconut source)
-        """
-    property :: HasCallStack => PropertyT IO () -> Property
-    -- property can decorate a do block (without needing do):
-    --  @property
-    --  async def prop_reverse():
-    --      xs = await forAll(Gen.list(Range.linear(0, 100), Gen.alpha))
-    --      return reverse(reverse(xs)) === xs
-    """  #766 (line in Coconut source)
-
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #766 (line in Coconut source)
-    @_coconut.typing.overload  #766 (line in Coconut source)
-    @_coconut_tco  #766 (line in Coconut source)
-    def property(m: _coconut.typing.Callable[[], T.Coroutine[T.Any, T.Any, PropertyT[T.Any, T.Any]]]) -> Property:  #766 (line in Coconut source)
-        """
-    property :: HasCallStack => PropertyT IO () -> Property
-    -- property can decorate a do block (without needing do):
-    --  @property
-    --  async def prop_reverse():
-    --      xs = await forAll(Gen.list(Range.linear(0, 100), Gen.alpha))
-    --      return reverse(reverse(xs)) === xs
-    """  #766 (line in Coconut source)
-
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #766 (line in Coconut source)
-    @_coconut_tco  #766 (line in Coconut source)
-    def property(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #766 (line in Coconut source)
-        """
-    property :: HasCallStack => PropertyT IO () -> Property
-    -- property can decorate a do block (without needing do):
-    --  @property
-    --  async def prop_reverse():
-    --      xs = await forAll(Gen.list(Range.linear(0, 100), Gen.alpha))
-    --      return reverse(reverse(xs)) === xs
-    """  #766 (line in Coconut source)
-
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #766 (line in Coconut source)
-else:  #766 (line in Coconut source)
-    @_coconut_tco  #766 (line in Coconut source)
-    @_coconut_match_params(('0 block', '0 m'))  #774 (line in Coconut source)
-    def property(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #766 (line in Coconut source)
-        """
-    property :: HasCallStack => PropertyT IO () -> Property
-    -- property can decorate a do block (without needing do):
-    --  @property
-    --  async def prop_reverse():
-    --      xs = await forAll(Gen.list(Range.linear(0, 100), Gen.alpha))
-    --      return reverse(reverse(xs)) === xs
-    """  #766 (line in Coconut source)
-
-        _coconut_match_check_6 = False  # type: _coconut.bool  #766 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #766 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #766 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #766 (line in Coconut source)
-        if not _coconut_match_check_6:  #778 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #778 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("block" in _coconut_match_kwargs)):  #778 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("block")  #778 (line in Coconut source)
-                _coconut_match_set_name_block = _coconut_match_temp_17  #778 (line in Coconut source)
-                if not _coconut_match_kwargs:  #778 (line in Coconut source)
-                    _coconut_match_check_6 = True  #778 (line in Coconut source)
-            if _coconut_match_check_6:  #778 (line in Coconut source)
-                block = _coconut_match_set_name_block  #778 (line in Coconut source)
-                if _inspect.iscoroutinefunction(block) or _inspect.isgeneratorfunction(block):  #780 (line in Coconut source)
-
-                    return _coconut_tail_call_of(_of_action)(do(block))  #781 (line in Coconut source)
-                else:  #780 (line in Coconut source)
-                    _coconut_match_check_6 = False  #778 (line in Coconut source)
-
-        if not _coconut_match_check_6:  #782 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #782 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("m" in _coconut_match_kwargs)):  #782 (line in Coconut source)
-                _coconut_match_temp_18 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("m")  #782 (line in Coconut source)
-                _coconut_match_set_name_m = _coconut_match_temp_18  #782 (line in Coconut source)
-                if not _coconut_match_kwargs:  #782 (line in Coconut source)
-                    _coconut_match_check_6 = True  #782 (line in Coconut source)
-            if _coconut_match_check_6:  #782 (line in Coconut source)
-                m = _coconut_match_set_name_m  #782 (line in Coconut source)
-                if callable(m):  #782 (line in Coconut source)
-
-                    return _coconut_tail_call_of(_of_action)(m)  #782 (line in Coconut source)
-                else:  #782 (line in Coconut source)
-                    _coconut_match_check_6 = False  #782 (line in Coconut source)
-
-        if not _coconut_match_check_6:  #783 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #783 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("m" in _coconut_match_kwargs)):  #783 (line in Coconut source)
-                _coconut_match_temp_19 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("m")  #783 (line in Coconut source)
-                _coconut_match_set_name_m = _coconut_match_temp_19  #783 (line in Coconut source)
-                if not _coconut_match_kwargs:  #783 (line in Coconut source)
-                    _coconut_match_check_6 = True  #783 (line in Coconut source)
-            if _coconut_match_check_6:  #783 (line in Coconut source)
-                m = _coconut_match_set_name_m  #783 (line in Coconut source)
-
-                return _coconut_tail_call_of(_of_action)(const(m))  #783 (line in Coconut source)
+    def __repr__(self) -> str:  #764 (line in Coconut source)
+        return "<Property>"  #764 (line in Coconut source)
 
 
 
-        if _coconut_match_check_6 is False:  #766 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def \\property:', _coconut_match_args, _coconut_match_kwargs)  #766 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('propertyConfig', 'propertyTest'))  #764 (line in Coconut source)
 
-
-
-
-def _of_action(block: _coconut.typing.Callable[[], T.Any]) -> Property:  #786 (line in Coconut source)
-# (called afresh for each test, inside the Try, in case it raises an exception)
-    return Property(PropertyConfig(), PropertyT(_P.Try(_program_of(success.__bind__(lambda _: block())))).__bind__(  #788 (line in Coconut source)
-        _coconut_lambda_partial(either, lambda err: _fail_at(raisedAt(err), _exception_message(err)), pure)))  #789 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_of_action)  #786 (line in Coconut source)
-
-
-@_coconut_tco  #793 (line in Coconut source)
-def mapConfig(func: _coconut.typing.Callable[[PropertyConfig], PropertyConfig], prop: Property) -> Property:  #793 (line in Coconut source)
+class Group(_coconut.typing.NamedTuple("Group", [("groupName", 'GroupName'), ("groupProperties", '_coconut.typing.Sequence[(_coconut.typing.Tuple[PropertyName, Property])]')])):  #767 (line in Coconut source)
     """
-    mapConfig :: (PropertyConfig -> PropertyConfig) -> Property -> Property
-    """  #796 (line in Coconut source)
-    return _coconut_tail_call_of(prop._replace)(propertyConfig=func(prop.propertyConfig))  #797 (line in Coconut source)
+    data Group = Group {groupName :: GroupName, groupProperties :: [(PropertyName, Property)]}
+    """  #770 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapConfig)  #793 (line in Coconut source)
+    __slots__ = ()  #767 (line in Coconut source)
+    _coconut_is_data = True  #767 (line in Coconut source)
+    __match_args__ = ('groupName', 'groupProperties')  #767 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #767 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #767 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #767 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #767 (line in Coconut source)
+    def __eq__(self, other):  #767 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #767 (line in Coconut source)
+    def __hash__(self):  #767 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #767 (line in Coconut source)
+    if not TYPE_CHECKING:  #767 (line in Coconut source)
+        groupName: GroupName  #767 (line in Coconut source)
+        groupProperties: _coconut.typing.Sequence[(_coconut.typing.Tuple[PropertyName, Property])]  #767 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #767 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #767 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #767 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #767 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #767 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (groupName, groupProperties,) = _coconut.data_field_getters(2)  #767 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #767 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('groupName', 'groupProperties'))  #767 (line in Coconut source)
+
+if TYPE_CHECKING:  #773 (line in Coconut source)
+    @_coconut.typing.overload  #773 (line in Coconut source)
+    @_coconut_tco  #773 (line in Coconut source)
+    def property(m: PropertyT[T.Any, T.Any]) -> Property:  #773 (line in Coconut source)
+        """
+    property :: HasCallStack => PropertyT IO () -> Property
+    -- property can decorate a do block (without needing do):
+    --  @property
+    --  async def prop_reverse():
+    --      xs = await forAll(Gen.list(Range.linear(0, 100), Gen.alpha))
+    --      return reverse(reverse(xs)) === xs
+    """  #773 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #773 (line in Coconut source)
+    @_coconut.typing.overload  #773 (line in Coconut source)
+    @_coconut_tco  #773 (line in Coconut source)
+    def property(m: _coconut.typing.Callable[[], PropertyT[T.Any, T.Any]]) -> Property:  #773 (line in Coconut source)
+        """
+    property :: HasCallStack => PropertyT IO () -> Property
+    -- property can decorate a do block (without needing do):
+    --  @property
+    --  async def prop_reverse():
+    --      xs = await forAll(Gen.list(Range.linear(0, 100), Gen.alpha))
+    --      return reverse(reverse(xs)) === xs
+    """  #773 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #773 (line in Coconut source)
+    @_coconut.typing.overload  #773 (line in Coconut source)
+    @_coconut_tco  #773 (line in Coconut source)
+    def property(m: _coconut.typing.Callable[[], T.Coroutine[T.Any, T.Any, PropertyT[T.Any, T.Any]]]) -> Property:  #773 (line in Coconut source)
+        """
+    property :: HasCallStack => PropertyT IO () -> Property
+    -- property can decorate a do block (without needing do):
+    --  @property
+    --  async def prop_reverse():
+    --      xs = await forAll(Gen.list(Range.linear(0, 100), Gen.alpha))
+    --      return reverse(reverse(xs)) === xs
+    """  #773 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #773 (line in Coconut source)
+    @_coconut_tco  #773 (line in Coconut source)
+    def property(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #773 (line in Coconut source)
+        """
+    property :: HasCallStack => PropertyT IO () -> Property
+    -- property can decorate a do block (without needing do):
+    --  @property
+    --  async def prop_reverse():
+    --      xs = await forAll(Gen.list(Range.linear(0, 100), Gen.alpha))
+    --      return reverse(reverse(xs)) === xs
+    """  #773 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #773 (line in Coconut source)
+else:  #773 (line in Coconut source)
+    @_coconut_tco  #773 (line in Coconut source)
+    @_coconut_match_params(('0 block', '0 m'))  #773 (line in Coconut source)
+    def property(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #773 (line in Coconut source)
+        """
+    property :: HasCallStack => PropertyT IO () -> Property
+    -- property can decorate a do block (without needing do):
+    --  @property
+    --  async def prop_reverse():
+    --      xs = await forAll(Gen.list(Range.linear(0, 100), Gen.alpha))
+    --      return reverse(reverse(xs)) === xs
+    """  #773 (line in Coconut source)
+
+        _coconut_match_check_5 = False  # type: _coconut.bool  #773 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #773 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #773 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #773 (line in Coconut source)
+        if not _coconut_match_check_5:  #785 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #785 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("block" in _coconut_match_kwargs)):  #785 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("block")  #785 (line in Coconut source)
+                _coconut_match_set_name_block = _coconut_match_temp_17  #785 (line in Coconut source)
+                if not _coconut_match_kwargs:  #785 (line in Coconut source)
+                    _coconut_match_check_5 = True  #785 (line in Coconut source)
+            if _coconut_match_check_5:  #785 (line in Coconut source)
+                block = _coconut_match_set_name_block  #785 (line in Coconut source)
+                if _inspect.iscoroutinefunction(block) or _inspect.isgeneratorfunction(block):  #787 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_of_action)(do(block))  #788 (line in Coconut source)
+                else:  #787 (line in Coconut source)
+                    _coconut_match_check_5 = False  #785 (line in Coconut source)
+
+        if not _coconut_match_check_5:  #789 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #789 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("m" in _coconut_match_kwargs)):  #789 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("m")  #789 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_match_temp_18  #789 (line in Coconut source)
+                if not _coconut_match_kwargs:  #789 (line in Coconut source)
+                    _coconut_match_check_5 = True  #789 (line in Coconut source)
+            if _coconut_match_check_5:  #789 (line in Coconut source)
+                m = _coconut_match_set_name_m  #789 (line in Coconut source)
+                if callable(m):  #789 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_of_action)(m)  #789 (line in Coconut source)
+                else:  #789 (line in Coconut source)
+                    _coconut_match_check_5 = False  #789 (line in Coconut source)
+
+        if not _coconut_match_check_5:  #790 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #790 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("m" in _coconut_match_kwargs)):  #790 (line in Coconut source)
+                _coconut_match_temp_19 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("m")  #790 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_match_temp_19  #790 (line in Coconut source)
+                if not _coconut_match_kwargs:  #790 (line in Coconut source)
+                    _coconut_match_check_5 = True  #790 (line in Coconut source)
+            if _coconut_match_check_5:  #790 (line in Coconut source)
+                m = _coconut_match_set_name_m  #790 (line in Coconut source)
+
+                return _coconut_tail_call_of(_of_action)(const(m))  #790 (line in Coconut source)
+
+
+
+        if _coconut_match_check_5 is False:  #773 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def \\property', _coconut_match_args, _coconut_match_kwargs)  #773 (line in Coconut source)
+
+
+
+
+def _of_action(block: _coconut.typing.Callable[[], T.Any]) -> Property:  #793 (line in Coconut source)
+# (called afresh for each test, inside the Try, in case it raises an exception)
+    return Property(PropertyConfig(), PropertyT(_P.Try(_program_of(success.__bind__(lambda _: block())))).__bind__(  #795 (line in Coconut source)
+        _coconut_lambda_partial(either, lambda err: _fail_at(raisedAt(err), _exception_message(err)), pure)))  #796 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_of_action)  #793 (line in Coconut source)
 
 
 @_coconut_tco  #800 (line in Coconut source)
-def withTests(n: int, prop: Property) -> Property:  #800 (line in Coconut source)
+def mapConfig(func: _coconut.typing.Callable[[PropertyConfig], PropertyConfig], prop: Property) -> Property:  #800 (line in Coconut source)
+    """
+    mapConfig :: (PropertyConfig -> PropertyConfig) -> Property -> Property
+    """  #803 (line in Coconut source)
+    return _coconut_tail_call_of(prop._replace)(propertyConfig=func(prop.propertyConfig))  #804 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapConfig)  #800 (line in Coconut source)
+
+
+@_coconut_tco  #807 (line in Coconut source)
+def withTests(n: int, prop: Property) -> Property:  #807 (line in Coconut source)
     """
     withTests :: TestLimit -> Property -> Property
     -- how many tests have to pass (100 by default). Each of these can be a
     --  decorator above property: @withTests$(1000)
-    """  #805 (line in Coconut source)
-    return _coconut_tail_call_of(_with_criteria)(_coconut.operator.methodcaller("_replace", tests=n), prop)  #806 (line in Coconut source)
+    """  #812 (line in Coconut source)
+    return _coconut_tail_call_of(_with_criteria)(_coconut.operator.methodcaller("_replace", tests=n), prop)  #813 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTests)  #800 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTests)  #807 (line in Coconut source)
 
 
-@_coconut_tco  #809 (line in Coconut source)
-def _with_criteria(  #809 (line in Coconut source)
-    func: _coconut.typing.Callable[[TerminationCriteria], TerminationCriteria],  #810 (line in Coconut source)
-    prop: Property  #811 (line in Coconut source)
-    ) -> Property:  #812 (line in Coconut source)
-    return _coconut_tail_call_of(mapConfig)(  #813 (line in Coconut source)
-        lambda config: config._replace(  #814 (line in Coconut source)
-            propertyTerminationCriteria=func(config.propertyTerminationCriteria)),  #815 (line in Coconut source)
-        prop)  #817 (line in Coconut source)
+@_coconut_tco  #816 (line in Coconut source)
+def _with_criteria(  #816 (line in Coconut source)
+    func: _coconut.typing.Callable[[TerminationCriteria], TerminationCriteria],  #817 (line in Coconut source)
+    prop: Property  #818 (line in Coconut source)
+    ) -> Property:  #819 (line in Coconut source)
+    return _coconut_tail_call_of(mapConfig)(  #820 (line in Coconut source)
+        lambda config: config._replace(  #821 (line in Coconut source)
+            propertyTerminationCriteria=func(config.propertyTerminationCriteria)),  #822 (line in Coconut source)
+        prop)  #824 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_criteria)  #809 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_criteria)  #816 (line in Coconut source)
 
 
-@_coconut_tco  #821 (line in Coconut source)
-def withDiscards(n: int, prop: Property) -> Property:  #821 (line in Coconut source)
+@_coconut_tco  #828 (line in Coconut source)
+def withDiscards(n: int, prop: Property) -> Property:  #828 (line in Coconut source)
     """
     withDiscards :: DiscardLimit -> Property -> Property
     -- how many tests can be discarded before giving up (100 by default)
-    """  #825 (line in Coconut source)
-    return _coconut_tail_call_of(mapConfig)(_coconut.operator.methodcaller("_replace", propertyDiscardLimit=n), prop)  #826 (line in Coconut source)
+    """  #832 (line in Coconut source)
+    return _coconut_tail_call_of(mapConfig)(_coconut.operator.methodcaller("_replace", propertyDiscardLimit=n), prop)  #833 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withDiscards)  #821 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withDiscards)  #828 (line in Coconut source)
 
 
-@_coconut_tco  #829 (line in Coconut source)
-def withShrinks(n: int, prop: Property) -> Property:  #829 (line in Coconut source)
+@_coconut_tco  #836 (line in Coconut source)
+def withShrinks(n: int, prop: Property) -> Property:  #836 (line in Coconut source)
     """
     withShrinks :: ShrinkLimit -> Property -> Property
     -- how many times to shrink before giving up (1000 by default)
-    """  #833 (line in Coconut source)
-    return _coconut_tail_call_of(mapConfig)(_coconut.operator.methodcaller("_replace", propertyShrinkLimit=n), prop)  #834 (line in Coconut source)
+    """  #840 (line in Coconut source)
+    return _coconut_tail_call_of(mapConfig)(_coconut.operator.methodcaller("_replace", propertyShrinkLimit=n), prop)  #841 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withShrinks)  #829 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withShrinks)  #836 (line in Coconut source)
 
 
-@_coconut_tco  #837 (line in Coconut source)
-def withRetries(n: int, prop: Property) -> Property:  #837 (line in Coconut source)
+@_coconut_tco  #844 (line in Coconut source)
+def withRetries(n: int, prop: Property) -> Property:  #844 (line in Coconut source)
     """
     withRetries :: ShrinkRetries -> Property -> Property
     -- how many times to try a shrink that passes again, for a test that
     --  doesn't always fail
-    """  #842 (line in Coconut source)
-    return _coconut_tail_call_of(mapConfig)(_coconut.operator.methodcaller("_replace", propertyShrinkRetries=n), prop)  #843 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withRetries)  #837 (line in Coconut source)
-
-
-@_coconut_tco  #846 (line in Coconut source)
-def withSkip(skip: _coconut.typing.Union[Skip, str], prop: Property) -> Property:  #846 (line in Coconut source)
-    """
-    withSkip :: Skip -> Property -> Property
     """  #849 (line in Coconut source)
-    return _coconut_tail_call_of(mapConfig)(_coconut.operator.methodcaller("_replace", propertySkip=toSkip(skip)), prop)  #850 (line in Coconut source)
+    return _coconut_tail_call_of(mapConfig)(_coconut.operator.methodcaller("_replace", propertyShrinkRetries=n), prop)  #850 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSkip)  #846 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withRetries)  #844 (line in Coconut source)
 
 
 @_coconut_tco  #853 (line in Coconut source)
-def withConfidence(confidence: int, prop: Property) -> Property:  #853 (line in Coconut source)
+def withSkip(skip: _coconut.typing.Union[Skip, str], prop: Property) -> Property:  #853 (line in Coconut source)
+    """
+    withSkip :: Skip -> Property -> Property
+    """  #856 (line in Coconut source)
+    return _coconut_tail_call_of(mapConfig)(_coconut.operator.methodcaller("_replace", propertySkip=toSkip(skip)), prop)  #857 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSkip)  #853 (line in Coconut source)
+
+
+@_coconut_tco  #860 (line in Coconut source)
+def withConfidence(confidence: int, prop: Property) -> Property:  #860 (line in Coconut source)
     """
     withConfidence :: Confidence -> Property -> Property
     -- how sure to be that coverage is met: 10**9 means a one in a billion
     --  chance of being wrong
-    """  #858 (line in Coconut source)
-    return _coconut_tail_call_of(_with_criteria)(_coconut_partial(_confident, confidence), prop)  #859 (line in Coconut source)
+    """  #865 (line in Coconut source)
+    return _coconut_tail_call_of(_with_criteria)(_coconut_partial(_confident, confidence), prop)  #866 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withConfidence)  #853 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withConfidence)  #860 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #862 (line in Coconut source)
-    def _confident(confidence: int, criteria: TerminationCriteria) -> TerminationCriteria:  #862 (line in Coconut source)
+if TYPE_CHECKING:  #869 (line in Coconut source)
+    def _confident(confidence: int, criteria: TerminationCriteria) -> TerminationCriteria:  #869 (line in Coconut source)
 
-        if _coconut.isinstance(criteria, EarlyTermination):  #864 (line in Coconut source)
-            tests = criteria.tests  #864 (line in Coconut source)
-            return EarlyTermination(confidence, tests)  #864 (line in Coconut source)
-        return NoEarlyTermination(confidence, criteria.tests)  #865 (line in Coconut source)
-
-
-else:  #862 (line in Coconut source)
-    @_coconut_match_params('0 confidence, criteria', {"confidence": 'int', "criteria": 'TerminationCriteria', "return": 'TerminationCriteria'})  #862 (line in Coconut source)
-    def _confident(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #862 (line in Coconut source)
-
-        _coconut_match_check_7 = False  # type: _coconut.bool  #862 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #862 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #862 (line in Coconut source)
-        if not _coconut_match_check_7:  #864 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("confidence" not in _coconut_match_kwargs):  #864 (line in Coconut source)
-                _coconut_match_set_name_confidence = _coconut_match_args[0]  #864 (line in Coconut source)
-                _coconut_match_temp_20 = _coconut_match_args[1]  #864 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_20, EarlyTermination):  #864 (line in Coconut source)
-                    _coconut_match_temp_21 = _coconut_match_temp_20 if _coconut_type(_coconut_match_temp_20) is EarlyTermination and _coconut.len(_coconut_match_temp_20) == 2 else _coconut_match_data_fields(_coconut_match_temp_20, EarlyTermination, 'EarlyTermination', 2)  #864 (line in Coconut source)
-                    if _coconut_match_temp_21 is not None:  #864 (line in Coconut source)
-                        _coconut_match_set_name_tests = _coconut_match_temp_21[1]  #864 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #864 (line in Coconut source)
-                            _coconut_match_check_7 = True  #864 (line in Coconut source)
-            if _coconut_match_check_7:  #864 (line in Coconut source)
-                confidence = _coconut_match_set_name_confidence  #864 (line in Coconut source)
-                tests = _coconut_match_set_name_tests  #864 (line in Coconut source)
-
-                return EarlyTermination(confidence, tests)  #864 (line in Coconut source)
-
-        if not _coconut_match_check_7:  #865 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("confidence" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("criteria" in _coconut_match_kwargs)):  #865 (line in Coconut source)
-                _coconut_match_temp_22 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("confidence")  #865 (line in Coconut source)
-                _coconut_match_temp_23 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("criteria")  #865 (line in Coconut source)
-                _coconut_match_set_name_confidence = _coconut_match_temp_22  #865 (line in Coconut source)
-                _coconut_match_set_name_criteria = _coconut_match_temp_23  #865 (line in Coconut source)
-                if not _coconut_match_kwargs:  #865 (line in Coconut source)
-                    _coconut_match_check_7 = True  #865 (line in Coconut source)
-            if _coconut_match_check_7:  #865 (line in Coconut source)
-                confidence = _coconut_match_set_name_confidence  #865 (line in Coconut source)
-                criteria = _coconut_match_set_name_criteria  #865 (line in Coconut source)
-
-                return NoEarlyTermination(confidence, criteria.tests)  #865 (line in Coconut source)
+        if _coconut.isinstance(criteria, EarlyTermination):  #871 (line in Coconut source)
+            tests = criteria.tests  #871 (line in Coconut source)
+            return EarlyTermination(confidence, tests)  #871 (line in Coconut source)
+        return NoEarlyTermination(confidence, criteria.tests)  #872 (line in Coconut source)
 
 
+else:  #869 (line in Coconut source)
+    @_coconut_match_params('0 confidence, criteria', {"confidence": 'int', "criteria": 'TerminationCriteria', "return": 'TerminationCriteria'})  #869 (line in Coconut source)
+    def _confident(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #869 (line in Coconut source)
 
-        if _coconut_match_check_7 is False:  #862 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _confident:', _coconut_match_args, _coconut_match_kwargs)  #862 (line in Coconut source)
+        _coconut_match_check_6 = False  # type: _coconut.bool  #869 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #869 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #869 (line in Coconut source)
+        if not _coconut_match_check_6:  #871 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("confidence" not in _coconut_match_kwargs):  #871 (line in Coconut source)
+                _coconut_match_set_name_confidence = _coconut_match_args[0]  #871 (line in Coconut source)
+                _coconut_match_temp_20 = _coconut_match_args[1]  #871 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_20, EarlyTermination):  #871 (line in Coconut source)
+                    _coconut_match_temp_21 = _coconut_match_temp_20 if _coconut_type(_coconut_match_temp_20) is EarlyTermination and _coconut.len(_coconut_match_temp_20) == 2 else _coconut_match_data_fields(_coconut_match_temp_20, EarlyTermination, 'EarlyTermination', 2)  #871 (line in Coconut source)
+                    if _coconut_match_temp_21 is not None:  #871 (line in Coconut source)
+                        _coconut_match_set_name_tests = _coconut_match_temp_21[1]  #871 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #871 (line in Coconut source)
+                            _coconut_match_check_6 = True  #871 (line in Coconut source)
+            if _coconut_match_check_6:  #871 (line in Coconut source)
+                confidence = _coconut_match_set_name_confidence  #871 (line in Coconut source)
+                tests = _coconut_match_set_name_tests  #871 (line in Coconut source)
+
+                return EarlyTermination(confidence, tests)  #871 (line in Coconut source)
+
+        if not _coconut_match_check_6:  #872 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("confidence" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("criteria" in _coconut_match_kwargs)):  #872 (line in Coconut source)
+                _coconut_match_temp_22 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("confidence")  #872 (line in Coconut source)
+                _coconut_match_temp_23 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("criteria")  #872 (line in Coconut source)
+                _coconut_match_set_name_confidence = _coconut_match_temp_22  #872 (line in Coconut source)
+                _coconut_match_set_name_criteria = _coconut_match_temp_23  #872 (line in Coconut source)
+                if not _coconut_match_kwargs:  #872 (line in Coconut source)
+                    _coconut_match_check_6 = True  #872 (line in Coconut source)
+            if _coconut_match_check_6:  #872 (line in Coconut source)
+                confidence = _coconut_match_set_name_confidence  #872 (line in Coconut source)
+                criteria = _coconut_match_set_name_criteria  #872 (line in Coconut source)
+
+                return NoEarlyTermination(confidence, criteria.tests)  #872 (line in Coconut source)
 
 
 
+        if _coconut_match_check_6 is False:  #869 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _confident', _coconut_match_args, _coconut_match_kwargs)  #869 (line in Coconut source)
 
-@_coconut_tco  #868 (line in Coconut source)
-def verifiedTermination(prop: Property) -> Property:  #868 (line in Coconut source)
+
+
+
+@_coconut_tco  #875 (line in Coconut source)
+def verifiedTermination(prop: Property) -> Property:  #875 (line in Coconut source)
     """
     verifiedTermination :: Property -> Property
     -- runs until it's sure whether the coverage is met, and no longer
-    """  #872 (line in Coconut source)
-    return _coconut_tail_call_of(_with_criteria)(  #873 (line in Coconut source)
-        lambda criteria: EarlyTermination(criteria.confidence or 10**9, criteria.tests), prop)  #874 (line in Coconut source)
+    """  #879 (line in Coconut source)
+    return _coconut_tail_call_of(_with_criteria)(  #880 (line in Coconut source)
+        lambda criteria: EarlyTermination(criteria.confidence or 10**9, criteria.tests), prop)  #881 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(verifiedTermination)  #868 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(verifiedTermination)  #875 (line in Coconut source)
 
 
-__all__ = [  #878 (line in Coconut source)
-    "Label",  #879 (line in Coconut source)
-    "Log",  #880 (line in Coconut source)
-    "Diff",  #881 (line in Coconut source)
-    "Failure",  #882 (line in Coconut source)
-    "PropertyT",  #883 (line in Coconut source)
-    "TestT",  #884 (line in Coconut source)
-    "asPropertyT",  #885 (line in Coconut source)
-    "test",  #886 (line in Coconut source)
-    "failWith",  #887 (line in Coconut source)
-    "failure",  #888 (line in Coconut source)
-    "success",  #889 (line in Coconut source)
-    "failException",  #890 (line in Coconut source)
-    "failDiff",  #891 (line in Coconut source)
-    "assert_",  #892 (line in Coconut source)
-    "diff",  #893 (line in Coconut source)
-    "eval",  #894 (line in Coconut source)
-    "evalNF",  #895 (line in Coconut source)
-    "evalM",  #896 (line in Coconut source)
-    "evalIO",  #897 (line in Coconut source)
-    "evalEither",  #898 (line in Coconut source)
-    "evalEitherM",  #899 (line in Coconut source)
-    "evalExceptT",  #900 (line in Coconut source)
-    "evalMaybe",  #901 (line in Coconut source)
-    "evalMaybeM",  #902 (line in Coconut source)
-    "annotate",  #903 (line in Coconut source)
-    "annotateShow",  #904 (line in Coconut source)
-    "footnote",  #905 (line in Coconut source)
-    "footnoteShow",  #906 (line in Coconut source)
-    "forAllWith",  #907 (line in Coconut source)
-    "forAll",  #908 (line in Coconut source)
-    "forAllT",  #909 (line in Coconut source)
-    "forAllWithT",  #910 (line in Coconut source)
-    "discard",  #911 (line in Coconut source)
-    "cover",  #912 (line in Coconut source)
-    "classify",  #913 (line in Coconut source)
-    "label",  #914 (line in Coconut source)
-    "collect",  #915 (line in Coconut source)
-    "journalCoverage",  #916 (line in Coconut source)
-    "combineCoverage",  #917 (line in Coconut source)
-    "coverPercentage",  #918 (line in Coconut source)
-    "labelCovered",  #919 (line in Coconut source)
-    "coverageFailures",  #920 (line in Coconut source)
-    "coverageSuccess",  #921 (line in Coconut source)
-    "confidenceSuccess",  #922 (line in Coconut source)
-    "confidenceFailure",  #923 (line in Coconut source)
-    "wilsonBounds",  #924 (line in Coconut source)
-    "Skip",  #925 (line in Coconut source)
-    "skipCompress",  #926 (line in Coconut source)
-    "shrinkPathCompress",  #927 (line in Coconut source)
-    "skipDecompress",  #928 (line in Coconut source)
-    "shrinkPathDecompress",  #929 (line in Coconut source)
-    "toSkip",  #930 (line in Coconut source)
-    "TerminationCriteria",  #931 (line in Coconut source)
-    "PropertyConfig",  #932 (line in Coconut source)
-    "Property",  #933 (line in Coconut source)
-    "Group",  #934 (line in Coconut source)
-    "property",  #935 (line in Coconut source)
-    "mapConfig",  #936 (line in Coconut source)
-    "withTests",  #937 (line in Coconut source)
-    "withDiscards",  #938 (line in Coconut source)
-    "withShrinks",  #939 (line in Coconut source)
-    "withRetries",  #940 (line in Coconut source)
-    "withSkip",  #941 (line in Coconut source)
-    "withConfidence",  #942 (line in Coconut source)
-    "verifiedTermination",  #943 (line in Coconut source)
-    "Annotation",  #944 (line in Coconut source)
-    "Footnote",  #945 (line in Coconut source)
-    "Labelled",  #946 (line in Coconut source)
-    "SkipNothing",  #947 (line in Coconut source)
-    "SkipToTest",  #948 (line in Coconut source)
-    "SkipToShrink",  #949 (line in Coconut source)
-    "EarlyTermination",  #950 (line in Coconut source)
-    "NoEarlyTermination",  #951 (line in Coconut source)
-    "NoConfidenceTermination",  #952 (line in Coconut source)
-    "PropertyName",  #953 (line in Coconut source)
-    "GroupName",  #954 (line in Coconut source)
-    "LabelName",  #955 (line in Coconut source)
-    "CoverPercentage",  #956 (line in Coconut source)
-    "Coverage",  #957 (line in Coconut source)
-    "Test", "_coconut_op_U3d_U3d_U3d", "_coconut_op_U2f_U3d_U3d"]  #958 (line in Coconut source)
+__all__ = [  #885 (line in Coconut source)
+    "Label",  #886 (line in Coconut source)
+    "Log",  #887 (line in Coconut source)
+    "Diff",  #888 (line in Coconut source)
+    "Failure",  #889 (line in Coconut source)
+    "PropertyT",  #890 (line in Coconut source)
+    "TestT",  #891 (line in Coconut source)
+    "asPropertyT",  #892 (line in Coconut source)
+    "test",  #893 (line in Coconut source)
+    "failWith",  #894 (line in Coconut source)
+    "failure",  #895 (line in Coconut source)
+    "success",  #896 (line in Coconut source)
+    "failException",  #897 (line in Coconut source)
+    "failDiff",  #898 (line in Coconut source)
+    "assert_",  #899 (line in Coconut source)
+    "diff",  #900 (line in Coconut source)
+    "eval",  #901 (line in Coconut source)
+    "evalNF",  #902 (line in Coconut source)
+    "evalM",  #903 (line in Coconut source)
+    "evalIO",  #904 (line in Coconut source)
+    "evalEither",  #905 (line in Coconut source)
+    "evalEitherM",  #906 (line in Coconut source)
+    "evalExceptT",  #907 (line in Coconut source)
+    "evalMaybe",  #908 (line in Coconut source)
+    "evalMaybeM",  #909 (line in Coconut source)
+    "annotate",  #910 (line in Coconut source)
+    "annotateShow",  #911 (line in Coconut source)
+    "footnote",  #912 (line in Coconut source)
+    "footnoteShow",  #913 (line in Coconut source)
+    "forAllWith",  #914 (line in Coconut source)
+    "forAll",  #915 (line in Coconut source)
+    "forAllT",  #916 (line in Coconut source)
+    "forAllWithT",  #917 (line in Coconut source)
+    "discard",  #918 (line in Coconut source)
+    "cover",  #919 (line in Coconut source)
+    "classify",  #920 (line in Coconut source)
+    "label",  #921 (line in Coconut source)
+    "collect",  #922 (line in Coconut source)
+    "journalCoverage",  #923 (line in Coconut source)
+    "combineCoverage",  #924 (line in Coconut source)
+    "coverPercentage",  #925 (line in Coconut source)
+    "labelCovered",  #926 (line in Coconut source)
+    "coverageFailures",  #927 (line in Coconut source)
+    "coverageSuccess",  #928 (line in Coconut source)
+    "confidenceSuccess",  #929 (line in Coconut source)
+    "confidenceFailure",  #930 (line in Coconut source)
+    "wilsonBounds",  #931 (line in Coconut source)
+    "Skip",  #932 (line in Coconut source)
+    "skipCompress",  #933 (line in Coconut source)
+    "shrinkPathCompress",  #934 (line in Coconut source)
+    "skipDecompress",  #935 (line in Coconut source)
+    "shrinkPathDecompress",  #936 (line in Coconut source)
+    "toSkip",  #937 (line in Coconut source)
+    "TerminationCriteria",  #938 (line in Coconut source)
+    "PropertyConfig",  #939 (line in Coconut source)
+    "Property",  #940 (line in Coconut source)
+    "Group",  #941 (line in Coconut source)
+    "property",  #942 (line in Coconut source)
+    "mapConfig",  #943 (line in Coconut source)
+    "withTests",  #944 (line in Coconut source)
+    "withDiscards",  #945 (line in Coconut source)
+    "withShrinks",  #946 (line in Coconut source)
+    "withRetries",  #947 (line in Coconut source)
+    "withSkip",  #948 (line in Coconut source)
+    "withConfidence",  #949 (line in Coconut source)
+    "verifiedTermination",  #950 (line in Coconut source)
+    "Annotation",  #951 (line in Coconut source)
+    "Footnote",  #952 (line in Coconut source)
+    "Labelled",  #953 (line in Coconut source)
+    "SkipNothing",  #954 (line in Coconut source)
+    "SkipToTest",  #955 (line in Coconut source)
+    "SkipToShrink",  #956 (line in Coconut source)
+    "EarlyTermination",  #957 (line in Coconut source)
+    "NoEarlyTermination",  #958 (line in Coconut source)
+    "NoConfidenceTermination",  #959 (line in Coconut source)
+    "PropertyName",  #960 (line in Coconut source)
+    "GroupName",  #961 (line in Coconut source)
+    "LabelName",  #962 (line in Coconut source)
+    "CoverPercentage",  #963 (line in Coconut source)
+    "Coverage",  #964 (line in Coconut source)
+    "Test", "_coconut_op_U3d_U3d_U3d", "_coconut_op_U2f_U3d_U3d"]  #965 (line in Coconut source)

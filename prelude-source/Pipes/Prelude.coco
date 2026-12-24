@@ -417,7 +417,9 @@ def fold_[A, X, B](
     """
     fold' :: Monad m => (x -> a -> x) -> x -> (x -> b) -> Producer a m r -> m (b, r)
     """
-    runEffect(_Under(p, _Fold(func, begin)) `bind` (def ((acc, r)) => pure((done(acc), r))))
+    runEffect(
+        _Under(p, _Fold(func, begin)) `bind` (def ((acc, r)) => pure((done(acc), r)))
+    )
 
 
 def fold[A, X, B](

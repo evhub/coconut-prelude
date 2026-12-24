@@ -335,7 +335,11 @@ def genericToJSON(opts: Options, x: T.Any) -> Value =
     genericToJSON :: (Generic a, GToJSON (Rep a)) => Options -> a -> Value
     -- the Value for a data type (or a variant of a union), as opts say
     """
-    _encode_variant(opts, name, x) if base is not None or opts.tagSingleConstructors else _encode_fields(opts, x) where:
+    (
+        _encode_variant(opts, name, x)
+        if base is not None or opts.tagSingleConstructors
+        else _encode_fields(opts, x)
+    ) where:
         base = _variant_base(type(x))
         name = opts.constructorTagModifier(type(x).__name__)
 
@@ -509,7 +513,12 @@ def _bracketed(
     margin: str,
     items: T.List[str],
 ) -> str =
-    start + f",{gap}".join(["", *items])[1:] + ("" if indent is None else margin) + end where:
+    (
+        start
+        + f",{gap}".join(["", *items])[1:]
+        + ("" if indent is None else margin)
+        + end
+    ) where:
         gap = "" if indent is None else margin + " " * indent
 
 
@@ -553,7 +562,9 @@ def _mismatch(tp_name: str, expected: str, v: T.Any) -> Either =
 
 def _sequence(results: Either$[]) -> Either =
     """Right of the list of the values, or the first Left."""
-    next((r for r in items if r `isinstance` Left), None) ?? Right([r.x for r in items]) where:
+    next((r for r in items if r `isinstance` Left), None) ?? Right(
+        [r.x for r in items]
+    ) where:
         items = tuple(results)
 
 
@@ -567,7 +578,11 @@ def _path_sep(msg: str) -> str =
 
 
 def _is_optional(tp: T.Any) -> bool =
-    origin is Maybe or origin is Just or (origin is T.Union and type(None) in T.get_args(tp)) where:
+    (
+        origin is Maybe
+        or origin is Just
+        or (origin is T.Union and type(None) in T.get_args(tp))
+    ) where:
         origin = type_parts(tp)[0]
 
 
@@ -630,10 +645,20 @@ case def _parse_as:
     case(origin, _, _, v if origin `_is_subclass` int) = _parse_int_type(origin, v)
     case(==T.Union, args, tp, v) = _parse_union(tp, args, v)
     case(origin, _, _, Null() if origin is Maybe or origin is Just) = Right(nothing)
-    case(origin, args, _, v if origin is Maybe or origin is Just) = _parse(args[0] if args else T.Any, v) |> fmap$(
+    case(
+        origin,
+        args,
+        _,
+        v if origin is Maybe or origin is Just
+    ) = _parse(args[0] if args else T.Any, v) |> fmap$(
         Just
     )
-    case(==Either, args, _, Object(items) if len(items) == 1 and ("Left" in items or "Right" in items)) = (
+    case(
+        ==Either,
+        args,
+        _,
+        Object(items) if len(items) == 1 and ("Left" in items or "Right" in items)
+    ) = (
         _parse_either(args, items)
     )
     case(==Either, _, _, _) = Left(
@@ -693,7 +718,9 @@ def _wrapped(newtype: T.Any, args: T.Tuple[T.Any, ...]) -> T.Any =
 
 def _is_data(tp: T.Any) -> bool =
     """Whether tp is a data type or a union."""
-    origin `hasattr` "_fields" or origin `isinstance` type and bool(_cases(origin)) where:
+    (
+        origin `hasattr` "_fields" or origin `isinstance` type and bool(_cases(origin))
+    ) where:
         origin = type_parts(tp)[0]
 
 
@@ -773,7 +800,12 @@ case def _parse_array:
     case(_, ==tuple, args, elems) = (
         _parse_elems(list(args) or [T.Any] * len(elems), elems) |> fmap$(tuple)
     )
-    case(_, origin, args, elems) = _parse_elems([args[0] if args else T.Any] * len(elems), elems) |> fmap$(
+    case(
+        _,
+        origin,
+        args,
+        elems,
+    ) = _parse_elems([args[0] if args else T.Any] * len(elems), elems) |> fmap$(
         origin
         if origin in (list, frozenset, set)
         else list
@@ -962,7 +994,9 @@ def _parse_untagged(
     v: Value,
 ) -> Either =
     """The first variant that v can be."""
-    next(successes, None) ?? Left(f"parsing {base.__name__} failed, no variant matched {_value_type_name(v)}") where:
+    next(successes, None) ?? Left(
+        f"parsing {base.__name__} failed, no variant matched {_value_type_name(v)}"
+    ) where:
         results = (
             _parse_data(opts, cls, args, base, v) if cls._fields
             else Right(cls()) if v == String(name) else Left(name)
@@ -1225,7 +1259,11 @@ def modifyFailure(func: str -> str, parser: Either) -> Either =
     modifyFailure :: (String -> String) -> Parser a -> Parser a
     -- changes the message of a failure (but not where it happened)
     """
-    Left(path + (": " if path else "") + func(msg)) if parser `isinstance` Left else parser where:
+    (
+        Left(path + (": " if path else "") + func(msg))
+        if parser `isinstance` Left
+        else parser
+    ) where:
         path, msg = _split_path(parser.x) if parser `isinstance` Left else ("", "")
 
 
@@ -1563,7 +1601,9 @@ class _TreeJSON:
 
     @staticmethod
     def __parseJSON__(v: Value, tp: T.Any = T.Any) -> Either =
-        _parse(T.Tuple[tp, T.List[Node[tp]]], v) |> fmap$(def ((label, forest)) => Node(label, forest))
+        _parse(T.Tuple[tp, T.List[Node[tp]]], v) |> fmap$(
+            def ((label, forest)) => Node(label, forest)
+        )
 
 
 @instance(These_)

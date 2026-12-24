@@ -75,7 +75,12 @@ class MVar[A]:
             self._value = value  # NOQA (MVar is mutable by design)
             self._full = True  # NOQA (MVar is mutable by design)
             # as in GHC, everyone who's reading gets the value before anyone can take it
-            consume(map((def ((cond, cell)) => cell.append(value) or cond.notify()), self._readers))
+            consume(
+                map(
+                    (def ((cond, cell)) => cell.append(value) or cond.notify()),
+                    self._readers,
+                )
+            )
             self._readers.clear()  # NOQA (MVar is mutable by design)
             _wake(self._takers)
             return True if not block else ()
@@ -217,7 +222,9 @@ def modifyMVar[A, B](mvar: MVar[A], func: A -> IO[(A; B)]) -> IO[B] =
     mask(restore => (
         takeMVar(mvar) `bind` (value =>
             onException(restore(func(value)), putMVar(mvar, value))
-            `bind` (def ((new_value, result)) => putMVar(mvar, new_value) `seqM` pure(result))
+            `bind` (
+                def ((new_value, result)) => putMVar(mvar, new_value) `seqM` pure(result)
+            )
         )
     ))
 
@@ -242,7 +249,9 @@ def modifyMVarMasked[A, B](mvar: MVar[A], func: A -> IO[(A; B)]) -> IO[B] =
     mask_(
         takeMVar(mvar) `bind` (value =>
             onException(func(value), putMVar(mvar, value))
-            `bind` (def ((new_value, result)) => putMVar(mvar, new_value) `seqM` pure(result))
+            `bind` (
+                def ((new_value, result)) => putMVar(mvar, new_value) `seqM` pure(result)
+            )
         )
     )
 

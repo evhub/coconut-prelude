@@ -61,7 +61,11 @@ def fromMondayStartWeekValid(year: int, week: int, day_of_week: int) -> Maybe[Da
     """
     fromMondayStartWeekValid :: Year -> WeekOfYear -> Int -> Maybe Day
     """
-    Just(addDays(n, start)) if 1 <= day_of_week <= 7 and 0 <= n < _year_length(year) else nothing where:
+    (
+        Just(addDays(n, start))
+        if 1 <= day_of_week <= 7 and 0 <= n < _year_length(year)
+        else nothing
+    ) where:
         start, n = _from_week(5, year, week, day_of_week - 1)
 
 
@@ -69,7 +73,11 @@ def fromSundayStartWeekValid(year: int, week: int, day_of_week: int) -> Maybe[Da
     """
     fromSundayStartWeekValid :: Year -> WeekOfYear -> Int -> Maybe Day
     """
-    Just(addDays(n, start)) if 0 <= day_of_week <= 6 and 0 <= n < _year_length(year) else nothing where:
+    (
+        Just(addDays(n, start))
+        if 0 <= day_of_week <= 6 and 0 <= n < _year_length(year)
+        else nothing
+    ) where:
         start, n = _from_week(4, year, week, day_of_week)
 
 

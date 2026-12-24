@@ -133,7 +133,13 @@ def _vary(res: Response) -> Response = mapResponseHeaders(headers => (
 
 
 def _accepts_gzip(req: Request) -> bool =
-    any(name in (b"gzip", b"x-gzip") and quality != Just(0) for name, quality in parseQValueList(accepted)) and not is_old where:
+    (
+        any(
+            name in (b"gzip", b"x-gzip") and quality != Just(0)
+            for name, quality in parseQValueList(accepted)
+        )
+        and not is_old
+    ) where:
         accepted = maybe(b"", ident, lookup(hAcceptEncoding, req.requestHeaders))
         is_old = b"MSIE 6" in maybe(b"", ident, lookup(hUserAgent, req.requestHeaders))
 
@@ -165,7 +171,10 @@ case def _is_worth_it:
 
 
 def _headers(res: Response) -> ResponseHeaders =
-    [(hContentEncoding, b"gzip"), *(header for header in responseHeaders(_vary(res)) if header[0] not in unwanted)] where:
+    [
+        (hContentEncoding, b"gzip"),
+        *(header for header in responseHeaders(_vary(res)) if header[0] not in unwanted),
+    ] where:
         # (an ETag is for these exact bytes)
         unwanted = (hContentLength, mk(b"ETag"))
 

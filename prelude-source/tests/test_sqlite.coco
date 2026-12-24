@@ -157,9 +157,23 @@ def test_users() -> None:
 def test_fields() -> None:
     noon = UTCTime(fromGregorian(2020, 1, 2), secondsToDiffTime(12 * 60 * 60))
     values: T.List[(T.Any; T.Any)] = [
-        (int, 5), (float, 2.5), (str, "it's"), (bytes, b"\0x"), (bool, True), (Maybe[int], nothing), (Maybe[int], Just(3)),
-        (Day, fromGregorian(1999, 12, 31)), (UTCTime, noon), (Sum[int], Sum(3)), (Role, Admin()), (Color, Color(1, 2, 255)),
-        (Only[str], Only("x")), (SQLData, SQLFloat(1.5)), (SQLData, SQLNull()), (T.Optional[str], None), (type int | str, "x"),
+        (int, 5),
+        (float, 2.5),
+        (str, "it's"),
+        (bytes, b"\0x"),
+        (bool, True),
+        (Maybe[int], nothing),
+        (Maybe[int], Just(3)),
+        (Day, fromGregorian(1999, 12, 31)),
+        (UTCTime, noon),
+        (Sum[int], Sum(3)),
+        (Role, Admin()),
+        (Color, Color(1, 2, 255)),
+        (Only[str], Only("x")),
+        (SQLData, SQLFloat(1.5)),
+        (SQLData, SQLNull()),
+        (T.Optional[str], None),
+        (type int | str, "x"),
     ]
     assert [one(tp, "SELECT ?", x) for tp, x in values] == [x for _, x in values]
     assert one(T.Any, "SELECT 1, 'a', NULL, x'00', 1.5") == (1, "a", None, b"\0", 1.5)

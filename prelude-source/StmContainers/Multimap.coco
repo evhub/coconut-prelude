@@ -63,7 +63,11 @@ async def _absent(f: Focus[Unit, T.Any], value: T.Any) -> STM[(T.Any; _F.Change[
 
 
 @do
-async def _present(f: Focus[Unit, T.Any], value: T.Any, values: _Set.Set[T.Any]) -> STM[(T.Any; _F.Change[T.Any])]:
+async def _present(
+    f: Focus[Unit, T.Any],
+    value: T.Any,
+    values: _Set.Set[T.Any],
+) -> STM[(T.Any; _F.Change[T.Any])]:
     result = await _Set.focus(f, value, values)
     is_empty = await _Set.null(values)
     return pure((result, _F.Remove() if is_empty else _F.Leave()))

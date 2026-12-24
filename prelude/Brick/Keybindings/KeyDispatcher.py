@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x42a1f0d1
+# __coconut_hash__ = 0xfa6b13cf
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Brick/Keybindings/KeyDispatcher.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -57,7 +57,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -469,146 +469,149 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_keys_of)  #60 (line in Coconut
 
 _coconut_typevar_K_5 = _coconut.typing.TypeVar("_coconut_typevar_K_5", infer_variance=True)  #69 (line in Coconut source)
 
-@_coconut_tco  #69 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
 def keyDispatcher(  #69 (line in Coconut source)
-    config: KeyConfig[_coconut_typevar_K_5], handlers: _coconut.typing.Iterable[KeyEventHandler[_coconut_typevar_K_5]]  #70 (line in Coconut source)
-    ) -> Either[T.List[(_coconut.typing.Tuple[Binding, T.List[KeyHandler[_coconut_typevar_K_5]]])], KeyDispatcher[_coconut_typevar_K_5]]:  #71 (line in Coconut source)
+    config: KeyConfig[_coconut_typevar_K_5],  #70 (line in Coconut source)
+    handlers: _coconut.typing.Iterable[KeyEventHandler[_coconut_typevar_K_5]]  #71 (line in Coconut source)
+    ) -> Either[T.List[(_coconut.typing.Tuple[Binding, T.List[KeyHandler[_coconut_typevar_K_5]]])], KeyDispatcher[_coconut_typevar_K_5]]:  #72 (line in Coconut source)
     """
     keyDispatcher :: Ord k => KeyConfig k -> [KeyEventHandler k m] ->
         Either [(Binding, [KeyHandler k m])] (KeyDispatcher k m)
     -- Left has the keys that would do more than one thing
-    """  #76 (line in Coconut source)
-    found = [  #77 (line in Coconut source)
-        KeyHandler(handler, key)  #78 (line in Coconut source)
-        for handler in handlers  #79 (line in Coconut source)
-        for key in _keys_of(config, handler)]  #80 (line in Coconut source)
-    by_key = collectby(((lambda _coconut_obj: _coconut_obj.khBinding) if TYPE_CHECKING else _coconut.operator.attrgetter("khBinding")), found)  #82 (line in Coconut source)
-    clashes = [  #83 (line in Coconut source)
-        (key, list(several)) for key, several in by_key.items() if len(several) > 1]  #84 (line in Coconut source)
-    if clashes:  #88 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(clashes)  #87 (line in Coconut source)
-    return _coconut_tail_call_of(Right)(KeyDispatcher(frozendict(((h.khBinding, h) for h in found))))  #89 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    found = [  #78 (line in Coconut source)
+        KeyHandler(handler, key)  #79 (line in Coconut source)
+        for handler in handlers  #80 (line in Coconut source)
+        for key in _keys_of(config, handler)]  #81 (line in Coconut source)
+    by_key = collectby(((lambda _coconut_obj: _coconut_obj.khBinding) if TYPE_CHECKING else _coconut.operator.attrgetter("khBinding")), found)  #83 (line in Coconut source)
+    clashes = [  #84 (line in Coconut source)
+        (key, list(several)) for key, several in by_key.items() if len(several) > 1]  #85 (line in Coconut source)
+    if clashes:  #89 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(clashes)  #88 (line in Coconut source)
+    return _coconut_tail_call_of(Right)(KeyDispatcher(frozendict(((h.khBinding, h) for h in found))))  #90 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(keyDispatcher)  #69 (line in Coconut source)
 
 
-@_coconut_tco  #93 (line in Coconut source)
-def handleKey(  #93 (line in Coconut source)
-    dispatcher: KeyDispatcher[T.Any],  #94 (line in Coconut source)
-    key: Key,  #95 (line in Coconut source)
-    modifiers: _coconut.typing.Iterable[Modifier]  #96 (line in Coconut source)
-    ) -> T.Any:  #97 (line in Coconut source)
-    """handleKey :: Monad m => KeyDispatcher k m -> Key -> [Modifier] -> m Bool -- was there anything to do for it?"""  #98 (line in Coconut source)
-    _coconut_case_match_to_2 = lookupVtyEvent(key, modifiers, dispatcher)  #99 (line in Coconut source)
-    _coconut_case_match_check_2 = False  # type: _coconut.bool  #100 (line in Coconut source)
-    if TYPE_CHECKING:  #100 (line in Coconut source)
-        _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #100 (line in Coconut source)
-        _coconut_match_set_name_found = _coconut_sentinel  #100 (line in Coconut source)
-        found = _coconut_sentinel  #100 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_2, Just):  #100 (line in Coconut source)
-        _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #100 (line in Coconut source)
-        if _coconut_match_temp_7 is not None:  #100 (line in Coconut source)
-            _coconut_match_set_name_found = _coconut_match_temp_7[0]  #100 (line in Coconut source)
-            _coconut_case_match_check_2 = True  #100 (line in Coconut source)
-    if _coconut_case_match_check_2:  #100 (line in Coconut source)
-        found = _coconut_match_set_name_found  #100 (line in Coconut source)
-    if _coconut_case_match_check_2 is True:  #100 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(const(True), found.khHandler.kehHandler.handlerAction)  #100 (line in Coconut source)
-    if _coconut_case_match_check_2 is False:  #101 (line in Coconut source)
-        if TYPE_CHECKING:  #101 (line in Coconut source)
-            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #101 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_2, Nothing):  #101 (line in Coconut source)
-            _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #101 (line in Coconut source)
-            if _coconut_match_temp_8 is not None:  #101 (line in Coconut source)
-                _coconut_case_match_check_2 = True  #101 (line in Coconut source)
-        if _coconut_case_match_check_2 is True:  #101 (line in Coconut source)
-            return _coconut_tail_call_of(pure)(False)  #101 (line in Coconut source)
+@_coconut_tco  #94 (line in Coconut source)
+def handleKey(  #94 (line in Coconut source)
+    dispatcher: KeyDispatcher[T.Any],  #95 (line in Coconut source)
+    key: Key,  #96 (line in Coconut source)
+    modifiers: _coconut.typing.Iterable[Modifier]  #97 (line in Coconut source)
+    ) -> T.Any:  #98 (line in Coconut source)
+    """handleKey :: Monad m => KeyDispatcher k m -> Key -> [Modifier] -> m Bool -- was there anything to do for it?"""  #99 (line in Coconut source)
+    _coconut_case_match_to_2 = lookupVtyEvent(key, modifiers, dispatcher)  #100 (line in Coconut source)
+    _coconut_case_match_check_2 = False  # type: _coconut.bool  #101 (line in Coconut source)
+    if TYPE_CHECKING:  #101 (line in Coconut source)
+        _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #101 (line in Coconut source)
+        _coconut_match_set_name_found = _coconut_sentinel  #101 (line in Coconut source)
+        found = _coconut_sentinel  #101 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_2, Just):  #101 (line in Coconut source)
+        _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #101 (line in Coconut source)
+        if _coconut_match_temp_7 is not None:  #101 (line in Coconut source)
+            _coconut_match_set_name_found = _coconut_match_temp_7[0]  #101 (line in Coconut source)
+            _coconut_case_match_check_2 = True  #101 (line in Coconut source)
+    if _coconut_case_match_check_2:  #101 (line in Coconut source)
+        found = _coconut_match_set_name_found  #101 (line in Coconut source)
+    if _coconut_case_match_check_2 is True:  #101 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(const(True), found.khHandler.kehHandler.handlerAction)  #101 (line in Coconut source)
+    if _coconut_case_match_check_2 is False:  #102 (line in Coconut source)
+        if TYPE_CHECKING:  #102 (line in Coconut source)
+            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #102 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_2, Nothing):  #102 (line in Coconut source)
+            _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #102 (line in Coconut source)
+            if _coconut_match_temp_8 is not None:  #102 (line in Coconut source)
+                _coconut_case_match_check_2 = True  #102 (line in Coconut source)
+        if _coconut_case_match_check_2 is True:  #102 (line in Coconut source)
+            return _coconut_tail_call_of(pure)(False)  #102 (line in Coconut source)
 
 
-    if _coconut_case_match_check_2 is False:  #99 (line in Coconut source)
-        if TYPE_CHECKING:  #99 (line in Coconut source)
-            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #99 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #99 (line in Coconut source)
-                _coconut.match_already_handled()  #99 (line in Coconut source)
-            else:  #99 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_2)  #99 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_2)  #99 (line in Coconut source)
+    if _coconut_case_match_check_2 is False:  #100 (line in Coconut source)
+        if TYPE_CHECKING:  #100 (line in Coconut source)
+            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #100 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #100 (line in Coconut source)
+                _coconut.match_already_handled()  #100 (line in Coconut source)
+            else:  #100 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_2)  #100 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_2)  #100 (line in Coconut source)
 
-    raise _coconut_MatchError('match lookupVtyEvent(key, modifiers, dispatcher):', _coconut_case_match_to_2)  #99 (line in Coconut source)
+    raise _coconut_MatchError('match lookupVtyEvent(key, modifiers, dispatcher):', _coconut_case_match_to_2)  #100 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleKey)  #93 (line in Coconut source)
-
-
-_coconut_typevar_K_6 = _coconut.typing.TypeVar("_coconut_typevar_K_6", infer_variance=True)  #104 (line in Coconut source)
-
-@_coconut_tco  #104 (line in Coconut source)
-def lookupVtyEvent(  #104 (line in Coconut source)
-    key: Key,  #105 (line in Coconut source)
-    modifiers: _coconut.typing.Iterable[Modifier],  #106 (line in Coconut source)
-    dispatcher: KeyDispatcher[_coconut_typevar_K_6]  #107 (line in Coconut source)
-    ) -> Maybe[KeyHandler[_coconut_typevar_K_6]]:  #108 (line in Coconut source)
-    """lookupVtyEvent :: Key -> [Modifier] -> KeyDispatcher k m -> Maybe (KeyHandler k m)"""  #109 (line in Coconut source)
-    _coconut_where_wanted_0 = Binding(key, frozenset(modifiers))  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleKey)  #94 (line in Coconut source)
 
 
-    if _coconut_where_wanted_0 in dispatcher.handlers:  #110 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(dispatcher.handlers[_coconut_where_wanted_0])  #110 (line in Coconut source)
-    return nothing  #110 (line in Coconut source)
+_coconut_typevar_K_6 = _coconut.typing.TypeVar("_coconut_typevar_K_6", infer_variance=True)  #105 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupVtyEvent)  #104 (line in Coconut source)
-
-
-_coconut_typevar_K_7 = _coconut.typing.TypeVar("_coconut_typevar_K_7", infer_variance=True)  #114 (line in Coconut source)
-
-def lookupEvent(event: _coconut_typevar_K_7, dispatcher: KeyDispatcher[_coconut_typevar_K_7]) -> Maybe[KeyHandler[_coconut_typevar_K_7]]:  #114 (line in Coconut source)
-    """lookupEvent :: Eq k => k -> KeyDispatcher k m -> Maybe (KeyHandler k m)"""  #115 (line in Coconut source)
-    return next((  #116 (line in Coconut source)
-        Just(handler)  #117 (line in Coconut source)
-        for handler in dispatcher.handlers.values()  #118 (line in Coconut source)
-        if handler.khHandler.kehEventTrigger == ByEvent(event))  #119 (line in Coconut source)
-        , nothing)  #120 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def lookupVtyEvent(  #105 (line in Coconut source)
+    key: Key,  #106 (line in Coconut source)
+    modifiers: _coconut.typing.Iterable[Modifier],  #107 (line in Coconut source)
+    dispatcher: KeyDispatcher[_coconut_typevar_K_6]  #108 (line in Coconut source)
+    ) -> Maybe[KeyHandler[_coconut_typevar_K_6]]:  #109 (line in Coconut source)
+    """lookupVtyEvent :: Key -> [Modifier] -> KeyDispatcher k m -> Maybe (KeyHandler k m)"""  #110 (line in Coconut source)
+    _coconut_where_wanted_0 = Binding(key, frozenset(modifiers))  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupEvent)  #114 (line in Coconut source)
+    if _coconut_where_wanted_0 in dispatcher.handlers:  #112 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(dispatcher.handlers[_coconut_where_wanted_0])  #112 (line in Coconut source)
+    return nothing  #112 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupVtyEvent)  #105 (line in Coconut source)
 
 
-_coconut_typevar_K_8 = _coconut.typing.TypeVar("_coconut_typevar_K_8", infer_variance=True)  #123 (line in Coconut source)
+_coconut_typevar_K_7 = _coconut.typing.TypeVar("_coconut_typevar_K_7", infer_variance=True)  #117 (line in Coconut source)
 
-def bindingsForEvent(dispatcher: KeyDispatcher[_coconut_typevar_K_8], event: _coconut_typevar_K_8) -> T.List[Binding]:  #123 (line in Coconut source)
-    """bindingsForEvent :: Eq k => KeyDispatcher k m -> k -> [Binding]"""  #124 (line in Coconut source)
-    return [  #125 (line in Coconut source)
-        key  #126 (line in Coconut source)
-        for key, handler in dispatcher.handlers.items()  #127 (line in Coconut source)
-        if handler.khHandler.kehEventTrigger == ByEvent(event)]  #128 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bindingsForEvent)  #123 (line in Coconut source)
+def lookupEvent(event: _coconut_typevar_K_7, dispatcher: KeyDispatcher[_coconut_typevar_K_7]) -> Maybe[KeyHandler[_coconut_typevar_K_7]]:  #117 (line in Coconut source)
+    """lookupEvent :: Eq k => k -> KeyDispatcher k m -> Maybe (KeyHandler k m)"""  #118 (line in Coconut source)
+    return next((  #119 (line in Coconut source)
+        Just(handler)  #120 (line in Coconut source)
+        for handler in dispatcher.handlers.values()  #121 (line in Coconut source)
+        if handler.khHandler.kehEventTrigger == ByEvent(event))  #122 (line in Coconut source)
+        , nothing)  #123 (line in Coconut source)
 
 
-_coconut_typevar_K_9 = _coconut.typing.TypeVar("_coconut_typevar_K_9", infer_variance=True)  #132 (line in Coconut source)
-
-def keyDispatcherToList(dispatcher: KeyDispatcher[_coconut_typevar_K_9]) -> T.List[(_coconut.typing.Tuple[Binding, KeyHandler[_coconut_typevar_K_9]])]:  #132 (line in Coconut source)
-    """keyDispatcherToList :: KeyDispatcher k m -> [(Binding, KeyHandler k m)]"""  #133 (line in Coconut source)
-    return list(dispatcher.handlers.items())  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupEvent)  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(keyDispatcherToList)  #132 (line in Coconut source)
+_coconut_typevar_K_8 = _coconut.typing.TypeVar("_coconut_typevar_K_8", infer_variance=True)  #126 (line in Coconut source)
+
+def bindingsForEvent(dispatcher: KeyDispatcher[_coconut_typevar_K_8], event: _coconut_typevar_K_8) -> T.List[Binding]:  #126 (line in Coconut source)
+    """bindingsForEvent :: Eq k => KeyDispatcher k m -> k -> [Binding]"""  #127 (line in Coconut source)
+    return [  #128 (line in Coconut source)
+        key  #129 (line in Coconut source)
+        for key, handler in dispatcher.handlers.items()  #130 (line in Coconut source)
+        if handler.khHandler.kehEventTrigger == ByEvent(event)]  #131 (line in Coconut source)
 
 
-__all__ = [  #137 (line in Coconut source)
-    "EventTrigger",  #138 (line in Coconut source)
-    "Handler",  #139 (line in Coconut source)
-    "KeyEventHandler",  #140 (line in Coconut source)
-    "KeyHandler",  #141 (line in Coconut source)
-    "KeyDispatcher",  #142 (line in Coconut source)
-    "onEvent",  #143 (line in Coconut source)
-    "onKey",  #144 (line in Coconut source)
-    "keyDispatcher",  #145 (line in Coconut source)
-    "handleKey",  #146 (line in Coconut source)
-    "lookupVtyEvent",  #147 (line in Coconut source)
-    "lookupEvent",  #148 (line in Coconut source)
-    "bindingsForEvent",  #149 (line in Coconut source)
-    "keyDispatcherToList",  #150 (line in Coconut source)
-    "ByKey",  #151 (line in Coconut source)
-    "ByEvent"]  #152 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bindingsForEvent)  #126 (line in Coconut source)
+
+
+_coconut_typevar_K_9 = _coconut.typing.TypeVar("_coconut_typevar_K_9", infer_variance=True)  #135 (line in Coconut source)
+
+def keyDispatcherToList(  #135 (line in Coconut source)
+    dispatcher: KeyDispatcher[_coconut_typevar_K_9]  #136 (line in Coconut source)
+    ) -> T.List[(_coconut.typing.Tuple[Binding, KeyHandler[_coconut_typevar_K_9]])]:  #137 (line in Coconut source)
+    """keyDispatcherToList :: KeyDispatcher k m -> [(Binding, KeyHandler k m)]"""  #138 (line in Coconut source)
+    return list(dispatcher.handlers.items())  #139 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(keyDispatcherToList)  #135 (line in Coconut source)
+
+
+__all__ = [  #142 (line in Coconut source)
+    "EventTrigger",  #143 (line in Coconut source)
+    "Handler",  #144 (line in Coconut source)
+    "KeyEventHandler",  #145 (line in Coconut source)
+    "KeyHandler",  #146 (line in Coconut source)
+    "KeyDispatcher",  #147 (line in Coconut source)
+    "onEvent",  #148 (line in Coconut source)
+    "onKey",  #149 (line in Coconut source)
+    "keyDispatcher",  #150 (line in Coconut source)
+    "handleKey",  #151 (line in Coconut source)
+    "lookupVtyEvent",  #152 (line in Coconut source)
+    "lookupEvent",  #153 (line in Coconut source)
+    "bindingsForEvent",  #154 (line in Coconut source)
+    "keyDispatcherToList",  #155 (line in Coconut source)
+    "ByKey",  #156 (line in Coconut source)
+    "ByEvent"]  #157 (line in Coconut source)

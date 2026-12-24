@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x31eb4f9e
+# __coconut_hash__ = 0x394704e0
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../../prelude-source/Database/PostgreSQL/Simple/Time/Implementation.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -210,7 +210,7 @@ class _coconut_union_Unbounded(_coconut.union_base, _coconut.typing.Generic[_coc
 
 
             if _coconut_match_check_0 is False:  #43 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __fmap__[B]:', _coconut_match_args, _coconut_match_kwargs)  #43 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __fmap__[B]', _coconut_match_args, _coconut_match_kwargs)  #43 (line in Coconut source)
 
 
 
@@ -236,7 +236,7 @@ class _coconut_union_Unbounded(_coconut.union_base, _coconut.typing.Generic[_coc
             raise _coconut.NotImplementedError  #49 (line in Coconut source)
     else:  #49 (line in Coconut source)
         @_coconut_tco  #49 (line in Coconut source)
-        @_coconut_match_params('1 self, d', {"d": 'int', "return": '(_coconut.typing.Callable[[str], str])'}, classdict=_coconut.locals())  #50 (line in Coconut source)
+        @_coconut_match_params('1 self, d', {"d": 'int', "return": '(_coconut.typing.Callable[[str], str])'}, classdict=_coconut.locals())  #49 (line in Coconut source)
         def __showsPrec__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #49 (line in Coconut source)
 
             _coconut_match_check_1 = False  # type: _coconut.bool  #49 (line in Coconut source)
@@ -292,7 +292,7 @@ class _coconut_union_Unbounded(_coconut.union_base, _coconut.typing.Generic[_coc
 
 
             if _coconut_match_check_1 is False:  #49 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __showsPrec__:', _coconut_match_args, _coconut_match_kwargs)  #49 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __showsPrec__', _coconut_match_args, _coconut_match_kwargs)  #49 (line in Coconut source)
 
 
 
@@ -511,408 +511,411 @@ def localToUTCTimeOfDayHMS(offset: int, tod: TimeOfDay) -> (_coconut.typing.Tupl
     -- the time that it is in UTC, given an offset in seconds, and the days
     --  that it's before or after
     """  #133 (line in Coconut source)
-    _coconut_where_m_0, _coconut_where_s_0 = divmod(offset, 60)  #135 (line in Coconut source)
-    _coconut_where_carried_0, _coconut_where_seconds_0 = divmod(tod.todSec - _coconut_where_s_0, 60)  #136 (line in Coconut source)
-    _coconut_where_days_0, _coconut_where_minutes_0 = divmod(tod.todHour * 60 + tod.todMin - _coconut_where_m_0 + int(_coconut_where_carried_0), 24 * 60)  #137 (line in Coconut source)
+    _coconut_where_m_0, _coconut_where_s_0 = divmod(offset, 60)  #139 (line in Coconut source)
+    _coconut_where_carried_0, _coconut_where_seconds_0 = divmod(tod.todSec - _coconut_where_s_0, 60)  #140 (line in Coconut source)
+    _coconut_where_days_0, _coconut_where_minutes_0 = divmod(tod.todHour * 60 + tod.todMin - _coconut_where_m_0 + int(_coconut_where_carried_0), 24 * 60)  #141 (line in Coconut source)
 
 
-    return (0, tod) if offset == 0 else (_coconut_where_days_0, TimeOfDay(_coconut_where_minutes_0 // 60, _coconut_where_minutes_0 % 60, _coconut_where_seconds_0))  #134 (line in Coconut source)
+    return (  #134 (line in Coconut source)
+        (0, tod)  #135 (line in Coconut source)
+        if offset == 0  #136 (line in Coconut source)
+        else (_coconut_where_days_0, TimeOfDay(_coconut_where_minutes_0 // 60, _coconut_where_minutes_0 % 60, _coconut_where_seconds_0)))  #137 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(localToUTCTimeOfDayHMS)  #128 (line in Coconut source)
 
 
-@_coconut_tco  #140 (line in Coconut source)
-def _zoned(found: _Match) -> ZonedTime:  #140 (line in Coconut source)
-    return _coconut_tail_call_of(ZonedTime)(  #140 (line in Coconut source)
-        _local(found), minutesToTimeZone(_offset(found) // 60))  #141 (line in Coconut source)
+@_coconut_tco  #144 (line in Coconut source)
+def _zoned(found: _Match) -> ZonedTime:  #144 (line in Coconut source)
+    return _coconut_tail_call_of(ZonedTime)(  #144 (line in Coconut source)
+        _local(found), minutesToTimeZone(_offset(found) // 60))  #145 (line in Coconut source)
 
 
 #: parseDay :: ByteString -> Either String Day
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_zoned)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_zoned)  #144 (line in Coconut source)
 
 
-parseDay: _coconut.typing.Callable[[bytes], Either[str, Day]] = _parsed(_DAY_ONLY, _day)  #146 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #146 (line in Coconut source)
+parseDay: _coconut.typing.Callable[[bytes], Either[str, Day]] = _parsed(_DAY_ONLY, _day)  #150 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #150 (line in Coconut source)
 
 #: parseTimeOfDay :: ByteString -> Either String TimeOfDay
-parseTimeOfDay: _coconut.typing.Callable[[bytes], Either[str, TimeOfDay]] = _parsed(_TIME_ONLY, _time_of_day)  #149 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #149 (line in Coconut source)
+parseTimeOfDay: _coconut.typing.Callable[[bytes], Either[str, TimeOfDay]] = _parsed(_TIME_ONLY, _time_of_day)  #153 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #153 (line in Coconut source)
 
 #: parseLocalTime :: ByteString -> Either String LocalTime
-parseLocalTime: _coconut.typing.Callable[[bytes], Either[str, LocalTime]] = _parsed(_LOCAL, _local)  #152 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #152 (line in Coconut source)
+parseLocalTime: _coconut.typing.Callable[[bytes], Either[str, LocalTime]] = _parsed(_LOCAL, _local)  #156 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #156 (line in Coconut source)
 
 #: parseUTCTime :: ByteString -> Either String UTCTime
-parseUTCTime: _coconut.typing.Callable[[bytes], Either[str, UTCTime]] = _parsed(_WITH_ZONE, _utc)  #155 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #155 (line in Coconut source)
+parseUTCTime: _coconut.typing.Callable[[bytes], Either[str, UTCTime]] = _parsed(_WITH_ZONE, _utc)  #159 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #159 (line in Coconut source)
 
 #: parseZonedTime :: ByteString -> Either String ZonedTime
-parseZonedTime: _coconut.typing.Callable[[bytes], Either[str, ZonedTime]] = _parsed(_WITH_ZONE, _zoned)  #158 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #158 (line in Coconut source)
+parseZonedTime: _coconut.typing.Callable[[bytes], Either[str, ZonedTime]] = _parsed(_WITH_ZONE, _zoned)  #162 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #162 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #161 (line in Coconut source)
-    _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #161 (line in Coconut source)
-    @_coconut_tco  #161 (line in Coconut source)
-    def parseUnbounded(parse: _coconut.typing.Callable[[bytes], Either[str, _coconut_typevar_A_2]], text: bytes) -> Either[str, Unbounded[_coconut_typevar_A_2]]:  #161 (line in Coconut source)
+if TYPE_CHECKING:  #165 (line in Coconut source)
+    _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #165 (line in Coconut source)
+    @_coconut_tco  #165 (line in Coconut source)
+    def parseUnbounded(parse: _coconut.typing.Callable[[bytes], Either[str, _coconut_typevar_A_2]], text: bytes) -> Either[str, Unbounded[_coconut_typevar_A_2]]:  #165 (line in Coconut source)
         """
     getUnbounded :: Parser a -> Parser (Unbounded a)
-    """  #161 (line in Coconut source)
+    """  #165 (line in Coconut source)
 
-        if _coconut.bool():  #166 (line in Coconut source)
-            return Right(NegInfinity())  #166 (line in Coconut source)
-        if _coconut.bool():  #167 (line in Coconut source)
-            return Right(PosInfinity())  #167 (line in Coconut source)
-        return parse(text).__fmap__(Finite)  #168 (line in Coconut source)
+        if _coconut.bool():  #170 (line in Coconut source)
+            return Right(NegInfinity())  #170 (line in Coconut source)
+        if _coconut.bool():  #171 (line in Coconut source)
+            return Right(PosInfinity())  #171 (line in Coconut source)
+        return parse(text).__fmap__(Finite)  #172 (line in Coconut source)
 
 
 #: parseDate :: ByteString -> Either String Date
-else:  #161 (line in Coconut source)
-    @_coconut_tco  #161 (line in Coconut source)
-    @_coconut_match_params('0 parse, text', {"text": 'bytes'})  #164 (line in Coconut source)
-    def parseUnbounded(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #161 (line in Coconut source)
+else:  #165 (line in Coconut source)
+    @_coconut_tco  #165 (line in Coconut source)
+    @_coconut_match_params('0 parse, text', {"text": 'bytes'})  #165 (line in Coconut source)
+    def parseUnbounded(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #165 (line in Coconut source)
         """
     getUnbounded :: Parser a -> Parser (Unbounded a)
-    """  #161 (line in Coconut source)
+    """  #165 (line in Coconut source)
 
-        _coconut_match_check_2 = False  # type: _coconut.bool  #161 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #161 (line in Coconut source)
+        _coconut_match_check_2 = False  # type: _coconut.bool  #165 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #165 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #161 (line in Coconut source)
-        if not _coconut_match_check_2:  #166 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #166 (line in Coconut source)
-                if _coconut_match_args[1] == b"-infinity":  #166 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #166 (line in Coconut source)
-                        _coconut_match_check_2 = True  #166 (line in Coconut source)
-            if _coconut_match_check_2:  #166 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #165 (line in Coconut source)
+        if not _coconut_match_check_2:  #170 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #170 (line in Coconut source)
+                if _coconut_match_args[1] == b"-infinity":  #170 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #170 (line in Coconut source)
+                        _coconut_match_check_2 = True  #170 (line in Coconut source)
+            if _coconut_match_check_2:  #170 (line in Coconut source)
 
-                return _coconut_tail_call_of(Right)(NegInfinity())  #166 (line in Coconut source)
+                return _coconut_tail_call_of(Right)(NegInfinity())  #170 (line in Coconut source)
 
-        if not _coconut_match_check_2:  #167 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #167 (line in Coconut source)
-                if _coconut_match_args[1] == b"infinity":  #167 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #167 (line in Coconut source)
-                        _coconut_match_check_2 = True  #167 (line in Coconut source)
-            if _coconut_match_check_2:  #167 (line in Coconut source)
+        if not _coconut_match_check_2:  #171 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #171 (line in Coconut source)
+                if _coconut_match_args[1] == b"infinity":  #171 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #171 (line in Coconut source)
+                        _coconut_match_check_2 = True  #171 (line in Coconut source)
+            if _coconut_match_check_2:  #171 (line in Coconut source)
 
-                return _coconut_tail_call_of(Right)(PosInfinity())  #167 (line in Coconut source)
+                return _coconut_tail_call_of(Right)(PosInfinity())  #171 (line in Coconut source)
 
-        if not _coconut_match_check_2:  #168 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("parse" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("text" in _coconut_match_kwargs)):  #168 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("parse")  #168 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("text")  #168 (line in Coconut source)
-                _coconut_match_set_name_parse = _coconut_match_temp_14  #168 (line in Coconut source)
-                _coconut_match_set_name_text = _coconut_match_temp_15  #168 (line in Coconut source)
-                if not _coconut_match_kwargs:  #168 (line in Coconut source)
-                    _coconut_match_check_2 = True  #168 (line in Coconut source)
-            if _coconut_match_check_2:  #168 (line in Coconut source)
-                parse = _coconut_match_set_name_parse  #168 (line in Coconut source)
-                text = _coconut_match_set_name_text  #168 (line in Coconut source)
+        if not _coconut_match_check_2:  #172 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("parse" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("text" in _coconut_match_kwargs)):  #172 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("parse")  #172 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("text")  #172 (line in Coconut source)
+                _coconut_match_set_name_parse = _coconut_match_temp_14  #172 (line in Coconut source)
+                _coconut_match_set_name_text = _coconut_match_temp_15  #172 (line in Coconut source)
+                if not _coconut_match_kwargs:  #172 (line in Coconut source)
+                    _coconut_match_check_2 = True  #172 (line in Coconut source)
+            if _coconut_match_check_2:  #172 (line in Coconut source)
+                parse = _coconut_match_set_name_parse  #172 (line in Coconut source)
+                text = _coconut_match_set_name_text  #172 (line in Coconut source)
 
-                return _coconut_tail_call_of(parse(text).__fmap__)(Finite)  #168 (line in Coconut source)
-
-
-
-
-        if _coconut_match_check_2 is False:  #161 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def parseUnbounded[A]:', _coconut_match_args, _coconut_match_kwargs)  #161 (line in Coconut source)
+                return _coconut_tail_call_of(parse(text).__fmap__)(Finite)  #172 (line in Coconut source)
 
 
 
 
-parseDate = _coconut_partial(parseUnbounded, parseDay)  #172 (line in Coconut source)
+        if _coconut_match_check_2 is False:  #165 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def parseUnbounded[A]', _coconut_match_args, _coconut_match_kwargs)  #165 (line in Coconut source)
+
+
+
+
+parseDate = _coconut_partial(parseUnbounded, parseDay)  #176 (line in Coconut source)
 
 #: parseUTCTimestamp :: ByteString -> Either String UTCTimestamp
-parseUTCTimestamp = _coconut_partial(parseUnbounded, parseUTCTime)  #175 (line in Coconut source)
+parseUTCTimestamp = _coconut_partial(parseUnbounded, parseUTCTime)  #179 (line in Coconut source)
 
 #: parseZonedTimestamp :: ByteString -> Either String ZonedTimestamp
-parseZonedTimestamp = _coconut_partial(parseUnbounded, parseZonedTime)  #178 (line in Coconut source)
+parseZonedTimestamp = _coconut_partial(parseUnbounded, parseZonedTime)  #182 (line in Coconut source)
 
 #: parseLocalTimestamp :: ByteString -> Either String LocalTimestamp
-parseLocalTimestamp = _coconut_partial(parseUnbounded, parseLocalTime)  #181 (line in Coconut source)
+parseLocalTimestamp = _coconut_partial(parseUnbounded, parseLocalTime)  #185 (line in Coconut source)
 
 
 # (1 year 2 mons -3 days +04:05:06.7)
-_PART = _re.compile(  #185 (line in Coconut source)
-    r"([-+]?\d+) (year|mon|day)s?(?: |\Z)|([-+]?)(\d+):(\d\d):(\d\d(?:\.\d+)?)\Z")  #186 (line in Coconut source)
+_PART = _re.compile(  #189 (line in Coconut source)
+    r"([-+]?\d+) (year|mon|day)s?(?: |\Z)|([-+]?)(\d+):(\d\d):(\d\d(?:\.\d+)?)\Z")  #190 (line in Coconut source)
 
 
-def _amount(part: _Match) -> (_coconut.typing.Tuple[int, _Fraction]):  #190 (line in Coconut source)
-    """The months and seconds in a part of an interval."""  #191 (line in Coconut source)
-    if part[2] is None:  #192 (line in Coconut source)
-        seconds = int(part[4]) * 3600 + int(part[5]) * 60 + _Fraction(part[6])  #193 (line in Coconut source)
-        return (0, -seconds if part[3] == "-" else seconds)  #194 (line in Coconut source)
-    number = int(part[1])  #195 (line in Coconut source)
-    return {  #196 (line in Coconut source)
-        "year": (12 * number, _Fraction(0)),  #197 (line in Coconut source)
-        "mon": (number, _Fraction(0)),  #198 (line in Coconut source)
-        "day": (0, _Fraction(86400 * number))  #199 (line in Coconut source)
-        }[part[2]]  #200 (line in Coconut source)
+def _amount(part: _Match) -> (_coconut.typing.Tuple[int, _Fraction]):  #194 (line in Coconut source)
+    """The months and seconds in a part of an interval."""  #195 (line in Coconut source)
+    if part[2] is None:  #196 (line in Coconut source)
+        seconds = int(part[4]) * 3600 + int(part[5]) * 60 + _Fraction(part[6])  #197 (line in Coconut source)
+        return (0, -seconds if part[3] == "-" else seconds)  #198 (line in Coconut source)
+    number = int(part[1])  #199 (line in Coconut source)
+    return {  #200 (line in Coconut source)
+        "year": (12 * number, _Fraction(0)),  #201 (line in Coconut source)
+        "mon": (number, _Fraction(0)),  #202 (line in Coconut source)
+        "day": (0, _Fraction(86400 * number))  #203 (line in Coconut source)
+        }[part[2]]  #204 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_amount)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_amount)  #194 (line in Coconut source)
 
 
-@_coconut_tco  #203 (line in Coconut source)
-def parseCalendarDiffTime(text: bytes) -> Either[str, CalendarDiffTime]:  #203 (line in Coconut source)
+@_coconut_tco  #207 (line in Coconut source)
+def parseCalendarDiffTime(text: bytes) -> Either[str, CalendarDiffTime]:  #207 (line in Coconut source)
     """
     parseCalendarDiffTime :: ByteString -> Either String CalendarDiffTime
     -- an interval, in the database's usual style, or in iso_8601 (which is
     --  the only one that Haskell's can read)
-    """  #208 (line in Coconut source)
-    shown = text.decode("ascii", "replace")  #209 (line in Coconut source)
-    if shown.startswith("P"):  #210 (line in Coconut source)
-        return _coconut_tail_call_of((maybe))(  #211 (line in Coconut source)
-            Left(f"not an interval: {text!r}"), Right,  #212 (line in Coconut source)
-            iso8601ParseM(CalendarDiffTime, shown))  #211 (line in Coconut source)
-    parts = [*_PART.finditer(shown),]  #214 (line in Coconut source)
-    if not parts or sum((len(part[0]) for part in parts)) != len(shown):  #215 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(f"not an interval: {text!r}")  #216 (line in Coconut source)
-    amounts = [*map(_amount, parts),]  #217 (line in Coconut source)
-    return _coconut_tail_call_of(Right)(CalendarDiffTime(  #218 (line in Coconut source)
-        sum((months for months, _ in amounts)),  #219 (line in Coconut source)
-        NominalDiffTime(int(sum((seconds for _, seconds in amounts)) * 10**12))))  #220 (line in Coconut source)
+    """  #212 (line in Coconut source)
+    shown = text.decode("ascii", "replace")  #213 (line in Coconut source)
+    if shown.startswith("P"):  #214 (line in Coconut source)
+        return _coconut_tail_call_of((maybe))(  #215 (line in Coconut source)
+            Left(f"not an interval: {text!r}"), Right,  #216 (line in Coconut source)
+            iso8601ParseM(CalendarDiffTime, shown))  #215 (line in Coconut source)
+    parts = [*_PART.finditer(shown),]  #218 (line in Coconut source)
+    if not parts or sum((len(part[0]) for part in parts)) != len(shown):  #219 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"not an interval: {text!r}")  #220 (line in Coconut source)
+    amounts = [*map(_amount, parts),]  #221 (line in Coconut source)
+    return _coconut_tail_call_of(Right)(CalendarDiffTime(  #222 (line in Coconut source)
+        sum((months for months, _ in amounts)),  #223 (line in Coconut source)
+        NominalDiffTime(int(sum((seconds for _, seconds in amounts)) * 10**12))))  #224 (line in Coconut source)
 
 
 # Writing:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseCalendarDiffTime)  #203 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseCalendarDiffTime)  #207 (line in Coconut source)
 
 
-def dayToBuilder(day: Day) -> bytes:  #227 (line in Coconut source)
+def dayToBuilder(day: Day) -> bytes:  #231 (line in Coconut source)
     """
     dayToBuilder :: Day -> Builder
     -- a ValueError if it's before the year 1
-    """  #231 (line in Coconut source)
-    y, m, d = toGregorian(day)  #232 (line in Coconut source)
-    if y <= 0:  #233 (line in Coconut source)
-        raise ValueError("years BCE not supported")  #234 (line in Coconut source)
-    return b"%04d-%02d-%02d" % (y, m, d)  #235 (line in Coconut source)
+    """  #235 (line in Coconut source)
+    y, m, d = toGregorian(day)  #236 (line in Coconut source)
+    if y <= 0:  #237 (line in Coconut source)
+        raise ValueError("years BCE not supported")  #238 (line in Coconut source)
+    return b"%04d-%02d-%02d" % (y, m, d)  #239 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dayToBuilder)  #227 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dayToBuilder)  #231 (line in Coconut source)
 
 
-def _decimals(picoseconds: int) -> bytes:  #238 (line in Coconut source)
-    """A fraction of a second, with only the digits that it needs."""  #239 (line in Coconut source)
-    return b"" if picoseconds == 0 else b"." + (b"%012d" % picoseconds).rstrip(b"0")  #240 (line in Coconut source)
+def _decimals(picoseconds: int) -> bytes:  #242 (line in Coconut source)
+    """A fraction of a second, with only the digits that it needs."""  #243 (line in Coconut source)
+    return b"" if picoseconds == 0 else b"." + (b"%012d" % picoseconds).rstrip(b"0")  #244 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decimals)  #238 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decimals)  #242 (line in Coconut source)
 
 
-def timeOfDayToBuilder(tod: TimeOfDay) -> bytes:  #243 (line in Coconut source)
+def timeOfDayToBuilder(tod: TimeOfDay) -> bytes:  #247 (line in Coconut source)
     """
     timeOfDayToBuilder :: TimeOfDay -> Builder
-    """  #246 (line in Coconut source)
-    _coconut_where_whole_0, _coconut_where_rest_0 = divmod(int(tod.todSec * 10**12), 10**12)  #248 (line in Coconut source)
+    """  #250 (line in Coconut source)
+    _coconut_where_whole_0, _coconut_where_rest_0 = divmod(int(tod.todSec * 10**12), 10**12)  #252 (line in Coconut source)
 
 
-    return b"%02d:%02d:%02d" % (tod.todHour, tod.todMin, _coconut_where_whole_0) + _decimals(_coconut_where_rest_0)  #247 (line in Coconut source)
+    return b"%02d:%02d:%02d" % (tod.todHour, tod.todMin, _coconut_where_whole_0) + _decimals(_coconut_where_rest_0)  #251 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeOfDayToBuilder)  #243 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeOfDayToBuilder)  #247 (line in Coconut source)
 
 
-def timeZoneToBuilder(tz: TimeZone) -> bytes:  #251 (line in Coconut source)
+def timeZoneToBuilder(tz: TimeZone) -> bytes:  #255 (line in Coconut source)
     """
     timeZoneToBuilder :: TimeZone -> Builder
-    """  #254 (line in Coconut source)
-    _coconut_where_sign_0 = b"+" if tz.timeZoneMinutes >= 0 else b"-"  #256 (line in Coconut source)
-    _coconut_where_h_0, _coconut_where_m_1 = divmod(abs(tz.timeZoneMinutes), 60)  #257 (line in Coconut source)
+    """  #258 (line in Coconut source)
+    _coconut_where_sign_0 = b"+" if tz.timeZoneMinutes >= 0 else b"-"  #260 (line in Coconut source)
+    _coconut_where_h_0, _coconut_where_m_1 = divmod(abs(tz.timeZoneMinutes), 60)  #261 (line in Coconut source)
 
 
-    return _coconut_where_sign_0 + b"%02d" % _coconut_where_h_0 + (b":%02d" % _coconut_where_m_1 if _coconut_where_m_1 else b"")  #255 (line in Coconut source)
+    return _coconut_where_sign_0 + b"%02d" % _coconut_where_h_0 + (b":%02d" % _coconut_where_m_1 if _coconut_where_m_1 else b"")  #259 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeZoneToBuilder)  #251 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeZoneToBuilder)  #255 (line in Coconut source)
 
 
-def localTimeToBuilder(t: LocalTime) -> bytes:  #260 (line in Coconut source)
+def localTimeToBuilder(t: LocalTime) -> bytes:  #264 (line in Coconut source)
     """
     localTimeToBuilder :: LocalTime -> Builder
-    """  #263 (line in Coconut source)
-    return dayToBuilder(t.localDay) + b" " + timeOfDayToBuilder(t.localTimeOfDay)  #264 (line in Coconut source)
+    """  #267 (line in Coconut source)
+    return dayToBuilder(t.localDay) + b" " + timeOfDayToBuilder(t.localTimeOfDay)  #268 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(localTimeToBuilder)  #260 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(localTimeToBuilder)  #264 (line in Coconut source)
 
 
-def utcTimeToBuilder(t: UTCTime) -> bytes:  #267 (line in Coconut source)
+def utcTimeToBuilder(t: UTCTime) -> bytes:  #271 (line in Coconut source)
     """
     utcTimeToBuilder :: UTCTime -> Builder
-    """  #270 (line in Coconut source)
-    return (  #271 (line in Coconut source)
-        dayToBuilder(t.utctDay)  #272 (line in Coconut source)
-        + b" "  #273 (line in Coconut source)
-        + timeOfDayToBuilder(timeToTimeOfDay(t.utctDayTime))  #274 (line in Coconut source)
-        + b"Z")  #275 (line in Coconut source)
+    """  #274 (line in Coconut source)
+    return (  #275 (line in Coconut source)
+        dayToBuilder(t.utctDay)  #276 (line in Coconut source)
+        + b" "  #277 (line in Coconut source)
+        + timeOfDayToBuilder(timeToTimeOfDay(t.utctDayTime))  #278 (line in Coconut source)
+        + b"Z")  #279 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(utcTimeToBuilder)  #267 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(utcTimeToBuilder)  #271 (line in Coconut source)
 
 
-def zonedTimeToBuilder(t: ZonedTime) -> bytes:  #279 (line in Coconut source)
+def zonedTimeToBuilder(t: ZonedTime) -> bytes:  #283 (line in Coconut source)
     """
     zonedTimeToBuilder :: ZonedTime -> Builder
-    """  #282 (line in Coconut source)
-    return localTimeToBuilder(t.zonedTimeToLocalTime) + timeZoneToBuilder(t.zonedTimeZone)  #283 (line in Coconut source)
+    """  #286 (line in Coconut source)
+    return localTimeToBuilder(t.zonedTimeToLocalTime) + timeZoneToBuilder(t.zonedTimeZone)  #287 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zonedTimeToBuilder)  #279 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zonedTimeToBuilder)  #283 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #286 (line in Coconut source)
-    _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #286 (line in Coconut source)
-    @_coconut_tco  #286 (line in Coconut source)
-    def unboundedToBuilder(finite: _coconut.typing.Callable[[_coconut_typevar_A_3], bytes], t: Unbounded[_coconut_typevar_A_3]) -> bytes:  #286 (line in Coconut source)
+if TYPE_CHECKING:  #290 (line in Coconut source)
+    _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #290 (line in Coconut source)
+    @_coconut_tco  #290 (line in Coconut source)
+    def unboundedToBuilder(finite: _coconut.typing.Callable[[_coconut_typevar_A_3], bytes], t: Unbounded[_coconut_typevar_A_3]) -> bytes:  #290 (line in Coconut source)
         """
     unboundedToBuilder :: (a -> Builder) -> (Unbounded a -> Builder)
-    """  #286 (line in Coconut source)
+    """  #290 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #286 (line in Coconut source)
-            if _coconut.isinstance(t, NegInfinity) or _coconut.isinstance(t, PosInfinity) or _coconut.isinstance(t, Finite):  #286 (line in Coconut source)
-                pass  #286 (line in Coconut source)
-            else:  #286 (line in Coconut source)
-                _coconut.match_must_be_total(t)  #286 (line in Coconut source)
-        if _coconut.isinstance(t, NegInfinity):  #291 (line in Coconut source)
-            return b"-infinity"  #291 (line in Coconut source)
-        if _coconut.isinstance(t, PosInfinity):  #292 (line in Coconut source)
-            return b"infinity"  #292 (line in Coconut source)
-        if _coconut.isinstance(t, Finite):  #293 (line in Coconut source)
-            time = t.time  #293 (line in Coconut source)
-            return finite(time)  #293 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #290 (line in Coconut source)
+            if _coconut.isinstance(t, NegInfinity) or _coconut.isinstance(t, PosInfinity) or _coconut.isinstance(t, Finite):  #290 (line in Coconut source)
+                pass  #290 (line in Coconut source)
+            else:  #290 (line in Coconut source)
+                _coconut.match_must_be_total(t)  #290 (line in Coconut source)
+        if _coconut.isinstance(t, NegInfinity):  #295 (line in Coconut source)
+            return b"-infinity"  #295 (line in Coconut source)
+        if _coconut.isinstance(t, PosInfinity):  #296 (line in Coconut source)
+            return b"infinity"  #296 (line in Coconut source)
+        if _coconut.isinstance(t, Finite):  #297 (line in Coconut source)
+            time = t.time  #297 (line in Coconut source)
+            return finite(time)  #297 (line in Coconut source)
 
 
 #: utcTimestampToBuilder :: UTCTimestamp -> Builder
-        raise _coconut.NotImplementedError  #286 (line in Coconut source)
-else:  #286 (line in Coconut source)
-    @_coconut_tco  #286 (line in Coconut source)
-    @_coconut_match_params('2 finite, t', {"return": 'bytes'})  #289 (line in Coconut source)
-    def unboundedToBuilder(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #286 (line in Coconut source)
+        raise _coconut.NotImplementedError  #290 (line in Coconut source)
+else:  #290 (line in Coconut source)
+    @_coconut_tco  #290 (line in Coconut source)
+    @_coconut_match_params('2 finite, t', {"return": 'bytes'})  #290 (line in Coconut source)
+    def unboundedToBuilder(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #290 (line in Coconut source)
         """
     unboundedToBuilder :: (a -> Builder) -> (Unbounded a -> Builder)
-    """  #286 (line in Coconut source)
+    """  #290 (line in Coconut source)
 
-        _coconut_match_check_3 = False  # type: _coconut.bool  #286 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #286 (line in Coconut source)
+        _coconut_match_check_3 = False  # type: _coconut.bool  #290 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #290 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #286 (line in Coconut source)
-        if not _coconut_match_check_3:  #291 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #291 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[1]  #291 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_16, NegInfinity):  #291 (line in Coconut source)
-                    _coconut_match_temp_17 = _coconut_match_data_fields(_coconut_match_temp_16, NegInfinity, 'NegInfinity', 0)  #291 (line in Coconut source)
-                    if _coconut_match_temp_17 is not None:  #291 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #291 (line in Coconut source)
-                            _coconut_match_check_3 = True  #291 (line in Coconut source)
-            if _coconut_match_check_3:  #291 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #290 (line in Coconut source)
+        if not _coconut_match_check_3:  #295 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #295 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[1]  #295 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_16, NegInfinity):  #295 (line in Coconut source)
+                    _coconut_match_temp_17 = _coconut_match_data_fields(_coconut_match_temp_16, NegInfinity, 'NegInfinity', 0)  #295 (line in Coconut source)
+                    if _coconut_match_temp_17 is not None:  #295 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #295 (line in Coconut source)
+                            _coconut_match_check_3 = True  #295 (line in Coconut source)
+            if _coconut_match_check_3:  #295 (line in Coconut source)
 
-                return b"-infinity"  #291 (line in Coconut source)
+                return b"-infinity"  #295 (line in Coconut source)
 
-        if not _coconut_match_check_3:  #292 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #292 (line in Coconut source)
-                _coconut_match_temp_18 = _coconut_match_args[1]  #292 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_18, PosInfinity):  #292 (line in Coconut source)
-                    _coconut_match_temp_19 = _coconut_match_data_fields(_coconut_match_temp_18, PosInfinity, 'PosInfinity', 0)  #292 (line in Coconut source)
-                    if _coconut_match_temp_19 is not None:  #292 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #292 (line in Coconut source)
-                            _coconut_match_check_3 = True  #292 (line in Coconut source)
-            if _coconut_match_check_3:  #292 (line in Coconut source)
+        if not _coconut_match_check_3:  #296 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #296 (line in Coconut source)
+                _coconut_match_temp_18 = _coconut_match_args[1]  #296 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_18, PosInfinity):  #296 (line in Coconut source)
+                    _coconut_match_temp_19 = _coconut_match_data_fields(_coconut_match_temp_18, PosInfinity, 'PosInfinity', 0)  #296 (line in Coconut source)
+                    if _coconut_match_temp_19 is not None:  #296 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #296 (line in Coconut source)
+                            _coconut_match_check_3 = True  #296 (line in Coconut source)
+            if _coconut_match_check_3:  #296 (line in Coconut source)
 
-                return b"infinity"  #292 (line in Coconut source)
+                return b"infinity"  #296 (line in Coconut source)
 
-        if not _coconut_match_check_3:  #293 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("finite" not in _coconut_match_kwargs):  #293 (line in Coconut source)
-                _coconut_match_set_name_finite = _coconut_match_args[0]  #293 (line in Coconut source)
-                _coconut_match_temp_20 = _coconut_match_args[1]  #293 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_20, Finite):  #293 (line in Coconut source)
-                    _coconut_match_temp_21 = _coconut_match_data_fields(_coconut_match_temp_20, Finite, 'Finite', 1)  #293 (line in Coconut source)
-                    if _coconut_match_temp_21 is not None:  #293 (line in Coconut source)
-                        _coconut_match_set_name_time = _coconut_match_temp_21[0]  #293 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #293 (line in Coconut source)
-                            _coconut_match_check_3 = True  #293 (line in Coconut source)
-            if _coconut_match_check_3:  #293 (line in Coconut source)
-                finite = _coconut_match_set_name_finite  #293 (line in Coconut source)
-                time = _coconut_match_set_name_time  #293 (line in Coconut source)
+        if not _coconut_match_check_3:  #297 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("finite" not in _coconut_match_kwargs):  #297 (line in Coconut source)
+                _coconut_match_set_name_finite = _coconut_match_args[0]  #297 (line in Coconut source)
+                _coconut_match_temp_20 = _coconut_match_args[1]  #297 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_20, Finite):  #297 (line in Coconut source)
+                    _coconut_match_temp_21 = _coconut_match_data_fields(_coconut_match_temp_20, Finite, 'Finite', 1)  #297 (line in Coconut source)
+                    if _coconut_match_temp_21 is not None:  #297 (line in Coconut source)
+                        _coconut_match_set_name_time = _coconut_match_temp_21[0]  #297 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #297 (line in Coconut source)
+                            _coconut_match_check_3 = True  #297 (line in Coconut source)
+            if _coconut_match_check_3:  #297 (line in Coconut source)
+                finite = _coconut_match_set_name_finite  #297 (line in Coconut source)
+                time = _coconut_match_set_name_time  #297 (line in Coconut source)
 
-                return _coconut_tail_call_of(finite)(time)  #293 (line in Coconut source)
-
-
-
-
-        if _coconut_match_check_3 is False:  #286 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def unboundedToBuilder[A]:', _coconut_match_args, _coconut_match_kwargs)  #286 (line in Coconut source)
+                return _coconut_tail_call_of(finite)(time)  #297 (line in Coconut source)
 
 
 
 
-utcTimestampToBuilder = _coconut_partial(unboundedToBuilder, utcTimeToBuilder)  #297 (line in Coconut source)
+        if _coconut_match_check_3 is False:  #290 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def unboundedToBuilder[A]', _coconut_match_args, _coconut_match_kwargs)  #290 (line in Coconut source)
+
+
+
+
+utcTimestampToBuilder = _coconut_partial(unboundedToBuilder, utcTimeToBuilder)  #301 (line in Coconut source)
 
 #: zonedTimestampToBuilder :: ZonedTimestamp -> Builder
-zonedTimestampToBuilder = _coconut_partial(unboundedToBuilder, zonedTimeToBuilder)  #300 (line in Coconut source)
+zonedTimestampToBuilder = _coconut_partial(unboundedToBuilder, zonedTimeToBuilder)  #304 (line in Coconut source)
 
 #: localTimestampToBuilder :: LocalTimestamp -> Builder
-localTimestampToBuilder = _coconut_partial(unboundedToBuilder, localTimeToBuilder)  #303 (line in Coconut source)
+localTimestampToBuilder = _coconut_partial(unboundedToBuilder, localTimeToBuilder)  #307 (line in Coconut source)
 
 #: dateToBuilder :: Date -> Builder
-dateToBuilder = _coconut_partial(unboundedToBuilder, dayToBuilder)  #306 (line in Coconut source)
+dateToBuilder = _coconut_partial(unboundedToBuilder, dayToBuilder)  #310 (line in Coconut source)
 
 
-def nominalDiffTimeToBuilder(t: NominalDiffTime) -> bytes:  #309 (line in Coconut source)
+def nominalDiffTimeToBuilder(t: NominalDiffTime) -> bytes:  #313 (line in Coconut source)
     """
     nominalDiffTimeToBuilder :: NominalDiffTime -> Builder
     -- a number of seconds
-    """  #313 (line in Coconut source)
-    _coconut_where_whole_1, _coconut_where_rest_1 = divmod(abs(t.picoseconds), 10**12)  #315 (line in Coconut source)
+    """  #317 (line in Coconut source)
+    _coconut_where_whole_1, _coconut_where_rest_1 = divmod(abs(t.picoseconds), 10**12)  #319 (line in Coconut source)
 
 
-    return (b"-" if t.picoseconds < 0 else b"") + b"%d" % _coconut_where_whole_1 + _decimals(_coconut_where_rest_1)  #314 (line in Coconut source)
+    return (b"-" if t.picoseconds < 0 else b"") + b"%d" % _coconut_where_whole_1 + _decimals(_coconut_where_rest_1)  #318 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nominalDiffTimeToBuilder)  #309 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nominalDiffTimeToBuilder)  #313 (line in Coconut source)
 
 
-@_coconut_tco  #318 (line in Coconut source)
-def calendarDiffTimeToBuilder(t: CalendarDiffTime) -> bytes:  #318 (line in Coconut source)
+@_coconut_tco  #322 (line in Coconut source)
+def calendarDiffTimeToBuilder(t: CalendarDiffTime) -> bytes:  #322 (line in Coconut source)
     """
     calendarDiffTimeToBuilder :: CalendarDiffTime -> Builder
-    """  #321 (line in Coconut source)
-    return _coconut_tail_call_of(iso8601Show(t).encode)()  #322 (line in Coconut source)
+    """  #325 (line in Coconut source)
+    return _coconut_tail_call_of(iso8601Show(t).encode)()  #326 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(calendarDiffTimeToBuilder)  #318 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(calendarDiffTimeToBuilder)  #322 (line in Coconut source)
 
 
-__all__ = [  #325 (line in Coconut source)
-    "Unbounded",  #326 (line in Coconut source)
-    "NegInfinity",  #327 (line in Coconut source)
-    "Finite",  #328 (line in Coconut source)
-    "PosInfinity",  #329 (line in Coconut source)
-    "LocalTimestamp",  #330 (line in Coconut source)
-    "UTCTimestamp",  #331 (line in Coconut source)
-    "ZonedTimestamp",  #332 (line in Coconut source)
-    "Date",  #333 (line in Coconut source)
-    "localToUTCTimeOfDayHMS",  #334 (line in Coconut source)
-    "parseDay",  #335 (line in Coconut source)
-    "parseTimeOfDay",  #336 (line in Coconut source)
-    "parseLocalTime",  #337 (line in Coconut source)
-    "parseUTCTime",  #338 (line in Coconut source)
-    "parseZonedTime",  #339 (line in Coconut source)
-    "parseUnbounded",  #340 (line in Coconut source)
-    "parseDate",  #341 (line in Coconut source)
-    "parseUTCTimestamp",  #342 (line in Coconut source)
-    "parseZonedTimestamp",  #343 (line in Coconut source)
-    "parseLocalTimestamp",  #344 (line in Coconut source)
-    "parseCalendarDiffTime",  #345 (line in Coconut source)
-    "dayToBuilder",  #346 (line in Coconut source)
-    "timeOfDayToBuilder",  #347 (line in Coconut source)
-    "timeZoneToBuilder",  #348 (line in Coconut source)
-    "localTimeToBuilder",  #349 (line in Coconut source)
-    "utcTimeToBuilder",  #350 (line in Coconut source)
-    "zonedTimeToBuilder",  #351 (line in Coconut source)
-    "unboundedToBuilder",  #352 (line in Coconut source)
-    "utcTimestampToBuilder",  #353 (line in Coconut source)
-    "zonedTimestampToBuilder",  #354 (line in Coconut source)
-    "localTimestampToBuilder",  #355 (line in Coconut source)
-    "dateToBuilder",  #356 (line in Coconut source)
-    "nominalDiffTimeToBuilder",  #357 (line in Coconut source)
-    "calendarDiffTimeToBuilder"]  #358 (line in Coconut source)
+__all__ = [  #329 (line in Coconut source)
+    "Unbounded",  #330 (line in Coconut source)
+    "NegInfinity",  #331 (line in Coconut source)
+    "Finite",  #332 (line in Coconut source)
+    "PosInfinity",  #333 (line in Coconut source)
+    "LocalTimestamp",  #334 (line in Coconut source)
+    "UTCTimestamp",  #335 (line in Coconut source)
+    "ZonedTimestamp",  #336 (line in Coconut source)
+    "Date",  #337 (line in Coconut source)
+    "localToUTCTimeOfDayHMS",  #338 (line in Coconut source)
+    "parseDay",  #339 (line in Coconut source)
+    "parseTimeOfDay",  #340 (line in Coconut source)
+    "parseLocalTime",  #341 (line in Coconut source)
+    "parseUTCTime",  #342 (line in Coconut source)
+    "parseZonedTime",  #343 (line in Coconut source)
+    "parseUnbounded",  #344 (line in Coconut source)
+    "parseDate",  #345 (line in Coconut source)
+    "parseUTCTimestamp",  #346 (line in Coconut source)
+    "parseZonedTimestamp",  #347 (line in Coconut source)
+    "parseLocalTimestamp",  #348 (line in Coconut source)
+    "parseCalendarDiffTime",  #349 (line in Coconut source)
+    "dayToBuilder",  #350 (line in Coconut source)
+    "timeOfDayToBuilder",  #351 (line in Coconut source)
+    "timeZoneToBuilder",  #352 (line in Coconut source)
+    "localTimeToBuilder",  #353 (line in Coconut source)
+    "utcTimeToBuilder",  #354 (line in Coconut source)
+    "zonedTimeToBuilder",  #355 (line in Coconut source)
+    "unboundedToBuilder",  #356 (line in Coconut source)
+    "utcTimestampToBuilder",  #357 (line in Coconut source)
+    "zonedTimestampToBuilder",  #358 (line in Coconut source)
+    "localTimestampToBuilder",  #359 (line in Coconut source)
+    "dateToBuilder",  #360 (line in Coconut source)
+    "nominalDiffTimeToBuilder",  #361 (line in Coconut source)
+    "calendarDiffTimeToBuilder"]  #362 (line in Coconut source)

@@ -79,7 +79,12 @@ def test_generators() -> None:
 
 
 def test_modifiers() -> None:
-    def prop_modifiers(a: Q.Negative[int], b: Q.NonPositive[int], c: Q.OrderedList[int], d: Q.ASCIIString) -> bool = (
+    def prop_modifiers(
+        a: Q.Negative[int],
+        b: Q.NonPositive[int],
+        c: Q.OrderedList[int],
+        d: Q.ASCIIString,
+    ) -> bool = (
         a.getNegative < 0 and b.getNonPositive <= 0
         and c.getOrdered == sorted(c.getOrdered) and d.getASCIIString.isascii()
     )

@@ -163,10 +163,14 @@ def itakingWhile(pred: (T.Any, T.Any) -> bool, l: IndexedTraversal) -> IndexedTr
 
 
 def _drop_while(
-    pred: (T.Any, T.Any) -> bool, k: (T.Any, T.Any) -> T.Any, xs: (T.Any; T.Any)$[]
+    pred: (T.Any, T.Any) -> bool,
+    k: (T.Any, T.Any) -> T.Any,
+    xs: (T.Any; T.Any)$[],
 ) -> T.Any$[] =
     # (whether we're still dropping, after each focus)
-    zip(dropping, shared) |> starmap$((drop, ix) => pure(ix[1]) if drop else k(*ix)) where:
+    zip(dropping, shared) |> starmap$(
+        (drop, ix) => pure(ix[1]) if drop else k(*ix)
+    ) where:
         shared = reiterable(xs)
         dropping = scan((drop, ix) => drop and pred(*ix), shared, True)$[1:]
 

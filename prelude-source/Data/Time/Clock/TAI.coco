@@ -27,7 +27,9 @@ data AbsoluteTime(sinceEpoch: DiffTime):
     -- TAI, as the time since taiEpoch; shown as YYYY-MM-DD HH:MM:SS TAI
     """
 
-    def __show__(self) -> str = UTCTime(Day(days), DiffTime(pico)).__show__()[:-3] + "TAI" where:
+    def __show__(self) -> str = (
+        UTCTime(Day(days), DiffTime(pico)).__show__()[:-3] + "TAI"
+    ) where:
         days, pico = divmod(self.sinceEpoch.picoseconds, 86400 * _PICO)
 
 

@@ -1004,7 +1004,9 @@ def _serving(
 ) -> IO[T.Any] =
     bracket(
         openFreePort() `bind` (def ((port, sock)) => (
-            \fmap(thread => (port, thread), forkIO(runSettingsSocket(settings, sock, app)))
+            \fmap(
+                thread => (port, thread), forkIO(runSettingsSocket(settings, sock, app))
+            )
         )),
         (def ((_, thread)) => killThread(thread)),
         (def ((port, _)) => action(port)),

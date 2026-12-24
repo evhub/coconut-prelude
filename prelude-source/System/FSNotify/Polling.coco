@@ -40,7 +40,10 @@ def _info(entry: os.DirEntry[str]) -> (str; (int; EventIsDirectory))$[]:
         return []
 
 
-def _inside(recursive: bool, entry: os.DirEntry[str]) -> (str; (int; EventIsDirectory))$[]:
+def _inside(
+    recursive: bool,
+    entry: os.DirEntry[str],
+) -> (str; (int; EventIsDirectory))$[]:
     if not (recursive and entry.is_dir(follow_symlinks=False)):
         return []
     try:

@@ -167,7 +167,10 @@ def toBipartite[A, B](g: _AM.AdjacencyMap[Either[A, B]]) -> AdjacencyMap[A, B]:
     """
     sets = _AM.symmetricClosure(g).adjacencyMap
 
-    def side(this: T.Any, other: T.Any) -> frozendict[T.Any, T.FrozenSet[T.Any]] = frozendict({
+    def side(
+        this: T.Any,
+        other: T.Any,
+    ) -> frozendict[T.Any, T.FrozenSet[T.Any]] = frozendict({
         x.x: f{*(y.x for y in ys if y `isinstance` other)}
         for x, ys in sets.items()
         if x `isinstance` this
@@ -389,7 +392,10 @@ def bimap[A, B, C, D](
     )
 
 
-def box[A, B](x: AdjacencyMap[A, A], y: AdjacencyMap[B, B]) -> AdjacencyMap[(A; B), (A; B)] =
+def box[A, B](
+    x: AdjacencyMap[A, A],
+    y: AdjacencyMap[B, B],
+) -> AdjacencyMap[(A; B), (A; B)] =
     """
     box :: (Ord a, Ord b) => AdjacencyMap a a -> AdjacencyMap b b -> AdjacencyMap (a, b) (a, b)
     -- their Cartesian product, where a pair of two of the same kind is on the left

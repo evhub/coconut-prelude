@@ -264,7 +264,9 @@ def getAllSubmatches(result: MatchResult) -> T.List[(int; int)] =
 # For the modules that make regular expressions:
 
 
-def _operators(make: T.Any -> RegexLike) -> ((T.Any, T.Any) -> MatchResult; (T.Any, T.Any) -> T.Any):
+def _operators(
+    make: T.Any -> RegexLike,
+) -> ((T.Any, T.Any) -> MatchResult; (T.Any, T.Any) -> T.Any):
     """(=~) and (=~~), given what makes a regular expression from a string."""
     made = memoize(256)(make)
     regex_of = regex => made(regex) if regex `isinstance` (str, bytes) else regex

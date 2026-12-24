@@ -75,7 +75,9 @@ listSelectedFocusedAttr = listSelectedAttr + attrName("focused")
 
 def list_[N, E](name: N, elements: E$[], item_height: int) -> List[N, E] =
     """list :: Foldable t => n -> t e -> Int -> GenericList n t e -- the first is selected"""
-    List(everything, Just(0) if everything else nothing, name, max(1, item_height)) where:
+    List(
+        everything, Just(0) if everything else nothing, name, max(1, item_height)
+    ) where:
         everything = tuple(elements)
 
 
@@ -240,7 +242,11 @@ def listInsert[N, E](position: int, element: E, entries: List[N, E]) -> List[N, 
     """listInsert :: Int -> e -> GenericList n t e -> GenericList n t e -- what was selected still is"""
     entries._replace(
         listElements=(*xs[:at], element, *xs[at:]),
-        listSelected=Just(fromMaybe(0, entries.listSelected.__fmap__(i => i + 1 if position <= i else i))),
+        listSelected=Just(
+            fromMaybe(
+                0, entries.listSelected.__fmap__(i => i + 1 if position <= i else i)
+            )
+        ),
     ) where:
         xs = entries.listElements
         at = max(0, position)
@@ -338,7 +344,10 @@ def renderListWithIndex[N, E](
             else draw(n, False, x)
         )
 
-    def draw_all(context: Context[N], state: RenderState[N]) -> (Result[N]; RenderState[N]):
+    def draw_all(
+        context: Context[N],
+        state: RenderState[N],
+    ) -> (Result[N]; RenderState[N]):
         fits = -(-context.availHeight // height)
         start = max(0, max(0, selected) - fits + 1)
         shown = [

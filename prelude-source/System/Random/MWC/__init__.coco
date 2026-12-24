@@ -67,7 +67,10 @@ class Gen:
 
     def __genWord64__(self) -> (int; Gen) = (self._word64(), self)
 
-    def __modifyGen__(self, func: T.Any -> (T.Any; T.Any)) -> IO[T.Any] = IO(() => func(self)[0])
+    def __modifyGen__(
+        self,
+        func: T.Any -> (T.Any; T.Any),
+    ) -> IO[T.Any] = IO(() => func(self)[0])
 
     def __thaw__(self, g: Seed) -> IO[Gen] = restore(g)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x84c3abb3
+# __coconut_hash__ = 0x6e1ea666
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Report.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -52,7 +52,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -485,7 +485,7 @@ else:  #100 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #100 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def fromResult:', _coconut_match_args, _coconut_match_kwargs)  #100 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def fromResult', _coconut_match_args, _coconut_match_kwargs)  #100 (line in Coconut source)
 
 
 
@@ -678,7 +678,7 @@ else:  #194 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #194 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _shrinks_and_discards:', _coconut_match_args, _coconut_match_kwargs)  #194 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _shrinks_and_discards', _coconut_match_args, _coconut_match_kwargs)  #194 (line in Coconut source)
 
 
 
@@ -734,7 +734,7 @@ if TYPE_CHECKING:  #223 (line in Coconut source)
         raise _coconut.NotImplementedError  #223 (line in Coconut source)
 else:  #223 (line in Coconut source)
     @_coconut_tco  #223 (line in Coconut source)
-    @_coconut_match_params('4 paint, name, report, status', {"paint": 'Paint', "name": '_coconut.typing.Optional[PropertyName]', "report": 'Report[Progress]', "status": 'Progress', "return": 'T.List[str]'})  #224 (line in Coconut source)
+    @_coconut_match_params('4 paint, name, report, status', {"paint": 'Paint', "name": '_coconut.typing.Optional[PropertyName]', "report": 'Report[Progress]', "status": 'Progress', "return": 'T.List[str]'})  #223 (line in Coconut source)
     def _progress_lines(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #223 (line in Coconut source)
 
         _coconut_match_check_2 = False  # type: _coconut.bool  #223 (line in Coconut source)
@@ -788,7 +788,7 @@ else:  #223 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #223 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _progress_lines:', _coconut_match_args, _coconut_match_kwargs)  #223 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _progress_lines', _coconut_match_args, _coconut_match_kwargs)  #223 (line in Coconut source)
 
 
 
@@ -915,7 +915,7 @@ else:  #254 (line in Coconut source)
 
 
         if _coconut_match_check_3 is False:  #254 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _result_lines:', _coconut_match_args, _coconut_match_kwargs)  #254 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _result_lines', _coconut_match_args, _coconut_match_kwargs)  #254 (line in Coconut source)
 
 
 
@@ -1026,7 +1026,7 @@ if TYPE_CHECKING:  #358 (line in Coconut source)
         raise _coconut.NotImplementedError  #358 (line in Coconut source)
 else:  #358 (line in Coconut source)
     @_coconut_tco  #358 (line in Coconut source)
-    @_coconut_match_params('2 paint, line', {"paint": 'Paint', "line": 'LineDiff', "return": 'str'})  #359 (line in Coconut source)
+    @_coconut_match_params('2 paint, line', {"paint": 'Paint', "line": 'LineDiff', "return": 'str'})  #358 (line in Coconut source)
     def _diff_line(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #358 (line in Coconut source)
 
         _coconut_match_check_4 = False  # type: _coconut.bool  #358 (line in Coconut source)
@@ -1085,7 +1085,7 @@ else:  #358 (line in Coconut source)
 
 
         if _coconut_match_check_4 is False:  #358 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _diff_line:', _coconut_match_args, _coconut_match_kwargs)  #358 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _diff_line', _coconut_match_args, _coconut_match_kwargs)  #358 (line in Coconut source)
 
 
 
@@ -1162,7 +1162,7 @@ def _declaration_lines(  #397 (line in Coconut source)
     d: Declaration,  #399 (line in Coconut source)
     notes: T.List[_Note]  #400 (line in Coconut source)
     ) -> T.List[str]:  #401 (line in Coconut source)
-    _coconut_where_digits_0 = len(str(d.line + len(d.source) - 1))  #410 (line in Coconut source)
+    _coconut_where_digits_0 = len(str(d.line + len(d.source) - 1))  #412 (line in Coconut source)
 
 
     return [  #402 (line in Coconut source)
@@ -1170,169 +1170,182 @@ def _declaration_lines(  #397 (line in Coconut source)
         ] + [  #404 (line in Coconut source)
         line for n, source in enumerate(d.source, d.line)  #405 (line in Coconut source)
         for line in _source_lines(paint, _coconut_where_digits_0, n, source, [  #406 (line in Coconut source)
-            note for note in notes if note.span.spanStartLine <= n <= note.span.spanEndLine])]  #407 (line in Coconut source)
+            note  #407 (line in Coconut source)
+            for note in notes  #408 (line in Coconut source)
+            if note.span.spanStartLine <= n <= note.span.spanEndLine])]  #409 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_declaration_lines)  #397 (line in Coconut source)
 
 
-def _source_lines(  #413 (line in Coconut source)
-    paint: Paint,  #414 (line in Coconut source)
-    digits: int,  #415 (line in Coconut source)
-    n: int,  #416 (line in Coconut source)
-    source: str,  #417 (line in Coconut source)
-    notes: T.List[_Note]  #418 (line in Coconut source)
-    ) -> T.List[str]:  #419 (line in Coconut source)
-    """A line of the source, and the notes that go under it."""  #420 (line in Coconut source)
-    _coconut_where_failed_0 = any((note.failed for note in notes))  #426 (line in Coconut source)
-    _coconut_where_number_0 = "failed" if _coconut_where_failed_0 else "input" if notes else ""  #427 (line in Coconut source)
-    _coconut_where_code_0 = "failed line" if _coconut_where_failed_0 else ""  #428 (line in Coconut source)
+def _source_lines(  #415 (line in Coconut source)
+    paint: Paint,  #416 (line in Coconut source)
+    digits: int,  #417 (line in Coconut source)
+    n: int,  #418 (line in Coconut source)
+    source: str,  #419 (line in Coconut source)
+    notes: T.List[_Note]  #420 (line in Coconut source)
+    ) -> T.List[str]:  #421 (line in Coconut source)
+    """A line of the source, and the notes that go under it."""  #422 (line in Coconut source)
+    _coconut_where_failed_0 = any((note.failed for note in notes))  #437 (line in Coconut source)
+    _coconut_where_number_0 = "failed" if _coconut_where_failed_0 else "input" if notes else ""  #438 (line in Coconut source)
+    _coconut_where_code_0 = "failed line" if _coconut_where_failed_0 else ""  #439 (line in Coconut source)
 
 
 # Coverage:
 
 
-    return [f"{paint(_coconut_where_number_0, str(n).rjust(digits))} ┃ {paint(_coconut_where_code_0, source)}".rstrip(),] + [  #421 (line in Coconut source)
-        f"{' ' * digits} ┃ {' ' * (note.span.spanStartColumn - 1)}{line}"  #422 (line in Coconut source)
-        for note in notes if note.span.spanEndLine == n  #423 (line in Coconut source)
-        for line in ([paint("failed", "^" * max(1, note.span.spanEndColumn - note.span.spanStartColumn)),] if note.failed else []) + note.lines]  #424 (line in Coconut source)
+    return [f"{paint(_coconut_where_number_0, str(n).rjust(digits))} ┃ {paint(_coconut_where_code_0, source)}".rstrip(),] + [  #423 (line in Coconut source)
+        f"{' ' * digits} ┃ {' ' * (note.span.spanStartColumn - 1)}{line}"  #424 (line in Coconut source)
+        for note in notes if note.span.spanEndLine == n  #425 (line in Coconut source)
+        for line in ([  #426 (line in Coconut source)
+                paint(  #428 (line in Coconut source)
+                    "failed",  #429 (line in Coconut source)
+                    "^" * max(1, note.span.spanEndColumn - note.span.spanStartColumn)),]  #430 (line in Coconut source)
+            if note.failed  #433 (line in Coconut source)
+            else []  #434 (line in Coconut source)
+        ) + note.lines]  #435 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_source_lines)  #413 (line in Coconut source)
-
-
-def _percent(p: CoverPercentage) -> str:  #434 (line in Coconut source)
-    return f"{p:.0f}%"  #434 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_percent)  #434 (line in Coconut source)
-
-
-@_coconut_tco  #437 (line in Coconut source)
-def _percent_of(report: Report[T.Any], l: Label[int]) -> str:  #437 (line in Coconut source)
-    return _coconut_tail_call_of(_percent)(coverPercentage(report.reportTests, l.labelAnnotation))  #438 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_source_lines)  #415 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_percent_of)  #437 (line in Coconut source)
+def _percent(p: CoverPercentage) -> str:  #445 (line in Coconut source)
+    return f"{p:.0f}%"  #445 (line in Coconut source)
 
 
-def _coverage_lines(paint: Paint, report: Report[T.Any]) -> T.List[str]:  #441 (line in Coconut source)
-    _coconut_where_labels_0 = list(report.reportCoverage.values())  #446 (line in Coconut source)
-    _coconut_where_covering_0 = max((len(_percent_of(report, l)) for l in _coconut_where_labels_0), default=0)  #447 (line in Coconut source)
-    _coconut_where_least_0 = max(  #448 (line in Coconut source)
-        (len(_percent(l.labelMinimum)) for l in _coconut_where_labels_0 if l.labelMinimum > 0),  #449 (line in Coconut source)
-        default=0)  #450 (line in Coconut source)
-    _coconut_where_name_0 = max((len(l.labelName) for l in _coconut_where_labels_0), default=0)  #452 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_percent)  #445 (line in Coconut source)
 
 
-    return [  #442 (line in Coconut source)
-        _label_line(paint, report, l, _coconut_where_covering_0, _coconut_where_least_0, _coconut_where_name_0)  #443 (line in Coconut source)
-        for l in sorted(_coconut_where_labels_0, key=(lambda l: tuple(l.labelLocation or ())))]  #444 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coverage_lines)  #441 (line in Coconut source)
+@_coconut_tco  #448 (line in Coconut source)
+def _percent_of(report: Report[T.Any], l: Label[int]) -> str:  #448 (line in Coconut source)
+    return _coconut_tail_call_of(_percent)(coverPercentage(report.reportTests, l.labelAnnotation))  #449 (line in Coconut source)
 
 
-@_coconut_tco  #455 (line in Coconut source)
-def _label_line(  #455 (line in Coconut source)
-    paint: Paint,  #456 (line in Coconut source)
-    report: Report[T.Any],  #457 (line in Coconut source)
-    l: Label[int],  #458 (line in Coconut source)
-    covering: int,  #459 (line in Coconut source)
-    least: int,  #460 (line in Coconut source)
-    name: int  #461 (line in Coconut source)
-    ) -> str:  #462 (line in Coconut source)
-    """A label, with a bar for how many of the tests it covers, and how many it should."""  #463 (line in Coconut source)
-    covered = labelCovered(report.reportTests, l)  #464 (line in Coconut source)
-    shade = (lambda text: text) if covered else _coconut_partial(paint, "coverage")  #465 (line in Coconut source)
-    minimum = (  #466 (line in Coconut source)
-        "" if least == 0  #467 (line in Coconut source)
-        else f" ✗ {_percent(l.labelMinimum).rjust(least)}" if not covered  #468 (line in Coconut source)
-        else " " * (3 + least) if l.labelMinimum <= 0  #469 (line in Coconut source)
-        else f" ✓ {_percent(l.labelMinimum).rjust(least)}")  #470 (line in Coconut source)
-    percentage = coverPercentage(report.reportTests, l.labelAnnotation)  #472 (line in Coconut source)
-    return _coconut_tail_call_of((  #473 (line in Coconut source)
-        ("  " if covered else paint("coverage", "⚠ "))  #474 (line in Coconut source)
-        + " ".join([  #475 (line in Coconut source)
-            shade(l.labelName.ljust(name)),  #476 (line in Coconut source)
-            shade(_percent(percentage).rjust(covering)),  #477 (line in Coconut source)
-            _cover_bar(paint, percentage, l.labelMinimum)  #478 (line in Coconut source)
-        ]) + shade(minimum)  #479 (line in Coconut source)
-        ).rstrip)()  #480 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_percent_of)  #448 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_label_line)  #455 (line in Coconut source)
+def _coverage_lines(paint: Paint, report: Report[T.Any]) -> T.List[str]:  #452 (line in Coconut source)
+    _coconut_where_labels_0 = list(report.reportCoverage.values())  #457 (line in Coconut source)
+    _coconut_where_covering_0 = max((len(_percent_of(report, l)) for l in _coconut_where_labels_0), default=0)  #458 (line in Coconut source)
+    _coconut_where_least_0 = max(  #459 (line in Coconut source)
+        (len(_percent(l.labelMinimum)) for l in _coconut_where_labels_0 if l.labelMinimum > 0),  #460 (line in Coconut source)
+        default=0)  #461 (line in Coconut source)
+    _coconut_where_name_0 = max((len(l.labelName) for l in _coconut_where_labels_0), default=0)  #463 (line in Coconut source)
 
 
-_bar_parts = "·▏▎▍▌▋▊▉"  #483 (line in Coconut source)
+    return [  #453 (line in Coconut source)
+        _label_line(paint, report, l, _coconut_where_covering_0, _coconut_where_least_0, _coconut_where_name_0)  #454 (line in Coconut source)
+        for l in sorted(_coconut_where_labels_0, key=(lambda l: tuple(l.labelLocation or ())))]  #455 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coverage_lines)  #452 (line in Coconut source)
 
 
-def _cover_bar(  #486 (line in Coconut source)
-    paint: Paint,  #487 (line in Coconut source)
-    percentage: CoverPercentage,  #488 (line in Coconut source)
-    minimum: CoverPercentage  #489 (line in Coconut source)
-    ) -> str:  #490 (line in Coconut source)
-    """A bar 20 wide, whose empty part goes up to the minimum in another color."""  #491 (line in Coconut source)
-    _coconut_where_width_0 = percentage / 100 * 20  #498 (line in Coconut source)
-    _coconut_where_full_0 = int(_coconut_where_width_0)  #499 (line in Coconut source)
-    _coconut_where_part_0 = int((_coconut_where_width_0 - _coconut_where_full_0) * len(_bar_parts))  #500 (line in Coconut source)
-    _coconut_where_empty_0 = 20 - _coconut_where_full_0 - 1  #501 (line in Coconut source)
-    _coconut_where_missing_0 = max(0, int(minimum / 100 * 20) - _coconut_where_full_0 - 1)  #502 (line in Coconut source)
+@_coconut_tco  #466 (line in Coconut source)
+def _label_line(  #466 (line in Coconut source)
+    paint: Paint,  #467 (line in Coconut source)
+    report: Report[T.Any],  #468 (line in Coconut source)
+    l: Label[int],  #469 (line in Coconut source)
+    covering: int,  #470 (line in Coconut source)
+    least: int,  #471 (line in Coconut source)
+    name: int  #472 (line in Coconut source)
+    ) -> str:  #473 (line in Coconut source)
+    """A label, with a bar for how many of the tests it covers, and how many it should."""  #474 (line in Coconut source)
+    covered = labelCovered(report.reportTests, l)  #475 (line in Coconut source)
+    shade = (lambda text: text) if covered else _coconut_partial(paint, "coverage")  #476 (line in Coconut source)
+    minimum = (  #477 (line in Coconut source)
+        "" if least == 0  #478 (line in Coconut source)
+        else f" ✗ {_percent(l.labelMinimum).rjust(least)}" if not covered  #479 (line in Coconut source)
+        else " " * (3 + least) if l.labelMinimum <= 0  #480 (line in Coconut source)
+        else f" ✓ {_percent(l.labelMinimum).rjust(least)}")  #481 (line in Coconut source)
+    percentage = coverPercentage(report.reportTests, l.labelAnnotation)  #483 (line in Coconut source)
+    return _coconut_tail_call_of((  #484 (line in Coconut source)
+        ("  " if covered else paint("coverage", "⚠ "))  #485 (line in Coconut source)
+        + " ".join([  #486 (line in Coconut source)
+            shade(l.labelName.ljust(name)),  #487 (line in Coconut source)
+            shade(_percent(percentage).rjust(covering)),  #488 (line in Coconut source)
+            _cover_bar(paint, percentage, l.labelMinimum)  #489 (line in Coconut source)
+        ]) + shade(minimum)  #490 (line in Coconut source)
+        ).rstrip)()  #491 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_label_line)  #466 (line in Coconut source)
+
+
+_bar_parts = "·▏▎▍▌▋▊▉"  #494 (line in Coconut source)
+
+
+def _cover_bar(  #497 (line in Coconut source)
+    paint: Paint,  #498 (line in Coconut source)
+    percentage: CoverPercentage,  #499 (line in Coconut source)
+    minimum: CoverPercentage  #500 (line in Coconut source)
+    ) -> str:  #501 (line in Coconut source)
+    """A bar 20 wide, whose empty part goes up to the minimum in another color."""  #502 (line in Coconut source)
+    _coconut_where_width_0 = percentage / 100 * 20  #515 (line in Coconut source)
+    _coconut_where_full_0 = int(_coconut_where_width_0)  #516 (line in Coconut source)
+    _coconut_where_part_0 = int((_coconut_where_width_0 - _coconut_where_full_0) * len(_bar_parts))  #517 (line in Coconut source)
+    _coconut_where_empty_0 = 20 - _coconut_where_full_0 - 1  #518 (line in Coconut source)
+    _coconut_where_missing_0 = max(0, int(minimum / 100 * 20) - _coconut_where_full_0 - 1)  #519 (line in Coconut source)
 
 
 # Groups:
 
 
-    return (  #492 (line in Coconut source)
-        "█" *  #493 (line in Coconut source)
-        _coconut_where_full_0 + ("" if _coconut_where_empty_0 < 0 else _bar_parts[_coconut_where_part_0] if _coconut_where_part_0 else paint("failed" if _coconut_where_missing_0 else "fill", _bar_parts[0]))  #494 (line in Coconut source)
-        + paint("failed", _bar_parts[0] * _coconut_where_missing_0)  #495 (line in Coconut source)
-        + paint("fill", _bar_parts[0] * (_coconut_where_empty_0 - _coconut_where_missing_0)))  #496 (line in Coconut source)
+    return (  #503 (line in Coconut source)
+        "█" *  #504 (line in Coconut source)
+        _coconut_where_full_0 + (  #505 (line in Coconut source)
+            ""  #506 (line in Coconut source)
+            if _coconut_where_empty_0 < 0  #507 (line in Coconut source)
+            else _bar_parts[_coconut_where_part_0] if  #508 (line in Coconut source)
+            _coconut_where_part_0 else paint("failed" if _coconut_where_missing_0 else "fill", _bar_parts[0]))  #510 (line in Coconut source)
+        + paint("failed", _bar_parts[0] * _coconut_where_missing_0)  #512 (line in Coconut source)
+        + paint("fill", _bar_parts[0] * (_coconut_where_empty_0 - _coconut_where_missing_0)))  #513 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cover_bar)  #486 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cover_bar)  #497 (line in Coconut source)
 
 
-def renderSummary(paint: Paint, summary: Summary) -> str:  #508 (line in Coconut source)
+def renderSummary(paint: Paint, summary: Summary) -> str:  #525 (line in Coconut source)
     """
     renderSummary :: MonadIO m => UseColor -> Summary -> m String
-    """  #511 (line in Coconut source)
-    _coconut_where_done_0 = summaryCompleted(summary)  #515 (line in Coconut source)
-    _coconut_where_complete_0 = _coconut_where_done_0 == summaryTotal(summary)  #516 (line in Coconut source)
-    _coconut_where_progress_0 = [] if _coconut_where_complete_0 else [f"{_coconut_where_done_0}/{summaryTotal(summary)} complete",]  #517 (line in Coconut source)
-    _coconut_where_counts_0 = [f"{n} {what}" for n, what in [  #518 (line in Coconut source)
-        (summary.summaryFailed, "failed"),  #519 (line in Coconut source)
-        (summary.summaryGaveUp, "gave up"),  #520 (line in Coconut source)
-        (summary.summaryOK if _coconut_where_complete_0 else 0, "succeeded")  #521 (line in Coconut source)
-        ] if n > 0] or (["no properties",] if _coconut_where_complete_0 else [])  #522 (line in Coconut source)
-    _coconut_where_style_0, _coconut_where_icon_0 = (  #523 (line in Coconut source)
-        ("failed", "✗") if summary.summaryFailed  #524 (line in Coconut source)
-        else ("gave up", "⚐") if summary.summaryGaveUp  #525 (line in Coconut source)
-        else ("ok", "✓") if  #526 (line in Coconut source)
-        _coconut_where_complete_0 else ("", "○"))  #527 (line in Coconut source)
+    """  #528 (line in Coconut source)
+    _coconut_where_done_0 = summaryCompleted(summary)  #533 (line in Coconut source)
+    _coconut_where_complete_0 = _coconut_where_done_0 == summaryTotal(summary)  #534 (line in Coconut source)
+    _coconut_where_progress_0 = [] if _coconut_where_complete_0 else [f"{_coconut_where_done_0}/{summaryTotal(summary)} complete",]  #535 (line in Coconut source)
+    _coconut_where_counts_0 = [f"{n} {what}" for n, what in [  #536 (line in Coconut source)
+        (summary.summaryFailed, "failed"),  #537 (line in Coconut source)
+        (summary.summaryGaveUp, "gave up"),  #538 (line in Coconut source)
+        (summary.summaryOK if _coconut_where_complete_0 else 0, "succeeded")  #539 (line in Coconut source)
+        ] if n > 0] or (["no properties",] if _coconut_where_complete_0 else [])  #540 (line in Coconut source)
+    _coconut_where_style_0, _coconut_where_icon_0 = (  #541 (line in Coconut source)
+        ("failed", "✗") if summary.summaryFailed  #542 (line in Coconut source)
+        else ("gave up", "⚐") if summary.summaryGaveUp  #543 (line in Coconut source)
+        else ("ok", "✓") if  #544 (line in Coconut source)
+        _coconut_where_complete_0 else ("", "○"))  #545 (line in Coconut source)
 
 
-    return "\n".join(_indented(_under_icon(paint, _coconut_where_style_0, _coconut_where_icon_0, [  #512 (line in Coconut source)
-        ": ".join([*_coconut_where_progress_0, *([", ".join(_coconut_where_counts_0),] if _coconut_where_counts_0 else [])]) + ("." if _coconut_where_complete_0 else " (running)"),])))  #513 (line in Coconut source)
+    return "\n".join(_indented(_under_icon(paint, _coconut_where_style_0, _coconut_where_icon_0, [  #529 (line in Coconut source)
+        ": ".join([*_coconut_where_progress_0, *([", ".join(_coconut_where_counts_0),] if _coconut_where_counts_0 else [])])  #530 (line in Coconut source)
+        + ("." if _coconut_where_complete_0 else " (running)"),])))  #531 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderSummary)  #508 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderSummary)  #525 (line in Coconut source)
 
 
-__all__ = [  #531 (line in Coconut source)
-    "FailureReport",  #532 (line in Coconut source)
-    "Progress",  #533 (line in Coconut source)
-    "Running",  #534 (line in Coconut source)
-    "Shrinking",  #535 (line in Coconut source)
-    "Result",  #536 (line in Coconut source)
-    "Failed",  #537 (line in Coconut source)
-    "GaveUp",  #538 (line in Coconut source)
-    "OK",  #539 (line in Coconut source)
-    "Report",  #540 (line in Coconut source)
-    "Summary",  #541 (line in Coconut source)
-    "fromResult",  #542 (line in Coconut source)
-    "summaryCompleted",  #543 (line in Coconut source)
-    "summaryTotal",  #544 (line in Coconut source)
-    "mkFailure",  #545 (line in Coconut source)
-    "journalLogs",  #546 (line in Coconut source)
-    "Paint",  #547 (line in Coconut source)
-    "paintColor",  #548 (line in Coconut source)
-    "paintNothing",  #549 (line in Coconut source)
-    "renderProgress",  #550 (line in Coconut source)
-    "renderResult",  #551 (line in Coconut source)
-    "renderSummary"]  #552 (line in Coconut source)
+__all__ = [  #549 (line in Coconut source)
+    "FailureReport",  #550 (line in Coconut source)
+    "Progress",  #551 (line in Coconut source)
+    "Running",  #552 (line in Coconut source)
+    "Shrinking",  #553 (line in Coconut source)
+    "Result",  #554 (line in Coconut source)
+    "Failed",  #555 (line in Coconut source)
+    "GaveUp",  #556 (line in Coconut source)
+    "OK",  #557 (line in Coconut source)
+    "Report",  #558 (line in Coconut source)
+    "Summary",  #559 (line in Coconut source)
+    "fromResult",  #560 (line in Coconut source)
+    "summaryCompleted",  #561 (line in Coconut source)
+    "summaryTotal",  #562 (line in Coconut source)
+    "mkFailure",  #563 (line in Coconut source)
+    "journalLogs",  #564 (line in Coconut source)
+    "Paint",  #565 (line in Coconut source)
+    "paintColor",  #566 (line in Coconut source)
+    "paintNothing",  #567 (line in Coconut source)
+    "renderProgress",  #568 (line in Coconut source)
+    "renderResult",  #569 (line in Coconut source)
+    "renderSummary"]  #570 (line in Coconut source)

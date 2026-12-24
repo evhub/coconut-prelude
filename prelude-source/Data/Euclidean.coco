@@ -114,7 +114,9 @@ case def coprime:
     """
     type(x: T.Any, y: T.Any) -> bool
     case(x, y if x `defines` "__coprime__") = method(x, "__coprime__")(y)
-    case(x, y) = bool(divide(one `asTypeOf` x, common)) if not isZero(common) else False where:
+    case(x, y) = (
+        bool(divide(one `asTypeOf` x, common)) if not isZero(common) else False
+    ) where:
         common = \gcd(x, y)
 
 

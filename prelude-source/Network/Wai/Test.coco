@@ -255,7 +255,9 @@ def assertStatus(code: int, res: SResponse) -> Session[Unit] =
     """
     assertStatus :: HasCallStack => Int -> SResponse -> Session ()
     """
-    _assert(code == actual, () => f"Expected status code {code}, but received {actual}") where:
+    _assert(
+        code == actual, () => f"Expected status code {code}, but received {actual}"
+    ) where:
         actual = res.simpleStatus.statusCode
 
 

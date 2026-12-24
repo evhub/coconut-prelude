@@ -704,7 +704,10 @@ def setShapes(ps: PointShape[]) -> EC[T.Any, T.Any] =
 
 
 @do
-async def line(title: str, values: (T.Any; T.Any)[][]) -> EC[T.Any, PlotLines[T.Any, T.Any]]:
+async def line(
+    title: str,
+    values: (T.Any; T.Any)[][],
+) -> EC[T.Any, PlotLines[T.Any, T.Any]]:
     """
     line :: String -> [[(x, y)]] -> EC l (PlotLines x y)
     -- lines with the next color
@@ -714,7 +717,10 @@ async def line(title: str, values: (T.Any; T.Any)[][]) -> EC[T.Any, PlotLines[T.
 
 
 @do
-async def points(title: str, values: (T.Any; T.Any)[]) -> EC[T.Any, PlotPoints[T.Any, T.Any]]:
+async def points(
+    title: str,
+    values: (T.Any; T.Any)[],
+) -> EC[T.Any, PlotPoints[T.Any, T.Any]]:
     """
     points :: String -> [(x, y)] -> EC l (PlotPoints x y)
     -- points with the next color and shape
@@ -730,7 +736,10 @@ async def points(title: str, values: (T.Any; T.Any)[]) -> EC[T.Any, PlotPoints[T
 
 
 @do
-async def bars(titles: str[], values: (T.Any; T.Any[])[]) -> EC[T.Any, PlotBars[T.Any, T.Any]]:
+async def bars(
+    titles: str[],
+    values: (T.Any; T.Any[])[],
+) -> EC[T.Any, PlotBars[T.Any, T.Any]]:
     """
     bars :: (PlotValue x, BarsPlotValue y) => [String] -> [(x, [y])] -> EC l (PlotBars x y)
     -- groups of bars, with the next colors

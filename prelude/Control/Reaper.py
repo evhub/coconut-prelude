@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb20c974d
+# __coconut_hash__ = 0x63dd9325
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Control/Reaper.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -62,7 +62,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -297,7 +297,7 @@ class Reaper(_coconut_data_fields_Reaper[_coconut_typevar_W_1, _coconut_typevar_
 _coconut_typevar_W_2 = _coconut.typing.TypeVar("_coconut_typevar_W_2", infer_variance=True)  #77 (line in Coconut source)
 _coconut_typevar_I_2 = _coconut.typing.TypeVar("_coconut_typevar_I_2", infer_variance=True)  #77 (line in Coconut source)
 
-@_coconut_tco  #77 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
 def mkReaper(settings: ReaperSettings[_coconut_typevar_W_2, _coconut_typevar_I_2]) -> IO[Reaper[_coconut_typevar_W_2, _coconut_typevar_I_2]]:  #77 (line in Coconut source)
     """
     mkReaper :: ReaperSettings workload item -> IO (Reaper workload item)
@@ -311,89 +311,94 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkReaper)  #77 (line in Coconut
 
 
 def _reaper(  #87 (line in Coconut source)
-    settings: ReaperSettings[T.Any, T.Any], state: IORef[Maybe[T.Any]], thread: IORef[Maybe[ThreadId]]  #88 (line in Coconut source)
-    ) -> Reaper[T.Any, T.Any]:  #89 (line in Coconut source)
-    _coconut_where_workload_of_0 = _coconut_partial(fromMaybe, settings.reaperEmpty)  #90 (line in Coconut source)
+    settings: ReaperSettings[T.Any, T.Any],  #88 (line in Coconut source)
+    state: IORef[Maybe[T.Any]],  #89 (line in Coconut source)
+    thread: IORef[Maybe[ThreadId]]  #90 (line in Coconut source)
+    ) -> Reaper[T.Any, T.Any]:  #91 (line in Coconut source)
+    _coconut_where_workload_of_0 = _coconut_partial(fromMaybe, settings.reaperEmpty)  #92 (line in Coconut source)
 
-    @_coconut_tco  #92 (line in Coconut source)
-    def _coconut_where_add_0(item: T.Any) -> IO[Unit]:  #92 (line in Coconut source)
-        return _coconut_tail_call_of(mask_)(  #93 (line in Coconut source)
-            (bind)  #98 (line in Coconut source)
-            (atomicModifyIORef(state, lambda before: (  #93 (line in Coconut source)
-            Just(settings.reaperCons(item, _coconut_where_workload_of_0(before))),  #94 (line in Coconut source)
-            IO.__pure__(()) if (isinstance)(before, Just) else (bind)(forkIO(_coconut_where_reaping_0),  #95 (line in Coconut source)
-                (lambda tid: writeIORef(thread, Just(tid)))))),  #96 (line in Coconut source)
-            ident))  #98 (line in Coconut source)
+    @_coconut_tco  #94 (line in Coconut source)
+    def _coconut_where_add_0(item: T.Any) -> IO[Unit]:  #94 (line in Coconut source)
+        return _coconut_tail_call_of(mask_)(  #95 (line in Coconut source)
+            (bind)  #100 (line in Coconut source)
+            (atomicModifyIORef(state, lambda before: (  #95 (line in Coconut source)
+            Just(settings.reaperCons(item, _coconut_where_workload_of_0(before))),  #96 (line in Coconut source)
+            IO.__pure__(()) if (isinstance)(before, Just) else (bind)(forkIO(_coconut_where_reaping_0),  #97 (line in Coconut source)
+                (lambda tid: writeIORef(thread, Just(tid)))))),  #98 (line in Coconut source)
+            ident))  #100 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_add_0, None, lambda: {"T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit})  #92 (line in Coconut source)
-
-
-    @_coconut_tco  #100 (line in Coconut source)
-    def _coconut_where_modify_0(func: _coconut.typing.Callable[[T.Any], T.Any]) -> IO[T.Any]:  #100 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(atomicModifyIORef(state, lambda before: (fmap(func, before), before)),  #101 (line in Coconut source)
-            (lambda before: IO.__pure__(_coconut_where_workload_of_0(fmap(func, before)))))  #102 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_modify_0, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "IO": lambda: IO})  #100 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_add_0, None, lambda: {"T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit})  #94 (line in Coconut source)
 
 
-    _coconut_where_stop_0 = atomicModifyIORef(  #105 (line in Coconut source)
-        state,  #106 (line in Coconut source)
-        lambda before: (fmap(const(settings.reaperEmpty), before), _coconut_where_workload_of_0(before)))  #107 (line in Coconut source)
-    _coconut_where_kill_0 = (bind)(readIORef(thread), _coconut_partial(mapM_, killThread))  #109 (line in Coconut source)
+    @_coconut_tco  #102 (line in Coconut source)
+    def _coconut_where_modify_0(func: _coconut.typing.Callable[[T.Any], T.Any]) -> IO[T.Any]:  #102 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(atomicModifyIORef(state, lambda before: (fmap(func, before), before)),  #103 (line in Coconut source)
+            (lambda before: IO.__pure__(_coconut_where_workload_of_0(fmap(func, before)))))  #104 (line in Coconut source)
 
-    @do  #111 (line in Coconut source)
-    async def _coconut_where_reap_0() -> IO[Unit]:  #112 (line in Coconut source)
-        await threadDelay(settings.reaperDelay)  #113 (line in Coconut source)
-        merge = await (await fmap(settings.reaperAction, _coconut_where_stop_0))  #114 (line in Coconut source)
-        ended = await atomicModifyIORef(  #115 (line in Coconut source)
-            state, lambda before: _merged(settings, merge(_coconut_where_workload_of_0(before))))  #116 (line in Coconut source)
-        return writeIORef(thread, nothing) if ended else _coconut_where_reap_0()  #118 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_modify_0, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "IO": lambda: IO})  #102 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_reap_0, None, lambda: {"IO": lambda: IO, "Unit": lambda: Unit})  #111 (line in Coconut source)
+    _coconut_where_stop_0 = atomicModifyIORef(  #107 (line in Coconut source)
+        state,  #108 (line in Coconut source)
+        lambda before: (fmap(const(settings.reaperEmpty), before), _coconut_where_workload_of_0(before)))  #109 (line in Coconut source)
+    _coconut_where_kill_0 = (bind)(readIORef(thread), _coconut_partial(mapM_, killThread))  #111 (line in Coconut source)
+
+    @do  #113 (line in Coconut source)
+    async def _coconut_where_reap_0() -> IO[Unit]:  #114 (line in Coconut source)
+        await threadDelay(settings.reaperDelay)  #115 (line in Coconut source)
+        merge = await (await fmap(settings.reaperAction, _coconut_where_stop_0))  #116 (line in Coconut source)
+        ended = await atomicModifyIORef(  #117 (line in Coconut source)
+            state, lambda before: _merged(settings, merge(_coconut_where_workload_of_0(before))))  #118 (line in Coconut source)
+        return writeIORef(thread, nothing) if ended else _coconut_where_reap_0()  #120 (line in Coconut source)
 
 
-    _coconut_where_reaping_0 = _coconut_where_reap_0()  #120 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_reap_0, None, lambda: {"IO": lambda: IO, "Unit": lambda: Unit})  #113 (line in Coconut source)
 
 
-    return Reaper(_coconut_where_add_0, fmap(_coconut_where_workload_of_0, readIORef(state)), _coconut_where_modify_0, _coconut_where_stop_0, _coconut_where_kill_0)  #89 (line in Coconut source)
+    _coconut_where_reaping_0 = _coconut_where_reap_0()  #122 (line in Coconut source)
+
+
+    return Reaper(_coconut_where_add_0, fmap(_coconut_where_workload_of_0, readIORef(state)), _coconut_where_modify_0, _coconut_where_stop_0, _coconut_where_kill_0)  #91 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reaper)  #87 (line in Coconut source)
 
 
-def _merged(settings: ReaperSettings[T.Any, T.Any], workload: T.Any) -> (_coconut.typing.Tuple[Maybe[T.Any], bool]):  #123 (line in Coconut source)
-    return (nothing, True) if settings.reaperNull(workload) else (Just(workload), False)  #124 (line in Coconut source)
+def _merged(  #125 (line in Coconut source)
+    settings: ReaperSettings[T.Any, T.Any],  #126 (line in Coconut source)
+    workload: T.Any) -> (  #127 (line in Coconut source)
+    _coconut.typing.Tuple[Maybe[T.Any], bool]):  #128 (line in Coconut source)
+    return (nothing, True) if settings.reaperNull(workload) else (Just(workload), False)  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_merged)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_merged)  #125 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #127 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #127 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #132 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #132 (line in Coconut source)
 
-def mkListAction(func: _coconut.typing.Callable[[_coconut_typevar_A_0], IO[Maybe[_coconut_typevar_B_0]]]) -> (_coconut.typing.Callable[[_coconut.typing.Iterable[_coconut_typevar_A_0]], IO[_coconut.typing.Callable[[T.List[_coconut_typevar_B_0]], T.List[_coconut_typevar_B_0]]]]):  #127 (line in Coconut source)
+def mkListAction(func: _coconut.typing.Callable[[_coconut_typevar_A_0], IO[Maybe[_coconut_typevar_B_0]]]) -> (_coconut.typing.Callable[[_coconut.typing.Iterable[_coconut_typevar_A_0]], IO[_coconut.typing.Callable[[T.List[_coconut_typevar_B_0]], T.List[_coconut_typevar_B_0]]]]):  #132 (line in Coconut source)
     """
     mkListAction :: (item -> IO (Maybe item')) -> [item] -> IO ([item'] -> [item'])
     -- a reaperAction that does something with each item, and keeps what it returns
-    """  #131 (line in Coconut source)
-    return lambda items: fmap(_adding_to, mapM(func, list(items)))  #132 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return lambda items: fmap(_adding_to, mapM(func, list(items)))  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkListAction)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkListAction)  #132 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #135 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #140 (line in Coconut source)
 
-def _adding_to(results: _coconut.typing.Iterable[Maybe[_coconut_typevar_A_1]]) -> (_coconut.typing.Callable[[T.List[_coconut_typevar_A_1]], T.List[_coconut_typevar_A_1]]):  #135 (line in Coconut source)
-    kept = list(catMaybes(results))  #136 (line in Coconut source)
-    return lambda added: [*kept, *added]  #137 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_adding_to)  #135 (line in Coconut source)
+def _adding_to(results: _coconut.typing.Iterable[Maybe[_coconut_typevar_A_1]]) -> (_coconut.typing.Callable[[T.List[_coconut_typevar_A_1]], T.List[_coconut_typevar_A_1]]):  #140 (line in Coconut source)
+    kept = list(catMaybes(results))  #141 (line in Coconut source)
+    return lambda added: [*kept, *added]  #142 (line in Coconut source)
 
 
-__all__ = [  #140 (line in Coconut source)
-    "ReaperSettings",  #141 (line in Coconut source)
-    "Reaper",  #142 (line in Coconut source)
-    "mkReaper",  #143 (line in Coconut source)
-    "mkListAction"]  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_adding_to)  #140 (line in Coconut source)
+
+
+__all__ = [  #145 (line in Coconut source)
+    "ReaperSettings",  #146 (line in Coconut source)
+    "Reaper",  #147 (line in Coconut source)
+    "mkReaper",  #148 (line in Coconut source)
+    "mkListAction"]  #149 (line in Coconut source)

@@ -72,7 +72,9 @@ def _unions(graphs: AdjacencyMap[T.Any]$[]) -> T.Mapping[T.Any, T.FrozenSet[T.An
     _grouped(flatten(g.adjacencyMap.items() for g in graphs))
 
 
-def _grouped(sets: (T.Any; T.AbstractSet[T.Any])$[]) -> T.Mapping[T.Any, T.FrozenSet[T.Any]] =
+def _grouped(
+    sets: (T.Any; T.AbstractSet[T.Any])$[],
+) -> T.Mapping[T.Any, T.FrozenSet[T.Any]] =
     """The union of all of the sets that are with each vertex."""
     {x: fs{}.union(*found) for x, found in collectby(.[0], sets, .[1]).items()}
 

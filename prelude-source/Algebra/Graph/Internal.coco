@@ -102,7 +102,11 @@ def pairs[A](xs: A$[]) -> T.List[(A; A)]:
     return list(zip(items, items[1:] + items[:1]))
 
 
-def showGraph(d: int, names: (str; str; str; str), graph: (T.List[T.Any]; T.List[T.Any]; T.Any)) -> (str -> str):
+def showGraph(
+    d: int,
+    names: (str; str; str; str),
+    graph: (T.List[T.Any]; T.List[T.Any]; T.Any),
+) -> (str -> str):
     """
     Shows a graph with functions of these names (of a vertex, vertices, an
     edge, and edges) that would make it, from its vertices, its edges, and

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xabaa4297
+# __coconut_hash__ = 0xb43cc9dd
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Statistics/Autocorrelation.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -97,40 +97,41 @@ def autocovariance(xs: _coconut.typing.Sequence[float]) -> Vector[float]:  #13 (
     autocovariance :: (Vector v Double, Vector v Int) => v Double -> v Double
     -- with itself 0, 1, ... steps later
     """  #17 (line in Coconut source)
-    _coconut_where_m_0 = mean(xs)  #19 (line in Coconut source)
-    _coconut_where_centered_0 = [x - _coconut_where_m_0 for x in xs]  #20 (line in Coconut source)
+    _coconut_where_m_0 = mean(xs)  #21 (line in Coconut source)
+    _coconut_where_centered_0 = [x - _coconut_where_m_0 for x in xs]  #22 (line in Coconut source)
 
 
-    return tuple((_total(map((_coconut.operator.mul), _coconut_where_centered_0, _coconut_where_centered_0[k:])) / len(xs) for k in range(len(xs) - 1)))  #18 (line in Coconut source)
+    return tuple(  #18 (line in Coconut source)
+        (_total(map((_coconut.operator.mul), _coconut_where_centered_0, _coconut_where_centered_0[k:])) / len(xs) for k in range(len(xs) - 1)))  #19 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(autocovariance)  #13 (line in Coconut source)
 
 
-def autocorrelation(xs: _coconut.typing.Sequence[float]) -> (_coconut.typing.Tuple[Vector[float], Vector[float], Vector[float]]):  #23 (line in Coconut source)
+def autocorrelation(xs: _coconut.typing.Sequence[float]) -> (_coconut.typing.Tuple[Vector[float], Vector[float], Vector[float]]):  #25 (line in Coconut source)
     """
     autocorrelation :: (Vector v Double, Vector v Int) => v Double -> (v Double, v Double, v Double)
     -- and the bounds of a 95% confidence interval of each one, if they were
     --  independent
-    """  #28 (line in Coconut source)
-    _coconut_where_n_0 = len(xs)  #30 (line in Coconut source)
-    _coconut_where_covariances_0 = autocovariance(xs)  #31 (line in Coconut source)
-    _coconut_where_r_0 = tuple((c / _coconut_where_covariances_0[0] for c in _coconut_where_covariances_0))  #32 (line in Coconut source)
-    _coconut_where_spreads_0 = [  #33 (line in Coconut source)
-        1.96 * _math.sqrt((v * 2 + 1) / _coconut_where_n_0) for v in scan((_coconut.operator.add), [c * c for c in _coconut_where_r_0])]  #34 (line in Coconut source)
+    """  #30 (line in Coconut source)
+    _coconut_where_n_0 = len(xs)  #32 (line in Coconut source)
+    _coconut_where_covariances_0 = autocovariance(xs)  #33 (line in Coconut source)
+    _coconut_where_r_0 = tuple((c / _coconut_where_covariances_0[0] for c in _coconut_where_covariances_0))  #34 (line in Coconut source)
+    _coconut_where_spreads_0 = [  #35 (line in Coconut source)
+        1.96 * _math.sqrt((v * 2 + 1) / _coconut_where_n_0) for v in scan((_coconut.operator.add), [c * c for c in _coconut_where_r_0])]  #36 (line in Coconut source)
 
 
-    return (_coconut_where_r_0, _bounds((_coconut_minus), _coconut_where_spreads_0, _coconut_where_n_0), _bounds((_coconut.operator.add), _coconut_where_spreads_0, _coconut_where_n_0))  #29 (line in Coconut source)
+    return (_coconut_where_r_0, _bounds((_coconut_minus), _coconut_where_spreads_0, _coconut_where_n_0), _bounds((_coconut.operator.add), _coconut_where_spreads_0, _coconut_where_n_0))  #31 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(autocorrelation)  #23 (line in Coconut source)
-
-
-def _bounds(op: _coconut.typing.Callable[[float, float], float], spreads: _coconut.typing.Sequence[float], n: int) -> Vector[float]:  #38 (line in Coconut source)
-    return (1.0, *[op(-1 / n, d) for d in spreads[1:]])  #39 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(autocorrelation)  #25 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bounds)  #38 (line in Coconut source)
+def _bounds(op: _coconut.typing.Callable[[float, float], float], spreads: _coconut.typing.Sequence[float], n: int) -> Vector[float]:  #40 (line in Coconut source)
+    return (1.0, *[op(-1 / n, d) for d in spreads[1:]])  #41 (line in Coconut source)
 
 
-__all__ = [  #42 (line in Coconut source)
-    "autocovariance",  #43 (line in Coconut source)
-    "autocorrelation"]  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bounds)  #40 (line in Coconut source)
+
+
+__all__ = [  #44 (line in Coconut source)
+    "autocovariance",  #45 (line in Coconut source)
+    "autocorrelation"]  #46 (line in Coconut source)

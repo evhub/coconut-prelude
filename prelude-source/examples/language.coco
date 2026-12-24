@@ -174,7 +174,9 @@ async def ev(e: Expr) -> Eval[Value]:
 
 def evaluate(env: Env, e: Expr) -> Either[str, (Value; int)] =
     """The value of an expression, and how many steps it took."""
-    either(Left, Right, fmap((def ((v, steps, _)) => (v, steps)), runRWST(ev(e), env, 0)))
+    either(
+        Left, Right, fmap((def ((v, steps, _)) => (v, steps)), runRWST(ev(e), env, 0))
+    )
 
 
 def run(source: str) -> Either[str, (Value; int)] =
@@ -193,7 +195,9 @@ def report(source: str) -> str =
 
 type Repl[A] = InputT[StateT[Env, IO, T.Any], A]
 
-definition: Parsec[(str; Expr)] = liftA2((,), attempt(identifier <* symbol("=") <* notFollowedBy(string("="))), expr)
+definition: Parsec[(str; Expr)] = liftA2(
+    (,), attempt(identifier <* symbol("=") <* notFollowedBy(string("="))), expr
+)
 statement: Parsec[(str; Expr)] = definition <|> ((e => ("it", e)) <$> expr)
 
 

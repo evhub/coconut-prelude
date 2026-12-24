@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x41f8aa19
+# __coconut_hash__ = 0x4653c568
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/base/inttree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -60,7 +60,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -281,31 +281,37 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_build)  #114 (line in Coconut 
 
 
 @_coconut_tco  #125 (line in Coconut source)
-def _split(leaves: T.List[(_coconut.typing.Tuple[int, T.Any])], bit: int, side: int, low: int, high: int) -> int:  #125 (line in Coconut source)
-    """The index of the first leaf on the side of the last one, by binary search."""  #126 (line in Coconut source)
+def _split(  #125 (line in Coconut source)
+    leaves: T.List[(_coconut.typing.Tuple[int, T.Any])],  #126 (line in Coconut source)
+    bit: int,  #127 (line in Coconut source)
+    side: int,  #128 (line in Coconut source)
+    low: int,  #129 (line in Coconut source)
+    high: int  #130 (line in Coconut source)
+    ) -> int:  #131 (line in Coconut source)
+    """The index of the first leaf on the side of the last one, by binary search."""  #132 (line in Coconut source)
     while True:  #125 (line in Coconut source)
-        if low == high:  #127 (line in Coconut source)
-            return low  #128 (line in Coconut source)
-        middle = (low + high) // 2  #129 (line in Coconut source)
-        if leaves[middle][0] >> bit & 1 == side:  #131 (line in Coconut source)
-            try:  #131 (line in Coconut source)
-                _coconut_tre_check_0 = _split is _coconut_recursive_func_2  #131 (line in Coconut source)
-            except _coconut.NameError:  #131 (line in Coconut source)
-                _coconut_tre_check_0 = False  #131 (line in Coconut source)
-            if _coconut_tre_check_0:  #131 (line in Coconut source)
-                (leaves, bit, side, low, high,) = (leaves, bit, side, low, middle,)  #131 (line in Coconut source)
-                continue  #131 (line in Coconut source)
-            else:  #131 (line in Coconut source)
-                return _coconut_tail_call_of(_split)(leaves, bit, side, low, middle)  #131 (line in Coconut source)
-        try:  #132 (line in Coconut source)
-            _coconut_tre_check_0 = _split is _coconut_recursive_func_2  #132 (line in Coconut source)
-        except _coconut.NameError:  #132 (line in Coconut source)
-            _coconut_tre_check_0 = False  #132 (line in Coconut source)
-        if _coconut_tre_check_0:  #132 (line in Coconut source)
-            (leaves, bit, side, low, high,) = (leaves, bit, side, middle + 1, high,)  #132 (line in Coconut source)
-            continue  #132 (line in Coconut source)
-        else:  #132 (line in Coconut source)
-            return _coconut_tail_call_of(_split)(leaves, bit, side, middle + 1, high)  #132 (line in Coconut source)
+        if low == high:  #133 (line in Coconut source)
+            return low  #134 (line in Coconut source)
+        middle = (low + high) // 2  #135 (line in Coconut source)
+        if leaves[middle][0] >> bit & 1 == side:  #137 (line in Coconut source)
+            try:  #137 (line in Coconut source)
+                _coconut_tre_check_0 = _split is _coconut_recursive_func_2  #137 (line in Coconut source)
+            except _coconut.NameError:  #137 (line in Coconut source)
+                _coconut_tre_check_0 = False  #137 (line in Coconut source)
+            if _coconut_tre_check_0:  #137 (line in Coconut source)
+                (leaves, bit, side, low, high,) = (leaves, bit, side, low, middle,)  #137 (line in Coconut source)
+                continue  #137 (line in Coconut source)
+            else:  #137 (line in Coconut source)
+                return _coconut_tail_call_of(_split)(leaves, bit, side, low, middle)  #137 (line in Coconut source)
+        try:  #138 (line in Coconut source)
+            _coconut_tre_check_0 = _split is _coconut_recursive_func_2  #138 (line in Coconut source)
+        except _coconut.NameError:  #138 (line in Coconut source)
+            _coconut_tre_check_0 = False  #138 (line in Coconut source)
+        if _coconut_tre_check_0:  #138 (line in Coconut source)
+            (leaves, bit, side, low, high,) = (leaves, bit, side, middle + 1, high,)  #138 (line in Coconut source)
+            continue  #138 (line in Coconut source)
+        else:  #138 (line in Coconut source)
+            return _coconut_tail_call_of(_split)(leaves, bit, side, middle + 1, high)  #138 (line in Coconut source)
         return None  #125 (line in Coconut source)
 
 
@@ -314,24 +320,24 @@ _coconut_recursive_func_2 = _split  #125 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split)  #125 (line in Coconut source)
 
 
-@_coconut_tco  #136 (line in Coconut source)
-def fromDict(xs: T.Mapping[int, T.Any]) -> Tree:  #136 (line in Coconut source)
-    """The tree with the same keys and values as a dict, in less time than inserting them."""  #137 (line in Coconut source)
-    if xs:  #138 (line in Coconut source)
-        return _coconut_tail_call_of(_build)(sorted(xs.items(), key=_coconut.operator.itemgetter((0))), 0, len(xs))  #138 (line in Coconut source)
-    return None  #138 (line in Coconut source)
+@_coconut_tco  #142 (line in Coconut source)
+def fromDict(xs: T.Mapping[int, T.Any]) -> Tree:  #142 (line in Coconut source)
+    """The tree with the same keys and values as a dict, in less time than inserting them."""  #143 (line in Coconut source)
+    if xs:  #144 (line in Coconut source)
+        return _coconut_tail_call_of(_build)(sorted(xs.items(), key=_coconut.operator.itemgetter((0))), 0, len(xs))  #144 (line in Coconut source)
+    return None  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromDict)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromDict)  #142 (line in Coconut source)
 
 
-__all__ = [  #141 (line in Coconut source)
-    "Tree",  #142 (line in Coconut source)
-    "lookup",  #143 (line in Coconut source)
-    "insert",  #144 (line in Coconut source)
-    "delete",  #145 (line in Coconut source)
-    "adjust",  #146 (line in Coconut source)
-    "firstKey",  #147 (line in Coconut source)
-    "items",  #148 (line in Coconut source)
-    "mapWithKey",  #149 (line in Coconut source)
-    "fromDict"]  #150 (line in Coconut source)
+__all__ = [  #147 (line in Coconut source)
+    "Tree",  #148 (line in Coconut source)
+    "lookup",  #149 (line in Coconut source)
+    "insert",  #150 (line in Coconut source)
+    "delete",  #151 (line in Coconut source)
+    "adjust",  #152 (line in Coconut source)
+    "firstKey",  #153 (line in Coconut source)
+    "items",  #154 (line in Coconut source)
+    "mapWithKey",  #155 (line in Coconut source)
+    "fromDict"]  #156 (line in Coconut source)

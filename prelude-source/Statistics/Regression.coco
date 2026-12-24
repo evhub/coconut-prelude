@@ -54,7 +54,11 @@ def ols(a: Matrix, b: float[]) -> Vector[float] =
     ols :: Matrix -> Vector -> Vector
     -- the x that a @ x is nearest to b for, by ordinary least squares
     """
-    _solve(r, multiplyV(transpose(q), b)) if a.rows >= a.cols else error(f"ols: fewer rows than columns {dimension(a)}") where:
+    (
+        _solve(r, multiplyV(transpose(q), b))
+        if a.rows >= a.cols
+        else error(f"ols: fewer rows than columns {dimension(a)}")
+    ) where:
         q, r = qr(a) if a.rows >= a.cols else (a, a)
 
 
@@ -76,7 +80,11 @@ def rSquare(a: Matrix, b: float[], x: float[]) -> float =
     -- how much of b's variance a @ x accounts for, at most 1. If it doesn't
     --  have any, that's NaN
     """
-    1 - _total([(y - p) ** 2 for y, p in zip(b, multiplyV(a, x))]) / total if total else _math.nan where:
+    (
+        1 - _total([(y - p) ** 2 for y, p in zip(b, multiplyV(a, x))]) / total
+        if total
+        else _math.nan
+    ) where:
         m = mean(b)
         total = _total([(y - m) ** 2 for y in b])
 
@@ -85,7 +93,12 @@ type _Regression = (float[][], float[]) -> (Vector[float]; float)
 
 
 def bootstrapRegress(
-    gen: Gen, n: int, cl: CL[float], regress: _Regression, preds: float[][], resps: float[]
+    gen: Gen,
+    n: int,
+    cl: CL[float],
+    regress: _Regression,
+    preds: float[][],
+    resps: float[],
 ) -> IO[(Vector[Estimate[ConfInt[float], float]]; Estimate[ConfInt[float], float])]:
     """
     bootstrapRegress :: GenIO -> Int -> CL Double -> ([Vector] -> Vector -> (Vector, Double)) -> [Vector] -> Vector -> IO (Vector (Estimate ConfInt Double), Estimate ConfInt Double)
@@ -104,7 +117,13 @@ def bootstrapRegress(
         estimateFromInterval(x, _middle(cl, xs), cl)
 
     def summarized(results: (Vector[float]; float)[]) -> T.Any =
-        (tuple(estimated(c, [cs[i] for cs, _ in results]) for i, c in enumerate(coefficients)), estimated(r2, [r for _, r in results])) where:
+        (
+            tuple(
+                estimated(c, [cs[i] for cs, _ in results])
+                for i, c in enumerate(coefficients)
+            ),
+            estimated(r2, [r for _, r in results]),
+        ) where:
             coefficients, r2 = regress(preds, resps)
 
     return (

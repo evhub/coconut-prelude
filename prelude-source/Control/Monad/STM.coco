@@ -332,7 +332,11 @@ def stateTVar[S, A](tvar: TVar[S], func: S -> (A; S)) -> STM[A] =
     """
     stateTVar :: TVar s -> (s -> (a, s)) -> STM a
     """
-    readTVar(tvar) `bind` (s => func(s) |> (def ((a, new_s)) => writeTVar(tvar, new_s) `seqM` STM.__pure__(a)))
+    readTVar(tvar) `bind` (
+        s => func(s) |> (
+            def ((a, new_s)) => writeTVar(tvar, new_s) `seqM` STM.__pure__(a)
+        )
+    )
 
 
 def swapTVar[A](tvar: TVar[A], value: A) -> STM[A] =

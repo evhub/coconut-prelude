@@ -94,7 +94,9 @@ def legendToRenderable(legend: Legend) -> Renderable[str]:
     text = label$(style.label_style, HTA_Left(), VTA_Centre())
     apart = tval(spacer((style.margin, style.margin / 2)))
     near = tval(spacer1(text("X")))
-    titles = legend.items |> collectby$((def ((title, _)) => title), value_func=(def ((_, draw)) => draw))
+    titles = legend.items |> collectby$(
+        (def ((title, _)) => title), value_func=(def ((_, draw)) => draw)
+    )
 
     def item(title: str, draws: _Draw[]) -> Grid[Renderable[str]] =
         besideN(

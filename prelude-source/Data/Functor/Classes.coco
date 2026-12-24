@@ -213,7 +213,13 @@ def readsData[A](reader: str -> ReadS[A], d: int, s: str) -> (A; str)[] =
     )(s)
 
 
-def readsUnaryWith[A, R](rp: (int, str) -> (A; str)[], name: str, cons: A -> R, found: str, s: str) -> (R; str)[] =
+def readsUnaryWith[A, R](
+    rp: (int, str) -> (A; str)[],
+    name: str,
+    cons: A -> R,
+    found: str,
+    s: str,
+) -> (R; str)[] =
     """
     readsUnaryWith :: (Int -> ReadS a) -> String -> (a -> t) -> String -> ReadS t
     -- the argument of the unary constructor cons, if the name that was

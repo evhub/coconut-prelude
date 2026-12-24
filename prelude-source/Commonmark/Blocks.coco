@@ -160,7 +160,9 @@ def nonindentedStart(kinds: TokType[], indent: int, kind: TokType) -> bool =
 def _no_continue(_node: BlockNode) -> BlockParser[(SourcePos; BlockNode)] = parserZero
 
 
-def _always_continue(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)] = getPosition.__fmap__(pos => (pos, node))
+def _always_continue(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)] = (
+    getPosition.__fmap__(pos => (pos, node))
+)
 
 
 def defaultFinalizer(child: BlockNode, parent: BlockNode) -> BlockParser[BlockNode]:
@@ -405,8 +407,11 @@ def _with_line(
     toks: T.List[Tok],
 ) -> BlockNode =
     (
-        _with_data(tip, blockLines=[toks, *tip.rootLabel.blockLines]) if bspec(tip).blockContainsLines
-        else _with_data(tip, blockBlanks=[pos.sourceLine, *tip.rootLabel.blockBlanks]) if st.maybeBlank and blank
+        _with_data(tip, blockLines=[toks, *tip.rootLabel.blockLines])
+        if bspec(tip).blockContainsLines
+        else _with_data(
+            tip, blockBlanks=[pos.sourceLine, *tip.rootLabel.blockBlanks]
+        ) if st.maybeBlank and blank
         else tip
     ) where:
         tip = st.nodeStack[0]
@@ -495,7 +500,8 @@ _after_spaces: BlockParser[Tok] = lookAhead(skipSpaces.__bind__(_ => anyTok))
 
 @do
 async def _check_continue(
-    nodes: T.List[BlockNode], matched: T.List[BlockNode]
+    nodes: T.List[BlockNode],
+    matched: T.List[BlockNode],
 ) -> BlockParser[(T.List[BlockNode]; T.List[BlockNode])]:
     """
     Which of the open blocks a line goes on with, and which it doesn't. (nodes
@@ -692,7 +698,9 @@ refLinkDefSpec = BlockSpec("ReferenceLinkDefinition", parserZero, _render_defini
 
 
 @do
-async def linkReferenceDef(attributes: Parsec[Attributes]) -> Parsec[((SourceRange; str); LinkInfo)]:
+async def linkReferenceDef(
+    attributes: Parsec[Attributes],
+) -> Parsec[((SourceRange; str); LinkInfo)]:
     """
     linkReferenceDef :: Monad m => ParsecT [Tok] s m Attributes -> ParsecT [Tok] s m ((SourceRange, Text), LinkInfo)
     -- where a definition such as `[label]: /url "title"` is, its label, and what that refers to
@@ -716,7 +724,9 @@ async def linkReferenceDef(attributes: Parsec[Attributes]) -> Parsec[((SourceRan
 
 
 @do
-async def _title_and_attributes(attributes: Parsec[Attributes]) -> Parsec[(T.List[Tok]; Attributes)]:
+async def _title_and_attributes(
+    attributes: Parsec[Attributes],
+) -> Parsec[(T.List[Tok]; Attributes)]:
     title = await option([], try_(whitespace.__bind__(_ => pLinkTitle)))
     await skipSpaces
     added = await option((), attributes)
@@ -726,7 +736,9 @@ async def _title_and_attributes(attributes: Parsec[Attributes]) -> Parsec[(T.Lis
 
 
 @do
-async def _definitions(attributes: Parsec[Attributes]) -> Parsec[(T.List[T.Any]; T.List[Tok])]:
+async def _definitions(
+    attributes: Parsec[Attributes],
+) -> Parsec[(T.List[T.Any]; T.List[Tok])]:
     first = await lookAhead(anyTok)
     await setPosition(first.tokPos)
     found = await many1(try_(linkReferenceDef(attributes)))
@@ -735,7 +747,9 @@ async def _definitions(attributes: Parsec[Attributes]) -> Parsec[(T.List[T.Any];
 
 
 @do
-async def extractReferenceLinks(node: BlockNode) -> BlockParser[(BlockNode?; BlockNode?)]:
+async def extractReferenceLinks(
+    node: BlockNode,
+) -> BlockParser[(BlockNode?; BlockNode?)]:
     """
     extractReferenceLinks :: (Monad m, IsBlock il bl) =>
       BlockNode m il bl -> BlockParser m il bl (Maybe (BlockNode m il bl), Maybe (BlockNode m il bl))
@@ -871,7 +885,10 @@ attributeSpec = BlockSpec(
 
 
 @do
-async def parseFinalAttributes(needs_space: bool, toks: T.List[Tok]) -> BlockParser[(T.List[Tok]; Attributes)]:
+async def parseFinalAttributes(
+    needs_space: bool,
+    toks: T.List[Tok],
+) -> BlockParser[(T.List[Tok]; Attributes)]:
     """
     parseFinalAttributes :: Monad m => Bool -> [Tok] -> BlockParser m il bl ([Tok], Attributes)
     -- toks without the attributes at its end, and those
@@ -903,7 +920,9 @@ async def parseFinalAttributes(needs_space: bool, toks: T.List[Tok]) -> BlockPar
 
 def _heading_end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode] =
     parseFinalAttributes(True, getBlockText(node)).__bind__(def ((toks, attributes)) => defaultFinalizer(_with_data(
-        node, blockAttributes=node.rootLabel.blockAttributes + attributes, blockLines=[toks]
+        node,
+        blockAttributes=node.rootLabel.blockAttributes + attributes,
+        blockLines=[toks],
     ), parent))
 
 
@@ -1098,7 +1117,9 @@ case def _can_interrupt:
 
 
 @do
-async def _item_marker(marker: BlockParser[ListType]) -> BlockParser[(SourcePos; ListItemData)]:
+async def _item_marker(
+    marker: BlockParser[ListType],
+) -> BlockParser[(SourcePos; ListItemData)]:
     """Where a list's item starts, its type, and how far the rest of it is indented."""
     start = await getPosition
     await gobbleUpToSpaces(3)
@@ -1320,7 +1341,9 @@ def _is_blank(toks: T.List[Tok]) -> bool = all(
 
 def _indented_end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode] =
     defaultFinalizer(_with_data(
-        node, blockLines=node.rootLabel.blockLines[blanks:], blockStartPos=node.rootLabel.blockStartPos[blanks:]
+        node,
+        blockLines=node.rootLabel.blockLines[blanks:],
+        blockStartPos=node.rootLabel.blockStartPos[blanks:],
     ), parent) where:
         blanks = len(list(takewhile(_is_blank, node.rootLabel.blockLines)))
 

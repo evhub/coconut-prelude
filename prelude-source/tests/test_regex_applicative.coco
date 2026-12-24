@@ -177,7 +177,9 @@ def test_matched():
 
 
 def test_maybes():
-    double = mapMaybe((def ((x, y)) => Just(x) if x == y else nothing), (,)$ <$> anySym <*> anySym)
+    double = mapMaybe(
+        (def ((x, y)) => Just(x) if x == y else nothing), (,)$ <$> anySym <*> anySym
+    )
     assert "aa" =~ double == Just("a") and "ab" =~ double == nothing
     assert findFirstInfix(double, "abccd") == Just(("ab", "c", "d"))
     # only the results that are needed are made
@@ -205,7 +207,11 @@ def test_against_re(regex, pattern):
         t for t in texts if _re.fullmatch(pattern, t)
     ]
     # an earlier alternative is preferred in the same way
-    def ours(text) = maybe(None, (def ((before, (_, here), _)) => (before, here)), findFirstInfix(withMatched(regex), text))
+    def ours(text) = maybe(
+        None,
+        (def ((before, (_, here), _)) => (before, here)),
+        findFirstInfix(withMatched(regex), text),
+    )
 
     def theirs(text):
         found = _re.search(pattern, text)

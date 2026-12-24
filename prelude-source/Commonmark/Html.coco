@@ -137,7 +137,10 @@ union Html:
             HtmlRaw(text) if form == Format("html") else HtmlNull()
 
         @staticmethod
-        def __referenceLinkDefinition__(_name: str, _target: (str; str)) -> Html = HtmlNull()
+        def __referenceLinkDefinition__(
+            _name: str,
+            _target: (str; str),
+        ) -> Html = HtmlNull()
 
         @staticmethod
         def __listOf__(
@@ -145,7 +148,12 @@ union Html:
             spacing: ListSpacing,
             items: T.List[Html],
         ) -> Html =
-            _element(True, tag, attributes, reduce((html, item) => html.__mappend__(item), contents, _nl)) where:
+            _element(
+                True,
+                tag,
+                attributes,
+                reduce((html, item) => html.__mappend__(item), contents, _nl),
+            ) where:
                 tag, attributes = _list_tag(listType)
                 contents = [
                     htmlBlock(
@@ -250,7 +258,9 @@ def _attribute_name(name: str) -> str =
 
 
 def _with_attribute(name: str, value: str, attributes: Attributes) -> Attributes =
-    ((name, new), *(attribute for attribute in attributes if attribute[0] != name)) where:
+    (
+        (name, new), *(attribute for attribute in attributes if attribute[0] != name)
+    ) where:
         old = dict(attributes).get(name)
         new = value if old is None else f"{value} {old}" if name == "class" else old
 

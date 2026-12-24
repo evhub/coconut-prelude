@@ -80,7 +80,9 @@ def _put_key(env: Env, key: T.Any) -> bytes =
 def _get_key(env: Env, data: bytes) -> Maybe[T.Any] =
     next((
         Just(rule.binary.getOp(encoded))
-        for tp, rule in env.shared.rules.builtinRules.items() if kindName(tp, rule).encode() == kind
+        for tp,
+        rule in env.shared.rules.builtinRules.items()
+        if kindName(tp, rule).encode() == kind
     ), nothing) where:
         kind, _, encoded = data.partition(b"\0")
 
@@ -197,7 +199,11 @@ def historySave(version: int, result: bytes) -> Action[Unit] =
     )
 
 
-def _save_history(version: int, result: bytes, env: Env) -> IO[Unit] = readIORef(env.local) `bind` (
+def _save_history(
+    version: int,
+    result: bytes,
+    env: Env,
+) -> IO[Unit] = readIORef(env.local) `bind` (
     local => _save_result(version, result, env, local, _identities(env, local))
 )
 
@@ -248,8 +254,14 @@ def _identity(env: Env, key: T.Any, result: Result) -> Maybe[bytes] =
 
 def _identities(env: Env, local: Local) -> Maybe[_Groups] =
     (
-        nothing if any(found `isinstance` Nothing for group in groups for _, found in group)
-        else Just(tuple(tuple((key, T.cast(T.Any, found).x) for key, found in group) for group in groups))
+        nothing
+        if any(found `isinstance` Nothing for group in groups for _, found in group)
+        else Just(
+            tuple(
+                tuple((key, T.cast(T.Any, found).x) for key, found in group)
+                for group in groups
+            )
+        )
     ) where:
         groups = [
             [
@@ -311,7 +323,14 @@ case def _restored:
 def _entries_of(env: Env, kept: Kept) -> Maybe[T.List[T.Tuple[Entry, ...]]] =
     (
         nothing if any(key `isinstance` Nothing for group in keys for key in group)
-        else Just([tuple(entryOf(env.shared.database, T.cast(T.Any, key).x) for key in group) for group in keys])
+        else Just(
+            [
+                tuple(
+                    entryOf(env.shared.database, T.cast(T.Any, key).x) for key in group
+                )
+                for group in keys
+            ]
+        )
     ) where:
         keys = [[_get_key(env, key) for key, _ in group] for group in kept.depends]
 
@@ -325,7 +344,10 @@ def _first_same(env: Env, found: T.Iterator[Kept]) -> Action[Maybe[Kept]] =
     )
 
 
-def _all_same(env: Env, groups: T.Iterator[(T.Tuple[Entry, ...]; T.Tuple[(bytes; bytes), ...])]) -> Action[bool] =
+def _all_same(
+    env: Env,
+    groups: T.Iterator[(T.Tuple[Entry, ...]; T.Tuple[(bytes; bytes), ...])],
+) -> Action[bool] =
     (
         # (what's needed later might depend on what's earlier, so this goes in order)
         \pure(True) if (group := next(groups, None)) is None
@@ -348,7 +370,9 @@ def _failed(result: Either[BaseException, Result]) -> bool = result `isinstance`
 
 def _directories(opts: ShakeOptions) -> T.List[str] =
     [
-        _os.path.join(path, name) for path in ([root.x] if root `isinstance` Just and _os.path.isdir(root.x) else [])
+        _os.path.join(path, name) for path in (
+            [root.x] if root `isinstance` Just and _os.path.isdir(root.x) else []
+        )
         for name in sorted(_os.listdir(path))
     ] where:
         root = _root(opts)
@@ -374,7 +398,9 @@ def _listed(env: Env, details: Kept -> (str -> str[])) -> Action[Unit] =
 def _checked(directory: str, name: str) -> str =
     (
         "Error: cache file does not exist" if not _os.path.isfile(path)
-        else "Error: cache file hash does not match stored hash" if _hash_file(path) != name
+        else "Error: cache file hash does not match stored hash" if _hash_file(
+            path
+        ) != name
         else "OK"
     ) where:
         path = _os.path.join(directory, name)

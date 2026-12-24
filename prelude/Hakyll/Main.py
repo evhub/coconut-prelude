@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x32fe7fc3
+# __coconut_hash__ = 0x71f85c19
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Hakyll/Main.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -62,7 +62,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -485,7 +485,7 @@ if TYPE_CHECKING:  #129 (line in Coconut source)
         raise _coconut.NotImplementedError  #129 (line in Coconut source)
 else:  #129 (line in Coconut source)
     @_coconut_tco  #129 (line in Coconut source)
-    @_coconut_match_params('1 wanted, config, logger, rules', {"wanted": 'Command', "config": 'Configuration', "logger": 'Logger.Logger', "rules": 'Rules[Unit]', "return": 'IO[ExitCode]'})  #130 (line in Coconut source)
+    @_coconut_match_params('1 wanted, config, logger, rules', {"wanted": 'Command', "config": 'Configuration', "logger": 'Logger.Logger', "rules": 'Rules[Unit]', "return": 'IO[ExitCode]'})  #129 (line in Coconut source)
     def _invoke(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #129 (line in Coconut source)
 
         _coconut_match_check_0 = False  # type: _coconut.bool  #129 (line in Coconut source)
@@ -671,7 +671,7 @@ else:  #129 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #129 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _invoke:', _coconut_match_args, _coconut_match_kwargs)  #129 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _invoke', _coconut_match_args, _coconut_match_kwargs)  #129 (line in Coconut source)
 
 
 
@@ -764,10 +764,10 @@ def defaultCommands(config: Configuration) -> T.List[(_coconut.typing.Tuple[str,
     """
     defaultCommands :: Configuration -> [(String, Parser Command, InfoMod a)]
     """  #217 (line in Coconut source)
-    _coconut_where_port_0 = option(auto, _all(  #241 (line in Coconut source)
-        long("port"), help("Port to listen on"), value(config.previewPort)))  #242 (line in Coconut source)
-    _coconut_where_host_0 = strOption(_all(  #244 (line in Coconut source)
-        long("host"), help("Host to bind on"), value(config.previewHost)))  #245 (line in Coconut source)
+    _coconut_where_port_0 = option(auto, _all(  #245 (line in Coconut source)
+        long("port"), help("Port to listen on"), value(config.previewPort)))  #246 (line in Coconut source)
+    _coconut_where_host_0 = strOption(_all(  #248 (line in Coconut source)
+        long("host"), help("Host to bind on"), value(config.previewHost)))  #249 (line in Coconut source)
 
 
     return [  #218 (line in Coconut source)
@@ -778,56 +778,58 @@ def defaultCommands(config: Configuration) -> T.List[(_coconut.typing.Tuple[str,
             long("internal-links"), help("Check internal links only")  #223 (line in Coconut source)
         )).__fmap__(Check), _described("Validate the site output")),  #224 (line in Coconut source)
         ("clean", _only(Clean()), _described("Clean up and remove cache")),  #225 (line in Coconut source)
-        ("deploy", _only(Deploy()), _described("Upload/deploy your site")),  #226 (line in Coconut source)
-        ("preview", _coconut_where_port_0.__fmap__(Preview), _described("[DEPRECATED] Please use the watch command")),  #227 (line in Coconut source)
-        ("rebuild", _only(Rebuild()), _described("Clean and build again")),  #228 (line in Coconut source)
-        ("server", liftA2(Server, _coconut_where_host_0, _coconut_where_port_0), _described("Start a preview server")), (  #229 (line in Coconut source)
-            "watch",  #231 (line in Coconut source)
-            liftA2(lambda a, b: _coconut_partial(Watch, a, b), _coconut_where_host_0, _coconut_where_port_0).__ap__(switch(_all(  #232 (line in Coconut source)
-                long("no-server"), help("Disable the built-in web server")))),  #233 (line in Coconut source)
-            _described(  #235 (line in Coconut source)
-                "Autocompile on changes and start a preview server.  "  #236 (line in Coconut source)
-                + "You can watch and recompile without running a server with --no-server."))]  #237 (line in Coconut source)
+        ("deploy", _only(Deploy()), _described("Upload/deploy your site")), (  #226 (line in Coconut source)
+            "preview",  #228 (line in Coconut source)
+            _coconut_where_port_0.__fmap__(Preview),  #229 (line in Coconut source)
+            _described("[DEPRECATED] Please use the watch command")),  #230 (line in Coconut source)
+        ("rebuild", _only(Rebuild()), _described("Clean and build again")),  #232 (line in Coconut source)
+        ("server", liftA2(Server, _coconut_where_host_0, _coconut_where_port_0), _described("Start a preview server")), (  #233 (line in Coconut source)
+            "watch",  #235 (line in Coconut source)
+            liftA2(lambda a, b: _coconut_partial(Watch, a, b), _coconut_where_host_0, _coconut_where_port_0).__ap__(switch(_all(  #236 (line in Coconut source)
+                long("no-server"), help("Disable the built-in web server")))),  #237 (line in Coconut source)
+            _described(  #239 (line in Coconut source)
+                "Autocompile on changes and start a preview server.  "  #240 (line in Coconut source)
+                + "You can watch and recompile without running a server with --no-server."))]  #241 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultCommands)  #214 (line in Coconut source)
 
 
-@_coconut_tco  #249 (line in Coconut source)
-def _only(wanted: Command) -> Parser[Command]:  #249 (line in Coconut source)
-    return _coconut_tail_call_of(T.cast(T.Any, Parser).__pure__)(wanted)  #249 (line in Coconut source)
+@_coconut_tco  #253 (line in Coconut source)
+def _only(wanted: Command) -> Parser[Command]:  #253 (line in Coconut source)
+    return _coconut_tail_call_of(T.cast(T.Any, Parser).__pure__)(wanted)  #253 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_only)  #249 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_only)  #253 (line in Coconut source)
 
 
-@_coconut_tco  #252 (line in Coconut source)
-def _described(text: str) -> T.Any:  #252 (line in Coconut source)
-    return _coconut_tail_call_of((mappend))(fullDesc, progDesc(text))  #252 (line in Coconut source)
+@_coconut_tco  #256 (line in Coconut source)
+def _described(text: str) -> T.Any:  #256 (line in Coconut source)
+    return _coconut_tail_call_of((mappend))(fullDesc, progDesc(text))  #256 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_described)  #252 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_described)  #256 (line in Coconut source)
 
 
-__all__ = [  #255 (line in Coconut source)
-    "Command",  #256 (line in Coconut source)
-    "Build",  #257 (line in Coconut source)
-    "Check",  #258 (line in Coconut source)
-    "Clean",  #259 (line in Coconut source)
-    "Deploy",  #260 (line in Coconut source)
-    "Preview",  #261 (line in Coconut source)
-    "Rebuild",  #262 (line in Coconut source)
-    "Server",  #263 (line in Coconut source)
-    "Watch",  #264 (line in Coconut source)
-    "Options",  #265 (line in Coconut source)
-    "hakyll",  #266 (line in Coconut source)
-    "hakyllWith",  #267 (line in Coconut source)
-    "hakyllWithArgs",  #268 (line in Coconut source)
-    "hakyllWithExitCode",  #269 (line in Coconut source)
-    "hakyllWithExitCodeAndArgs",  #270 (line in Coconut source)
-    "defaultParser",  #271 (line in Coconut source)
-    "defaultParserPure",  #272 (line in Coconut source)
-    "defaultParserPrefs",  #273 (line in Coconut source)
-    "defaultParserInfo",  #274 (line in Coconut source)
-    "optionParser",  #275 (line in Coconut source)
-    "commandParser",  #276 (line in Coconut source)
-    "defaultCommands"]  #277 (line in Coconut source)
+__all__ = [  #259 (line in Coconut source)
+    "Command",  #260 (line in Coconut source)
+    "Build",  #261 (line in Coconut source)
+    "Check",  #262 (line in Coconut source)
+    "Clean",  #263 (line in Coconut source)
+    "Deploy",  #264 (line in Coconut source)
+    "Preview",  #265 (line in Coconut source)
+    "Rebuild",  #266 (line in Coconut source)
+    "Server",  #267 (line in Coconut source)
+    "Watch",  #268 (line in Coconut source)
+    "Options",  #269 (line in Coconut source)
+    "hakyll",  #270 (line in Coconut source)
+    "hakyllWith",  #271 (line in Coconut source)
+    "hakyllWithArgs",  #272 (line in Coconut source)
+    "hakyllWithExitCode",  #273 (line in Coconut source)
+    "hakyllWithExitCodeAndArgs",  #274 (line in Coconut source)
+    "defaultParser",  #275 (line in Coconut source)
+    "defaultParserPure",  #276 (line in Coconut source)
+    "defaultParserPrefs",  #277 (line in Coconut source)
+    "defaultParserInfo",  #278 (line in Coconut source)
+    "optionParser",  #279 (line in Coconut source)
+    "commandParser",  #280 (line in Coconut source)
+    "defaultCommands"]  #281 (line in Coconut source)

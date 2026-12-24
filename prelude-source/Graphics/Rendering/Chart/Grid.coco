@@ -294,9 +294,15 @@ def gridToRenderable[A](grid: Grid[Renderable[A]]) -> Renderable[A] =
     gridToRenderable :: Grid (Renderable a) -> Renderable a
     """
     Renderable(
-        _sizes(grid).__fmap__((def ((columns, rows)) => (sum(columns.sizes), sum(rows.sizes)))),
+        _sizes(grid).__fmap__(
+            (def ((columns, rows)) => (sum(columns.sizes), sum(rows.sizes)))
+        ),
         size => _sizes(grid).__bind__(
-            (def ((columns, rows)) => _draw(columns.borders(size[0]), rows.borders(size[1]), 0, 0, grid))
+            (
+                def ((columns, rows)) => _draw(
+                    columns.borders(size[0]), rows.borders(size[1]), 0, 0, grid
+                )
+            )
         ),
     )
 

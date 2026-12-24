@@ -92,7 +92,11 @@ case def _get_next:
     case(arg, rest, _) = (_NonOpt(arg), rest)
 
 
-def _long_opt(text: str, rest: T.List[str], descrs: Option[]) -> (_OptKind; T.List[str]) =
+def _long_opt(
+    text: str,
+    rest: T.List[str],
+    descrs: Option[],
+) -> (_OptKind; T.List[str]) =
     """A long option, matched exactly or else by an unambiguous prefix."""
     _long(options, "--" + name, text, arg, rest) where:
         name, eq, value = text.partition("=")
@@ -104,7 +108,13 @@ def _long_opt(text: str, rest: T.List[str], descrs: Option[]) -> (_OptKind; T.Li
 
 
 case def _long:
-    type(options: Option[], optstr: str, text: str, arg: str, rest: T.List[str]) -> (_OptKind; T.List[str])
+    type(
+        options: Option[],
+        optstr: str,
+        text: str,
+        arg: str,
+        rest: T.List[str],
+    ) -> (_OptKind; T.List[str])
     case(
         options,
         optstr,
@@ -158,13 +168,23 @@ case def _long:
     case(_, _, text, _, rest) = (_UnreqOpt("--" + text), rest)
 
 
-def _short_opt(char: str, more: str, rest: T.List[str], descrs: Option[]) -> (_OptKind; T.List[str]) =
+def _short_opt(
+    char: str,
+    more: str,
+    rest: T.List[str],
+    descrs: Option[],
+) -> (_OptKind; T.List[str]) =
     """A short option; more is what follows it in the same argument (more options, or its argument)."""
     _short([o for o in descrs if char in o.short], "-" + char, more, rest)
 
 
 case def _short:
-    type(options: Option[], optstr: str, more: str, rest: T.List[str]) -> (_OptKind; T.List[str])
+    type(
+        options: Option[],
+        optstr: str,
+        more: str,
+        rest: T.List[str],
+    ) -> (_OptKind; T.List[str])
     case(
         options,
         optstr,
@@ -201,7 +221,9 @@ case def _short:
 # non-options, unrecognized options, and errors):
 
 
-type _Found = (T.Tuple[T.Any, ...]; T.Tuple[str, ...]; T.Tuple[str, ...]; T.Tuple[str, ...])
+type _Found = (
+    T.Tuple[T.Any, ...]; T.Tuple[str, ...]; T.Tuple[str, ...]; T.Tuple[str, ...]
+)
 
 
 case def _get_opt:
@@ -241,10 +263,22 @@ case def _proceed:
         rest,
         (os, xs, us, es),
     ) = (os, xs + (text,) + tuple(rest), us, es)
-    case(Permute() as ordering, descrs, _NonOpt(text), rest, (os, xs, us, es)) = _get_opt(
+    case(
+        Permute() as ordering,
+        descrs,
+        _NonOpt(text),
+        rest,
+        (os, xs, us, es),
+    ) = _get_opt(
         ordering, descrs, rest, (os, xs + (text,), us, es)
     )
-    case(ReturnInOrder(func) as ordering, descrs, _NonOpt(text), rest, (os, xs, us, es)) = _get_opt(
+    case(
+        ReturnInOrder(func) as ordering,
+        descrs,
+        _NonOpt(text),
+        rest,
+        (os, xs, us, es),
+    ) = _get_opt(
         ordering, descrs, rest, (os + (func(text),), xs, us, es)
     )
     case(
@@ -257,7 +291,11 @@ case def _proceed:
     case(_, _, _EndOfOpts(), rest, (os, xs, us, es)) = (os, xs + tuple(rest), us, es)
 
 
-def getOpt_(ordering: ArgOrder, descrs: Option$[], args: str$[]) -> (T.List[T.Any]; T.List[str]; T.List[str]; T.List[str]) =
+def getOpt_(
+    ordering: ArgOrder,
+    descrs: Option$[],
+    args: str$[],
+) -> (T.List[T.Any]; T.List[str]; T.List[str]; T.List[str]) =
     """
     getOpt' :: ArgOrder a -> [OptDescr a] -> [String] -> ([a], [String], [String], [String])
     -- like getOpt, but returns the unrecognized options separately rather
@@ -266,7 +304,11 @@ def getOpt_(ordering: ArgOrder, descrs: Option$[], args: str$[]) -> (T.List[T.An
     _get_opt(ordering, list(descrs), list(args), ((), (), (), ())) |> map$(list) |> tuple  # type: ignore
 
 
-def getOpt(ordering: ArgOrder, descrs: Option$[], args: str$[]) -> (T.List[T.Any]; T.List[str]; T.List[str]) =
+def getOpt(
+    ordering: ArgOrder,
+    descrs: Option$[],
+    args: str$[],
+) -> (T.List[T.Any]; T.List[str]; T.List[str]) =
     """
     getOpt :: ArgOrder a -> [OptDescr a] -> [String] -> ([a], [String], [String])
     -- the options found, the arguments that aren't options, and error

@@ -72,7 +72,11 @@ def assoc(d: Day) -> Day =
     """
     assoc :: Day f (Day g h) a -> Day (Day f g) h a
     """
-    Day(Day(d.left, inner.left, (,)), inner.right, (def ((x, y), z) => d.func(x, inner.func(y, z)))) where:
+    Day(
+        Day(d.left, inner.left, (,)),
+        inner.right,
+        (def ((x, y), z) => d.func(x, inner.func(y, z))),
+    ) where:
         inner = d.right
 
 
@@ -80,7 +84,11 @@ def disassoc(d: Day) -> Day =
     """
     disassoc :: Day (Day f g) h a -> Day f (Day g h) a
     """
-    Day(inner.left, Day(inner.right, d.right, (,)), (def (x, (y, z)) => d.func(inner.func(x, y), z))) where:
+    Day(
+        inner.left,
+        Day(inner.right, d.right, (,)),
+        (def (x, (y, z)) => d.func(inner.func(x, y), z)),
+    ) where:
         inner = d.left
 
 

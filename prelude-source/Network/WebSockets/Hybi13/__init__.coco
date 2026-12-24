@@ -155,7 +155,9 @@ def encodeFrame(mask: Maybe[bytes], frame: Frame) -> bytes =
     (
         bytes([
             (0x80 if frame.frameFin else 0) | (0x40 if frame.frameRsv1 else 0)
-            | (0x20 if frame.frameRsv2 else 0) | (0x10 if frame.frameRsv3 else 0) | opcode
+            | (0x20 if frame.frameRsv2 else 0) | (
+                0x10 if frame.frameRsv3 else 0
+            ) | opcode
         ])
         + _length_bytes(maybe(0, const(0x80), mask), len(payload))
         + maybe(b"", ident, mask)

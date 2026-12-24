@@ -8,8 +8,12 @@ from prelude.Text.HTML.TagSoup.Type import Tag, TagText, TagWarning
 data ParseOptions(
     optTagPosition: bool = False,
     optTagWarning: bool = False,
-    optEntityData: (str, bool) -> Tag[str][] = (name, ended) => _entity_data(lookupEntity, name, ended),
-    optEntityAttrib: (str, bool) -> (str; Tag[str][]) = (name, ended) => _entity_attrib(lookupEntity, name, ended),
+    optEntityData: (str, bool) -> Tag[str][] = (name, ended) => _entity_data(
+        lookupEntity, name, ended
+    ),
+    optEntityAttrib: (str, bool) -> (str; Tag[str][]) = (name, ended) => _entity_attrib(
+        lookupEntity, name, ended
+    ),
     optTagTextMerge: bool = True,
 ):
     """
@@ -26,7 +30,11 @@ data ParseOptions(
     """
 
 
-def _entity_attrib(lookup: str -> Maybe[str], name: str, ended: bool) -> (str; Tag[str][]):
+def _entity_attrib(
+    lookup: str -> Maybe[str],
+    name: str,
+    ended: bool,
+) -> (str; Tag[str][]):
     whole = name + (";" if ended else "")
     found = lookup(whole)
     return (

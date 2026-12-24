@@ -109,7 +109,10 @@ def withFastLogger[A](kind: LogType, use: FastLogger -> IO[A]) -> IO[A] =
     bracket(newFastLogger(kind), .[1], made => use(made[0]))
 
 
-def newTimedFastLogger(getTime: IO[FormattedTime], kind: LogType) -> IO[(TimedFastLogger; IO[Unit])] =
+def newTimedFastLogger(
+    getTime: IO[FormattedTime],
+    kind: LogType,
+) -> IO[(TimedFastLogger; IO[Unit])] =
     """
     newTimedFastLogger :: IO FormattedTime -> LogType -> IO (TimedFastLogger, IO ())
     -- each message is made from the time

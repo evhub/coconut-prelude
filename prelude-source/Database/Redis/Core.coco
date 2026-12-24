@@ -262,7 +262,11 @@ data Queued[A](func: Reply[] -> Either[Reply, A]) from Monadic[A]:
         T.cast(T.Any, self._then$(func))
     )
 
-    def _then(self, func: T.Any, replies: Reply[]) -> T.Any = self.func(replies).__bind__(
+    def _then(
+        self,
+        func: T.Any,
+        replies: Reply[],
+    ) -> T.Any = self.func(replies).__bind__(
         x => (func(x) `asTypeOf` self).func(replies)
     )
 

@@ -220,12 +220,22 @@ def tableCellLayout[N](t: Table[N]) -> RenderM[N, RenderedTableCells[N]] =
 type _DrawnRows = T.List[T.List[Result[T.Any]]]
 
 
-def _lay_out(t: Table[T.Any], context: Context[T.Any], state: RenderState[T.Any]) -> (RenderedTableCells[T.Any]; RenderState[T.Any]):
-    def draw(before: (T.List[Result[T.Any]]; RenderState[T.Any]), cell: Widget[T.Any]) -> (T.List[Result[T.Any]]; RenderState[T.Any]):
+def _lay_out(
+    t: Table[T.Any],
+    context: Context[T.Any],
+    state: RenderState[T.Any],
+) -> (RenderedTableCells[T.Any]; RenderState[T.Any]):
+    def draw(
+        before: (T.List[Result[T.Any]]; RenderState[T.Any]),
+        cell: Widget[T.Any],
+    ) -> (T.List[Result[T.Any]]; RenderState[T.Any]):
         result, after = cell.render.run(context, before[1])
         return before[0] + [result], after
 
-    def draw_row(before: (_DrawnRows; RenderState[T.Any]), row: Widget[T.Any][]) -> (_DrawnRows; RenderState[T.Any]):
+    def draw_row(
+        before: (_DrawnRows; RenderState[T.Any]),
+        row: Widget[T.Any][],
+    ) -> (_DrawnRows; RenderState[T.Any]):
         results, after = reduce(draw, row, ([], before[1]))
         return before[0] + [results], after
 

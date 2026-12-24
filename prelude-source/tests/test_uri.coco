@@ -441,15 +441,33 @@ def test_parts() -> None:
 
 
 def _parts(host: Maybe[URIAuth]) -> T.List[(str; Maybe[URI])] = [
-    ("http://user:pass@example.org:99/aaa/bbb?qqq#fff", Just(URI("http:", host, "/aaa/bbb", "?qqq", "#fff"))),
+    (
+        "http://user:pass@example.org:99/aaa/bbb?qqq#fff",
+        Just(URI("http:", host, "/aaa/bbb", "?qqq", "#fff")),
+    ),
     ("http://user:pass@example.org:99aaa/bbb", nothing),
-    ("http://user:pass@example.org:99?aaa/bbb", Just(URI("http:", host, "", "?aaa/bbb"))),
-    ("http://user:pass@example.org:99#aaa/bbb", Just(URI("http:", host, "", "", "#aaa/bbb"))),
-    ("news:comp.infosystems.www.servers.unix", Just(URI("news:", nothing, "comp.infosystems.www.servers.unix"))),
-    ("mailto:John.Doe@example.com", Just(URI("mailto:", nothing, "John.Doe@example.com"))),
+    (
+        "http://user:pass@example.org:99?aaa/bbb",
+        Just(URI("http:", host, "", "?aaa/bbb")),
+    ),
+    (
+        "http://user:pass@example.org:99#aaa/bbb",
+        Just(URI("http:", host, "", "", "#aaa/bbb")),
+    ),
+    (
+        "news:comp.infosystems.www.servers.unix",
+        Just(URI("news:", nothing, "comp.infosystems.www.servers.unix")),
+    ),
+    (
+        "mailto:John.Doe@example.com",
+        Just(URI("mailto:", nothing, "John.Doe@example.com")),
+    ),
     ("tel:+1-816-555-1212", Just(URI("tel:", nothing, "+1-816-555-1212"))),
     ("about:", Just(URI("about:"))),
-    ("file://windowsauth/d$", Just(URI("file:", Just(URIAuth("", "windowsauth", "")), "/d$"))),
+    (
+        "file://windowsauth/d$",
+        Just(URI("file:", Just(URIAuth("", "windowsauth", "")), "/d$")),
+    ),
 ]
 
 

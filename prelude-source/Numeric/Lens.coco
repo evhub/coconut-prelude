@@ -24,7 +24,9 @@ def _show_base(n: int, x: int) -> str =
 
 def _read_base(n: int, s: str) -> Maybe[int] =
     # (int would also allow spaces, underscores, a plus sign, and prefixes such as 0x)
-    Just(int(s, n)) if digits and all(c in _DIGITS[:n] for c in digits) else nothing where:
+    (
+        Just(int(s, n)) if digits and all(c in _DIGITS[:n] for c in digits) else nothing
+    ) where:
         digits = s.removeprefix("-").lower()
 
 

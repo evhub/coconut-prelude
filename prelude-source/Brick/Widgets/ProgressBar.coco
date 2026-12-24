@@ -35,7 +35,10 @@ def customProgressBar(
     """customProgressBar :: Char -> Char -> Maybe String -> Float -> Widget n"""
     text = label or ""
 
-    def draw(context: Context[T.Any], state: RenderState[T.Any]) -> (Result[T.Any]; RenderState[T.Any]):
+    def draw(
+        context: Context[T.Any],
+        state: RenderState[T.Any],
+    ) -> (Result[T.Any]; RenderState[T.Any]):
         width = context.availWidth
         done = round(progress * width)
         label_width = textWidth(text)

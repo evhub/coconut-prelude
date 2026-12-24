@@ -377,7 +377,9 @@ def _qualities(s: bytes) -> (bytes; int)[] =
     [(value, maybe(1000, ident, quality)) for value, quality in parseQValueList(s)]
 
 
-def _preference(item: (bytes; int)) -> (int; int) = (-item[1], item[0].count(b"*") - item[0].count(b";"))
+def _preference(item: (bytes; int)) -> (int; int) = (
+    -item[1], item[0].count(b"*") - item[0].count(b";")
+)
 
 
 # Bodies:
@@ -417,7 +419,11 @@ def parseRequestBody[C](back_end: BackEnd[C], req: Request) -> IO[(Param[]; File
     parseRequestBodyEx(defaultParseRequestBodyOptions, back_end, req)
 
 
-def parseRequestBodyEx[C](options: ParseRequestBodyOptions, back_end: BackEnd[C], req: Request) -> IO[(Param[]; File[C][])] =
+def parseRequestBodyEx[C](
+    options: ParseRequestBodyOptions,
+    back_end: BackEnd[C],
+    req: Request,
+) -> IO[(Param[]; File[C][])] =
     """
     parseRequestBodyEx :: ParseRequestBodyOptions -> BackEnd y -> Request -> IO ([Param], [File y])
     """
@@ -426,7 +432,11 @@ def parseRequestBodyEx[C](options: ParseRequestBodyOptions, back_end: BackEnd[C]
         case Just(body_type) = sinkRequestBodyEx(options, back_end, body_type, getRequestBodyChunk(req))
 
 
-def sinkRequestBody[C](back_end: BackEnd[C], body_type: RequestBodyType, popper: IO[bytes]) -> IO[(Param[]; File[C][])] =
+def sinkRequestBody[C](
+    back_end: BackEnd[C],
+    body_type: RequestBodyType,
+    popper: IO[bytes],
+) -> IO[(Param[]; File[C][])] =
     """
     sinkRequestBody :: BackEnd y -> RequestBodyType -> IO ByteString -> IO ([Param], [File y])
     """
@@ -434,7 +444,10 @@ def sinkRequestBody[C](back_end: BackEnd[C], body_type: RequestBodyType, popper:
 
 
 def sinkRequestBodyEx[C](
-    options: ParseRequestBodyOptions, back_end: BackEnd[C], body_type: RequestBodyType, popper: IO[bytes]
+    options: ParseRequestBodyOptions,
+    back_end: BackEnd[C],
+    body_type: RequestBodyType,
+    popper: IO[bytes],
 ) -> IO[(Param[]; File[C][])] =
     """
     sinkRequestBodyEx ::
@@ -596,7 +609,11 @@ class _Parts:
         found = self._found(headers ?? {}, self._until_delimiter())
         return (found, ())
 
-    def _found(self, headers: T.Mapping[bytes, bytes], pieces: bytes$[]) -> (bool?; T.Any):
+    def _found(
+        self,
+        headers: T.Mapping[bytes, bytes],
+        pieces: bytes$[],
+    ) -> (bool?; T.Any):
         options = self.options
         attrs = parseContentType(headers.get(b"content-disposition", b""))[1]
         found = lookup(b"name", attrs)

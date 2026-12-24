@@ -257,7 +257,9 @@ def _editing(
         case(Done(value, editor)) = (
             liftIO(writeIORef(env.killRing, editor.killRing)) `bind` (_ => pure(value))
         )
-        case(Waiting(shown, editor, line, next_, keys)) = env.settings.complete(line) `bind` (
+        case(
+            Waiting(shown, editor, line, next_, keys),
+        ) = env.settings.complete(line) `bind` (
             found => liftIO(
                 _IO(
                     () => runCommand(terminal, prefix, shown, next_(found), editor, keys)
@@ -310,7 +312,10 @@ def getInputLine(prompt: str) -> InputT[T.Any, Maybe[str]] =
     _line(prompt, emptyIM)
 
 
-def getInputLineWithInitial(prompt: str, initial: (str; str)) -> InputT[T.Any, Maybe[str]] =
+def getInputLineWithInitial(
+    prompt: str,
+    initial: (str; str),
+) -> InputT[T.Any, Maybe[str]] =
     """
     getInputLineWithInitial :: (MonadIO m, MonadMask m) => String -> (String, String) -> InputT m (Maybe String)
     -- a line that starts with some text, to the left of the cursor and to
@@ -421,7 +426,11 @@ def getPassword(mask: Maybe[str], prompt: str) -> InputT[T.Any, Maybe[str]] =
     --  it, and Nothing doesn't show anything
     """
     _prompted(
-        (env, terminal, prefix) => _editing(env, terminal, prefix, _password_keys(empty), empty), _without_echo, prompt,
+        (env, terminal, prefix) => _editing(
+            env, terminal, prefix, _password_keys(empty), empty
+        ),
+        _without_echo,
+        prompt,
     ) where:
         empty = Password("", mask)
 

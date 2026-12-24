@@ -116,7 +116,9 @@ def decodeHDR(contents: bytes) -> Either[str, Image[PixelRGBF]] =
     decodeHDRWithMetadata(contents).__fmap__(.[0])
 
 
-def decodeHDRWithMetadata(contents: bytes) -> Either[str, (Image[PixelRGBF]; Metadatas)] =
+def decodeHDRWithMetadata(
+    contents: bytes,
+) -> Either[str, (Image[PixelRGBF]; Metadatas)] =
     """
     decodeHDRWithMetadata :: ByteString -> Either String (DynamicImage, Metadatas)
     """

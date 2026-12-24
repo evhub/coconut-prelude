@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x775b99d0
+# __coconut_hash__ = 0xf0e40039
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Numeric/Units/Dimensional/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -593,7 +593,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(measured)  #325 (line in Coconu
 _coconut_typevar_D_3 = _coconut.typing.TypeVar("_coconut_typevar_D_3", infer_variance=True)  #333 (line in Coconut source)
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #333 (line in Coconut source)
 
-@_coconut_tco  #333 (line in Coconut source)
+@_coconut_tco  #337 (line in Coconut source)
 def numberOf(x: Quantity[_coconut_typevar_D_3, _coconut_typevar_A_7], unit: Unit[_coconut_typevar_D_3]) -> _coconut_typevar_A_7:  #333 (line in Coconut source)
     """
     (/~) :: Fractional a => Quantity d a -> Unit m d a -> a
@@ -613,7 +613,7 @@ if TYPE_CHECKING:  #344 (line in Coconut source)
         """x times this many, which is exact if it can be."""  #344 (line in Coconut source)
 
         _coconut_case_fields_0 = _coconut_match_fields(None, Exact, 'Exact', 2)  # type: _coconut_matched_fields  #352 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Exact, 'Exact', 2)  # type: _coconut_matched_fields  #354 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Exact, 'Exact', 2)  # type: _coconut_matched_fields  #356 (line in Coconut source)
         _coconut_case_x_0 = x  #347 (line in Coconut source)
         if isExactOne(by):  #347 (line in Coconut source)
             return _coconut_case_x_0  #347 (line in Coconut source)
@@ -630,28 +630,25 @@ if TYPE_CHECKING:  #344 (line in Coconut source)
             return _float_scaled(_coconut_case_x_3, _coconut_case_by_1)  #351 (line in Coconut source)
         _coconut_case_item_1 = x  #352 (line in Coconut source)
         if _coconut.isinstance(by, Exact) and _coconut.bool():  #352 (line in Coconut source)
-            _coconut_case_x_4 = _coconut_sentinel  #352 (line in Coconut source)
+            _coconut_case_x_4 = _coconut_case_by_2 = _coconut_sentinel  #352 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_1, int)  #352 (line in Coconut source)
             _coconut_case_item_2 = _coconut.fields_of(Exact)(by)[0]  #352 (line in Coconut source)
-            assert _coconut_case_item_2 == 0  #352 (line in Coconut source)
-            _coconut_case_by_2 = _coconut.fields_of(Exact)(by)[1]  #352 (line in Coconut source)
-            _coconut_where_whole_0 = _coconut_case_x_4 * _coconut_case_by_2  #353 (line in Coconut source)
-            return _coconut_where_whole_0.numerator if _coconut_where_whole_0.denominator == 1 else float(_coconut_where_whole_0)  #352 (line in Coconut source)
+            assert _coconut_case_item_2 == 0  #353 (line in Coconut source)
+            _coconut_where_whole_0 = _coconut_case_x_4 * _coconut_case_by_2  #355 (line in Coconut source)
+            return (_coconut_where_whole_0.numerator if _coconut_where_whole_0.denominator == 1 else float(_coconut_where_whole_0))  #353 (line in Coconut source)
 
-        if _coconut.isinstance(by, Exact):  #354 (line in Coconut source)
-            _coconut_case_x_5 = _coconut_sentinel  #354 (line in Coconut source)
-            z = _coconut.fields_of(Exact)(by)[0]  #354 (line in Coconut source)
-            _coconut_case_by_3 = _coconut.fields_of(Exact)(by)[1]  #354 (line in Coconut source)
-            _coconut_where_scaled_0 = _coconut_case_x_5 * _coconut_case_by_3.numerator / _coconut_case_by_3.denominator  #355 (line in Coconut source)
-            return _coconut_where_scaled_0 * _math.pi**z if z else _coconut_where_scaled_0  #354 (line in Coconut source)
+        if _coconut.isinstance(by, Exact):  #356 (line in Coconut source)
+            _coconut_case_x_5 = z = _coconut_case_by_3 = _coconut_sentinel  #356 (line in Coconut source)
+            _coconut_where_scaled_0 = _coconut_case_x_5 * _coconut_case_by_3.numerator / _coconut_case_by_3.denominator  #357 (line in Coconut source)
+            return _coconut_where_scaled_0 * _math.pi**z if z else _coconut_where_scaled_0  #356 (line in Coconut source)
 
-        _coconut_case_x_6 = _coconut_case_by_4 = _coconut_sentinel  #356 (line in Coconut source)
-        return _coconut_case_x_6 * float(_coconut_case_by_4)  #356 (line in Coconut source)
+        _coconut_case_x_6 = _coconut_case_by_4 = _coconut_sentinel  #358 (line in Coconut source)
+        return _coconut_case_x_6 * float(_coconut_case_by_4)  #358 (line in Coconut source)
 
 
 else:  #344 (line in Coconut source)
     @_coconut_tco  #344 (line in Coconut source)
-    @_coconut_match_params('0 x, by', {"x": 'T.Any', "by": 'ExactPi', "return": 'T.Any'})  #345 (line in Coconut source)
+    @_coconut_match_params('0 x, by', {"x": 'T.Any', "by": 'ExactPi', "return": 'T.Any'})  #344 (line in Coconut source)
     def _scaled(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #344 (line in Coconut source)
         """x times this many, which is exact if it can be."""  #344 (line in Coconut source)
 
@@ -738,447 +735,452 @@ else:  #344 (line in Coconut source)
                 x = _coconut_match_set_name_x  #352 (line in Coconut source)
                 by = _coconut_match_set_name_by  #352 (line in Coconut source)
 
-                _coconut_where_whole_0 = x * by  #353 (line in Coconut source)
-                return _coconut_where_whole_0.numerator if _coconut_where_whole_0.denominator == 1 else float(_coconut_where_whole_0)  #352 (line in Coconut source)
-
-
-        if not _coconut_match_check_0:  #354 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #354 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("x" not in _coconut_match_kwargs):  #354 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_args[0]  #354 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[1]  #354 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_8, Exact):  #354 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, Exact, 'Exact', 2)  # type: _coconut_matched_fields  #354 (line in Coconut source)
-                    if _coconut_match_temp_9 is not None:  #354 (line in Coconut source)
-                        _coconut_match_set_name_z = _coconut_match_temp_9[0]  #354 (line in Coconut source)
-                        _coconut_match_set_name_by = _coconut_match_temp_9[1]  #354 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #354 (line in Coconut source)
-                            _coconut_match_check_0 = True  #354 (line in Coconut source)
-            if _coconut_match_check_0:  #354 (line in Coconut source)
-                x = _coconut_match_set_name_x  #354 (line in Coconut source)
-                z = _coconut_match_set_name_z  #354 (line in Coconut source)
-                by = _coconut_match_set_name_by  #354 (line in Coconut source)
-
-                _coconut_where_scaled_0 = x * by.numerator / by.denominator  #355 (line in Coconut source)
-                return _coconut_where_scaled_0 * _math.pi**z if z else _coconut_where_scaled_0  #354 (line in Coconut source)
+                _coconut_where_whole_0 = x * by  #355 (line in Coconut source)
+                return (_coconut_where_whole_0.numerator if _coconut_where_whole_0.denominator == 1 else float(_coconut_where_whole_0))  #353 (line in Coconut source)
 
 
         if not _coconut_match_check_0:  #356 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #356 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("by" in _coconut_match_kwargs)):  #356 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #356 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("by")  #356 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_10  #356 (line in Coconut source)
-                _coconut_match_set_name_by = _coconut_match_temp_11  #356 (line in Coconut source)
-                if not _coconut_match_kwargs:  #356 (line in Coconut source)
-                    _coconut_match_check_0 = True  #356 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("x" not in _coconut_match_kwargs):  #356 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_args[0]  #356 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[1]  #356 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, Exact):  #356 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, Exact, 'Exact', 2)  # type: _coconut_matched_fields  #356 (line in Coconut source)
+                    if _coconut_match_temp_9 is not None:  #356 (line in Coconut source)
+                        _coconut_match_set_name_z = _coconut_match_temp_9[0]  #356 (line in Coconut source)
+                        _coconut_match_set_name_by = _coconut_match_temp_9[1]  #356 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #356 (line in Coconut source)
+                            _coconut_match_check_0 = True  #356 (line in Coconut source)
             if _coconut_match_check_0:  #356 (line in Coconut source)
                 x = _coconut_match_set_name_x  #356 (line in Coconut source)
+                z = _coconut_match_set_name_z  #356 (line in Coconut source)
                 by = _coconut_match_set_name_by  #356 (line in Coconut source)
 
-                return x * float(by)  #356 (line in Coconut source)
+                _coconut_where_scaled_0 = x * by.numerator / by.denominator  #357 (line in Coconut source)
+                return _coconut_where_scaled_0 * _math.pi**z if z else _coconut_where_scaled_0  #356 (line in Coconut source)
+
+
+        if not _coconut_match_check_0:  #358 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #358 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("by" in _coconut_match_kwargs)):  #358 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #358 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("by")  #358 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_10  #358 (line in Coconut source)
+                _coconut_match_set_name_by = _coconut_match_temp_11  #358 (line in Coconut source)
+                if not _coconut_match_kwargs:  #358 (line in Coconut source)
+                    _coconut_match_check_0 = True  #358 (line in Coconut source)
+            if _coconut_match_check_0:  #358 (line in Coconut source)
+                x = _coconut_match_set_name_x  #358 (line in Coconut source)
+                by = _coconut_match_set_name_by  #358 (line in Coconut source)
+
+                return x * float(by)  #358 (line in Coconut source)
 
 
 
         if _coconut_match_check_0 is False:  #344 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _scaled:', _coconut_match_args, _coconut_match_kwargs)  #344 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _scaled', _coconut_match_args, _coconut_match_kwargs)  #344 (line in Coconut source)
 
 
 
 
-def _float_scaled(x: float, by: ExactPi) -> float:  #359 (line in Coconut source)
-    """Divided if by is less than 1, since a divisor that's a whole number is exact."""  #360 (line in Coconut source)
-    inverse = toExactRational(1 / by)  #361 (line in Coconut source)
-    _coconut_case_match_to_0 = inverse  #362 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #363 (line in Coconut source)
-    if TYPE_CHECKING:  #363 (line in Coconut source)
-        _coconut_match_set_name_q = _coconut_sentinel  #363 (line in Coconut source)
-        q = _coconut_sentinel  #363 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #363 (line in Coconut source)
-        _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #363 (line in Coconut source)
-        if _coconut_match_temp_12 is not None:  #363 (line in Coconut source)
-            _coconut_match_set_name_q = _coconut_match_temp_12[0]  #363 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #363 (line in Coconut source)
-    if _coconut_case_match_check_0:  #363 (line in Coconut source)
-        q = _coconut_match_set_name_q  #363 (line in Coconut source)
-    if _coconut_case_match_check_0 and not (q.denominator == 1):  #363 (line in Coconut source)
-        _coconut_case_match_check_0 = False  #363 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #363 (line in Coconut source)
-        if TYPE_CHECKING:  #363 (line in Coconut source)
-            assert q.denominator == 1  #363 (line in Coconut source)
-        return x / q.numerator  #364 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #365 (line in Coconut source)
-        return x * approximateValue(by)  #366 (line in Coconut source)
+def _float_scaled(x: float, by: ExactPi) -> float:  #361 (line in Coconut source)
+    """Divided if by is less than 1, since a divisor that's a whole number is exact."""  #362 (line in Coconut source)
+    inverse = toExactRational(1 / by)  #363 (line in Coconut source)
+    _coconut_case_match_to_0 = inverse  #364 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #365 (line in Coconut source)
+    if TYPE_CHECKING:  #365 (line in Coconut source)
+        _coconut_match_set_name_q = _coconut_sentinel  #365 (line in Coconut source)
+        q = _coconut_sentinel  #365 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #365 (line in Coconut source)
+        _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #365 (line in Coconut source)
+        if _coconut_match_temp_12 is not None:  #365 (line in Coconut source)
+            _coconut_match_set_name_q = _coconut_match_temp_12[0]  #365 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #365 (line in Coconut source)
+    if _coconut_case_match_check_0:  #365 (line in Coconut source)
+        q = _coconut_match_set_name_q  #365 (line in Coconut source)
+    if _coconut_case_match_check_0 and not (q.denominator == 1):  #365 (line in Coconut source)
+        _coconut_case_match_check_0 = False  #365 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #365 (line in Coconut source)
+        if TYPE_CHECKING:  #365 (line in Coconut source)
+            assert q.denominator == 1  #365 (line in Coconut source)
+        return x / q.numerator  #366 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #367 (line in Coconut source)
+        return x * approximateValue(by)  #368 (line in Coconut source)
 
 
 # Quantities together:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_float_scaled)  #359 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_float_scaled)  #361 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #372 (line in Coconut source)
-    @_coconut_tco  #372 (line in Coconut source)
-    def _quantity(x: T.Any) -> _coconut.typing.Optional[Quantity[T.Any, T.Any]]:  #372 (line in Coconut source)
-        """x as a quantity: one of a unit, and a plain number, which has any dimension if it's 0."""  #372 (line in Coconut source)
+if TYPE_CHECKING:  #374 (line in Coconut source)
+    @_coconut_tco  #374 (line in Coconut source)
+    def _quantity(x: T.Any) -> _coconut.typing.Optional[Quantity[T.Any, T.Any]]:  #374 (line in Coconut source)
+        """x as a quantity: one of a unit, and a plain number, which has any dimension if it's 0."""  #374 (line in Coconut source)
 
-        _coconut_case_instance_1 = _coconut.instance_of(Quantity, _coconut.typing.cast(Quantity, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #375 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_1):  #375 (line in Coconut source)
-            _coconut_case_x_7 = x  #375 (line in Coconut source)
-            return _coconut_case_x_7  #375 (line in Coconut source)
-        _coconut_case_instance_2 = _coconut.instance_of(Unit, _coconut.typing.cast(Unit, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #376 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_2):  #376 (line in Coconut source)
-            _coconut_case_x_8 = x  #376 (line in Coconut source)
-            return measured(1, _coconut_case_x_8)  #376 (line in Coconut source)
-        _coconut_case_item_3 = x  #377 (line in Coconut source)
-        if _coconut.bool():  #377 (line in Coconut source)
-            _coconut_case_x_9 = _coconut_sentinel  #377 (line in Coconut source)
-            assert _coconut_case_item_3 == 0  #377 (line in Coconut source)
-            if (isinstance)(_coconut_case_x_9, int):  #377 (line in Coconut source)
-                return Quantity(_coconut_case_x_9, None)  #377 (line in Coconut source)
-        _coconut_case_x_10 = _coconut_sentinel  #378 (line in Coconut source)
-        if (isinstance)(_coconut_case_x_10, str) or _coconut_case_x_10 is None:  #378 (line in Coconut source)
-            return None  #378 (line in Coconut source)
-        _coconut_case_x_11 = _coconut_sentinel  #379 (line in Coconut source)
-        return Quantity(_coconut_case_x_11)  #379 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(Quantity, _coconut.typing.cast(Quantity, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #377 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_1):  #377 (line in Coconut source)
+            _coconut_case_x_7 = x  #377 (line in Coconut source)
+            return _coconut_case_x_7  #377 (line in Coconut source)
+        _coconut_case_instance_2 = _coconut.instance_of(Unit, _coconut.typing.cast(Unit, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #378 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_2):  #378 (line in Coconut source)
+            _coconut_case_x_8 = x  #378 (line in Coconut source)
+            return measured(1, _coconut_case_x_8)  #378 (line in Coconut source)
+        _coconut_case_item_3 = x  #379 (line in Coconut source)
+        if _coconut.bool():  #379 (line in Coconut source)
+            assert _coconut_case_item_3 == 0  #379 (line in Coconut source)
+            _coconut_case_x_9 = _coconut_case_item_3  #379 (line in Coconut source)
+            if (isinstance)(_coconut_case_x_9, int):  #379 (line in Coconut source)
+                return Quantity(_coconut_case_x_9, None)  #379 (line in Coconut source)
+        _coconut_case_x_10 = _coconut_sentinel  #380 (line in Coconut source)
+        if (isinstance)(_coconut_case_x_10, str) or _coconut_case_x_10 is None:  #380 (line in Coconut source)
+            return None  #380 (line in Coconut source)
+        _coconut_case_x_11 = _coconut_sentinel  #381 (line in Coconut source)
+        return Quantity(_coconut_case_x_11)  #381 (line in Coconut source)
 
 
-else:  #372 (line in Coconut source)
-    @_coconut_tco  #372 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'T.Any', "return": '_coconut.typing.Optional[Quantity[T.Any, T.Any]]'})  #373 (line in Coconut source)
-    def _quantity(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #372 (line in Coconut source)
-        """x as a quantity: one of a unit, and a plain number, which has any dimension if it's 0."""  #372 (line in Coconut source)
+else:  #374 (line in Coconut source)
+    @_coconut_tco  #374 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": '_coconut.typing.Optional[Quantity[T.Any, T.Any]]'})  #374 (line in Coconut source)
+    def _quantity(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #374 (line in Coconut source)
+        """x as a quantity: one of a unit, and a plain number, which has any dimension if it's 0."""  #374 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #372 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #372 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #374 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #374 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #372 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #372 (line in Coconut source)
-        if not _coconut_match_check_1:  #375 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #375 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #375 (line in Coconut source)
-                _coconut_match_temp_13 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #375 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_13, Quantity):  #375 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_13  #375 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #375 (line in Coconut source)
-                        _coconut_match_check_1 = True  #375 (line in Coconut source)
-            if _coconut_match_check_1:  #375 (line in Coconut source)
-                x = _coconut_match_set_name_x  #375 (line in Coconut source)
-
-                return x  #375 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #376 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #376 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #376 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #376 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_14, Unit):  #376 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_14  #376 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #376 (line in Coconut source)
-                        _coconut_match_check_1 = True  #376 (line in Coconut source)
-            if _coconut_match_check_1:  #376 (line in Coconut source)
-                x = _coconut_match_set_name_x  #376 (line in Coconut source)
-
-                return _coconut_tail_call_of(measured)(1, x)  #376 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #374 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #374 (line in Coconut source)
         if not _coconut_match_check_1:  #377 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #377 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #377 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #377 (line in Coconut source)
-                if _coconut_match_temp_15 == 0:  #377 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_15  #377 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #377 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_13, Quantity):  #377 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_13  #377 (line in Coconut source)
                     if not _coconut_match_kwargs:  #377 (line in Coconut source)
                         _coconut_match_check_1 = True  #377 (line in Coconut source)
             if _coconut_match_check_1:  #377 (line in Coconut source)
                 x = _coconut_match_set_name_x  #377 (line in Coconut source)
-                if (isinstance)(x, int):  #377 (line in Coconut source)
 
-                    return Quantity(x, None)  #377 (line in Coconut source)
-                else:  #377 (line in Coconut source)
-                    _coconut_match_check_1 = False  #377 (line in Coconut source)
+                return x  #377 (line in Coconut source)
 
         if not _coconut_match_check_1:  #378 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #378 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #378 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #378 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_16  #378 (line in Coconut source)
-                if not _coconut_match_kwargs:  #378 (line in Coconut source)
-                    _coconut_match_check_1 = True  #378 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #378 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_14, Unit):  #378 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_14  #378 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #378 (line in Coconut source)
+                        _coconut_match_check_1 = True  #378 (line in Coconut source)
             if _coconut_match_check_1:  #378 (line in Coconut source)
                 x = _coconut_match_set_name_x  #378 (line in Coconut source)
-                if (isinstance)(x, str) or x is None:  #378 (line in Coconut source)
 
-                    return None  #378 (line in Coconut source)
-                else:  #378 (line in Coconut source)
-                    _coconut_match_check_1 = False  #378 (line in Coconut source)
+                return _coconut_tail_call_of(measured)(1, x)  #378 (line in Coconut source)
 
         if not _coconut_match_check_1:  #379 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #379 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #379 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #379 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #379 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_17  #379 (line in Coconut source)
-                if not _coconut_match_kwargs:  #379 (line in Coconut source)
-                    _coconut_match_check_1 = True  #379 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #379 (line in Coconut source)
+                if _coconut_match_temp_15 == 0:  #379 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_15  #379 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #379 (line in Coconut source)
+                        _coconut_match_check_1 = True  #379 (line in Coconut source)
             if _coconut_match_check_1:  #379 (line in Coconut source)
                 x = _coconut_match_set_name_x  #379 (line in Coconut source)
+                if (isinstance)(x, int):  #379 (line in Coconut source)
 
-                return Quantity(x)  #379 (line in Coconut source)
+                    return Quantity(x, None)  #379 (line in Coconut source)
+                else:  #379 (line in Coconut source)
+                    _coconut_match_check_1 = False  #379 (line in Coconut source)
 
+        if not _coconut_match_check_1:  #380 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #380 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #380 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #380 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_16  #380 (line in Coconut source)
+                if not _coconut_match_kwargs:  #380 (line in Coconut source)
+                    _coconut_match_check_1 = True  #380 (line in Coconut source)
+            if _coconut_match_check_1:  #380 (line in Coconut source)
+                x = _coconut_match_set_name_x  #380 (line in Coconut source)
+                if (isinstance)(x, str) or x is None:  #380 (line in Coconut source)
 
+                    return None  #380 (line in Coconut source)
+                else:  #380 (line in Coconut source)
+                    _coconut_match_check_1 = False  #380 (line in Coconut source)
 
-        if _coconut_match_check_1 is False:  #372 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _quantity:', _coconut_match_args, _coconut_match_kwargs)  #372 (line in Coconut source)
+        if not _coconut_match_check_1:  #381 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #381 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #381 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #381 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_17  #381 (line in Coconut source)
+                if not _coconut_match_kwargs:  #381 (line in Coconut source)
+                    _coconut_match_check_1 = True  #381 (line in Coconut source)
+            if _coconut_match_check_1:  #381 (line in Coconut source)
+                x = _coconut_match_set_name_x  #381 (line in Coconut source)
 
-
-
-
-@_coconut_tco  #382 (line in Coconut source)
-def _dims(func: _coconut.typing.Callable[[Dim, Dim], Dim], x: _coconut.typing.Optional[Dim], y: _coconut.typing.Optional[Dim]) -> _coconut.typing.Optional[Dim]:  #382 (line in Coconut source)
-    if x is None or y is None:  #383 (line in Coconut source)
-        return None  #383 (line in Coconut source)
-    return _coconut_tail_call_of(func)(x, y)  #383 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dims)  #382 (line in Coconut source)
-
-
-def _together(name: str, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], x: T.Any, y: T.Any) -> (_coconut.typing.Tuple[_coconut.typing.Optional[Dim], T.Any]):  #386 (line in Coconut source)
-    """func of the values of two quantities of the same dimension, and what that is."""  #387 (line in Coconut source)
-    first, second = _quantity(x), _quantity(y)  #388 (line in Coconut source)
-    if first is None or second is None:  #389 (line in Coconut source)
-        raise TypeError(f"{name} needs two quantities, not {x!r} and {y!r}")  #390 (line in Coconut source)
-    if first.dim is not None and second.dim is not None and first.dim != second.dim:  #391 (line in Coconut source)
-        raise DimensionError(  #392 (line in Coconut source)
-            f"{name} needs two of the same dimension, not {_described(first.dim)} and {_described(second.dim)}")  #393 (line in Coconut source)
-    return (  #395 (line in Coconut source)
-        second.dim if first.dim is None else first.dim, func(first.value, second.value))  #396 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_together)  #386 (line in Coconut source)
+                return Quantity(x)  #381 (line in Coconut source)
 
 
-def _combined(name: str, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], x: T.Any, y: T.Any) -> T.Any:  #400 (line in Coconut source)
-    _coconut_where_dim_0, _coconut_where_value_0 = _together(name, func, x, y)  #402 (line in Coconut source)
+
+        if _coconut_match_check_1 is False:  #374 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _quantity', _coconut_match_args, _coconut_match_kwargs)  #374 (line in Coconut source)
 
 
-    return Quantity(_coconut_where_value_0, _coconut_where_dim_0)  #401 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_combined)  #400 (line in Coconut source)
 
 
-_dimension_names = (  #405 (line in Coconut source)
-    "length", "mass", "time", "current", "temperature", "amount", "luminosity")  #406 (line in Coconut source)
+@_coconut_tco  #384 (line in Coconut source)
+def _dims(func: _coconut.typing.Callable[[Dim, Dim], Dim], x: _coconut.typing.Optional[Dim], y: _coconut.typing.Optional[Dim]) -> _coconut.typing.Optional[Dim]:  #384 (line in Coconut source)
+    if x is None or y is None:  #385 (line in Coconut source)
+        return None  #385 (line in Coconut source)
+    return _coconut_tail_call_of(func)(x, y)  #385 (line in Coconut source)
 
 
-def _described(dim: Dim) -> str:  #410 (line in Coconut source)
-    """Such as "length / time (m s^-1)"."""  #411 (line in Coconut source)
-    def shown(powers: T.Any) -> str:  #412 (line in Coconut source)
-        return (" * ".join((name if n == 1 else f"{name}^{n}" for name, n in powers)) or "1")  #413 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(shown, None, lambda: {"T": lambda: T, "str": lambda: str})  #412 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dims)  #384 (line in Coconut source)
 
 
-    named = [*zip(_dimension_names, dim),]  #416 (line in Coconut source)
-    above, below = (  #417 (line in Coconut source)
-        [(name, n) for name, n in named if n > 0],  #418 (line in Coconut source)
-        [(name, -n) for name, n in named if n < 0])  #419 (line in Coconut source)
-    if not above and not below:  #421 (line in Coconut source)
-        return "a plain number"  #422 (line in Coconut source)
-    return f"{shown(above)}{' / ' if below else ''}{' / '.join((shown([each,]) for each in below))} ({show(baseUnitName(dim))})"  #423 (line in Coconut source)
+def _together(  #388 (line in Coconut source)
+    name: str,  #389 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #390 (line in Coconut source)
+    x: T.Any,  #391 (line in Coconut source)
+    y: T.Any) -> (  #392 (line in Coconut source)
+    _coconut.typing.Tuple[_coconut.typing.Optional[Dim], T.Any]):  #393 (line in Coconut source)
+    """func of the values of two quantities of the same dimension, and what that is."""  #394 (line in Coconut source)
+    first, second = _quantity(x), _quantity(y)  #395 (line in Coconut source)
+    if first is None or second is None:  #396 (line in Coconut source)
+        raise TypeError(f"{name} needs two quantities, not {x!r} and {y!r}")  #397 (line in Coconut source)
+    if first.dim is not None and second.dim is not None and first.dim != second.dim:  #398 (line in Coconut source)
+        raise DimensionError(  #399 (line in Coconut source)
+            f"{name} needs two of the same dimension, not {_described(first.dim)} and {_described(second.dim)}")  #400 (line in Coconut source)
+    return (  #402 (line in Coconut source)
+        second.dim if first.dim is None else first.dim, func(first.value, second.value))  #403 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_described)  #410 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_together)  #388 (line in Coconut source)
 
 
-def _plain(name: str, x: T.Any) -> T.Any:  #426 (line in Coconut source)
-    """The number that a dimensionless quantity is."""  #427 (line in Coconut source)
-    if x is None:  #428 (line in Coconut source)
-        raise TypeError(f"{name} needs a number")  #429 (line in Coconut source)
-    if x.dim is not None and any(x.dim):  #430 (line in Coconut source)
-        raise DimensionError(f"{name} needs a plain number, not {_described(x.dim)}")  #431 (line in Coconut source)
-    return x.value  #432 (line in Coconut source)
+def _combined(name: str, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], x: T.Any, y: T.Any) -> T.Any:  #407 (line in Coconut source)
+    _coconut_where_dim_0, _coconut_where_value_0 = _together(name, func, x, y)  #409 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plain)  #426 (line in Coconut source)
+    return Quantity(_coconut_where_value_0, _coconut_where_dim_0)  #408 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_combined)  #407 (line in Coconut source)
 
 
-def _raised(dim: Dim, n: T.Any) -> Dim:  #435 (line in Coconut source)
-    """dim ** n, if that's a dimension."""  #436 (line in Coconut source)
-    if not any(dim):  #437 (line in Coconut source)
-        return dim  #438 (line in Coconut source)
-    _coconut_case_match_to_1 = fractionalPower(dim, n)  #439 (line in Coconut source)
-    _coconut_case_match_check_1 = False  # type: _coconut.bool  #440 (line in Coconut source)
-    if TYPE_CHECKING:  #440 (line in Coconut source)
-        _coconut_match_set_name_found = _coconut_sentinel  #440 (line in Coconut source)
-        found = _coconut_sentinel  #440 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, Just):  #440 (line in Coconut source)
-        _coconut_match_temp_18 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #440 (line in Coconut source)
-        if _coconut_match_temp_18 is not None:  #440 (line in Coconut source)
-            _coconut_match_set_name_found = _coconut_match_temp_18[0]  #440 (line in Coconut source)
-            _coconut_case_match_check_1 = True  #440 (line in Coconut source)
-    if _coconut_case_match_check_1:  #440 (line in Coconut source)
-        found = _coconut_match_set_name_found  #440 (line in Coconut source)
-    if _coconut_case_match_check_1 is True:  #440 (line in Coconut source)
-        return found  #441 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #442 (line in Coconut source)
-        raise DimensionError(  #443 (line in Coconut source)
-            f"{_described(dim)} to the power of {n} isn't made of whole powers")  #444 (line in Coconut source)
+_dimension_names = (  #412 (line in Coconut source)
+    "length", "mass", "time", "current", "temperature", "amount", "luminosity")  #413 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raised)  #435 (line in Coconut source)
+def _described(dim: Dim) -> str:  #417 (line in Coconut source)
+    """Such as "length / time (m s^-1)"."""  #418 (line in Coconut source)
+    def shown(powers: T.Any) -> str:  #419 (line in Coconut source)
+        return (" * ".join((name if n == 1 else f"{name}^{n}" for name, n in powers)) or "1")  #420 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(shown, None, lambda: {"T": lambda: T, "str": lambda: str})  #419 (line in Coconut source)
 
 
-def _applied(  #448 (line in Coconut source)
-    name: str,  #449 (line in Coconut source)
-    func: T.Any,  #450 (line in Coconut source)
-    x: Quantity[T.Any, T.Any]  #451 (line in Coconut source)
-    ) -> Quantity[DOne, T.Any]:  #452 (line in Coconut source)
-    return Quantity(func(_plain(name, x)))  #452 (line in Coconut source)
+    named = [*zip(_dimension_names, dim),]  #423 (line in Coconut source)
+    above, below = (  #424 (line in Coconut source)
+        [(name, n) for name, n in named if n > 0],  #425 (line in Coconut source)
+        [(name, -n) for name, n in named if n < 0])  #426 (line in Coconut source)
+    if not above and not below:  #428 (line in Coconut source)
+        return "a plain number"  #429 (line in Coconut source)
+    return f"{shown(above)}{' / ' if below else ''}{' / '.join((shown([each,]) for each in below))} ({show(baseUnitName(dim))})"  #430 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_applied)  #448 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_described)  #417 (line in Coconut source)
 
 
-def _unit_after(dim: _coconut.typing.Optional[Dim]) -> str:  #455 (line in Coconut source)
-    return f"\xa0{show(baseUnitName(dim))}" if dim is not None and any(dim) else ""  #456 (line in Coconut source)
+def _plain(name: str, x: T.Any) -> T.Any:  #433 (line in Coconut source)
+    """The number that a dimensionless quantity is."""  #434 (line in Coconut source)
+    if x is None:  #435 (line in Coconut source)
+        raise TypeError(f"{name} needs a number")  #436 (line in Coconut source)
+    if x.dim is not None and any(x.dim):  #437 (line in Coconut source)
+        raise DimensionError(f"{name} needs a plain number, not {_described(x.dim)}")  #438 (line in Coconut source)
+    return x.value  #439 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unit_after)  #455 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plain)  #433 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #459 (line in Coconut source)
+def _raised(dim: Dim, n: T.Any) -> Dim:  #442 (line in Coconut source)
+    """dim ** n, if that's a dimension."""  #443 (line in Coconut source)
+    if not any(dim):  #444 (line in Coconut source)
+        return dim  #445 (line in Coconut source)
+    _coconut_case_match_to_1 = fractionalPower(dim, n)  #446 (line in Coconut source)
+    _coconut_case_match_check_1 = False  # type: _coconut.bool  #447 (line in Coconut source)
+    if TYPE_CHECKING:  #447 (line in Coconut source)
+        _coconut_match_set_name_found = _coconut_sentinel  #447 (line in Coconut source)
+        found = _coconut_sentinel  #447 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, Just):  #447 (line in Coconut source)
+        _coconut_match_temp_18 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #447 (line in Coconut source)
+        if _coconut_match_temp_18 is not None:  #447 (line in Coconut source)
+            _coconut_match_set_name_found = _coconut_match_temp_18[0]  #447 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #447 (line in Coconut source)
+    if _coconut_case_match_check_1:  #447 (line in Coconut source)
+        found = _coconut_match_set_name_found  #447 (line in Coconut source)
+    if _coconut_case_match_check_1 is True:  #447 (line in Coconut source)
+        return found  #448 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #449 (line in Coconut source)
+        raise DimensionError(  #450 (line in Coconut source)
+            f"{_described(dim)} to the power of {n} isn't made of whole powers")  #451 (line in Coconut source)
 
-def nroot(n: int, x: Quantity[T.Any, _coconut_typevar_A_8]) -> Quantity[T.Any, _coconut_typevar_A_8]:  #459 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raised)  #442 (line in Coconut source)
+
+
+def _applied(  #455 (line in Coconut source)
+    name: str,  #456 (line in Coconut source)
+    func: T.Any,  #457 (line in Coconut source)
+    x: Quantity[T.Any, T.Any]  #458 (line in Coconut source)
+    ) -> Quantity[DOne, T.Any]:  #459 (line in Coconut source)
+    return Quantity(func(_plain(name, x)))  #459 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_applied)  #455 (line in Coconut source)
+
+
+def _unit_after(dim: _coconut.typing.Optional[Dim]) -> str:  #462 (line in Coconut source)
+    return f"\xa0{show(baseUnitName(dim))}" if dim is not None and any(dim) else ""  #463 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unit_after)  #462 (line in Coconut source)
+
+
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #466 (line in Coconut source)
+
+def nroot(n: int, x: Quantity[T.Any, _coconut_typevar_A_8]) -> Quantity[T.Any, _coconut_typevar_A_8]:  #466 (line in Coconut source)
     """
     nroot :: Floating a => Proxy n -> Quantity d a -> Quantity (NRoot d n) a
-    """  #462 (line in Coconut source)
-    return Quantity(_num.sqrt(x.value) if n == 2 else x.value**(1 / n), None if x.dim is None else _raised(x.dim, _Fraction(1, n)))  # type: ignore[operator]  #463 (line in Coconut source)
+    """  #469 (line in Coconut source)
+    return Quantity(_num.sqrt(x.value) if n == 2 else x.value**(1 / n), None if x.dim is None else _raised(x.dim, _Fraction(1, n)))  # type: ignore[operator]  #470 (line in Coconut source)
 
 
 # Units:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nroot)  #459 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nroot)  #466 (line in Coconut source)
 
 
-one: Unit[DOne] = Unit(One(), Exact(0, _Fraction(1)), Dim())  #472 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #472 (line in Coconut source)
+one: Unit[DOne] = Unit(One(), Exact(0, _Fraction(1)), Dim())  #479 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #479 (line in Coconut source)
 
 
-def siUnit(dim: Dim) -> Unit[T.Any]:  #475 (line in Coconut source)
+def siUnit(dim: Dim) -> Unit[T.Any]:  #482 (line in Coconut source)
     """
     siUnit :: (KnownDimension d, Num a) => Unit NonMetric d a
     -- the SI's unit for something of this dimension
-    """  #479 (line in Coconut source)
-    return Unit(baseUnitName(dim), Exact(0, _Fraction(1)), dim)  #480 (line in Coconut source)
+    """  #486 (line in Coconut source)
+    return Unit(baseUnitName(dim), Exact(0, _Fraction(1)), dim)  #487 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(siUnit)  #475 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(siUnit)  #482 (line in Coconut source)
 
 
-_coconut_typevar_D_4 = _coconut.typing.TypeVar("_coconut_typevar_D_4", infer_variance=True)  #483 (line in Coconut source)
+_coconut_typevar_D_4 = _coconut.typing.TypeVar("_coconut_typevar_D_4", infer_variance=True)  #490 (line in Coconut source)
 
-def mkUnit(  #483 (line in Coconut source)
-    name: UnitName,  #484 (line in Coconut source)
-    factor: _coconut.typing.Union[ExactPi, float, _Fraction],  #485 (line in Coconut source)
-    unit: Unit[_coconut_typevar_D_4]  #486 (line in Coconut source)
-    ) -> Unit[_coconut_typevar_D_4]:  #487 (line in Coconut source)
-    """A new unit that's this many of another one."""  #488 (line in Coconut source)
-    exact = asExactPi(factor)  #489 (line in Coconut source)
-    if isExactZero(exact):  #490 (line in Coconut source)
-        raise ValueError("Supplying zero as a conversion factor is not valid.")  #491 (line in Coconut source)
-    return Unit(name, exact * unit.exactValue, unit.dim)  #492 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkUnit)  #483 (line in Coconut source)
+def mkUnit(  #490 (line in Coconut source)
+    name: UnitName,  #491 (line in Coconut source)
+    factor: _coconut.typing.Union[ExactPi, float, _Fraction],  #492 (line in Coconut source)
+    unit: Unit[_coconut_typevar_D_4]  #493 (line in Coconut source)
+    ) -> Unit[_coconut_typevar_D_4]:  #494 (line in Coconut source)
+    """A new unit that's this many of another one."""  #495 (line in Coconut source)
+    exact = asExactPi(factor)  #496 (line in Coconut source)
+    if isExactZero(exact):  #497 (line in Coconut source)
+        raise ValueError("Supplying zero as a conversion factor is not valid.")  #498 (line in Coconut source)
+    return Unit(name, exact * unit.exactValue, unit.dim)  #499 (line in Coconut source)
 
 
-_coconut_typevar_D_5 = _coconut.typing.TypeVar("_coconut_typevar_D_5", infer_variance=True)  #495 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkUnit)  #490 (line in Coconut source)
 
-@_coconut_tco  #495 (line in Coconut source)
-def mkUnitR(  #495 (line in Coconut source)
-    name: UnitName,  #496 (line in Coconut source)
-    factor: _coconut.typing.Union[ExactPi, float, _Fraction],  #497 (line in Coconut source)
-    unit: Unit[_coconut_typevar_D_5]  #498 (line in Coconut source)
-    ) -> Unit[_coconut_typevar_D_5]:  #499 (line in Coconut source)
+
+_coconut_typevar_D_5 = _coconut.typing.TypeVar("_coconut_typevar_D_5", infer_variance=True)  #502 (line in Coconut source)
+
+@_coconut_tco  #511 (line in Coconut source)
+def mkUnitR(  #502 (line in Coconut source)
+    name: UnitName,  #503 (line in Coconut source)
+    factor: _coconut.typing.Union[ExactPi, float, _Fraction],  #504 (line in Coconut source)
+    unit: Unit[_coconut_typevar_D_5]  #505 (line in Coconut source)
+    ) -> Unit[_coconut_typevar_D_5]:  #506 (line in Coconut source)
     """
     mkUnitR :: Floating a => UnitName m -> ExactPi -> Unit m1 d a -> Unit m d a
     -- a new unit that's this many of another one. A float is the number that
     --  it's written as, and Data.ExactPi has multiples of pi
-    """  #504 (line in Coconut source)
-    return _coconut_tail_call_of(mkUnit)(name, factor, unit)  #505 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkUnitR)  #495 (line in Coconut source)
-
-
-_coconut_typevar_D_6 = _coconut.typing.TypeVar("_coconut_typevar_D_6", infer_variance=True)  #508 (line in Coconut source)
-
-@_coconut_tco  #508 (line in Coconut source)
-def mkUnitQ(name: UnitName, factor: _coconut.typing.Union[float, _Fraction], unit: Unit[_coconut_typevar_D_6]) -> Unit[_coconut_typevar_D_6]:  #508 (line in Coconut source)
-    """
-    mkUnitQ :: Fractional a => UnitName m -> Rational -> Unit m1 d a -> Unit m d a
     """  #511 (line in Coconut source)
     return _coconut_tail_call_of(mkUnit)(name, factor, unit)  #512 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkUnitQ)  #508 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkUnitR)  #502 (line in Coconut source)
 
 
-_coconut_typevar_D_7 = _coconut.typing.TypeVar("_coconut_typevar_D_7", infer_variance=True)  #515 (line in Coconut source)
+_coconut_typevar_D_6 = _coconut.typing.TypeVar("_coconut_typevar_D_6", infer_variance=True)  #515 (line in Coconut source)
 
-@_coconut_tco  #515 (line in Coconut source)
-def mkUnitZ(name: UnitName, factor: float, unit: Unit[_coconut_typevar_D_7]) -> Unit[_coconut_typevar_D_7]:  #515 (line in Coconut source)
+@_coconut_tco  #518 (line in Coconut source)
+def mkUnitQ(name: UnitName, factor: _coconut.typing.Union[float, _Fraction], unit: Unit[_coconut_typevar_D_6]) -> Unit[_coconut_typevar_D_6]:  #515 (line in Coconut source)
     """
-    mkUnitZ :: Num a => UnitName m -> Integer -> Unit m1 d a -> Unit m d a
+    mkUnitQ :: Fractional a => UnitName m -> Rational -> Unit m1 d a -> Unit m d a
     """  #518 (line in Coconut source)
     return _coconut_tail_call_of(mkUnit)(name, factor, unit)  #519 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkUnitZ)  #515 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkUnitQ)  #515 (line in Coconut source)
 
 
-_coconut_typevar_D_8 = _coconut.typing.TypeVar("_coconut_typevar_D_8", infer_variance=True)  #522 (line in Coconut source)
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #522 (line in Coconut source)
+_coconut_typevar_D_7 = _coconut.typing.TypeVar("_coconut_typevar_D_7", infer_variance=True)  #522 (line in Coconut source)
 
-def showIn(unit: Unit[_coconut_typevar_D_8], x: Quantity[_coconut_typevar_D_8, _coconut_typevar_A_9]) -> str:  #522 (line in Coconut source)
+@_coconut_tco  #525 (line in Coconut source)
+def mkUnitZ(name: UnitName, factor: float, unit: Unit[_coconut_typevar_D_7]) -> Unit[_coconut_typevar_D_7]:  #522 (line in Coconut source)
+    """
+    mkUnitZ :: Num a => UnitName m -> Integer -> Unit m1 d a -> Unit m d a
+    """  #525 (line in Coconut source)
+    return _coconut_tail_call_of(mkUnit)(name, factor, unit)  #526 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkUnitZ)  #522 (line in Coconut source)
+
+
+_coconut_typevar_D_8 = _coconut.typing.TypeVar("_coconut_typevar_D_8", infer_variance=True)  #529 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #529 (line in Coconut source)
+
+def showIn(unit: Unit[_coconut_typevar_D_8], x: Quantity[_coconut_typevar_D_8, _coconut_typevar_A_9]) -> str:  #529 (line in Coconut source)
     """
     showIn :: (Show a, Fractional a) => Unit m d a -> Quantity d a -> String
-    """  #525 (line in Coconut source)
-    after = "" if unit.name == One() else f"\xa0{show(unit.name)}"  #526 (line in Coconut source)
-    return show(numberOf(x, unit)) + after  #527 (line in Coconut source)
+    """  #532 (line in Coconut source)
+    after = "" if unit.name == One() else f"\xa0{show(unit.name)}"  #533 (line in Coconut source)
+    return show(numberOf(x, unit)) + after  #534 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showIn)  #522 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showIn)  #529 (line in Coconut source)
 
 
-_coconut_typevar_D_9 = _coconut.typing.TypeVar("_coconut_typevar_D_9", infer_variance=True)  #530 (line in Coconut source)
+_coconut_typevar_D_9 = _coconut.typing.TypeVar("_coconut_typevar_D_9", infer_variance=True)  #537 (line in Coconut source)
 
-@_coconut_tco  #530 (line in Coconut source)
-def strengthen(unit: Unit[_coconut_typevar_D_9]) -> Maybe[Unit[_coconut_typevar_D_9]]:  #530 (line in Coconut source)
+@_coconut_tco  #541 (line in Coconut source)
+def strengthen(unit: Unit[_coconut_typevar_D_9]) -> Maybe[Unit[_coconut_typevar_D_9]]:  #537 (line in Coconut source)
     """
     strengthen :: Unit m d a -> Maybe (Unit Metric d a)
     -- the unit, if it can have a prefix
-    """  #534 (line in Coconut source)
-    if (isinstance)(unit.name, MetricAtomic):  #535 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(unit)  #535 (line in Coconut source)
-    return nothing  #535 (line in Coconut source)
+    """  #541 (line in Coconut source)
+    if (isinstance)(unit.name, MetricAtomic):  #542 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(unit)  #542 (line in Coconut source)
+    return nothing  #542 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(strengthen)  #530 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(strengthen)  #537 (line in Coconut source)
 
 
-__all__ = [  #538 (line in Coconut source)
-    "Quantity",  #539 (line in Coconut source)
-    "Dimensionless",  #540 (line in Coconut source)
-    "Unit",  #541 (line in Coconut source)
-    "measured",  #542 (line in Coconut source)
-    "numberOf",  #543 (line in Coconut source)
-    "nroot",  #544 (line in Coconut source)
-    "one",  #545 (line in Coconut source)
-    "siUnit",  #546 (line in Coconut source)
-    "mkUnit",  #547 (line in Coconut source)
-    "mkUnitR",  #548 (line in Coconut source)
-    "mkUnitQ",  #549 (line in Coconut source)
-    "mkUnitZ",  #550 (line in Coconut source)
-    "showIn",  #551 (line in Coconut source)
-    "strengthen"]  #552 (line in Coconut source)
+__all__ = [  #545 (line in Coconut source)
+    "Quantity",  #546 (line in Coconut source)
+    "Dimensionless",  #547 (line in Coconut source)
+    "Unit",  #548 (line in Coconut source)
+    "measured",  #549 (line in Coconut source)
+    "numberOf",  #550 (line in Coconut source)
+    "nroot",  #551 (line in Coconut source)
+    "one",  #552 (line in Coconut source)
+    "siUnit",  #553 (line in Coconut source)
+    "mkUnit",  #554 (line in Coconut source)
+    "mkUnitR",  #555 (line in Coconut source)
+    "mkUnitQ",  #556 (line in Coconut source)
+    "mkUnitZ",  #557 (line in Coconut source)
+    "showIn",  #558 (line in Coconut source)
+    "strengthen"]  #559 (line in Coconut source)

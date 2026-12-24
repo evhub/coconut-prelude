@@ -67,13 +67,35 @@ def _shown(name: str, what: str) = (
 _args: Parser = (
     curried(Args)
     <$> strOption(_shown("docroot", "The folder to serve") <> value(".") <> showDefault)
-    <*> many(strOption(_shown("index", "The name of a file to show for its folder (index.html and index.htm by default)")))
-    <*> option(auto, _shown("port", "The port to listen on") <> value(3000) <> showDefault)
-    <*> switch(long("noindex") <> short("n") <> help("List what's in every folder, even if it has an index"))
+    <*> many(
+        strOption(
+            _shown(
+                "index",
+                "The name of a file to show for its folder (index.html and index.htm by default)",
+            )
+        )
+    )
+    <*> option(
+        auto, _shown("port", "The port to listen on") <> value(3000) <> showDefault
+    )
+    <*> switch(
+        long("noindex")
+        <> short("n")
+        <> help("List what's in every folder, even if it has an index")
+    )
     <*> switch(long("quiet") <> short("q") <> help("Don't say what's being served"))
     <*> switch(long("verbose") <> short("v") <> help("Log requests"))
-    <*> many(option(maybeReader(_mime_pair), _shown("mime", "Another type of file, such as wat=text/plain")))
-    <*> strOption(_shown("host", "What to listen on: an address, or * for all of them") <> value("*") <> showDefault)
+    <*> many(
+        option(
+            maybeReader(_mime_pair),
+            _shown("mime", "Another type of file, such as wat=text/plain"),
+        )
+    )
+    <*> strOption(
+        _shown("host", "What to listen on: an address, or * for all of them")
+        <> value("*")
+        <> showDefault
+    )
 ) where:
     def _mime_pair(given: str) -> Maybe[(str; str)]:
         extension, equals, mime_type = given.partition("=")
@@ -86,7 +108,9 @@ def appOf(args: Args) -> Application =
         ssIndices=[] if args.noindex else catMaybes(
             map(toPiece, args.index or ["index.html", "index.htm"])
         ),
-        ssGetMimeType=file => IO(() => mimeByExt(types, defaultMimeType, file.fileName.name)),
+        ssGetMimeType=file => IO(
+            () => mimeByExt(types, defaultMimeType, file.fileName.name)
+        ),
     )) where:
         types = {
             **defaultMimeMap,
@@ -99,7 +123,10 @@ def runCommandLine(middleware: Args -> Middleware) -> IO[Unit] =
     runCommandLine :: (Args -> Middleware) -> IO ()
     -- the command, with something more
     """
-    execParser(info(help_option <*> _args, fullDesc <> progDesc("Serve a folder"))) `bind` serve where:
+    (
+        execParser(info(help_option <*> _args, fullDesc <> progDesc("Serve a folder")))
+        `bind` serve
+    ) where:
         # (-h is --host)
         help_option = abortOption(
             ShowHelpText(nothing), long("help") <> help("Show this help text") <> hidden

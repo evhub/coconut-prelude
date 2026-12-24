@@ -85,7 +85,14 @@ def fromOrdinalDate(year: int, day_of_year: int) -> Day =
     fromOrdinalDate :: Year -> DayOfYear -> Day
     -- clips the day to the year
     """
-    Day(_clip(1, _year_length(year), day_of_year) + 365 * y + y // 4 - y // 100 + y // 400 - 678576) where:
+    Day(
+        _clip(1, _year_length(year), day_of_year)
+        + 365 * y
+        + y // 4
+        - y // 100
+        + y // 400
+        - 678576
+    ) where:
         y = year - 1
 
 
@@ -116,7 +123,9 @@ def fromGregorian(year: int, month: int, day: int) -> Day =
     fromGregorian :: Year -> MonthOfYear -> DayOfMonth -> Day
     -- clips the month and day to valid values
     """
-    fromOrdinalDate(year, (367 * m - 362) // 12 + k + _clip(1, gregorianMonthLength(year, m), day)) where:
+    fromOrdinalDate(
+        year, (367 * m - 362) // 12 + k + _clip(1, gregorianMonthLength(year, m), day)
+    ) where:
         m = _clip(1, 12, month)
         k = 0 if m <= 2 else -1 if isLeapYear(year) else -2
 
@@ -240,7 +249,13 @@ def fromWeekDate(year: int, week: int, day_of_week: int) -> Day =
     fromWeekDate :: Year -> WeekOfYear -> Int -> Day
     -- clips the week and day to valid values
     """
-    Day(k - k % 7 + _clip(1, 53 if long_year else 52, week) * 7 + _clip(1, 7, day_of_week) - 10) where:
+    Day(
+        k
+        - k % 7
+        + _clip(1, 53 if long_year else 52, week) * 7
+        + _clip(1, 7, day_of_week)
+        - 10
+    ) where:
         k = fromOrdinalDate(year, 6).toModifiedJulianDay
         long_year = toWeekDate(fromOrdinalDate(year, 365))[1] == 53
 
@@ -429,7 +444,10 @@ def _whole_months(
 
 
 def _diff_months(
-    to_date: Day -> (int; int; int), add_months: (int, Day) -> Day, later: Day, earlier: Day
+    to_date: Day -> (int; int; int),
+    add_months: (int, Day) -> Day,
+    later: Day,
+    earlier: Day,
 ) -> CalendarDiffDays =
     """The most whole months from earlier that don't go past later, and then the days that are left."""
     CalendarDiffDays(months, diffDays(later, add_months(months, earlier))) where:

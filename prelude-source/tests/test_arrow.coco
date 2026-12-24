@@ -170,7 +170,9 @@ def test_arrow_laws() -> None:
         n
     ) == k2.runKleisli(n)
 
-    def same_pair(k1: T.Any, k2: T.Any) -> T.Any = def (p: (int; int)) => k1.runKleisli(p) == k2.runKleisli(p)
+    def same_pair(k1: T.Any, k2: T.Any) -> T.Any = def (p: (int; int)) => k1.runKleisli(
+        p
+    ) == k2.runKleisli(p)
 
     laws = [
         same((half `andThen` step) `andThen` half, half `andThen` (step `andThen` half)),

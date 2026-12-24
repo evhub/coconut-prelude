@@ -302,7 +302,9 @@ def \next[B, R](p: Producer[B, R]) -> T.Any =
     runEffect(_next(p))
 
 
-def _next[B, R](p: Producer[B, R]) -> Proxy[T.Any, T.Any, Either[R, (B; Producer[B, R])]] =
+def _next[B, R](
+    p: Producer[B, R],
+) -> Proxy[T.Any, T.Any, Either[R, (B; Producer[B, R])]] =
     _Under(step(p), _Then(_as_either ..> _Return))
 
 

@@ -39,7 +39,9 @@ def createFunction(
     --  which lets SQLite call func less often
     """
     try_(IO(() => register()), SQLError) `bind` (
-        result => remember `seqM` IO.__pure__(Right(())) if result `isinstance` Right else IO.__pure__(Left(result.x))
+        result => remember `seqM` IO.__pure__(
+            Right(())
+        ) if result `isinstance` Right else IO.__pure__(Left(result.x))
     ) where:
         parsers, rest = _parameters(func)
         arity = -1 if rest is not None else len(parsers)

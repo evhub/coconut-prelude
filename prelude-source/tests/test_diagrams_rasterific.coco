@@ -186,7 +186,13 @@ def test_files(tmp_path: T.Any) -> None:
     ]
     consume(unsafePerformIO(renderRasterific(path, mkWidth(6), d)) for path in for_each)
     pixels = [
-        pixelAt(\fmap(convertRGBA8, unsafePerformIO(readImage(path))) |> (def (Right(img)) => img), 1, 1)
+        pixelAt(
+            \fmap(convertRGBA8, unsafePerformIO(readImage(path))) |> (
+                def (Right(img)) => img
+            ),
+            1,
+            1,
+        )
         for path in for_each
     ]
     assert pixels[:3] == [RED] * 3 and pixels[4] == RED

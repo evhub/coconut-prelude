@@ -183,7 +183,9 @@ case def lookup[P, V]:
     -- the priority and the value of a key
     """
     type(key: T.Any, queue: OrdPSQ[T.Any, P, V]) -> Maybe[(P; V)]
-    case(key, OrdPSQ(root)) = nothing if node is None else Just((node[2], node[3])) where:
+    case(key, OrdPSQ(root)) = (
+        nothing if node is None else Just((node[2], node[3]))
+    ) where:
         node = _find(key, root)
 
 
@@ -245,7 +247,9 @@ def _put(queue: OrdPSQ, item: T.Any) -> OrdPSQ = OrdPSQ(
 
 
 def alter[K, P, V, B, K2, P2, V2](
-    func: Maybe[(P; V)] -> (B; Maybe[(P2; V2)]), key: K2, queue: OrdPSQ[K, P, V]
+    func: Maybe[(P; V)] -> (B; Maybe[(P2; V2)]),
+    key: K2,
+    queue: OrdPSQ[K, P, V],
 ) -> (B; OrdPSQ[K | K2, P | P2, V | V2]) =
     """
     alter :: (Ord k, Ord p) => (Maybe (p, v) -> (b, Maybe (p, v))) -> k -> OrdPSQ k p v -> (b, OrdPSQ k p v)
@@ -256,7 +260,8 @@ def alter[K, P, V, B, K2, P2, V2](
 
 
 def alterMin[K, P, V, B, K2, P2, V2](
-    func: Maybe[(K; P; V)] -> (B; Maybe[(K2; P2; V2)]), queue: OrdPSQ[K, P, V]
+    func: Maybe[(K; P; V)] -> (B; Maybe[(K2; P2; V2)]),
+    queue: OrdPSQ[K, P, V],
 ) -> (B; OrdPSQ[K | K2, P | P2, V | V2]) =
     """
     alterMin :: (Ord k, Ord p) => (Maybe (k, p, v) -> (b, Maybe (k, p, v))) -> OrdPSQ k p v -> (b, OrdPSQ k p v)
@@ -297,7 +302,10 @@ def keys[K](queue: OrdPSQ[K, T.Any, T.Any]) -> T.List[K] =
 
 
 def insertView[K, P, V, K2, P2, V2](
-    key: K, priority: P, val: V, queue: OrdPSQ[K2, P2, V2]
+    key: K,
+    priority: P,
+    val: V,
+    queue: OrdPSQ[K2, P2, V2],
 ) -> (Maybe[(P2; V2)]; OrdPSQ[K | K2, P | P2, V | V2]) =
     """
     insertView :: (Ord k, Ord p) => k -> p -> v -> OrdPSQ k p v -> (Maybe (p, v), OrdPSQ k p v)
@@ -306,7 +314,10 @@ def insertView[K, P, V, K2, P2, V2](
     (lookup(T.cast(T.Any, key), queue), insert(key, priority, val, queue))
 
 
-def deleteView[K, P, V](key: T.Any, queue: OrdPSQ[K, P, V]) -> Maybe[(P; V; OrdPSQ[K, P, V])] =
+def deleteView[K, P, V](
+    key: T.Any,
+    queue: OrdPSQ[K, P, V],
+) -> Maybe[(P; V; OrdPSQ[K, P, V])] =
     """
     deleteView :: (Ord k, Ord p) => k -> OrdPSQ k p v -> Maybe (p, v, OrdPSQ k p v)
     """
@@ -323,7 +334,10 @@ def minView[K, P, V](queue: OrdPSQ[K, P, V]) -> Maybe[(K; P; V; OrdPSQ[K, P, V])
         found: T.Any = findMin(queue)
 
 
-def atMostView[K, P, V](limit: T.Any, queue: OrdPSQ[K, P, V]) -> (T.List[(K; P; V)]; OrdPSQ[K, P, V]) =
+def atMostView[K, P, V](
+    limit: T.Any,
+    queue: OrdPSQ[K, P, V],
+) -> (T.List[(K; P; V)]; OrdPSQ[K, P, V]) =
     """
     atMostView :: (Ord k, Ord p) => p -> OrdPSQ k p v -> ([(k, p, v)], OrdPSQ k p v)
     -- the elements whose priority is at most limit, in order, and the rest
@@ -333,7 +347,11 @@ def atMostView[K, P, V](limit: T.Any, queue: OrdPSQ[K, P, V]) -> (T.List[(K; P; 
 
 
 def _next_due(limit: T.Any, queue: OrdPSQ[T.Any, T.Any, T.Any]) -> T.Any =
-    ((found.x, rest), rest) if found `isinstance` Just and found.x[1] <= limit else None where:
+    (
+        ((found.x, rest), rest)
+        if found `isinstance` Just and found.x[1] <= limit
+        else None
+    ) where:
         found: T.Any = findMin(queue)
         rest = deleteMin(queue)
 
@@ -349,7 +367,8 @@ def \map[K, P, V, W](func: (K, P, V) -> W, queue: OrdPSQ[K, P, V]) -> OrdPSQ[K, 
 
 
 def unsafeMapMonotonic(
-    func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any), queue: OrdPSQ[T.Any, T.Any, T.Any]
+    func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any),
+    queue: OrdPSQ[T.Any, T.Any, T.Any],
 ) -> OrdPSQ[T.Any, T.Any, T.Any] =
     """
     unsafeMapMonotonic :: (k -> p -> v -> (q, w)) -> OrdPSQ k p v -> OrdPSQ k q w

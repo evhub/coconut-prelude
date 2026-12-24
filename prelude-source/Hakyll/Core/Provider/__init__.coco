@@ -32,7 +32,9 @@ from prelude.Hakyll.Core.Store import Store
 
 @do
 async def newProvider(
-    store: Store, ignore: str -> IO[bool], directory: str
+    store: Store,
+    ignore: str -> IO[bool],
+    directory: str,
 ) -> IO[(Provider; T.List[Identifier])]:
     """
     newProvider :: Store -> (FilePath -> IO Bool) -> FilePath -> IO (Provider, [Identifier])

@@ -217,7 +217,8 @@ def _tag_size(variants: T.Tuple[T.Any, ...]) -> int =
 
 def _put_data(fmt: _Format, owner: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> Put =
     putBuilder(_fixed(size, "big", False, variants.index(cls))) `_then` _put_all(
-        _put(fmt, getattr(x, name), tp) for name, tp in field_types(cls, args, owner).items()
+        _put(fmt, getattr(x, name), tp)
+        for name, tp in field_types(cls, args, owner).items()
     ) where:
         cls: T.Any = type(x)
         variants = _variants(cls)
@@ -292,7 +293,9 @@ case def _get_as:
             fmt, _arg(args, 1)
         ).__fmap__(Right)
     )
-    case(fmt, ==_Fraction, _) = _get_all(fmt, [int, int]).__fmap__(def ((n, d)) => _Fraction(n, d))
+    case(fmt, ==_Fraction, _) = _get_all(fmt, [int, int]).__fmap__(
+        def ((n, d)) => _Fraction(n, d)
+    )
     case(fmt, ==tuple, (tp, ==Ellipsis)) = _get_elems(fmt, tp).__fmap__(tuple)
     case(fmt, ==tuple, args) = _get_all(fmt, args).__fmap__(tuple)
     case(fmt, ==NonEmpty, args) = _get_elems(fmt, _arg(args, 0)).__bind__(_get_nonempty)
@@ -415,7 +418,10 @@ def decode[A](tp: TypeForm[A], bs: bytes) -> A =
     runGet(get(tp), bs)
 
 
-def decodeOrFail[A](tp: TypeForm[A], bs: bytes) -> Either[(bytes; int; str), (bytes; int; A)] =
+def decodeOrFail[A](
+    tp: TypeForm[A],
+    bs: bytes,
+) -> Either[(bytes; int; str), (bytes; int; A)] =
     """
     decodeOrFail :: Binary a => ByteString -> Either (ByteString, ByteOffset, String) (ByteString, ByteOffset, a)
     -- the unused input, how much was used, and the error or the result
@@ -445,7 +451,9 @@ def decodeFileOrFail[A](tp: TypeForm[A], path: str) -> IO[Either[(int; str), A]]
 
 
 case def _file_result:
-    type(result: Either[(bytes; int; str), (bytes; int; T.Any)]) -> Either[(int; str), T.Any]
+    type(
+        result: Either[(bytes; int; str), (bytes; int; T.Any)],
+    ) -> Either[(int; str), T.Any]
     case(Left((_, offset, msg))) = Left((offset, msg))
     case(Right((_, _, x))) = Right(x)
 

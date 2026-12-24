@@ -107,7 +107,7 @@ data InvalidDecoder(invalidDecoderExpected: Expr, invalidDecoderExpression: Expr
         "Error: Invalid Dhall.Decoder\n\nThe Decoder provided has the expected dhall type:\n\n"
         + f"↳ {\pretty(self.invalidDecoderExpected)}\n\n"
         + "and it couldn't extract a value from the expression:\n\n"
-        + f"↳ {\pretty(self.invalidDecoderExpression)}"
+        + rf"↳ {\pretty(self.invalidDecoderExpression)}"
     )
 
 
@@ -195,7 +195,9 @@ def accepts(expected: Expr, actual: Expr) -> bool =
 case def _accepts:
     type(expected: Expr, actual: Expr) -> bool
     case(Builtin("_"), _) = True
-    case(Op("?", left, right), actual) = _accepts(left, actual) or _accepts(right, actual)
+    case(Op("?", left, right), actual) = _accepts(left, actual) or _accepts(
+        right, actual
+    )
     case(expected, actual) =
         type(expected) is type(actual) and _outline(expected) == _outline(actual) and all(
             map(_accepts, _parts(expected), _parts(actual))
@@ -209,7 +211,9 @@ case def _parts:
     """What's in a type, in the order of its fields' names."""
     type(e: Expr) -> Expr[]
     case(Record(fields)) = [fields[name] for name in sorted(fields)]
-    case(Union(fields)) = [tp for _, tp in sorted(fields.items(), key=.[0]) if tp is not None]
+    case(Union(fields)) = [
+        tp for _, tp in sorted(fields.items(), key=.[0]) if tp is not None
+    ]
     case(e) = subExpressions(e)
 
 
@@ -352,7 +356,9 @@ def nonEmpty[A](decoder: Decoder[A]) -> Decoder[NonEmpty[A]] =
     """
     Decoder(
         whole.extract ..> andThen$(?, xs => (
-            Success(NonEmpty(xs[0], xs[1:])) if xs else extractError("Error: a NonEmpty can't be an empty list")
+            Success(NonEmpty(xs[0], xs[1:]))
+            if xs
+            else extractError("Error: a NonEmpty can't be an empty list")
         )),
         whole.expected,
     ) where:
@@ -374,7 +380,9 @@ def setFromDistinctList[A](decoder: Decoder[A]) -> Decoder[T.FrozenSet[A]] =
     Decoder(
         whole.extract ..> andThen$(?, xs => (
             Success(frozenset(xs)) if len(frozenset(xs)) == len(xs)
-            else extractError(f"Error: duplicate elements in a set: {', '.join(sorted({repr(x) for x in xs if xs.count(x) > 1}))}")
+            else extractError(
+                f"Error: duplicate elements in a set: {', '.join(sorted({repr(x) for x in xs if xs.count(x) > 1}))}"
+            )
         )),
         whole.expected,
     ) where:
@@ -432,7 +440,8 @@ localTime: Decoder[LocalTime] = fields(
 
 #: zonedTime :: Decoder ZonedTime
 zonedTime: Decoder[ZonedTime] = fields(
-    {"date": day, "time": timeOfDay, "timeZone": timeZone}, (def ([date, time, zone]) => ZonedTime(LocalTime(date, time), zone))
+    {"date": day, "time": timeOfDay, "timeZone": timeZone},
+    (def ([date, time, zone]) => ZonedTime(LocalTime(date, time), zone)),
 )
 
 #: utcTime :: Decoder UTCTime
@@ -494,12 +503,18 @@ case def _fitted:
         if n < 0:
             raise ExtractErrors([ExtractionError(f"Error: {n} isn't a Natural")])
         return NaturalLit(n)
-    case(App(Builtin("List"), tp), ListLit(None, items)) = ListLit(None, tuple(_fitted(tp, x) for x in items))
+    case(App(Builtin("List"), tp), ListLit(None, items)) = ListLit(
+        None, tuple(_fitted(tp, x) for x in items)
+    )
     case(App(Builtin("List"), _) as tp, ListLit(_, _)) = ListLit(tp, ())
     case(App(Builtin("Optional"), tp), Some(x)) = Some(_fitted(tp, x))
     case(App(Builtin("Optional"), tp), _) = App(Builtin("None"), tp)
-    case(Record(types), RecordLit(xs)) = RecordLit({name: _fitted(types[name], x) for name, x in xs.items()})
-    case(Union(types) as tp, App(Field(_, name), x)) = App(Field(tp, name), _fitted(T.cast(Expr, types[name]), x))
+    case(Record(types), RecordLit(xs)) = RecordLit(
+        {name: _fitted(types[name], x) for name, x in xs.items()}
+    )
+    case(Union(types) as tp, App(Field(_, name), x)) = App(
+        Field(tp, name), _fitted(T.cast(Expr, types[name]), x)
+    )
     case(Union(_) as tp, Field(_, name)) = Field(tp, name)
     case(_, e) = e
 
@@ -524,7 +539,10 @@ data RecordDecoder[A](
         self.decoders, self.make ..> func
     )
 
-    def __ap__(self, other: RecordDecoder[T.Any]) -> RecordDecoder[T.Any] = RecordDecoder(
+    def __ap__(
+        self,
+        other: RecordDecoder[T.Any],
+    ) -> RecordDecoder[T.Any] = RecordDecoder(
         {**self.decoders, **other.decoders},
         xs => T.cast(T.Any, self.make(xs))(other.make(xs)),
     )
@@ -603,7 +621,9 @@ def _encoder(
 ) -> Encoder[T.Any] = Encoder(embed, declared)
 
 
-def _written_time(t: TimeOfDay) -> Expr = TimeLiteral(t.todHour, t.todMin, int(t.todSec // 1), digits.rstrip("0")) where:
+def _written_time(t: TimeOfDay) -> Expr = TimeLiteral(
+    t.todHour, t.todMin, int(t.todSec // 1), digits.rstrip("0")
+) where:
     digits = f"{int(_Fraction(t.todSec) % 1 * 10 ** 12):012}"
 
 
@@ -639,7 +659,10 @@ def _encoded_fields(
     )
 
 
-def _encoded_alternatives(encoders: T.Mapping[str, Encoder[T.Any]?], split: T.Any -> (str; T.Any)) -> Encoder[T.Any]:
+def _encoded_alternatives(
+    encoders: T.Mapping[str, Encoder[T.Any]?],
+    split: T.Any -> (str; T.Any),
+) -> Encoder[T.Any]:
     """An encoder of a union, from an encoder for each alternative, and what gives a value's name, and what's in it."""
     declared = Union(
         {
@@ -667,11 +690,18 @@ data RecordEncoder[A](encoders: T.Mapping[str, Encoder[T.Any]], split: A -> T.An
 
         recordEncoder(encodeField(str, "host") >*< encodeField(int, "port"))     # an encoder of pairs
     """
-    def __contramap__(self, func: T.Any -> T.Any) -> RecordEncoder[T.Any] = RecordEncoder(
+    def __contramap__(
+        self,
+        func: T.Any -> T.Any,
+    ) -> RecordEncoder[T.Any] = RecordEncoder(
         self.encoders, func ..> self.split
     )
 
-    def __divide__(self, func: T.Any -> (T.Any; T.Any), other: RecordEncoder[T.Any]) -> RecordEncoder[T.Any] =
+    def __divide__(
+        self,
+        func: T.Any -> (T.Any; T.Any),
+        other: RecordEncoder[T.Any],
+    ) -> RecordEncoder[T.Any] =
         RecordEncoder(
             {**self.encoders, **other.encoders},
             func ..> (def ((x, y)) => [*self.split(x), *other.split(y)]),
@@ -709,7 +739,10 @@ def (x: RecordEncoder[T.Any]) >*< (y: RecordEncoder[T.Any]) -> RecordEncoder[T.A
     divided(x, y)
 
 
-data UnionEncoder[A](encoders: T.Mapping[str, Encoder[T.Any]?], split: A -> (str; T.Any)):
+data UnionEncoder[A](
+    encoders: T.Mapping[str, Encoder[T.Any]?],
+    split: A -> (str; T.Any),
+):
     """
     newtype UnionEncoder a
     -- alternatives, which >|< joins, and unionEncoder makes an Encoder from:
@@ -738,7 +771,9 @@ def encodeConstructorWith[A](name: str, encoder: Encoder[A]) -> UnionEncoder[A] 
     )
 
 
-def (x: UnionEncoder[T.Any]) >|< (y: UnionEncoder[T.Any]) -> UnionEncoder[Either[T.Any, T.Any]] =
+def (
+    x: UnionEncoder[T.Any],
+) >|< (y: UnionEncoder[T.Any]) -> UnionEncoder[Either[T.Any, T.Any]] =
     """
     (>|<) :: UnionEncoder a -> UnionEncoder b -> UnionEncoder (Either a b)
     """
@@ -863,7 +898,9 @@ _times: T.Dict[T.Any, _Both] = {
 }
 
 _python_types: T.Dict[T.Any, (T.Any; T.Any -> T.Any; T.Any -> T.Any)] = {
-    _datetime.date: (Day, toGregorian ..*> _datetime.date, d => fromGregorian(d.year, d.month, d.day)),
+    _datetime.date: (
+        Day, toGregorian ..*> _datetime.date, d => fromGregorian(d.year, d.month, d.day)
+    ),
     _datetime.time: (TimeOfDay, _to_python_time, _from_python_time),
     _datetime.timezone: (
         TimeZone,
@@ -957,16 +994,25 @@ case def _by_type:
         (maybe_(decoder), _encoded_maybe(encoder)) where:
             decoder, encoder = _both(above, args[0] if args else T.Any)
     case(above, ==T.Union, args if type(None) in args) =
-        (maybe_(decoder).__fmap__(maybe$(None, ident)), _encoded_maybe(encoder).__contramap__(x => nothing if x is None else Just(x))) where:
+        (
+            maybe_(decoder).__fmap__(maybe$(None, ident)),
+            _encoded_maybe(encoder).__contramap__(
+                x => nothing if x is None else Just(x)
+            ),
+        ) where:
             decoder, encoder = _both(
                 above, T.Union[tuple(arg for arg in args if arg is not type(None))]
             )
     case(above, origin, args if origin in _abstract) =
         (_abstract[origin](decoder), _encoded_list(encoder)) where:
             decoder, encoder = _both(above, args[0] if args else T.Any)
-    case(above, ==tuple, (tp, ==...)) = (list_(decoder).__fmap__(tuple), _encoded_list(encoder)) where:
+    case(above, ==tuple, (tp, ==...)) = (
+        list_(decoder).__fmap__(tuple), _encoded_list(encoder)
+    ) where:
         decoder, encoder = _both(above, tp)
-    case(above, ==tuple, args) = _record_of(above, {f"_{i}": arg for i, arg in enumerate(args, 1)}, tuple)
+    case(above, ==tuple, args) = _record_of(
+        above, {f"_{i}": arg for i, arg in enumerate(args, 1)}, tuple
+    )
     case(
         above,
         origin,
@@ -974,13 +1020,17 @@ case def _by_type:
     ) =
         (
             map_(key, value).__fmap__(ident if origin is _abc.Mapping else origin),
-            _encoded_list(_encoded_fields({"mapKey": key_, "mapValue": value_}, ident)).__contramap__(.items()),
+            _encoded_list(
+                _encoded_fields({"mapKey": key_, "mapValue": value_}, ident)
+            ).__contramap__(.items()),
         ) where:
             (key, key_), (value, value_) = [
                 _both(above, arg) for arg in args or (str, T.Any)
             ]
     case(above, ==_abc.Callable, args) = _function(above, args)
-    case(above, ==Either, args) = _generic(InterpretOptions(singletonConstructors=Bare()), above, Either, args)
+    case(above, ==Either, args) = _generic(
+        InterpretOptions(singletonConstructors=Bare()), above, Either, args
+    )
     case(
         above,
         origin,
@@ -1005,8 +1055,12 @@ def _unwritable(tp: T.Any) -> Encoder[T.Any] =
 def _defined(above: _Above, origin: T.Any, args: T.Tuple[T.Any, ...]) -> _Both =
     """What a type defines, and the rest from its fields."""
     (
-        method(origin, "__fromDhall__")() if origin `defines` "__fromDhall__" else others()[0],
-        method(origin, "__toDhall__")() if origin `defines` "__toDhall__" else others()[1],
+        method(
+            origin, "__fromDhall__"
+        )() if origin `defines` "__fromDhall__" else others()[0],
+        method(origin, "__toDhall__")() if origin `defines` "__toDhall__" else others()[
+            1
+        ],
     ) where:
         others = () => _knotted(defaultInterpretOptions, above, origin, args)
 
@@ -1017,7 +1071,10 @@ def _record_of(
     make: T.Any -> T.Any,
 ) -> _Both =
     """A record, and a function from a list of its values."""
-    (fields({name: x for name, (x, _) in both.items()}, make), _encoded_fields({name: x for name, (_, x) in both.items()}, ident)) where:
+    (
+        fields({name: x for name, (x, _) in both.items()}, make),
+        _encoded_fields({name: x for name, (_, x) in both.items()}, ident),
+    ) where:
         both = {name: _both(above, tp) for name, tp in types.items()}
 
 
@@ -1091,7 +1148,10 @@ def _generic(
 
 def _inside(name: str, whole: () -> _Both) -> _Both =
     """A type inside of itself: a variable, whose values are made by another one."""
-    (Decoder(extract, Var(name)), Encoder(x => App(Var(f"make {name}"), whole()[1].embed(x)), Var(name))) where:
+    (
+        Decoder(extract, Var(name)),
+        Encoder(x => App(Var(f"make {name}"), whole()[1].embed(x)), Var(name)),
+    ) where:
         case def extract:
             type(e: Expr) -> Extractor[T.Any]
             case(App(Var(_, 0), x)) = whole()[0].extract(x)
@@ -1146,9 +1206,15 @@ def _knotted(
 
 case def _dynamic:
     type(e: Expr) -> Extractor[T.Any]
-    case(BoolLit(x) or NaturalLit(x) or IntegerLit(x) or DoubleLit(x) or BytesLit(x) or TextLit((), x)) = Success(x)
+    case(
+        BoolLit(x) or NaturalLit(x) or IntegerLit(x) or DoubleLit(x) or BytesLit(
+            x
+        ) or TextLit((), x),
+    ) = Success(x)
     case(ListLit(_, items)) = _collected(map(_dynamic, items))
-    case(RecordLit(xs)) = _collected(map(_dynamic, xs.values())).__fmap__(values => dict(zip(xs, values)))
+    case(RecordLit(xs)) = _collected(map(_dynamic, xs.values())).__fmap__(
+        values => dict(zip(xs, values))
+    )
     case(Some(x)) = _dynamic(x)
     case(App(Builtin("None"), _)) = Success(None)
     case(Field(Union(_), name)) = Success(name)

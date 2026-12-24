@@ -26,7 +26,10 @@ from prelude.Control.Monad.State import State, evalState, modify, runState, stat
 type _Names = T.Tuple[str, ...]
 
 
-def _joined(a: (_Names; _Names), b: (_Names; _Names)) -> (_Names; _Names) = (a[0] + b[0], a[1] + b[1])
+def _joined(
+    a: (_Names; _Names),
+    b: (_Names; _Names),
+) -> (_Names; _Names) = (a[0] + b[0], a[1] + b[1])
 
 
 data SourceMap(unSourceMap: frozendict[SourcePos, (_Names; _Names)] = frozendict()):
@@ -206,7 +209,10 @@ class WithSourceMap:
 
     @classmethod
     def __taskList__(
-        cls, listType: ListType, spacing: ListSpacing, items: T.List[(bool; WithSourceMap)]
+        cls,
+        listType: ListType,
+        spacing: ListSpacing,
+        items: T.List[(bool; WithSourceMap)],
     ) -> WithSourceMap =
         cls(_list_of([item for _, item in items]).__fmap__(xs => (
             method(cls._inner, "__taskList__")(
@@ -216,7 +222,9 @@ class WithSourceMap:
 
     @classmethod
     def __definitionList__(
-        cls, spacing: ListSpacing, items: T.List[(WithSourceMap; T.List[WithSourceMap])]
+        cls,
+        spacing: ListSpacing,
+        items: T.List[(WithSourceMap; T.List[WithSourceMap])],
     ) -> WithSourceMap =
         cls(_list_of([term for term, _ in items]).__bind__(terms => (
             _table_of([definitions for _, definitions in items]).__fmap__(

@@ -195,7 +195,9 @@ def merge[A](track1: Track[A], track2: Track[A]) -> Track[A]:
     merge :: (Num a, Ord a) => Track a -> Track a -> Track a
     -- both tracks as one
     """
-    timed: T.List[(T.Any; Message)] = [*toAbsTime(removeTrackEnds(track1)), *toAbsTime(removeTrackEnds(track2))]
+    timed: T.List[(T.Any; Message)] = [
+        *toAbsTime(removeTrackEnds(track1)), *toAbsTime(removeTrackEnds(track2))
+    ]
     both = sorted(timed, key=.[0])
     return [*fromAbsTime(both), (T.cast(A, 0), TrackEnd())]
 
@@ -334,7 +336,11 @@ def buildTrack(track: Track[Ticks]) -> Builder:
     """
     buildTrack :: Track Ticks -> Builder
     """
-    contents = toLazyByteString(foldMap((def ((when, message)) => _var_len(when) <> buildMessage(message)), track))
+    contents = toLazyByteString(
+        foldMap(
+            (def ((when, message)) => _var_len(when) <> buildMessage(message)), track
+        )
+    )
     return byteString(b"MTrk") <> word32BE(len(contents)) <> byteString(contents)
 
 

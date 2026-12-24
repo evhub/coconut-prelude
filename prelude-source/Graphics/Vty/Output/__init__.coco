@@ -262,7 +262,9 @@ case def _cursor:
 def _clamp(last: int, n: int) -> int = max(0, min(last, n))
 
 
-def _move(context: DisplayContext, x: int, y: int) -> bytes = context.writeMoveCursor(_clamp(w - 1, x), _clamp(h - 1, y)) where:
+def _move(context: DisplayContext, x: int, y: int) -> bytes = context.writeMoveCursor(
+    _clamp(w - 1, x), _clamp(h - 1, y)
+) where:
     w, h = context.contextRegion
 
 

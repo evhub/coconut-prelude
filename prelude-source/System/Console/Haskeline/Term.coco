@@ -391,7 +391,13 @@ class Terminal:
 # Running commands:
 
 
-data Waiting(shown: LineChars, editor: Editor, line: (str; str), next: T.Any -> CmdM[T.Any], keys: T.Tuple[Key, ...]):
+data Waiting(
+    shown: LineChars,
+    editor: Editor,
+    line: (str; str),
+    next: T.Any -> CmdM[T.Any],
+    keys: T.Tuple[Key, ...],
+):
     """A command that needs to know how the line can be completed."""
 
 
@@ -408,7 +414,12 @@ case def _ring:
 
 case def _drawn:
     """What to send to the terminal for an effect, and the line that's shown after it."""
-    type(effect: Effect, prefix: Prefix, shown: LineChars, editor: Editor) -> (str; LineChars)
+    type(
+        effect: Effect,
+        prefix: Prefix,
+        shown: LineChars,
+        editor: Editor,
+    ) -> (str; LineChars)
     case(LineChange(change), prefix, shown, editor):
         line = change(prefix)
         return (drawLineDiff(editor.size[0], shown, line), line)

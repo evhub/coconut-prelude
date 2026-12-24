@@ -141,7 +141,11 @@ def openSocket(info: AddrInfo) -> IO[Socket] =
     socket(info.addrFamily, info.addrSocketType, info.addrProtocol)
 
 
-def socketPair(family: Family, kind: SocketType, protocol: ProtocolNumber) -> IO[(Socket; Socket)] =
+def socketPair(
+    family: Family,
+    kind: SocketType,
+    protocol: ProtocolNumber,
+) -> IO[(Socket; Socket)] =
     """
     socketPair :: Family -> SocketType -> ProtocolNumber -> IO (Socket, Socket)
     -- two that are connected to each other; the family is usually AF_UNIX

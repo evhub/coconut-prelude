@@ -265,7 +265,9 @@ def testGroup(name: TestName, trees: TestTree$[]) -> TestTree =
 
 def _with_mode(outer: ExecutionMode, name: TestName, trees: TestTree$[]) -> TestTree =
     """A group with an execution mode, which the groups inside it don't have."""
-    in_mode(outer, testGroup(name, map(in_mode$(Independent(InParallel())), trees))) where:
+    in_mode(
+        outer, testGroup(name, map(in_mode$(Independent(InParallel())), trees))
+    ) where:
         def in_mode(mode, tree) = PlusTestOptions(setOption$(mode), tree)
 
 
@@ -442,7 +444,11 @@ def _just(tree: Maybe[_Located]) -> _Located = maybe(
 
 case def _select_all:
     """_select for the trees in a group."""
-    type(forced: bool, mode: ExecutionMode, trees: _Located[]) -> (bool; T.List[_Located])
+    type(
+        forced: bool,
+        mode: ExecutionMode,
+        trees: _Located[],
+    ) -> (bool; T.List[_Located])
     case(forced, Dependent(_), trees) =
         # (from the last to the first, since each depends on those before it)
         results = list(scan(

@@ -61,7 +61,9 @@ def subRegex(regex: Regex, s: str, replacement: str) -> str =
     -- replaces every match. In the replacement, \\1 is the first group, \\2 the
     --  second, and so on, \\0 is the whole match, and \\\\ is a backslash
     """
-    "".join(flatten(zip_longest(_between(regex, s), new, fillvalue=""))) if s else "" where:
+    (
+        "".join(flatten(zip_longest(_between(regex, s), new, fillvalue=""))) if s else ""
+    ) where:
         new = [
             _filled(replacement, [text for text, _ in elems(texts)])
             for texts in matchAllText(regex, s)
@@ -73,7 +75,9 @@ _reference = makeRegex(r"\\(\\|[0-9]+)")
 
 def _filled(replacement: str, groups: str[]) -> str =
     """The replacement, with the groups that it refers to."""
-    "".join(flatten(zip_longest(_between(_reference, replacement), new, fillvalue=""))) where:
+    "".join(
+        flatten(zip_longest(_between(_reference, replacement), new, fillvalue=""))
+    ) where:
         new = [
             "\\" if ref == "\\" else groups[int(ref)] for ref in _references(replacement)
         ]

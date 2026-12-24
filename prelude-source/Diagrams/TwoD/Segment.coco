@@ -96,7 +96,10 @@ case def _flat:
 
 
 def _guesses(
-    s1: FixedSegment, s2: FixedSegment, range1: (float; float), range2: (float; float)
+    s1: FixedSegment,
+    s2: FixedSegment,
+    range1: (float; float),
+    range2: (float; float),
 ) -> T.List[(float; float)]:
     """Places on two segments where pieces of them that are about straight might cross."""
     left1, right1, bottom1, top1 = _box(s1)
@@ -118,18 +121,29 @@ def _guesses(
 
 
 def _refined(
-    eps: float, s1: FixedSegment, s2: FixedSegment, guess: (float; float)
+    eps: float,
+    s1: FixedSegment,
+    s2: FixedSegment,
+    guess: (float; float),
 ) -> ((float; float; Point))? =
     """Where two segments cross, found by Newton's method from a guess, if they do near there."""
     (
-        (t, u, p) if _apart(p, s2.__atParam__(u)) <= eps and _in_range(t) and _in_range(u) else None
+        (t, u, p)
+        if _apart(p, s2.__atParam__(u)) <= eps and _in_range(t) and _in_range(u)
+        else None
     ) where:
         t, u = _newton(eps, s1, s2, guess, 40)
         p = s1.__atParam__(t)
 
 
 case def _newton:
-    type(eps: float, s1: FixedSegment, s2: FixedSegment, guess: (float; float), tries: int) -> (float; float)
+    type(
+        eps: float,
+        s1: FixedSegment,
+        s2: FixedSegment,
+        guess: (float; float),
+        tries: int,
+    ) -> (float; float)
     case(_, _, _, guess, tries if tries == 0) = guess
     case(eps, s1, s2, (t, u), tries):
         off = s2.__atParam__(u).unP - s1.__atParam__(t).unP
@@ -151,7 +165,11 @@ case def lineSegment:
     -- where a line crosses a segment: how many times its vector that is
     --  along the line, where it is on the segment, and the point
     """
-    type(eps: float, line: Located[Vector], segment: FixedSegment) -> T.List[(float; float; Point)]
+    type(
+        eps: float,
+        line: Located[Vector],
+        segment: FixedSegment,
+    ) -> T.List[(float; float; Point)]
     case(_, Located(P(p), v), FLinear(P(q0), P(q1)) as segment):
         w, off = q1 - q0, q0 - p
         det = cross2(v, w)

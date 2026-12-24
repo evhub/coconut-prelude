@@ -38,7 +38,13 @@ union SimpleDocTree:
 
 def _concat(trees: T.Any) -> SimpleDocTree =
     """The trees in a reversed cons list, in order."""
-    STEmpty() if not in_order else in_order[0] if len(in_order) == 1 else STConcat(in_order) where:
+    (
+        STEmpty()
+        if not in_order
+        else in_order[0]
+        if len(in_order) == 1
+        else STConcat(in_order)
+    ) where:
         in_order = (trees |> iterate$(.[1]) |> takewhile$(bool) |> map$(.[0]) |> tuple)[
             ::-1
         ]

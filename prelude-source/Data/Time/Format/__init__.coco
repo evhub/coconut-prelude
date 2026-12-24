@@ -188,7 +188,9 @@ case def _parts:
     case(t `isinstance` UTCTime) = _parts(utcToZonedTime(utc, t))
     # (Python's own times, which System.Directory's functions give)
     case(t `isinstance` _datetime.datetime if t.tzinfo is None) = _parts(_local(t))
-    case(t `isinstance` _datetime.datetime) = _parts(ZonedTime(_local(t), TimeZone(minutes, False, t.tzname() or ""))) where:
+    case(t `isinstance` _datetime.datetime) = _parts(
+        ZonedTime(_local(t), TimeZone(minutes, False, t.tzname() or ""))
+    ) where:
         minutes = round((t.utcoffset() or _datetime.timedelta()).total_seconds() / 60)
     case(t `isinstance` _datetime.date) = _parts(fromGregorian(t.year, t.month, t.day))
     case(t `isinstance` _datetime.time) = _parts(_tod_of(t))
@@ -276,7 +278,9 @@ def _count(t: _Duration, unit: int, per: int?) -> _Num =
 
 
 def _decimal_seconds(pico: int) -> _Text =
-    _Text(("-" if pico < 0 else "") + f"{seconds}.{rest:012d}".rstrip("0").rstrip(".")) where:
+    _Text(
+        ("-" if pico < 0 else "") + f"{seconds}.{rest:012d}".rstrip("0").rstrip(".")
+    ) where:
         seconds, rest = divmod(abs(pico), _PICO)
 
 
@@ -336,7 +340,11 @@ case def _expand:
     case(m, _, _ if m.group(4) == "%") = "%"
     case(m, _, _ if m.group(4) == "t") = "\t"
     case(m, _, _ if m.group(4) == "n") = "\n"
-    case(m, locale, t `isinstance` _Duration if m.group(3) + m.group(4) in _duration_specs) = _render(
+    case(
+        m,
+        locale,
+        t `isinstance` _Duration if m.group(3) + m.group(4) in _duration_specs
+    ) = _render(
         _duration_specs[m.group(3) + m.group(4)](t), m.group(1), m.group(2), locale, t
     )
     case(m, locale, Month(_) as month if m.group(4) in _month_specs) = _render(
@@ -435,7 +443,12 @@ def _expand_subs(locale: TimeLocale, fmt: str) -> str =
 def _format_re(locale: TimeLocale, fmt: str) -> (str; T.List[str]) =
     """A regular expression for fmt, and the specifier letter of each of its groups."""
     res = _parse_res(locale)
-    pieces: T.List[(str; str?)] = [_piece(m, res) for m in _re.finditer(r"%[-_0^#]?\d*E?.|\s+|[^%\s]+", _expand_subs(locale, fmt), _re.DOTALL)]
+    pieces: T.List[(str; str?)] = [
+        _piece(m, res)
+        for m in _re.finditer(
+            r"%[-_0^#]?\d*E?.|\s+|[^%\s]+", _expand_subs(locale, fmt), _re.DOTALL
+        )
+    ]
     ("".join(r for r, _ in pieces), [c for _, c in pieces if c is not None])
 
 
@@ -480,7 +493,9 @@ case def _zone:
 case def _year:
     type(fields: T.Dict[str, str]) -> int
     case(fields if "Y" in fields) = int(fields["Y"])
-    case(fields if "y" in fields) = int(fields.get("C", "19" if int(fields["y"]) >= 69 else "20")) * 100 + int(
+    case(
+        fields if "y" in fields
+    ) = int(fields.get("C", "19" if int(fields["y"]) >= 69 else "20")) * 100 + int(
         fields["y"]
     )
     case(fields if "C" in fields) = int(fields["C"]) * 100
@@ -594,7 +609,12 @@ def _fields(
     )
 
 
-def _parse(tp: T.Any, accept_ws: bool, locale: TimeLocale, pairs: (str; str)$[]) -> Maybe =
+def _parse(
+    tp: T.Any,
+    accept_ws: bool,
+    locale: TimeLocale,
+    pairs: (str; str)$[],
+) -> Maybe =
     """What all the formats and the strings they parse describe together."""
     traverse$(pair => _fields(accept_ws, locale, *pair))(list(pairs)) `bind` (
         found => _build(
@@ -643,7 +663,12 @@ def _no_parse(s: str) -> T.NoReturn:
     raise ValueError(f"parseTimeOrError: no parse of {s!r}")
 
 
-def parseTimeMultipleM(tp: T.Any, accept_ws: bool, locale: TimeLocale, pairs: (str; str)$[]) -> T.Any =
+def parseTimeMultipleM(
+    tp: T.Any,
+    accept_ws: bool,
+    locale: TimeLocale,
+    pairs: (str; str)$[],
+) -> T.Any =
     """
     parseTimeMultipleM :: (MonadFail m, ParseTime t) => Bool -> TimeLocale -> [(String, String)] -> m t
     -- parses several (format, input) pairs that each give part of the time
@@ -652,7 +677,13 @@ def parseTimeMultipleM(tp: T.Any, accept_ws: bool, locale: TimeLocale, pairs: (s
     pure(result.x) if result `isinstance` Just else fail("parseTimeMultipleM: no parse")
 
 
-def readSTime(tp: T.Any, accept_ws: bool, locale: TimeLocale, fmt: str, s: str) -> T.List[(T.Any; str)] =
+def readSTime(
+    tp: T.Any,
+    accept_ws: bool,
+    locale: TimeLocale,
+    fmt: str,
+    s: str,
+) -> T.List[(T.Any; str)] =
     """
     readSTime :: ParseTime t => Bool -> TimeLocale -> String -> ReadS t
     -- parses the start of s (with leading whitespace, if accept_ws), giving

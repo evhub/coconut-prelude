@@ -119,7 +119,12 @@ data SubM[A](runSubM: (Context, TemplateCache) -> (A; _Pieces)) from Monadic[A]:
     def __repr__(self) -> str = "<SubM>"
 
 
-def _then(m: SubM[T.Any], func: T.Any -> T.Any, ctx: Context, partials: TemplateCache) -> (T.Any; _Pieces) =
+def _then(
+    m: SubM[T.Any],
+    func: T.Any -> T.Any,
+    ctx: Context,
+    partials: TemplateCache,
+) -> (T.Any; _Pieces) =
     (y, before :: after) where:
         x, before = m.runSubM(ctx, partials)
         y, after = asSubM(func(x)).runSubM(ctx, partials)
@@ -186,7 +191,11 @@ def _lambda(func: T.Any) -> STree -> SubM[STree] = body => SubM((ctx, partials) 
     takes_context = len(_inspect.signature(func).parameters) > 1
 
 
-def _run_lambda(result: T.Any, ctx: Context, partials: TemplateCache) -> (STree; _Pieces) =
+def _run_lambda(
+    result: T.Any,
+    ctx: Context,
+    partials: TemplateCache,
+) -> (STree; _Pieces) =
     (_as_tree(x), pieces) where:
         x, pieces = asSubM(
             SubM.__pure__(result) if result `isinstance` (str, list) else result

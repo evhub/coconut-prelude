@@ -118,13 +118,19 @@ case def vertJoin:
 
 
 def _to_height(height: int, image: Image) -> Image =
-    image if missing <= 0 else VertJoin(image, BGFill(width, missing), width, height) where:
+    (
+        image if missing <= 0 else VertJoin(image, BGFill(width, missing), width, height)
+    ) where:
         missing = height - imageHeight(image)
         width = imageWidth(image)
 
 
 def _to_width(width: int, image: Image) -> Image =
-    image if missing <= 0 else HorizJoin(image, BGFill(missing, height), width, height) where:
+    (
+        image
+        if missing <= 0
+        else HorizJoin(image, BGFill(missing, height), width, height)
+    ) where:
         missing = width - imageWidth(image)
         height = imageHeight(image)
 
@@ -148,7 +154,9 @@ def ppImageStructure(image: Image) -> str =
     _structure(0, image)
 
 
-def _structure(depth: int, image: Image) -> str = "  " * depth + "\n".join([shown, *map(_structure$(depth + 1), parts)]) where:
+def _structure(depth: int, image: Image) -> str = "  " * depth + "\n".join(
+    [shown, *map(_structure$(depth + 1), parts)]
+) where:
     shown, parts = _parts(image)
 
 

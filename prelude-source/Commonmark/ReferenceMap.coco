@@ -39,7 +39,9 @@ def insertReference(name: str, x: T.Any, refs: ReferenceMap) -> ReferenceMap =
     insertReference :: Typeable a => Text -> a -> ReferenceMap -> ReferenceMap
     -- which goes after any others with the same label
     """
-    ReferenceMap(refs.unReferenceMap | {key: refs.unReferenceMap.get(key, ()) + (x,)}) where:
+    ReferenceMap(
+        refs.unReferenceMap | {key: refs.unReferenceMap.get(key, ()) + (x,)}
+    ) where:
         key = _normal(name)
 
 

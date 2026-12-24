@@ -206,7 +206,14 @@ def renderOrders(
 # From drawings to shapes:
 
 
-data _Context(size: (int; int), dpi: Dpi, pixelType: T.Any, texture: Texture[T.Any], trans: Transformation, mask: Mask | None):
+data _Context(
+    size: (int; int),
+    dpi: Dpi,
+    pixelType: T.Any,
+    texture: Texture[T.Any],
+    trans: Transformation,
+    mask: Mask | None,
+):
     """What's around a command."""
 
 

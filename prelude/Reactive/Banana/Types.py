@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9f43c8ac
+# __coconut_hash__ = 0xb8edf6a5
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Reactive/Banana/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -59,7 +59,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -257,7 +257,7 @@ if TYPE_CHECKING:  #114 (line in Coconut source)
 
 else:  #114 (line in Coconut source)
     @_coconut_tco  #114 (line in Coconut source)
-    @_coconut_match_params('2 func, x, y', {"func": '_coconut.typing.Callable[[T.Any, T.Any], T.Any]', "x": 'Maybe[T.Any]', "y": 'Maybe[T.Any]', "return": 'Maybe[T.Any]'})  #115 (line in Coconut source)
+    @_coconut_match_params('2 func, x, y', {"func": '_coconut.typing.Callable[[T.Any, T.Any], T.Any]', "x": 'Maybe[T.Any]', "y": 'Maybe[T.Any]', "return": 'Maybe[T.Any]'})  #114 (line in Coconut source)
     def _both(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #114 (line in Coconut source)
 
         _coconut_match_check_0 = False  # type: _coconut.bool  #114 (line in Coconut source)
@@ -312,7 +312,7 @@ else:  #114 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #114 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _both:', _coconut_match_args, _coconut_match_kwargs)  #114 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _both', _coconut_match_args, _coconut_match_kwargs)  #114 (line in Coconut source)
 
 
 
@@ -612,29 +612,32 @@ class Network():  #226 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #274 (line in Coconut source)
 
 @_coconut_tco  #277 (line in Coconut source)
-def _changes(step: Step, seen: _coconut.typing.Sequence[Latch[T.Any]], changes: _coconut.typing.Sequence[(_coconut.typing.Tuple[Latch[T.Any], T.Any])]) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[Latch[T.Any], T.Any])]:  #277 (line in Coconut source)
-    """What each latch changes to, also those that are made while that's worked out."""  #278 (line in Coconut source)
+def _changes(  #277 (line in Coconut source)
+    step: Step,  #278 (line in Coconut source)
+    seen: _coconut.typing.Sequence[Latch[T.Any]],  #279 (line in Coconut source)
+    changes: _coconut.typing.Sequence[(_coconut.typing.Tuple[Latch[T.Any], T.Any])]) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[Latch[T.Any], T.Any])]:  #280 (line in Coconut source)
+    """What each latch changes to, also those that are made while that's worked out."""  #282 (line in Coconut source)
     while True:  #277 (line in Coconut source)
-        latches = [  #279 (line in Coconut source)
-            latch  #280 (line in Coconut source)
-            for latch in list(step.network.latches)  #281 (line in Coconut source)
-            if all((latch is not known for known in seen))]  #282 (line in Coconut source)
-        if not latches:  #284 (line in Coconut source)
-            return changes  #285 (line in Coconut source)
-        found = [  #286 (line in Coconut source)
-            (latch, change.x)  #287 (line in Coconut source)
-            for latch in latches  #288 (line in Coconut source)
-            for change in [latch.change(step),] if  #289 (line in Coconut source)
-            (isinstance)(change, Just)]  #290 (line in Coconut source)
-        try:  #292 (line in Coconut source)
-            _coconut_tre_check_0 = _changes is _coconut_recursive_func_0  #292 (line in Coconut source)
-        except _coconut.NameError:  #292 (line in Coconut source)
-            _coconut_tre_check_0 = False  #292 (line in Coconut source)
-        if _coconut_tre_check_0:  #292 (line in Coconut source)
-            (step, seen, changes,) = (step, (*seen, *latches), (*changes, *found),)  #292 (line in Coconut source)
-            continue  #292 (line in Coconut source)
-        else:  #292 (line in Coconut source)
-            return _coconut_tail_call_of(_changes)(step, (*seen, *latches), (*changes, *found))  #292 (line in Coconut source)
+        latches = [  #283 (line in Coconut source)
+            latch  #284 (line in Coconut source)
+            for latch in list(step.network.latches)  #285 (line in Coconut source)
+            if all((latch is not known for known in seen))]  #286 (line in Coconut source)
+        if not latches:  #288 (line in Coconut source)
+            return changes  #289 (line in Coconut source)
+        found = [  #290 (line in Coconut source)
+            (latch, change.x)  #291 (line in Coconut source)
+            for latch in latches  #292 (line in Coconut source)
+            for change in [latch.change(step),] if  #293 (line in Coconut source)
+            (isinstance)(change, Just)]  #294 (line in Coconut source)
+        try:  #296 (line in Coconut source)
+            _coconut_tre_check_0 = _changes is _coconut_recursive_func_0  #296 (line in Coconut source)
+        except _coconut.NameError:  #296 (line in Coconut source)
+            _coconut_tre_check_0 = False  #296 (line in Coconut source)
+        if _coconut_tre_check_0:  #296 (line in Coconut source)
+            (step, seen, changes,) = (step, (*seen, *latches), (*changes, *found),)  #296 (line in Coconut source)
+            continue  #296 (line in Coconut source)
+        else:  #296 (line in Coconut source)
+            return _coconut_tail_call_of(_changes)(step, (*seen, *latches), (*changes, *found))  #296 (line in Coconut source)
         return None  #277 (line in Coconut source)
 
 
@@ -646,137 +649,137 @@ _coconut_recursive_func_0 = _changes  #277 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_changes)  #277 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #298 (line in Coconut source)
-if TYPE_CHECKING:  #298 (line in Coconut source)
-    class _coconut_data_fields_Moment(_coconut.typing.Tuple['ReaderT[Step, IO, _coconut_typevar_A_6]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_6]):  #298 (line in Coconut source)
-        __match_args__ = ('unMoment',)  #298 (line in Coconut source)
-        def __new__(cls, unMoment: 'ReaderT[Step, IO, _coconut_typevar_A_6]'):  #298 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #298 (line in Coconut source)
-        @_coconut.property  #298 (line in Coconut source)
-        def unMoment(self) -> 'ReaderT[Step, IO, _coconut_typevar_A_6]':  #298 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #298 (line in Coconut source)
-else:  #298 (line in Coconut source)
-    class _coconut_data_fields_Moment(_coconut.typing.NamedTuple("Moment", [("unMoment", 'ReaderT[Step, IO, _coconut_typevar_A_6]')]), _coconut.typing.Generic[_coconut_typevar_A_6]):  #298 (line in Coconut source)
-        __slots__ = ()  #298 (line in Coconut source)
-class Moment(_coconut_data_fields_Moment[_coconut_typevar_A_6], MonadNewtype[_coconut_typevar_A_6], _coconut.typing.Generic[_coconut_typevar_A_6]):  #298 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #302 (line in Coconut source)
+if TYPE_CHECKING:  #302 (line in Coconut source)
+    class _coconut_data_fields_Moment(_coconut.typing.Tuple['ReaderT[Step, IO, _coconut_typevar_A_6]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_6]):  #302 (line in Coconut source)
+        __match_args__ = ('unMoment',)  #302 (line in Coconut source)
+        def __new__(cls, unMoment: 'ReaderT[Step, IO, _coconut_typevar_A_6]'):  #302 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #302 (line in Coconut source)
+        @_coconut.property  #302 (line in Coconut source)
+        def unMoment(self) -> 'ReaderT[Step, IO, _coconut_typevar_A_6]':  #302 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #302 (line in Coconut source)
+else:  #302 (line in Coconut source)
+    class _coconut_data_fields_Moment(_coconut.typing.NamedTuple("Moment", [("unMoment", 'ReaderT[Step, IO, _coconut_typevar_A_6]')]), _coconut.typing.Generic[_coconut_typevar_A_6]):  #302 (line in Coconut source)
+        __slots__ = ()  #302 (line in Coconut source)
+class Moment(_coconut_data_fields_Moment[_coconut_typevar_A_6], MonadNewtype[_coconut_typevar_A_6], _coconut.typing.Generic[_coconut_typevar_A_6]):  #302 (line in Coconut source)
     """
     newtype Moment a
     -- something to do at some moment, when behaviors have values, and events
     --  can be remembered from. Haskell has MomentIO too, for those with
     --  effects; here they're the same
-    """  #304 (line in Coconut source)
+    """  #308 (line in Coconut source)
 
-    __slots__ = ()  #298 (line in Coconut source)
-    _coconut_is_data = True  #298 (line in Coconut source)
-    __match_args__ = ('unMoment',)  #298 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #298 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #298 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #298 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #298 (line in Coconut source)
-    def __eq__(self, other):  #298 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #298 (line in Coconut source)
-    def __hash__(self):  #298 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #298 (line in Coconut source)
-    if not TYPE_CHECKING:  #298 (line in Coconut source)
-        unMoment: ReaderT[Step, IO, _coconut_typevar_A_6]  #298 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #298 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #298 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #298 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #298 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #298 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (unMoment,) = _coconut.data_field_getters(1)  #298 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #298 (line in Coconut source)
+    __slots__ = ()  #302 (line in Coconut source)
+    _coconut_is_data = True  #302 (line in Coconut source)
+    __match_args__ = ('unMoment',)  #302 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #302 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #302 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #302 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #302 (line in Coconut source)
+    def __eq__(self, other):  #302 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #302 (line in Coconut source)
+    def __hash__(self):  #302 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #302 (line in Coconut source)
+    if not TYPE_CHECKING:  #302 (line in Coconut source)
+        unMoment: ReaderT[Step, IO, _coconut_typevar_A_6]  #302 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #302 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #302 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #302 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #302 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #302 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (unMoment,) = _coconut.data_field_getters(1)  #302 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #302 (line in Coconut source)
 
-    @staticmethod  #306 (line in Coconut source)
-    @_coconut_tco  #307 (line in Coconut source)
-    def __mfix__(func: _coconut.typing.Callable[[_coconut.typing.Callable[[], T.Any]], T.Any]) -> Moment[T.Any]:  #307 (line in Coconut source)
-        return _coconut_tail_call_of(atStep)(  #307 (line in Coconut source)
-            lambda step: unIO(mfix(lambda again: runMoment(asMoment(func(again)), step))))  #308 (line in Coconut source)
-
-
-    @staticmethod  #311 (line in Coconut source)
-    @_coconut_tco  #312 (line in Coconut source)
-    def __mempty__() -> Moment[T.Any]:  #312 (line in Coconut source)
-        return _coconut_tail_call_of(Moment.__pure__)(mempty)  #312 (line in Coconut source)
+    @staticmethod  #310 (line in Coconut source)
+    @_coconut_tco  #311 (line in Coconut source)
+    def __mfix__(func: _coconut.typing.Callable[[_coconut.typing.Callable[[], T.Any]], T.Any]) -> Moment[T.Any]:  #311 (line in Coconut source)
+        return _coconut_tail_call_of(atStep)(  #311 (line in Coconut source)
+            lambda step: unIO(mfix(lambda again: runMoment(asMoment(func(again)), step))))  #312 (line in Coconut source)
 
 
-    @_coconut_tco  #314 (line in Coconut source)
-    def __mappend__(self, other: Moment[T.Any]) -> Moment[T.Any]:  #314 (line in Coconut source)
-        return _coconut_tail_call_of(liftA2)(  #314 (line in Coconut source)
-            mappend, self, other)  #315 (line in Coconut source)
+    @staticmethod  #315 (line in Coconut source)
+    @_coconut_tco  #316 (line in Coconut source)
+    def __mempty__() -> Moment[T.Any]:  #316 (line in Coconut source)
+        return _coconut_tail_call_of(Moment.__pure__)(mempty)  #316 (line in Coconut source)
+
+
+    @_coconut_tco  #318 (line in Coconut source)
+    def __mappend__(self, other: Moment[T.Any]) -> Moment[T.Any]:  #318 (line in Coconut source)
+        return _coconut_tail_call_of(liftA2)(  #318 (line in Coconut source)
+            mappend, self, other)  #319 (line in Coconut source)
 
 
 #: newtype MomentIO a -- a Moment, which can have effects here too
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unMoment',))  #314 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unMoment',))  #318 (line in Coconut source)
 
-MomentIO = Moment  #320 (line in Coconut source)
-
-
-_nullMoment: Moment[T.Any] = Moment.__pure__(None)  #323 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #323 (line in Coconut source)
+MomentIO = Moment  #324 (line in Coconut source)
 
 
-@_coconut_tco  #326 (line in Coconut source)
-def asMoment(m: T.Any) -> Moment[T.Any]:  #326 (line in Coconut source)
-    """Resolves placeholders like pure(x) and liftIO(io) to Moment."""  #327 (line in Coconut source)
-    return _coconut_tail_call_of((asActionOf))(m, _nullMoment)  #328 (line in Coconut source)
+_nullMoment: Moment[T.Any] = Moment.__pure__(None)  #327 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #327 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asMoment)  #326 (line in Coconut source)
+@_coconut_tco  #330 (line in Coconut source)
+def asMoment(m: T.Any) -> Moment[T.Any]:  #330 (line in Coconut source)
+    """Resolves placeholders like pure(x) and liftIO(io) to Moment."""  #331 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(m, _nullMoment)  #332 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #331 (line in Coconut source)
-
-def atStep(func: _coconut.typing.Callable[[Step], _coconut_typevar_A_7]) -> Moment[_coconut_typevar_A_7]:  #331 (line in Coconut source)
-    """A Moment from what it does with the step that it's in."""  #332 (line in Coconut source)
-    return Moment(ReaderT(lambda step: IO(lambda: func(step))))  #333 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asMoment)  #330 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(atStep)  #331 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #335 (line in Coconut source)
+
+def atStep(func: _coconut.typing.Callable[[Step], _coconut_typevar_A_7]) -> Moment[_coconut_typevar_A_7]:  #335 (line in Coconut source)
+    """A Moment from what it does with the step that it's in."""  #336 (line in Coconut source)
+    return Moment(ReaderT(lambda step: IO(lambda: func(step))))  #337 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #336 (line in Coconut source)
-
-@_coconut_tco  #336 (line in Coconut source)
-def runMoment(m: Moment[_coconut_typevar_A_8], step: Step) -> IO[_coconut_typevar_A_8]:  #336 (line in Coconut source)
-    return _coconut_tail_call_of(runReaderT)(  #336 (line in Coconut source)
-        asMoment(m).unMoment, step)  #337 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(atStep)  #335 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runMoment)  #336 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #340 (line in Coconut source)
+
+@_coconut_tco  #340 (line in Coconut source)
+def runMoment(m: Moment[_coconut_typevar_A_8], step: Step) -> IO[_coconut_typevar_A_8]:  #340 (line in Coconut source)
+    return _coconut_tail_call_of(runReaderT)(  #340 (line in Coconut source)
+        asMoment(m).unMoment, step)  #341 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #341 (line in Coconut source)
-
-@_coconut_tco  #341 (line in Coconut source)
-def newLatch(value: _coconut_typevar_A_9, change: _coconut.typing.Callable[[Step], Maybe[_coconut_typevar_A_9]]) -> Moment[Latch[_coconut_typevar_A_9]]:  #341 (line in Coconut source)
-    """Something for the network to remember, from its value and how it changes."""  #342 (line in Coconut source)
-    return _coconut_tail_call_of(atStep)(lambda step: step.network.remember(Latch(value, change)))  #343 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runMoment)  #340 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newLatch)  #341 (line in Coconut source)
-
-
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #346 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #345 (line in Coconut source)
 
 @_coconut_tco  #346 (line in Coconut source)
-def liftMoment(m: Moment[_coconut_typevar_A_10]) -> T.Any:  #346 (line in Coconut source)
+def newLatch(value: _coconut_typevar_A_9, change: _coconut.typing.Callable[[Step], Maybe[_coconut_typevar_A_9]]) -> Moment[Latch[_coconut_typevar_A_9]]:  #345 (line in Coconut source)
+    """Something for the network to remember, from its value and how it changes."""  #346 (line in Coconut source)
+    return _coconut_tail_call_of(atStep)(lambda step: step.network.remember(Latch(value, change)))  #347 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newLatch)  #345 (line in Coconut source)
+
+
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #350 (line in Coconut source)
+
+@_coconut_tco  #355 (line in Coconut source)
+def liftMoment(m: Moment[_coconut_typevar_A_10]) -> T.Any:  #350 (line in Coconut source)
     """
     liftMoment :: MonadMoment m => Moment a -> m a
     -- what's made from moments (stepper, accumE, ...) is a Moment here, so
     --  this is for monad transformers over it
-    """  #351 (line in Coconut source)
-    return _coconut_tail_call_of(lift)(m)  #352 (line in Coconut source)
+    """  #355 (line in Coconut source)
+    return _coconut_tail_call_of(lift)(m)  #356 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftMoment)  #346 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftMoment)  #350 (line in Coconut source)
 
 
-__all__ = [  #355 (line in Coconut source)
-    "Event",  #356 (line in Coconut source)
-    "Behavior",  #357 (line in Coconut source)
-    "Moment",  #358 (line in Coconut source)
-    "MomentIO",  #359 (line in Coconut source)
-    "Future",  #360 (line in Coconut source)
-    "liftMoment"]  #361 (line in Coconut source)
+__all__ = [  #359 (line in Coconut source)
+    "Event",  #360 (line in Coconut source)
+    "Behavior",  #361 (line in Coconut source)
+    "Moment",  #362 (line in Coconut source)
+    "MomentIO",  #363 (line in Coconut source)
+    "Future",  #364 (line in Coconut source)
+    "liftMoment"]  #365 (line in Coconut source)

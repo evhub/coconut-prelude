@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd3e58b66
+# __coconut_hash__ = 0x10f332f9
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Text/Earley/Mixfix.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -54,7 +54,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -197,8 +197,10 @@ else:  #25 (line in Coconut source)
 
 @_coconut_tco  #28 (line in Coconut source)
 def mixfixExpression(  #28 (line in Coconut source)
-    table: _coconut.typing.Sequence[_coconut.typing.Sequence[(_coconut.typing.Tuple[Holey[Prod], Associativity])]], atom: Prod, app: _coconut.typing.Callable[[Holey[T.Any], T.List[T.Any]], T.Any]  #29 (line in Coconut source)
-    ) -> Grammar[Prod]:  #30 (line in Coconut source)
+    table: _coconut.typing.Sequence[_coconut.typing.Sequence[(_coconut.typing.Tuple[Holey[Prod], Associativity])]],  #29 (line in Coconut source)
+    atom: Prod,  #30 (line in Coconut source)
+    app: _coconut.typing.Callable[[Holey[T.Any], T.List[T.Any]], T.Any]  #31 (line in Coconut source)
+    ) -> Grammar[Prod]:  #32 (line in Coconut source)
     """
     mixfixExpression :: [[(Holey (Prod r e t ident), Associativity)]] -> Prod r e t expr
       -> (Holey ident -> [expr] -> expr) -> Grammar r (Prod r e t expr)
@@ -207,101 +209,102 @@ def mixfixExpression(  #28 (line in Coconut source)
     --  parentheses; and with app to put an identifier and its operands
     --  together. What the holes at an identifier's ends can be is up to its
     --  associativity, and what's in the others can be anything
-    """  #39 (line in Coconut source)
-    return _coconut_tail_call_of(mixfixExpressionSeparate)(  #40 (line in Coconut source)
-        [[(holey, assoc, app) for holey, assoc in row] for row in table], atom)  #41 (line in Coconut source)
+    """  #41 (line in Coconut source)
+    return _coconut_tail_call_of(mixfixExpressionSeparate)(  #42 (line in Coconut source)
+        [[(holey, assoc, app) for holey, assoc in row] for row in table], atom)  #43 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mixfixExpression)  #28 (line in Coconut source)
 
 
-@_coconut_tco  #45 (line in Coconut source)
-def mixfixExpressionSeparate(  #45 (line in Coconut source)
-    table: _coconut.typing.Sequence[_coconut.typing.Sequence[(_coconut.typing.Tuple[Holey[Prod], Associativity, _coconut.typing.Callable[[Holey[T.Any], T.List[T.Any]], T.Any]])]], atom: Prod  #46 (line in Coconut source)
-    ) -> Grammar[Prod]:  #47 (line in Coconut source)
+@_coconut_tco  #47 (line in Coconut source)
+def mixfixExpressionSeparate(  #47 (line in Coconut source)
+    table: _coconut.typing.Sequence[_coconut.typing.Sequence[(_coconut.typing.Tuple[Holey[Prod], Associativity, _coconut.typing.Callable[[Holey[T.Any], T.List[T.Any]], T.Any]])]],  #48 (line in Coconut source)
+    atom: Prod  #49 (line in Coconut source)
+    ) -> Grammar[Prod]:  #50 (line in Coconut source)
     """
     mixfixExpressionSeparate ::
       [[(Holey (Prod r e t ident), Associativity, Holey ident -> [expr] -> expr)]]
       -> Prod r e t expr -> Grammar r (Prod r e t expr)
     -- with a function for each of the identifiers
-    """  #53 (line in Coconut source)
+    """  #56 (line in Coconut source)
 
-    def level(row: T.Any, tighter: Prod) -> Prod:  #55 (line in Coconut source)
-        same = nonterminal(  #56 (line in Coconut source)
-            lambda: alts([tighter, *(identifier(same, tighter, *entry) for entry in row)]))  #57 (line in Coconut source)
-        return same  #59 (line in Coconut source)
+    def level(row: T.Any, tighter: Prod) -> Prod:  #58 (line in Coconut source)
+        same = nonterminal(  #59 (line in Coconut source)
+            lambda: alts([tighter, *(identifier(same, tighter, *entry) for entry in row)]))  #60 (line in Coconut source)
+        return same  #62 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(level, None, lambda: {"T": lambda: T, "Prod": lambda: Prod})  #55 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(level, None, lambda: {"T": lambda: T, "Prod": lambda: Prod})  #58 (line in Coconut source)
 
 
-    @_coconut_tco  #61 (line in Coconut source)
-    def identifier(  #61 (line in Coconut source)
-        same: Prod,  #62 (line in Coconut source)
-        tighter: Prod,  #63 (line in Coconut source)
-        holey: T.Any,  #64 (line in Coconut source)
-        assoc: Associativity,  #65 (line in Coconut source)
-        func: T.Any  #66 (line in Coconut source)
-        ) -> Prod:  #67 (line in Coconut source)
-        first = tighter if assoc == RightAssoc() else same  #68 (line in Coconut source)
-        last = tighter if assoc == LeftAssoc() else same  #69 (line in Coconut source)
-        parts = list(holey)  #70 (line in Coconut source)
-        begins = len(list(takewhile(_coconut_partial((_coconut.operator.eq), nothing), parts)))  #71 (line in Coconut source)
+    @_coconut_tco  #64 (line in Coconut source)
+    def identifier(  #64 (line in Coconut source)
+        same: Prod,  #65 (line in Coconut source)
+        tighter: Prod,  #66 (line in Coconut source)
+        holey: T.Any,  #67 (line in Coconut source)
+        assoc: Associativity,  #68 (line in Coconut source)
+        func: T.Any  #69 (line in Coconut source)
+        ) -> Prod:  #70 (line in Coconut source)
+        first = tighter if assoc == RightAssoc() else same  #71 (line in Coconut source)
+        last = tighter if assoc == LeftAssoc() else same  #72 (line in Coconut source)
+        parts = list(holey)  #73 (line in Coconut source)
+        begins = len(list(takewhile(_coconut_partial((_coconut.operator.eq), nothing), parts)))  #74 (line in Coconut source)
 # (an identifier of nothing but holes has only those at the beginning)
-        ends = len(parts) - len(list(takewhile(_coconut_partial((_coconut.operator.eq), nothing), reversed(parts))))  #73 (line in Coconut source)
-        found = [  #74 (line in Coconut source)
-            part.x.__fmap__(Just) if (isinstance)(part, Just)  #75 (line in Coconut source)
-            else (first if i < begins else last if i >= ends else whole).__fmap__(Hole)  #76 (line in Coconut source)
-            for i, part in enumerate(parts)]  #77 (line in Coconut source)
-        return _coconut_tail_call_of(asProd(sequenceA(found) if found else pure([])).__fmap__)(lambda xs: func(  #79 (line in Coconut source)
-            [nothing if (isinstance)(x, Hole) else x for x in xs],  #80 (line in Coconut source)
-            [x.operand for x in xs if (isinstance)(x, Hole)]))  #81 (line in Coconut source)
+        ends = len(parts) - len(list(takewhile(_coconut_partial((_coconut.operator.eq), nothing), reversed(parts))))  #76 (line in Coconut source)
+        found = [  #77 (line in Coconut source)
+            part.x.__fmap__(Just) if (isinstance)(part, Just)  #78 (line in Coconut source)
+            else (first if i < begins else last if i >= ends else whole).__fmap__(Hole)  #79 (line in Coconut source)
+            for i, part in enumerate(parts)]  #80 (line in Coconut source)
+        return _coconut_tail_call_of(asProd(sequenceA(found) if found else pure([])).__fmap__)(lambda xs: func(  #82 (line in Coconut source)
+            [nothing if (isinstance)(x, Hole) else x for x in xs],  #83 (line in Coconut source)
+            [x.operand for x in xs if (isinstance)(x, Hole)]))  #84 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(identifier, None, lambda: {"Prod": lambda: Prod,  #61 (line in Coconut source)
-        "T": lambda: T,  #64 (line in Coconut source)
-        "Associativity": lambda: Associativity})  #65 (line in Coconut source)
-
-
-    whole = nonterminal(  #84 (line in Coconut source)
-        lambda: reduce(  #85 (line in Coconut source)
-            lambda tighter, row: level(row, tighter), reversed(table), asProd(atom)))  #86 (line in Coconut source)
-    return _coconut_tail_call_of(Grammar)(whole)  #89 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(identifier, None, lambda: {"Prod": lambda: Prod,  #64 (line in Coconut source)
+        "T": lambda: T,  #67 (line in Coconut source)
+        "Associativity": lambda: Associativity})  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mixfixExpressionSeparate)  #45 (line in Coconut source)
+    whole = nonterminal(  #87 (line in Coconut source)
+        lambda: reduce(  #88 (line in Coconut source)
+            lambda tighter, row: level(row, tighter), reversed(table), asProd(atom)))  #89 (line in Coconut source)
+    return _coconut_tail_call_of(Grammar)(whole)  #92 (line in Coconut source)
 
 
-class Hole(_coconut.typing.NamedTuple("Hole", [("operand", 'T.Any')])):  #92 (line in Coconut source)
-    """What's in a hole."""  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mixfixExpressionSeparate)  #47 (line in Coconut source)
 
 
-    __slots__ = ()  #92 (line in Coconut source)
-    _coconut_is_data = True  #92 (line in Coconut source)
-    __match_args__ = ('operand',)  #92 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #92 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #92 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #92 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #92 (line in Coconut source)
-    def __eq__(self, other):  #92 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #92 (line in Coconut source)
-    def __hash__(self):  #92 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #92 (line in Coconut source)
-    if not TYPE_CHECKING:  #92 (line in Coconut source)
-        operand: T.Any  #92 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #92 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #92 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #92 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #92 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #92 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (operand,) = _coconut.data_field_getters(1)  #92 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #92 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('operand',))  #92 (line in Coconut source)
+class Hole(_coconut.typing.NamedTuple("Hole", [("operand", 'T.Any')])):  #95 (line in Coconut source)
+    """What's in a hole."""  #96 (line in Coconut source)
 
-__all__ = [  #96 (line in Coconut source)
-    "Associativity",  #97 (line in Coconut source)
-    "mixfixExpression",  #98 (line in Coconut source)
-    "mixfixExpressionSeparate",  #99 (line in Coconut source)
-    "Hole",  #100 (line in Coconut source)
-    "Holey",  #101 (line in Coconut source)
-    "LeftAssoc",  #102 (line in Coconut source)
-    "NonAssoc",  #103 (line in Coconut source)
-    "RightAssoc"]  #104 (line in Coconut source)
+
+    __slots__ = ()  #95 (line in Coconut source)
+    _coconut_is_data = True  #95 (line in Coconut source)
+    __match_args__ = ('operand',)  #95 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #95 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #95 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #95 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #95 (line in Coconut source)
+    def __eq__(self, other):  #95 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #95 (line in Coconut source)
+    def __hash__(self):  #95 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #95 (line in Coconut source)
+    if not TYPE_CHECKING:  #95 (line in Coconut source)
+        operand: T.Any  #95 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #95 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #95 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #95 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #95 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #95 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (operand,) = _coconut.data_field_getters(1)  #95 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #95 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('operand',))  #95 (line in Coconut source)
+
+__all__ = [  #99 (line in Coconut source)
+    "Associativity",  #100 (line in Coconut source)
+    "mixfixExpression",  #101 (line in Coconut source)
+    "mixfixExpressionSeparate",  #102 (line in Coconut source)
+    "Hole",  #103 (line in Coconut source)
+    "Holey",  #104 (line in Coconut source)
+    "LeftAssoc",  #105 (line in Coconut source)
+    "NonAssoc",  #106 (line in Coconut source)
+    "RightAssoc"]  #107 (line in Coconut source)

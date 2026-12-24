@@ -85,7 +85,11 @@ def foldr1[A](func: (A, A) -> A, xs: A$[]) -> A =
     """
     foldr1 :: Foldable t => (a -> a -> a) -> t a -> a
     """
-    reversed(items) |> reduce$((acc, x) => func(x, acc)) if items else _require_some("foldr1") where:
+    (
+        reversed(items) |> reduce$((acc, x) => func(x, acc))
+        if items
+        else _require_some("foldr1")
+    ) where:
         items = toList_(xs)
 
 

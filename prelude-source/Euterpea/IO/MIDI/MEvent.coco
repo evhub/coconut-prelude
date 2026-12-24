@@ -169,7 +169,11 @@ case def musicToMEvents:
         )
 
 
-def _and_then(ctx: MContext, before: (Performance; PTime), music: Music1) -> (Performance; PTime):
+def _and_then(
+    ctx: MContext,
+    before: (Performance; PTime),
+    music: Music1,
+) -> (Performance; PTime):
     """What's played after something that ended at some time, and when that ends."""
     events, d = musicToMEvents(ctx._replace(mcTime=before[1]), music)
     return (events, before[1] + d)
@@ -244,7 +248,11 @@ def _inflated(played: (Performance; DurT), x: Dur) -> (Performance; DurT):
     )
 
 
-def _held(played: (Performance; DurT), x: Dur, which: MEvent -> bool = _ => True) -> (Performance; DurT) =
+def _held(
+    played: (Performance; DurT),
+    x: Dur,
+    which: MEvent -> bool = _ => True,
+) -> (Performance; DurT) =
     """With some notes that many times as long, without changing when the others start."""
     ([e._replace(eDur=x * e.eDur) if which(e) else e for e in played[0]], played[1])
 
@@ -272,7 +280,11 @@ case def phraseToMEvents:
     """
     phraseToMEvents :: MContext -> [PhraseAttribute] -> Music1 -> (Performance, DurT)
     """
-    type(ctx: MContext, attributes: PhraseAttribute[], music: Music1) -> (Performance; DurT)
+    type(
+        ctx: MContext,
+        attributes: PhraseAttribute[],
+        music: Music1,
+    ) -> (Performance; DurT)
     case(ctx, [], m) = musicToMEvents(ctx, m)
     case(ctx, [Dyn(OfStdLoudness(loudness))] + others, m) =
         phraseToMEvents(ctx._replace(mcVol=_loudnesses[loudness]), others, m)

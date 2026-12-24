@@ -63,8 +63,17 @@ type Fleet = Environment -> list[Service]
 def problems(services: Service[]) -> T.List[str] =
     """What's wrong with some services that their types don't rule out."""
     [
-        *(f"there's more than one {name}" for name in nub(names) if names.count(name) > 1),
-        *(f"{s.name} needs {need}, which isn't there" for s in services for need in s.needs if need not in names),
+        *(
+            f"there's more than one {name}"
+            for name in nub(names)
+            if names.count(name) > 1
+        ),
+        *(
+            f"{s.name} needs {need}, which isn't there"
+            for s in services
+            for need in s.needs
+            if need not in names
+        ),
     ] where:
         names = [s.name for s in services]
 

@@ -117,7 +117,10 @@ def _render(p: PlotVectors, place: PointMapFn[T.Any, T.Any]) -> BackendProgram[U
     longest = max((vlen(v) for _, v in arrows), default=1.0)
     spacing = vlen(psub(arrows[1][0], arrows[0][0])) if len(arrows) > 1 else longest
     factor = 1 + p.scale * (spacing / longest - 1)
-    return mapM_((def ((start, v)) => _arrow(p.style, start, pvadd(start, vscale(factor, v)))), arrows)
+    return mapM_(
+        (def ((start, v)) => _arrow(p.style, start, pvadd(start, vscale(factor, v)))),
+        arrows,
+    )
 
 
 @do

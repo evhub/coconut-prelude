@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa6cd15e5
+# __coconut_hash__ = 0xc4123c47
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/examples/library.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -60,7 +60,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -309,7 +309,6 @@ async def loans_of(title: str) -> SqlQuery[T.Any]:  #109 (line in Coconut source
     @_coconut_tco  #111 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #111 (line in Coconut source)
     def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #111 (line in Coconut source)
-        _coconut_match_check_0 = False  #111 (line in Coconut source)
         if TYPE_CHECKING:  #111 (line in Coconut source)
             _coconut_match_set_name_loan = _coconut_sentinel  #111 (line in Coconut source)
             _coconut_match_set_name_book = _coconut_sentinel  #111 (line in Coconut source)
@@ -318,49 +317,46 @@ async def loans_of(title: str) -> SqlQuery[T.Any]:  #109 (line in Coconut source
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #113 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #111 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #111 (line in Coconut source)
-            _coconut_match_temp_3 = _coconut_match_args[0]  #111 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 2):  #111 (line in Coconut source)
-                _coconut_match_set_name_loan = _coconut_match_temp_3[0]  #111 (line in Coconut source)
-                _coconut_match_set_name_book = _coconut_match_temp_3[1]  #111 (line in Coconut source)
-                if not _coconut_match_kwargs:  #111 (line in Coconut source)
-                    _coconut_match_check_0 = True  #111 (line in Coconut source)
-        if _coconut_match_check_0:  #111 (line in Coconut source)
-            loan = _coconut_match_set_name_loan  #111 (line in Coconut source)
-            book = _coconut_match_set_name_book  #111 (line in Coconut source)
-        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)):  #111 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'`E.innerJoin` table(Book) `on` (def ((loan, book)) => loan.book ==. book.Id)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #111 (line in Coconut source)
-        if _coconut_match_check_0 is False:  #111 (line in Coconut source)
-            raise _coconut_FunctionMatchError('`E.innerJoin` table(Book) `on` (def ((loan, book)) => loan.book ==. book.Id)', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #111 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((loan, book))', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
+        _coconut_match_temp_3 = _coconut_match_args[0]  #111 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 2)):  #111 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((loan, book))', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
+        _coconut_match_set_name_loan = _coconut_match_temp_3[0]  #111 (line in Coconut source)
+        _coconut_match_set_name_book = _coconut_match_temp_3[1]  #111 (line in Coconut source)
+        if _coconut_match_kwargs:  #111 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((loan, book))', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
+        loan = _coconut_match_set_name_loan  #111 (line in Coconut source)
+        book = _coconut_match_set_name_book  #111 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)):  #111 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((loan, book))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #111 (line in Coconut source)
         return _coconut_tail_call_of((_coconut_op_U3d_U3d_U2e))(loan.book, book.Id)  #113 (line in Coconut source)
 
     @_coconut_tco  #111 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #111 (line in Coconut source)
     def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #111 (line in Coconut source)
-        _coconut_match_check_1 = False  #111 (line in Coconut source)
         if TYPE_CHECKING:  #111 (line in Coconut source)
             _coconut_match_set_name_loan = _coconut_sentinel  #111 (line in Coconut source)
             _coconut_match_set_name_member = _coconut_sentinel  #111 (line in Coconut source)
             loan = _coconut_sentinel  #111 (line in Coconut source)
             member = _coconut_sentinel  #111 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #114 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #115 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #111 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #111 (line in Coconut source)
-            _coconut_match_temp_4 = _coconut_match_args[0]  #111 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 3):  #111 (line in Coconut source)
-                _coconut_match_set_name_loan = _coconut_match_temp_4[0]  #111 (line in Coconut source)
-                _coconut_match_set_name_member = _coconut_match_temp_4[2]  #111 (line in Coconut source)
-                if not _coconut_match_kwargs:  #111 (line in Coconut source)
-                    _coconut_match_check_1 = True  #111 (line in Coconut source)
-        if _coconut_match_check_1:  #111 (line in Coconut source)
-            loan = _coconut_match_set_name_loan  #111 (line in Coconut source)
-            member = _coconut_match_set_name_member  #111 (line in Coconut source)
-        if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #111 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'`E.innerJoin` table(Member) `on` (def ((loan, _, member)) => loan.member ==. member.Id)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #111 (line in Coconut source)
-        if _coconut_match_check_1 is False:  #111 (line in Coconut source)
-            raise _coconut_FunctionMatchError('`E.innerJoin` table(Member) `on` (def ((loan, _, member)) => loan.member ==. member.Id)', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
-        return _coconut_tail_call_of((_coconut_op_U3d_U3d_U2e))(loan.member, member.Id)  #114 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #111 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((loan, _, member))', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
+        _coconut_match_temp_4 = _coconut_match_args[0]  #111 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 3)):  #111 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((loan, _, member))', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
+        _coconut_match_set_name_loan = _coconut_match_temp_4[0]  #111 (line in Coconut source)
+        _coconut_match_set_name_member = _coconut_match_temp_4[2]  #111 (line in Coconut source)
+        if _coconut_match_kwargs:  #111 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((loan, _, member))', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
+        loan = _coconut_match_set_name_loan  #111 (line in Coconut source)
+        member = _coconut_match_set_name_member  #111 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #111 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((loan, _, member))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #111 (line in Coconut source)
+        return _coconut_tail_call_of((_coconut_op_U3d_U3d_U2e))(loan.member, member.Id)  #115 (line in Coconut source)
 
     loan, book, member = await from_(  #111 (line in Coconut source)
         (on)((E.innerJoin)(  #114 (line in Coconut source)
@@ -368,139 +364,135 @@ async def loans_of(title: str) -> SqlQuery[T.Any]:  #109 (line in Coconut source
         table(Loan),  #112 (line in Coconut source)
         table(Book)), (_coconut_lambda_0)),  #113 (line in Coconut source)
         table(Member)), (_coconut_lambda_1)))  #114 (line in Coconut source)
-    await where_((_coconut_op_U3d_U3d_U2e)(book.title, title), (_coconut_op_U3d_U3d_U2e)(loan.returned, False))  #116 (line in Coconut source)
-    return pure(member.name)  #117 (line in Coconut source)
+    await where_((_coconut_op_U3d_U3d_U2e)(book.title, title), (_coconut_op_U3d_U3d_U2e)(loan.returned, False))  #118 (line in Coconut source)
+    return pure(member.name)  #119 (line in Coconut source)
 
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(loans_of)  #108 (line in Coconut source)
 
 
-@_coconut_tco  #120 (line in Coconut source)
-def give_back(title: str) -> SqlPersistT[int]:  #120 (line in Coconut source)
-    """How many loans of a book ended: 1, unless it wasn't lent."""  #121 (line in Coconut source)
-    return _coconut_tail_call_of(E.updateCount)(Loan, lambda loan: (_coconut_op_U3e_U3e_U3e)(set_(loan, [(_coconut_op_U3d_U2e)(L.returned, True),]), where_((_coconut_op_U3d_U3d_U2e)(  #122 (line in Coconut source)
-        loan.returned, False),  #123 (line in Coconut source)
-        (E.in_)(loan.book, from_(Book).__bind__(  #124 (line in Coconut source)
-            lambda b: (_coconut_op_U3e_U3e_U3e)(where_((_coconut_op_U3d_U3d_U2e)(b.title, title)), pure(b.Id)))))))  #125 (line in Coconut source)
+@_coconut_tco  #122 (line in Coconut source)
+def give_back(title: str) -> SqlPersistT[int]:  #122 (line in Coconut source)
+    """How many loans of a book ended: 1, unless it wasn't lent."""  #123 (line in Coconut source)
+    return _coconut_tail_call_of(E.updateCount)(Loan, lambda loan: (_coconut_op_U3e_U3e_U3e)(set_(loan, [(_coconut_op_U3d_U2e)(L.returned, True),]), where_((_coconut_op_U3d_U3d_U2e)(  #124 (line in Coconut source)
+        loan.returned, False),  #125 (line in Coconut source)
+        (E.in_)(loan.book, from_(Book).__bind__(  #126 (line in Coconut source)
+            lambda b: (_coconut_op_U3e_U3e_U3e)(where_((_coconut_op_U3d_U3d_U2e)(b.title, title)), pure(b.Id)))))))  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(give_back)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(give_back)  #122 (line in Coconut source)
 
 
-@do  #130 (line in Coconut source)
-async def books() -> SqlQuery[T.Any]:  #131 (line in Coconut source)
-    """Every book, how many times it was lent, and when it's due if it's out."""  #132 (line in Coconut source)
-    @_coconut_tco  #133 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #133 (line in Coconut source)
-    def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #133 (line in Coconut source)
-        _coconut_match_check_2 = False  #133 (line in Coconut source)
-        if TYPE_CHECKING:  #133 (line in Coconut source)
-            _coconut_match_set_name_book = _coconut_sentinel  #133 (line in Coconut source)
-            _coconut_match_set_name_loan = _coconut_sentinel  #133 (line in Coconut source)
-            book = _coconut_sentinel  #133 (line in Coconut source)
-            loan = _coconut_sentinel  #133 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #133 (line in Coconut source)
+@do  #132 (line in Coconut source)
+async def books() -> SqlQuery[T.Any]:  #133 (line in Coconut source)
+    """Every book, how many times it was lent, and when it's due if it's out."""  #134 (line in Coconut source)
+    @_coconut_tco  #135 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #135 (line in Coconut source)
+    def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #135 (line in Coconut source)
+        if TYPE_CHECKING:  #135 (line in Coconut source)
+            _coconut_match_set_name_book = _coconut_sentinel  #135 (line in Coconut source)
+            _coconut_match_set_name_loan = _coconut_sentinel  #135 (line in Coconut source)
+            book = _coconut_sentinel  #135 (line in Coconut source)
+            loan = _coconut_sentinel  #135 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #138 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #133 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #133 (line in Coconut source)
-            _coconut_match_temp_5 = _coconut_match_args[0]  #133 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2):  #133 (line in Coconut source)
-                _coconut_match_set_name_book = _coconut_match_temp_5[0]  #133 (line in Coconut source)
-                _coconut_match_set_name_loan = _coconut_match_temp_5[1]  #133 (line in Coconut source)
-                if not _coconut_match_kwargs:  #133 (line in Coconut source)
-                    _coconut_match_check_2 = True  #133 (line in Coconut source)
-        if _coconut_match_check_2:  #133 (line in Coconut source)
-            book = _coconut_match_set_name_book  #133 (line in Coconut source)
-            loan = _coconut_match_set_name_loan  #133 (line in Coconut source)
-        if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #133 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'book, loan = await from_(table(Book) `leftJoin` table(Loan) `on` (def ((book, loan)) => book.Id ==. loan.book))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #133 (line in Coconut source)
-        if _coconut_match_check_2 is False:  #133 (line in Coconut source)
-            raise _coconut_FunctionMatchError('book, loan = await from_(table(Book) `leftJoin` table(Loan) `on` (def ((book, loan)) => book.Id ==. loan.book))', _coconut_match_args, _coconut_match_kwargs)  #133 (line in Coconut source)
-        return _coconut_tail_call_of((_coconut_op_U3d_U3d_U2e))(book.Id, loan.book)  #133 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #135 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #135 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((book, loan))', _coconut_match_args, _coconut_match_kwargs)  #135 (line in Coconut source)
+        _coconut_match_temp_5 = _coconut_match_args[0]  #135 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #135 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((book, loan))', _coconut_match_args, _coconut_match_kwargs)  #135 (line in Coconut source)
+        _coconut_match_set_name_book = _coconut_match_temp_5[0]  #135 (line in Coconut source)
+        _coconut_match_set_name_loan = _coconut_match_temp_5[1]  #135 (line in Coconut source)
+        if _coconut_match_kwargs:  #135 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((book, loan))', _coconut_match_args, _coconut_match_kwargs)  #135 (line in Coconut source)
+        book = _coconut_match_set_name_book  #135 (line in Coconut source)
+        loan = _coconut_match_set_name_loan  #135 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #135 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((book, loan))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #135 (line in Coconut source)
+        return _coconut_tail_call_of((_coconut_op_U3d_U3d_U2e))(book.Id, loan.book)  #138 (line in Coconut source)
 
-    book, loan = await from_((on)((leftJoin)(table(Book), table(Loan)), (_coconut_lambda_2)))  #133 (line in Coconut source)
-    await groupBy(book.Id)  #134 (line in Coconut source)
-    await orderBy([asc(book.title),])  #135 (line in Coconut source)
-    return pure((  #136 (line in Coconut source)
-            book.title,  #138 (line in Coconut source)
-            book.author,  #139 (line in Coconut source)
-            E.count(loan.Id),  #140 (line in Coconut source)
-            max_(E.case_([((_coconut_op_U3d_U3d_U2e)(loan.returned, False), loan.due),], None))))  #141 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(books)  #130 (line in Coconut source)
+    book, loan = await from_(  #135 (line in Coconut source)
+        (on)(  #138 (line in Coconut source)
+        (leftJoin)(table(Book), table(Loan)), (_coconut_lambda_2)))  #137 (line in Coconut source)
+    await groupBy(book.Id)  #140 (line in Coconut source)
+    await orderBy([asc(book.title),])  #141 (line in Coconut source)
+    return pure((  #142 (line in Coconut source)
+            book.title,  #144 (line in Coconut source)
+            book.author,  #145 (line in Coconut source)
+            E.count(loan.Id),  #146 (line in Coconut source)
+            max_(E.case_([((_coconut_op_U3d_U3d_U2e)(loan.returned, False), loan.due),], None))))  #147 (line in Coconut source)
 
 
-@do  #146 (line in Coconut source)
-async def late(today: Day) -> SqlQuery[T.Any]:  #147 (line in Coconut source)
-    """Who has books that were due before today, and which."""  #148 (line in Coconut source)
-    @_coconut_tco  #149 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #149 (line in Coconut source)
-    def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #149 (line in Coconut source)
-        _coconut_match_check_3 = False  #149 (line in Coconut source)
-        if TYPE_CHECKING:  #149 (line in Coconut source)
-            _coconut_match_set_name_loan = _coconut_sentinel  #149 (line in Coconut source)
-            _coconut_match_set_name_book = _coconut_sentinel  #149 (line in Coconut source)
-            loan = _coconut_sentinel  #149 (line in Coconut source)
-            book = _coconut_sentinel  #149 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #151 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #149 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #149 (line in Coconut source)
-            _coconut_match_temp_6 = _coconut_match_args[0]  #149 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 2):  #149 (line in Coconut source)
-                _coconut_match_set_name_loan = _coconut_match_temp_6[0]  #149 (line in Coconut source)
-                _coconut_match_set_name_book = _coconut_match_temp_6[1]  #149 (line in Coconut source)
-                if not _coconut_match_kwargs:  #149 (line in Coconut source)
-                    _coconut_match_check_3 = True  #149 (line in Coconut source)
-        if _coconut_match_check_3:  #149 (line in Coconut source)
-            loan = _coconut_match_set_name_loan  #149 (line in Coconut source)
-            book = _coconut_match_set_name_book  #149 (line in Coconut source)
-        if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #149 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'`E.innerJoin` table(Book) `on` (def ((loan, book)) => loan.book ==. book.Id)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #149 (line in Coconut source)
-        if _coconut_match_check_3 is False:  #149 (line in Coconut source)
-            raise _coconut_FunctionMatchError('`E.innerJoin` table(Book) `on` (def ((loan, book)) => loan.book ==. book.Id)', _coconut_match_args, _coconut_match_kwargs)  #149 (line in Coconut source)
-        return _coconut_tail_call_of((_coconut_op_U3d_U3d_U2e))(loan.book, book.Id)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(books)  #132 (line in Coconut source)
 
-    @_coconut_tco  #149 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #149 (line in Coconut source)
-    def _coconut_lambda_4(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #149 (line in Coconut source)
-        _coconut_match_check_4 = False  #149 (line in Coconut source)
-        if TYPE_CHECKING:  #149 (line in Coconut source)
-            _coconut_match_set_name_loan = _coconut_sentinel  #149 (line in Coconut source)
-            _coconut_match_set_name_member = _coconut_sentinel  #149 (line in Coconut source)
-            loan = _coconut_sentinel  #149 (line in Coconut source)
-            member = _coconut_sentinel  #149 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #152 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #149 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #149 (line in Coconut source)
-            _coconut_match_temp_7 = _coconut_match_args[0]  #149 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_7) == 3):  #149 (line in Coconut source)
-                _coconut_match_set_name_loan = _coconut_match_temp_7[0]  #149 (line in Coconut source)
-                _coconut_match_set_name_member = _coconut_match_temp_7[2]  #149 (line in Coconut source)
-                if not _coconut_match_kwargs:  #149 (line in Coconut source)
-                    _coconut_match_check_4 = True  #149 (line in Coconut source)
-        if _coconut_match_check_4:  #149 (line in Coconut source)
-            loan = _coconut_match_set_name_loan  #149 (line in Coconut source)
-            member = _coconut_match_set_name_member  #149 (line in Coconut source)
-        if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #149 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'`E.innerJoin` table(Member) `on` (def ((loan, _, member)) => loan.member ==. member.Id)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #149 (line in Coconut source)
-        if _coconut_match_check_4 is False:  #149 (line in Coconut source)
-            raise _coconut_FunctionMatchError('`E.innerJoin` table(Member) `on` (def ((loan, _, member)) => loan.member ==. member.Id)', _coconut_match_args, _coconut_match_kwargs)  #149 (line in Coconut source)
-        return _coconut_tail_call_of((_coconut_op_U3d_U3d_U2e))(loan.member, member.Id)  #152 (line in Coconut source)
+@do  #152 (line in Coconut source)
+async def late(today: Day) -> SqlQuery[T.Any]:  #153 (line in Coconut source)
+    """Who has books that were due before today, and which."""  #154 (line in Coconut source)
+    @_coconut_tco  #155 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #155 (line in Coconut source)
+    def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #155 (line in Coconut source)
+        if TYPE_CHECKING:  #155 (line in Coconut source)
+            _coconut_match_set_name_loan = _coconut_sentinel  #155 (line in Coconut source)
+            _coconut_match_set_name_book = _coconut_sentinel  #155 (line in Coconut source)
+            loan = _coconut_sentinel  #155 (line in Coconut source)
+            book = _coconut_sentinel  #155 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #157 (line in Coconut source)
 
-    loan, book, member = await from_(  #149 (line in Coconut source)
-        (on)((E.innerJoin)(  #152 (line in Coconut source)
-        (on)((E.innerJoin)(  #151 (line in Coconut source)
-        table(Loan),  #150 (line in Coconut source)
-        table(Book)), (_coconut_lambda_3)),  #151 (line in Coconut source)
-        table(Member)), (_coconut_lambda_4)))  #152 (line in Coconut source)
-    await where_((_coconut_op_U26_U26_U2e)(((_coconut_op_U3d_U3d_U2e)(loan.returned, False)), ((_coconut_op_U3c_U2e)(loan.due, today))))  #154 (line in Coconut source)
-    await orderBy([asc(loan.due), asc(member.name)])  #155 (line in Coconut source)
-    return pure((member.name, book.title, loan.due))  #156 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #155 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #155 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((loan, book))', _coconut_match_args, _coconut_match_kwargs)  #155 (line in Coconut source)
+        _coconut_match_temp_6 = _coconut_match_args[0]  #155 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 2)):  #155 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((loan, book))', _coconut_match_args, _coconut_match_kwargs)  #155 (line in Coconut source)
+        _coconut_match_set_name_loan = _coconut_match_temp_6[0]  #155 (line in Coconut source)
+        _coconut_match_set_name_book = _coconut_match_temp_6[1]  #155 (line in Coconut source)
+        if _coconut_match_kwargs:  #155 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((loan, book))', _coconut_match_args, _coconut_match_kwargs)  #155 (line in Coconut source)
+        loan = _coconut_match_set_name_loan  #155 (line in Coconut source)
+        book = _coconut_match_set_name_book  #155 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #155 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((loan, book))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #155 (line in Coconut source)
+        return _coconut_tail_call_of((_coconut_op_U3d_U3d_U2e))(loan.book, book.Id)  #157 (line in Coconut source)
+
+    @_coconut_tco  #155 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #155 (line in Coconut source)
+    def _coconut_lambda_4(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #155 (line in Coconut source)
+        if TYPE_CHECKING:  #155 (line in Coconut source)
+            _coconut_match_set_name_loan = _coconut_sentinel  #155 (line in Coconut source)
+            _coconut_match_set_name_member = _coconut_sentinel  #155 (line in Coconut source)
+            loan = _coconut_sentinel  #155 (line in Coconut source)
+            member = _coconut_sentinel  #155 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #159 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #155 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #155 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((loan, _, member))', _coconut_match_args, _coconut_match_kwargs)  #155 (line in Coconut source)
+        _coconut_match_temp_7 = _coconut_match_args[0]  #155 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_7) == 3)):  #155 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((loan, _, member))', _coconut_match_args, _coconut_match_kwargs)  #155 (line in Coconut source)
+        _coconut_match_set_name_loan = _coconut_match_temp_7[0]  #155 (line in Coconut source)
+        _coconut_match_set_name_member = _coconut_match_temp_7[2]  #155 (line in Coconut source)
+        if _coconut_match_kwargs:  #155 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((loan, _, member))', _coconut_match_args, _coconut_match_kwargs)  #155 (line in Coconut source)
+        loan = _coconut_match_set_name_loan  #155 (line in Coconut source)
+        member = _coconut_match_set_name_member  #155 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #155 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((loan, _, member))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #155 (line in Coconut source)
+        return _coconut_tail_call_of((_coconut_op_U3d_U3d_U2e))(loan.member, member.Id)  #159 (line in Coconut source)
+
+    loan, book, member = await from_(  #155 (line in Coconut source)
+        (on)((E.innerJoin)(  #158 (line in Coconut source)
+        (on)((E.innerJoin)(  #157 (line in Coconut source)
+        table(Loan),  #156 (line in Coconut source)
+        table(Book)), (_coconut_lambda_3)),  #157 (line in Coconut source)
+        table(Member)), (_coconut_lambda_4)))  #158 (line in Coconut source)
+    await where_((_coconut_op_U26_U26_U2e)(((_coconut_op_U3d_U3d_U2e)(loan.returned, False)), ((_coconut_op_U3c_U2e)(loan.due, today))))  #162 (line in Coconut source)
+    await orderBy([asc(loan.due), asc(member.name)])  #163 (line in Coconut source)
+    return pure((member.name, book.title, loan.due))  #164 (line in Coconut source)
 
 
 # Commands:
@@ -508,97 +500,97 @@ async def late(today: Day) -> SqlQuery[T.Any]:  #147 (line in Coconut source)
 
 #: What a command does on some day: the lines to write, or what's wrong.
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(late)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(late)  #152 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #163 (line in Coconut source)
-    Command = _coconut.TypeAliasType("Command", '_coconut.typing.Callable[[Day], SqlPersistT[Either[str, T.List[str]]]]')  # type: _coconut.typing.TypeAlias  #163 (line in Coconut source)
-else:  #163 (line in Coconut source)
-    Command = _coconut_type_alias('Command', '_coconut.typing.Callable[[Day], SqlPersistT[Either[str, T.List[str]]]]', _coconut.globals())  #163 (line in Coconut source)
-
-
-
-def add(title: str, author: str) -> Command:  #166 (line in Coconut source)
-    return lambda today: insertUnique_(Book(title, author)).__fmap__(  #167 (line in Coconut source)
-        _coconut_partial(maybe, Left(f"there's already a book called {title}"), const(Right([]))))  #168 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(add)  #166 (line in Coconut source)
-
-
-def lend_for_weeks(title: str, name: str) -> Command:  #172 (line in Coconut source)
-    return lambda today: lend(title, name, addDays(21, today)).__fmap__(  #173 (line in Coconut source)
-        _coconut_partial(either, Left, const(Right([f"due {show(addDays(21, today))}",]))))  #174 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lend_for_weeks)  #172 (line in Coconut source)
-
-
-def return_book(title: str) -> Command:  #178 (line in Coconut source)
-    return lambda today: give_back(title).__fmap__(  #179 (line in Coconut source)
-        lambda n: Right([]) if n else Left(f"{title} isn't lent to anyone"))  #180 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(return_book)  #178 (line in Coconut source)
-
-
-@_coconut_tco  #184 (line in Coconut source)
-def list_books(today: Day) -> SqlPersistT[Either[str, T.List[str]]]:  #184 (line in Coconut source)
-    return _coconut_tail_call_of(select(books()).__fmap__)(lambda rows: Right([  #185 (line in Coconut source)
-        f"{title} ({author}), lent {n} times{maybe('', lambda due: f', due {show(due)}', due)}"  #186 (line in Coconut source)
-        for title, author, n, due in rows]))  #187 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(list_books)  #184 (line in Coconut source)
-
-
-@_coconut_tco  #191 (line in Coconut source)
-def list_late(today: Day) -> SqlPersistT[Either[str, T.List[str]]]:  #191 (line in Coconut source)
-    return _coconut_tail_call_of(select(late(today)).__fmap__)(  #192 (line in Coconut source)
-        lambda rows: Right([f"{name}: {title}, due {show(due)}" for name, title, due in rows]))  #193 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(list_late)  #191 (line in Coconut source)
-
-
-title_arg, author_arg, name_arg = (  #197 (line in Coconut source)
-    strArgument(metavar("TITLE")),  #198 (line in Coconut source)
-    strArgument(metavar("AUTHOR")),  #199 (line in Coconut source)
-    strArgument(metavar("NAME")))  #200 (line in Coconut source)
-
-commands: Parser = hsubparser(mconcat([command(name, info(parser, progDesc(what))) for name, parser, what in [  #203 (line in Coconut source)
-    ("add", (_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(curried(add), title_arg), author_arg), "Add a book"), (  #204 (line in Coconut source)
-        "lend", (_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(  #206 (line in Coconut source)
-        curried(lend_for_weeks), title_arg), name_arg),  #207 (line in Coconut source)
-        "Lend a book to someone for three weeks"),  #208 (line in Coconut source)
-    ("return", (_coconut_op_U3c_U24_U3e)(return_book, title_arg), "Take back a book"),  #210 (line in Coconut source)
-    ("books", pure(list_books), "List every book"),  #211 (line in Coconut source)
-    ("late", pure(list_late), "List who has books that they should have returned")]]))  #212 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #203 (line in Coconut source)
-
-
-@do  #216 (line in Coconut source)
-async def run(path: str, what: Command) -> IO[Unit]:  #217 (line in Coconut source)
-    now = await getCurrentTime  #218 (line in Coconut source)
-    result = await runSqlite(  #219 (line in Coconut source)
-        path, (_coconut_op_U3e_U3e_U3e)(  #220 (line in Coconut source)
-        runMigrationSilent(migrateModels([Book, Member, Loan])), what(now.utctDay)))  #221 (line in Coconut source)
-    return either(die, _coconut_partial(mapM_, putStrLn), result)  #223 (line in Coconut source)
+if TYPE_CHECKING:  #171 (line in Coconut source)
+    Command = _coconut.TypeAliasType("Command", '_coconut.typing.Callable[[Day], SqlPersistT[Either[str, T.List[str]]]]')  # type: _coconut.typing.TypeAlias  #171 (line in Coconut source)
+else:  #171 (line in Coconut source)
+    Command = _coconut_type_alias('Command', '_coconut.typing.Callable[[Day], SqlPersistT[Either[str, T.List[str]]]]', _coconut.globals())  #171 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(run)  #216 (line in Coconut source)
+def add(title: str, author: str) -> Command:  #174 (line in Coconut source)
+    return lambda today: insertUnique_(Book(title, author)).__fmap__(  #175 (line in Coconut source)
+        _coconut_partial(maybe, Left(f"there's already a book called {title}"), const(Right([]))))  #176 (line in Coconut source)
 
 
-arguments: Parser = (_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(curried(run), strArgument(metavar("DATABASE"))), commands)  #226 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #226 (line in Coconut source)
-
-main: IO[Unit] = ((_coconut_op_U3e_U3e_U3e_U3d)(  #228 (line in Coconut source)
-    execParser(  #229 (line in Coconut source)
-        info((_coconut_op_U3c_U2a_U2a_U3e)(arguments, helper), progDesc("Keep a library's catalog and loans"))),  #230 (line in Coconut source)
-    ident))  #232 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #228 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(add)  #174 (line in Coconut source)
 
 
-if __name__ == "__main__":  #236 (line in Coconut source)
-    unsafePerformIO(main)  #237 (line in Coconut source)
+def lend_for_weeks(title: str, name: str) -> Command:  #180 (line in Coconut source)
+    return lambda today: lend(title, name, addDays(21, today)).__fmap__(  #181 (line in Coconut source)
+        _coconut_partial(either, Left, const(Right([f"due {show(addDays(21, today))}",]))))  #182 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lend_for_weeks)  #180 (line in Coconut source)
+
+
+def return_book(title: str) -> Command:  #186 (line in Coconut source)
+    return lambda today: give_back(title).__fmap__(  #187 (line in Coconut source)
+        lambda n: Right([]) if n else Left(f"{title} isn't lent to anyone"))  #188 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(return_book)  #186 (line in Coconut source)
+
+
+@_coconut_tco  #192 (line in Coconut source)
+def list_books(today: Day) -> SqlPersistT[Either[str, T.List[str]]]:  #192 (line in Coconut source)
+    return _coconut_tail_call_of(select(books()).__fmap__)(lambda rows: Right([  #193 (line in Coconut source)
+        f"{title} ({author}), lent {n} times{maybe('', lambda due: f', due {show(due)}', due)}"  #194 (line in Coconut source)
+        for title, author, n, due in rows]))  #195 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(list_books)  #192 (line in Coconut source)
+
+
+@_coconut_tco  #199 (line in Coconut source)
+def list_late(today: Day) -> SqlPersistT[Either[str, T.List[str]]]:  #199 (line in Coconut source)
+    return _coconut_tail_call_of(select(late(today)).__fmap__)(  #200 (line in Coconut source)
+        lambda rows: Right([f"{name}: {title}, due {show(due)}" for name, title, due in rows]))  #201 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(list_late)  #199 (line in Coconut source)
+
+
+title_arg, author_arg, name_arg = (  #205 (line in Coconut source)
+    strArgument(metavar("TITLE")),  #206 (line in Coconut source)
+    strArgument(metavar("AUTHOR")),  #207 (line in Coconut source)
+    strArgument(metavar("NAME")))  #208 (line in Coconut source)
+
+commands: Parser = hsubparser(mconcat([command(name, info(parser, progDesc(what))) for name, parser, what in [  #211 (line in Coconut source)
+    ("add", (_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(curried(add), title_arg), author_arg), "Add a book"), (  #212 (line in Coconut source)
+        "lend", (_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(  #214 (line in Coconut source)
+        curried(lend_for_weeks), title_arg), name_arg),  #215 (line in Coconut source)
+        "Lend a book to someone for three weeks"),  #216 (line in Coconut source)
+    ("return", (_coconut_op_U3c_U24_U3e)(return_book, title_arg), "Take back a book"),  #218 (line in Coconut source)
+    ("books", pure(list_books), "List every book"),  #219 (line in Coconut source)
+    ("late", pure(list_late), "List who has books that they should have returned")]]))  #220 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #211 (line in Coconut source)
+
+
+@do  #224 (line in Coconut source)
+async def run(path: str, what: Command) -> IO[Unit]:  #225 (line in Coconut source)
+    now = await getCurrentTime  #226 (line in Coconut source)
+    result = await runSqlite(  #227 (line in Coconut source)
+        path, (_coconut_op_U3e_U3e_U3e)(  #228 (line in Coconut source)
+        runMigrationSilent(migrateModels([Book, Member, Loan])), what(now.utctDay)))  #229 (line in Coconut source)
+    return either(die, _coconut_partial(mapM_, putStrLn), result)  #231 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(run)  #224 (line in Coconut source)
+
+
+arguments: Parser = (_coconut_op_U3c_U2a_U3e)((_coconut_op_U3c_U24_U3e)(curried(run), strArgument(metavar("DATABASE"))), commands)  #234 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #234 (line in Coconut source)
+
+main: IO[Unit] = ((_coconut_op_U3e_U3e_U3e_U3d)(  #236 (line in Coconut source)
+    execParser(  #237 (line in Coconut source)
+        info((_coconut_op_U3c_U2a_U2a_U3e)(arguments, helper), progDesc("Keep a library's catalog and loans"))),  #238 (line in Coconut source)
+    ident))  #240 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #236 (line in Coconut source)
+
+
+if __name__ == "__main__":  #244 (line in Coconut source)
+    unsafePerformIO(main)  #245 (line in Coconut source)

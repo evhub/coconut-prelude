@@ -75,7 +75,12 @@ def keysDiff(k1: Key, k2: Key) -> KeysDiff:
     """
     keysDiff :: Key -> Key -> KeysDiff
     """
-    shared = zip(k1.unKey, k2.unKey) |> takewhile$(def ((x, y)) => x == y) |> list |> len
+    shared = (
+        zip(k1.unKey, k2.unKey)
+        |> takewhile$(def ((x, y)) => x == y)
+        |> list
+        |> len
+    )
     rest1, rest2 = k1.unKey[shared:], k2.unKey[shared:]
     return match (shared, rest1, rest2):
         case (0, _, _) = NoPrefix()

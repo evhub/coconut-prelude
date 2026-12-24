@@ -60,7 +60,12 @@ def rasterize(
     ]
 
 
-def coverage(method: FillMethod, curves: Curve$[], width: int, height: int) -> T.List[(int; T.List[Run])]:
+def coverage(
+    method: FillMethod,
+    curves: Curve$[],
+    width: int,
+    height: int,
+) -> T.List[(int; T.List[Run])]:
     """The runs of each row that has some."""
     cells = [
         cell

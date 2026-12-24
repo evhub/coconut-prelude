@@ -153,7 +153,9 @@ def addNextEntry(entry: Entry, builder: IndexBuilder) -> IndexBuilder =
     addNextEntry :: Entry -> IndexBuilder -> IndexBuilder
     -- every one of an archive's entries has to be added or skipped, in order
     """
-    IndexBuilder(((path, builder.end), builder.added), nextEntryOffset(entry, builder.end)) where:
+    IndexBuilder(
+        ((path, builder.end), builder.added), nextEntryOffset(entry, builder.end)
+    ) where:
         path = [*_parts(entry.entryTarPath.prefix), *_parts(entry.entryTarPath.name)]
 
 
@@ -193,7 +195,9 @@ def unfinalise(index: TarIndex) -> IndexBuilder =
     unfinalise :: TarIndex -> IndexBuilder
     -- to add the entries of an archive that has been appended to
     """
-    IndexBuilder(reduce((rest, item) => (item, rest), items, T.cast(T.Any, None)), index.end) where:
+    IndexBuilder(
+        reduce((rest, item) => (item, rest), items, T.cast(T.Any, None)), index.end
+    ) where:
         items = (
             (_parts(path.encode("utf-8", "surrogateescape")), offset)
             for path, offset in toList(index)

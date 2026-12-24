@@ -62,7 +62,12 @@ async def with_events(size: (int; int), events: Event$[]) -> IO[Vty]:
     )
 
 
-def run_app(app: App[T.Any, T.Any, T.Any], state: T.Any, events: Event$[], size: (int; int) = (40, 12)) -> T.Any:
+def run_app(
+    app: App[T.Any, T.Any, T.Any],
+    state: T.Any,
+    events: Event$[],
+    size: (int; int) = (40, 12),
+) -> T.Any:
     """The state after these events; escape ends an application, so it's added to them."""
     vty = unIO(with_events(size, [*events, key(KEsc())]))
     final, _last = unIO(customMainWithVty(vty, pure(vty), nothing, app, state))
@@ -77,6 +82,11 @@ def key(k: T.Any, *modifiers: T.Any) -> Event = EvKey(
 def typed(text: str) -> T.List[Event] = [key(c) for c in text]
 
 
-def press(app: App[T.Any, T.Any, T.Any], state: T.Any, *keys: T.Any, size: (int; int) = (60, 20)) -> T.Any =
+def press(
+    app: App[T.Any, T.Any, T.Any],
+    state: T.Any,
+    *keys: T.Any,
+    size: (int; int) = (60, 20),
+) -> T.Any =
     """The state after these keys, or characters."""
     run_app(app, state, [k if k `isinstance` EvKey else key(k) for k in keys], size)

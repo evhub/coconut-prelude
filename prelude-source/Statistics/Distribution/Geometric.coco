@@ -33,11 +33,23 @@ data GeometricDistribution(gdSuccess: float) from DiscreteDistr:
     """
 
     def __probability__(self, n: int) -> float =
-        0.0 if n < 1 else p * (1 - p) ** (n - 1) if p >= 0.5 else p * _math.exp(log1p(-p) * (n - 1)) where:
+        (
+            0.0
+            if n < 1
+            else p * (1 - p) ** (n - 1)
+            if p >= 0.5
+            else p * _math.exp(log1p(-p) * (n - 1))
+        ) where:
             p = self.gdSuccess
 
     def __logProbability__(self, n: int) -> float =
-        -_math.inf if n < 1 or p == 1 != n else 0.0 if p == 1 else _math.log(p) + log1p(-p) * (n - 1) where:
+        (
+            -_math.inf
+            if n < 1 or p == 1 != n
+            else 0.0
+            if p == 1
+            else _math.log(p) + log1p(-p) * (n - 1)
+        ) where:
             p = self.gdSuccess
 
     def __cumulative__(self, x: float) -> float =

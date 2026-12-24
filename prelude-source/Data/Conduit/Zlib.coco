@@ -78,7 +78,10 @@ case def _compressing:
         _then(
             _give(compressor.compress(bs)), () => _await_with(_compressing$(compressor))
         )
-    case(compressor, Just(_)) = _then(_give(compressor.flush(_zlib.Z_SYNC_FLUSH)), () => (
+    case(
+        compressor,
+        Just(_),
+    ) = _then(_give(compressor.flush(_zlib.Z_SYNC_FLUSH)), () => (
         _then(_Yield(Flush_()), () => _await_with(_compressing$(compressor)))
     ))
     case(compressor, _) = _give(compressor.flush())

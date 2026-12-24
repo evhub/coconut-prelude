@@ -493,7 +493,9 @@ def decodeTiffWithMetadata(contents: bytes) -> Either[str, (Image[T.Any]; Metada
     )
 
 
-def decodeTiffWithPaletteAndMetadata(contents: bytes) -> Either[str, (PalettedImage; Metadatas)] =
+def decodeTiffWithPaletteAndMetadata(
+    contents: bytes,
+) -> Either[str, (PalettedImage; Metadatas)] =
     """
     decodeTiffWithPaletteAndMetadata :: ByteString -> Either String (PalettedImage, Metadatas)
     """
@@ -503,7 +505,9 @@ def decodeTiffWithPaletteAndMetadata(contents: bytes) -> Either[str, (PalettedIm
 # Writing:
 
 
-_WRITTEN: T.Mapping[T.Any, (int; int; str)] = frozendict({tp: kind for kind, tp in _TYPES.items()})
+_WRITTEN: T.Mapping[T.Any, (int; int; str)] = frozendict(
+    {tp: kind for kind, tp in _TYPES.items()}
+)
 
 
 def encodeTiff(img: Image[T.Any]) -> bytes:

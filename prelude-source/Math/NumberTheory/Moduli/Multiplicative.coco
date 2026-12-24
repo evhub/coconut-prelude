@@ -101,7 +101,12 @@ case def discreteLogarithm:
     case(CGDoubleOddPrimePower(Prime(p), k), root, x) = _logarithm(p, k, root, x)
 
 
-def _logarithm(p: int, k: int, root: PrimitiveRoot, x: MultMod) -> int = discrete_logarithm(
+def _logarithm(
+    p: int,
+    k: int,
+    root: PrimitiveRoot,
+    x: MultMod,
+) -> int = discrete_logarithm(
     p, k, root.unPrimitiveRoot.multElement.unMod, x.multElement.unMod
 )
 
@@ -171,7 +176,8 @@ def _pollard(p: int, a: int, b: int) -> int:
         tortoise, hare = next(
             (t, h)
             for t, h in iterate(
-                (def ((t, h)) => (step(t), step(step(h)))), (step(start), step(step(start)))
+                (def ((t, h)) => (step(t), step(step(h)))),
+                (step(start), step(step(start))),
             )
             if t[0] == h[0]
         )

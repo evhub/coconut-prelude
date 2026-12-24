@@ -30,7 +30,9 @@ data Quarter(quarters: int):
     --  an Enum and a DayPeriod, shown as 2024-Q1
     """
 
-    def __show__(self) -> str = f"{_show_year(year)}-Q{_quarters.index(quarter) + 1}" where:
+    def __show__(self) -> str = (
+        f"{_show_year(year)}-Q{_quarters.index(quarter) + 1}"
+    ) where:
         year, quarter = toYearQuarter(self)
 
     def __fromEnum__(self) -> int = self.quarters

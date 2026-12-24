@@ -112,7 +112,11 @@ case def alignWith:
             (k, func(_from_parts(_lookup(k, xs), _lookup(k, ys))))
             for k in set(xs) | set(ys)
         )
-    case(func, xs `_is_list_like`, ys `_is_list_like` if xs `isinstance` _Sequence) = rebuild(
+    case(
+        func,
+        xs `_is_list_like`,
+        ys `_is_list_like` if xs `isinstance` _Sequence
+    ) = rebuild(
         xs, _align_items(func, xs, ys)
     )
     case(func, xs `_is_list_like`, ys `_is_list_like`) = _align_items(func, xs, ys)

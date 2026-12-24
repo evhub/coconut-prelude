@@ -143,10 +143,14 @@ def _remove_dir(path: str) -> Unit:
 
 #: newTempFile :: IO (FilePath, IO ())
 #: -- a new empty file, and an action to delete it
-newTempFile: IO[(str; IO[Unit])] = IO(_new_file) |> fmap$(path => (path, IO(() => _remove_file(path))))
+newTempFile: IO[(str; IO[Unit])] = IO(_new_file) |> fmap$(
+    path => (path, IO(() => _remove_file(path)))
+)
 
 #: newTempDir :: IO (FilePath, IO ())
-newTempDir: IO[(str; IO[Unit])] = IO(_tempfile.mkdtemp) |> fmap$(path => (path, IO(() => _remove_dir(path))))
+newTempDir: IO[(str; IO[Unit])] = IO(_tempfile.mkdtemp) |> fmap$(
+    path => (path, IO(() => _remove_dir(path)))
+)
 
 
 def newTempFileWithin(parent: str) -> IO[(str; IO[Unit])] =

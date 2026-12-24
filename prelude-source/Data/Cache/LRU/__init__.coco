@@ -94,7 +94,11 @@ def insertInforming[K, V](key: K, x: V, lru: LRU[K, V]) -> (LRU[K, V]; Maybe[(K;
     insertInforming :: Ord key => key -> val -> LRU key val -> (LRU key val, Maybe (key, val))
     -- insert, and what it dropped, if it did
     """
-    (added, nothing) if added.maxSize is None or size(added) <= added.maxSize else pop(added) where:
+    (
+        (added, nothing)
+        if added.maxSize is None or size(added) <= added.maxSize
+        else pop(added)
+    ) where:
         added = _used(key, x, lru)
 
 

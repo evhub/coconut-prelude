@@ -72,7 +72,11 @@ def _with_ends(segments: (float; float)[]) -> (float; float; float)[]:
     return list(zip(scan((+), lengths, 0.0), lengths, map(.[1], segments)))
 
 
-def _interpolated(between: (float, float, float) -> float, start: float, segments: (float; float)[]) -> float -> float:
+def _interpolated(
+    between: (float, float, float) -> float,
+    start: float,
+    segments: (float; float)[],
+) -> float -> float:
     """A function that goes from one point to the next (between is given both, and how far it is from the first)."""
     placed = _with_ends(segments)
     starts = [start, *map(.[1], segments)]
@@ -387,7 +391,17 @@ def _noise_at(
         states = _itertools.accumulate(
             before, step, initial=(0, next(numbers), next(numbers))
         )
-        return iter(map((def (freq, (since, x1, x2)) => between(x1, x2, since * freq / rate) * 2 - 1), now, states))
+        return iter(
+            map(
+                (
+                    def (freq, (since, x1, x2)) => between(
+                        x1, x2, since * freq / rate
+                    ) * 2 - 1
+                ),
+                now,
+                states,
+            )
+        )
 
     return SigFun(run)
 
@@ -431,11 +445,21 @@ def balance(freq: int) -> SigFun[(float; float), float]:
 
     def step(rate: float) -> (T.Any, T.Any) -> T.Any:
         new, old = _averaging(freq, rate)
-        return (def ((sigs, refs), (sig, ref)) => (new * sig * sig + old * sigs, new * ref * ref + old * refs))
+        return (
+            def ((sigs, refs), (sig, ref)) => (
+                new * sig * sig + old * sigs, new * ref * ref + old * refs
+            )
+        )
 
-    both: SigFun[(float; float), ((float; float); (float; float))] = SigFun.__arr__(x => (x, x))
+    both: SigFun[(float; float), ((float; float); (float; float))] = SigFun.__arr__(
+        x => (x, x)
+    )
     return both.__andThen__(delayed((0.0, 0.0), step).__first__()).__fmap__(
-        (def (((sigs, refs), (sig, _))) => sig * _math.sqrt(refs / sigs if sigs else refs)),
+        (
+            def (((sigs, refs), (sig, _))) => sig * _math.sqrt(
+                refs / sigs if sigs else refs
+            )
+        ),
     )
 
 
@@ -446,14 +470,21 @@ def _averaged(rate: float, y: float, sig: float, freq: float) -> float:
 
 #: filterLowPass :: Clock p => Signal p (Double, Double) Double
 #: -- a signal, and the frequency at which it's half as loud
-filterLowPass: SigFun[(float; float), float] = delayed(0.0, rate => (y, sample) => _averaged(rate, y, *sample))
+filterLowPass: SigFun[(float; float), float] = delayed(
+    0.0, rate => (y, sample) => _averaged(rate, y, *sample)
+)
 
 #: filterHighPass :: Clock p => Signal p (Double, Double) Double
 filterHighPass: SigFun[(float; float), float] = _signal - filterLowPass
 
 
 @_lru_cache(256)
-def _resonance(scale: int, center: float, width: float, rate: float) -> (float; float; float):
+def _resonance(
+    scale: int,
+    center: float,
+    width: float,
+    rate: float,
+) -> (float; float; float):
     c3 = _math.exp(-width * 2 * _math.pi / rate)
     c2 = 4 * c3 * _math.cos(center * 2 * _math.pi / rate) / (c3 + 1)
     c1 = (
@@ -472,7 +503,11 @@ def filterBandPass(scale: int) -> SigFun[(float; float; float), float]:
     --  as loud as it was, and 0 to not change how loud it is
     """
 
-    def step(rate: float, state: (float; float), sample: (float; float; float)) -> (float; float):
+    def step(
+        rate: float,
+        state: (float; float),
+        sample: (float; float; float),
+    ) -> (float; float):
         y1, y2 = state
         sig, center, width = sample
         c1, c2, c3 = _resonance(scale, center, width, rate)

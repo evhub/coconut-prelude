@@ -469,7 +469,9 @@ def oAuth1(
     oAuth1 :: ByteString -> ByteString -> ByteString -> ByteString -> Option scheme
     -- the consumer's token and secret, and the OAuth token and its secret
     """
-    customAuth(signOAuth$(app, newCredential(_bytes(token), _bytes(token_secret)))) where:
+    customAuth(
+        signOAuth$(app, newCredential(_bytes(token), _bytes(token_secret)))
+    ) where:
         app = newOAuth._replace(
             oauthConsumerKey=_bytes(consumer_token),
             oauthConsumerSecret=_bytes(consumer_secret),

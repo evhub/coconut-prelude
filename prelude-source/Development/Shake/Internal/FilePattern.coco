@@ -214,7 +214,10 @@ def substitute(names: T.List[str], pattern: str) -> str =
 #  directory that couldn't have any:
 
 
-data Walk(matching: T.List[str] -> (T.List[str]; T.List[(str; Walk)]), names: T.List[str]?):
+data Walk(
+    matching: T.List[str] -> (T.List[str]; T.List[(str; Walk)]),
+    names: T.List[str]?,
+):
     """
     data Walk
     -- matching gives which of a directory's names are of files that match,
@@ -266,7 +269,12 @@ def _matches_one(pat: _Pat, name: str) -> bool = (
 
 
 def _walk(pats: T.Tuple[T.Tuple[_Pat, ...], ...]) -> Walk =
-    Walk(matching, None if patterns or next_patterns else names + [name for name in next_names if name not in names]) where:
+    Walk(
+        matching,
+        None if patterns or next_patterns else names + [
+            name for name in next_names if name not in names
+        ],
+    ) where:
         last = (
             pats
             |> map$(_last_part)
@@ -293,7 +301,12 @@ def _walk(pats: T.Tuple[T.Tuple[_Pat, ...], ...]) -> Walk =
 
         def matching(present: T.List[str]) -> (T.List[str]; T.List[(str; Walk)]) = (
             [name for name in present if any(_matches_one(pat, name) for pat in last)],
-            [(name, _walk(inside)) for name in present for inside in [under(name)] if inside],
+            [
+                (name, _walk(inside))
+                for name in present
+                for inside in [under(name)]
+                if inside
+            ],
         )
 
 

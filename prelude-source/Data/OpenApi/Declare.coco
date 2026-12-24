@@ -45,12 +45,24 @@ def looks[A](func: _Definitions -> A) -> Declare[A] =
     gets(func)
 
 
-def runDeclare[A](m: Declare[A], known: _Definitions = frozendict()) -> (_Definitions; A) =
+def runDeclare[A](
+    m: Declare[A],
+    known: _Definitions = frozendict(),
+) -> (_Definitions; A) =
     """
     runDeclare :: Declare d a -> d -> (d, a)
     -- the definitions that weren't known before, and the result
     """
-    (frozendict({key: x for key, x in end.items() if key not in known and not key `isinstance` Note}), result) where:
+    (
+        frozendict(
+            {
+                key: x
+                for key, x in end.items()
+                if key not in known and not key `isinstance` Note
+            }
+        ),
+        result,
+    ) where:
         result, end = runState(m, known)
 
 

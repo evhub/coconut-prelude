@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd59bbe1d
+# __coconut_hash__ = 0x8d6930e2
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Data/Audio.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -249,166 +249,167 @@ _ints: T.Dict[T.Any, (_coconut.typing.Tuple[str, int, bool])] = {  #47 (line in 
     Word32: ("I", 32, False),  #54 (line in Coconut source)
     Word64: ("Q", 64, False)}  #55 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #47 (line in Coconut source)
-_code_ints: T.Dict[str, (_coconut.typing.Tuple[int, bool])] = {code: (bits, signed) for code, bits, signed in _ints.values()}  #57 (line in Coconut source)
+_code_ints: T.Dict[str, (_coconut.typing.Tuple[int, bool])] = {  #57 (line in Coconut source)
+    code: (bits, signed) for code, bits, signed in _ints.values()}  #58 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #57 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #60 (line in Coconut source)
-    def _code(kind: T.Any) -> str:  #60 (line in Coconut source)
-        """What a type is in an array."""  #60 (line in Coconut source)
+if TYPE_CHECKING:  #62 (line in Coconut source)
+    def _code(kind: T.Any) -> str:  #62 (line in Coconut source)
+        """What a type is in an array."""  #62 (line in Coconut source)
 
-        _coconut_case_kind_0 = kind  #63 (line in Coconut source)
-        if _coconut_case_kind_0 in _ints:  #63 (line in Coconut source)
-            return _ints[_coconut_case_kind_0][0]  #63 (line in Coconut source)
-        return "d"  #64 (line in Coconut source)
-
-
-else:  #60 (line in Coconut source)
-    @_coconut_match_params('0 kind', {"kind": 'T.Any', "return": 'str'})  #60 (line in Coconut source)
-    def _code(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #60 (line in Coconut source)
-        """What a type is in an array."""  #60 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #60 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #60 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #60 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #60 (line in Coconut source)
-        if not _coconut_match_check_0:  #63 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #63 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("kind" in _coconut_match_kwargs)):  #63 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("kind")  #63 (line in Coconut source)
-                _coconut_match_set_name_kind = _coconut_match_temp_0  #63 (line in Coconut source)
-                if not _coconut_match_kwargs:  #63 (line in Coconut source)
-                    _coconut_match_check_0 = True  #63 (line in Coconut source)
-            if _coconut_match_check_0:  #63 (line in Coconut source)
-                kind = _coconut_match_set_name_kind  #63 (line in Coconut source)
-                if kind in _ints:  #63 (line in Coconut source)
-
-                    return _ints[kind][0]  #63 (line in Coconut source)
-                else:  #63 (line in Coconut source)
-                    _coconut_match_check_0 = False  #63 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #64 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #64 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #64 (line in Coconut source)
-                if not _coconut_match_kwargs:  #64 (line in Coconut source)
-                    _coconut_match_check_0 = True  #64 (line in Coconut source)
-            if _coconut_match_check_0:  #64 (line in Coconut source)
-
-                return "d"  #64 (line in Coconut source)
+        _coconut_case_kind_0 = kind  #65 (line in Coconut source)
+        if _coconut_case_kind_0 in _ints:  #65 (line in Coconut source)
+            return _ints[_coconut_case_kind_0][0]  #65 (line in Coconut source)
+        return "d"  #66 (line in Coconut source)
 
 
+else:  #62 (line in Coconut source)
+    @_coconut_match_params('0 kind', {"kind": 'T.Any', "return": 'str'})  #62 (line in Coconut source)
+    def _code(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #62 (line in Coconut source)
+        """What a type is in an array."""  #62 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #60 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _code:', _coconut_match_args, _coconut_match_kwargs)  #60 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #62 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #62 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #62 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #62 (line in Coconut source)
+        if not _coconut_match_check_0:  #65 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #65 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("kind" in _coconut_match_kwargs)):  #65 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("kind")  #65 (line in Coconut source)
+                _coconut_match_set_name_kind = _coconut_match_temp_0  #65 (line in Coconut source)
+                if not _coconut_match_kwargs:  #65 (line in Coconut source)
+                    _coconut_match_check_0 = True  #65 (line in Coconut source)
+            if _coconut_match_check_0:  #65 (line in Coconut source)
+                kind = _coconut_match_set_name_kind  #65 (line in Coconut source)
+                if kind in _ints:  #65 (line in Coconut source)
+
+                    return _ints[kind][0]  #65 (line in Coconut source)
+                else:  #65 (line in Coconut source)
+                    _coconut_match_check_0 = False  #65 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #66 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #66 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #66 (line in Coconut source)
+                if not _coconut_match_kwargs:  #66 (line in Coconut source)
+                    _coconut_match_check_0 = True  #66 (line in Coconut source)
+            if _coconut_match_check_0:  #66 (line in Coconut source)
+
+                return "d"  #66 (line in Coconut source)
 
 
 
-
-@_coconut_tco  #67 (line in Coconut source)
-def _samples_to(code: str, xs: _coconut.typing.Iterable[float]) -> SampleData:  #67 (line in Coconut source)
-    """Samples as numbers of a type, the nearest that there is if they're too loud."""  #68 (line in Coconut source)
-    if code not in _code_ints:  #69 (line in Coconut source)
-        return _coconut_tail_call_of(_array.array)(code, xs)  #70 (line in Coconut source)
-    bits, signed = _code_ints[code]  #71 (line in Coconut source)
-    half = 1 << (bits - 1)  #72 (line in Coconut source)
-    low, high = (-half, half - 1) if signed else (0, 2 * half - 1)  #73 (line in Coconut source)
-    offset = 0.0 if signed else 1.0  #74 (line in Coconut source)
-    return _coconut_tail_call_of(_array.array)(  #75 (line in Coconut source)
-        code, [min(max(round((x + offset) * half), low), high) for x in xs])  #76 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #62 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _code', _coconut_match_args, _coconut_match_kwargs)  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_samples_to)  #67 (line in Coconut source)
 
 
-def _samples_from(samples: SampleData) -> _coconut.typing.Sequence[float]:  #80 (line in Coconut source)
-    if samples.typecode not in _code_ints:  #81 (line in Coconut source)
-        return samples  #82 (line in Coconut source)
-    bits, signed = _code_ints[samples.typecode]  #83 (line in Coconut source)
-    half = float(1 << (bits - 1))  #84 (line in Coconut source)
-    offset = 0.0 if signed else 1.0  #85 (line in Coconut source)
-    return [x / half - offset for x in samples]  #86 (line in Coconut source)
+@_coconut_tco  #69 (line in Coconut source)
+def _samples_to(code: str, xs: _coconut.typing.Iterable[float]) -> SampleData:  #69 (line in Coconut source)
+    """Samples as numbers of a type, the nearest that there is if they're too loud."""  #70 (line in Coconut source)
+    if code not in _code_ints:  #71 (line in Coconut source)
+        return _coconut_tail_call_of(_array.array)(code, xs)  #72 (line in Coconut source)
+    bits, signed = _code_ints[code]  #73 (line in Coconut source)
+    half = 1 << (bits - 1)  #74 (line in Coconut source)
+    low, high = (-half, half - 1) if signed else (0, 2 * half - 1)  #75 (line in Coconut source)
+    offset = 0.0 if signed else 1.0  #76 (line in Coconut source)
+    return _coconut_tail_call_of(_array.array)(  #77 (line in Coconut source)
+        code, [min(max(round((x + offset) * half), low), high) for x in xs])  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_samples_from)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_samples_to)  #69 (line in Coconut source)
 
 
-@_coconut_tco  #89 (line in Coconut source)
-def fromSample(kind: T.Any, x: Sample) -> T.Any:  #89 (line in Coconut source)
+def _samples_from(samples: SampleData) -> _coconut.typing.Sequence[float]:  #82 (line in Coconut source)
+    if samples.typecode not in _code_ints:  #83 (line in Coconut source)
+        return samples  #84 (line in Coconut source)
+    bits, signed = _code_ints[samples.typecode]  #85 (line in Coconut source)
+    half = float(1 << (bits - 1))  #86 (line in Coconut source)
+    offset = 0.0 if signed else 1.0  #87 (line in Coconut source)
+    return [x / half - offset for x in samples]  #88 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_samples_from)  #82 (line in Coconut source)
+
+
+@_coconut_tco  #91 (line in Coconut source)
+def fromSample(kind: T.Any, x: Sample) -> T.Any:  #91 (line in Coconut source)
     """
     fromSample :: Audible a => Sample -> a
     -- (samples past 1 and -1 stay at the ends, where Haskell's wrap around)
-    """  #93 (line in Coconut source)
-    return _coconut_tail_call_of(kind)(_samples_to(_code(kind), [x,])[0])  #94 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    return _coconut_tail_call_of(kind)(_samples_to(_code(kind), [x,])[0])  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromSample)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromSample)  #91 (line in Coconut source)
 
 
-def toSample(x: T.Any) -> Sample:  #97 (line in Coconut source)
+def toSample(x: T.Any) -> Sample:  #99 (line in Coconut source)
     """
     toSample :: Audible a => a -> Sample
-    """  #100 (line in Coconut source)
-    return _samples_from(_array.array(_code(type(x)), [x,]))[0]  #101 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return _samples_from(_array.array(_code(type(x)), [x,]))[0]  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSample)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSample)  #99 (line in Coconut source)
 
 
-@_coconut_tco  #104 (line in Coconut source)
-def sampleArray(kind: T.Any, xs: _coconut.typing.Iterable[T.Any]) -> SampleData:  #104 (line in Coconut source)
+@_coconut_tco  #106 (line in Coconut source)
+def sampleArray(kind: T.Any, xs: _coconut.typing.Iterable[T.Any]) -> SampleData:  #106 (line in Coconut source)
     """
     An array of samples from numbers of that type.
-    """  #107 (line in Coconut source)
-    return _coconut_tail_call_of(_array.array)(_code(kind), xs)  #108 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    return _coconut_tail_call_of(_array.array)(_code(kind), xs)  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sampleArray)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sampleArray)  #106 (line in Coconut source)
 
 
-def sampleNumber(samples: SampleData) -> int:  #111 (line in Coconut source)
+def sampleNumber(samples: SampleData) -> int:  #113 (line in Coconut source)
     """
     sampleNumber :: SampleData a -> Int
-    """  #114 (line in Coconut source)
-    return len(samples)  #115 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    return len(samples)  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sampleNumber)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sampleNumber)  #113 (line in Coconut source)
 
 
-def sampleType(samples: SampleData) -> T.Any:  #118 (line in Coconut source)
+def sampleType(samples: SampleData) -> T.Any:  #120 (line in Coconut source)
     """
     sampleType :: SampleData a -> a
     -- (the type itself)
-    """  #122 (line in Coconut source)
-    return next(iter((kind for kind in _ints if _code(kind) == samples.typecode)), Double)  #123 (line in Coconut source)
+    """  #124 (line in Coconut source)
+    return next(iter((kind for kind in _ints if _code(kind) == samples.typecode)), Double)  #125 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sampleType)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sampleType)  #120 (line in Coconut source)
 
 
-@_coconut_tco  #126 (line in Coconut source)
-def convert(kind: T.Any, samples: SampleData) -> SampleData:  #126 (line in Coconut source)
+@_coconut_tco  #128 (line in Coconut source)
+def convert(kind: T.Any, samples: SampleData) -> SampleData:  #128 (line in Coconut source)
     """
     convert :: (Audible a, Audible b) => SampleData a -> SampleData b
-    """  #129 (line in Coconut source)
-    return _coconut_tail_call_of(_samples_to)(_code(kind), _samples_from(samples))  #130 (line in Coconut source)
+    """  #131 (line in Coconut source)
+    return _coconut_tail_call_of(_samples_to)(_code(kind), _samples_from(samples))  #132 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(convert)  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(convert)  #128 (line in Coconut source)
 
 
-__all__ = [  #133 (line in Coconut source)
-    "Sample",  #134 (line in Coconut source)
-    "SampleData",  #135 (line in Coconut source)
-    "Audio",  #136 (line in Coconut source)
-    "SampleMode",  #137 (line in Coconut source)
-    "NoLoop",  #138 (line in Coconut source)
-    "ContLoop",  #139 (line in Coconut source)
-    "PressLoop",  #140 (line in Coconut source)
-    "fromSample",  #141 (line in Coconut source)
-    "toSample",  #142 (line in Coconut source)
-    "sampleArray",  #143 (line in Coconut source)
-    "sampleNumber",  #144 (line in Coconut source)
-    "sampleType",  #145 (line in Coconut source)
-    "convert"]  #146 (line in Coconut source)
+__all__ = [  #135 (line in Coconut source)
+    "Sample",  #136 (line in Coconut source)
+    "SampleData",  #137 (line in Coconut source)
+    "Audio",  #138 (line in Coconut source)
+    "SampleMode",  #139 (line in Coconut source)
+    "NoLoop",  #140 (line in Coconut source)
+    "ContLoop",  #141 (line in Coconut source)
+    "PressLoop",  #142 (line in Coconut source)
+    "fromSample",  #143 (line in Coconut source)
+    "toSample",  #144 (line in Coconut source)
+    "sampleArray",  #145 (line in Coconut source)
+    "sampleNumber",  #146 (line in Coconut source)
+    "sampleType",  #147 (line in Coconut source)
+    "convert"]  #148 (line in Coconut source)

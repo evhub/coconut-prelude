@@ -125,7 +125,11 @@ def test_arithmetic() -> None:
         90 * kilo(meter) / hour == 25 * meter / second
         and (90.0 *~ kilo(meter) / hour) /~ meter / second == 25
     )
-    assert (5 *~ hour) /~ minute == 300 and 1000 * gram == 1 * kilo(gram) and ((1 *~ foot) /~ inch) == pytest.approx(12) where:
+    assert (
+        (5 *~ hour) /~ minute == 300
+        and 1000 * gram == 1 * kilo(gram)
+        and ((1 *~ foot) /~ inch) == pytest.approx(12)
+    ) where:
         foot, inch = N.foot, N.inch
     assert (
         abs(-3 * meter) == 3 * meter

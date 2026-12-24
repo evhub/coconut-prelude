@@ -93,7 +93,9 @@ data FileA(modified: int, size: int, digest: (() -> bytes)?):
     it has changed, a hash of its contents (computed when it's first needed).
     """
 
-    def __show__(self) -> str = f"File {{mod={self.modified},size={self.size},digest={shown}}}" where:
+    def __show__(self) -> str = (
+        f"File {{mod={self.modified},size={self.size},digest={shown}}}"
+    ) where:
         shown = "NEQ" if self.digest is None else self.digest().hex()[:8]
 
 
@@ -196,7 +198,9 @@ _kept_file = _struct.Struct("<qqB")
 _kept_answer = _struct.Struct("<Bi")
 
 
-def putFileA(file: FileA) -> bytes = _kept_file.pack(file.modified, file.size, len(digest)) + digest where:
+def putFileA(file: FileA) -> bytes = (
+    _kept_file.pack(file.modified, file.size, len(digest)) + digest
+) where:
     digest = b"" if file.digest is None else file.digest()
 
 
@@ -218,7 +222,9 @@ case def _put_answer:
 case def _get_answer:
     type(data: bytes) -> Answer
     case(b"") = AnswerPhony()
-    case(data) = [AnswerDirect, AnswerForward][kind](version, getFileA(data[_kept_answer.size :])[0]) where:
+    case(data) = [AnswerDirect, AnswerForward][kind](
+        version, getFileA(data[_kept_answer.size :])[0]
+    ) where:
         kind, version = _kept_answer.unpack_from(data)
 
 
@@ -297,10 +303,24 @@ case def _check_file:
         rebuild: T.Any,
     ) -> Action[RunResult[FileR]]
     case(opts, key, rules, old, _, RebuildNow()) = _rebuild(opts, key, rules, old)
-    case(_, _, _, Just(old), _, RebuildLater()) = _answer(ChangedNothing(), old) |> fmap$(
+    case(
+        _,
+        _,
+        _,
+        Just(old),
+        _,
+        RebuildLater(),
+    ) = _answer(ChangedNothing(), old) |> fmap$(
         result => result._replace(runValue=result.runValue._replace(useLint=False))
     )
-    case(opts, key, rules, Nothing() as old, _, RebuildLater()) = liftAction(fileStoredValue(opts, key)) `bind` maybe$(
+    case(
+        opts,
+        key,
+        rules,
+        Nothing() as old,
+        _,
+        RebuildLater(),
+    ) = liftAction(fileStoredValue(opts, key)) `bind` maybe$(
         _rebuild(opts, key, rules, old),
         now => alwaysRerun `seqM` _answer(ChangedStore(), AnswerDirect(0, now)),
     )
@@ -486,7 +506,10 @@ def _needed_check(opts: ShakeOptions, keys: T.List[FileQ]) -> Action[Unit] =
     ))
 
 
-def _first_change(opts: ShakeOptions, files: (FileQ; Maybe[FileA]; FileR)$[]) -> Maybe[BaseException] =
+def _first_change(
+    opts: ShakeOptions,
+    files: (FileQ; Maybe[FileA]; FileR)$[],
+) -> Maybe[BaseException] =
     next((
         Just(errorStructured(
             "Lint checking error - 'needed' file required rebuilding",
@@ -665,7 +688,9 @@ def (patterns: FilePattern[]) |%> (act: str -> Action[T.Any]) -> Rules[Unit] =
     mapM_(addTarget, patterns) `seqM` (
         _file_rule(name, (. in names), act) if names else \pure(())
     ) `seqM` (
-        priority(0.5, _file_rule(name, (path => matchesAny(others, path)), act)) if others else \pure(())
+        priority(0.5, _file_rule(name, (path => matchesAny(others, path)), act))
+        if others
+        else \pure(())
     ) where:
         simples, others = partition(simple, patterns)
         names = frozenset(map(toStandard, simples))

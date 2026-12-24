@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1cbd4a95
+# __coconut_hash__ = 0x55905f1e
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Pipes/Prelude.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -60,7 +60,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -328,7 +328,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #138 (
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #144 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #144 (line in Coconut source)
 
-@_coconut_tco  #144 (line in Coconut source)
+@_coconut_tco  #147 (line in Coconut source)
 def map(func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Pipe[_coconut_typevar_A_0, _coconut_typevar_B_0, T.Never]:  #144 (line in Coconut source)
     """
     map :: Functor m => (a -> b) -> Pipe a b m r
@@ -369,7 +369,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(wither)  #162 (line in Coconut 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #169 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #169 (line in Coconut source)
 
-@_coconut_tco  #169 (line in Coconut source)
+@_coconut_tco  #172 (line in Coconut source)
 def mapMaybe(func: _coconut.typing.Callable[[_coconut_typevar_A_1], Maybe[_coconut_typevar_B_1]]) -> Pipe[_coconut_typevar_A_1, _coconut_typevar_B_1, T.Never]:  #169 (line in Coconut source)
     """
     mapMaybe :: Functor m => (a -> Maybe b) -> Pipe a b m r
@@ -383,7 +383,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMaybe)  #169 (line in Coconu
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #176 (line in Coconut source)
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #176 (line in Coconut source)
 
-@_coconut_tco  #176 (line in Coconut source)
+@_coconut_tco  #179 (line in Coconut source)
 def mapFoldable(func: _coconut.typing.Callable[[_coconut_typevar_A_2], _coconut.typing.Iterable[_coconut_typevar_B_2]]) -> Pipe[_coconut_typevar_A_2, _coconut_typevar_B_2, T.Never]:  #176 (line in Coconut source)
     """
     mapFoldable :: (Functor m, Foldable t) => (a -> t b) -> Pipe a b m r
@@ -457,7 +457,7 @@ if TYPE_CHECKING:  #209 (line in Coconut source)
         raise _coconut.NotImplementedError  #209 (line in Coconut source)
 else:  #209 (line in Coconut source)
     @_coconut_tco  #209 (line in Coconut source)
-    @_coconut_match_params('2 x, stepped', {"x": 'T.Any', "stepped": 'Stepped[T.Any, T.Any, T.Any]', "return": 'Proxy[T.Any, T.Any, T.Any]'})  #210 (line in Coconut source)
+    @_coconut_match_params('2 x, stepped', {"x": 'T.Any', "stepped": 'Stepped[T.Any, T.Any, T.Any]', "return": 'Proxy[T.Any, T.Any, T.Any]'})  #209 (line in Coconut source)
     def _generalize(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #209 (line in Coconut source)
 
         _coconut_match_check_0 = False  # type: _coconut.bool  #209 (line in Coconut source)
@@ -513,14 +513,14 @@ else:  #209 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #209 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _generalize:', _coconut_match_args, _coconut_match_kwargs)  #209 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _generalize', _coconut_match_args, _coconut_match_kwargs)  #209 (line in Coconut source)
 
 
 
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #216 (line in Coconut source)
 
-@_coconut_tco  #216 (line in Coconut source)
+@_coconut_tco  #219 (line in Coconut source)
 def filter(pred: _coconut.typing.Callable[[_coconut_typevar_A_3], T.Any]) -> Pipe[_coconut_typevar_A_3, _coconut_typevar_A_3, T.Never]:  #216 (line in Coconut source)
     """
     filter :: Functor m => (a -> Bool) -> Pipe a a m r
@@ -555,7 +555,7 @@ def take(n: int) -> Pipe[T.Any, T.Any, Unit]:  #230 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(take)  #230 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #237 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #238 (line in Coconut source)
 
 @do  #237 (line in Coconut source)
 async def takewhile(pred: _coconut.typing.Callable[[_coconut_typevar_A_4], T.Any]) -> Pipe[_coconut_typevar_A_4, _coconut_typevar_A_4, Unit]:  #238 (line in Coconut source)
@@ -576,7 +576,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(takewhile)  #237 (line in Cocon
 takeWhile = takewhile  #249 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #252 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #253 (line in Coconut source)
 
 @do  #252 (line in Coconut source)
 async def takeWhile_(pred: _coconut.typing.Callable[[_coconut_typevar_A_5], T.Any]) -> Pipe[_coconut_typevar_A_5, _coconut_typevar_A_5, _coconut_typevar_A_5]:  #253 (line in Coconut source)
@@ -608,7 +608,7 @@ def drop(n: int) -> Pipe[T.Any, T.Any, T.Never]:  #265 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(drop)  #265 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #272 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #273 (line in Coconut source)
 
 @do  #272 (line in Coconut source)
 async def dropwhile(pred: _coconut.typing.Callable[[_coconut_typevar_A_6], T.Any]) -> Pipe[_coconut_typevar_A_6, _coconut_typevar_A_6, T.Never]:  #273 (line in Coconut source)
@@ -629,9 +629,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropwhile)  #272 (line in Cocon
 dropWhile = dropwhile  #284 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #287 (line in Coconut source)
-_coconut_typevar_X_0 = _coconut.typing.TypeVar("_coconut_typevar_X_0", infer_variance=True)  #287 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #287 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #288 (line in Coconut source)
+_coconut_typevar_X_0 = _coconut.typing.TypeVar("_coconut_typevar_X_0", infer_variance=True)  #288 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #288 (line in Coconut source)
 
 @do  #287 (line in Coconut source)
 async def scan(  #288 (line in Coconut source)
@@ -730,7 +730,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #352 (
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #355 (line in Coconut source)
 _coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #355 (line in Coconut source)
 
-@_coconut_tco  #355 (line in Coconut source)
+@_coconut_tco  #359 (line in Coconut source)
 def tee(p: Consumer[_coconut_typevar_A_8, _coconut_typevar_R_0]) -> Pipe[_coconut_typevar_A_8, _coconut_typevar_A_8, _coconut_typevar_R_0]:  #355 (line in Coconut source)
     """
     tee :: Monad m => Consumer a m r -> Pipe a a m r
@@ -742,8 +742,8 @@ def tee(p: Consumer[_coconut_typevar_A_8, _coconut_typevar_R_0]) -> Pipe[_coconu
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tee)  #355 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #363 (line in Coconut source)
-_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #363 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #364 (line in Coconut source)
+_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #364 (line in Coconut source)
 
 @do  #363 (line in Coconut source)
 async def _tee(pending: Maybe[_coconut_typevar_A_9], p: Consumer[_coconut_typevar_A_9, _coconut_typevar_R_1]) -> Pipe[_coconut_typevar_A_9, _coconut_typevar_A_9, _coconut_typevar_R_1]:  #364 (line in Coconut source)
@@ -808,10 +808,10 @@ async def _tee(pending: Maybe[_coconut_typevar_A_9], p: Consumer[_coconut_typeva
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tee)  #363 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #380 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #380 (line in Coconut source)
-_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #380 (line in Coconut source)
-_coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #380 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #381 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #381 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #381 (line in Coconut source)
+_coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #381 (line in Coconut source)
 
 @do  #380 (line in Coconut source)
 async def zipWith(  #381 (line in Coconut source)
@@ -940,7 +940,7 @@ _coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_v
 _coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #401 (line in Coconut source)
 _coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #401 (line in Coconut source)
 
-@_coconut_tco  #401 (line in Coconut source)
+@_coconut_tco  #404 (line in Coconut source)
 def zip(xs: Producer[_coconut_typevar_A_11, _coconut_typevar_R_3], ys: Producer[_coconut_typevar_B_5, _coconut_typevar_R_3]) -> Producer[(_coconut.typing.Tuple[_coconut_typevar_A_11, _coconut_typevar_B_5]), _coconut_typevar_R_3]:  #401 (line in Coconut source)
     """
     zip :: Monad m => Producer a m r -> Producer b m r -> Producer (a, b) m r
@@ -958,7 +958,7 @@ _coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_v
 _coconut_typevar_X_1 = _coconut.typing.TypeVar("_coconut_typevar_X_1", infer_variance=True)  #411 (line in Coconut source)
 _coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #411 (line in Coconut source)
 
-@_coconut_tco  #411 (line in Coconut source)
+@_coconut_tco  #419 (line in Coconut source)
 def fold_(  #411 (line in Coconut source)
     func: _coconut.typing.Callable[[_coconut_typevar_X_1, _coconut_typevar_A_12], _coconut_typevar_X_1],  #412 (line in Coconut source)
     begin: _coconut_typevar_X_1,  #413 (line in Coconut source)
@@ -971,511 +971,510 @@ def fold_(  #411 (line in Coconut source)
     @_coconut_tco  #420 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #420 (line in Coconut source)
     def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #420 (line in Coconut source)
-        _coconut_match_check_1 = False  #420 (line in Coconut source)
         if TYPE_CHECKING:  #420 (line in Coconut source)
             _coconut_match_set_name_acc = _coconut_sentinel  #420 (line in Coconut source)
             _coconut_match_set_name_r = _coconut_sentinel  #420 (line in Coconut source)
             acc = _coconut_sentinel  #420 (line in Coconut source)
             r = _coconut_sentinel  #420 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #420 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #421 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #420 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #420 (line in Coconut source)
-            _coconut_match_temp_18 = _coconut_match_args[0]  #420 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_18, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_18, _coconut.list) or _coconut.isinstance(_coconut_match_temp_18, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_18) == 2):  #420 (line in Coconut source)
-                _coconut_match_set_name_acc = _coconut_match_temp_18[0]  #420 (line in Coconut source)
-                _coconut_match_set_name_r = _coconut_match_temp_18[1]  #420 (line in Coconut source)
-                if not _coconut_match_kwargs:  #420 (line in Coconut source)
-                    _coconut_match_check_1 = True  #420 (line in Coconut source)
-        if _coconut_match_check_1:  #420 (line in Coconut source)
-            acc = _coconut_match_set_name_acc  #420 (line in Coconut source)
-            r = _coconut_match_set_name_r  #420 (line in Coconut source)
-        if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_18, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_18, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_18, _coconut.str_like_types)):  #420 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'runEffect(_Under(p, _Fold(func, begin)) `bind` (def ((acc, r)) => pure((done(acc), r))))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #420 (line in Coconut source)
-        if _coconut_match_check_1 is False:  #420 (line in Coconut source)
-            raise _coconut_FunctionMatchError('runEffect(_Under(p, _Fold(func, begin)) `bind` (def ((acc, r)) => pure((done(acc), r))))', _coconut_match_args, _coconut_match_kwargs)  #420 (line in Coconut source)
-        return _coconut_tail_call_of(pure)((done(acc), r))  #420 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #420 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((acc, r))', _coconut_match_args, _coconut_match_kwargs)  #420 (line in Coconut source)
+        _coconut_match_temp_18 = _coconut_match_args[0]  #420 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_18, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_18, _coconut.list) or _coconut.isinstance(_coconut_match_temp_18, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_18) == 2)):  #420 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((acc, r))', _coconut_match_args, _coconut_match_kwargs)  #420 (line in Coconut source)
+        _coconut_match_set_name_acc = _coconut_match_temp_18[0]  #420 (line in Coconut source)
+        _coconut_match_set_name_r = _coconut_match_temp_18[1]  #420 (line in Coconut source)
+        if _coconut_match_kwargs:  #420 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((acc, r))', _coconut_match_args, _coconut_match_kwargs)  #420 (line in Coconut source)
+        acc = _coconut_match_set_name_acc  #420 (line in Coconut source)
+        r = _coconut_match_set_name_r  #420 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_18, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_18, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_18, _coconut.str_like_types)):  #420 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((acc, r))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #420 (line in Coconut source)
+        return _coconut_tail_call_of(pure)((done(acc), r))  #421 (line in Coconut source)
 
-    return _coconut_tail_call_of(runEffect)((bind)(_Under(p, _Fold(func, begin)), (_coconut_lambda_0)))  #420 (line in Coconut source)
+    return _coconut_tail_call_of(runEffect)(  #420 (line in Coconut source)
+        (bind)  #421 (line in Coconut source)
+        (  #420 (line in Coconut source)
+        _Under(p, _Fold(func, begin)), (_coconut_lambda_0)))  #421 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold_)  #411 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #423 (line in Coconut source)
-_coconut_typevar_X_2 = _coconut.typing.TypeVar("_coconut_typevar_X_2", infer_variance=True)  #423 (line in Coconut source)
-_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #423 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #425 (line in Coconut source)
+_coconut_typevar_X_2 = _coconut.typing.TypeVar("_coconut_typevar_X_2", infer_variance=True)  #425 (line in Coconut source)
+_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #425 (line in Coconut source)
 
-@_coconut_tco  #423 (line in Coconut source)
-def fold(  #423 (line in Coconut source)
-    func: _coconut.typing.Callable[[_coconut_typevar_X_2, _coconut_typevar_A_13], _coconut_typevar_X_2],  #424 (line in Coconut source)
-    begin: _coconut_typevar_X_2,  #425 (line in Coconut source)
-    done: _coconut.typing.Callable[[_coconut_typevar_X_2], _coconut_typevar_B_7],  #426 (line in Coconut source)
-    p: Producer[_coconut_typevar_A_13, T.Any]  #427 (line in Coconut source)
-    ) -> T.Any:  #428 (line in Coconut source)
+@_coconut_tco  #433 (line in Coconut source)
+def fold(  #425 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_X_2, _coconut_typevar_A_13], _coconut_typevar_X_2],  #426 (line in Coconut source)
+    begin: _coconut_typevar_X_2,  #427 (line in Coconut source)
+    done: _coconut.typing.Callable[[_coconut_typevar_X_2], _coconut_typevar_B_7],  #428 (line in Coconut source)
+    p: Producer[_coconut_typevar_A_13, T.Any]  #429 (line in Coconut source)
+    ) -> T.Any:  #430 (line in Coconut source)
     """
     fold :: Monad m => (x -> a -> x) -> x -> (x -> b) -> Producer a m () -> m b
-    """  #431 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(_coconut.operator.itemgetter((0)), fold_(func, begin, done, p))  #432 (line in Coconut source)
+    """  #433 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(_coconut.operator.itemgetter((0)), fold_(func, begin, done, p))  #434 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold)  #423 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold)  #425 (line in Coconut source)
 
 
-@_coconut_tco  #435 (line in Coconut source)
-def foldM_(  #435 (line in Coconut source)
-    func: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #436 (line in Coconut source)
-    begin: T.Any,  #437 (line in Coconut source)
-    done: _coconut.typing.Callable[[T.Any], T.Any],  #438 (line in Coconut source)
-    p: Producer[T.Any, T.Any]  #439 (line in Coconut source)
-    ) -> T.Any:  #440 (line in Coconut source)
+@_coconut_tco  #437 (line in Coconut source)
+def foldM_(  #437 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #438 (line in Coconut source)
+    begin: T.Any,  #439 (line in Coconut source)
+    done: _coconut.typing.Callable[[T.Any], T.Any],  #440 (line in Coconut source)
+    p: Producer[T.Any, T.Any]  #441 (line in Coconut source)
+    ) -> T.Any:  #442 (line in Coconut source)
     """
     foldM' :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> Producer a m r -> m (b, r)
-    """  #443 (line in Coconut source)
-    @_coconut_tco  #444 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #444 (line in Coconut source)
-    def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #444 (line in Coconut source)
-        _coconut_match_check_2 = False  #444 (line in Coconut source)
-        if TYPE_CHECKING:  #444 (line in Coconut source)
-            _coconut_match_set_name_acc = _coconut_sentinel  #444 (line in Coconut source)
-            _coconut_match_set_name_r = _coconut_sentinel  #444 (line in Coconut source)
-            acc = _coconut_sentinel  #444 (line in Coconut source)
-            r = _coconut_sentinel  #444 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #447 (line in Coconut source)
+    """  #445 (line in Coconut source)
+    @_coconut_tco  #446 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #446 (line in Coconut source)
+    def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #446 (line in Coconut source)
+        if TYPE_CHECKING:  #446 (line in Coconut source)
+            _coconut_match_set_name_acc = _coconut_sentinel  #446 (line in Coconut source)
+            _coconut_match_set_name_r = _coconut_sentinel  #446 (line in Coconut source)
+            acc = _coconut_sentinel  #446 (line in Coconut source)
+            r = _coconut_sentinel  #446 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #449 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #444 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #444 (line in Coconut source)
-            _coconut_match_temp_19 = _coconut_match_args[0]  #444 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list) or _coconut.isinstance(_coconut_match_temp_19, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_19) == 2):  #444 (line in Coconut source)
-                _coconut_match_set_name_acc = _coconut_match_temp_19[0]  #444 (line in Coconut source)
-                _coconut_match_set_name_r = _coconut_match_temp_19[1]  #444 (line in Coconut source)
-                if not _coconut_match_kwargs:  #444 (line in Coconut source)
-                    _coconut_match_check_2 = True  #444 (line in Coconut source)
-        if _coconut_match_check_2:  #444 (line in Coconut source)
-            acc = _coconut_match_set_name_acc  #444 (line in Coconut source)
-            r = _coconut_match_set_name_r  #444 (line in Coconut source)
-        if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_19, _coconut.str_like_types)):  #444 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'`bind` (def ((acc, r)) => _Action(done(acc)) `bind` (b => pure((b, r)))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #444 (line in Coconut source)
-        if _coconut_match_check_2 is False:  #444 (line in Coconut source)
-            raise _coconut_FunctionMatchError('`bind` (def ((acc, r)) => _Action(done(acc)) `bind` (b => pure((b, r)))),', _coconut_match_args, _coconut_match_kwargs)  #444 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(_Action(done(acc)), (lambda b: pure((b, r))))  #447 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #446 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #446 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((acc, r))', _coconut_match_args, _coconut_match_kwargs)  #446 (line in Coconut source)
+        _coconut_match_temp_19 = _coconut_match_args[0]  #446 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list) or _coconut.isinstance(_coconut_match_temp_19, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_19) == 2)):  #446 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((acc, r))', _coconut_match_args, _coconut_match_kwargs)  #446 (line in Coconut source)
+        _coconut_match_set_name_acc = _coconut_match_temp_19[0]  #446 (line in Coconut source)
+        _coconut_match_set_name_r = _coconut_match_temp_19[1]  #446 (line in Coconut source)
+        if _coconut_match_kwargs:  #446 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((acc, r))', _coconut_match_args, _coconut_match_kwargs)  #446 (line in Coconut source)
+        acc = _coconut_match_set_name_acc  #446 (line in Coconut source)
+        r = _coconut_match_set_name_r  #446 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_19, _coconut.str_like_types)):  #446 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((acc, r))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #446 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(_Action(done(acc)), (lambda b: pure((b, r))))  #449 (line in Coconut source)
 
-    return _coconut_tail_call_of(runEffect)((bind)((bind)(  #444 (line in Coconut source)
-        _Action(begin),  #445 (line in Coconut source)
-        (lambda acc: _Under(p, _FoldM(func, acc)))), (_coconut_lambda_1)))  #446 (line in Coconut source)
+    return _coconut_tail_call_of(runEffect)((bind)((bind)(  #446 (line in Coconut source)
+        _Action(begin),  #447 (line in Coconut source)
+        (lambda acc: _Under(p, _FoldM(func, acc)))), (_coconut_lambda_1)))  #448 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldM_)  #435 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldM_)  #437 (line in Coconut source)
 
 
-@_coconut_tco  #451 (line in Coconut source)
-def foldM(  #451 (line in Coconut source)
-    func: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #452 (line in Coconut source)
-    begin: T.Any,  #453 (line in Coconut source)
-    done: _coconut.typing.Callable[[T.Any], T.Any],  #454 (line in Coconut source)
-    p: Producer[T.Any, T.Any]  #455 (line in Coconut source)
-    ) -> T.Any:  #456 (line in Coconut source)
+@_coconut_tco  #453 (line in Coconut source)
+def foldM(  #453 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #454 (line in Coconut source)
+    begin: T.Any,  #455 (line in Coconut source)
+    done: _coconut.typing.Callable[[T.Any], T.Any],  #456 (line in Coconut source)
+    p: Producer[T.Any, T.Any]  #457 (line in Coconut source)
+    ) -> T.Any:  #458 (line in Coconut source)
     """
     foldM :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> Producer a m () -> m b
-    """  #459 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(_coconut.operator.itemgetter((0)), foldM_(func, begin, done, p))  #460 (line in Coconut source)
+    """  #461 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(_coconut.operator.itemgetter((0)), foldM_(func, begin, done, p))  #462 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldM)  #451 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldM)  #453 (line in Coconut source)
 
 
-@_coconut_tco  #463 (line in Coconut source)
-def toListM(p: Producer[T.Any, T.Any]) -> T.Any:  #463 (line in Coconut source)
+@_coconut_tco  #465 (line in Coconut source)
+def toListM(p: Producer[T.Any, T.Any]) -> T.Any:  #465 (line in Coconut source)
     """
     toListM :: Monad m => Producer a m () -> m [a]
-    """  #466 (line in Coconut source)
-    return _coconut_tail_call_of(fold)(_cons, None, _reversed, p)  #467 (line in Coconut source)
+    """  #468 (line in Coconut source)
+    return _coconut_tail_call_of(fold)(_cons, None, _reversed, p)  #469 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toListM)  #463 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toListM)  #465 (line in Coconut source)
 
 
-@_coconut_tco  #470 (line in Coconut source)
-def toListM_(p: Producer[T.Any, T.Any]) -> T.Any:  #470 (line in Coconut source)
+@_coconut_tco  #472 (line in Coconut source)
+def toListM_(p: Producer[T.Any, T.Any]) -> T.Any:  #472 (line in Coconut source)
     """
     toListM' :: Monad m => Producer a m r -> m ([a], r)
-    """  #473 (line in Coconut source)
-    return _coconut_tail_call_of(fold_)(_cons, None, _reversed, p)  #474 (line in Coconut source)
+    """  #475 (line in Coconut source)
+    return _coconut_tail_call_of(fold_)(_cons, None, _reversed, p)  #476 (line in Coconut source)
 
 
 # toListM accumulates (last, (second to last, ... None)), so that it takes
 #  linear time without mutating anything
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toListM_)  #470 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toListM_)  #472 (line in Coconut source)
 
 
-def _cons(acc: T.Any, x: T.Any) -> T.Any:  #481 (line in Coconut source)
-    return (x, acc)  #481 (line in Coconut source)
+def _cons(acc: T.Any, x: T.Any) -> T.Any:  #483 (line in Coconut source)
+    return (x, acc)  #483 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cons)  #481 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cons)  #483 (line in Coconut source)
 
 
-def _reversed(acc: T.Any) -> T.List[T.Any]:  #484 (line in Coconut source)
-    return ((list)((unfold)(lambda cell: cell, acc)))[::-1]  #485 (line in Coconut source)
+def _reversed(acc: T.Any) -> T.List[T.Any]:  #486 (line in Coconut source)
+    return ((list)((unfold)(lambda cell: cell, acc)))[::-1]  #487 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reversed)  #484 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reversed)  #486 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #488 (line in Coconut source)
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #490 (line in Coconut source)
 
-@_coconut_tco  #488 (line in Coconut source)
-def toList(p: Producer[_coconut_typevar_A_14, T.Any]) -> _coconut.typing.Iterable[_coconut_typevar_A_14]:  #488 (line in Coconut source)
+@_coconut_tco  #495 (line in Coconut source)
+def toList(p: Producer[_coconut_typevar_A_14, T.Any]) -> _coconut.typing.Iterable[_coconut_typevar_A_14]:  #490 (line in Coconut source)
     """
     toList :: Producer a Identity () -> [a]
     -- the values of a producer without effects, lazily, so
     --  toList(p)$[:n] works for an infinite p
-    """  #493 (line in Coconut source)
-    return _coconut_tail_call_of(unfold)(_uncons, p)  #494 (line in Coconut source)
+    """  #495 (line in Coconut source)
+    return _coconut_tail_call_of(unfold)(_uncons, p)  #496 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #488 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #490 (line in Coconut source)
 
 
-def _uncons(p: T.Any) -> _coconut.typing.Optional[(_coconut.typing.Tuple[T.Any, T.Any])]:  #497 (line in Coconut source)
-    _coconut_match_to_0 = runEffect(step(p))  #498 (line in Coconut source)
-    _coconut_match_check_3 = False  #498 (line in Coconut source)
-    if TYPE_CHECKING:  #498 (line in Coconut source)
-        _coconut_match_set_name_stepped = _coconut_sentinel  #498 (line in Coconut source)
-        stepped = _coconut_sentinel  #498 (line in Coconut source)
-    if _coconut.isinstance(_coconut_match_to_0, Pure):  #498 (line in Coconut source)
-        _coconut_match_temp_20 = _coconut_match_fields(_coconut_match_to_0, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #498 (line in Coconut source)
-        if _coconut_match_temp_20 is not None:  #498 (line in Coconut source)
-            _coconut_match_set_name_stepped = _coconut_match_temp_20[0]  #498 (line in Coconut source)
-            _coconut_match_check_3 = True  #498 (line in Coconut source)
-    if _coconut_match_check_3:  #498 (line in Coconut source)
-        stepped = _coconut_match_set_name_stepped  #498 (line in Coconut source)
-    if _coconut_match_check_3:  #498 (line in Coconut source)
-        return (stepped.x, stepped.resume(())) if (isinstance)(stepped, Yielded) else None  #499 (line in Coconut source)
-    raise TypeError("Pipes.Prelude.toList: the producer has effects (use toListM)")  #500 (line in Coconut source)
+def _uncons(p: T.Any) -> _coconut.typing.Optional[(_coconut.typing.Tuple[T.Any, T.Any])]:  #499 (line in Coconut source)
+    _coconut_match_to_0 = runEffect(step(p))  #500 (line in Coconut source)
+    _coconut_match_check_1 = False  #500 (line in Coconut source)
+    if TYPE_CHECKING:  #500 (line in Coconut source)
+        _coconut_match_set_name_stepped = _coconut_sentinel  #500 (line in Coconut source)
+        stepped = _coconut_sentinel  #500 (line in Coconut source)
+    if _coconut.isinstance(_coconut_match_to_0, Pure):  #500 (line in Coconut source)
+        _coconut_match_temp_20 = _coconut_match_fields(_coconut_match_to_0, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #500 (line in Coconut source)
+        if _coconut_match_temp_20 is not None:  #500 (line in Coconut source)
+            _coconut_match_set_name_stepped = _coconut_match_temp_20[0]  #500 (line in Coconut source)
+            _coconut_match_check_1 = True  #500 (line in Coconut source)
+    if _coconut_match_check_1:  #500 (line in Coconut source)
+        stepped = _coconut_match_set_name_stepped  #500 (line in Coconut source)
+    if _coconut_match_check_1:  #500 (line in Coconut source)
+        return (stepped.x, stepped.resume(())) if (isinstance)(stepped, Yielded) else None  #501 (line in Coconut source)
+    raise TypeError("Pipes.Prelude.toList: the producer has effects (use toListM)")  #502 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_uncons)  #497 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_uncons)  #499 (line in Coconut source)
 
 
-@_coconut_tco  #503 (line in Coconut source)
-def head(p: Producer[T.Any, T.Any]) -> T.Any:  #503 (line in Coconut source)
+@_coconut_tco  #505 (line in Coconut source)
+def head(p: Producer[T.Any, T.Any]) -> T.Any:  #505 (line in Coconut source)
     """
     head :: Monad m => Producer a m () -> m (Maybe a)
-    """  #506 (line in Coconut source)
-    return _coconut_tail_call_of(runEffect)(  #507 (line in Coconut source)
-        (bind)  #509 (line in Coconut source)
-        (  #507 (line in Coconut source)
-        step(p),  #508 (line in Coconut source)
-            (lambda stepped: pure(Just(stepped.x) if (isinstance)(stepped, Yielded) else nothing))))  #510 (line in Coconut source)
+    """  #508 (line in Coconut source)
+    return _coconut_tail_call_of(runEffect)(  #509 (line in Coconut source)
+        (bind)  #511 (line in Coconut source)
+        (  #509 (line in Coconut source)
+        step(p),  #510 (line in Coconut source)
+            (lambda stepped: pure(Just(stepped.x) if (isinstance)(stepped, Yielded) else nothing))))  #512 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(head)  #503 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(head)  #505 (line in Coconut source)
 
 
-@_coconut_tco  #515 (line in Coconut source)
-def last(p: Producer[T.Any, T.Any]) -> T.Any:  #515 (line in Coconut source)
+@_coconut_tco  #517 (line in Coconut source)
+def last(p: Producer[T.Any, T.Any]) -> T.Any:  #517 (line in Coconut source)
     """
     last :: Monad m => Producer a m () -> m (Maybe a)
-    """  #518 (line in Coconut source)
-    return _coconut_tail_call_of(fold)(_coconut_lambda_partial(_pick, lambda _, x: x), nothing, ident, p)  #519 (line in Coconut source)
+    """  #520 (line in Coconut source)
+    return _coconut_tail_call_of(fold)(_coconut_lambda_partial(_pick, lambda _, x: x), nothing, ident, p)  #521 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(last)  #515 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(last)  #517 (line in Coconut source)
 
 
-@_coconut_tco  #522 (line in Coconut source)
-def find(pred: _coconut.typing.Callable[[T.Any], T.Any], p: Producer[T.Any, T.Any]) -> T.Any:  #522 (line in Coconut source)
+@_coconut_tco  #524 (line in Coconut source)
+def find(pred: _coconut.typing.Callable[[T.Any], T.Any], p: Producer[T.Any, T.Any]) -> T.Any:  #524 (line in Coconut source)
     """
     find :: Monad m => (a -> Bool) -> Producer a m () -> m (Maybe a)
     -- stops at the first match, as do findIndex, any, all, elem, and null
-    """  #526 (line in Coconut source)
-    return _coconut_tail_call_of(head)(connect(p, filter(pred)))  #527 (line in Coconut source)
+    """  #528 (line in Coconut source)
+    return _coconut_tail_call_of(head)(connect(p, filter(pred)))  #529 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(find)  #522 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(find)  #524 (line in Coconut source)
 
 
-@_coconut_tco  #530 (line in Coconut source)
-def findIndex(pred: _coconut.typing.Callable[[T.Any], T.Any], p: Producer[T.Any, T.Any]) -> T.Any:  #530 (line in Coconut source)
+@_coconut_tco  #532 (line in Coconut source)
+def findIndex(pred: _coconut.typing.Callable[[T.Any], T.Any], p: Producer[T.Any, T.Any]) -> T.Any:  #532 (line in Coconut source)
     """
     findIndex :: Monad m => (a -> Bool) -> Producer a m () -> m (Maybe Int)
-    """  #533 (line in Coconut source)
-    return _coconut_tail_call_of(head)(connect(p, findIndices(pred)))  #534 (line in Coconut source)
+    """  #535 (line in Coconut source)
+    return _coconut_tail_call_of(head)(connect(p, findIndices(pred)))  #536 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findIndex)  #530 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findIndex)  #532 (line in Coconut source)
 
 
-@_coconut_tco  #537 (line in Coconut source)
-def index(n: int, p: Producer[T.Any, T.Any]) -> T.Any:  #537 (line in Coconut source)
+@_coconut_tco  #539 (line in Coconut source)
+def index(n: int, p: Producer[T.Any, T.Any]) -> T.Any:  #539 (line in Coconut source)
     """
     index :: Monad m => Int -> Producer a m () -> m (Maybe a)
-    """  #540 (line in Coconut source)
-    return _coconut_tail_call_of(head)(connect(p, drop(n)))  #541 (line in Coconut source)
+    """  #542 (line in Coconut source)
+    return _coconut_tail_call_of(head)(connect(p, drop(n)))  #543 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(index)  #537 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(index)  #539 (line in Coconut source)
 
 
-@_coconut_tco  #544 (line in Coconut source)
-def null(p: Producer[T.Any, T.Any]) -> T.Any:  #544 (line in Coconut source)
+@_coconut_tco  #546 (line in Coconut source)
+def null(p: Producer[T.Any, T.Any]) -> T.Any:  #546 (line in Coconut source)
     """
     null :: Monad m => Producer a m () -> m Bool
-    """  #547 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(lambda m: m == nothing, head(p))  #548 (line in Coconut source)
+    """  #549 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(lambda m: m == nothing, head(p))  #550 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #544 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #546 (line in Coconut source)
 
 
-@_coconut_tco  #551 (line in Coconut source)
-def any(pred: _coconut.typing.Callable[[T.Any], T.Any], p: Producer[T.Any, T.Any]) -> T.Any:  #551 (line in Coconut source)
+@_coconut_tco  #553 (line in Coconut source)
+def any(pred: _coconut.typing.Callable[[T.Any], T.Any], p: Producer[T.Any, T.Any]) -> T.Any:  #553 (line in Coconut source)
     """
     any :: Monad m => (a -> Bool) -> Producer a m () -> m Bool
-    """  #554 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(lambda m: (isinstance)(m, Just), find(pred, p))  #555 (line in Coconut source)
+    """  #556 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(lambda m: (isinstance)(m, Just), find(pred, p))  #557 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(any)  #551 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(any)  #553 (line in Coconut source)
 
 
-@_coconut_tco  #558 (line in Coconut source)
-def all(pred: _coconut.typing.Callable[[T.Any], T.Any], p: Producer[T.Any, T.Any]) -> T.Any:  #558 (line in Coconut source)
+@_coconut_tco  #560 (line in Coconut source)
+def all(pred: _coconut.typing.Callable[[T.Any], T.Any], p: Producer[T.Any, T.Any]) -> T.Any:  #560 (line in Coconut source)
     """
     all :: Monad m => (a -> Bool) -> Producer a m () -> m Bool
-    """  #561 (line in Coconut source)
-    return _coconut_tail_call_of(null)(connect(p, filter(lambda x: not pred(x))))  #562 (line in Coconut source)
+    """  #563 (line in Coconut source)
+    return _coconut_tail_call_of(null)(connect(p, filter(lambda x: not pred(x))))  #564 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(all)  #558 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(all)  #560 (line in Coconut source)
 
 
-@_coconut_tco  #565 (line in Coconut source)
-def and_(p: Producer[T.Any, T.Any]) -> T.Any:  #565 (line in Coconut source)
+@_coconut_tco  #567 (line in Coconut source)
+def and_(p: Producer[T.Any, T.Any]) -> T.Any:  #567 (line in Coconut source)
     """
     and :: Monad m => Producer Bool m () -> m Bool
-    """  #568 (line in Coconut source)
-    return _coconut_tail_call_of(all)(ident, p)  #569 (line in Coconut source)
+    """  #570 (line in Coconut source)
+    return _coconut_tail_call_of(all)(ident, p)  #571 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(and_)  #565 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(and_)  #567 (line in Coconut source)
 
 
-@_coconut_tco  #572 (line in Coconut source)
-def or_(p: Producer[T.Any, T.Any]) -> T.Any:  #572 (line in Coconut source)
+@_coconut_tco  #574 (line in Coconut source)
+def or_(p: Producer[T.Any, T.Any]) -> T.Any:  #574 (line in Coconut source)
     """
     or :: Monad m => Producer Bool m () -> m Bool
-    """  #575 (line in Coconut source)
-    return _coconut_tail_call_of(any)(ident, p)  #576 (line in Coconut source)
+    """  #577 (line in Coconut source)
+    return _coconut_tail_call_of(any)(ident, p)  #578 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(or_)  #572 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(or_)  #574 (line in Coconut source)
 
 
-@_coconut_tco  #579 (line in Coconut source)
-def elem(x: T.Any, p: Producer[T.Any, T.Any]) -> T.Any:  #579 (line in Coconut source)
+@_coconut_tco  #581 (line in Coconut source)
+def elem(x: T.Any, p: Producer[T.Any, T.Any]) -> T.Any:  #581 (line in Coconut source)
     """
     elem :: (Monad m, Eq a) => a -> Producer a m () -> m Bool
-    """  #582 (line in Coconut source)
-    return _coconut_tail_call_of(any)((_coconut_complex_partial(_coconut.operator.eq, {1: x}, 2, ())), p)  #583 (line in Coconut source)
+    """  #584 (line in Coconut source)
+    return _coconut_tail_call_of(any)((_coconut_complex_partial(_coconut.operator.eq, {1: x}, 2, ())), p)  #585 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(elem)  #579 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(elem)  #581 (line in Coconut source)
 
 
-@_coconut_tco  #586 (line in Coconut source)
-def notElem(x: T.Any, p: Producer[T.Any, T.Any]) -> T.Any:  #586 (line in Coconut source)
+@_coconut_tco  #588 (line in Coconut source)
+def notElem(x: T.Any, p: Producer[T.Any, T.Any]) -> T.Any:  #588 (line in Coconut source)
     """
     notElem :: (Monad m, Eq a) => a -> Producer a m () -> m Bool
-    """  #589 (line in Coconut source)
-    return _coconut_tail_call_of(all)((_coconut_complex_partial(_coconut.operator.ne, {1: x}, 2, ())), p)  #590 (line in Coconut source)
+    """  #591 (line in Coconut source)
+    return _coconut_tail_call_of(all)((_coconut_complex_partial(_coconut.operator.ne, {1: x}, 2, ())), p)  #592 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(notElem)  #586 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(notElem)  #588 (line in Coconut source)
 
 
-@_coconut_tco  #593 (line in Coconut source)
-def length(p: Producer[T.Any, T.Any]) -> T.Any:  #593 (line in Coconut source)
+@_coconut_tco  #595 (line in Coconut source)
+def length(p: Producer[T.Any, T.Any]) -> T.Any:  #595 (line in Coconut source)
     """
     length :: Monad m => Producer a m () -> m Int
-    """  #596 (line in Coconut source)
-    return _coconut_tail_call_of(fold)(lambda n, _: n + 1, 0, ident, p)  #597 (line in Coconut source)
+    """  #598 (line in Coconut source)
+    return _coconut_tail_call_of(fold)(lambda n, _: n + 1, 0, ident, p)  #599 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(length)  #593 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(length)  #595 (line in Coconut source)
 
 
-@_coconut_tco  #600 (line in Coconut source)
-def sum(p: Producer[T.Any, T.Any]) -> T.Any:  #600 (line in Coconut source)
+@_coconut_tco  #602 (line in Coconut source)
+def sum(p: Producer[T.Any, T.Any]) -> T.Any:  #602 (line in Coconut source)
     """
     sum :: (Monad m, Num a) => Producer a m () -> m a
-    """  #603 (line in Coconut source)
-    return _coconut_tail_call_of(fold)((_coconut.operator.add), 0, ident, p)  #604 (line in Coconut source)
+    """  #605 (line in Coconut source)
+    return _coconut_tail_call_of(fold)((_coconut.operator.add), 0, ident, p)  #606 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sum)  #600 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sum)  #602 (line in Coconut source)
 
 
-@_coconut_tco  #607 (line in Coconut source)
-def product(p: Producer[T.Any, T.Any]) -> T.Any:  #607 (line in Coconut source)
+@_coconut_tco  #609 (line in Coconut source)
+def product(p: Producer[T.Any, T.Any]) -> T.Any:  #609 (line in Coconut source)
     """
     product :: (Monad m, Num a) => Producer a m () -> m a
-    """  #610 (line in Coconut source)
-    return _coconut_tail_call_of(fold)((_coconut.operator.mul), 1, ident, p)  #611 (line in Coconut source)
+    """  #612 (line in Coconut source)
+    return _coconut_tail_call_of(fold)((_coconut.operator.mul), 1, ident, p)  #613 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(product)  #607 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(product)  #609 (line in Coconut source)
 
 
-@_coconut_tco  #614 (line in Coconut source)
-def maximum(p: Producer[T.Any, T.Any]) -> T.Any:  #614 (line in Coconut source)
+@_coconut_tco  #616 (line in Coconut source)
+def maximum(p: Producer[T.Any, T.Any]) -> T.Any:  #616 (line in Coconut source)
     """
     maximum :: (Monad m, Ord a) => Producer a m () -> m (Maybe a)
-    """  #617 (line in Coconut source)
-    return _coconut_tail_call_of(fold)(_coconut_partial(_pick, max), nothing, ident, p)  #618 (line in Coconut source)
+    """  #619 (line in Coconut source)
+    return _coconut_tail_call_of(fold)(_coconut_partial(_pick, max), nothing, ident, p)  #620 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximum)  #614 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximum)  #616 (line in Coconut source)
 
 
-@_coconut_tco  #621 (line in Coconut source)
-def minimum(p: Producer[T.Any, T.Any]) -> T.Any:  #621 (line in Coconut source)
+@_coconut_tco  #623 (line in Coconut source)
+def minimum(p: Producer[T.Any, T.Any]) -> T.Any:  #623 (line in Coconut source)
     """
     minimum :: (Monad m, Ord a) => Producer a m () -> m (Maybe a)
-    """  #624 (line in Coconut source)
-    return _coconut_tail_call_of(fold)(_coconut_partial(_pick, min), nothing, ident, p)  #625 (line in Coconut source)
+    """  #626 (line in Coconut source)
+    return _coconut_tail_call_of(fold)(_coconut_partial(_pick, min), nothing, ident, p)  #627 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimum)  #621 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimum)  #623 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #628 (line in Coconut source)
-    @_coconut_tco  #628 (line in Coconut source)
-    def _pick(choose: _coconut.typing.Callable[[T.Any, T.Any], T.Any], acc: Maybe[T.Any], x: T.Any) -> Maybe[T.Any]:  #628 (line in Coconut source)
+if TYPE_CHECKING:  #630 (line in Coconut source)
+    @_coconut_tco  #630 (line in Coconut source)
+    def _pick(choose: _coconut.typing.Callable[[T.Any, T.Any], T.Any], acc: Maybe[T.Any], x: T.Any) -> Maybe[T.Any]:  #630 (line in Coconut source)
 
-        _coconut_case_fields_3 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #630 (line in Coconut source)
-        if _coconut.isinstance(acc, Just):  #630 (line in Coconut source)
-            best = _coconut.fields_of(Just)(acc)[0]  #630 (line in Coconut source)
-            return Just(choose(best, x))  #630 (line in Coconut source)
-        return Just(x)  #631 (line in Coconut source)
-
-
-else:  #628 (line in Coconut source)
-    @_coconut_tco  #628 (line in Coconut source)
-    @_coconut_match_params('2 choose, acc, x', {"choose": '_coconut.typing.Callable[[T.Any, T.Any], T.Any]', "acc": 'Maybe[T.Any]', "x": 'T.Any', "return": 'Maybe[T.Any]'})  #629 (line in Coconut source)
-    def _pick(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #628 (line in Coconut source)
-
-        _coconut_match_check_4 = False  # type: _coconut.bool  #628 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #628 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #628 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #628 (line in Coconut source)
-        if not _coconut_match_check_4:  #630 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #630 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("choose" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("x" in _coconut_match_kwargs)):  #630 (line in Coconut source)
-                _coconut_match_set_name_choose = _coconut_match_args[0]  #630 (line in Coconut source)
-                _coconut_match_temp_21 = _coconut_match_args[1]  #630 (line in Coconut source)
-                _coconut_match_temp_22 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #630 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_21, Just):  #630 (line in Coconut source)
-                    _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_21, Just, 'Just', 1)  # type: _coconut_matched_fields  #630 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_22  #630 (line in Coconut source)
-                    if _coconut_match_temp_23 is not None:  #630 (line in Coconut source)
-                        _coconut_match_set_name_best = _coconut_match_temp_23[0]  #630 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #630 (line in Coconut source)
-                            _coconut_match_check_4 = True  #630 (line in Coconut source)
-            if _coconut_match_check_4:  #630 (line in Coconut source)
-                choose = _coconut_match_set_name_choose  #630 (line in Coconut source)
-                best = _coconut_match_set_name_best  #630 (line in Coconut source)
-                x = _coconut_match_set_name_x  #630 (line in Coconut source)
-
-                return _coconut_tail_call_of(Just)(choose(best, x))  #630 (line in Coconut source)
-
-        if not _coconut_match_check_4:  #631 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #631 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("x" in _coconut_match_kwargs)):  #631 (line in Coconut source)
-                _coconut_match_temp_24 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #631 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_24  #631 (line in Coconut source)
-                if not _coconut_match_kwargs:  #631 (line in Coconut source)
-                    _coconut_match_check_4 = True  #631 (line in Coconut source)
-            if _coconut_match_check_4:  #631 (line in Coconut source)
-                x = _coconut_match_set_name_x  #631 (line in Coconut source)
-
-                return _coconut_tail_call_of(Just)(x)  #631 (line in Coconut source)
+        _coconut_case_fields_3 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #632 (line in Coconut source)
+        if _coconut.isinstance(acc, Just):  #632 (line in Coconut source)
+            best = _coconut.fields_of(Just)(acc)[0]  #632 (line in Coconut source)
+            return Just(choose(best, x))  #632 (line in Coconut source)
+        return Just(x)  #633 (line in Coconut source)
 
 
+else:  #630 (line in Coconut source)
+    @_coconut_tco  #630 (line in Coconut source)
+    @_coconut_match_params('2 choose, acc, x', {"choose": '_coconut.typing.Callable[[T.Any, T.Any], T.Any]', "acc": 'Maybe[T.Any]', "x": 'T.Any', "return": 'Maybe[T.Any]'})  #630 (line in Coconut source)
+    def _pick(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #630 (line in Coconut source)
 
-        if _coconut_match_check_4 is False:  #628 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _pick:', _coconut_match_args, _coconut_match_kwargs)  #628 (line in Coconut source)
+        _coconut_match_check_2 = False  # type: _coconut.bool  #630 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #630 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #630 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #630 (line in Coconut source)
+        if not _coconut_match_check_2:  #632 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #632 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("choose" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("x" in _coconut_match_kwargs)):  #632 (line in Coconut source)
+                _coconut_match_set_name_choose = _coconut_match_args[0]  #632 (line in Coconut source)
+                _coconut_match_temp_21 = _coconut_match_args[1]  #632 (line in Coconut source)
+                _coconut_match_temp_22 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #632 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_21, Just):  #632 (line in Coconut source)
+                    _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_21, Just, 'Just', 1)  # type: _coconut_matched_fields  #632 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_22  #632 (line in Coconut source)
+                    if _coconut_match_temp_23 is not None:  #632 (line in Coconut source)
+                        _coconut_match_set_name_best = _coconut_match_temp_23[0]  #632 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #632 (line in Coconut source)
+                            _coconut_match_check_2 = True  #632 (line in Coconut source)
+            if _coconut_match_check_2:  #632 (line in Coconut source)
+                choose = _coconut_match_set_name_choose  #632 (line in Coconut source)
+                best = _coconut_match_set_name_best  #632 (line in Coconut source)
+                x = _coconut_match_set_name_x  #632 (line in Coconut source)
+
+                return _coconut_tail_call_of(Just)(choose(best, x))  #632 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #633 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #633 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("x" in _coconut_match_kwargs)):  #633 (line in Coconut source)
+                _coconut_match_temp_24 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #633 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_24  #633 (line in Coconut source)
+                if not _coconut_match_kwargs:  #633 (line in Coconut source)
+                    _coconut_match_check_2 = True  #633 (line in Coconut source)
+            if _coconut_match_check_2:  #633 (line in Coconut source)
+                x = _coconut_match_set_name_x  #633 (line in Coconut source)
+
+                return _coconut_tail_call_of(Just)(x)  #633 (line in Coconut source)
 
 
 
+        if _coconut_match_check_2 is False:  #630 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _pick', _coconut_match_args, _coconut_match_kwargs)  #630 (line in Coconut source)
 
-__all__ = [  #634 (line in Coconut source)
-    "repeatM",  #635 (line in Coconut source)
-    "replicateM",  #636 (line in Coconut source)
-    "unfoldr",  #637 (line in Coconut source)
-    "fromHandle",  #638 (line in Coconut source)
-    "stdinLn",  #639 (line in Coconut source)
-    "readLn",  #640 (line in Coconut source)
-    "mapM_",  #641 (line in Coconut source)
-    "toHandle",  #642 (line in Coconut source)
-    "stdoutLn",  #643 (line in Coconut source)
-    "print",  #644 (line in Coconut source)
-    "drain",  #645 (line in Coconut source)
-    "map",  #646 (line in Coconut source)
-    "mapM",  #647 (line in Coconut source)
-    "sequence",  #648 (line in Coconut source)
-    "wither",  #649 (line in Coconut source)
-    "mapMaybe",  #650 (line in Coconut source)
-    "mapFoldable",  #651 (line in Coconut source)
-    "concat",  #652 (line in Coconut source)
-    "filter",  #653 (line in Coconut source)
-    "filterM",  #654 (line in Coconut source)
-    "take",  #655 (line in Coconut source)
-    "takewhile",  #656 (line in Coconut source)
-    "takeWhile",  #657 (line in Coconut source)
-    "takeWhile_",  #658 (line in Coconut source)
-    "drop",  #659 (line in Coconut source)
-    "dropwhile",  #660 (line in Coconut source)
-    "dropWhile",  #661 (line in Coconut source)
-    "scan",  #662 (line in Coconut source)
-    "scanM",  #663 (line in Coconut source)
-    "findIndices",  #664 (line in Coconut source)
-    "elemIndices",  #665 (line in Coconut source)
-    "chain",  #666 (line in Coconut source)
-    "read",  #667 (line in Coconut source)
-    "show",  #668 (line in Coconut source)
-    "tee",  #669 (line in Coconut source)
-    "zipWith",  #670 (line in Coconut source)
-    "zip",  #671 (line in Coconut source)
-    "fold_",  #672 (line in Coconut source)
-    "fold",  #673 (line in Coconut source)
-    "foldM_",  #674 (line in Coconut source)
-    "foldM",  #675 (line in Coconut source)
-    "toListM",  #676 (line in Coconut source)
-    "toListM_",  #677 (line in Coconut source)
-    "toList",  #678 (line in Coconut source)
-    "head",  #679 (line in Coconut source)
-    "last",  #680 (line in Coconut source)
-    "find",  #681 (line in Coconut source)
-    "findIndex",  #682 (line in Coconut source)
-    "index",  #683 (line in Coconut source)
-    "null",  #684 (line in Coconut source)
-    "any",  #685 (line in Coconut source)
-    "all",  #686 (line in Coconut source)
-    "and_",  #687 (line in Coconut source)
-    "or_",  #688 (line in Coconut source)
-    "elem",  #689 (line in Coconut source)
-    "notElem",  #690 (line in Coconut source)
-    "length",  #691 (line in Coconut source)
-    "sum",  #692 (line in Coconut source)
-    "product",  #693 (line in Coconut source)
-    "maximum",  #694 (line in Coconut source)
-    "minimum",  #695 (line in Coconut source)
-    "loop",  #696 (line in Coconut source)
-    "seq",  #697 (line in Coconut source)
-    "generalize",  #698 (line in Coconut source)
-    "stdoutLn_"]  #699 (line in Coconut source)
+
+
+
+__all__ = [  #636 (line in Coconut source)
+    "repeatM",  #637 (line in Coconut source)
+    "replicateM",  #638 (line in Coconut source)
+    "unfoldr",  #639 (line in Coconut source)
+    "fromHandle",  #640 (line in Coconut source)
+    "stdinLn",  #641 (line in Coconut source)
+    "readLn",  #642 (line in Coconut source)
+    "mapM_",  #643 (line in Coconut source)
+    "toHandle",  #644 (line in Coconut source)
+    "stdoutLn",  #645 (line in Coconut source)
+    "print",  #646 (line in Coconut source)
+    "drain",  #647 (line in Coconut source)
+    "map",  #648 (line in Coconut source)
+    "mapM",  #649 (line in Coconut source)
+    "sequence",  #650 (line in Coconut source)
+    "wither",  #651 (line in Coconut source)
+    "mapMaybe",  #652 (line in Coconut source)
+    "mapFoldable",  #653 (line in Coconut source)
+    "concat",  #654 (line in Coconut source)
+    "filter",  #655 (line in Coconut source)
+    "filterM",  #656 (line in Coconut source)
+    "take",  #657 (line in Coconut source)
+    "takewhile",  #658 (line in Coconut source)
+    "takeWhile",  #659 (line in Coconut source)
+    "takeWhile_",  #660 (line in Coconut source)
+    "drop",  #661 (line in Coconut source)
+    "dropwhile",  #662 (line in Coconut source)
+    "dropWhile",  #663 (line in Coconut source)
+    "scan",  #664 (line in Coconut source)
+    "scanM",  #665 (line in Coconut source)
+    "findIndices",  #666 (line in Coconut source)
+    "elemIndices",  #667 (line in Coconut source)
+    "chain",  #668 (line in Coconut source)
+    "read",  #669 (line in Coconut source)
+    "show",  #670 (line in Coconut source)
+    "tee",  #671 (line in Coconut source)
+    "zipWith",  #672 (line in Coconut source)
+    "zip",  #673 (line in Coconut source)
+    "fold_",  #674 (line in Coconut source)
+    "fold",  #675 (line in Coconut source)
+    "foldM_",  #676 (line in Coconut source)
+    "foldM",  #677 (line in Coconut source)
+    "toListM",  #678 (line in Coconut source)
+    "toListM_",  #679 (line in Coconut source)
+    "toList",  #680 (line in Coconut source)
+    "head",  #681 (line in Coconut source)
+    "last",  #682 (line in Coconut source)
+    "find",  #683 (line in Coconut source)
+    "findIndex",  #684 (line in Coconut source)
+    "index",  #685 (line in Coconut source)
+    "null",  #686 (line in Coconut source)
+    "any",  #687 (line in Coconut source)
+    "all",  #688 (line in Coconut source)
+    "and_",  #689 (line in Coconut source)
+    "or_",  #690 (line in Coconut source)
+    "elem",  #691 (line in Coconut source)
+    "notElem",  #692 (line in Coconut source)
+    "length",  #693 (line in Coconut source)
+    "sum",  #694 (line in Coconut source)
+    "product",  #695 (line in Coconut source)
+    "maximum",  #696 (line in Coconut source)
+    "minimum",  #697 (line in Coconut source)
+    "loop",  #698 (line in Coconut source)
+    "seq",  #699 (line in Coconut source)
+    "generalize",  #700 (line in Coconut source)
+    "stdoutLn_"]  #701 (line in Coconut source)

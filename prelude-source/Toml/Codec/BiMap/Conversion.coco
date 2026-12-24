@@ -236,7 +236,11 @@ def _Validate[A](
 
 def _values(tp: T.Any) -> T.Any$[] =
     """Every value of an enumeration, which a union doesn't have to be made an Enum for."""
-    [variant() for variant in variants] if variants else enumFromTo(minBound(tp), maxBound(tp)) where:
+    (
+        [variant() for variant in variants]
+        if variants
+        else enumFromTo(minBound(tp), maxBound(tp))
+    ) where:
         variants = getattr(tp, "__union_variants__", ())
 
 

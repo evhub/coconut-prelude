@@ -138,7 +138,9 @@ def resolveWithSettings(settings: InputSettings, e: Expr) -> IO[Expr] =
     -- loads its imports, and gives it the variables that the settings have
     """
     loaded.__fmap__(e => reduce(
-        (body, variable) => Let(variable[0], None, variable[1], body), reversed([*settings.substitutions.items()]), e
+        (body, variable) => Let(variable[0], None, variable[1], body),
+        reversed([*settings.substitutions.items()]),
+        e,
     )) where:
         loaded = (
             loadWith(

@@ -494,7 +494,12 @@ case def _drawn_prim:
         ], s)
         after, clipped_element = _clipped(prefix, style, used + 1, element)
         return (after, _defined(_gradient(fill_id, fill)) <> clipped_element)
-    case(prefix, style, used, DImage(contents, w, h, t)) = _clipped(prefix, style, used, image_([
+    case(
+        prefix,
+        style,
+        used,
+        DImage(contents, w, h, t),
+    ) = _clipped(prefix, style, used, image_([
         Transform_ <<- _matrix(
             t.__mappend__(reflectionY).__mappend__(
                 Transformation(1, 0, 0, 1, -w / 2, -h / 2)
@@ -574,7 +579,11 @@ class SVG(Backend):
     -- which gives an Element, from SVGOptions
     """
 
-    def __adjustDia__(self, options: SVGOptions, d: QDiagram) -> (SVGOptions; Transformation; QDiagram):
+    def __adjustDia__(
+        self,
+        options: SVGOptions,
+        d: QDiagram,
+    ) -> (SVGOptions; Transformation; QDiagram):
         size, t, adjusted = adjustDia2D(options.size, d.__transform__(reflectionY))
         return (options._replace(size=size), t.__mappend__(reflectionY), adjusted)
 

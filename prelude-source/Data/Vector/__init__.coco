@@ -239,10 +239,14 @@ def drop(n: int, v: Vector[A]) -> Vector[A] = tuple(v[max(0, n) :])
 def splitAt(n: int, v: Vector[A]) -> (Vector[A]; Vector[A]) = (take(n, v), drop(n, v))
 
 
-def uncons(v: Vector[A]) -> Maybe[(A; Vector[A])] = Just((v[0], tuple(v[1:]))) if v else nothing
+def uncons(v: Vector[A]) -> Maybe[(A; Vector[A])] = (
+    Just((v[0], tuple(v[1:]))) if v else nothing
+)
 
 
-def unsnoc(v: Vector[A]) -> Maybe[(Vector[A]; A)] = Just((tuple(v[:-1]), v[-1])) if v else nothing
+def unsnoc(v: Vector[A]) -> Maybe[(Vector[A]; A)] = (
+    Just((tuple(v[:-1]), v[-1])) if v else nothing
+)
 
 
 # Updates:
@@ -353,7 +357,9 @@ def mapM(func: A -> T.Any, v: Vector[A]) -> T.Any =
     traverse(func, tuple(v))
 
 
-def imapM(func: (int, A) -> T.Any, v: Vector[A]) -> T.Any = traverse((def ((i, x)) => func(i, x)), indexed(v))
+def imapM(func: (int, A) -> T.Any, v: Vector[A]) -> T.Any = traverse(
+    (def ((i, x)) => func(i, x)), indexed(v)
+)
 
 
 def forM(v: Vector[A], func: A -> T.Any) -> T.Any = mapM(func, v)
@@ -460,10 +466,15 @@ def partition(pred: A -> bool, v: Vector[A]) -> (Vector[A]; Vector[A]) =
     (tuple(x for x in v if pred(x)), tuple(x for x in v if not pred(x)))
 
 
-def span(pred: A -> bool, v: Vector[A]) -> (Vector[A]; Vector[A]) = splitAt(len(takeWhile(pred, v)), v)
+def span(pred: A -> bool, v: Vector[A]) -> (Vector[A]; Vector[A]) = splitAt(
+    len(takeWhile(pred, v)), v
+)
 
 
-def break_(pred: A -> bool, v: Vector[A]) -> (Vector[A]; Vector[A]) = span(pred ..> (not), v)
+def break_(
+    pred: A -> bool,
+    v: Vector[A],
+) -> (Vector[A]; Vector[A]) = span(pred ..> (not), v)
 
 
 def elem(x: A, v: Vector[A]) -> bool = x in v
@@ -715,7 +726,9 @@ def _from_cells(cells: _Cells) -> Vector[T.Any] =
     tuple(unfold(_uncell, cells))[::-1]
 
 
-def _uncell(cells: _Cells) -> (T.Any; _Cells)? = (cells[1], cells[0]) if cells is not None else None
+def _uncell(cells: _Cells) -> (T.Any; _Cells)? = (
+    (cells[1], cells[0]) if cells is not None else None
+)
 
 
 def _unfold_m(n: int?, func: T.Any -> T.Any, cells: _Cells, seed: T.Any) -> T.Any =
@@ -802,7 +815,9 @@ unsafeAccumulate_ = accumulate_
 # More maps and zips:
 
 
-def imapM_(func: (int, A) -> T.Any, v: Vector[A]) -> T.Any = _mapM_((def ((i, x)) => func(i, x)), indexed(v))
+def imapM_(func: (int, A) -> T.Any, v: Vector[A]) -> T.Any = _mapM_(
+    (def ((i, x)) => func(i, x)), indexed(v)
+)
 
 
 def iforM(v: Vector[A], func: (int, A) -> T.Any) -> T.Any = imapM(func, v)
@@ -910,7 +925,10 @@ def imapMaybeM(
 unstablePartition = partition
 
 
-def partitionWith(func: A -> Either[T.Any, T.Any], v: Vector[A]) -> (Vector[T.Any]; Vector[T.Any]) =
+def partitionWith(
+    func: A -> Either[T.Any, T.Any],
+    v: Vector[A],
+) -> (Vector[T.Any]; Vector[T.Any]) =
     """
     partitionWith :: (a -> Either b c) -> Vector a -> (Vector b, Vector c)
     """
@@ -927,7 +945,10 @@ def spanR(pred: A -> bool, v: Vector[A]) -> (Vector[A]; Vector[A]) =
         split = len(v) - len(takeWhile(pred, v[::-1]))
 
 
-def breakR(pred: A -> bool, v: Vector[A]) -> (Vector[A]; Vector[A]) = spanR(pred ..> (not), v)
+def breakR(
+    pred: A -> bool,
+    v: Vector[A],
+) -> (Vector[A]; Vector[A]) = spanR(pred ..> (not), v)
 
 
 def groupBy(rel: (A, A) -> bool, v: Vector[A]) -> T.List[Vector[A]] =

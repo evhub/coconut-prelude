@@ -246,7 +246,11 @@ async def handleEvent(
 
 def finished(task: str, board: Board) -> Board =
     """Adds the task that was being written, unless it's empty."""
-    over(field("columns") .. ix(0), inserted$(task), closed) if task.strip() else closed where:
+    (
+        over(field("columns") .. ix(0), inserted$(task), closed)
+        if task.strip()
+        else closed
+    ) where:
         closed = board._replace(adding=nothing)
 
 
@@ -255,7 +259,19 @@ def finished(task: str, board: Board) -> Board =
 
 def draw(config: KeyConfig[Command], board: Board) -> T.List[Widget[str]] =
     """The layers, from the front."""
-    popup + [vBox([hBox([withFocusRing(board.focus, drawColumn, column) for column in board.columns]), bottom])] where:
+    popup + [
+        vBox(
+            [
+                hBox(
+                    [
+                        withFocusRing(board.focus, drawColumn, column)
+                        for column in board.columns
+                    ]
+                ),
+                bottom,
+            ]
+        )
+    ] where:
         popup = [centerLayer(borderWithLabel(str_(" Keys "), padLeftRight(1, keybindingHelpWidget(config, HANDLERS))))] if (
             board.help
         ) else []

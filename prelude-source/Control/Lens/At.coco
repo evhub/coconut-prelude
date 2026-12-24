@@ -139,7 +139,11 @@ def icontains(key: T.Any) -> IndexedLens =
 @instance(Array)
 class _ArrayIxed:
     def __ix__(self: T.Any, key: T.Any, k: T.Any -> T.Any) -> T.Any =
-        k(m.x) |> fmap$(x => update(self, [(key, x)])) if m `isinstance` Just else pure(self) where:
+        (
+            k(m.x) |> fmap$(x => update(self, [(key, x)]))
+            if m `isinstance` Just
+            else pure(self)
+        ) where:
             m = self.__atMaybe__(key)
 
 
@@ -156,7 +160,11 @@ class _TreeIxed:
         case(self, key, k if not key) = k(self.rootLabel) |> fmap$(
             x => Node(x, self.subForest)
         )
-        case(self, key, k) = _ix_at(key[0], st => _ix_at(key[1:], k, st), self.subForest) |> fmap$(
+        case(
+            self,
+            key,
+            k,
+        ) = _ix_at(key[0], st => _ix_at(key[1:], k, st), self.subForest) |> fmap$(
             ts => Node(self.rootLabel, ts)
         )
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x74d2f18c
+# __coconut_hash__ = 0x68bc9a9d
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Data/Vector/Mutable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -63,7 +63,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -189,7 +189,7 @@ unsafeNew = new  #67 (line in Coconut source)
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #70 (line in Coconut source)
 
-@_coconut_tco  #70 (line in Coconut source)
+@_coconut_tco  #73 (line in Coconut source)
 def replicate(n: int, x: _coconut_typevar_A_1) -> IO[MVector[_coconut_typevar_A_1]]:  #70 (line in Coconut source)
     """
     replicate :: PrimMonad m => Int -> a -> m (MVector (PrimState m) a)
@@ -202,7 +202,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicate)  #70 (line in Coconu
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #77 (line in Coconut source)
 
-@_coconut_tco  #77 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
 def generate(n: int, func: _coconut.typing.Callable[[int], _coconut_typevar_A_2]) -> IO[MVector[_coconut_typevar_A_2]]:  #77 (line in Coconut source)
     """
     generate :: PrimMonad m => Int -> (Int -> a) -> m (MVector (PrimState m) a)
@@ -215,7 +215,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(generate)  #77 (line in Coconut
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #84 (line in Coconut source)
 
-@_coconut_tco  #84 (line in Coconut source)
+@_coconut_tco  #88 (line in Coconut source)
 def thaw(v: _coconut.typing.Iterable[_coconut_typevar_A_3]) -> IO[MVector[_coconut_typevar_A_3]]:  #84 (line in Coconut source)
     """
     thaw :: PrimMonad m => Vector a -> m (MVector (PrimState m) a)
@@ -232,7 +232,7 @@ unsafeThaw = thaw  #92 (line in Coconut source)
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #95 (line in Coconut source)
 
-@_coconut_tco  #95 (line in Coconut source)
+@_coconut_tco  #99 (line in Coconut source)
 def freeze(mv: MVector[_coconut_typevar_A_4]) -> IO[T.Tuple[_coconut_typevar_A_4, ...]]:  #95 (line in Coconut source)
     """
     freeze :: PrimMonad m => MVector (PrimState m) a -> m (Vector a)
@@ -249,7 +249,7 @@ unsafeFreeze = freeze  #103 (line in Coconut source)
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #106 (line in Coconut source)
 
-@_coconut_tco  #106 (line in Coconut source)
+@_coconut_tco  #109 (line in Coconut source)
 def clone(mv: MVector[_coconut_typevar_A_5]) -> IO[MVector[_coconut_typevar_A_5]]:  #106 (line in Coconut source)
     """
     clone :: PrimMonad m => MVector (PrimState m) a -> m (MVector (PrimState m) a)
@@ -262,7 +262,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(clone)  #106 (line in Coconut s
 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #113 (line in Coconut source)
 
-@_coconut_tco  #113 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
 def grow(mv: MVector[_coconut_typevar_A_6], by: int) -> IO[MVector[_coconut_typevar_A_6]]:  #113 (line in Coconut source)
     """
     grow :: PrimMonad m => MVector (PrimState m) a -> Int -> m (MVector (PrimState m) a)
@@ -350,7 +350,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(tail)  #153 (line in Coconut so
 
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #159 (line in Coconut source)
 
-@_coconut_tco  #159 (line in Coconut source)
+@_coconut_tco  #162 (line in Coconut source)
 def read(mv: MVector[_coconut_typevar_A_7], i: int) -> IO[_coconut_typevar_A_7]:  #159 (line in Coconut source)
     """
     read :: PrimMonad m => MVector (PrimState m) a -> Int -> m a
@@ -363,7 +363,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(read)  #159 (line in Coconut so
 
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #166 (line in Coconut source)
 
-@_coconut_tco  #166 (line in Coconut source)
+@_coconut_tco  #169 (line in Coconut source)
 def readMaybe(mv: MVector[_coconut_typevar_A_8], i: int) -> IO[Maybe[_coconut_typevar_A_8]]:  #166 (line in Coconut source)
     """
     readMaybe :: PrimMonad m => MVector (PrimState m) a -> Int -> m (Maybe a)
@@ -376,7 +376,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(readMaybe)  #166 (line in Cocon
 
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #173 (line in Coconut source)
 
-@_coconut_tco  #173 (line in Coconut source)
+@_coconut_tco  #176 (line in Coconut source)
 def write(mv: MVector[_coconut_typevar_A_9], i: int, x: _coconut_typevar_A_9) -> IO[Unit]:  #173 (line in Coconut source)
     """
     write :: PrimMonad m => MVector (PrimState m) a -> Int -> a -> m ()
@@ -389,7 +389,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(write)  #173 (line in Coconut s
 
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #180 (line in Coconut source)
 
-@_coconut_tco  #180 (line in Coconut source)
+@_coconut_tco  #183 (line in Coconut source)
 def modify(mv: MVector[_coconut_typevar_A_10], func: _coconut.typing.Callable[[_coconut_typevar_A_10], _coconut_typevar_A_10], i: int) -> IO[Unit]:  #180 (line in Coconut source)
     """
     modify :: PrimMonad m => MVector (PrimState m) a -> (a -> a) -> Int -> m ()
@@ -402,7 +402,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(modify)  #180 (line in Coconut 
 
 _coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #187 (line in Coconut source)
 
-@_coconut_tco  #187 (line in Coconut source)
+@_coconut_tco  #191 (line in Coconut source)
 def exchange(mv: MVector[_coconut_typevar_A_11], i: int, x: _coconut_typevar_A_11) -> IO[_coconut_typevar_A_11]:  #187 (line in Coconut source)
     """
     exchange :: PrimMonad m => MVector (PrimState m) a -> Int -> a -> m a
@@ -437,7 +437,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_swap)  #202 (line in Coconut s
 
 _coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #209 (line in Coconut source)
 
-@_coconut_tco  #209 (line in Coconut source)
+@_coconut_tco  #213 (line in Coconut source)
 def set(mv: MVector[_coconut_typevar_A_12], x: _coconut_typevar_A_12) -> IO[Unit]:  #209 (line in Coconut source)
     """
     set :: PrimMonad m => MVector (PrimState m) a -> a -> m ()
@@ -459,7 +459,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fill)  #217 (line in Coconut s
 
 _coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #222 (line in Coconut source)
 
-@_coconut_tco  #222 (line in Coconut source)
+@_coconut_tco  #226 (line in Coconut source)
 def copy(target: MVector[_coconut_typevar_A_13], source: MVector[_coconut_typevar_A_13]) -> IO[Unit]:  #222 (line in Coconut source)
     """
     copy :: PrimMonad m => MVector (PrimState m) a -> MVector (PrimState m) a -> m ()
@@ -517,7 +517,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_permutation)  #248 (line 
 
 _coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #264 (line in Coconut source)
 
-@_coconut_tco  #264 (line in Coconut source)
+@_coconut_tco  #268 (line in Coconut source)
 def mapM_(func: _coconut.typing.Callable[[_coconut_typevar_A_14], IO[T.Any]], mv: MVector[_coconut_typevar_A_14]) -> IO[Unit]:  #264 (line in Coconut source)
     """
     mapM_ :: PrimMonad m => (a -> m b) -> MVector (PrimState m) a -> m ()
@@ -531,7 +531,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapM_)  #264 (line in Coconut s
 
 _coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #272 (line in Coconut source)
 
-@_coconut_tco  #272 (line in Coconut source)
+@_coconut_tco  #275 (line in Coconut source)
 def imapM_(func: _coconut.typing.Callable[[int, _coconut_typevar_A_15], IO[T.Any]], mv: MVector[_coconut_typevar_A_15]) -> IO[Unit]:  #272 (line in Coconut source)
     """
     imapM_ :: PrimMonad m => (Int -> a -> m b) -> MVector (PrimState m) a -> m ()
@@ -551,7 +551,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(imapM_)  #272 (line in Coconut 
 _coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #286 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #286 (line in Coconut source)
 
-@_coconut_tco  #286 (line in Coconut source)
+@_coconut_tco  #289 (line in Coconut source)
 def foldl(func: _coconut.typing.Callable[[_coconut_typevar_B_0, _coconut_typevar_A_16], _coconut_typevar_B_0], init: _coconut_typevar_B_0, mv: MVector[_coconut_typevar_A_16]) -> IO[_coconut_typevar_B_0]:  #286 (line in Coconut source)
     """
     foldl :: PrimMonad m => (b -> a -> b) -> b -> MVector (PrimState m) a -> m b
@@ -568,7 +568,7 @@ foldl_ = foldl  #293 (line in Coconut source)
 _coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #296 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #296 (line in Coconut source)
 
-@_coconut_tco  #296 (line in Coconut source)
+@_coconut_tco  #299 (line in Coconut source)
 def ifoldl(func: _coconut.typing.Callable[[_coconut_typevar_B_1, int, _coconut_typevar_A_17], _coconut_typevar_B_1], init: _coconut_typevar_B_1, mv: MVector[_coconut_typevar_A_17]) -> IO[_coconut_typevar_B_1]:  #296 (line in Coconut source)
     """
     ifoldl :: PrimMonad m => (b -> Int -> a -> b) -> b -> MVector (PrimState m) a -> m b
@@ -612,7 +612,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(overlaps)  #322 (line in Coconu
 
 _coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #332 (line in Coconut source)
 
-@_coconut_tco  #332 (line in Coconut source)
+@_coconut_tco  #335 (line in Coconut source)
 def replicateM(n: int, action: IO[_coconut_typevar_A_18]) -> IO[MVector[_coconut_typevar_A_18]]:  #332 (line in Coconut source)
     """
     replicateM :: PrimMonad m => Int -> m a -> m (MVector (PrimState m) a)
@@ -625,7 +625,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicateM)  #332 (line in Coco
 
 _coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #339 (line in Coconut source)
 
-@_coconut_tco  #339 (line in Coconut source)
+@_coconut_tco  #342 (line in Coconut source)
 def generateM(n: int, func: _coconut.typing.Callable[[int], IO[_coconut_typevar_A_19]]) -> IO[MVector[_coconut_typevar_A_19]]:  #339 (line in Coconut source)
     """
     generateM :: PrimMonad m => Int -> (Int -> m a) -> m (MVector (PrimState m) a)
@@ -650,7 +650,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(clear)  #346 (line in Coconut s
 
 _coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #354 (line in Coconut source)
 
-@_coconut_tco  #354 (line in Coconut source)
+@_coconut_tco  #357 (line in Coconut source)
 def modifyM(mv: MVector[_coconut_typevar_A_20], func: _coconut.typing.Callable[[_coconut_typevar_A_20], IO[_coconut_typevar_A_20]], i: int) -> IO[Unit]:  #354 (line in Coconut source)
     """
     modifyM :: PrimMonad m => MVector (PrimState m) a -> (a -> m a) -> Int -> m ()
@@ -687,7 +687,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(iforM_)  #367 (line in Coconut 
 _coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #370 (line in Coconut source)
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #370 (line in Coconut source)
 
-@_coconut_tco  #370 (line in Coconut source)
+@_coconut_tco  #373 (line in Coconut source)
 def ifoldr(func: _coconut.typing.Callable[[int, _coconut_typevar_A_23, _coconut_typevar_B_2], _coconut_typevar_B_2], init: _coconut_typevar_B_2, mv: MVector[_coconut_typevar_A_23]) -> IO[_coconut_typevar_B_2]:  #370 (line in Coconut source)
     """
     ifoldr :: PrimMonad m => (Int -> a -> b -> b) -> b -> MVector (PrimState m) a -> m b
@@ -703,7 +703,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifoldr)  #370 (line in Coconut 
 _coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #381 (line in Coconut source)
 _coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #381 (line in Coconut source)
 
-@_coconut_tco  #381 (line in Coconut source)
+@_coconut_tco  #384 (line in Coconut source)
 def foldr(func: _coconut.typing.Callable[[_coconut_typevar_A_24, _coconut_typevar_B_3], _coconut_typevar_B_3], init: _coconut_typevar_B_3, mv: MVector[_coconut_typevar_A_24]) -> IO[_coconut_typevar_B_3]:  #381 (line in Coconut source)
     """
     foldr :: PrimMonad m => (a -> b -> b) -> b -> MVector (PrimState m) a -> m b
@@ -717,7 +717,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr)  #381 (line in Coconut s
 _coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #388 (line in Coconut source)
 _coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #388 (line in Coconut source)
 
-@_coconut_tco  #388 (line in Coconut source)
+@_coconut_tco  #391 (line in Coconut source)
 def foldM(func: _coconut.typing.Callable[[_coconut_typevar_B_4, _coconut_typevar_A_25], IO[_coconut_typevar_B_4]], init: _coconut_typevar_B_4, mv: MVector[_coconut_typevar_A_25]) -> IO[_coconut_typevar_B_4]:  #388 (line in Coconut source)
     """
     foldM :: PrimMonad m => (b -> a -> m b) -> b -> MVector (PrimState m) a -> m b
@@ -731,7 +731,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldM)  #388 (line in Coconut s
 _coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #395 (line in Coconut source)
 _coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #395 (line in Coconut source)
 
-@_coconut_tco  #395 (line in Coconut source)
+@_coconut_tco  #398 (line in Coconut source)
 def ifoldM(func: _coconut.typing.Callable[[_coconut_typevar_B_5, int, _coconut_typevar_A_26], IO[_coconut_typevar_B_5]], init: _coconut_typevar_B_5, mv: MVector[_coconut_typevar_A_26]) -> IO[_coconut_typevar_B_5]:  #395 (line in Coconut source)
     """
     ifoldM :: PrimMonad m => (b -> Int -> a -> m b) -> b -> MVector (PrimState m) a -> m b
@@ -745,7 +745,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifoldM)  #395 (line in Coconut 
 _coconut_typevar_A_27 = _coconut.typing.TypeVar("_coconut_typevar_A_27", infer_variance=True)  #402 (line in Coconut source)
 _coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #402 (line in Coconut source)
 
-@_coconut_tco  #402 (line in Coconut source)
+@_coconut_tco  #405 (line in Coconut source)
 def foldrM(func: _coconut.typing.Callable[[_coconut_typevar_A_27, _coconut_typevar_B_6], IO[_coconut_typevar_B_6]], init: _coconut_typevar_B_6, mv: MVector[_coconut_typevar_A_27]) -> IO[_coconut_typevar_B_6]:  #402 (line in Coconut source)
     """
     foldrM :: PrimMonad m => (a -> b -> m b) -> b -> MVector (PrimState m) a -> m b
@@ -759,7 +759,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrM)  #402 (line in Coconut 
 _coconut_typevar_A_28 = _coconut.typing.TypeVar("_coconut_typevar_A_28", infer_variance=True)  #409 (line in Coconut source)
 _coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #409 (line in Coconut source)
 
-@_coconut_tco  #409 (line in Coconut source)
+@_coconut_tco  #412 (line in Coconut source)
 def ifoldrM(func: _coconut.typing.Callable[[int, _coconut_typevar_A_28, _coconut_typevar_B_7], IO[_coconut_typevar_B_7]], init: _coconut_typevar_B_7, mv: MVector[_coconut_typevar_A_28]) -> IO[_coconut_typevar_B_7]:  #409 (line in Coconut source)
     """
     ifoldrM :: PrimMonad m => (Int -> a -> b -> m b) -> b -> MVector (PrimState m) a -> m b

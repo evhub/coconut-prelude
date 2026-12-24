@@ -148,7 +148,11 @@ def _rational(text: str) -> Either[str, _Fraction]:
 
 
 def _time_of_day(text: str) -> Either[str, TimeOfDay] =
-    (Right(found.x) if found `isinstance` Just else Left(f"not a time of day: {text!r}")) where:
+    (
+        Right(found.x)
+        if found `isinstance` Just
+        else Left(f"not a time of day: {text!r}")
+    ) where:
         found = (
             parseTimeM(TimeOfDay, False, defaultTimeLocale, "%H:%M:%S%Q", text)
             `asTypeOf` nothing
@@ -343,7 +347,11 @@ case def _parser:
         "bytes",
         [(PersistByteString, _made(origin)), (PersistText, .encode() ..> _made(origin))],
     )
-    case(==_Fraction, _, _) = _expecting(_Fraction, "rational, double, integer, or text", [
+    case(
+        ==_Fraction,
+        _,
+        _,
+    ) = _expecting(_Fraction, "rational, double, integer, or text", [
         ((PersistRational, PersistInt64, PersistDouble), _made(_Fraction)),
         (PersistText, _rational),
     ])
@@ -446,7 +454,9 @@ def _nullable(parser: _Parser, null: T.Any, just: T.Any -> T.Any) -> _Parser =
 
 
 def _first_that_fits(tps: T.List[T.Any]) -> _Parser =
-    value => next((x for x in results(value) if x `isinstance` Right), results(value)[-1]) where:
+    value => next(
+        (x for x in results(value) if x `isinstance` Right), results(value)[-1]
+    ) where:
         parsers = list(map(persistParser, tps))
 
         def results(value: PersistValue) -> T.List[Either[str, T.Any]] = [
@@ -501,7 +511,10 @@ def _record_of(
 ) -> Either[str, T.Any]? =
     match PersistMap(items) in value:
         known = dict(items)
-        fields = mapM((def ((name, parser)) => parser(known.get(name, PersistNull()))), list(parsers.items()))
+        fields = mapM(
+            (def ((name, parser)) => parser(known.get(name, PersistNull()))),
+            list(parsers.items()),
+        )
         return either(Left, xs => Right(origin(*xs)), fields)
     None
 

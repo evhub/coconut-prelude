@@ -34,9 +34,13 @@ data Form(unForm: T.Mapping[str, str[]]):
     """
 
     @staticmethod
-    def fromList(pairs: (str; str)$[]) -> Form = Form(frozendict(collectby(.[0], pairs, value_func=.[1])))
+    def fromList(pairs: (str; str)$[]) -> Form = Form(
+        frozendict(collectby(.[0], pairs, value_func=.[1]))
+    )
 
-    def __toList__(self) -> T.List[(str; str)] = [(key, value) for key, values in self.unForm.items() for value in values]
+    def __toList__(self) -> T.List[(str; str)] = [
+        (key, value) for key, values in self.unForm.items() for value in values
+    ]
 
     def __mappend__(self, other: Form) -> Form = Form.fromList(
         self.__toList__() + other.__toList__()
@@ -64,7 +68,10 @@ def urlEncodeParams(pairs: (str; str)$[]) -> bytes =
     """
     urlEncodeParams :: [(Text, Text)] -> ByteString
     """
-    b"&".join(escape(key) + b"=" + escape(value) if value else escape(key) for key, value in pairs) where:
+    b"&".join(
+        escape(key) + b"=" + escape(value) if value else escape(key)
+        for key, value in pairs
+    ) where:
         escape = (s) => urlEncode(True, s.encode())
 
 
@@ -269,7 +276,11 @@ case def _from_form:
         )
 
 
-def toEntriesByKey(key_type: T.Any, value_type: T.Any, form: Form) -> Either[str, T.List[(T.Any; T.Any[])]] =
+def toEntriesByKey(
+    key_type: T.Any,
+    value_type: T.Any,
+    form: Form,
+) -> Either[str, T.List[(T.Any; T.Any[])]] =
     """
     toEntriesByKey :: (FromFormKey k, FromHttpApiData v) => Form -> Either Text [(k, [v])]
     """
@@ -281,7 +292,11 @@ def toEntriesByKey(key_type: T.Any, value_type: T.Any, form: Form) -> Either[str
     ])
 
 
-def toEntriesByKeyStable(key_type: T.Any, value_type: T.Any, form: Form) -> Either[str, T.List[(T.Any; T.Any[])]] =
+def toEntriesByKeyStable(
+    key_type: T.Any,
+    value_type: T.Any,
+    form: Form,
+) -> Either[str, T.List[(T.Any; T.Any[])]] =
     """
     toEntriesByKeyStable :: (Ord k, FromFormKey k, FromHttpApiData v) => Form -> Either Text [(k, [v])]
     -- in order of the keys
@@ -301,8 +316,12 @@ def genericFromForm[A](
     -- a field that has a default needn't be there, unlike in Haskell
     """
     \fmap(fields => origin(*fields), _all_right([
-        Right(origin._field_defaults[name]) if name in origin._field_defaults and not lookupAll(opts.fieldLabelModifier(name), form)
-        else _from_values(*type_parts(field_type), field_type, opts.fieldLabelModifier(name), form)
+        Right(origin._field_defaults[name])
+        if name in origin._field_defaults
+        and not lookupAll(opts.fieldLabelModifier(name), form)
+        else _from_values(
+            *type_parts(field_type), field_type, opts.fieldLabelModifier(name), form
+        )
         for name, field_type in field_types(origin, args).items()
     ])) where:
         origin, args = type_parts(tp)

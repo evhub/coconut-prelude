@@ -80,7 +80,11 @@ def scanSequence[A, B](func: (B, A) -> B, start: B, xs: Sequence[A]) -> Sequence
     Sequence((start, xs.start), _scan_step$(func, xs.step))
 
 
-def _scan_step(func: (T.Any, T.Any) -> T.Any, step: T.Any -> (T.Any; T.Any), s: (T.Any; T.Any)) -> (T.Any; (T.Any; T.Any)) =
+def _scan_step(
+    func: (T.Any, T.Any) -> T.Any,
+    step: T.Any -> (T.Any; T.Any),
+    s: (T.Any; T.Any),
+) -> (T.Any; (T.Any; T.Any)) =
     (s[0], (func(s[0], x), rest)) where:
         x, rest = step(s[1])
 

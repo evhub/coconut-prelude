@@ -45,7 +45,9 @@ data BetaDistribution(bdAlpha: float, bdBeta: float) from ContDistr:
     def __logDensity__(self, x: float) -> float =
         (
             _math.nan if a <= 0 or b <= 0
-            else (a - 1) * _math.log(x) + (b - 1) * log1p(-x) - logBeta(a, b) if 0 < x < 1
+            else (a - 1) * _math.log(x) + (b - 1) * log1p(-x) - logBeta(
+                a, b
+            ) if 0 < x < 1
             else -_math.inf
         ) where:
             a, b = self.bdAlpha, self.bdBeta
@@ -65,7 +67,12 @@ data BetaDistribution(bdAlpha: float, bdBeta: float) from ContDistr:
             total = self.bdAlpha + self.bdBeta
 
     def __entropy__(self) -> float =
-        logBeta(a, b) - (a - 1) * digamma(a) - (b - 1) * digamma(b) + (a + b - 2) * digamma(a + b) where:
+        (
+            logBeta(a, b)
+            - (a - 1) * digamma(a)
+            - (b - 1) * digamma(b)
+            + (a + b - 2) * digamma(a + b)
+        ) where:
             a, b = self.bdAlpha, self.bdBeta
 
     def __showsPrec__(self, d: int) -> ShowS = shown("improperBetaDistr", *self)(d)

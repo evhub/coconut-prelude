@@ -141,7 +141,13 @@ localhost = tupleToHostAddress((127, 0, 0, 1))
 
 def with_pair[A](func: (Socket, Socket) -> IO[A]) -> A =
     """The result of an action with two sockets that are connected to each other."""
-    unIO(bracket(socketPair(AF_UNIX, Stream, defaultProtocol), (def ((a, b)) => close(a) `seqM` close(b)), (def ((a, b)) => func(a, b))))
+    unIO(
+        bracket(
+            socketPair(AF_UNIX, Stream, defaultProtocol),
+            (def ((a, b)) => close(a) `seqM` close(b)),
+            (def ((a, b)) => func(a, b)),
+        )
+    )
 
 
 def with_listener[A](func: (Socket, SockAddr) -> IO[A]) -> A:

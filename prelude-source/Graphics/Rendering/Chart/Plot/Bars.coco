@@ -276,7 +276,12 @@ type _RectOf = (PointMapFn, float, float, T.Any, T.Any, T.Any) -> Rect
 type _PlaceOf = (PointMapFn, T.Any, T.Any) -> float
 
 
-def _plot(p: PlotBars, rect: _RectOf, key_at: _PlaceOf, points: (T.Any[]; T.Any[])) -> Plot[T.Any, T.Any] =
+def _plot(
+    p: PlotBars,
+    rect: _RectOf,
+    key_at: _PlaceOf,
+    points: (T.Any[]; T.Any[]),
+) -> Plot[T.Any, T.Any] =
     Plot(
         place => _render(p, rect$(place), key_at$(place)),
         [
@@ -322,7 +327,13 @@ data _Bar(start: T.Any, end: T.Any, offset: float, label: str, style: ItemStyle)
     """One bar of a group, and where it goes beside the group's key."""
 
 
-def _bars(p: PlotBars, reference: T.Any, size: float, widest: int, vs: (T.Any; str)[]) -> _Bar[]:
+def _bars(
+    p: PlotBars,
+    reference: T.Any,
+    size: float,
+    widest: int,
+    vs: (T.Any; str)[],
+) -> _Bar[]:
     """The bars that are drawn of one group."""
     slots = 1 if p.style == BarsStacked() else widest
     first = match p.alignment:
@@ -366,7 +377,12 @@ async def _render(
     ]
     boxes = [(rect(bar.offset, size, k, bar.start, bar.end), bar) for k, bar in drawn]
     await mapM_(
-        (def ((r, bar)) => withFillStyle(bar.style[0], alignFillPath(rectPath(r)).__bind__(fillPath))), boxes
+        (
+            def ((r, bar)) => withFillStyle(
+                bar.style[0], alignFillPath(rectPath(r)).__bind__(fillPath)
+            )
+        ),
+        boxes,
     )
     await mapM_((def ((r, bar)) => _outlined(bar.style[1], r)), boxes)
     return withFontStyle(p.label_style, mapM_(

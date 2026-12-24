@@ -68,7 +68,9 @@ def _front(q: TQueue) -> STM =
 
 
 def _refill(q: TQueue, back: _Cons) -> STM =
-    writeTVar(q.back, ()) `seqM` writeTVar(q.front, front) `seqM` STM.__pure__(front) where:
+    (
+        writeTVar(q.back, ()) `seqM` writeTVar(q.front, front) `seqM` STM.__pure__(front)
+    ) where:
         front = _reversed(back)
 
 

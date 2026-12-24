@@ -111,7 +111,11 @@ def updatePosString(pos: SourcePos, s: str) -> SourcePos =
     -- the position after s, if s starts at pos (a tab moves to the next
     --  multiple of 8, plus 1)
     """
-    SourcePos(pos.sourceName, pos.sourceLine + newlines, reduce(_advance_column, s[line_start:], column)) where:
+    SourcePos(
+        pos.sourceName,
+        pos.sourceLine + newlines,
+        reduce(_advance_column, s[line_start:], column),
+    ) where:
         newlines = s.count("\n")
         line_start = s.rfind("\n") + 1
         column = 1 if newlines else pos.sourceColumn
@@ -345,7 +349,16 @@ def showErrorMessages(msgs: Message$[]) -> str =
     -- Parsec's English rendering of error messages
     """
     (
-        "\n".join(_clean((show_sys, _show_many("unexpected", unexpect), _show_many("expecting", expect), _show_many("", other))))
+        "\n".join(
+            _clean(
+                (
+                    show_sys,
+                    _show_many("unexpected", unexpect),
+                    _show_many("expecting", expect),
+                    _show_many("", other),
+                )
+            )
+        )
         |> ("\n"+.) if ordered else "unknown parse error"
     ) where:
         ordered = sorted(msgs, key=m => _message_order[type(m)])
@@ -652,7 +665,14 @@ def _satisfy(pred: str -> bool, st: _State, idx: int) -> _Reply =
     (
         _Ok(st.inp[at], idx + 1, st, _unknown(idx + 1, st))
         if at < len(st.inp) and pred(st.inp[at])
-        else _Error(_Err(idx, (SysUnExpect(_show_token(st.inp[at]) if at < len(st.inp) else ""),), st), False)
+        else _Error(
+            _Err(
+                idx,
+                (SysUnExpect(_show_token(st.inp[at]) if at < len(st.inp) else ""),),
+                st,
+            ),
+            False,
+        )
     ) where:
         at = idx - st.base
 
@@ -680,9 +700,24 @@ def _tokens(
     idx: int,
 ) -> _Reply =
     (
-        _Ok(toks, end, st._replace(pos=next_pos(_position(st, idx), toks), start=end), _unknown(end, st))
+        _Ok(
+            toks,
+            end,
+            st._replace(pos=next_pos(_position(st, idx), toks), start=end),
+            _unknown(end, st),
+        )
         if matched == len(toks)
-        else _Error(_Err(idx, (SysUnExpect(show_tokens(found) if found else ""), Expect(show_tokens(toks))), st), matched > 0)
+        else _Error(
+            _Err(
+                idx,
+                (
+                    SysUnExpect(show_tokens(found) if found else ""),
+                    Expect(show_tokens(toks)),
+                ),
+                st,
+            ),
+            matched > 0,
+        )
     ) where:
         end = idx + len(toks)
         ahead = st.inp[idx - st.base : end - st.base]

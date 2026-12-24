@@ -36,7 +36,9 @@ from prelude.Graphics.Vty.Image import \crop as _crop_image
 from prelude.Graphics.Vty.Picture import FilledBackground, Picture, picForLayers
 
 
-def resultSize(result: Result[T.Any]) -> (int; int) = (imageWidth(result.image), imageHeight(result.image))
+def resultSize(result: Result[T.Any]) -> (int; int) = (
+    imageWidth(result.image), imageHeight(result.image)
+)
 
 
 def _correction(offset: int, size: int, limit: int) -> int =
@@ -46,7 +48,9 @@ def _correction(offset: int, size: int, limit: int) -> int =
 
 def _translated(region: DisplayRegion, result: Result[T.Any]) -> Result[T.Any] =
     """A layer, where it's going to be."""
-    addResultOffset(offset, result._replace(image=translate(offset.column, offset.row, result.image))) where:
+    addResultOffset(
+        offset, result._replace(image=translate(offset.column, offset.row, result.image))
+    ) where:
         w, h = resultSize(result)
         by = result.translationOffset
         offset = Location(
@@ -94,7 +98,10 @@ def renderFinal[N](
         AttrName(()), width, height, width, height, defaultBorderStyle, attrs, attrs
     )
 
-    def draw(before: (RenderState[N]; T.List[_Layer]), layer: Widget[N]) -> (RenderState[N]; T.List[_Layer]):
+    def draw(
+        before: (RenderState[N]; T.List[_Layer]),
+        layer: Widget[N],
+    ) -> (RenderState[N]; T.List[_Layer]):
         so_far, above = before
         drawn, after = cropToContext(layer).render.run(context, so_far)
         main = _translated(region, drawn)
@@ -132,7 +139,11 @@ def cropToContext[N](p: Widget[N]) -> Widget[N] =
     )
 
 
-def _cropped(context: Context[T.Any], result: Result[T.Any], state: T.Any) -> (Result[T.Any]; T.Any) =
+def _cropped(
+    context: Context[T.Any],
+    result: Result[T.Any],
+    state: T.Any,
+) -> (Result[T.Any]; T.Any) =
     (_crop_result(context, result), state)
 
 

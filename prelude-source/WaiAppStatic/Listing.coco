@@ -81,7 +81,10 @@ def _breadcrumbs(names: str[], has_slash: bool) -> Html[T.Any]:
     """Links to all of the folders on the way, but for the one that's shown."""
     *above, here = names
 
-    def link((i, name)) = a_([href_("../" * (len(above) - i - (0 if has_slash else 1)) or ".")], name) `mappend` toHtml(" / ")
+    def link((i, name)) = (
+        a_([href_("../" * (len(above) - i - (0 if has_slash else 1)) or ".")], name)
+        `mappend` toHtml(" / ")
+    )
 
     return mapM_(link, enumerate(above)) `seqM` toHtml(here)
 

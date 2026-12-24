@@ -124,7 +124,10 @@ def foldl1_(func: (T.Any, T.Any) -> T.Any, ne: NonEmpty[T.Any]) -> T.Any =
     reduce(func, toList(ne))
 
 
-def repeatedly(func: NonEmpty[T.Any] -> (T.Any; T.Any$[]), ne: NonEmpty[T.Any]) -> NonEmpty[T.Any] =
+def repeatedly(
+    func: NonEmpty[T.Any] -> (T.Any; T.Any$[]),
+    ne: NonEmpty[T.Any],
+) -> NonEmpty[T.Any] =
     """
     repeatedly :: (NonEmpty a -> (b, [a])) -> NonEmpty a -> NonEmpty b
     """

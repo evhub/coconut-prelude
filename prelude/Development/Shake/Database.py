@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3a68ef8e
+# __coconut_hash__ = 0x2581f5ab
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Development/Shake/Database.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -266,7 +266,7 @@ if TYPE_CHECKING:  #48 (line in Coconut source)
 
 else:  #48 (line in Coconut source)
     @_coconut_tco  #48 (line in Coconut source)
-    @_coconut_match_params('0 name, use', {"name": 'str', "use": '_Use', "return": 'IO[(_coconut.typing.Tuple[_Use, _Open])]'})  #49 (line in Coconut source)
+    @_coconut_match_params('0 name, use', {"name": 'str', "use": '_Use', "return": 'IO[(_coconut.typing.Tuple[_Use, _Open])]'})  #48 (line in Coconut source)
     def _start_using(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #48 (line in Coconut source)
 
         _coconut_match_check_0 = False  # type: _coconut.bool  #48 (line in Coconut source)
@@ -325,14 +325,14 @@ else:  #48 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #48 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _start_using:', _coconut_match_args, _coconut_match_kwargs)  #48 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _start_using', _coconut_match_args, _coconut_match_kwargs)  #48 (line in Coconut source)
 
 
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #64 (line in Coconut source)
 
-@_coconut_tco  #64 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
 def _with_open(  #64 (line in Coconut source)
     use: MVar[_Use],  #65 (line in Coconut source)
     name: str,  #66 (line in Coconut source)
@@ -347,319 +347,323 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_open)  #64 (line in Cocon
 
 
 @_coconut_tco  #75 (line in Coconut source)
-def shakeOpenDatabase(opts: ShakeOptions, rules: Rules[T.Any]) -> IO[(_coconut.typing.Tuple[IO[ShakeDatabase], IO[Unit]])]:  #75 (line in Coconut source)
+def shakeOpenDatabase(  #75 (line in Coconut source)
+    opts: ShakeOptions,  #76 (line in Coconut source)
+    rules: Rules[T.Any]  #77 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[IO[ShakeDatabase], IO[Unit]])]:  #78 (line in Coconut source)
     """
     shakeOpenDatabase :: ShakeOptions -> Rules () -> IO (IO ShakeDatabase, IO ())
     -- how to open a database, and how to close it (see shakeWithDatabase)
-    """  #79 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(newMVar(_Open(False, False)), (lambda use: (fmap)(lambda state: (  #80 (line in Coconut source)
-        _with_open(use, "shakeOpenDatabase", ident, lambda _: (bind)(openState(opts, rules),  #81 (line in Coconut source)
-            (lambda opened: (fmap)(  #82 (line in Coconut source)
-                lambda _: ShakeDatabase(use, opened),  #83 (line in Coconut source)
-            writeIORef(state, Just(opened)))))),  #82 (line in Coconut source)
-        modifyMVar(use, _coconut_partial(_close, state))),  #86 (line in Coconut source)
-        newIORef(nothing))))  #80 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(newMVar(_Open(False, False)), (lambda use: (fmap)(lambda state: (  #83 (line in Coconut source)
+        _with_open(use, "shakeOpenDatabase", ident, lambda _: (bind)(openState(opts, rules),  #84 (line in Coconut source)
+            (lambda opened: (fmap)(  #85 (line in Coconut source)
+                lambda _: ShakeDatabase(use, opened),  #86 (line in Coconut source)
+            writeIORef(state, Just(opened)))))),  #85 (line in Coconut source)
+        modifyMVar(use, _coconut_partial(_close, state))),  #89 (line in Coconut source)
+        newIORef(nothing))))  #83 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeOpenDatabase)  #75 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #90 (line in Coconut source)
-    @_coconut_tco  #90 (line in Coconut source)
-    def _close(state: IORef[Maybe[RunState]], use: _Use) -> IO[(_coconut.typing.Tuple[_Use, Unit])]:  #90 (line in Coconut source)
+if TYPE_CHECKING:  #93 (line in Coconut source)
+    @_coconut_tco  #93 (line in Coconut source)
+    def _close(state: IORef[Maybe[RunState]], use: _Use) -> IO[(_coconut.typing.Tuple[_Use, Unit])]:  #93 (line in Coconut source)
 
-        if _coconut.isinstance(use, _Using):  #92 (line in Coconut source)
-            what = use.what  #92 (line in Coconut source)
-            return throwIO(errorStructured(  #92 (line in Coconut source)
-                "Error when calling shakeOpenDatabase close function, currently running",  #93 (line in Coconut source)
-                [("Existing call", Just(what)),],  #94 (line in Coconut source)
-                ""))  #95 (line in Coconut source)
-        return (fmap)(  #97 (line in Coconut source)
-            lambda done: (_Closed(), done),  #98 (line in Coconut source)
-            (seqM)((bind)(readIORef(state), _coconut_partial(mapM_, closeState)), writeIORef(state, nothing)))  #97 (line in Coconut source)
-
-
-else:  #90 (line in Coconut source)
-    @_coconut_tco  #90 (line in Coconut source)
-    @_coconut_match_params('2 state, use', {"state": 'IORef[Maybe[RunState]]', "use": '_Use', "return": 'IO[(_coconut.typing.Tuple[_Use, Unit])]'})  #91 (line in Coconut source)
-    def _close(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #90 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #90 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #90 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #90 (line in Coconut source)
-        if not _coconut_match_check_1:  #92 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #92 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[1]  #92 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, _Using):  #92 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is _Using and _coconut.len(_coconut_match_temp_6) == 1 else _coconut_match_data_fields(_coconut_match_temp_6, _Using, '_Using', 1)  #92 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #92 (line in Coconut source)
-                        _coconut_match_set_name_what = _coconut_match_temp_7[0]  #92 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #92 (line in Coconut source)
-                            _coconut_match_check_1 = True  #92 (line in Coconut source)
-            if _coconut_match_check_1:  #92 (line in Coconut source)
-                what = _coconut_match_set_name_what  #92 (line in Coconut source)
-
-                return _coconut_tail_call_of(throwIO)(errorStructured(  #92 (line in Coconut source)
-                    "Error when calling shakeOpenDatabase close function, currently running",  #93 (line in Coconut source)
-                    [("Existing call", Just(what)),],  #94 (line in Coconut source)
-                    ""))  #95 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #97 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("state" not in _coconut_match_kwargs):  #97 (line in Coconut source)
-                _coconut_match_set_name_state = _coconut_match_args[0]  #97 (line in Coconut source)
-                if not _coconut_match_kwargs:  #97 (line in Coconut source)
-                    _coconut_match_check_1 = True  #97 (line in Coconut source)
-            if _coconut_match_check_1:  #97 (line in Coconut source)
-                state = _coconut_match_set_name_state  #97 (line in Coconut source)
-
-                return _coconut_tail_call_of((fmap))(  #97 (line in Coconut source)
-                    lambda done: (_Closed(), done),  #98 (line in Coconut source)
-                    (seqM)((bind)(readIORef(state), _coconut_partial(mapM_, closeState)), writeIORef(state, nothing)))  #97 (line in Coconut source)
+        if _coconut.isinstance(use, _Using):  #95 (line in Coconut source)
+            what = use.what  #95 (line in Coconut source)
+            return throwIO(errorStructured(  #95 (line in Coconut source)
+                "Error when calling shakeOpenDatabase close function, currently running",  #96 (line in Coconut source)
+                [("Existing call", Just(what)),],  #97 (line in Coconut source)
+                ""))  #98 (line in Coconut source)
+        return (fmap)(  #100 (line in Coconut source)
+            lambda done: (_Closed(), done),  #106 (line in Coconut source)
+            (seqM)((bind)(readIORef(state), _coconut_partial(mapM_, closeState)), writeIORef(  #103 (line in Coconut source)
+            state, nothing)))  #104 (line in Coconut source)
 
 
+else:  #93 (line in Coconut source)
+    @_coconut_tco  #93 (line in Coconut source)
+    @_coconut_match_params('2 state, use', {"state": 'IORef[Maybe[RunState]]', "use": '_Use', "return": 'IO[(_coconut.typing.Tuple[_Use, Unit])]'})  #93 (line in Coconut source)
+    def _close(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #93 (line in Coconut source)
 
-        if _coconut_match_check_1 is False:  #90 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _close:', _coconut_match_args, _coconut_match_kwargs)  #90 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #93 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #93 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #93 (line in Coconut source)
+        if not _coconut_match_check_1:  #95 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #95 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[1]  #95 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, _Using):  #95 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is _Using and _coconut.len(_coconut_match_temp_6) == 1 else _coconut_match_data_fields(_coconut_match_temp_6, _Using, '_Using', 1)  #95 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #95 (line in Coconut source)
+                        _coconut_match_set_name_what = _coconut_match_temp_7[0]  #95 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #95 (line in Coconut source)
+                            _coconut_match_check_1 = True  #95 (line in Coconut source)
+            if _coconut_match_check_1:  #95 (line in Coconut source)
+                what = _coconut_match_set_name_what  #95 (line in Coconut source)
+
+                return _coconut_tail_call_of(throwIO)(errorStructured(  #95 (line in Coconut source)
+                    "Error when calling shakeOpenDatabase close function, currently running",  #96 (line in Coconut source)
+                    [("Existing call", Just(what)),],  #97 (line in Coconut source)
+                    ""))  #98 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #100 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("state" not in _coconut_match_kwargs):  #100 (line in Coconut source)
+                _coconut_match_set_name_state = _coconut_match_args[0]  #100 (line in Coconut source)
+                if not _coconut_match_kwargs:  #100 (line in Coconut source)
+                    _coconut_match_check_1 = True  #100 (line in Coconut source)
+            if _coconut_match_check_1:  #100 (line in Coconut source)
+                state = _coconut_match_set_name_state  #100 (line in Coconut source)
+
+                return _coconut_tail_call_of((fmap))(  #105 (line in Coconut source)
+                    lambda done: (_Closed(), done),  #106 (line in Coconut source)
+                    (seqM)((bind)(readIORef(state), _coconut_partial(mapM_, closeState)), writeIORef(  #103 (line in Coconut source)
+                    state, nothing)))  #104 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #93 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _close', _coconut_match_args, _coconut_match_kwargs)  #93 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #102 (line in Coconut source)
 
-@_coconut_tco  #102 (line in Coconut source)
-def shakeWithDatabase(  #102 (line in Coconut source)
-    opts: ShakeOptions,  #103 (line in Coconut source)
-    rules: Rules[T.Any],  #104 (line in Coconut source)
-    act: _coconut.typing.Callable[[ShakeDatabase], IO[_coconut_typevar_A_1]]  #105 (line in Coconut source)
-    ) -> IO[_coconut_typevar_A_1]:  #106 (line in Coconut source)
+
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #110 (line in Coconut source)
+
+@_coconut_tco  #117 (line in Coconut source)
+def shakeWithDatabase(  #110 (line in Coconut source)
+    opts: ShakeOptions,  #111 (line in Coconut source)
+    rules: Rules[T.Any],  #112 (line in Coconut source)
+    act: _coconut.typing.Callable[[ShakeDatabase], IO[_coconut_typevar_A_1]]  #113 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_1]:  #114 (line in Coconut source)
     """
     shakeWithDatabase :: ShakeOptions -> Rules () -> (ShakeDatabase -> IO a) -> IO a
-    """  #109 (line in Coconut source)
-    if TYPE_CHECKING:  #110 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((finally_)(opened.__bind__(act), close)) for [opened, close] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #110 (line in Coconut source)
-    else:  #110 (line in Coconut source)
-        @_coconut_tco  #110 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #110 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #110 (line in Coconut source)
-            _coconut_match_check_2 = False  #110 (line in Coconut source)
-            if TYPE_CHECKING:  #110 (line in Coconut source)
-                _coconut_match_set_name_opened = _coconut_sentinel  #110 (line in Coconut source)
-                _coconut_match_set_name_close = _coconut_sentinel  #110 (line in Coconut source)
-                opened = _coconut_sentinel  #110 (line in Coconut source)
-                close = _coconut_sentinel  #110 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #110 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    if TYPE_CHECKING:  #118 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((finally_)(opened.__bind__(act), close)) for [opened, close] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #119 (line in Coconut source)
+    else:  #118 (line in Coconut source)
+        @_coconut_tco  #118 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #118 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #118 (line in Coconut source)
+            if TYPE_CHECKING:  #118 (line in Coconut source)
+                _coconut_match_set_name_opened = _coconut_sentinel  #118 (line in Coconut source)
+                _coconut_match_set_name_close = _coconut_sentinel  #118 (line in Coconut source)
+                opened = _coconut_sentinel  #118 (line in Coconut source)
+                close = _coconut_sentinel  #118 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #119 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #110 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #110 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0]  #110 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_8) == 2):  #110 (line in Coconut source)
-                    _coconut_match_set_name_opened = _coconut_match_temp_8[0]  #110 (line in Coconut source)
-                    _coconut_match_set_name_close = _coconut_match_temp_8[1]  #110 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #110 (line in Coconut source)
-                        _coconut_match_check_2 = True  #110 (line in Coconut source)
-            if _coconut_match_check_2:  #110 (line in Coconut source)
-                opened = _coconut_match_set_name_opened  #110 (line in Coconut source)
-                close = _coconut_match_set_name_close  #110 (line in Coconut source)
-            if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_8, _coconut.str_like_types)):  #110 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'shakeOpenDatabase(opts, rules).__bind__(def ((opened, close)) => opened.__bind__(act) `finally_` close)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #110 (line in Coconut source)
-            if _coconut_match_check_2 is False:  #110 (line in Coconut source)
-                raise _coconut_FunctionMatchError('shakeOpenDatabase(opts, rules).__bind__(def ((opened, close)) => opened.__bind__(act) `finally_` close)', _coconut_match_args, _coconut_match_kwargs)  #110 (line in Coconut source)
-            return _coconut_tail_call_of((finally_))(opened.__bind__(act), close)  #110 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #118 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #118 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((opened, close))', _coconut_match_args, _coconut_match_kwargs)  #118 (line in Coconut source)
+            _coconut_match_temp_8 = _coconut_match_args[0]  #118 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_8) == 2)):  #118 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((opened, close))', _coconut_match_args, _coconut_match_kwargs)  #118 (line in Coconut source)
+            _coconut_match_set_name_opened = _coconut_match_temp_8[0]  #118 (line in Coconut source)
+            _coconut_match_set_name_close = _coconut_match_temp_8[1]  #118 (line in Coconut source)
+            if _coconut_match_kwargs:  #118 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((opened, close))', _coconut_match_args, _coconut_match_kwargs)  #118 (line in Coconut source)
+            opened = _coconut_match_set_name_opened  #118 (line in Coconut source)
+            close = _coconut_match_set_name_close  #118 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_8, _coconut.str_like_types)):  #118 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((opened, close))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #118 (line in Coconut source)
+            return _coconut_tail_call_of((finally_))(opened.__bind__(act), close)  #119 (line in Coconut source)
 
-    return _coconut_tail_call_of(shakeOpenDatabase(opts, rules).__bind__)(((lambda _coconut_lambda_arg_0: ([((finally_)(opened.__bind__(act), close)) for [opened, close] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))  #110 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeWithDatabase)  #102 (line in Coconut source)
+    return _coconut_tail_call_of(shakeOpenDatabase(opts, rules).__bind__)(  #118 (line in Coconut source)
+        ((lambda _coconut_lambda_arg_0: ([((finally_)(opened.__bind__(act), close)) for [opened, close] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))  #119 (line in Coconut source)
 
 
-@_coconut_tco  #113 (line in Coconut source)
-def shakeOneShotDatabase(db: ShakeDatabase) -> IO[Unit]:  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeWithDatabase)  #110 (line in Coconut source)
+
+
+@_coconut_tco  #123 (line in Coconut source)
+def shakeOneShotDatabase(db: ShakeDatabase) -> IO[Unit]:  #123 (line in Coconut source)
     """
     shakeOneShotDatabase :: ShakeDatabase -> IO ()
     -- says that it will only run once more, which can use less memory
-    """  #117 (line in Coconut source)
-    return _coconut_tail_call_of(_with_open)(db.use, "shakeOneShotDatabase", ((lambda _coconut_obj: _coconut_obj._replace(one_shot=True)) if TYPE_CHECKING else _coconut.operator.methodcaller("_replace", one_shot=True)), lambda _: pure(()))  #118 (line in Coconut source)
+    """  #127 (line in Coconut source)
+    return _coconut_tail_call_of(_with_open)(db.use, "shakeOneShotDatabase", ((lambda _coconut_obj: _coconut_obj._replace(one_shot=True)) if TYPE_CHECKING else _coconut.operator.methodcaller("_replace", one_shot=True)), lambda _: pure(()))  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeOneShotDatabase)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeOneShotDatabase)  #123 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #121 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #131 (line in Coconut source)
 
-@_coconut_tco  #121 (line in Coconut source)
-def shakeRunDatabase(db: ShakeDatabase, actions: _coconut.typing.Sequence[Action[_coconut_typevar_A_2]]) -> IO[(_coconut.typing.Tuple[T.List[_coconut_typevar_A_2], T.List[IO[T.Any]]])]:  #121 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
+def shakeRunDatabase(  #131 (line in Coconut source)
+    db: ShakeDatabase,  #132 (line in Coconut source)
+    actions: _coconut.typing.Sequence[Action[_coconut_typevar_A_2]]) -> IO[(_coconut.typing.Tuple[T.List[_coconut_typevar_A_2], T.List[IO[T.Any]]])]:  #133 (line in Coconut source)
     """
     shakeRunDatabase :: ShakeDatabase -> [Action a] -> IO ([a], [IO ()])
     -- runs the rules' actions and these, and gives their results and what's
     --  left to do afterwards, with shakeRunAfter
-    """  #126 (line in Coconut source)
-    return _coconut_tail_call_of(_with_open)(db.use, "shakeRunDatabase", ((lambda _coconut_obj: _coconut_obj._replace(used=True)) if TYPE_CHECKING else _coconut.operator.methodcaller("_replace", used=True)), lambda use:  #127 (line in Coconut source)
-        (bind)(  #131 (line in Coconut source)
-        (seqM)(_reset_used(db.state, use), mapM(  #127 (line in Coconut source)
-        lambda _: newIORef(None), list(actions))),  #128 (line in Coconut source)
-        (lambda refs: ((bind)(  #129 (line in Coconut source)
-        runState(db.state, use.one_shot, list(map(_keep_result, actions, refs))),  #130 (line in Coconut source)
-        (lambda after: (fmap)(lambda results: (results, after), mapM(readIORef, refs))))))))  #131 (line in Coconut source)
+    """  #139 (line in Coconut source)
+    return _coconut_tail_call_of(_with_open)(db.use, "shakeRunDatabase", ((lambda _coconut_obj: _coconut_obj._replace(used=True)) if TYPE_CHECKING else _coconut.operator.methodcaller("_replace", used=True)), lambda use:  #140 (line in Coconut source)
+        (bind)(  #144 (line in Coconut source)
+        (seqM)(_reset_used(db.state, use), mapM(  #140 (line in Coconut source)
+        lambda _: newIORef(None), list(actions))),  #141 (line in Coconut source)
+        (lambda refs: ((bind)(  #142 (line in Coconut source)
+        runState(db.state, use.one_shot, list(map(_keep_result, actions, refs))),  #143 (line in Coconut source)
+        (lambda after: (fmap)(lambda results: (results, after), mapM(readIORef, refs))))))))  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeRunDatabase)  #121 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeRunDatabase)  #131 (line in Coconut source)
 
 
-@_coconut_tco  #135 (line in Coconut source)
-def _keep_result(act: Action[T.Any], ref: IORef[T.Any]) -> Action[Unit]:  #135 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(act, (lambda x: liftAction(writeIORef(ref, x))))  #136 (line in Coconut source)
+@_coconut_tco  #148 (line in Coconut source)
+def _keep_result(act: Action[T.Any], ref: IORef[T.Any]) -> Action[Unit]:  #148 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(act, (lambda x: liftAction(writeIORef(ref, x))))  #149 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_keep_result)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_keep_result)  #148 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #139 (line in Coconut source)
-    @_coconut_tco  #139 (line in Coconut source)
-    def _reset_used(state: RunState, use: _Open) -> IO[Unit]:  #139 (line in Coconut source)
+if TYPE_CHECKING:  #152 (line in Coconut source)
+    @_coconut_tco  #152 (line in Coconut source)
+    def _reset_used(state: RunState, use: _Open) -> IO[Unit]:  #152 (line in Coconut source)
 
-        if _coconut.isinstance(use, _Open) and _coconut.isinstance(use.used, _coconut.bool) and use.used is False:  #141 (line in Coconut source)
-            return pure(())  #141 (line in Coconut source)
-        if _coconut.isinstance(use, _Open) and _coconut.isinstance(use.one_shot, _coconut.bool) and use.one_shot is True:  #142 (line in Coconut source)
-            return throwIO(errorStructured(  #142 (line in Coconut source)
-                "Error when calling shakeRunDatabase twice, after calling shakeOneShotDatabase", [],  #143 (line in Coconut source)
-                ""))  #145 (line in Coconut source)
-        return resetState(state)  #147 (line in Coconut source)
-
-
-else:  #139 (line in Coconut source)
-    @_coconut_tco  #139 (line in Coconut source)
-    @_coconut_match_params('2 state, use', {"state": 'RunState', "use": '_Open', "return": 'IO[Unit]'})  #140 (line in Coconut source)
-    def _reset_used(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #139 (line in Coconut source)
-
-        _coconut_match_check_3 = False  # type: _coconut.bool  #139 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #139 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #139 (line in Coconut source)
-        if not _coconut_match_check_3:  #141 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #141 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[1]  #141 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_9, _Open):  #141 (line in Coconut source)
-                    _coconut_match_temp_10 = _coconut_match_temp_9 if _coconut_type(_coconut_match_temp_9) is _Open and _coconut.len(_coconut_match_temp_9) == 2 else _coconut_match_data_fields(_coconut_match_temp_9, _Open, '_Open', 2)  #141 (line in Coconut source)
-                    if (_coconut_match_temp_10 is not None) and (_coconut_match_temp_10[1] is False):  #141 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #141 (line in Coconut source)
-                            _coconut_match_check_3 = True  #141 (line in Coconut source)
-            if _coconut_match_check_3:  #141 (line in Coconut source)
-
-                return _coconut_tail_call_of(pure)(())  #141 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #142 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #142 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[1]  #142 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_11, _Open):  #142 (line in Coconut source)
-                    _coconut_match_temp_12 = _coconut_match_temp_11 if _coconut_type(_coconut_match_temp_11) is _Open and _coconut.len(_coconut_match_temp_11) == 2 else _coconut_match_data_fields(_coconut_match_temp_11, _Open, '_Open', 2)  #142 (line in Coconut source)
-                    if (_coconut_match_temp_12 is not None) and (_coconut_match_temp_12[0] is True):  #142 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #142 (line in Coconut source)
-                            _coconut_match_check_3 = True  #142 (line in Coconut source)
-            if _coconut_match_check_3:  #142 (line in Coconut source)
-
-                return _coconut_tail_call_of(throwIO)(errorStructured(  #142 (line in Coconut source)
-                    "Error when calling shakeRunDatabase twice, after calling shakeOneShotDatabase", [],  #143 (line in Coconut source)
-                    ""))  #145 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #147 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("state" not in _coconut_match_kwargs):  #147 (line in Coconut source)
-                _coconut_match_set_name_state = _coconut_match_args[0]  #147 (line in Coconut source)
-                if not _coconut_match_kwargs:  #147 (line in Coconut source)
-                    _coconut_match_check_3 = True  #147 (line in Coconut source)
-            if _coconut_match_check_3:  #147 (line in Coconut source)
-                state = _coconut_match_set_name_state  #147 (line in Coconut source)
-
-                return _coconut_tail_call_of(resetState)(state)  #147 (line in Coconut source)
+        if _coconut.isinstance(use, _Open) and _coconut.isinstance(use.used, _coconut.bool) and use.used is False:  #154 (line in Coconut source)
+            return pure(())  #154 (line in Coconut source)
+        if _coconut.isinstance(use, _Open) and _coconut.isinstance(use.one_shot, _coconut.bool) and use.one_shot is True:  #155 (line in Coconut source)
+            return throwIO(errorStructured(  #155 (line in Coconut source)
+                "Error when calling shakeRunDatabase twice, after calling shakeOneShotDatabase", [],  #156 (line in Coconut source)
+                ""))  #158 (line in Coconut source)
+        return resetState(state)  #160 (line in Coconut source)
 
 
+else:  #152 (line in Coconut source)
+    @_coconut_tco  #152 (line in Coconut source)
+    @_coconut_match_params('2 state, use', {"state": 'RunState', "use": '_Open', "return": 'IO[Unit]'})  #152 (line in Coconut source)
+    def _reset_used(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #152 (line in Coconut source)
 
-        if _coconut_match_check_3 is False:  #139 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _reset_used:', _coconut_match_args, _coconut_match_kwargs)  #139 (line in Coconut source)
+        _coconut_match_check_2 = False  # type: _coconut.bool  #152 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #152 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #152 (line in Coconut source)
+        if not _coconut_match_check_2:  #154 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #154 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[1]  #154 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_9, _Open):  #154 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_temp_9 if _coconut_type(_coconut_match_temp_9) is _Open and _coconut.len(_coconut_match_temp_9) == 2 else _coconut_match_data_fields(_coconut_match_temp_9, _Open, '_Open', 2)  #154 (line in Coconut source)
+                    if (_coconut_match_temp_10 is not None) and (_coconut_match_temp_10[1] is False):  #154 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #154 (line in Coconut source)
+                            _coconut_match_check_2 = True  #154 (line in Coconut source)
+            if _coconut_match_check_2:  #154 (line in Coconut source)
+
+                return _coconut_tail_call_of(pure)(())  #154 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #155 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #155 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[1]  #155 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_11, _Open):  #155 (line in Coconut source)
+                    _coconut_match_temp_12 = _coconut_match_temp_11 if _coconut_type(_coconut_match_temp_11) is _Open and _coconut.len(_coconut_match_temp_11) == 2 else _coconut_match_data_fields(_coconut_match_temp_11, _Open, '_Open', 2)  #155 (line in Coconut source)
+                    if (_coconut_match_temp_12 is not None) and (_coconut_match_temp_12[0] is True):  #155 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #155 (line in Coconut source)
+                            _coconut_match_check_2 = True  #155 (line in Coconut source)
+            if _coconut_match_check_2:  #155 (line in Coconut source)
+
+                return _coconut_tail_call_of(throwIO)(errorStructured(  #155 (line in Coconut source)
+                    "Error when calling shakeRunDatabase twice, after calling shakeOneShotDatabase", [],  #156 (line in Coconut source)
+                    ""))  #158 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #160 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("state" not in _coconut_match_kwargs):  #160 (line in Coconut source)
+                _coconut_match_set_name_state = _coconut_match_args[0]  #160 (line in Coconut source)
+                if not _coconut_match_kwargs:  #160 (line in Coconut source)
+                    _coconut_match_check_2 = True  #160 (line in Coconut source)
+            if _coconut_match_check_2:  #160 (line in Coconut source)
+                state = _coconut_match_set_name_state  #160 (line in Coconut source)
+
+                return _coconut_tail_call_of(resetState)(state)  #160 (line in Coconut source)
 
 
 
+        if _coconut_match_check_2 is False:  #152 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _reset_used', _coconut_match_args, _coconut_match_kwargs)  #152 (line in Coconut source)
 
-@_coconut_tco  #150 (line in Coconut source)
-def shakeLiveFilesDatabase(db: ShakeDatabase) -> IO[T.List[str]]:  #150 (line in Coconut source)
+
+
+
+@_coconut_tco  #163 (line in Coconut source)
+def shakeLiveFilesDatabase(db: ShakeDatabase) -> IO[T.List[str]]:  #163 (line in Coconut source)
     """
     shakeLiveFilesDatabase :: ShakeDatabase -> IO [FilePath]
     -- every file that the last run needed
-    """  #154 (line in Coconut source)
-    return _coconut_tail_call_of(_with_open)(  #155 (line in Coconut source)
-        db.use, "shakeLiveFilesDatabase", ident, lambda _: IO(lambda: liveFiles(db.state)))  #156 (line in Coconut source)
+    """  #167 (line in Coconut source)
+    return _coconut_tail_call_of(_with_open)(  #168 (line in Coconut source)
+        db.use, "shakeLiveFilesDatabase", ident, lambda _: IO(lambda: liveFiles(db.state)))  #169 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeLiveFilesDatabase)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeLiveFilesDatabase)  #163 (line in Coconut source)
 
 
-@_coconut_tco  #160 (line in Coconut source)
-def shakeProfileDatabase(db: ShakeDatabase, path: str) -> IO[Unit]:  #160 (line in Coconut source)
+@_coconut_tco  #173 (line in Coconut source)
+def shakeProfileDatabase(db: ShakeDatabase, path: str) -> IO[Unit]:  #173 (line in Coconut source)
     """
     shakeProfileDatabase :: ShakeDatabase -> FilePath -> IO ()
     -- writes a report (see shakeReport)
-    """  #164 (line in Coconut source)
-    return _coconut_tail_call_of(_with_open)(db.use, "shakeProfileDatabase", ident, lambda _: profileState(db.state, path))  #165 (line in Coconut source)
+    """  #177 (line in Coconut source)
+    return _coconut_tail_call_of(_with_open)(db.use, "shakeProfileDatabase", ident, lambda _: profileState(db.state, path))  #178 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeProfileDatabase)  #160 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeProfileDatabase)  #173 (line in Coconut source)
 
 
-@_coconut_tco  #168 (line in Coconut source)
-def shakeErrorsDatabase(db: ShakeDatabase) -> IO[T.List[(_coconut.typing.Tuple[str, BaseException])]]:  #168 (line in Coconut source)
+@_coconut_tco  #181 (line in Coconut source)
+def shakeErrorsDatabase(db: ShakeDatabase) -> IO[T.List[(_coconut.typing.Tuple[str, BaseException])]]:  #181 (line in Coconut source)
     """
     shakeErrorsDatabase :: ShakeDatabase -> IO [(String, SomeException)]
     -- everything that failed in the last run, and why
-    """  #172 (line in Coconut source)
-    return _coconut_tail_call_of(_with_open)(db.use, "shakeErrorsDatabase", ident, lambda _: IO(lambda: errorsOf(db.state)))  #173 (line in Coconut source)
+    """  #185 (line in Coconut source)
+    return _coconut_tail_call_of(_with_open)(db.use, "shakeErrorsDatabase", ident, lambda _: IO(lambda: errorsOf(db.state)))  #186 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeErrorsDatabase)  #168 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shakeErrorsDatabase)  #181 (line in Coconut source)
 
 
-@_coconut_tco  #176 (line in Coconut source)
-def shake(opts: ShakeOptions, rules: Rules[T.Any]) -> IO[Unit]:  #176 (line in Coconut source)
+@_coconut_tco  #189 (line in Coconut source)
+def shake(opts: ShakeOptions, rules: Rules[T.Any]) -> IO[Unit]:  #189 (line in Coconut source)
     """
     shake :: ShakeOptions -> Rules () -> IO ()
     -- runs a build: shake(shakeOptions, rules)
-    """  #180 (line in Coconut source)
-    @_coconut_tco  #181 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #181 (line in Coconut source)
-    def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #181 (line in Coconut source)
-        _coconut_match_check_4 = False  #181 (line in Coconut source)
-        if TYPE_CHECKING:  #181 (line in Coconut source)
-            _coconut_match_set_name_after = _coconut_sentinel  #181 (line in Coconut source)
-            after = _coconut_sentinel  #181 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #182 (line in Coconut source)
+    """  #193 (line in Coconut source)
+    @_coconut_tco  #194 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #194 (line in Coconut source)
+    def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #194 (line in Coconut source)
+        if TYPE_CHECKING:  #194 (line in Coconut source)
+            _coconut_match_set_name_after = _coconut_sentinel  #194 (line in Coconut source)
+            after = _coconut_sentinel  #194 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #195 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #181 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #181 (line in Coconut source)
-            _coconut_match_temp_13 = _coconut_match_args[0]  #181 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list) or _coconut.isinstance(_coconut_match_temp_13, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_13) == 2):  #181 (line in Coconut source)
-                _coconut_match_set_name_after = _coconut_match_temp_13[1]  #181 (line in Coconut source)
-                if not _coconut_match_kwargs:  #181 (line in Coconut source)
-                    _coconut_match_check_4 = True  #181 (line in Coconut source)
-        if _coconut_match_check_4:  #181 (line in Coconut source)
-            after = _coconut_match_set_name_after  #181 (line in Coconut source)
-        if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_13, _coconut.str_like_types)):  #181 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((_, after)) => shakeRunAfter(opts, after)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #181 (line in Coconut source)
-        if _coconut_match_check_4 is False:  #181 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def ((_, after)) => shakeRunAfter(opts, after)', _coconut_match_args, _coconut_match_kwargs)  #181 (line in Coconut source)
-        return _coconut_tail_call_of(shakeRunAfter)(opts, after)  #182 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #194 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #194 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((_, after))', _coconut_match_args, _coconut_match_kwargs)  #194 (line in Coconut source)
+        _coconut_match_temp_13 = _coconut_match_args[0]  #194 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list) or _coconut.isinstance(_coconut_match_temp_13, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_13) == 2)):  #194 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((_, after))', _coconut_match_args, _coconut_match_kwargs)  #194 (line in Coconut source)
+        _coconut_match_set_name_after = _coconut_match_temp_13[1]  #194 (line in Coconut source)
+        if _coconut_match_kwargs:  #194 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((_, after))', _coconut_match_args, _coconut_match_kwargs)  #194 (line in Coconut source)
+        after = _coconut_match_set_name_after  #194 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_13, _coconut.str_like_types)):  #194 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((_, after))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #194 (line in Coconut source)
+        return _coconut_tail_call_of(shakeRunAfter)(opts, after)  #195 (line in Coconut source)
 
-    return _coconut_tail_call_of((bind))(shakeWithDatabase(opts, rules, lambda db: (seqM)(shakeOneShotDatabase(db), shakeRunDatabase(db, []))), (_coconut_lambda_1))  #181 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(shakeWithDatabase(opts, rules, lambda db: (seqM)(shakeOneShotDatabase(db), shakeRunDatabase(db, []))), (_coconut_lambda_1))  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shake)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shake)  #189 (line in Coconut source)
 
 
-__all__ = [  #186 (line in Coconut source)
-    "ShakeDatabase",  #187 (line in Coconut source)
-    "shakeOpenDatabase",  #188 (line in Coconut source)
-    "shakeWithDatabase",  #189 (line in Coconut source)
-    "shakeOneShotDatabase",  #190 (line in Coconut source)
-    "shakeRunDatabase",  #191 (line in Coconut source)
-    "shakeLiveFilesDatabase",  #192 (line in Coconut source)
-    "shakeProfileDatabase",  #193 (line in Coconut source)
-    "shakeErrorsDatabase",  #194 (line in Coconut source)
-    "shake"]  #195 (line in Coconut source)
+__all__ = [  #199 (line in Coconut source)
+    "ShakeDatabase",  #200 (line in Coconut source)
+    "shakeOpenDatabase",  #201 (line in Coconut source)
+    "shakeWithDatabase",  #202 (line in Coconut source)
+    "shakeOneShotDatabase",  #203 (line in Coconut source)
+    "shakeRunDatabase",  #204 (line in Coconut source)
+    "shakeLiveFilesDatabase",  #205 (line in Coconut source)
+    "shakeProfileDatabase",  #206 (line in Coconut source)
+    "shakeErrorsDatabase",  #207 (line in Coconut source)
+    "shake"]  #208 (line in Coconut source)

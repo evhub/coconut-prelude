@@ -53,7 +53,13 @@ case def _describe:
 
 
 def _show_stream(toks: T.Any) -> str =
-    "<EMPTY>" if not len(toks) else shown if len(shown) <= 40 else shown[:40] + " <…>" where:
+    (
+        "<EMPTY>"
+        if not len(toks)
+        else shown
+        if len(shown) <= 40
+        else shown[:40] + " <…>"
+    ) where:
         shown = showTokens(toks)
 
 

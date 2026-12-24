@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x835d5adf
+# __coconut_hash__ = 0xbfec83b9
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Control/Exception/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -72,7 +72,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -298,7 +298,7 @@ asyncExceptionToException = toException  #141 (line in Coconut source)
 
 _coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", bound='BaseException', infer_variance=True)  #144 (line in Coconut source)
 
-@_coconut_tco  #144 (line in Coconut source)
+@_coconut_tco  #152 (line in Coconut source)
 def fromException(  #144 (line in Coconut source)
     exc_type: T.Type[_coconut_typevar_E_1],  #145 (line in Coconut source)
     exc: BaseException  #146 (line in Coconut source)
@@ -408,7 +408,7 @@ if TYPE_CHECKING:  #200 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #200 (line in Coconut source)
 else:  #200 (line in Coconut source)
     @_coconut_tco  #200 (line in Coconut source)
-    @_coconut_match_params('0 x')  #205 (line in Coconut source)
+    @_coconut_match_params('0 x')  #200 (line in Coconut source)
     def evaluate(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #200 (line in Coconut source)
         """
     evaluate :: a -> IO a
@@ -449,7 +449,7 @@ else:  #200 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #200 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def evaluate[A]:', _coconut_match_args, _coconut_match_kwargs)  #200 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def evaluate[A]', _coconut_match_args, _coconut_match_kwargs)  #200 (line in Coconut source)
 
 
 
@@ -474,7 +474,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_attempt)  #212 (line in Coconu
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #225 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #225 (line in Coconut source)
 
-@_coconut_tco  #225 (line in Coconut source)
+@_coconut_tco  #230 (line in Coconut source)
 def catch(action: IO[_coconut_typevar_A_1], handler: _coconut.typing.Callable[[T.Any], IO[_coconut_typevar_B_0]]) -> IO[_coconut.typing.Union[_coconut_typevar_A_1, _coconut_typevar_B_0]]:  #225 (line in Coconut source)
     """
     catch :: Exception e => IO a -> (e -> IO a) -> IO a
@@ -534,7 +534,7 @@ class Handler(_coconut_data_fields_Handler[_coconut_typevar_A_2], _coconut.typin
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #244 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #244 (line in Coconut source)
 
-@_coconut_tco  #244 (line in Coconut source)
+@_coconut_tco  #248 (line in Coconut source)
 def catches(action: IO[_coconut_typevar_A_3], handlers: _coconut.typing.Iterable[Handler[_coconut_typevar_B_1]]) -> IO[_coconut.typing.Union[_coconut_typevar_A_3, _coconut_typevar_B_1]]:  #244 (line in Coconut source)
     """
     catches :: IO a -> [Handler a] -> IO a
@@ -563,7 +563,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first_handler)  #254 (line in 
 _coconut_typevar_E_2 = _coconut.typing.TypeVar("_coconut_typevar_E_2", bound='BaseException', infer_variance=True)  #263 (line in Coconut source)
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #263 (line in Coconut source)
 
-@_coconut_tco  #263 (line in Coconut source)
+@_coconut_tco  #268 (line in Coconut source)
 def mapException(func: _coconut.typing.Callable[[_coconut_typevar_E_2], BaseException], thunk: _coconut.typing.Callable[[], _coconut_typevar_A_4]) -> _coconut_typevar_A_4:  #263 (line in Coconut source)
     """
     mapException :: (Exception e1, Exception e2) => (e1 -> e2) -> a -> a
@@ -582,7 +582,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapException)  #263 (line in Co
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #275 (line in Coconut source)
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #275 (line in Coconut source)
 
-@_coconut_tco  #275 (line in Coconut source)
+@_coconut_tco  #278 (line in Coconut source)
 def handle(handler: _coconut.typing.Callable[[T.Any], IO[_coconut_typevar_B_2]], action: IO[_coconut_typevar_A_5]) -> IO[_coconut.typing.Union[_coconut_typevar_A_5, _coconut_typevar_B_2]]:  #275 (line in Coconut source)
     """
     handle :: Exception e => (e -> IO a) -> IO a -> IO a
@@ -621,7 +621,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_catch_just)  #282 (line in Coc
 _coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #291 (line in Coconut source)
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #291 (line in Coconut source)
 
-@_coconut_tco  #291 (line in Coconut source)
+@_coconut_tco  #300 (line in Coconut source)
 def catchJust(  #291 (line in Coconut source)
     pred: _coconut.typing.Callable[[T.Any], Maybe[_coconut_typevar_B_3]],  #292 (line in Coconut source)
     action: IO[_coconut_typevar_A_6],  #293 (line in Coconut source)
@@ -641,7 +641,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchJust)  #291 (line in Cocon
 _coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #304 (line in Coconut source)
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #304 (line in Coconut source)
 
-@_coconut_tco  #304 (line in Coconut source)
+@_coconut_tco  #311 (line in Coconut source)
 def handleJust(  #304 (line in Coconut source)
     pred: _coconut.typing.Callable[[T.Any], Maybe[_coconut_typevar_B_4]],  #305 (line in Coconut source)
     handler: _coconut.typing.Callable[[_coconut_typevar_B_4], IO[_coconut_typevar_A_7]],  #306 (line in Coconut source)
@@ -658,7 +658,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleJust)  #304 (line in Coco
 
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #315 (line in Coconut source)
 
-@_coconut_tco  #315 (line in Coconut source)
+@_coconut_tco  #321 (line in Coconut source)
 def try_(action: IO[_coconut_typevar_A_8], exc_type: T.Any=Exception) -> IO[Either[T.Any, _coconut_typevar_A_8]]:  #315 (line in Coconut source)
     """
     try :: Exception e => IO a -> IO (Either e a)
@@ -675,7 +675,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(try_)  #315 (line in Coconut so
 _coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #325 (line in Coconut source)
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #325 (line in Coconut source)
 
-@_coconut_tco  #325 (line in Coconut source)
+@_coconut_tco  #328 (line in Coconut source)
 def tryJust(pred: _coconut.typing.Callable[[T.Any], Maybe[_coconut_typevar_B_5]], action: IO[_coconut_typevar_A_9]) -> IO[Either[_coconut_typevar_B_5, _coconut_typevar_A_9]]:  #325 (line in Coconut source)
     """
     tryJust :: Exception e => (e -> Maybe b) -> IO a -> IO (Either b a)
@@ -691,7 +691,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryJust)  #325 (line in Coconut
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #336 (line in Coconut source)
 _coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #336 (line in Coconut source)
 
-@_coconut_tco  #336 (line in Coconut source)
+@_coconut_tco  #342 (line in Coconut source)
 def bracket(acquire: IO[_coconut_typevar_A_10], release: _coconut.typing.Callable[[_coconut_typevar_A_10], IO[T.Any]], use: _coconut.typing.Callable[[_coconut_typevar_A_10], IO[_coconut_typevar_C_0]]) -> IO[_coconut_typevar_C_0]:  #336 (line in Coconut source)
     """
     bracket :: IO a -> (a -> IO b) -> (a -> IO c) -> IO c
@@ -711,7 +711,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracket)  #336 (line in Coconut
 
 _coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #351 (line in Coconut source)
 
-@_coconut_tco  #351 (line in Coconut source)
+@_coconut_tco  #354 (line in Coconut source)
 def bracket_(before: IO[T.Any], after: IO[T.Any], action: IO[_coconut_typevar_C_1]) -> IO[_coconut_typevar_C_1]:  #351 (line in Coconut source)
     """
     bracket_ :: IO a -> IO b -> IO c -> IO c
@@ -725,7 +725,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracket_)  #351 (line in Coconu
 _coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #358 (line in Coconut source)
 _coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #358 (line in Coconut source)
 
-@_coconut_tco  #358 (line in Coconut source)
+@_coconut_tco  #366 (line in Coconut source)
 def bracketOnError(  #358 (line in Coconut source)
     acquire: IO[_coconut_typevar_A_11],  #359 (line in Coconut source)
     release: _coconut.typing.Callable[[_coconut_typevar_A_11], IO[T.Any]],  #360 (line in Coconut source)
@@ -745,7 +745,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(bracketOnError)  #358 (line in 
 
 _coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #374 (line in Coconut source)
 
-@_coconut_tco  #374 (line in Coconut source)
+@_coconut_tco  #377 (line in Coconut source)
 def finally_(action: IO[_coconut_typevar_A_12], finalizer: IO[T.Any]) -> IO[_coconut_typevar_A_12]:  #374 (line in Coconut source)
     """
     finally :: IO a -> IO b -> IO a
@@ -761,7 +761,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(finally_)  #374 (line in Coconu
 
 _coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #386 (line in Coconut source)
 
-@_coconut_tco  #386 (line in Coconut source)
+@_coconut_tco  #390 (line in Coconut source)
 def onException(action: IO[_coconut_typevar_A_13], handler: IO[T.Any]) -> IO[_coconut_typevar_A_13]:  #386 (line in Coconut source)
     """
     onException :: IO a -> IO b -> IO a
@@ -801,7 +801,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_masking)  #406 (line in Coconu
 
 _coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #414 (line in Coconut source)
 
-@_coconut_tco  #414 (line in Coconut source)
+@_coconut_tco  #419 (line in Coconut source)
 def mask(body: _coconut.typing.Callable[[_coconut.typing.Callable[[IO], IO]], IO[_coconut_typevar_A_14]]) -> IO[_coconut_typevar_A_14]:  #414 (line in Coconut source)
     """
     mask :: ((forall a. IO a -> IO a) -> IO b) -> IO b
@@ -816,7 +816,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mask)  #414 (line in Coconut so
 
 _coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #423 (line in Coconut source)
 
-@_coconut_tco  #423 (line in Coconut source)
+@_coconut_tco  #426 (line in Coconut source)
 def mask_(action: IO[_coconut_typevar_A_15]) -> IO[_coconut_typevar_A_15]:  #423 (line in Coconut source)
     """
     mask_ :: IO a -> IO a
@@ -829,7 +829,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mask_)  #423 (line in Coconut s
 
 _coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #430 (line in Coconut source)
 
-@_coconut_tco  #430 (line in Coconut source)
+@_coconut_tco  #434 (line in Coconut source)
 def uninterruptibleMask(body: _coconut.typing.Callable[[_coconut.typing.Callable[[IO], IO]], IO[_coconut_typevar_A_16]]) -> IO[_coconut_typevar_A_16]:  #430 (line in Coconut source)
     """
     uninterruptibleMask :: ((forall a. IO a -> IO a) -> IO b) -> IO b
@@ -843,7 +843,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(uninterruptibleMask)  #430 (lin
 
 _coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #438 (line in Coconut source)
 
-@_coconut_tco  #438 (line in Coconut source)
+@_coconut_tco  #441 (line in Coconut source)
 def uninterruptibleMask_(action: IO[_coconut_typevar_A_17]) -> IO[_coconut_typevar_A_17]:  #438 (line in Coconut source)
     """
     uninterruptibleMask_ :: IO a -> IO a
@@ -861,7 +861,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #446 (
 
 _coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #449 (line in Coconut source)
 
-@_coconut_tco  #449 (line in Coconut source)
+@_coconut_tco  #453 (line in Coconut source)
 def interruptible(action: IO[_coconut_typevar_A_18]) -> IO[_coconut_typevar_A_18]:  #449 (line in Coconut source)
     """
     interruptible :: IO a -> IO a

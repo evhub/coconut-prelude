@@ -545,7 +545,14 @@ def splitWith(pred: int -> bool, bs: bytes) -> T.List[bytes] =
     """
     splitWith :: (Word8 -> Bool) -> ByteString -> [ByteString]
     """
-    [bs[i:j] for i, j in _builtins.zip((0,) :: (k + 1 for k in cuts), cuts :: (len(bs),))] if bs else [] where:
+    (
+        [
+            bs[i:j]
+            for i, j in _builtins.zip((0,) :: (k + 1 for k in cuts), cuts :: (len(bs),))
+        ]
+        if bs
+        else []
+    ) where:
         cuts = [k for k, w in enumerate(bs) if pred(w)]
 
 

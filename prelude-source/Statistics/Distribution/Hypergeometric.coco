@@ -22,7 +22,9 @@ data HypergeometricDistribution(hdM: int, hdL: int, hdK: int) from DiscreteDistr
     """
     data HypergeometricDistribution = HD {hdM :: Int, hdL :: Int, hdK :: Int}
     """
-    def _bounds(self) -> (int; int) = (max(0, self.hdM + self.hdK - self.hdL), min(self.hdM, self.hdK))
+    def _bounds(self) -> (int; int) = (
+        max(0, self.hdM + self.hdK - self.hdL), min(self.hdM, self.hdK)
+    )
 
     def __probability__(self, n: int) -> float =
         (
@@ -34,16 +36,32 @@ data HypergeometricDistribution(hdM: int, hdL: int, hdK: int) from DiscreteDistr
             low, high = self._bounds()
 
     def __logProbability__(self, n: int) -> float =
-        -_math.inf if not low <= n <= high else logChoose(m, n) + logChoose(l - m, k - n) - logChoose(l, k) where:
+        (
+            -_math.inf
+            if not low <= n <= high
+            else logChoose(m, n) + logChoose(l - m, k - n) - logChoose(l, k)
+        ) where:
             m, l, k = self.hdM, self.hdL, self.hdK
             low, high = self._bounds()
 
     def __cumulative__(self, x: float) -> float =
-        0.0 if x < low else 1.0 if x >= high else sumProbabilities(self, low, _math.floor(x)) where:
+        (
+            0.0
+            if x < low
+            else 1.0
+            if x >= high
+            else sumProbabilities(self, low, _math.floor(x))
+        ) where:
             low, high = self._bounds()
 
     def __complCumulative__(self, x: float) -> float =
-        1.0 if x < low else 0.0 if x >= high else sumProbabilities(self, _math.floor(x) + 1, high) where:
+        (
+            1.0
+            if x < low
+            else 0.0
+            if x >= high
+            else sumProbabilities(self, _math.floor(x) + 1, high)
+        ) where:
             low, high = self._bounds()
 
     def __mean__(self) -> float = self.hdK * self.hdM / self.hdL

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb322762c
+# __coconut_hash__ = 0xe06cabfb
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Toml/Codec/BiMap/Conversion.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -54,7 +54,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -302,7 +302,7 @@ _LTextText = _StringText  #138 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #141 (line in Coconut source)
 
-@_coconut_tco  #141 (line in Coconut source)
+@_coconut_tco  #144 (line in Coconut source)
 def _Array(element: TomlBiMap[_coconut_typevar_A_0, AnyValue]) -> TomlBiMap[T.List[_coconut_typevar_A_0], AnyValue]:  #141 (line in Coconut source)
     """
     _Array :: TomlBiMap a AnyValue -> TomlBiMap [a] AnyValue
@@ -337,7 +337,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #166 (
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #174 (line in Coconut source)
 
-@_coconut_tco  #174 (line in Coconut source)
+@_coconut_tco  #177 (line in Coconut source)
 def _NonEmpty(element: TomlBiMap[_coconut_typevar_A_1, AnyValue]) -> TomlBiMap[NonEmpty[_coconut_typevar_A_1], AnyValue]:  #174 (line in Coconut source)
     """
     _NonEmpty :: TomlBiMap a AnyValue -> TomlBiMap (NonEmpty a) AnyValue
@@ -357,7 +357,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sorted)  #181 (line in Coconut
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #184 (line in Coconut source)
 
-@_coconut_tco  #184 (line in Coconut source)
+@_coconut_tco  #187 (line in Coconut source)
 def _Set(element: TomlBiMap[_coconut_typevar_A_2, AnyValue]) -> TomlBiMap[frozenset[_coconut_typevar_A_2], AnyValue]:  #184 (line in Coconut source)
     """
     _Set :: Ord a => TomlBiMap a AnyValue -> TomlBiMap (Set a) AnyValue
@@ -411,7 +411,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_Read)  #212 (line in Coconut s
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #219 (line in Coconut source)
 
-@_coconut_tco  #219 (line in Coconut source)
+@_coconut_tco  #222 (line in Coconut source)
 def _TextBy(to: _coconut.typing.Callable[[_coconut_typevar_A_3], str], parse: _coconut.typing.Callable[[str], Either[str, _coconut_typevar_A_3]]) -> TomlBiMap[_coconut_typevar_A_3, AnyValue]:  #219 (line in Coconut source)
     """
     _TextBy :: (a -> Text) -> (Text -> Either Text a) -> TomlBiMap a AnyValue
@@ -424,7 +424,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_TextBy)  #219 (line in Coconut
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #226 (line in Coconut source)
 
-@_coconut_tco  #226 (line in Coconut source)
+@_coconut_tco  #233 (line in Coconut source)
 def _Validate(  #226 (line in Coconut source)
     check: _coconut.typing.Callable[[_coconut_typevar_A_4], Either[str, _coconut_typevar_A_4]],  #227 (line in Coconut source)
     b: TomlBiMap[_coconut_typevar_A_4, AnyValue]  #228 (line in Coconut source)
@@ -442,134 +442,134 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_Validate)  #226 (line in Cocon
 @_coconut_tco  #237 (line in Coconut source)
 def _values(tp: T.Any) -> _coconut.typing.Iterable[T.Any]:  #237 (line in Coconut source)
     """Every value of an enumeration, which a union doesn't have to be made an Enum for."""  #238 (line in Coconut source)
-    _coconut_where_variants_0 = getattr(tp, "__union_variants__", ())  #240 (line in Coconut source)
+    _coconut_where_variants_0 = getattr(tp, "__union_variants__", ())  #244 (line in Coconut source)
 
 
-    if _coconut_where_variants_0:  #239 (line in Coconut source)
-        return [variant() for variant in _coconut_where_variants_0]  #239 (line in Coconut source)
-    return _coconut_tail_call_of(enumFromTo)(minBound(tp), maxBound(tp))  #239 (line in Coconut source)
+    if _coconut_where_variants_0:  #240 (line in Coconut source)
+        return [variant() for variant in _coconut_where_variants_0]  #240 (line in Coconut source)
+    return _coconut_tail_call_of(enumFromTo)(minBound(tp), maxBound(tp))  #242 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_values)  #237 (line in Coconut source)
 
 
-@_coconut_tco  #243 (line in Coconut source)
-def _EnumBoundedText(tp: T.Any) -> TomlBiMap[T.Any, str]:  #243 (line in Coconut source)
+@_coconut_tco  #247 (line in Coconut source)
+def _EnumBoundedText(tp: T.Any) -> TomlBiMap[T.Any, str]:  #247 (line in Coconut source)
     """
     _EnumBoundedText :: (Show a, Enum a, Bounded a) => TomlBiMap a Text
     -- the name of one of the constructors, none of which have fields
-    """  #247 (line in Coconut source)
-    _coconut_where_options_0 = {show(x): x for x in _values(tp)}  #252 (line in Coconut source)
+    """  #251 (line in Coconut source)
+    _coconut_where_options_0 = {show(x): x for x in _values(tp)}  #256 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(BiMap)(_coconut_base_compose(show, (Right, 0, False)), lambda s: (  #248 (line in Coconut source)
-        Right(_coconut_where_options_0[s]) if s in  #249 (line in Coconut source)
-        _coconut_where_options_0 else _error(f"""Value is '{s}' but expected one of: {", ".join(_coconut_where_options_0)}""")))  #250 (line in Coconut source)
+    return _coconut_tail_call_of(BiMap)(_coconut_base_compose(show, (Right, 0, False)), lambda s: (  #252 (line in Coconut source)
+        Right(_coconut_where_options_0[s]) if s in  #253 (line in Coconut source)
+        _coconut_where_options_0 else _error(f"""Value is '{s}' but expected one of: {", ".join(_coconut_where_options_0)}""")))  #254 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_EnumBoundedText)  #243 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_EnumBoundedText)  #247 (line in Coconut source)
 
 
-@_coconut_tco  #255 (line in Coconut source)
-def _EnumBounded(tp: T.Any) -> TomlBiMap[T.Any, AnyValue]:  #255 (line in Coconut source)
+@_coconut_tco  #259 (line in Coconut source)
+def _EnumBounded(tp: T.Any) -> TomlBiMap[T.Any, AnyValue]:  #259 (line in Coconut source)
     """
     _EnumBounded :: (Show a, Enum a, Bounded a) => TomlBiMap a AnyValue
-    """  #258 (line in Coconut source)
-    return _coconut_tail_call_of(_EnumBoundedText(tp).__andThen__)(_Text)  #259 (line in Coconut source)
+    """  #262 (line in Coconut source)
+    return _coconut_tail_call_of(_EnumBoundedText(tp).__andThen__)(_Text)  #263 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_EnumBounded)  #255 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_EnumBounded)  #259 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #262 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #266 (line in Coconut source)
 
-@_coconut_tco  #262 (line in Coconut source)
-def _Hardcoded(x: _coconut_typevar_A_5) -> TomlBiMap[_coconut_typevar_A_5, _coconut_typevar_A_5]:  #262 (line in Coconut source)
+@_coconut_tco  #270 (line in Coconut source)
+def _Hardcoded(x: _coconut_typevar_A_5) -> TomlBiMap[_coconut_typevar_A_5, _coconut_typevar_A_5]:  #266 (line in Coconut source)
     """
     _Hardcoded :: (Show a, Eq a) => a -> TomlBiMap a a
     -- a value that has to be this one
-    """  #266 (line in Coconut source)
-    return _coconut_tail_call_of(BiMap)(lambda _: Right(x), lambda y: (  #267 (line in Coconut source)
-        Right(y) if y == x  #268 (line in Coconut source)
-        else _error(  #269 (line in Coconut source)
-            f"Value '{show(y)}' doesn't align with the hardcoded value '{show(x)}'")))  #270 (line in Coconut source)
+    """  #270 (line in Coconut source)
+    return _coconut_tail_call_of(BiMap)(lambda _: Right(x), lambda y: (  #271 (line in Coconut source)
+        Right(y) if y == x  #272 (line in Coconut source)
+        else _error(  #273 (line in Coconut source)
+            f"Value '{show(y)}' doesn't align with the hardcoded value '{show(x)}'")))  #274 (line in Coconut source)
 
 
 #: _KeyText :: TomlBiMap Key Text
 #: -- a name with one piece, whatever is in it (tomland's has quotes if it needs
 #: --  them, and is parsed)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_Hardcoded)  #262 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_Hardcoded)  #266 (line in Coconut source)
 
 
-_KeyText: TomlBiMap[Key, str] = BiMap(  #278 (line in Coconut source)
-    lambda k: Right(k.unKey[0] if len(k.unKey) == 1 else prettyKey(k)), lambda s: Right(Key((s,))))  #279 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals()  #278 (line in Coconut source)
-    , _coconut.globals())  #279 (line in Coconut source)
-_KeyString = _KeyText  #281 (line in Coconut source)
+_KeyText: TomlBiMap[Key, str] = BiMap(  #282 (line in Coconut source)
+    lambda k: Right(k.unKey[0] if len(k.unKey) == 1 else prettyKey(k)), lambda s: Right(Key((s,))))  #283 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals()  #282 (line in Coconut source)
+    , _coconut.globals())  #283 (line in Coconut source)
+_KeyString = _KeyText  #285 (line in Coconut source)
 
 #: _KeyInt :: TomlBiMap Key Int
-_KeyInt: TomlBiMap[Key, int] = _KeyText.__andThen__(  #284 (line in Coconut source)
-    prism(show, lambda s: mapLeft(ArbitraryError, readEither(s, int))))  #285 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #284 (line in Coconut source)
+_KeyInt: TomlBiMap[Key, int] = _KeyText.__andThen__(  #288 (line in Coconut source)
+    prism(show, lambda s: mapLeft(ArbitraryError, readEither(s, int))))  #289 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #288 (line in Coconut source)
 
 
 #: _Left :: (Show l, Show r) => TomlBiMap (Either l r) l
-_Left: TomlBiMap[Either[T.Any, T.Any], T.Any] = prism(  #290 (line in Coconut source)
-    Left, lambda e: Right(e.x) if (isinstance)(e, Left) else wrongConstructor("Left", e))  #291 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #290 (line in Coconut source)
+_Left: TomlBiMap[Either[T.Any, T.Any], T.Any] = prism(  #294 (line in Coconut source)
+    Left, lambda e: Right(e.x) if (isinstance)(e, Left) else wrongConstructor("Left", e))  #295 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #294 (line in Coconut source)
 
 #: _Right :: (Show l, Show r) => TomlBiMap (Either l r) r
-_Right: TomlBiMap[Either[T.Any, T.Any], T.Any] = prism(  #295 (line in Coconut source)
-    Right, lambda e: Right(e.x) if (isinstance)(e, Right) else wrongConstructor("Right", e))  #296 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #295 (line in Coconut source)
+_Right: TomlBiMap[Either[T.Any, T.Any], T.Any] = prism(  #299 (line in Coconut source)
+    Right, lambda e: Right(e.x) if (isinstance)(e, Right) else wrongConstructor("Right", e))  #300 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #299 (line in Coconut source)
 
 #: _Just :: Show r => TomlBiMap (Maybe r) r
-_Just: TomlBiMap[Maybe[T.Any], T.Any] = prism(  #300 (line in Coconut source)
-    Just, lambda m: Right(m.x) if (isinstance)(m, Just) else wrongConstructor("Just", m))  #301 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #300 (line in Coconut source)
+_Just: TomlBiMap[Maybe[T.Any], T.Any] = prism(  #304 (line in Coconut source)
+    Just, lambda m: Right(m.x) if (isinstance)(m, Just) else wrongConstructor("Just", m))  #305 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #304 (line in Coconut source)
 
 
-__all__ = [  #305 (line in Coconut source)
-    "_Array",  #306 (line in Coconut source)
-    "_Bool",  #307 (line in Coconut source)
-    "_Integer",  #308 (line in Coconut source)
-    "_Double",  #309 (line in Coconut source)
-    "_Text",  #310 (line in Coconut source)
-    "_ZonedTime",  #311 (line in Coconut source)
-    "_LocalTime",  #312 (line in Coconut source)
-    "_Day",  #313 (line in Coconut source)
-    "_TimeOfDay",  #314 (line in Coconut source)
-    "_String",  #315 (line in Coconut source)
-    "_LText",  #316 (line in Coconut source)
-    "_Float",  #317 (line in Coconut source)
-    "_BoundedInteger",  #318 (line in Coconut source)
-    "_NaturalInteger",  #319 (line in Coconut source)
-    "_Natural",  #320 (line in Coconut source)
-    "_Word",  #321 (line in Coconut source)
-    "_Word8",  #322 (line in Coconut source)
-    "_Int",  #323 (line in Coconut source)
-    "_ByteStringText",  #324 (line in Coconut source)
-    "_ByteString",  #325 (line in Coconut source)
-    "_LByteStringText",  #326 (line in Coconut source)
-    "_LByteString",  #327 (line in Coconut source)
-    "_StringText",  #328 (line in Coconut source)
-    "_LTextText",  #329 (line in Coconut source)
-    "_LByteStringArray",  #330 (line in Coconut source)
-    "_ByteStringArray",  #331 (line in Coconut source)
-    "_NonEmptyList",  #332 (line in Coconut source)
-    "_NonEmpty",  #333 (line in Coconut source)
-    "_Set",  #334 (line in Coconut source)
-    "_HashSet",  #335 (line in Coconut source)
-    "_IntSet",  #336 (line in Coconut source)
-    "_Coerce",  #337 (line in Coconut source)
-    "_ReadString",  #338 (line in Coconut source)
-    "_Read",  #339 (line in Coconut source)
-    "_TextBy",  #340 (line in Coconut source)
-    "_Validate",  #341 (line in Coconut source)
-    "_EnumBoundedText",  #342 (line in Coconut source)
-    "_EnumBounded",  #343 (line in Coconut source)
-    "_Hardcoded",  #344 (line in Coconut source)
-    "_KeyText",  #345 (line in Coconut source)
-    "_KeyString",  #346 (line in Coconut source)
-    "_KeyInt",  #347 (line in Coconut source)
-    "_Left",  #348 (line in Coconut source)
-    "_Right",  #349 (line in Coconut source)
-    "_Just"]  #350 (line in Coconut source)
+__all__ = [  #309 (line in Coconut source)
+    "_Array",  #310 (line in Coconut source)
+    "_Bool",  #311 (line in Coconut source)
+    "_Integer",  #312 (line in Coconut source)
+    "_Double",  #313 (line in Coconut source)
+    "_Text",  #314 (line in Coconut source)
+    "_ZonedTime",  #315 (line in Coconut source)
+    "_LocalTime",  #316 (line in Coconut source)
+    "_Day",  #317 (line in Coconut source)
+    "_TimeOfDay",  #318 (line in Coconut source)
+    "_String",  #319 (line in Coconut source)
+    "_LText",  #320 (line in Coconut source)
+    "_Float",  #321 (line in Coconut source)
+    "_BoundedInteger",  #322 (line in Coconut source)
+    "_NaturalInteger",  #323 (line in Coconut source)
+    "_Natural",  #324 (line in Coconut source)
+    "_Word",  #325 (line in Coconut source)
+    "_Word8",  #326 (line in Coconut source)
+    "_Int",  #327 (line in Coconut source)
+    "_ByteStringText",  #328 (line in Coconut source)
+    "_ByteString",  #329 (line in Coconut source)
+    "_LByteStringText",  #330 (line in Coconut source)
+    "_LByteString",  #331 (line in Coconut source)
+    "_StringText",  #332 (line in Coconut source)
+    "_LTextText",  #333 (line in Coconut source)
+    "_LByteStringArray",  #334 (line in Coconut source)
+    "_ByteStringArray",  #335 (line in Coconut source)
+    "_NonEmptyList",  #336 (line in Coconut source)
+    "_NonEmpty",  #337 (line in Coconut source)
+    "_Set",  #338 (line in Coconut source)
+    "_HashSet",  #339 (line in Coconut source)
+    "_IntSet",  #340 (line in Coconut source)
+    "_Coerce",  #341 (line in Coconut source)
+    "_ReadString",  #342 (line in Coconut source)
+    "_Read",  #343 (line in Coconut source)
+    "_TextBy",  #344 (line in Coconut source)
+    "_Validate",  #345 (line in Coconut source)
+    "_EnumBoundedText",  #346 (line in Coconut source)
+    "_EnumBounded",  #347 (line in Coconut source)
+    "_Hardcoded",  #348 (line in Coconut source)
+    "_KeyText",  #349 (line in Coconut source)
+    "_KeyString",  #350 (line in Coconut source)
+    "_KeyInt",  #351 (line in Coconut source)
+    "_Left",  #352 (line in Coconut source)
+    "_Right",  #353 (line in Coconut source)
+    "_Just"]  #354 (line in Coconut source)

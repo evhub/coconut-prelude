@@ -297,7 +297,9 @@ def _lookup_bool(name: str) -> bool? =
     )
 
 
-def _detected_color() -> bool = unIO(hSupportsANSI(_sys.stdout)) if chosen is None else chosen where:
+def _detected_color() -> bool = (
+    unIO(hSupportsANSI(_sys.stdout)) if chosen is None else chosen
+) where:
     chosen = _lookup_bool("HEDGEHOG_COLOR")
 
 
@@ -308,7 +310,9 @@ def _detected_seed() -> Seed:
     return unIO(_Seed.random)
 
 
-def _detected_workers() -> int = int(chosen) if chosen.isdigit() else _os.cpu_count() or 1 where:
+def _detected_workers() -> int = (
+    int(chosen) if chosen.isdigit() else _os.cpu_count() or 1
+) where:
     chosen = _os.environ.get("HEDGEHOG_WORKERS", "")
 
 

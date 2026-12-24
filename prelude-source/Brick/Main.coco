@@ -186,7 +186,9 @@ async def customMain[S, E](
 
 
 def customMainWithDefaultVty[S, E](
-    events: Maybe[BChan[E]], app: App[S, E, T.Any], state: S
+    events: Maybe[BChan[E]],
+    app: App[S, E, T.Any],
+    state: S,
 ) -> IO[(S; Vty)] =
     """customMainWithDefaultVty :: Ord n => Maybe (BChan e) -> App s e n -> s -> IO (s, Vty)"""
     builder.__bind__(vty => customMainWithVty(vty, builder, events, app, state)) where:
@@ -195,7 +197,11 @@ def customMainWithDefaultVty[S, E](
 
 @do
 async def customMainWithVty[S, E](
-    vty: Vty, builder: IO[Vty], events: Maybe[BChan[E]], app: App[S, E, T.Any], state: S
+    vty: Vty,
+    builder: IO[Vty],
+    events: Maybe[BChan[E]],
+    app: App[S, E, T.Any],
+    state: S,
 ) -> IO[(S; Vty)]:
     """
     customMainWithVty :: Ord n => Vty -> IO Vty -> Maybe (BChan e) -> App s e n -> s -> IO (s, Vty)
@@ -222,7 +228,10 @@ def _either_event(event: Either[T.Any, T.Any]) -> BrickEvent[T.Any, T.Any] =
 
 @do
 async def _run_from_start[S](
-    app: App[S, T.Any, T.Any], read_event: IO[BrickEvent[T.Any, T.Any]], context: VtyContext, state: S
+    app: App[S, T.Any, T.Any],
+    read_event: IO[BrickEvent[T.Any, T.Any]],
+    context: VtyContext,
+    state: S,
 ) -> IO[(S; Vty)]:
     nothing_drawn: RenderState[T.Any] = RenderState()
     started, asked = await _handle(app.appStartEvent, context, nothing_drawn, (), state)
@@ -280,7 +289,11 @@ async def _loop[S](
 
 @do
 async def _handle[S](
-    action: EventM[T.Any, S, Unit], context: VtyContext, drawn: RenderState[T.Any], layers: _Layers, state: S
+    action: EventM[T.Any, S, Unit],
+    context: VtyContext,
+    drawn: RenderState[T.Any],
+    layers: _Layers,
+    state: S,
 ) -> IO[(S; EventState[T.Any])]:
     """The state after an event, and what else it asked for."""
     asked = await newIORef(EventState(context))
@@ -308,7 +321,10 @@ def _carried_on(
 
 @do
 async def _draw[S](
-    context: VtyContext, app: App[S, T.Any, T.Any], state: S, drawn: RenderState[T.Any]
+    context: VtyContext,
+    app: App[S, T.Any, T.Any],
+    state: S,
+    drawn: RenderState[T.Any],
 ) -> IO[(RenderState[T.Any]; _Layers)]:
     vty = context.vtyContextHandle
     region = await vty.outputIface.displayBounds
@@ -347,7 +363,11 @@ def _clicked(
 
 
 def _on_name(
-    drawn: RenderState[T.Any], layers: _Layers, at: (int; int), make: T.Any, event: BrickEvent[T.Any, T.Any]
+    drawn: RenderState[T.Any],
+    layers: _Layers,
+    at: (int; int),
+    make: T.Any,
+    event: BrickEvent[T.Any, T.Any],
 ) -> BrickEvent[T.Any, T.Any]:
     match _clicked_extents(at, layers):
         case [Extent(name, corner, _)] + _ if name in drawn.clickableNames:
@@ -512,7 +532,10 @@ data ViewportScroll[N](viewportName: N):
         hScrollToBeginning, hScrollToEnd, vScrollToBeginning, vScrollToEnd :: EventM n s ()}
     """
 
-    def _ask(self, request: ScrollRequest) -> EventM[N, T.Any, Unit] = modifyEventState(before => before._replace(
+    def _ask(
+        self,
+        request: ScrollRequest,
+    ) -> EventM[N, T.Any, Unit] = modifyEventState(before => before._replace(
         esScrollRequests=((self.viewportName, request), *before.esScrollRequests)
     ))
 

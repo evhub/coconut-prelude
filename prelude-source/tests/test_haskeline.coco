@@ -224,7 +224,11 @@ def session(
 
 
 def typed(
-    text: str, history: str$[] = (), prefs: Prefs = defaultPrefs, complete: T.Any = noCompletion, width: int = 80,
+    text: str,
+    history: str$[] = (),
+    prefs: Prefs = defaultPrefs,
+    complete: T.Any = noCompletion,
+    width: int = 80,
 ) -> (T.Any; Screen):
     """The line that comes from typing something, and what's on the screen when it's done."""
 

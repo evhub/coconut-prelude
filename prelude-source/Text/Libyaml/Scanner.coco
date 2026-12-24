@@ -581,7 +581,12 @@ def _plain(s: Scanner) -> Scanner:
 
 
 def _plain_lines(
-    s: Scanner, in_flow: bool, at: int, between: str, pieces: T.Tuple[str, ...], end: int
+    s: Scanner,
+    in_flow: bool,
+    at: int,
+    between: str,
+    pieces: T.Tuple[str, ...],
+    end: int,
 ) -> (T.Tuple[str, ...]; int; int):
     """The pieces of a plain scalar, where it ends, and where to go on from."""
     text = s.source.text

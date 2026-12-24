@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x96d7b1d1
+# __coconut_hash__ = 0x7b1b5231
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Statistics/Test/KolmogorovSmirnov.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -54,7 +54,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -173,148 +173,154 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(kolmogorovSmirnovTest2)  #42 (l
 
 def _limit(z: float) -> float:  #52 (line in Coconut source)
     """The distribution for large samples."""  #53 (line in Coconut source)
-    _coconut_where_y_0 = _math.exp(-_math.pi**2 / (8 * max(z, 0.05)**2))  #59 (line in Coconut source)
-    _coconut_where_x_0 = _math.exp(-2 * z * z)  #60 (line in Coconut source)
+    _coconut_where_y_0 = _math.exp(-_math.pi**2 / (8 * max(z, 0.05)**2))  #61 (line in Coconut source)
+    _coconut_where_x_0 = _math.exp(-2 * z * z)  #62 (line in Coconut source)
 
 
     return (  #54 (line in Coconut source)
         0.0 if z < 0.05  #55 (line in Coconut source)
-        else _math.sqrt(2 * _math.pi) / z * sum((_coconut_where_y_0**(k * k) for k in (1, 3, 5, 7))) if z < 1.18  #56 (line in Coconut source)
-        else 1 - 2 * (_coconut_where_x_0 - _coconut_where_x_0**4 + _coconut_where_x_0**9))  #57 (line in Coconut source)
+        else _math.sqrt(2 * _math.pi) / z * sum(  #56 (line in Coconut source)
+            (_coconut_where_y_0**(k * k) for k in (1, 3, 5, 7)))  #57 (line in Coconut source)
+        if z < 1.18  #58 (line in Coconut source)
+        else 1 - 2 * (_coconut_where_x_0 - _coconut_where_x_0**4 + _coconut_where_x_0**9))  #59 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_limit)  #52 (line in Coconut source)
 
 
-def kolmogorovSmirnovCdfD(cdf: _coconut.typing.Callable[[float], float], xs: _coconut.typing.Sequence[float]) -> float:  #63 (line in Coconut source)
+def kolmogorovSmirnovCdfD(cdf: _coconut.typing.Callable[[float], float], xs: _coconut.typing.Sequence[float]) -> float:  #65 (line in Coconut source)
     """
     kolmogorovSmirnovCdfD :: Vector v Double => (Double -> Double) -> v Double -> Double
-    """  #66 (line in Coconut source)
-    return max((  #67 (line in Coconut source)
-        max(abs(p - i / len(xs)), abs(p - (i + 1) / len(xs)))  #68 (line in Coconut source)
-        for i, p in enumerate(map(cdf, sorted(xs))))  #69 (line in Coconut source)
-        , default=0.0)  #70 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    return max((  #69 (line in Coconut source)
+        max(abs(p - i / len(xs)), abs(p - (i + 1) / len(xs)))  #70 (line in Coconut source)
+        for i, p in enumerate(map(cdf, sorted(xs))))  #71 (line in Coconut source)
+        , default=0.0)  #72 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(kolmogorovSmirnovCdfD)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(kolmogorovSmirnovCdfD)  #65 (line in Coconut source)
 
 
-@_coconut_tco  #73 (line in Coconut source)
-def kolmogorovSmirnovD(d: T.Any, xs: _coconut.typing.Sequence[float]) -> float:  #73 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
+def kolmogorovSmirnovD(d: T.Any, xs: _coconut.typing.Sequence[float]) -> float:  #75 (line in Coconut source)
     """
     kolmogorovSmirnovD :: (Distribution d, Vector v Double) => d -> v Double -> Double
-    """  #76 (line in Coconut source)
-    return _coconut_tail_call_of(kolmogorovSmirnovCdfD)(_coconut_partial(cumulative, d), xs)  #77 (line in Coconut source)
+    """  #78 (line in Coconut source)
+    return _coconut_tail_call_of(kolmogorovSmirnovCdfD)(_coconut_partial(cumulative, d), xs)  #79 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(kolmogorovSmirnovD)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(kolmogorovSmirnovD)  #75 (line in Coconut source)
 
 
-def kolmogorovSmirnov2D(xs: _coconut.typing.Sequence[float], ys: _coconut.typing.Sequence[float]) -> float:  #80 (line in Coconut source)
+def kolmogorovSmirnov2D(xs: _coconut.typing.Sequence[float], ys: _coconut.typing.Sequence[float]) -> float:  #82 (line in Coconut source)
     """
     kolmogorovSmirnov2D :: Vector v Double => v Double -> v Double -> Double
-    """  #83 (line in Coconut source)
-    _coconut_where_xs1_0, _coconut_where_ys1_0 = sorted(xs), sorted(ys)  #85 (line in Coconut source)
-    _coconut_where_below_0 = lambda zs, z: _bisect_right(zs, z) / len(zs)  #86 (line in Coconut source)
+    """  #85 (line in Coconut source)
+    _coconut_where_xs1_0, _coconut_where_ys1_0 = sorted(xs), sorted(ys)  #91 (line in Coconut source)
+    _coconut_where_below_0 = lambda zs, z: _bisect_right(zs, z) / len(zs)  #92 (line in Coconut source)
 
 
 # A matrix times a power of ten, since its elements would overflow:
-    return max((abs(_coconut_where_below_0(_coconut_where_xs1_0, z) - _coconut_where_below_0(_coconut_where_ys1_0, z)) for z in [*xs, *ys]), default=0.0) if xs and ys else 0.0  #84 (line in Coconut source)
+    return (  #86 (line in Coconut source)
+        max((abs(_coconut_where_below_0(_coconut_where_xs1_0, z) - _coconut_where_below_0(_coconut_where_ys1_0, z)) for z in [*xs, *ys]), default=0.0)  #87 (line in Coconut source)
+        if xs and ys  #88 (line in Coconut source)
+        else 0.0)  #89 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(kolmogorovSmirnov2D)  #80 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #90 (line in Coconut source)
-    _Scaled = _coconut.TypeAliasType("_Scaled", '(_coconut.typing.Tuple[int, Matrix])')  # type: _coconut.typing.TypeAlias  #90 (line in Coconut source)
-else:  #90 (line in Coconut source)
-    _Scaled = _coconut_type_alias('_Scaled', '(_coconut.typing.Tuple[int, Matrix])', _coconut.globals())  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(kolmogorovSmirnov2D)  #82 (line in Coconut source)
 
 
+if TYPE_CHECKING:  #96 (line in Coconut source)
+    _Scaled = _coconut.TypeAliasType("_Scaled", '(_coconut.typing.Tuple[int, Matrix])')  # type: _coconut.typing.TypeAlias  #96 (line in Coconut source)
+else:  #96 (line in Coconut source)
+    _Scaled = _coconut_type_alias('_Scaled', '(_coconut.typing.Tuple[int, Matrix])', _coconut.globals())  #96 (line in Coconut source)
 
-def kolmogorovSmirnovProbability(n: int, d: float) -> float:  #93 (line in Coconut source)
+
+
+def kolmogorovSmirnovProbability(n: int, d: float) -> float:  #99 (line in Coconut source)
     """
     kolmogorovSmirnovProbability :: Int -> Double -> Double
     -- that the distance of a sample of n numbers from its own distribution is
     --  less than d, by Marsaglia, Tsang, and Wang's method
-    """  #98 (line in Coconut source)
-    s = n * d * d  #99 (line in Coconut source)
-    if s > 7.24 or s > 3.76 and n > 99:  #100 (line in Coconut source)
-        return 1 - 2 * _math.exp(-(2.000071 + 0.331 / _math.sqrt(n) + 1.409 / n) * s)  #101 (line in Coconut source)
-    k = int(n * d) + 1  #102 (line in Coconut source)
-    exponent, m = _power((0, _durbin(2 * k - 1, k - n * d)), n)  #103 (line in Coconut source)
-    result, e = reduce(_coconut_partial(_times, n), range(1, n + 1), (center(m), exponent))  #104 (line in Coconut source)
-    return result * 10.0**e  #105 (line in Coconut source)
+    """  #104 (line in Coconut source)
+    s = n * d * d  #105 (line in Coconut source)
+    if s > 7.24 or s > 3.76 and n > 99:  #106 (line in Coconut source)
+        return 1 - 2 * _math.exp(-(2.000071 + 0.331 / _math.sqrt(n) + 1.409 / n) * s)  #107 (line in Coconut source)
+    k = int(n * d) + 1  #108 (line in Coconut source)
+    exponent, m = _power((0, _durbin(2 * k - 1, k - n * d)), n)  #109 (line in Coconut source)
+    result, e = reduce(_coconut_partial(_times, n), range(1, n + 1), (center(m), exponent))  #110 (line in Coconut source)
+    return result * 10.0**e  #111 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(kolmogorovSmirnovProbability)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(kolmogorovSmirnovProbability)  #99 (line in Coconut source)
 
 
-def _times(n: int, acc: (_coconut.typing.Tuple[float, int]), i: int) -> (_coconut.typing.Tuple[float, int]):  #108 (line in Coconut source)
-    _coconut_where_x_1, _coconut_where_e_0 = acc[0] * i / n, acc[1]  #110 (line in Coconut source)
+def _times(n: int, acc: (_coconut.typing.Tuple[float, int]), i: int) -> (_coconut.typing.Tuple[float, int]):  #114 (line in Coconut source)
+    _coconut_where_x_1, _coconut_where_e_0 = acc[0] * i / n, acc[1]  #116 (line in Coconut source)
 
 
-    return (_coconut_where_x_1 * 1e140, _coconut_where_e_0 - 140) if _coconut_where_x_1 < 1e-140 else (_coconut_where_x_1, _coconut_where_e_0)  #109 (line in Coconut source)
+    return (_coconut_where_x_1 * 1e140, _coconut_where_e_0 - 140) if _coconut_where_x_1 < 1e-140 else (_coconut_where_x_1, _coconut_where_e_0)  #115 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_times)  #108 (line in Coconut source)
-
-
-@_coconut_tco  #113 (line in Coconut source)
-def _durbin(size: int, h: float) -> Matrix:  #113 (line in Coconut source)
-    _coconut_where_corner_0 = (2 * h - 1)**size if 2 * h > 1 else 0.0  #115 (line in Coconut source)
-
-    def _coconut_where_element_0(i, j):  #117 (line in Coconut source)
-        if i - j + 1 < 0:  #118 (line in Coconut source)
-            return 0.0  #119 (line in Coconut source)
-        taken = (  #120 (line in Coconut source)
-            (h**(i + 1) if j == 0 else 0.0)  #121 (line in Coconut source)
-            + (h**(size - j) if i == size - 1 else 0.0)  #122 (line in Coconut source)
-            - (_coconut_where_corner_0 if i == size - 1 and j == 0 else 0.0))  #123 (line in Coconut source)
-        return (1.0 - taken) / _math.factorial(i - j + 1)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_times)  #114 (line in Coconut source)
 
 
+@_coconut_tco  #119 (line in Coconut source)
+def _durbin(size: int, h: float) -> Matrix:  #119 (line in Coconut source)
+    _coconut_where_corner_0 = (2 * h - 1)**size if 2 * h > 1 else 0.0  #121 (line in Coconut source)
 
-    return _coconut_tail_call_of(generate)(size, size, _coconut_where_element_0)  #114 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_durbin)  #113 (line in Coconut source)
-
-
-def _multiply(m1: _Scaled, m2: _Scaled) -> _Scaled:  #128 (line in Coconut source)
-    _coconut_where_e_1, _coconut_where_product_0 = m1[0] + m2[0], m1[1] @ m2[1]  #130 (line in Coconut source)
-
-
-    return (_coconut_where_e_1 + 140, _map((_coconut_complex_partial(_coconut.operator.mul, {1: 1e-140}, 2, ())), _coconut_where_product_0)) if center(_coconut_where_product_0) > 1e140 else (_coconut_where_e_1, _coconut_where_product_0)  #129 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_multiply)  #128 (line in Coconut source)
-
-
-@_coconut_tco  #133 (line in Coconut source)
-def _power(m: _Scaled, n: int) -> _Scaled:  #133 (line in Coconut source)
-    if n == 1:  #134 (line in Coconut source)
-        return m  #135 (line in Coconut source)
-    half = _power(m, n // 2)  #136 (line in Coconut source)
-    whole = _multiply(half, half)  #137 (line in Coconut source)
-    if n % 2:  #138 (line in Coconut source)
-        return _coconut_tail_call_of(_multiply)(whole, m)  #138 (line in Coconut source)
-    return whole  #138 (line in Coconut source)
+    def _coconut_where_element_0(i, j):  #123 (line in Coconut source)
+        if i - j + 1 < 0:  #124 (line in Coconut source)
+            return 0.0  #125 (line in Coconut source)
+        taken = (  #126 (line in Coconut source)
+            (h**(i + 1) if j == 0 else 0.0)  #127 (line in Coconut source)
+            + (h**(size - j) if i == size - 1 else 0.0)  #128 (line in Coconut source)
+            - (_coconut_where_corner_0 if i == size - 1 and j == 0 else 0.0))  #129 (line in Coconut source)
+        return (1.0 - taken) / _math.factorial(i - j + 1)  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_power)  #133 (line in Coconut source)
+
+    return _coconut_tail_call_of(generate)(size, size, _coconut_where_element_0)  #120 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_durbin)  #119 (line in Coconut source)
 
 
-__all__ = [  #141 (line in Coconut source)
-    "kolmogorovSmirnovTest",  #142 (line in Coconut source)
-    "kolmogorovSmirnovTestCdf",  #143 (line in Coconut source)
-    "kolmogorovSmirnovTest2",  #144 (line in Coconut source)
-    "kolmogorovSmirnovCdfD",  #145 (line in Coconut source)
-    "kolmogorovSmirnovD",  #146 (line in Coconut source)
-    "kolmogorovSmirnov2D",  #147 (line in Coconut source)
-    "kolmogorovSmirnovProbability",  #148 (line in Coconut source)
-    "AGreater",  #149 (line in Coconut source)
-    "BGreater",  #150 (line in Coconut source)
-    "NotSignificant",  #151 (line in Coconut source)
-    "PositionTest",  #152 (line in Coconut source)
-    "SamplesDiffer",  #153 (line in Coconut source)
-    "Significant",  #154 (line in Coconut source)
-    "Test",  #155 (line in Coconut source)
-    "TestResult",  #156 (line in Coconut source)
-    "isSignificant",  #157 (line in Coconut source)
-    "significant"]  #158 (line in Coconut source)
+def _multiply(m1: _Scaled, m2: _Scaled) -> _Scaled:  #134 (line in Coconut source)
+    _coconut_where_e_1, _coconut_where_product_0 = m1[0] + m2[0], m1[1] @ m2[1]  #138 (line in Coconut source)
+
+
+    return (  #135 (line in Coconut source)
+        (_coconut_where_e_1 + 140, _map((_coconut_complex_partial(_coconut.operator.mul, {1: 1e-140}, 2, ())), _coconut_where_product_0)) if center(_coconut_where_product_0) > 1e140 else (_coconut_where_e_1, _coconut_where_product_0))  #136 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_multiply)  #134 (line in Coconut source)
+
+
+@_coconut_tco  #141 (line in Coconut source)
+def _power(m: _Scaled, n: int) -> _Scaled:  #141 (line in Coconut source)
+    if n == 1:  #142 (line in Coconut source)
+        return m  #143 (line in Coconut source)
+    half = _power(m, n // 2)  #144 (line in Coconut source)
+    whole = _multiply(half, half)  #145 (line in Coconut source)
+    if n % 2:  #146 (line in Coconut source)
+        return _coconut_tail_call_of(_multiply)(whole, m)  #146 (line in Coconut source)
+    return whole  #146 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_power)  #141 (line in Coconut source)
+
+
+__all__ = [  #149 (line in Coconut source)
+    "kolmogorovSmirnovTest",  #150 (line in Coconut source)
+    "kolmogorovSmirnovTestCdf",  #151 (line in Coconut source)
+    "kolmogorovSmirnovTest2",  #152 (line in Coconut source)
+    "kolmogorovSmirnovCdfD",  #153 (line in Coconut source)
+    "kolmogorovSmirnovD",  #154 (line in Coconut source)
+    "kolmogorovSmirnov2D",  #155 (line in Coconut source)
+    "kolmogorovSmirnovProbability",  #156 (line in Coconut source)
+    "AGreater",  #157 (line in Coconut source)
+    "BGreater",  #158 (line in Coconut source)
+    "NotSignificant",  #159 (line in Coconut source)
+    "PositionTest",  #160 (line in Coconut source)
+    "SamplesDiffer",  #161 (line in Coconut source)
+    "Significant",  #162 (line in Coconut source)
+    "Test",  #163 (line in Coconut source)
+    "TestResult",  #164 (line in Coconut source)
+    "isSignificant",  #165 (line in Coconut source)
+    "significant"]  #166 (line in Coconut source)

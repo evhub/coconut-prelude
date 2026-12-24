@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x21aa4a1b
+# __coconut_hash__ = 0xb8990287
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Runner.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -52,7 +52,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -540,107 +540,107 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lookup_bool)  #294 (line in Co
 
 @_coconut_tco  #300 (line in Coconut source)
 def _detected_color() -> bool:  #300 (line in Coconut source)
-    _coconut_where_chosen_0 = _lookup_bool("HEDGEHOG_COLOR")  #301 (line in Coconut source)
+    _coconut_where_chosen_0 = _lookup_bool("HEDGEHOG_COLOR")  #303 (line in Coconut source)
 
 
-    if _coconut_where_chosen_0 is None:  #300 (line in Coconut source)
-        return _coconut_tail_call_of(unIO)(hSupportsANSI(_sys.stdout))  #300 (line in Coconut source)
-    return _coconut_where_chosen_0  #300 (line in Coconut source)
+    if _coconut_where_chosen_0 is None:  #301 (line in Coconut source)
+        return _coconut_tail_call_of(unIO)(hSupportsANSI(_sys.stdout))  #301 (line in Coconut source)
+    return _coconut_where_chosen_0  #301 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_detected_color)  #300 (line in Coconut source)
 
 
-@_coconut_tco  #304 (line in Coconut source)
-def _detected_seed() -> Seed:  #304 (line in Coconut source)
-    _coconut_match_to_1 = _os.environ.get("HEDGEHOG_SEED", "").split()  #305 (line in Coconut source)
-    _coconut_match_check_1 = False  #305 (line in Coconut source)
-    if TYPE_CHECKING:  #305 (line in Coconut source)
-        _coconut_match_set_name_value = _coconut_sentinel  #305 (line in Coconut source)
-        _coconut_match_set_name_gamma = _coconut_sentinel  #305 (line in Coconut source)
-        value = _coconut_sentinel  #305 (line in Coconut source)
-        gamma = _coconut_sentinel  #305 (line in Coconut source)
-    if ((_coconut.isinstance(_coconut_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_1) == 2):  #305 (line in Coconut source)
-        _coconut_match_set_name_value = _coconut_match_to_1[0]  #305 (line in Coconut source)
-        _coconut_match_set_name_gamma = _coconut_match_to_1[1]  #305 (line in Coconut source)
-        _coconut_match_check_1 = True  #305 (line in Coconut source)
-    if _coconut_match_check_1:  #305 (line in Coconut source)
-        value = _coconut_match_set_name_value  #305 (line in Coconut source)
-        gamma = _coconut_match_set_name_gamma  #305 (line in Coconut source)
-    if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_1, _coconut.list)) and _coconut.isinstance(_coconut_match_to_1, _coconut.str_like_types)):  #305 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'match [value, gamma] in _os.environ.get("HEDGEHOG_SEED", "").split():\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #305 (line in Coconut source)
-    if _coconut_match_check_1:  #305 (line in Coconut source)
-        if value.isdigit() and gamma.isdigit():  #306 (line in Coconut source)
-            return _coconut_tail_call_of(Seed)(int(value), int(gamma))  #307 (line in Coconut source)
-    return _coconut_tail_call_of(unIO)(_Seed.random)  #308 (line in Coconut source)
+@_coconut_tco  #306 (line in Coconut source)
+def _detected_seed() -> Seed:  #306 (line in Coconut source)
+    _coconut_match_to_1 = _os.environ.get("HEDGEHOG_SEED", "").split()  #307 (line in Coconut source)
+    _coconut_match_check_1 = False  #307 (line in Coconut source)
+    if TYPE_CHECKING:  #307 (line in Coconut source)
+        _coconut_match_set_name_value = _coconut_sentinel  #307 (line in Coconut source)
+        _coconut_match_set_name_gamma = _coconut_sentinel  #307 (line in Coconut source)
+        value = _coconut_sentinel  #307 (line in Coconut source)
+        gamma = _coconut_sentinel  #307 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_1) == 2):  #307 (line in Coconut source)
+        _coconut_match_set_name_value = _coconut_match_to_1[0]  #307 (line in Coconut source)
+        _coconut_match_set_name_gamma = _coconut_match_to_1[1]  #307 (line in Coconut source)
+        _coconut_match_check_1 = True  #307 (line in Coconut source)
+    if _coconut_match_check_1:  #307 (line in Coconut source)
+        value = _coconut_match_set_name_value  #307 (line in Coconut source)
+        gamma = _coconut_match_set_name_gamma  #307 (line in Coconut source)
+    if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_1, _coconut.list)) and _coconut.isinstance(_coconut_match_to_1, _coconut.str_like_types)):  #307 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'match [value, gamma] in _os.environ.get("HEDGEHOG_SEED", "").split():\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #307 (line in Coconut source)
+    if _coconut_match_check_1:  #307 (line in Coconut source)
+        if value.isdigit() and gamma.isdigit():  #308 (line in Coconut source)
+            return _coconut_tail_call_of(Seed)(int(value), int(gamma))  #309 (line in Coconut source)
+    return _coconut_tail_call_of(unIO)(_Seed.random)  #310 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_detected_seed)  #304 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_detected_seed)  #306 (line in Coconut source)
 
 
-def _detected_workers() -> int:  #311 (line in Coconut source)
-    _coconut_where_chosen_1 = _os.environ.get("HEDGEHOG_WORKERS", "")  #312 (line in Coconut source)
+def _detected_workers() -> int:  #313 (line in Coconut source)
+    _coconut_where_chosen_1 = _os.environ.get("HEDGEHOG_WORKERS", "")  #316 (line in Coconut source)
 
 
-    return int(_coconut_where_chosen_1) if _coconut_where_chosen_1.isdigit() else _os.cpu_count() or 1  #311 (line in Coconut source)
+    return (int(_coconut_where_chosen_1) if _coconut_where_chosen_1.isdigit() else _os.cpu_count() or 1)  #314 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_detected_workers)  #311 (line in Coconut source)
-
-
-def _check_alone(size: Size, seed: Seed, prop: Property) -> Report[Result]:  #315 (line in Coconut source)
-    """Runs a property on its own, and shows how it goes."""  #316 (line in Coconut source)
-    display = _new_display(_detected_color())  #317 (line in Coconut source)
-    report = unIO(checkReport(  #318 (line in Coconut source)
-        prop.propertyConfig, size, seed, prop.propertyTest,  #319 (line in Coconut source)
-        lambda progress: display.draw(  #320 (line in Coconut source)
-            None, lambda: renderProgress(display.paint, None, progress) + "\n")))  #321 (line in Coconut source)
-    display.draw(renderResult(display.paint, None, report), const(""))  #324 (line in Coconut source)
-    return report  #325 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_detected_workers)  #313 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check_alone)  #315 (line in Coconut source)
+def _check_alone(size: Size, seed: Seed, prop: Property) -> Report[Result]:  #319 (line in Coconut source)
+    """Runs a property on its own, and shows how it goes."""  #320 (line in Coconut source)
+    display = _new_display(_detected_color())  #321 (line in Coconut source)
+    report = unIO(checkReport(  #322 (line in Coconut source)
+        prop.propertyConfig, size, seed, prop.propertyTest,  #323 (line in Coconut source)
+        lambda progress: display.draw(  #324 (line in Coconut source)
+            None, lambda: renderProgress(display.paint, None, progress) + "\n")))  #325 (line in Coconut source)
+    display.draw(renderResult(display.paint, None, report), const(""))  #328 (line in Coconut source)
+    return report  #329 (line in Coconut source)
 
 
-@_coconut_tco  #328 (line in Coconut source)
-def check(prop: Property) -> IO[bool]:  #328 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check_alone)  #319 (line in Coconut source)
+
+
+@_coconut_tco  #332 (line in Coconut source)
+def check(prop: Property) -> IO[bool]:  #332 (line in Coconut source)
     """
     check :: MonadIO m => Property -> m Bool
     -- runs a property's tests, reports how it went, and gives whether they passed
-    """  #332 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _check_alone(0, _detected_seed(), prop).reportStatus == OK())  #333 (line in Coconut source)
+    """  #336 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _check_alone(0, _detected_seed(), prop).reportStatus == OK())  #337 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(check)  #328 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(check)  #332 (line in Coconut source)
 
 
-@_coconut_tco  #336 (line in Coconut source)
-def recheck(size: Size, seed: Seed, prop: Property) -> IO[Unit]:  #336 (line in Coconut source)
+@_coconut_tco  #340 (line in Coconut source)
+def recheck(size: Size, seed: Seed, prop: Property) -> IO[Unit]:  #340 (line in Coconut source)
     """
     recheck :: MonadIO m => Size -> Seed -> Property -> m ()
     -- runs one test
-    """  #340 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: (const(()))(_check_alone(size, seed, withTests(1, prop))))  #341 (line in Coconut source)
+    """  #344 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (const(()))(_check_alone(size, seed, withTests(1, prop))))  #345 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(recheck)  #336 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(recheck)  #340 (line in Coconut source)
 
 
-@_coconut_tco  #344 (line in Coconut source)
-def recheckAt(seed: Seed, skip: _coconut.typing.Union[Skip, str], prop: Property) -> IO[Unit]:  #344 (line in Coconut source)
+@_coconut_tco  #348 (line in Coconut source)
+def recheckAt(seed: Seed, skip: _coconut.typing.Union[Skip, str], prop: Property) -> IO[Unit]:  #348 (line in Coconut source)
     """
     recheckAt :: MonadIO m => Seed -> Skip -> Property -> m ()
     -- goes straight to a test, or a shrink of one: a failure's report ends
     --  with the call that does it again
-    """  #349 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: (const(()))(_check_alone(0, seed, withSkip(skip, prop))))  #350 (line in Coconut source)
+    """  #353 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (const(()))(_check_alone(0, seed, withSkip(skip, prop))))  #354 (line in Coconut source)
 
 
 # Groups:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(recheckAt)  #344 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(recheckAt)  #348 (line in Coconut source)
 
 
-class RunnerConfig(_coconut.typing.NamedTuple("RunnerConfig", [("runnerWorkers", '_coconut.typing.Optional[int]'), ("runnerColor", '_coconut.typing.Optional[bool]'), ("runnerSeed", '_coconut.typing.Optional[Seed]'), ("runnerVerbosity", '_coconut.typing.Optional[int]')])):  #356 (line in Coconut source)
+class RunnerConfig(_coconut.typing.NamedTuple("RunnerConfig", [("runnerWorkers", '_coconut.typing.Optional[int]'), ("runnerColor", '_coconut.typing.Optional[bool]'), ("runnerSeed", '_coconut.typing.Optional[Seed]'), ("runnerVerbosity", '_coconut.typing.Optional[int]')])):  #360 (line in Coconut source)
     """
     data RunnerConfig = RunnerConfig
       { runnerWorkers :: Maybe WorkerCount, runnerColor :: Maybe UseColor
@@ -648,222 +648,222 @@ class RunnerConfig(_coconut.typing.NamedTuple("RunnerConfig", [("runnerWorkers",
     -- None goes by the environment: HEDGEHOG_WORKERS, HEDGEHOG_COLOR,
     --  HEDGEHOG_SEED (two numbers), and HEDGEHOG_VERBOSITY (0 to only
     --  show failures, or 1)
-    """  #369 (line in Coconut source)
+    """  #373 (line in Coconut source)
 
 
-    __slots__ = ()  #356 (line in Coconut source)
-    _coconut_is_data = True  #356 (line in Coconut source)
-    __match_args__ = ('runnerWorkers', 'runnerColor', 'runnerSeed', 'runnerVerbosity')  #356 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #356 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #356 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #356 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #356 (line in Coconut source)
-    def __eq__(self, other):  #356 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #356 (line in Coconut source)
-    def __hash__(self):  #356 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #356 (line in Coconut source)
-    if not TYPE_CHECKING:  #356 (line in Coconut source)
-        runnerWorkers: _coconut.typing.Optional[int]  #356 (line in Coconut source)
-        runnerColor: _coconut.typing.Optional[bool]  #356 (line in Coconut source)
-        runnerSeed: _coconut.typing.Optional[Seed]  #356 (line in Coconut source)
-        runnerVerbosity: _coconut.typing.Optional[int]  #356 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #356 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #356 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #356 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #356 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #356 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (runnerWorkers, runnerColor, runnerSeed, runnerVerbosity,) = _coconut.data_field_getters(4)  #356 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #356 (line in Coconut source)
-    def __new__(cls,  #356 (line in Coconut source)
-        runnerWorkers: _coconut.typing.Optional[int]=None,  #357 (line in Coconut source)
-        runnerColor: _coconut.typing.Optional[bool]=None,  #358 (line in Coconut source)
-        runnerSeed: _coconut.typing.Optional[Seed]=None,  #359 (line in Coconut source)
-        runnerVerbosity: _coconut.typing.Optional[int]=None):  #360 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (runnerWorkers, runnerColor, runnerSeed, runnerVerbosity))  #356 (line in Coconut source)
-    if not TYPE_CHECKING:  #356 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3]}  #356 (line in Coconut source)
-        _field_defaults = {"runnerWorkers": __new__.__defaults__[0], "runnerColor": __new__.__defaults__[1], "runnerSeed": __new__.__defaults__[2], "runnerVerbosity": __new__.__defaults__[3]}  #356 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runnerWorkers', 'runnerColor', 'runnerSeed', 'runnerVerbosity'))  #356 (line in Coconut source)
+    __slots__ = ()  #360 (line in Coconut source)
+    _coconut_is_data = True  #360 (line in Coconut source)
+    __match_args__ = ('runnerWorkers', 'runnerColor', 'runnerSeed', 'runnerVerbosity')  #360 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #360 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #360 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #360 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #360 (line in Coconut source)
+    def __eq__(self, other):  #360 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #360 (line in Coconut source)
+    def __hash__(self):  #360 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #360 (line in Coconut source)
+    if not TYPE_CHECKING:  #360 (line in Coconut source)
+        runnerWorkers: _coconut.typing.Optional[int]  #360 (line in Coconut source)
+        runnerColor: _coconut.typing.Optional[bool]  #360 (line in Coconut source)
+        runnerSeed: _coconut.typing.Optional[Seed]  #360 (line in Coconut source)
+        runnerVerbosity: _coconut.typing.Optional[int]  #360 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #360 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #360 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #360 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #360 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #360 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (runnerWorkers, runnerColor, runnerSeed, runnerVerbosity,) = _coconut.data_field_getters(4)  #360 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #360 (line in Coconut source)
+    def __new__(cls,  #360 (line in Coconut source)
+        runnerWorkers: _coconut.typing.Optional[int]=None,  #361 (line in Coconut source)
+        runnerColor: _coconut.typing.Optional[bool]=None,  #362 (line in Coconut source)
+        runnerSeed: _coconut.typing.Optional[Seed]=None,  #363 (line in Coconut source)
+        runnerVerbosity: _coconut.typing.Optional[int]=None):  #364 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (runnerWorkers, runnerColor, runnerSeed, runnerVerbosity))  #360 (line in Coconut source)
+    if not TYPE_CHECKING:  #360 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3]}  #360 (line in Coconut source)
+        _field_defaults = {"runnerWorkers": __new__.__defaults__[0], "runnerColor": __new__.__defaults__[1], "runnerSeed": __new__.__defaults__[2], "runnerVerbosity": __new__.__defaults__[3]}  #360 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runnerWorkers', 'runnerColor', 'runnerSeed', 'runnerVerbosity'))  #360 (line in Coconut source)
 
-@_coconut_tco  #372 (line in Coconut source)
-def checkGroup(config: RunnerConfig, group: Group) -> IO[bool]:  #372 (line in Coconut source)
+@_coconut_tco  #376 (line in Coconut source)
+def checkGroup(config: RunnerConfig, group: Group) -> IO[bool]:  #376 (line in Coconut source)
     """
     checkGroup :: MonadIO m => RunnerConfig -> Group -> m Bool
-    """  #375 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _checked_group(config, group))  #376 (line in Coconut source)
+    """  #379 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _checked_group(config, group))  #380 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkGroup)  #372 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkGroup)  #376 (line in Coconut source)
 
 
-def _checked_group(config: RunnerConfig, group: Group) -> bool:  #379 (line in Coconut source)
-    color = _detected_color() if config.runnerColor is None else config.runnerColor  #380 (line in Coconut source)
-    seed = _detected_seed() if config.runnerSeed is None else config.runnerSeed  #381 (line in Coconut source)
-    workers = (  #382 (line in Coconut source)
-        _detected_workers() if config.runnerWorkers is None else config.runnerWorkers)  #383 (line in Coconut source)
-    is_quiet = (  #385 (line in Coconut source)
-        _os.environ.get("HEDGEHOG_VERBOSITY") == "0" if config.runnerVerbosity is None  #386 (line in Coconut source)
-        else config.runnerVerbosity == 0)  #387 (line in Coconut source)
-    display = _new_display(color)  #389 (line in Coconut source)
-    summary = IORef(Summary(summaryWaiting=len(group.groupProperties)))  #390 (line in Coconut source)
-    running: IORef[T.Dict[int, Report[Progress]]] = IORef({})  #391 (line in Coconut source)
+def _checked_group(config: RunnerConfig, group: Group) -> bool:  #383 (line in Coconut source)
+    color = _detected_color() if config.runnerColor is None else config.runnerColor  #384 (line in Coconut source)
+    seed = _detected_seed() if config.runnerSeed is None else config.runnerSeed  #385 (line in Coconut source)
+    workers = (  #386 (line in Coconut source)
+        _detected_workers() if config.runnerWorkers is None else config.runnerWorkers)  #387 (line in Coconut source)
+    is_quiet = (  #389 (line in Coconut source)
+        _os.environ.get("HEDGEHOG_VERBOSITY") == "0" if config.runnerVerbosity is None  #390 (line in Coconut source)
+        else config.runnerVerbosity == 0)  #391 (line in Coconut source)
+    display = _new_display(color)  #393 (line in Coconut source)
+    summary = IORef(Summary(summaryWaiting=len(group.groupProperties)))  #394 (line in Coconut source)
+    running: IORef[T.Dict[int, Report[Progress]]] = IORef({})  #395 (line in Coconut source)
 
-    def live() -> str:  #393 (line in Coconut source)
-        return "".join([*(  #393 (line in Coconut source)
-                renderProgress(display.paint, group.groupProperties[i][0], progress) + "\n"  #395 (line in Coconut source)
-                for i, progress in unIO(readIORef(running)).items()),  #396 (line in Coconut source)
-            renderSummary(display.paint, unIO(readIORef(summary))) + "\n"])  #398 (line in Coconut source)
+    def live() -> str:  #397 (line in Coconut source)
+        return "".join([*(  #397 (line in Coconut source)
+                renderProgress(display.paint, group.groupProperties[i][0], progress) + "\n"  #399 (line in Coconut source)
+                for i, progress in unIO(readIORef(running)).items()),  #400 (line in Coconut source)
+            renderSummary(display.paint, unIO(readIORef(summary))) + "\n"])  #402 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(live, None, lambda: {"str": lambda: str})  #393 (line in Coconut source)
-
-
-    def update(i: int, progress: Report[Progress]) -> None:  #401 (line in Coconut source)
-        if display.is_live:  #402 (line in Coconut source)
-            with display.lock:  #403 (line in Coconut source)
-                unIO(modifyIORef(running, lambda d: {**d, i: progress}))  #404 (line in Coconut source)
-            display.draw(None, live)  #405 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(update, None, lambda: {"int": lambda: int, "Report": lambda: Report, "Progress": lambda: Progress})  #401 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(live, None, lambda: {"str": lambda: str})  #397 (line in Coconut source)
 
 
-    def changed(change: Summary) -> None:  #407 (line in Coconut source)
-        with display.lock:  #408 (line in Coconut source)
-            unIO(modifyIORef(summary, (lambda old: (mappend)(old, change))))  #409 (line in Coconut source)
+    def update(i: int, progress: Report[Progress]) -> None:  #405 (line in Coconut source)
+        if display.is_live:  #406 (line in Coconut source)
+            with display.lock:  #407 (line in Coconut source)
+                unIO(modifyIORef(running, lambda d: {**d, i: progress}))  #408 (line in Coconut source)
+            display.draw(None, live)  #409 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(changed, None, lambda: {"Summary": lambda: Summary})  #407 (line in Coconut source)
-
-
-    def check_one(item: (_coconut.typing.Tuple[int, (_coconut.typing.Tuple[PropertyName, Property])])) -> Result:  #411 (line in Coconut source)
-        i, (name, prop) = item  #412 (line in Coconut source)
-        changed(Summary(summaryWaiting=-1, summaryRunning=1))  #413 (line in Coconut source)
-        report = unIO(  #414 (line in Coconut source)
-            checkReport(prop.propertyConfig, 0, seed, prop.propertyTest, _coconut_partial(update, i)))  #415 (line in Coconut source)
-        changed((mappend)(Summary(summaryRunning=-1), fromResult(report.reportStatus)))  #417 (line in Coconut source)
-        with display.lock:  #418 (line in Coconut source)
-            unIO(modifyIORef(running, lambda d: {k: v for k, v in d.items() if k != i}))  #419 (line in Coconut source)
-        display.draw(  #420 (line in Coconut source)
-            None if is_quiet and report.reportStatus == OK() else renderResult(  #421 (line in Coconut source)
-                display.paint, name, report),  #422 (line in Coconut source)
-            live,  #424 (line in Coconut source)
-            True)  #425 (line in Coconut source)
-        return report.reportStatus  #427 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check_one, None, lambda: {"_coconut": lambda: _coconut, "int": lambda: int, "PropertyName": lambda: PropertyName, "Property": lambda: Property, "Result": lambda: Result})  #411 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(update, None, lambda: {"int": lambda: int, "Report": lambda: Report, "Progress": lambda: Progress})  #405 (line in Coconut source)
 
 
-    _sys.stdout.write(f"━━━ {group.groupName} ━━━\n")  #429 (line in Coconut source)
-    results = _map_with(workers, check_one, enumerate(group.groupProperties))  #430 (line in Coconut source)
-    display.draw(renderSummary(display.paint, unIO(readIORef(summary))), const(""))  #431 (line in Coconut source)
-    return all((result == OK() for result in results))  #432 (line in Coconut source)
+    def changed(change: Summary) -> None:  #411 (line in Coconut source)
+        with display.lock:  #412 (line in Coconut source)
+            unIO(modifyIORef(summary, (lambda old: (mappend)(old, change))))  #413 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(changed, None, lambda: {"Summary": lambda: Summary})  #411 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked_group)  #379 (line in Coconut source)
+    def check_one(item: (_coconut.typing.Tuple[int, (_coconut.typing.Tuple[PropertyName, Property])])) -> Result:  #415 (line in Coconut source)
+        i, (name, prop) = item  #416 (line in Coconut source)
+        changed(Summary(summaryWaiting=-1, summaryRunning=1))  #417 (line in Coconut source)
+        report = unIO(  #418 (line in Coconut source)
+            checkReport(prop.propertyConfig, 0, seed, prop.propertyTest, _coconut_partial(update, i)))  #419 (line in Coconut source)
+        changed((mappend)(Summary(summaryRunning=-1), fromResult(report.reportStatus)))  #421 (line in Coconut source)
+        with display.lock:  #422 (line in Coconut source)
+            unIO(modifyIORef(running, lambda d: {k: v for k, v in d.items() if k != i}))  #423 (line in Coconut source)
+        display.draw(  #424 (line in Coconut source)
+            None if is_quiet and report.reportStatus == OK() else renderResult(  #425 (line in Coconut source)
+                display.paint, name, report),  #426 (line in Coconut source)
+            live,  #428 (line in Coconut source)
+            True)  #429 (line in Coconut source)
+        return report.reportStatus  #431 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check_one, None, lambda: {"_coconut": lambda: _coconut, "int": lambda: int, "PropertyName": lambda: PropertyName, "Property": lambda: Property, "Result": lambda: Result})  #415 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #435 (line in Coconut source)
-    _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #435 (line in Coconut source)
-    _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #435 (line in Coconut source)
-    def _map_with(workers: int, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0], xs: _coconut.typing.Iterable[_coconut_typevar_A_0]) -> T.List[_coconut_typevar_B_0]:  #435 (line in Coconut source)
-        """map, with this many threads."""  #435 (line in Coconut source)
-
-        if workers <= 1:  #438 (line in Coconut source)
-            return [func(x) for x in xs]  #438 (line in Coconut source)
-        with thread_map.multiple_sequential_calls(max_workers=workers):  #440 (line in Coconut source)
-            return list(thread_map(func, xs))  #441 (line in Coconut source)
+    _sys.stdout.write(f"━━━ {group.groupName} ━━━\n")  #433 (line in Coconut source)
+    results = _map_with(workers, check_one, enumerate(group.groupProperties))  #434 (line in Coconut source)
+    display.draw(renderSummary(display.paint, unIO(readIORef(summary))), const(""))  #435 (line in Coconut source)
+    return all((result == OK() for result in results))  #436 (line in Coconut source)
 
 
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked_group)  #383 (line in Coconut source)
 
-        return None  #439 (line in Coconut source)
-else:  #435 (line in Coconut source)
-    @_coconut_match_params('0 workers, func, xs', {"workers": 'int'})  #435 (line in Coconut source)
-    def _map_with(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #435 (line in Coconut source)
-        """map, with this many threads."""  #435 (line in Coconut source)
 
-        _coconut_match_check_2 = False  # type: _coconut.bool  #435 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #435 (line in Coconut source)
+if TYPE_CHECKING:  #439 (line in Coconut source)
+    _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #439 (line in Coconut source)
+    _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #439 (line in Coconut source)
+    def _map_with(workers: int, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0], xs: _coconut.typing.Iterable[_coconut_typevar_A_0]) -> T.List[_coconut_typevar_B_0]:  #439 (line in Coconut source)
+        """map, with this many threads."""  #439 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #435 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #435 (line in Coconut source)
-        if not _coconut_match_check_2:  #438 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #438 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("workers" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("xs" in _coconut_match_kwargs)):  #438 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("workers")  #438 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #438 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("xs")  #438 (line in Coconut source)
-                _coconut_match_set_name_workers = _coconut_match_temp_1  #438 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_temp_2  #438 (line in Coconut source)
-                _coconut_match_set_name_xs = _coconut_match_temp_3  #438 (line in Coconut source)
-                if not _coconut_match_kwargs:  #438 (line in Coconut source)
-                    _coconut_match_check_2 = True  #438 (line in Coconut source)
-            if _coconut_match_check_2:  #438 (line in Coconut source)
-                workers = _coconut_match_set_name_workers  #438 (line in Coconut source)
-                func = _coconut_match_set_name_func  #438 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #438 (line in Coconut source)
-                if workers <= 1:  #438 (line in Coconut source)
-
-                    return [func(x) for x in xs]  #438 (line in Coconut source)
-                else:  #438 (line in Coconut source)
-                    _coconut_match_check_2 = False  #438 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #439 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #439 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("workers" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("xs" in _coconut_match_kwargs)):  #439 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("workers")  #439 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #439 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("xs")  #439 (line in Coconut source)
-                _coconut_match_set_name_workers = _coconut_match_temp_4  #439 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_temp_5  #439 (line in Coconut source)
-                _coconut_match_set_name_xs = _coconut_match_temp_6  #439 (line in Coconut source)
-                if not _coconut_match_kwargs:  #439 (line in Coconut source)
-                    _coconut_match_check_2 = True  #439 (line in Coconut source)
-            if _coconut_match_check_2:  #439 (line in Coconut source)
-                workers = _coconut_match_set_name_workers  #439 (line in Coconut source)
-                func = _coconut_match_set_name_func  #439 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #439 (line in Coconut source)
-
-                with thread_map.multiple_sequential_calls(max_workers=workers):  #440 (line in Coconut source)
-                    return list(thread_map(func, xs))  #441 (line in Coconut source)
+        if workers <= 1:  #442 (line in Coconut source)
+            return [func(x) for x in xs]  #442 (line in Coconut source)
+        with thread_map.multiple_sequential_calls(max_workers=workers):  #444 (line in Coconut source)
+            return list(thread_map(func, xs))  #445 (line in Coconut source)
 
 
 
-        if _coconut_match_check_2 is False:  #435 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _map_with[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #435 (line in Coconut source)
+        return None  #443 (line in Coconut source)
+else:  #439 (line in Coconut source)
+    @_coconut_match_params('0 workers, func, xs', {"workers": 'int'})  #439 (line in Coconut source)
+    def _map_with(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #439 (line in Coconut source)
+        """map, with this many threads."""  #439 (line in Coconut source)
+
+        _coconut_match_check_2 = False  # type: _coconut.bool  #439 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #439 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #439 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #439 (line in Coconut source)
+        if not _coconut_match_check_2:  #442 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #442 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("workers" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("xs" in _coconut_match_kwargs)):  #442 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("workers")  #442 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #442 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("xs")  #442 (line in Coconut source)
+                _coconut_match_set_name_workers = _coconut_match_temp_1  #442 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_2  #442 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut_match_temp_3  #442 (line in Coconut source)
+                if not _coconut_match_kwargs:  #442 (line in Coconut source)
+                    _coconut_match_check_2 = True  #442 (line in Coconut source)
+            if _coconut_match_check_2:  #442 (line in Coconut source)
+                workers = _coconut_match_set_name_workers  #442 (line in Coconut source)
+                func = _coconut_match_set_name_func  #442 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #442 (line in Coconut source)
+                if workers <= 1:  #442 (line in Coconut source)
+
+                    return [func(x) for x in xs]  #442 (line in Coconut source)
+                else:  #442 (line in Coconut source)
+                    _coconut_match_check_2 = False  #442 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #443 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #443 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("workers" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("xs" in _coconut_match_kwargs)):  #443 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("workers")  #443 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #443 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("xs")  #443 (line in Coconut source)
+                _coconut_match_set_name_workers = _coconut_match_temp_4  #443 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_5  #443 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut_match_temp_6  #443 (line in Coconut source)
+                if not _coconut_match_kwargs:  #443 (line in Coconut source)
+                    _coconut_match_check_2 = True  #443 (line in Coconut source)
+            if _coconut_match_check_2:  #443 (line in Coconut source)
+                workers = _coconut_match_set_name_workers  #443 (line in Coconut source)
+                func = _coconut_match_set_name_func  #443 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #443 (line in Coconut source)
+
+                with thread_map.multiple_sequential_calls(max_workers=workers):  #444 (line in Coconut source)
+                    return list(thread_map(func, xs))  #445 (line in Coconut source)
+
+
+
+        if _coconut_match_check_2 is False:  #439 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _map_with[A, B]', _coconut_match_args, _coconut_match_kwargs)  #439 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #444 (line in Coconut source)
-def checkSequential(group: Group) -> IO[bool]:  #444 (line in Coconut source)
+@_coconut_tco  #448 (line in Coconut source)
+def checkSequential(group: Group) -> IO[bool]:  #448 (line in Coconut source)
     """
     checkSequential :: MonadIO m => Group -> m Bool
     -- checks one property at a time
-    """  #448 (line in Coconut source)
-    return _coconut_tail_call_of(checkGroup)(RunnerConfig(runnerWorkers=1), group)  #449 (line in Coconut source)
+    """  #452 (line in Coconut source)
+    return _coconut_tail_call_of(checkGroup)(RunnerConfig(runnerWorkers=1), group)  #453 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkSequential)  #444 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkSequential)  #448 (line in Coconut source)
 
 
-@_coconut_tco  #452 (line in Coconut source)
-def checkParallel(group: Group) -> IO[bool]:  #452 (line in Coconut source)
+@_coconut_tco  #456 (line in Coconut source)
+def checkParallel(group: Group) -> IO[bool]:  #456 (line in Coconut source)
     """
     checkParallel :: MonadIO m => Group -> m Bool
     -- checks several properties at once, in threads. Python only runs one
     --  thread at a time (unless it's free-threaded), so this is for
     --  properties that spend their time waiting.
-    """  #458 (line in Coconut source)
-    return _coconut_tail_call_of(checkGroup)(RunnerConfig(), group)  #459 (line in Coconut source)
+    """  #462 (line in Coconut source)
+    return _coconut_tail_call_of(checkGroup)(RunnerConfig(), group)  #463 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkParallel)  #452 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(checkParallel)  #456 (line in Coconut source)
 
 
-__all__ = [  #462 (line in Coconut source)
-    "checkReport",  #463 (line in Coconut source)
-    "check",  #464 (line in Coconut source)
-    "recheck",  #465 (line in Coconut source)
-    "recheckAt",  #466 (line in Coconut source)
-    "RunnerConfig",  #467 (line in Coconut source)
-    "checkGroup",  #468 (line in Coconut source)
-    "checkSequential",  #469 (line in Coconut source)
-    "checkParallel"]  #470 (line in Coconut source)
+__all__ = [  #466 (line in Coconut source)
+    "checkReport",  #467 (line in Coconut source)
+    "check",  #468 (line in Coconut source)
+    "recheck",  #469 (line in Coconut source)
+    "recheckAt",  #470 (line in Coconut source)
+    "RunnerConfig",  #471 (line in Coconut source)
+    "checkGroup",  #472 (line in Coconut source)
+    "checkSequential",  #473 (line in Coconut source)
+    "checkParallel"]  #474 (line in Coconut source)

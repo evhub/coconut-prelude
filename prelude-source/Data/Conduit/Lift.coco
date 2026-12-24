@@ -76,7 +76,9 @@ def stateC(func: T.Any -> _C) -> _C =
     -- the opposite of runStateC
     """
     _Action(get) `bind` (s =>
-        _lifted(func(s)) `bind` (def ((r, s2)) => _Action(put(s2)) `bind` const(_Return(r)))
+        _lifted(func(s)) `bind` (
+            def ((r, s2)) => _Action(put(s2)) `bind` const(_Return(r))
+        )
     )
 
 
@@ -103,7 +105,11 @@ def readerC(func: T.Any -> _C) -> _C =
 def _run_writer(told: T.Any, p: _C) -> _C =
     through(
         runWriterT,
-        (def ((stepped, w)) => proceed(r => (r, told `mappend` w), _run_writer$(told `mappend` w), stepped)),
+        (
+            def ((stepped, w)) => proceed(
+                r => (r, told `mappend` w), _run_writer$(told `mappend` w), stepped
+            )
+        ),
         p,
     )
 
@@ -137,7 +143,11 @@ def _run_rws(env: T.Any, s: T.Any, told: T.Any, p: _C) -> _C =
         runRWST$(?, env, s),
         (
             def ((stepped, s2, w)) =>
-            proceed(r => (r, s2, told `mappend` w), _run_rws$(env, s2, told `mappend` w), stepped)
+            proceed(
+                r => (r, s2, told `mappend` w),
+                _run_rws$(env, s2, told `mappend` w),
+                stepped,
+            )
         ),
         p,
     )

@@ -51,7 +51,15 @@ def expression(g: T.Any, r: random.Random, size: int) -> T.Any:
 
 
 data Sample(
-    x: T.Any, y: T.Any, z: T.Any, a: int, b: int, c: int, xs: T.List[int], ys: T.List[int], pairs: T.List[(int; int)]
+    x: T.Any,
+    y: T.Any,
+    z: T.Any,
+    a: int,
+    b: int,
+    c: int,
+    xs: T.List[int],
+    ys: T.List[int],
+    pairs: T.List[(int; int)],
 ):
     """Three graphs, three vertices, two lists of vertices, and some edges."""
 

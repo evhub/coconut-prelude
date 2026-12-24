@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa7439ca0
+# __coconut_hash__ = 0x656f859
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/tests/test_colour_ansi.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -50,7 +50,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -228,109 +228,117 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_other_spaces)  #110 (line 
 
 def test_sgr() -> None:  #134 (line in Coconut source)
     codes: T.List[(_coconut.typing.Tuple[T.Any, str])] = [  #135 (line in Coconut source)
-        ([], ""), ([Reset(),], "0"), ([SetColor(Foreground(), Vivid(), Red()), SetConsoleIntensity(BoldIntensity())], "91;1"),  #136 (line in Coconut source)
-        ([SetColor(Background(), Dull(), Red()),], "41"), ([SetColor(Underlining(), Vivid(), Red()),], "58:5:9"),  #137 (line in Coconut source)
-        ([SetItalicized(True), SetItalicized(False)], "3;23"), ([SetUnderlining(CurlyUnderline()),], "4:3"),  #138 (line in Coconut source)
-        ([SetPaletteColor(Foreground(), 200),], "38;5;200"), ([SetRGBColor(Background(), sRGB24(1, 2, 3)),], "48;2;1;2;3"),  #139 (line in Coconut source)
-        ([SetRGBColor(Underlining(), sRGB24(1, 2, 3)),], "58:2::1:2:3"), ([SetDefaultColor(Underlining()),], "59")]  #140 (line in Coconut source)
-    assert [A.setSGRCode(sgrs) for sgrs, _ in codes] == [  #142 (line in Coconut source)
-        f"\x1b[{code}m" for _, code in codes]  #143 (line in Coconut source)
-    assert (  #145 (line in Coconut source)
-        len(list(enumFrom(minBound(Color)))) == 8 and A.xtermSystem(Vivid(), Red()) == 9)  #146 (line in Coconut source)
-    assert (  #148 (line in Coconut source)
-        A.xterm6LevelRGB(5, 5, 5) == 231  #149 (line in Coconut source)
-        and A.xterm24LevelGray(23) == 255  #150 (line in Coconut source)
-        and raised(lambda: A.xterm24LevelGray(24)))  #151 (line in Coconut source)
+        ([], ""),  #136 (line in Coconut source)
+        ([Reset(),], "0"), ([  #137 (line in Coconut source)
+                SetColor(Foreground(), Vivid(), Red()),  #140 (line in Coconut source)
+                SetConsoleIntensity(BoldIntensity())],  #141 (line in Coconut source)
+            "91;1"),  #143 (line in Coconut source)
+        ([SetColor(Background(), Dull(), Red()),], "41"),  #145 (line in Coconut source)
+        ([SetColor(Underlining(), Vivid(), Red()),], "58:5:9"),  #146 (line in Coconut source)
+        ([SetItalicized(True), SetItalicized(False)], "3;23"),  #147 (line in Coconut source)
+        ([SetUnderlining(CurlyUnderline()),], "4:3"),  #148 (line in Coconut source)
+        ([SetPaletteColor(Foreground(), 200),], "38;5;200"),  #149 (line in Coconut source)
+        ([SetRGBColor(Background(), sRGB24(1, 2, 3)),], "48;2;1;2;3"),  #150 (line in Coconut source)
+        ([SetRGBColor(Underlining(), sRGB24(1, 2, 3)),], "58:2::1:2:3"),  #151 (line in Coconut source)
+        ([SetDefaultColor(Underlining()),], "59")]  #152 (line in Coconut source)
+    assert [A.setSGRCode(sgrs) for sgrs, _ in codes] == [  #154 (line in Coconut source)
+        f"\x1b[{code}m" for _, code in codes]  #155 (line in Coconut source)
+    assert (  #157 (line in Coconut source)
+        len(list(enumFrom(minBound(Color)))) == 8 and A.xtermSystem(Vivid(), Red()) == 9)  #158 (line in Coconut source)
+    assert (  #160 (line in Coconut source)
+        A.xterm6LevelRGB(5, 5, 5) == 231  #161 (line in Coconut source)
+        and A.xterm24LevelGray(23) == 255  #162 (line in Coconut source)
+        and raised(lambda: A.xterm24LevelGray(24)))  #163 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sgr)  #134 (line in Coconut source)
 
 
-def test_codes(capsys: T.Any) -> None:  #155 (line in Coconut source)
-    assert [A.cursorUpCode(2), A.cursorUpCode(0), A.setCursorPositionCode(0, 4), A.clearScreenCode] == [  #156 (line in Coconut source)
-        "\x1b[2A", "", "\x1b[1;5H", "\x1b[2J"]  #157 (line in Coconut source)
-    assert (  #159 (line in Coconut source)
-        A.hyperlinkCode("http://x", "here") == "\x1b]8;;http://x\x1b\\here\x1b]8;;\x1b\\")  #160 (line in Coconut source)
-    assert A.hyperlinkWithIdCode("a", "http://x", "here").startswith(  #162 (line in Coconut source)
-        "\x1b]8;id=a;http://x\x1b\\")  #163 (line in Coconut source)
-    assert A.setTitleCode("a\x07b") == "\x1b]0;ab\x1b\\"  #165 (line in Coconut source)
+def test_codes(capsys: T.Any) -> None:  #167 (line in Coconut source)
+    assert [A.cursorUpCode(2), A.cursorUpCode(0), A.setCursorPositionCode(0, 4), A.clearScreenCode] == [  #168 (line in Coconut source)
+        "\x1b[2A", "", "\x1b[1;5H", "\x1b[2J"]  #169 (line in Coconut source)
+    assert (  #171 (line in Coconut source)
+        A.hyperlinkCode("http://x", "here") == "\x1b]8;;http://x\x1b\\here\x1b]8;;\x1b\\")  #172 (line in Coconut source)
+    assert A.hyperlinkWithIdCode("a", "http://x", "here").startswith(  #174 (line in Coconut source)
+        "\x1b]8;id=a;http://x\x1b\\")  #175 (line in Coconut source)
+    assert A.setTitleCode("a\x07b") == "\x1b]0;ab\x1b\\"  #177 (line in Coconut source)
 
-    @do  #167 (line in Coconut source)
-    async def go() -> IO[T.Any]:  #168 (line in Coconut source)
-        await A.setSGR([Reset(),])  #169 (line in Coconut source)
-        await A.hideCursor  #170 (line in Coconut source)
-        await A.cursorDownLine(1)  #171 (line in Coconut source)
-        await A.hyperlink("u", "t")  #172 (line in Coconut source)
-        return A.clearLine  #173 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #167 (line in Coconut source)
+    @do  #179 (line in Coconut source)
+    async def go() -> IO[T.Any]:  #180 (line in Coconut source)
+        await A.setSGR([Reset(),])  #181 (line in Coconut source)
+        await A.hideCursor  #182 (line in Coconut source)
+        await A.cursorDownLine(1)  #183 (line in Coconut source)
+        await A.hyperlink("u", "t")  #184 (line in Coconut source)
+        return A.clearLine  #185 (line in Coconut source)
 
 
-    unIO(go())  #175 (line in Coconut source)
-    assert (  #176 (line in Coconut source)
-        capsys.readouterr().out  #177 (line in Coconut source)
-        == "\x1b[0m\x1b[?25l\x1b[1E\x1b]8;;u\x1b\\t\x1b]8;;\x1b\\\x1b[2K")  #178 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #179 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_codes)  #155 (line in Coconut source)
+    unIO(go())  #187 (line in Coconut source)
+    assert (  #188 (line in Coconut source)
+        capsys.readouterr().out  #189 (line in Coconut source)
+        == "\x1b[0m\x1b[?25l\x1b[1E\x1b]8;;u\x1b\\t\x1b]8;;\x1b\\\x1b[2K")  #190 (line in Coconut source)
 
 
-def test_not_a_terminal(tmp_path: T.Any) -> None:  #182 (line in Coconut source)
-    with open(tmp_path / "x", "w") as f:  #183 (line in Coconut source)
-        assert (  #184 (line in Coconut source)
-            unIO(A.hSupportsANSI(f)) is False and unIO(A.hGetTerminalSize(f)) == nothing)  #185 (line in Coconut source)
-        assert (  #187 (line in Coconut source)
-            unIO(A.hGetCursorPosition(f))  #188 (line in Coconut source)
-            == nothing  #189 (line in Coconut source)
-            == unIO(A.hGetLayerColor(f, Foreground())))  #190 (line in Coconut source)
-        unIO(A.hCursorUp(f, 3))  #192 (line in Coconut source)
-    assert (tmp_path / "x").read_text() == "\x1b[3A"  #193 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_codes)  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_not_a_terminal)  #182 (line in Coconut source)
+def test_not_a_terminal(tmp_path: T.Any) -> None:  #194 (line in Coconut source)
+    with open(tmp_path / "x", "w") as f:  #195 (line in Coconut source)
+        assert (  #196 (line in Coconut source)
+            unIO(A.hSupportsANSI(f)) is False and unIO(A.hGetTerminalSize(f)) == nothing)  #197 (line in Coconut source)
+        assert (  #199 (line in Coconut source)
+            unIO(A.hGetCursorPosition(f))  #200 (line in Coconut source)
+            == nothing  #201 (line in Coconut source)
+            == unIO(A.hGetLayerColor(f, Foreground())))  #202 (line in Coconut source)
+        unIO(A.hCursorUp(f, 3))  #204 (line in Coconut source)
+    assert (tmp_path / "x").read_text() == "\x1b[3A"  #205 (line in Coconut source)
 
 
-def test_answers() -> None:  #196 (line in Coconut source)
-    assert (  #197 (line in Coconut source)
-        A.cursorPosition("\x1b[12;40R") == Just((11, 39))  #198 (line in Coconut source)
-        and A.cursorPosition("") == nothing)  #199 (line in Coconut source)
-    assert A.layerColor("\x1b]11;rgb:ffff/0000/8080\x1b\\") == Just(  #201 (line in Coconut source)
-        RGB(65535, 0, 0x8080))  #202 (line in Coconut source)
-    assert A.layerColor("\x1b]10;rgb:ff/00/80\x07") == Just(RGB(65535, 0, 0x8080))  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_not_a_terminal)  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_answers)  #196 (line in Coconut source)
+def test_answers() -> None:  #208 (line in Coconut source)
+    assert (  #209 (line in Coconut source)
+        A.cursorPosition("\x1b[12;40R") == Just((11, 39))  #210 (line in Coconut source)
+        and A.cursorPosition("") == nothing)  #211 (line in Coconut source)
+    assert A.layerColor("\x1b]11;rgb:ffff/0000/8080\x1b\\") == Just(  #213 (line in Coconut source)
+        RGB(65535, 0, 0x8080))  #214 (line in Coconut source)
+    assert A.layerColor("\x1b]10;rgb:ff/00/80\x07") == Just(RGB(65535, 0, 0x8080))  #216 (line in Coconut source)
 
 
-@pytest.mark.skipif(os.name == "nt", reason="there are no pseudo-terminals")  #207 (line in Coconut source)
-def test_a_terminal(monkeypatch: T.Any) -> None:  #208 (line in Coconut source)
-    import pty  #209 (line in Coconut source)
-    import sys  #210 (line in Coconut source)
-    ours, theirs = pty.openpty()  #211 (line in Coconut source)
-    with os.fdopen(theirs, "w") as out:  #212 (line in Coconut source)
-        with os.fdopen(os.dup(theirs)) as typed:  #213 (line in Coconut source)
-            monkeypatch.setattr(sys, "stdin", typed)  #214 (line in Coconut source)
-            monkeypatch.setenv("TERM", "xterm")  #215 (line in Coconut source)
-            assert (  #216 (line in Coconut source)
-                unIO(A.hSupportsANSI(out)) is True  #217 (line in Coconut source)
-                and (isinstance)(unIO(A.hGetTerminalSize(out)), Just))  #218 (line in Coconut source)
-            answering = Thread(  #220 (line in Coconut source)
-                target=lambda: os.write(ours, b"\x1b[3;7R") if b"\x1b[6n" in os.read(  #221 (line in Coconut source)
-                    ours, 100  #222 (line in Coconut source)
-                ) else None)  #223 (line in Coconut source)
-            answering.start()  #225 (line in Coconut source)
-            assert unIO(A.hGetCursorPosition(out)) == Just((2, 6))  #226 (line in Coconut source)
-            answering.join()  #227 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_answers)  #208 (line in Coconut source)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="there are no pseudo-terminals")  #219 (line in Coconut source)
+def test_a_terminal(monkeypatch: T.Any) -> None:  #220 (line in Coconut source)
+    import pty  #221 (line in Coconut source)
+    import sys  #222 (line in Coconut source)
+    ours, theirs = pty.openpty()  #223 (line in Coconut source)
+    with os.fdopen(theirs, "w") as out:  #224 (line in Coconut source)
+        with os.fdopen(os.dup(theirs)) as typed:  #225 (line in Coconut source)
+            monkeypatch.setattr(sys, "stdin", typed)  #226 (line in Coconut source)
+            monkeypatch.setenv("TERM", "xterm")  #227 (line in Coconut source)
+            assert (  #228 (line in Coconut source)
+                unIO(A.hSupportsANSI(out)) is True  #229 (line in Coconut source)
+                and (isinstance)(unIO(A.hGetTerminalSize(out)), Just))  #230 (line in Coconut source)
+            answering = Thread(  #232 (line in Coconut source)
+                target=lambda: os.write(ours, b"\x1b[3;7R") if b"\x1b[6n" in os.read(  #233 (line in Coconut source)
+                    ours, 100  #234 (line in Coconut source)
+                ) else None)  #235 (line in Coconut source)
+            answering.start()  #237 (line in Coconut source)
+            assert unIO(A.hGetCursorPosition(out)) == Just((2, 6))  #238 (line in Coconut source)
+            answering.join()  #239 (line in Coconut source)
 # and one that never says
-            assert unIO(A.hGetCursorPosition(out)) == nothing  #229 (line in Coconut source)
-    os.close(ours)  #230 (line in Coconut source)
+            assert unIO(A.hGetCursorPosition(out)) == nothing  #241 (line in Coconut source)
+    os.close(ours)  #242 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_a_terminal)  #207 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_a_terminal)  #219 (line in Coconut source)
 
 
-def test_standard_output_is_not_a_terminal_here(capsys: T.Any) -> None:  #233 (line in Coconut source)
-    assert unIO(A.getTerminalSize) == nothing == unIO(A.getCursorPosition)  #234 (line in Coconut source)
+def test_standard_output_is_not_a_terminal_here(capsys: T.Any) -> None:  #245 (line in Coconut source)
+    assert unIO(A.getTerminalSize) == nothing == unIO(A.getCursorPosition)  #246 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_standard_output_is_not_a_terminal_here)  #233 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_standard_output_is_not_a_terminal_here)  #245 (line in Coconut source)

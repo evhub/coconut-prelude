@@ -100,7 +100,10 @@ def _ending(parens: bool) -> BlockParser[DelimiterType] =
 
 
 @do
-async def _marker(numbers: BlockParser[(int; EnumeratorType)], parens: bool) -> BlockParser[ListType]:
+async def _marker(
+    numbers: BlockParser[(int; EnumeratorType)],
+    parens: bool,
+) -> BlockParser[ListType]:
     """The rest of a marker, whose number is one of these."""
     start, kind = await numbers
     delimiter = await _ending(parens)

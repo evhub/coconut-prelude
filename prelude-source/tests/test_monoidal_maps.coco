@@ -31,7 +31,9 @@ def test_mappend() -> None:
 
 def test_nested() -> None:
     sales = [("mon", "tea", 1), ("tue", "tea", 2), ("mon", "tea", 3), ("mon", "cake", 4)]
-    by_day = foldMap((def ((day, what, n),) => MonoidalMap({day: MonoidalMap({what: Sum(n)})})), sales)
+    by_day = foldMap(
+        (def ((day, what, n),) => MonoidalMap({day: MonoidalMap({what: Sum(n)})})), sales
+    )
     assert by_day == {"mon": {"tea": Sum(4), "cake": Sum(4)}, "tue": {"tea": Sum(2)}}
 
 

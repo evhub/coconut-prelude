@@ -84,7 +84,12 @@ def hotp(
 
 
 def resynchronize(
-    alg: HashAlgorithm, digits: OTPDigits, window: int, key: ByteArrayAccess, counter: int, passwords: (OTP; OTP[])
+    alg: HashAlgorithm,
+    digits: OTPDigits,
+    window: int,
+    key: ByteArrayAccess,
+    counter: int,
+    passwords: (OTP; OTP[]),
 ) -> Maybe[int] =
     """
     resynchronize :: (HashAlgorithm hash, ByteArrayAccess key) => hash -> OTPDigits -> Word16 -> key -> Word64 -> (OTP, [OTP]) -> Maybe Word64
@@ -146,7 +151,9 @@ def totpVerify(
     """
     totpVerify :: (HashAlgorithm hash, ByteArrayAccess key) => TOTPParams hash -> key -> OTPTime -> OTP -> Bool
     """
-    otp in [totp(params, key, now + i * params.step) for i in range(-skew, skew + 1)] where:
+    otp in [
+        totp(params, key, now + i * params.step) for i in range(-skew, skew + 1)
+    ] where:
         skew = _steps[type(params.skew)]
 
 

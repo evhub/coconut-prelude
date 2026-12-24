@@ -78,7 +78,10 @@ def substituteValue(template: Template, value: Value) -> str =
     checkedSubstituteValue(template, value)[1]
 
 
-def checkedSubstituteValue(template: Template, value: Value) -> (T.List[SubstitutionError]; str) =
+def checkedSubstituteValue(
+    template: Template,
+    value: Value,
+) -> (T.List[SubstitutionError]; str) =
     """
     checkedSubstituteValue :: Template -> Value -> ([SubstitutionError], Text)
     """
@@ -86,7 +89,10 @@ def checkedSubstituteValue(template: Template, value: Value) -> (T.List[Substitu
 
 
 def _separated(pieces: _Pieces) -> (T.List[SubstitutionError]; str) =
-    ([x for x in everything if not x `isinstance` str], "".join(x for x in everything if x `isinstance` str)) where:
+    (
+        [x for x in everything if not x `isinstance` str],
+        "".join(x for x in everything if x `isinstance` str),
+    ) where:
         everything = list(pieces)
 
 
@@ -244,7 +250,9 @@ def _indent_all(indentation: str, at_start: bool, nodes: STree) -> (bool; STree)
 
 case def _indent:
     type(indentation: str, at_start: bool, node: Node) -> (bool; STree)
-    case(indentation, at_start, TextBlock(text)) = (text.endswith("\n"), [TextBlock(start + indented)]) where:
+    case(indentation, at_start, TextBlock(text)) = (
+        text.endswith("\n"), [TextBlock(start + indented)]
+    ) where:
         start = indentation if at_start else ""
         indented = text.replace("\n", "\n" + indentation) |> (
             .removesuffix(indentation) if text.endswith("\n") else ident
@@ -261,9 +269,18 @@ case def _indent:
     case(_, _, node) = (False, [node])
 
 
-def _indent_section(indentation: str, at_start: bool, make: STree -> Node, body: STree) -> (bool; STree) =
+def _indent_section(
+    indentation: str,
+    at_start: bool,
+    make: STree -> Node,
+    body: STree,
+) -> (bool; STree) =
     # (if its body ends at the start of a line, then its tags are on lines of their own)
-    (at_start or at_end, [make(indented)]) if at_end or not at_start else (False, [TextBlock(indentation), make(inside)]) where:
+    (
+        (at_start or at_end, [make(indented)])
+        if at_end or not at_start
+        else (False, [TextBlock(indentation), make(inside)])
+    ) where:
         at_end, indented = _indent_all(indentation, at_start, body)
         _, inside = _indent_all(indentation, False, body)
 
@@ -323,7 +340,10 @@ def overText(func: str -> str) -> Value =
     Lambda(body => catchSubstitute(substituteAST(body)).__fmap__(_changed$(func)))
 
 
-def _changed(func: str -> str, caught: (Unit; str)) -> STree = [TextBlock(func(caught[1]))]
+def _changed(
+    func: str -> str,
+    caught: (Unit; str),
+) -> STree = [TextBlock(func(caught[1]))]
 
 
 __all__ = [

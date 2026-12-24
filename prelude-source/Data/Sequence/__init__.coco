@@ -513,7 +513,12 @@ def unfoldl(func: B -> Maybe[(B; A)], seed: B) -> Seq[A] =
     unfoldl :: (b -> Maybe (b, a)) -> b -> Seq a
     -- unfoldr's mirror image, which builds the sequence from the right
     """
-    _list_unfoldr(b => fmap((def ((b2, a)) => (a, b2)), func(b)), seed) |> list |> reversed |> fromList
+    (
+        _list_unfoldr(b => fmap((def ((b2, a)) => (a, b2)), func(b)), seed)
+        |> list
+        |> reversed
+        |> fromList
+    )
 
 
 def scanl1(func: (A, A) -> A, s: Seq[A]) -> Seq[A] =
@@ -618,7 +623,12 @@ def zipWith3(
     Seq(*map(func, s, t, u))
 
 
-def zip4(s: Seq[A], t: Seq[B], u: Seq[T.Any], v: Seq[T.Any]) -> Seq[(A; B; T.Any; T.Any)] =
+def zip4(
+    s: Seq[A],
+    t: Seq[B],
+    u: Seq[T.Any],
+    v: Seq[T.Any],
+) -> Seq[(A; B; T.Any; T.Any)] =
     """
     zip4 :: Seq a -> Seq b -> Seq c -> Seq d -> Seq (a, b, c, d)
     """

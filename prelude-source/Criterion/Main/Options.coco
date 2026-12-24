@@ -90,7 +90,11 @@ def config(defaults: Config) -> Parser[Config] =
 
 def _options(defaults: Config) -> (str; Parser[T.Any])[] = [
     ("confInterval", option(_between(0.001, 0.999) |> fmap$(mkCL), (
-        long("ci") <> short("I") <> metavar("CI") <> value(defaults.confInterval) <> help("Confidence interval")
+        long("ci")
+        <> short("I")
+        <> metavar("CI")
+        <> value(defaults.confInterval)
+        <> help("Confidence interval")
     ))),
     ("timeLimit", option(_between(0.1, 86400.0), (
         long("time-limit") <> short("L") <> metavar("SECS") <> value(defaults.timeLimit)
@@ -103,13 +107,37 @@ def _options(defaults: Config) -> (str; Parser[T.Any])[] = [
     ("regressions", many(option(eitherReader(_regression), (
         long("regress") <> metavar("RESP:PRED..") <> help("Regressions to perform")
     ))) |> fmap$(xs => xs or defaults.regressions)),
-    ("rawDataFile", _output(defaults.rawDataFile, long("raw") <> help("File to write raw data to"))),
-    ("reportFile", _output(defaults.reportFile, long("output") <> short("o") <> help("File to write report to"))),
-    ("csvFile", _output(defaults.csvFile, long("csv") <> help("File to write CSV summary to"))),
-    ("jsonFile", _output(defaults.jsonFile, long("json") <> help("File to write JSON summary to"))),
-    ("junitFile", _output(defaults.junitFile, long("junit") <> help("File to write JUnit summary to"))),
+    (
+        "rawDataFile",
+        _output(defaults.rawDataFile, long("raw") <> help("File to write raw data to")),
+    ),
+    (
+        "reportFile",
+        _output(
+            defaults.reportFile,
+            long("output") <> short("o") <> help("File to write report to"),
+        ),
+    ),
+    (
+        "csvFile",
+        _output(defaults.csvFile, long("csv") <> help("File to write CSV summary to")),
+    ),
+    (
+        "jsonFile",
+        _output(
+            defaults.jsonFile, long("json") <> help("File to write JSON summary to")
+        ),
+    ),
+    (
+        "junitFile",
+        _output(
+            defaults.junitFile, long("junit") <> help("File to write JUnit summary to")
+        ),
+    ),
     ("verbosity", option(_between(0, 2), (
-        long("verbosity") <> short("v") <> metavar("LEVEL") <> value(fromEnum(defaults.verbosity))
+        long("verbosity") <> short("v") <> metavar("LEVEL") <> value(
+            fromEnum(defaults.verbosity)
+        )
         <> help("Verbosity level")
     )) |> fmap$(n => toEnum(n, Verbosity))),
     ("template", strOption(
@@ -161,7 +189,11 @@ def _match_type(s: str) -> Either[str, MatchType]:
 
 
 _match_types: (str; MatchType)[] = [
-    ("pfx", Prefix()), ("prefix", Prefix()), ("glob", Glob()), ("pattern", Pattern()), ("ipattern", IPattern()),
+    ("pfx", Prefix()),
+    ("prefix", Prefix()),
+    ("glob", Glob()),
+    ("pattern", Pattern()),
+    ("ipattern", IPattern()),
 ]
 
 
@@ -173,11 +205,16 @@ def parseWith(defaults: Config) -> Parser[Mode] =
         (
             curried(mode) <$> config(defaults)
             <*> optional(option(auto, (
-                long("iters") <> short("n") <> metavar("ITERS") <> help("Run benchmarks, don't analyse")
+                long("iters")
+                <> short("n")
+                <> metavar("ITERS")
+                <> help("Run benchmarks, don't analyse")
             )))
             <*> option(eitherReader(_match_type), (
                 long("match") <> short("m") <> metavar("MATCH") <> value(Prefix())
-                <> help('How to match benchmark names ("prefix", "glob", "pattern", or "ipattern")')
+                <> help(
+                    'How to match benchmark names ("prefix", "glob", "pattern", or "ipattern")'
+                )
             ))
             <*> many(strArgument(metavar("NAME...")))
         )

@@ -21,7 +21,9 @@ def lensProduct(l1: Lens, l2: Lens) -> Lens =
     lensProduct :: ALens' s a -> ALens' s b -> Lens' s (a, b)
     -- both foci at once: (1, 2, 3) |> lensProduct(_1, _3) .~ (4, 5) == (4, 2, 5)
     """
-    lens(s => (view(l1, s), view(l2, s)), (def (s, (a, b)) => \set(l2, b, \set(l1, a, s))))
+    lens(
+        s => (view(l1, s), view(l2, s)), (def (s, (a, b)) => \set(l2, b, \set(l1, a, s)))
+    )
 
 
 def prismSum(p1: Prism, p2: Prism) -> Prism =

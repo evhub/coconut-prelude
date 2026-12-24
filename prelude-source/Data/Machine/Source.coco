@@ -99,14 +99,23 @@ def \unfold[A, R](func: R -> Maybe[(A; R)], seed: R) -> MachineT[T.Any, A] =
     """
     unfold :: (r -> Maybe (a, r)) -> r -> Source a
     """
-    Later(() => maybe(stopped, (def ((x, after)) => Yield(x, \unfold(func, after))), func(seed)))
+    Later(
+        () => maybe(
+            stopped, (def ((x, after)) => Yield(x, \unfold(func, after))), func(seed)
+        )
+    )
 
 
 def unfoldT(func: T.Any -> T.Any, seed: T.Any) -> MachineT[T.Any, T.Any] =
     """
     unfoldT :: Monad m => (r -> m (Maybe (a, r))) -> r -> SourceT m a
     """
-    Later(() => acting(func(seed), maybe$(stopped, (def ((x, after)) => Yield(x, unfoldT(func, after))))))
+    Later(
+        () => acting(
+            func(seed),
+            maybe$(stopped, (def ((x, after)) => Yield(x, unfoldT(func, after)))),
+        )
+    )
 
 
 __all__ = [

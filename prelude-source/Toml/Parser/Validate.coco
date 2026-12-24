@@ -65,7 +65,10 @@ def groupItems(items: TomlItem$[]) -> T.List[Tree[TomlItem]] =
     groupWithParent(nothing, items)[0]
 
 
-def groupWithParent(parent: Maybe[Key], items: TomlItem$[]) -> (T.List[Tree[TomlItem]]; T.List[TomlItem]) =
+def groupWithParent(
+    parent: Maybe[Key],
+    items: TomlItem$[],
+) -> (T.List[Tree[TomlItem]]; T.List[TomlItem]) =
     """
     groupWithParent :: Maybe Key -> [TomlItem] -> (Forest TomlItem, [TomlItem])
     -- those in the parent table, and the rest
@@ -75,12 +78,20 @@ def groupWithParent(parent: Maybe[Key], items: TomlItem$[]) -> (T.List[Tree[Toml
         forest, end = _grouped(parent, all_items, 0)
 
 
-def _grouped(parent: Maybe[Key], items: T.List[TomlItem], start: int) -> (T.List[Tree[TomlItem]]; int) =
+def _grouped(
+    parent: Maybe[Key],
+    items: T.List[TomlItem],
+    start: int,
+) -> (T.List[Tree[TomlItem]]; int) =
     ([node for node, _ in nodes], nodes[-1][1] if nodes else start) where:
         nodes = unfold(_next_node$(parent, items), start) |> list
 
 
-def _next_node(parent: Maybe[Key], items: T.List[TomlItem], i: int) -> ((Tree[TomlItem]; int); int)?:
+def _next_node(
+    parent: Maybe[Key],
+    items: T.List[TomlItem],
+    i: int,
+) -> ((Tree[TomlItem]; int); int)?:
     """The item at i, and the index after everything in it, or None if it isn't in the parent."""
     if i >= len(items):
         return None

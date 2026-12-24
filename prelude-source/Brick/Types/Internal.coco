@@ -84,7 +84,9 @@ data Extent[N](extentName: N, extentUpperLeft: Location, extentSize: (int; int))
 
 
 data LayerExtents[N](
-    layerExtentUpperLeft: Location, layerExtentSize: (int; int), layerAppExtents: T.Tuple[Extent[N], ...]
+    layerExtentUpperLeft: Location,
+    layerExtentSize: (int; int),
+    layerAppExtents: T.Tuple[Extent[N], ...],
 ):
     """
     data LayerExtents n = LayerExtents {layerExtentUpperLeft :: Location, layerExtentSize :: (Int, Int),

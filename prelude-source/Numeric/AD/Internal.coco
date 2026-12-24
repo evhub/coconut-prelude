@@ -98,7 +98,11 @@ class ADNumber(FloatingNumber):
         """The result of func(*args), where this is one of the args."""
         self._derived(
             y,
-            [(x, partial(*values, y)) for x, partial in zip(args, partials) if _is_active(self.level, x)],
+            [
+                (x, partial(*values, y))
+                for x, partial in zip(args, partials)
+                if _is_active(self.level, x)
+            ],
         ) where:
             values = tuple(_value(self.level, x) for x in args)
             y = func(*values)
@@ -387,7 +391,13 @@ class Reverse(ADNumber):
     (place, derivative by it) pairs.
     """
 
-    def __init__(self, primal: T.Any, tape: T.List[T.List[(int; T.Any)]], place: int, level: int) -> None:
+    def __init__(
+        self,
+        primal: T.Any,
+        tape: T.List[T.List[(int; T.Any)]],
+        place: int,
+        level: int,
+    ) -> None:
         super().__init__(primal, level)
         self.tape = tape  # NOQA (setting the fields of a new object)
         self.place = place  # NOQA (setting the fields of a new object)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaf21ef44
+# __coconut_hash__ = 0xa0522189
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Data/Csv/Incremental.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,7 +36,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -71,7 +71,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -242,7 +242,7 @@ class _coconut_union_HeaderParser(_coconut.union_base, _coconut.typing.Generic[_
 
 
             if _coconut_match_check_0 is False:  #62 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __fmap__[B]:', _coconut_match_args, _coconut_match_kwargs)  #62 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __fmap__[B]', _coconut_match_args, _coconut_match_kwargs)  #62 (line in Coconut source)
 
 
 
@@ -472,7 +472,7 @@ class _coconut_union_Parser(_coconut.union_base, _coconut.typing.Generic[_coconu
 
 
             if _coconut_match_check_1 is False:  #81 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __fmap__[B]:', _coconut_match_args, _coconut_match_kwargs)  #81 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __fmap__[B]', _coconut_match_args, _coconut_match_kwargs)  #81 (line in Coconut source)
 
 
 
@@ -713,7 +713,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_feed_header)  #133 (line in Co
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #152 (line in Coconut source)
 
-@_coconut_tco  #152 (line in Coconut source)
+@_coconut_tco  #155 (line in Coconut source)
 def decode(tp: TypeForm[_coconut_typevar_A_2], hasHeader: HeaderOption) -> Parser[_coconut_typevar_A_2]:  #152 (line in Coconut source)
     """
     decode :: FromRecord a => HasHeader -> Parser a
@@ -726,7 +726,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode)  #152 (line in Coconut 
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #159 (line in Coconut source)
 
-@_coconut_tco  #159 (line in Coconut source)
+@_coconut_tco  #166 (line in Coconut source)
 def decodeWith(  #159 (line in Coconut source)
     opts: DecodeOptions,  #160 (line in Coconut source)
     tp: TypeForm[_coconut_typevar_A_3],  #161 (line in Coconut source)
@@ -768,7 +768,7 @@ if TYPE_CHECKING:  #170 (line in Coconut source)
         raise _coconut.NotImplementedError  #170 (line in Coconut source)
 else:  #170 (line in Coconut source)
     @_coconut_tco  #170 (line in Coconut source)
-    @_coconut_match_params('3 convert, opts, hasHeader', {"opts": 'DecodeOptions', "hasHeader": 'HeaderOption'})  #173 (line in Coconut source)
+    @_coconut_match_params('3 convert, opts, hasHeader', {"opts": 'DecodeOptions', "hasHeader": 'HeaderOption'})  #170 (line in Coconut source)
     def decodeWithP(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #170 (line in Coconut source)
         """
     decodeWithP :: (Record -> Parser a) -> DecodeOptions -> HasHeader -> Parser a
@@ -814,7 +814,7 @@ else:  #170 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #170 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def decodeWithP[A]:', _coconut_match_args, _coconut_match_kwargs)  #170 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def decodeWithP[A]', _coconut_match_args, _coconut_match_kwargs)  #170 (line in Coconut source)
 
 
 
@@ -844,7 +844,7 @@ if TYPE_CHECKING:  #185 (line in Coconut source)
         raise _coconut.NotImplementedError  #185 (line in Coconut source)
 else:  #185 (line in Coconut source)
     @_coconut_tco  #185 (line in Coconut source)
-    @_coconut_match_params('2 start, parser', {"start": '_coconut.typing.Callable[[], (_coconut.typing.Callable[[_coconut.typing.Union[str, bytes]], Parser[T.Any]])]', "parser": 'HeaderParser[bytes]', "return": 'Parser[T.Any]'})  #186 (line in Coconut source)
+    @_coconut_match_params('2 start, parser', {"start": '_coconut.typing.Callable[[], (_coconut.typing.Callable[[_coconut.typing.Union[str, bytes]], Parser[T.Any]])]', "parser": 'HeaderParser[bytes]', "return": 'Parser[T.Any]'})  #185 (line in Coconut source)
     def _after_header(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #185 (line in Coconut source)
         """A Parser that reads a header first."""  #185 (line in Coconut source)
 
@@ -905,7 +905,7 @@ else:  #185 (line in Coconut source)
 
 
         if _coconut_match_check_3 is False:  #185 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _after_header:', _coconut_match_args, _coconut_match_kwargs)  #185 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _after_header', _coconut_match_args, _coconut_match_kwargs)  #185 (line in Coconut source)
 
 
 
@@ -945,7 +945,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_feed)  #203 (line in Coconut s
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #224 (line in Coconut source)
 
-@_coconut_tco  #224 (line in Coconut source)
+@_coconut_tco  #227 (line in Coconut source)
 def decodeByName(tp: TypeForm[_coconut_typevar_A_5]) -> HeaderParser[Parser[_coconut_typevar_A_5]]:  #224 (line in Coconut source)
     """
     decodeByName :: FromNamedRecord a => HeaderParser (Parser a)
@@ -958,7 +958,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeByName)  #224 (line in Co
 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #231 (line in Coconut source)
 
-@_coconut_tco  #231 (line in Coconut source)
+@_coconut_tco  #237 (line in Coconut source)
 def decodeByNameWith(  #231 (line in Coconut source)
     opts: DecodeOptions,  #232 (line in Coconut source)
     tp: TypeForm[_coconut_typevar_A_6]  #233 (line in Coconut source)
@@ -974,7 +974,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeByNameWith)  #231 (line i
 
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #241 (line in Coconut source)
 
-@_coconut_tco  #241 (line in Coconut source)
+@_coconut_tco  #247 (line in Coconut source)
 def decodeByNameWithP(  #241 (line in Coconut source)
     convert: _coconut.typing.Callable[[NamedRecord], Either[str, _coconut_typevar_A_7]],  #242 (line in Coconut source)
     opts: DecodeOptions  #243 (line in Coconut source)
@@ -1007,13 +1007,14 @@ if TYPE_CHECKING:  #251 (line in Coconut source)
         if _coconut.isinstance(parser, DoneH):  #261 (line in Coconut source)
             names = parser.header  #261 (line in Coconut source)
             _coconut_case_rest_3 = parser.value  #261 (line in Coconut source)
-            _coconut_where_start_0 = _start(lambda rec: convert(dict(zip(names, rec))), opts)  #262 (line in Coconut source)
+            _coconut_where_start_0 = _start(lambda rec: convert(dict(zip(names, rec))), opts)  #264 (line in Coconut source)
 
 
 # Encoding:
 
 
-            return DoneH(names, _coconut_where_start_0(_coconut_case_rest_3) if _coconut_case_rest_3 else Many([], _coconut_where_start_0))  #261 (line in Coconut source)
+            return DoneH(names, _coconut_where_start_0(_coconut_case_rest_3) if  #261 (line in Coconut source)
+                _coconut_case_rest_3 else Many([], _coconut_where_start_0))  #262 (line in Coconut source)
 
         raise _coconut.NotImplementedError  #251 (line in Coconut source)
 else:  #251 (line in Coconut source)
@@ -1077,185 +1078,186 @@ else:  #251 (line in Coconut source)
                 names = _coconut_match_set_name_names  #261 (line in Coconut source)
                 rest = _coconut_match_set_name_rest  #261 (line in Coconut source)
 
-                _coconut_where_start_0 = _start(lambda rec: convert(dict(zip(names, rec))), opts)  #262 (line in Coconut source)
+                _coconut_where_start_0 = _start(lambda rec: convert(dict(zip(names, rec))), opts)  #264 (line in Coconut source)
 
 
 
 
 
-                return DoneH(names, _coconut_where_start_0(rest) if rest else Many([], _coconut_where_start_0))  #261 (line in Coconut source)
+                return DoneH(names,  #261 (line in Coconut source)
+                    _coconut_where_start_0(rest) if rest else Many([], _coconut_where_start_0))  #262 (line in Coconut source)
 
 
         if _coconut_match_check_4 is False:  #251 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _then_records:', _coconut_match_args, _coconut_match_kwargs)  #251 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _then_records', _coconut_match_args, _coconut_match_kwargs)  #251 (line in Coconut source)
 
 
 
 
-class _Records(Rope):  #268 (line in Coconut source)
-    """Some records to write, as a Monoid that's quick to put together."""  #269 (line in Coconut source)
-    __slots__ = ()  #270 (line in Coconut source)
-    _empty = ()  #271 (line in Coconut source)
+class _Records(Rope):  #270 (line in Coconut source)
+    """Some records to write, as a Monoid that's quick to put together."""  #271 (line in Coconut source)
+    __slots__ = ()  #272 (line in Coconut source)
+    _empty = ()  #273 (line in Coconut source)
 
-    def rows(self) -> T.List[T.Any]:  #273 (line in Coconut source)
-        return ((list)(  #276 (line in Coconut source)
-            (flatten)(  #275 (line in Coconut source)
-            self.chunks())))  #274 (line in Coconut source)
-
-
-    def __eq__(self, other: T.Any) -> bool:  #279 (line in Coconut source)
-        return (type(self) is type(other) and self.rows() == other.rows())  #280 (line in Coconut source)
+    def rows(self) -> T.List[T.Any]:  #275 (line in Coconut source)
+        return ((list)(  #278 (line in Coconut source)
+            (flatten)(  #277 (line in Coconut source)
+            self.chunks())))  #276 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #283 (line in Coconut source)
-        return hash(tuple(self.rows()))  #283 (line in Coconut source)
+    def __eq__(self, other: T.Any) -> bool:  #281 (line in Coconut source)
+        return (type(self) is type(other) and self.rows() == other.rows())  #282 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #285 (line in Coconut source)
-        return f"<{type(self).__name__} {self.rows()!r}>"  #285 (line in Coconut source)
+    def __hash__(self) -> int:  #285 (line in Coconut source)
+        return hash(tuple(self.rows()))  #285 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #287 (line in Coconut source)
+        return f"<{type(self).__name__} {self.rows()!r}>"  #287 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #285 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #285 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #287 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #287 (line in Coconut source)
 
-class Builder(_Records):  #288 (line in Coconut source)
+class Builder(_Records):  #290 (line in Coconut source)
     """
     newtype Builder a
     -- records to encode, which is a Monoid
-    """  #292 (line in Coconut source)
-    __slots__ = ()  #293 (line in Coconut source)
+    """  #294 (line in Coconut source)
+    __slots__ = ()  #295 (line in Coconut source)
 
 
-class NamedBuilder(_Records):  #296 (line in Coconut source)
+class NamedBuilder(_Records):  #298 (line in Coconut source)
     """
     newtype NamedBuilder a
     -- named records to encode, which is a Monoid
-    """  #300 (line in Coconut source)
-    __slots__ = ()  #301 (line in Coconut source)
+    """  #302 (line in Coconut source)
+    __slots__ = ()  #303 (line in Coconut source)
 
 
-def encodeRecord(x: T.Any) -> Builder:  #304 (line in Coconut source)
+def encodeRecord(x: T.Any) -> Builder:  #306 (line in Coconut source)
     """
     encodeRecord :: ToRecord a => a -> Builder a
-    """  #307 (line in Coconut source)
-    return Builder((x,))  #308 (line in Coconut source)
+    """  #309 (line in Coconut source)
+    return Builder((x,))  #310 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeRecord)  #304 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeRecord)  #306 (line in Coconut source)
 
 
-def encodeNamedRecord(x: T.Any) -> NamedBuilder:  #311 (line in Coconut source)
+def encodeNamedRecord(x: T.Any) -> NamedBuilder:  #313 (line in Coconut source)
     """
     encodeNamedRecord :: ToNamedRecord a => a -> NamedBuilder a
-    """  #314 (line in Coconut source)
-    return NamedBuilder((x,))  #315 (line in Coconut source)
+    """  #316 (line in Coconut source)
+    return NamedBuilder((x,))  #317 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeNamedRecord)  #311 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeNamedRecord)  #313 (line in Coconut source)
 
 
-@_coconut_tco  #318 (line in Coconut source)
-def encode(builder: Builder) -> bytes:  #318 (line in Coconut source)
+@_coconut_tco  #320 (line in Coconut source)
+def encode(builder: Builder) -> bytes:  #320 (line in Coconut source)
     """
     encode :: ToRecord a => Builder a -> ByteString
-    """  #321 (line in Coconut source)
-    return _coconut_tail_call_of(encodeWith)(defaultEncodeOptions, builder)  #322 (line in Coconut source)
+    """  #323 (line in Coconut source)
+    return _coconut_tail_call_of(encodeWith)(defaultEncodeOptions, builder)  #324 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encode)  #318 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encode)  #320 (line in Coconut source)
 
 
-@_coconut_tco  #325 (line in Coconut source)
-def encodeWith(opts: EncodeOptions, builder: Builder) -> bytes:  #325 (line in Coconut source)
+@_coconut_tco  #327 (line in Coconut source)
+def encodeWith(opts: EncodeOptions, builder: Builder) -> bytes:  #327 (line in Coconut source)
     """
     encodeWith :: ToRecord a => EncodeOptions -> Builder a -> ByteString
-    """  #328 (line in Coconut source)
-    return _coconut_tail_call_of(_Csv.encodeWith)(opts, builder.rows())  #329 (line in Coconut source)
+    """  #330 (line in Coconut source)
+    return _coconut_tail_call_of(_Csv.encodeWith)(opts, builder.rows())  #331 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeWith)  #325 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeWith)  #327 (line in Coconut source)
 
 
-@_coconut_tco  #332 (line in Coconut source)
-def encodeByName(names: Header, builder: NamedBuilder) -> bytes:  #332 (line in Coconut source)
+@_coconut_tco  #334 (line in Coconut source)
+def encodeByName(names: Header, builder: NamedBuilder) -> bytes:  #334 (line in Coconut source)
     """
     encodeByName :: ToNamedRecord a => Header -> NamedBuilder a -> ByteString
-    """  #335 (line in Coconut source)
-    return _coconut_tail_call_of(encodeByNameWith)(defaultEncodeOptions, names, builder)  #336 (line in Coconut source)
+    """  #337 (line in Coconut source)
+    return _coconut_tail_call_of(encodeByNameWith)(defaultEncodeOptions, names, builder)  #338 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeByName)  #332 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeByName)  #334 (line in Coconut source)
 
 
-@_coconut_tco  #339 (line in Coconut source)
-def encodeByNameWith(  #339 (line in Coconut source)
-    opts: EncodeOptions,  #340 (line in Coconut source)
-    names: Header,  #341 (line in Coconut source)
-    builder: NamedBuilder  #342 (line in Coconut source)
-    ) -> bytes:  #343 (line in Coconut source)
+@_coconut_tco  #341 (line in Coconut source)
+def encodeByNameWith(  #341 (line in Coconut source)
+    opts: EncodeOptions,  #342 (line in Coconut source)
+    names: Header,  #343 (line in Coconut source)
+    builder: NamedBuilder  #344 (line in Coconut source)
+    ) -> bytes:  #345 (line in Coconut source)
     """
     encodeByNameWith :: ToNamedRecord a => EncodeOptions -> Header -> NamedBuilder a -> ByteString
-    """  #346 (line in Coconut source)
-    return _coconut_tail_call_of(_Csv.encodeByNameWith)(opts, names, builder.rows())  #347 (line in Coconut source)
+    """  #348 (line in Coconut source)
+    return _coconut_tail_call_of(_Csv.encodeByNameWith)(opts, names, builder.rows())  #349 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeByNameWith)  #339 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeByNameWith)  #341 (line in Coconut source)
 
 
-@_coconut_tco  #350 (line in Coconut source)
-def encodeDefaultOrderedByName(builder: NamedBuilder, tp: T.Any=None) -> bytes:  #350 (line in Coconut source)
+@_coconut_tco  #352 (line in Coconut source)
+def encodeDefaultOrderedByName(builder: NamedBuilder, tp: T.Any=None) -> bytes:  #352 (line in Coconut source)
     """
     encodeDefaultOrderedByName :: (DefaultOrdered a, ToNamedRecord a) => NamedBuilder a -> ByteString
     -- (without any records, there's only a header if tp says what their type is)
-    """  #354 (line in Coconut source)
-    return _coconut_tail_call_of(encodeDefaultOrderedByNameWith)(defaultEncodeOptions, builder, tp)  #355 (line in Coconut source)
+    """  #356 (line in Coconut source)
+    return _coconut_tail_call_of(encodeDefaultOrderedByNameWith)(defaultEncodeOptions, builder, tp)  #357 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeDefaultOrderedByName)  #350 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeDefaultOrderedByName)  #352 (line in Coconut source)
 
 
-@_coconut_tco  #358 (line in Coconut source)
-def encodeDefaultOrderedByNameWith(  #358 (line in Coconut source)
-    opts: EncodeOptions,  #359 (line in Coconut source)
-    builder: NamedBuilder,  #360 (line in Coconut source)
-    tp: T.Any=None  #361 (line in Coconut source)
-    ) -> bytes:  #362 (line in Coconut source)
+@_coconut_tco  #360 (line in Coconut source)
+def encodeDefaultOrderedByNameWith(  #360 (line in Coconut source)
+    opts: EncodeOptions,  #361 (line in Coconut source)
+    builder: NamedBuilder,  #362 (line in Coconut source)
+    tp: T.Any=None  #363 (line in Coconut source)
+    ) -> bytes:  #364 (line in Coconut source)
     """
     encodeDefaultOrderedByNameWith :: (DefaultOrdered a, ToNamedRecord a) => EncodeOptions -> NamedBuilder a -> ByteString
-    """  #365 (line in Coconut source)
-    return _coconut_tail_call_of(_Csv.encodeDefaultOrderedByNameWith)(opts, builder.rows(), tp)  #366 (line in Coconut source)
+    """  #367 (line in Coconut source)
+    return _coconut_tail_call_of(_Csv.encodeDefaultOrderedByNameWith)(opts, builder.rows(), tp)  #368 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeDefaultOrderedByNameWith)  #358 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeDefaultOrderedByNameWith)  #360 (line in Coconut source)
 
 
-__all__ = [  #369 (line in Coconut source)
-    "HeaderParser",  #370 (line in Coconut source)
-    "FailH",  #371 (line in Coconut source)
-    "PartialH",  #372 (line in Coconut source)
-    "DoneH",  #373 (line in Coconut source)
-    "decodeHeader",  #374 (line in Coconut source)
-    "decodeHeaderWith",  #375 (line in Coconut source)
-    "Parser",  #376 (line in Coconut source)
-    "Fail",  #377 (line in Coconut source)
-    "Many",  #378 (line in Coconut source)
-    "Done",  #379 (line in Coconut source)
-    "HasHeader",  #380 (line in Coconut source)
-    "NoHeader",  #381 (line in Coconut source)
-    "decode",  #382 (line in Coconut source)
-    "decodeWith",  #383 (line in Coconut source)
-    "decodeWithP",  #384 (line in Coconut source)
-    "decodeByName",  #385 (line in Coconut source)
-    "decodeByNameWith",  #386 (line in Coconut source)
-    "decodeByNameWithP",  #387 (line in Coconut source)
-    "Builder",  #388 (line in Coconut source)
-    "NamedBuilder",  #389 (line in Coconut source)
-    "encode",  #390 (line in Coconut source)
-    "encodeWith",  #391 (line in Coconut source)
-    "encodeRecord",  #392 (line in Coconut source)
-    "encodeByName",  #393 (line in Coconut source)
-    "encodeByNameWith",  #394 (line in Coconut source)
-    "encodeDefaultOrderedByName",  #395 (line in Coconut source)
-    "encodeDefaultOrderedByNameWith",  #396 (line in Coconut source)
-    "encodeNamedRecord"]  #397 (line in Coconut source)
+__all__ = [  #371 (line in Coconut source)
+    "HeaderParser",  #372 (line in Coconut source)
+    "FailH",  #373 (line in Coconut source)
+    "PartialH",  #374 (line in Coconut source)
+    "DoneH",  #375 (line in Coconut source)
+    "decodeHeader",  #376 (line in Coconut source)
+    "decodeHeaderWith",  #377 (line in Coconut source)
+    "Parser",  #378 (line in Coconut source)
+    "Fail",  #379 (line in Coconut source)
+    "Many",  #380 (line in Coconut source)
+    "Done",  #381 (line in Coconut source)
+    "HasHeader",  #382 (line in Coconut source)
+    "NoHeader",  #383 (line in Coconut source)
+    "decode",  #384 (line in Coconut source)
+    "decodeWith",  #385 (line in Coconut source)
+    "decodeWithP",  #386 (line in Coconut source)
+    "decodeByName",  #387 (line in Coconut source)
+    "decodeByNameWith",  #388 (line in Coconut source)
+    "decodeByNameWithP",  #389 (line in Coconut source)
+    "Builder",  #390 (line in Coconut source)
+    "NamedBuilder",  #391 (line in Coconut source)
+    "encode",  #392 (line in Coconut source)
+    "encodeWith",  #393 (line in Coconut source)
+    "encodeRecord",  #394 (line in Coconut source)
+    "encodeByName",  #395 (line in Coconut source)
+    "encodeByNameWith",  #396 (line in Coconut source)
+    "encodeDefaultOrderedByName",  #397 (line in Coconut source)
+    "encodeDefaultOrderedByNameWith",  #398 (line in Coconut source)
+    "encodeNamedRecord"]  #399 (line in Coconut source)

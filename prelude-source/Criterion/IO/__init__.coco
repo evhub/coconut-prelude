@@ -54,7 +54,11 @@ def readRecords[A](tp: TypeForm[A], path: str) -> IO[Either[str, T.List[A]]] =
 case def _records:
     type(tp: T.Any, contents: bytes) -> Either[str, T.List[T.Any]]
     case(tp, contents if contents.startswith(header)) =
-        either((def ((_, _, err)) => Left(err)), (def ((_, _, xs)) => Right(xs)), runGetOrFail(_all_of(tp), contents[len(header) :]))
+        either(
+            (def ((_, _, err)) => Left(err)),
+            (def ((_, _, xs)) => Right(xs)),
+            runGetOrFail(_all_of(tp), contents[len(header) :]),
+        )
     case(_, _) = Left(f"unexpected header, expected criterion version: {critVersion}")
 
 

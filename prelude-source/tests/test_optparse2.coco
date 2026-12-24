@@ -430,7 +430,9 @@ def test_chunks() -> None:
 
 
 def complete(parser_info: T.Any, words: T.List[str], *options: str) -> T.Any =
-    run(parser_info, [*options, f"--bash-completion-index={len(words)}", *word_args]) where:
+    run(
+        parser_info, [*options, f"--bash-completion-index={len(words)}", *word_args]
+    ) where:
         word_args = [f"--bash-completion-word={word}" for word in ["prog", *words]]
 
 

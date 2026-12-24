@@ -66,7 +66,9 @@ case def _is_a:
 def _inside(cls: T.Any, k: T.Any -> T.Any, x: T.Any) -> T.Any =
     """Applies k to the outermost values of a type inside x."""
     (
-        traverse(child => (k if _is_a(cls, child) else _inside$(cls, k))(child), children) |> fmap$(_with_children$(x))
+        traverse(
+            child => (k if _is_a(cls, child) else _inside$(cls, k))(child), children
+        ) |> fmap$(_with_children$(x))
         if children else pure(x)
     ) where:
         children = list(_children(x))

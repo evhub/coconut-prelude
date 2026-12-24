@@ -91,7 +91,11 @@ def _complete(e: Env, ivar: IVar[T.Any], source: type, result: ResultVal[T.Any])
     return ()
 
 
-def _completed(e: Env, ivar: IVar[T.Any], result: ResultVal[T.Any]) -> Unit = unIO(atomically(
+def _completed(
+    e: Env,
+    ivar: IVar[T.Any],
+    result: ResultVal[T.Any],
+) -> Unit = unIO(atomically(
     modifyTVar(e.completions, rest => (CompleteReq(result, ivar), rest))
 ))
 
@@ -106,7 +110,8 @@ def dataFetch[A](req: DataSource[A]) -> GenHaxl[T.Any, T.Any, A] =
 
 
 def dataFetchWithShow[A](
-    shows: (T.Any -> str; T.Any -> str), req: DataSource[A]
+    shows: (T.Any -> str; T.Any -> str),
+    req: DataSource[A],
 ) -> GenHaxl[T.Any, T.Any, A] =
     """
     dataFetchWithShow
@@ -236,7 +241,9 @@ def cacheResult[A](req: T.Any, io: IO[A]) -> GenHaxl[T.Any, T.Any, A] =
 
 
 def cacheResultWithShow[A](
-    shows: (T.Any -> str; T.Any -> str), req: T.Any, io: IO[A]
+    shows: (T.Any -> str; T.Any -> str),
+    req: T.Any,
+    io: IO[A],
 ) -> GenHaxl[T.Any, T.Any, A] =
     """
     cacheResultWithShow
@@ -247,7 +254,10 @@ def cacheResultWithShow[A](
 
 
 def _cachingResult(
-    e: Env, shows: (T.Any -> str; T.Any -> str), req: T.Any, io: IO[T.Any]
+    e: Env,
+    shows: (T.Any -> str; T.Any -> str),
+    req: T.Any,
+    io: IO[T.Any],
 ) -> Result:
     item: DataCacheItem = found(req, e.dataCache)
     if item is None:

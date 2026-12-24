@@ -68,7 +68,13 @@ def linkURI_(style: LinkArrayElementStyle, link: Link) -> URI =
     """
     linkURI' :: LinkArrayElementStyle -> Link -> URI
     """
-    URI("", nothing, "/".join(link.linkSegments), "?" + "&".join(params) if params else "", fragment) where:
+    URI(
+        "",
+        nothing,
+        "/".join(link.linkSegments),
+        "?" + "&".join(params) if params else "",
+        fragment,
+    ) where:
         params = [_shown_param(style, param) for param in link.linkQueryParams]
         fragment = maybe("", x => "#" + _escape(x), link.linkFragment)
 

@@ -186,7 +186,10 @@ def texts(steps: T.Any$[]) -> T.List[str] =
     ]
 
 
-def rendered(x: T.Any, size: (float; float) = (400, 300)) -> (T.Any; T.Any[]) = drawn(toRenderable(x).render(size))
+def rendered(
+    x: T.Any,
+    size: (float; float) = (400, 300),
+) -> (T.Any; T.Any[]) = drawn(toRenderable(x).render(size))
 
 
 def shown(x: T.Any) -> T.List[str] = texts(rendered(x)[1])

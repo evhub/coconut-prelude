@@ -222,7 +222,9 @@ def pubSub(initial: PubSub, callback: Message -> IO[PubSub]) -> Redis[Unit] =
     --  until it isn't subscribed to anything anymore
     """
     pure(()) if changes == PubSub() else reRedis(ReaderT(
-        env => _listening(env.anyConnection, env.hooks.callbackHook(callback), changes, 0)
+        env => _listening(
+            env.anyConnection, env.hooks.callbackHook(callback), changes, 0
+        )
     )) where:
         changes = _as_changes(initial)
 

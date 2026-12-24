@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8586ee2b
+# __coconut_hash__ = 0xd67360b7
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Control/Comonad/Trans/Cofree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -169,7 +169,7 @@ _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_var
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #57 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #62 (line in Coconut source)
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #65 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #77 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #80 (line in Coconut source)
 if TYPE_CHECKING:  #51 (line in Coconut source)
     class _coconut_data_fields_CofreeT(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2]):  #51 (line in Coconut source)
         __match_args__ = ('runCofreeT',)  #51 (line in Coconut source)
@@ -221,117 +221,118 @@ class CofreeT(_coconut_data_fields_CofreeT[_coconut_typevar_A_2], Monadic[_cocon
         return CofreeT(fmap(lambda w: w.__bimap__(func, _coconut_partial(fmap, func)), self.runCofreeT))  #63 (line in Coconut source)
 
 
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_2], CofreeT[_coconut_typevar_B_2]]) -> CofreeT[_coconut_typevar_B_2]:  #65 (line in Coconut source)
-        return CofreeT((bind)(self.runCofreeT,  #65 (line in Coconut source)
-            (lambda w: (bind)(func(w.head).runCofreeT,  #66 (line in Coconut source)
-                (lambda v: pure(  #67 (line in Coconut source)
-                    CofreeF.lazy(  #68 (line in Coconut source)
-                        v.head, lambda: alt(v.tail, fmap(lambda rest: rest.__bind__(func), w.tail)))))))))  #69 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_2],  #65 (line in Coconut source)
+        CofreeT[_coconut_typevar_B_2]]) -> CofreeT[_coconut_typevar_B_2]:  #68 (line in Coconut source)
+        return CofreeT((bind)(self.runCofreeT,  #68 (line in Coconut source)
+            (lambda w: (bind)(func(w.head).runCofreeT,  #69 (line in Coconut source)
+                (lambda v: pure(  #70 (line in Coconut source)
+                    CofreeF.lazy(  #71 (line in Coconut source)
+                        v.head, lambda: alt(v.tail, fmap(lambda rest: rest.__bind__(func), w.tail)))))))))  #72 (line in Coconut source)
 
 
-    def __extract__(self) -> _coconut_typevar_A_2:  #75 (line in Coconut source)
-        return extract(self.runCofreeT).head  #75 (line in Coconut source)
+    def __extract__(self) -> _coconut_typevar_A_2:  #78 (line in Coconut source)
+        return extract(self.runCofreeT).head  #78 (line in Coconut source)
 
 
-    def __extend__(  #77 (line in Coconut source)
-        self, func:  #83 (line in Coconut source)
-        _coconut.typing.Callable[[CofreeT[_coconut_typevar_A_2]], _coconut_typevar_B_3]) -> CofreeT[_coconut_typevar_B_3]:  #77 (line in Coconut source)
-        return CofreeT(extend((  #77 (line in Coconut source)
-                lambda w: CofreeF.lazy(  #79 (line in Coconut source)
-                    func(CofreeT(w)), lambda: fmap(_coconut_partial(extend, func), extract(w).tail))),  #80 (line in Coconut source)
-            self.runCofreeT))  #83 (line in Coconut source)
+    def __extend__(  #80 (line in Coconut source)
+        self, func:  #86 (line in Coconut source)
+        _coconut.typing.Callable[[CofreeT[_coconut_typevar_A_2]], _coconut_typevar_B_3]) -> CofreeT[_coconut_typevar_B_3]:  #80 (line in Coconut source)
+        return CofreeT(extend((  #80 (line in Coconut source)
+                lambda w: CofreeF.lazy(  #82 (line in Coconut source)
+                    func(CofreeT(w)), lambda: fmap(_coconut_partial(extend, func), extract(w).tail))),  #83 (line in Coconut source)
+            self.runCofreeT))  #86 (line in Coconut source)
 
 
-    def __unwrap__(self) -> T.Any:  #86 (line in Coconut source)
-        return extract(self.runCofreeT).tail  #86 (line in Coconut source)
+    def __unwrap__(self) -> T.Any:  #89 (line in Coconut source)
+        return extract(self.runCofreeT).tail  #89 (line in Coconut source)
 
 
-    @_coconut_tco  #88 (line in Coconut source)
-    def __lower__(self) -> T.Any:  #88 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(headF, self.runCofreeT)  #88 (line in Coconut source)
+    @_coconut_tco  #91 (line in Coconut source)
+    def __lower__(self) -> T.Any:  #91 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(headF, self.runCofreeT)  #91 (line in Coconut source)
 
 
-    def __cohoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> CofreeT[_coconut_typevar_A_2]:  #90 (line in Coconut source)
-        return CofreeT(fmap(lambda w: w.__fmap__(_coconut_partial(cohoist, nat)), nat(self.runCofreeT)))  #91 (line in Coconut source)
+    def __cohoist__(self, nat: _coconut.typing.Callable[[T.Any], T.Any]) -> CofreeT[_coconut_typevar_A_2]:  #93 (line in Coconut source)
+        return CofreeT(fmap(lambda w: w.__fmap__(_coconut_partial(cohoist, nat)), nat(self.runCofreeT)))  #94 (line in Coconut source)
 
 
-    def __toList__(self) -> T.Iterator[_coconut_typevar_A_2]:  #93 (line in Coconut source)
-        return iter(  #94 (line in Coconut source)
-            flatten(  #95 (line in Coconut source)
-                (_coconut_flatten(_coconut.next(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (w.head,), lambda: flatten(map(toList, w.__toList__())))) for w in (w,)))  #96 (line in Coconut source)
-                for w in toList(self.runCofreeT))))  #97 (line in Coconut source)
+    def __toList__(self) -> T.Iterator[_coconut_typevar_A_2]:  #96 (line in Coconut source)
+        return iter(  #97 (line in Coconut source)
+            flatten(  #98 (line in Coconut source)
+                (_coconut_flatten(_coconut.next(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (w.head,), lambda: flatten(map(toList, w.__toList__())))) for w in (w,)))  #99 (line in Coconut source)
+                for w in toList(self.runCofreeT))))  #100 (line in Coconut source)
 
 
-    @_coconut_tco  #101 (line in Coconut source)
-    def __traverse__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_2], T.Any]) -> T.Any:  #101 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(CofreeT, traverse(  #101 (line in Coconut source)
-            (lambda w: liftA2(CofreeF, func(w.head), traverse(_coconut_partial(traverse, func), w.tail))),  #102 (line in Coconut source)
-            self.runCofreeT))  #103 (line in Coconut source)
+    @_coconut_tco  #104 (line in Coconut source)
+    def __traverse__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_2], T.Any]) -> T.Any:  #104 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(CofreeT, traverse(  #104 (line in Coconut source)
+            (lambda w: liftA2(CofreeF, func(w.head), traverse(_coconut_partial(traverse, func), w.tail))),  #105 (line in Coconut source)
+            self.runCofreeT))  #106 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=  #101 (line in Coconut source)
-        ('runCofreeT',))  #103 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=  #104 (line in Coconut source)
+        ('runCofreeT',))  #106 (line in Coconut source)
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #107 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #110 (line in Coconut source)
 
-def cofree(step: CofreeF[_coconut_typevar_A_3]) -> CofreeT[_coconut_typevar_A_3]:  #107 (line in Coconut source)
+def cofree(step: CofreeF[_coconut_typevar_A_3]) -> CofreeT[_coconut_typevar_A_3]:  #110 (line in Coconut source)
     """
     cofree :: CofreeF f a (Cofree f a) -> Cofree f a
     -- a CofreeT over Identity (which is Haskell's Cofree, from this module)
-    """  #111 (line in Coconut source)
-    return CofreeT(Identity(step))  #112 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return CofreeT(Identity(step))  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cofree)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cofree)  #110 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #115 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #118 (line in Coconut source)
 
-def runCofree(w: CofreeT[_coconut_typevar_A_4]) -> CofreeF[_coconut_typevar_A_4]:  #115 (line in Coconut source)
+def runCofree(w: CofreeT[_coconut_typevar_A_4]) -> CofreeF[_coconut_typevar_A_4]:  #118 (line in Coconut source)
     """
     runCofree :: Cofree f a -> CofreeF f a (Cofree f a)
-    """  #118 (line in Coconut source)
-    return w.runCofreeT.runIdentity  #119 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    return w.runCofreeT.runIdentity  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runCofree)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runCofree)  #118 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #122 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #125 (line in Coconut source)
 
-def transCofreeT(nat: _coconut.typing.Callable[[T.Any], T.Any], w: CofreeT[_coconut_typevar_A_5]) -> CofreeT[_coconut_typevar_A_5]:  #122 (line in Coconut source)
+def transCofreeT(nat: _coconut.typing.Callable[[T.Any], T.Any], w: CofreeT[_coconut_typevar_A_5]) -> CofreeT[_coconut_typevar_A_5]:  #125 (line in Coconut source)
     """
     transCofreeT :: (Functor g, Comonad w) => (forall x. f x -> g x) -> CofreeT f w a -> CofreeT g w a
     -- applies nat to every tail
-    """  #126 (line in Coconut source)
-    return CofreeT(  #127 (line in Coconut source)
-        fmap(  #128 (line in Coconut source)
-            lambda v: CofreeF.lazy(v.head, lambda: fmap(_coconut_partial(transCofreeT, nat), nat(v.tail))),  #129 (line in Coconut source)
-            w.runCofreeT))  #130 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return CofreeT(  #130 (line in Coconut source)
+        fmap(  #131 (line in Coconut source)
+            lambda v: CofreeF.lazy(v.head, lambda: fmap(_coconut_partial(transCofreeT, nat), nat(v.tail))),  #132 (line in Coconut source)
+            w.runCofreeT))  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transCofreeT)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transCofreeT)  #125 (line in Coconut source)
 
 
-def coiterT(func: _coconut.typing.Callable[[T.Any], T.Any], w: T.Any) -> CofreeT[T.Any]:  #135 (line in Coconut source)
+def coiterT(func: _coconut.typing.Callable[[T.Any], T.Any], w: T.Any) -> CofreeT[T.Any]:  #138 (line in Coconut source)
     """
     coiterT :: (Functor f, Comonad w) => (w a -> f (w a)) -> w a -> CofreeT f w a
-    """  #138 (line in Coconut source)
-    return CofreeT(  #139 (line in Coconut source)
-        extend((lambda v: CofreeF.lazy(extract(v), lambda: fmap(_coconut_partial(coiterT, func), func(v)))), w))  #140 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return CofreeT(  #142 (line in Coconut source)
+        extend((lambda v: CofreeF.lazy(extract(v), lambda: fmap(_coconut_partial(coiterT, func), func(v)))), w))  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(coiterT)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(coiterT)  #138 (line in Coconut source)
 
 
-__all__ = [  #144 (line in Coconut source)
-    "unwrap",  #145 (line in Coconut source)
-    "CofreeF",  #146 (line in Coconut source)
-    "headF",  #147 (line in Coconut source)
-    "tailF",  #148 (line in Coconut source)
-    "CofreeT",  #149 (line in Coconut source)
-    "cofree",  #150 (line in Coconut source)
-    "runCofree",  #151 (line in Coconut source)
-    "transCofreeT",  #152 (line in Coconut source)
-    "coiterT"]  #153 (line in Coconut source)
+__all__ = [  #147 (line in Coconut source)
+    "unwrap",  #148 (line in Coconut source)
+    "CofreeF",  #149 (line in Coconut source)
+    "headF",  #150 (line in Coconut source)
+    "tailF",  #151 (line in Coconut source)
+    "CofreeT",  #152 (line in Coconut source)
+    "cofree",  #153 (line in Coconut source)
+    "runCofree",  #154 (line in Coconut source)
+    "transCofreeT",  #155 (line in Coconut source)
+    "coiterT"]  #156 (line in Coconut source)

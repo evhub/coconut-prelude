@@ -94,7 +94,9 @@ class ExecutableNotFound(ProcessException):
     -- a program's name, and where it isn't
     """
 
-    def __str__(self) -> str = f"Executable named {name} not found on path: {show(list(path))}" where:
+    def __str__(self) -> str = (
+        f"Executable named {name} not found on path: {show(list(path))}"
+    ) where:
         name, path = self.args
 
 
@@ -149,9 +151,15 @@ def mkProcessContext(env: EnvVars) -> IO[ProcessContext] =
     """
     newIORef(fd{}).__fmap__(cache => ProcessContext(
         variables,
-        ((".",) if _windows else ()) + tuple(filter(None, variables.get("PATH", "").split(_os.pathsep))),
+        ((".",) if _windows else ()) + tuple(
+            filter(None, variables.get("PATH", "").split(_os.pathsep))
+        ),
         cache,
-        tuple(variables.get("PATHEXT", ".COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC").split(";"))
+        tuple(
+            variables.get(
+                "PATHEXT", ".COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC"
+            ).split(";")
+        )
         if _windows
         else ("",),
         nothing,

@@ -312,7 +312,9 @@ def decodeGifWithMetadata(contents: bytes) -> Either[str, (Image[T.Any]; Metadat
     )
 
 
-def decodeGifWithPaletteAndMetadata(contents: bytes) -> Either[str, (PalettedImage; Metadatas)] =
+def decodeGifWithPaletteAndMetadata(
+    contents: bytes,
+) -> Either[str, (PalettedImage; Metadatas)] =
     """
     decodeGifWithPaletteAndMetadata :: ByteString -> Either String (PalettedImage, Metadatas)
     """
@@ -342,7 +344,9 @@ def getDelaysGifImages(contents: bytes) -> Either[str, T.List[GifDelay]] =
 case def _checked:
     """What's wrong with what's to be written, if anything is."""
     type(spec: GifEncode) -> str?
-    case(GifEncode(width, height, shared, background, _, frames)) = next(problems, None) where:
+    case(
+        GifEncode(width, height, shared, background, _, frames),
+    ) = next(problems, None) where:
         numbers = wrong => [i for i, frame in enumerate(frames) if wrong(frame)]
         sized = n => 0 < n <= 0xFFFF
         length = palette => palette.x.imageWidth if palette `isinstance` Just else 0
@@ -490,7 +494,8 @@ def encodeComplexGifImage(spec: GifEncode) -> Either[str, bytes]:
 
 
 def encodeGifImages(
-    looping: GifLooping, frames: (Image[PixelRGB8]; GifDelay; Image[Pixel8])[]
+    looping: GifLooping,
+    frames: (Image[PixelRGB8]; GifDelay; Image[Pixel8])[],
 ) -> Either[str, bytes]:
     """
     encodeGifImages :: GifLooping -> [(Palette, GifDelay, Image Pixel8)] -> Either String ByteString
@@ -547,7 +552,9 @@ def writeGifImage(path: str, img: Image[Pixel8]) -> IO[Unit] =
 
 
 def writeGifImages(
-    path: str, looping: GifLooping, frames: (Image[PixelRGB8]; GifDelay; Image[Pixel8])[]
+    path: str,
+    looping: GifLooping,
+    frames: (Image[PixelRGB8]; GifDelay; Image[Pixel8])[],
 ) -> Either[str, IO[Unit]] =
     """
     writeGifImages :: FilePath -> GifLooping -> [(Palette, GifDelay, Image Pixel8)] -> Either String (IO ())

@@ -71,7 +71,11 @@ def jsonToYaml(value: Value, documents: bool = False, quoted: bool = False) -> b
     jsonToYaml :: Value -> Bool -> Bool -> ByteString
     """
     (
-        b"".join(b"---\n" + write(x) for x in (value.elems if value `isinstance` Array else [value])) if documents
+        b"".join(
+            b"---\n" + write(x)
+            for x in (value.elems if value `isinstance` Array else [value])
+        )
+        if documents
         else write(value)
     ) where:
         write = encodeWith$(

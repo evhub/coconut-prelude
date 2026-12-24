@@ -215,7 +215,11 @@ def recvFrom(s: Socket, most: int) -> IO[(bytes; SockAddr)] =
     IO(() => _once_ready(s, False, () => _received_from(s, most)))
 
 
-def recvFromWith[A](s: Socket, most: int, giveUp: STM[A]) -> IO[Either[A, (bytes; SockAddr)]] =
+def recvFromWith[A](
+    s: Socket,
+    most: int,
+    giveUp: STM[A],
+) -> IO[Either[A, (bytes; SockAddr)]] =
     """
     recvFromWith :: Socket -> Int -> STM a -> IO (Either a (ByteString, SockAddr))
     """
@@ -225,7 +229,9 @@ def recvFromWith[A](s: Socket, most: int, giveUp: STM[A]) -> IO[Either[A, (bytes
 # With control messages:
 
 
-def _as_python(message: Cmsg) -> (int; int; bytes) = (message.cmsgId.level, message.cmsgId.kind, message.cmsgData)
+def _as_python(message: Cmsg) -> (int; int; bytes) = (
+    message.cmsgId.level, message.cmsgId.kind, message.cmsgData
+)
 
 
 def _send_message(
@@ -240,7 +246,12 @@ def _send_message(
     )
 
 
-def _receive_message(s: Socket, most: int, most_control: int, flags: MsgFlag) -> (SockAddr; bytes; Cmsg[]; MsgFlag):
+def _receive_message(
+    s: Socket,
+    most: int,
+    most_control: int,
+    flags: MsgFlag,
+) -> (SockAddr; bytes; Cmsg[]; MsgFlag):
     data, messages, given, address = s.sock.recvmsg(most, most_control, flags.bits)
     return (
         _from_python(address or s.sock.getpeername()),
@@ -287,7 +298,10 @@ def sendMsgWith[A](
 
 
 def recvMsg(
-    s: Socket, most: int, most_control: int, flags: MsgFlag = _NO_FLAGS,
+    s: Socket,
+    most: int,
+    most_control: int,
+    flags: MsgFlag = _NO_FLAGS,
 ) -> IO[(SockAddr; bytes; Cmsg[]; MsgFlag)] =
     """
     recvMsg :: Socket -> Int -> Int -> MsgFlag -> IO (SockAddr, ByteString, [Cmsg], MsgFlag)
@@ -297,7 +311,11 @@ def recvMsg(
 
 
 def recvMsgWith[A](
-    s: Socket, most: int, most_control: int, flags: MsgFlag, giveUp: STM[A],
+    s: Socket,
+    most: int,
+    most_control: int,
+    flags: MsgFlag,
+    giveUp: STM[A],
 ) -> IO[Either[A, (SockAddr; bytes; Cmsg[]; MsgFlag)]] =
     """
     recvMsgWith :: Socket -> Int -> Int -> MsgFlag -> STM a -> IO (Either a (SockAddr, ByteString, [Cmsg], MsgFlag))

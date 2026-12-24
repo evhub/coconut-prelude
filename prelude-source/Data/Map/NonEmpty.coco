@@ -208,7 +208,12 @@ insertMapMin = insertMap
 insertMapMax = insertMap
 
 
-def insertLookupWithKey(func: (T.Any, V, V) -> V, k: T.Any, v: V, m: NEMap[T.Any, V]) -> (Maybe[V]; NEMap[T.Any, V]) =
+def insertLookupWithKey(
+    func: (T.Any, V, V) -> V,
+    k: T.Any,
+    v: V,
+    m: NEMap[T.Any, V],
+) -> (Maybe[V]; NEMap[T.Any, V]) =
     """
     insertLookupWithKey :: Ord k => (k -> a -> a -> a) -> k -> a -> NEMap k a -> (Maybe a, NEMap k a)
     """
@@ -240,14 +245,20 @@ def fromList(items: NonEmpty[(T.Any; V)] | (T.Any; V)$[]) -> NEMap[T.Any, V] =
     NEMap(_Map.fromList(_elements(items)))
 
 
-def fromListWith(func: (V, V) -> V, items: NonEmpty[(T.Any; V)] | (T.Any; V)$[]) -> NEMap[T.Any, V] =
+def fromListWith(
+    func: (V, V) -> V,
+    items: NonEmpty[(T.Any; V)] | (T.Any; V)$[],
+) -> NEMap[T.Any, V] =
     """
     fromListWith :: Ord k => (a -> a -> a) -> NonEmpty (k, a) -> NEMap k a
     """
     NEMap(_Map.fromListWith(func, _elements(items)))
 
 
-def fromListWithKey(func: (T.Any, V, V) -> V, items: NonEmpty[(T.Any; V)] | (T.Any; V)$[]) -> NEMap[T.Any, V] =
+def fromListWithKey(
+    func: (T.Any, V, V) -> V,
+    items: NonEmpty[(T.Any; V)] | (T.Any; V)$[],
+) -> NEMap[T.Any, V] =
     """
     fromListWithKey :: Ord k => (k -> a -> a -> a) -> NonEmpty (k, a) -> NEMap k a
     """
@@ -419,7 +430,11 @@ def traverseWithKey(func: (T.Any, V) -> T.Any, m: NEMap[T.Any, V]) -> T.Any =
 traverseWithKey1 = traverseWithKey
 
 
-def mapAccum(func: (T.Any, V) -> (T.Any; W), acc: T.Any, m: NEMap[T.Any, V]) -> (T.Any; NEMap[T.Any, W]) =
+def mapAccum(
+    func: (T.Any, V) -> (T.Any; W),
+    acc: T.Any,
+    m: NEMap[T.Any, V],
+) -> (T.Any; NEMap[T.Any, W]) =
     """
     mapAccum :: (a -> b -> (a, c)) -> a -> NEMap k b -> (a, NEMap k c)
     """
@@ -427,7 +442,11 @@ def mapAccum(func: (T.Any, V) -> (T.Any; W), acc: T.Any, m: NEMap[T.Any, V]) -> 
         end, mapped = _Map.mapAccum(func, acc, m)
 
 
-def mapAccumWithKey(func: (T.Any, T.Any, V) -> (T.Any; W), acc: T.Any, m: NEMap[T.Any, V]) -> (T.Any; NEMap[T.Any, W]) =
+def mapAccumWithKey(
+    func: (T.Any, T.Any, V) -> (T.Any; W),
+    acc: T.Any,
+    m: NEMap[T.Any, V],
+) -> (T.Any; NEMap[T.Any, W]) =
     """
     mapAccumWithKey :: (a -> k -> b -> (a, c)) -> a -> NEMap k b -> (a, NEMap k c)
     """
@@ -435,7 +454,11 @@ def mapAccumWithKey(func: (T.Any, T.Any, V) -> (T.Any; W), acc: T.Any, m: NEMap[
         end, mapped = _Map.mapAccumWithKey(func, acc, m)
 
 
-def mapAccumRWithKey(func: (T.Any, T.Any, V) -> (T.Any; W), acc: T.Any, m: NEMap[T.Any, V]) -> (T.Any; NEMap[T.Any, W]) =
+def mapAccumRWithKey(
+    func: (T.Any, T.Any, V) -> (T.Any; W),
+    acc: T.Any,
+    m: NEMap[T.Any, V],
+) -> (T.Any; NEMap[T.Any, W]) =
     """
     mapAccumRWithKey :: (a -> k -> b -> (a, c)) -> a -> NEMap k b -> (a, NEMap k c)
     """
@@ -529,7 +552,9 @@ def maxView(m: NEMap[T.Any, V]) -> (V; T.Mapping[T.Any, V]) =
 
 case def _these:
     """The parts that aren't empty, of which there has to be one."""
-    type(parts: (T.Mapping[T.Any, V]; T.Mapping[T.Any, W])) -> These_[NEMap[T.Any, V], NEMap[T.Any, W]]
+    type(
+        parts: (T.Mapping[T.Any, V]; T.Mapping[T.Any, W]),
+    ) -> These_[NEMap[T.Any, V], NEMap[T.Any, W]]
     case((left, right) if not right) = This(NEMap(left))
     case((left, right) if not left) = That(NEMap(right))
     case((left, right)) = These(NEMap(left), NEMap(right))

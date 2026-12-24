@@ -174,7 +174,11 @@ case def makeMessageDeflater:
     case(Nothing()) = IO.__pure__(message => IO(() => _reject(message)))
     case(Just(deflate)) =
         \fmap(
-            compressor => (message => compressor `bind` (state => IO(() => _deflated(state, message)))),
+            compressor => (
+                message => compressor `bind` (
+                    state => IO(() => _deflated(state, message))
+                )
+            ),
             _keeping(start, not deflate.serverNoContextTakeover),
         ) where:
             start = () => _zlib.compressobj(
@@ -187,7 +191,9 @@ case def makeMessageDeflater:
 case def _deflated:
     type(state: T.Any, message: Message) -> Message
     case(state, Data(message, False, False, False)) =
-        Data(_with_payload(message, squeezed.removesuffix(_TAIL)), True, False, False) where:
+        Data(
+            _with_payload(message, squeezed.removesuffix(_TAIL)), True, False, False
+        ) where:
             squeezed = state.compress(message.payload) + state.flush(_zlib.Z_SYNC_FLUSH)
     case(_, message) = message
 

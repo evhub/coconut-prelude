@@ -28,13 +28,26 @@ data MooreT[A, B](runMooreT: T.Any):
         ((f, x) => f(x)), other
     )
 
-    def _with(self, func: (T.Any, T.Any) -> T.Any, other: MooreT[A, T.Any]) -> MooreT[A, T.Any] = MooreT(liftA2(
-        (def ((x, step), (y, other_step)) => (func(x, y), z => step(z)._with(func, other_step(z)))),
+    def _with(
+        self,
+        func: (T.Any, T.Any) -> T.Any,
+        other: MooreT[A, T.Any],
+    ) -> MooreT[A, T.Any] = MooreT(liftA2(
+        (
+            def ((x, step), (y, other_step)) => (
+                func(x, y), z => step(z)._with(func, other_step(z))
+            )
+        ),
         self.runMooreT, other.runMooreT
     ))
 
     def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> MooreT[T.Any, T.Any] =
-        MooreT(\fmap((def ((x, step)) => (g(x), y => step(f(y)).__dimap__(f, g))), self.runMooreT))
+        MooreT(
+            \fmap(
+                (def ((x, step)) => (g(x), y => step(f(y)).__dimap__(f, g))),
+                self.runMooreT,
+            )
+        )
 
     def __mappend__(self, other: MooreT[A, B]) -> MooreT[A, B] = self._with(
         mappend, other
@@ -44,7 +57,14 @@ data MooreT[A, B](runMooreT: T.Any):
     def __mempty__() -> MooreT[T.Any, T.Any] = MooreT.__pure__(mempty)
 
     def __autoT__(self) -> MachineT[Is[A], B] =
-        acting(self.runMooreT, (def ((x, step)) => Yield(x, Await(y => step(y).__autoT__(), Refl, stopped))))
+        acting(
+            self.runMooreT,
+            (
+                def ((x, step)) => Yield(
+                    x, Await(y => step(y).__autoT__(), Refl, stopped)
+                )
+            ),
+        )
 
     def __repr__(self) -> str = "<MooreT>"
 
@@ -79,7 +99,10 @@ def secondM(func: T.Any -> T.Any, m: MooreT[T.Any, T.Any]) -> MooreT[T.Any, T.An
     secondM :: Monad m => (b -> m b') -> MooreT m a b -> MooreT m a b'
     -- does an action to each value
     """
-    MooreT(m.runMooreT `bind` (def ((x, step)) => \fmap(y => (y, step ..> secondM$(func)), func(x))))
+    MooreT(
+        m.runMooreT
+        `bind` (def ((x, step)) => \fmap(y => (y, step ..> secondM$(func)), func(x)))
+    )
 
 
 def hoist[A, B](nat: T.Any -> T.Any, m: MooreT[A, B]) -> MooreT[A, B] =
@@ -95,7 +118,11 @@ def couple[A, B](x: MooreT[A, B], y: MealyT[B, A]) -> T.Any =
     -- two machines that give their outputs to each other, for as long as their
     --  effects let them
     """
-    x.runMooreT `bind` (def ((b, step)) => y.runMealyT(b) `bind` (def ((a, rest)) => couple(step(a), rest)))
+    x.runMooreT `bind` (
+        def ((b, step)) => y.runMealyT(b) `bind` (
+            def ((a, rest)) => couple(step(a), rest)
+        )
+    )
 
 
 __all__ = [

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xca4f3ae2
+# __coconut_hash__ = 0xa17742c6
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Algebra/Graph/Relation/Symmetric.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -62,7 +62,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -187,7 +187,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_directed)  #61 (line in Coconu
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #66 (line in Coconut source)
 
-@_coconut_tco  #66 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
 def toSymmetric(r: _R.Relation[_coconut_typevar_A_3]) -> Relation[_coconut_typevar_A_3]:  #66 (line in Coconut source)
     """toSymmetric :: Ord a => R.Relation a -> Relation a -- with every edge in both directions"""  #67 (line in Coconut source)
     return _coconut_tail_call_of(_symmetric)(r)  #68 (line in Coconut source)
@@ -198,7 +198,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSymmetric)  #66 (line in Coco
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #71 (line in Coconut source)
 
-@_coconut_tco  #71 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
 def fromSymmetric(r: Relation[_coconut_typevar_A_4]) -> _R.Relation[_coconut_typevar_A_4]:  #71 (line in Coconut source)
     """fromSymmetric :: Relation a -> R.Relation a"""  #72 (line in Coconut source)
     return _coconut_tail_call_of(_R.Relation)(r.adjacencyMap)  #73 (line in Coconut source)
@@ -237,7 +237,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(edgeCount)  #86 (line in Coconu
 
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #91 (line in Coconut source)
 
-@_coconut_tco  #91 (line in Coconut source)
+@_coconut_tco  #92 (line in Coconut source)
 def neighbours(x: _coconut_typevar_A_7, r: Relation[_coconut_typevar_A_7]) -> T.FrozenSet[_coconut_typevar_A_7]:  #91 (line in Coconut source)
     """neighbours :: Ord a => a -> Relation a -> Set a"""  #92 (line in Coconut source)
     return _coconut_tail_call_of(_AM.postSet)(x, r)  #93 (line in Coconut source)
@@ -248,7 +248,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(neighbours)  #91 (line in Cocon
 
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #96 (line in Coconut source)
 
-@_coconut_tco  #96 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
 def removeEdge(x: _coconut_typevar_A_8, y: _coconut_typevar_A_8, r: Relation[_coconut_typevar_A_8]) -> Relation[_coconut_typevar_A_8]:  #96 (line in Coconut source)
     """removeEdge :: Ord a => a -> a -> Relation a -> Relation a"""  #97 (line in Coconut source)
     return _coconut_tail_call_of(_AM.removeEdge)(x, y, _AM.removeEdge(y, x, r))  #98 (line in Coconut source)
@@ -260,7 +260,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeEdge)  #96 (line in Cocon
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #101 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #101 (line in Coconut source)
 
-@_coconut_tco  #101 (line in Coconut source)
+@_coconut_tco  #102 (line in Coconut source)
 def gmap(func: _coconut.typing.Callable[[_coconut_typevar_A_9], _coconut_typevar_B_1], r: Relation[_coconut_typevar_A_9]) -> Relation[_coconut_typevar_B_1]:  #101 (line in Coconut source)
     """gmap :: Ord b => (a -> b) -> Relation a -> Relation b"""  #102 (line in Coconut source)
     return _coconut_tail_call_of(_symmetric)(_AM.gmap(func, r))  #103 (line in Coconut source)
@@ -271,7 +271,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(gmap)  #101 (line in Coconut so
 
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #106 (line in Coconut source)
 
-@_coconut_tco  #106 (line in Coconut source)
+@_coconut_tco  #107 (line in Coconut source)
 def induceJust(r: Relation[Maybe[_coconut_typevar_A_10]]) -> Relation[_coconut_typevar_A_10]:  #106 (line in Coconut source)
     """induceJust :: Ord a => Relation (Maybe a) -> Relation a"""  #107 (line in Coconut source)
     return _coconut_tail_call_of(_symmetric)(_AM.induceJust(r))  #108 (line in Coconut source)
@@ -295,7 +295,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #117 (
 
 _coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #120 (line in Coconut source)
 
-@_coconut_tco  #120 (line in Coconut source)
+@_coconut_tco  #121 (line in Coconut source)
 def vertex(x: _coconut_typevar_A_11) -> Relation[_coconut_typevar_A_11]:  #120 (line in Coconut source)
     """vertex :: a -> Relation a"""  #121 (line in Coconut source)
     return _coconut_tail_call_of(_symmetric)(_AM.vertex(x))  #122 (line in Coconut source)
@@ -306,7 +306,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertex)  #120 (line in Coconut 
 
 _coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #125 (line in Coconut source)
 
-@_coconut_tco  #125 (line in Coconut source)
+@_coconut_tco  #126 (line in Coconut source)
 def edge(x: _coconut_typevar_A_12, y: _coconut_typevar_A_12) -> Relation[_coconut_typevar_A_12]:  #125 (line in Coconut source)
     """edge :: Ord a => a -> a -> Relation a"""  #126 (line in Coconut source)
     return _coconut_tail_call_of(_symmetric)(_AM.edge(x, y))  #127 (line in Coconut source)
@@ -317,7 +317,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(edge)  #125 (line in Coconut so
 
 _coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #130 (line in Coconut source)
 
-@_coconut_tco  #130 (line in Coconut source)
+@_coconut_tco  #131 (line in Coconut source)
 def vertices(xs: _coconut.typing.Iterable[_coconut_typevar_A_13]) -> Relation[_coconut_typevar_A_13]:  #130 (line in Coconut source)
     """vertices :: Ord a => [a] -> Relation a"""  #131 (line in Coconut source)
     return _coconut_tail_call_of(_symmetric)(_AM.vertices(xs))  #132 (line in Coconut source)
@@ -328,7 +328,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertices)  #130 (line in Coconu
 
 _coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #135 (line in Coconut source)
 
-@_coconut_tco  #135 (line in Coconut source)
+@_coconut_tco  #136 (line in Coconut source)
 def edges(xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_14, _coconut_typevar_A_14])]) -> Relation[_coconut_typevar_A_14]:  #135 (line in Coconut source)
     """edges :: Ord a => [(a, a)] -> Relation a"""  #136 (line in Coconut source)
     return _coconut_tail_call_of(_symmetric)(_AM.edges(xs))  #137 (line in Coconut source)
@@ -339,7 +339,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(edges)  #135 (line in Coconut s
 
 _coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #140 (line in Coconut source)
 
-@_coconut_tco  #140 (line in Coconut source)
+@_coconut_tco  #141 (line in Coconut source)
 def overlays(graphs: _coconut.typing.Iterable[Relation[_coconut_typevar_A_15]]) -> Relation[_coconut_typevar_A_15]:  #140 (line in Coconut source)
     """overlays :: Ord a => [Relation a] -> Relation a"""  #141 (line in Coconut source)
     return _coconut_tail_call_of(_symmetric)(_AM.overlays(graphs))  #142 (line in Coconut source)
@@ -350,7 +350,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(overlays)  #140 (line in Coconu
 
 _coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #145 (line in Coconut source)
 
-@_coconut_tco  #145 (line in Coconut source)
+@_coconut_tco  #146 (line in Coconut source)
 def path(xs: _coconut.typing.Iterable[_coconut_typevar_A_16]) -> Relation[_coconut_typevar_A_16]:  #145 (line in Coconut source)
     """path :: Ord a => [a] -> Relation a"""  #146 (line in Coconut source)
     return _coconut_tail_call_of(_symmetric)(_AM.path(xs))  #147 (line in Coconut source)
@@ -361,7 +361,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(path)  #145 (line in Coconut so
 
 _coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #150 (line in Coconut source)
 
-@_coconut_tco  #150 (line in Coconut source)
+@_coconut_tco  #151 (line in Coconut source)
 def circuit(xs: _coconut.typing.Iterable[_coconut_typevar_A_17]) -> Relation[_coconut_typevar_A_17]:  #150 (line in Coconut source)
     """circuit :: Ord a => [a] -> Relation a"""  #151 (line in Coconut source)
     return _coconut_tail_call_of(_symmetric)(_AM.circuit(xs))  #152 (line in Coconut source)
@@ -372,7 +372,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(circuit)  #150 (line in Coconut
 
 _coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #155 (line in Coconut source)
 
-@_coconut_tco  #155 (line in Coconut source)
+@_coconut_tco  #156 (line in Coconut source)
 def clique(xs: _coconut.typing.Iterable[_coconut_typevar_A_18]) -> Relation[_coconut_typevar_A_18]:  #155 (line in Coconut source)
     """clique :: Ord a => [a] -> Relation a"""  #156 (line in Coconut source)
     return _coconut_tail_call_of(_symmetric)(_AM.clique(xs))  #157 (line in Coconut source)
@@ -383,7 +383,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(clique)  #155 (line in Coconut 
 
 _coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #160 (line in Coconut source)
 
-@_coconut_tco  #160 (line in Coconut source)
+@_coconut_tco  #161 (line in Coconut source)
 def biclique(xs: _coconut.typing.Iterable[_coconut_typevar_A_19], ys: _coconut.typing.Iterable[_coconut_typevar_A_19]) -> Relation[_coconut_typevar_A_19]:  #160 (line in Coconut source)
     """biclique :: Ord a => [a] -> [a] -> Relation a"""  #161 (line in Coconut source)
     return _coconut_tail_call_of(_symmetric)(_AM.biclique(xs, ys))  #162 (line in Coconut source)
@@ -394,7 +394,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(biclique)  #160 (line in Coconu
 
 _coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #165 (line in Coconut source)
 
-@_coconut_tco  #165 (line in Coconut source)
+@_coconut_tco  #166 (line in Coconut source)
 def star(x: _coconut_typevar_A_20, ys: _coconut.typing.Iterable[_coconut_typevar_A_20]) -> Relation[_coconut_typevar_A_20]:  #165 (line in Coconut source)
     """star :: Ord a => a -> [a] -> Relation a"""  #166 (line in Coconut source)
     return _coconut_tail_call_of(_symmetric)(_AM.star(x, ys))  #167 (line in Coconut source)
@@ -405,7 +405,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(star)  #165 (line in Coconut so
 
 _coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #170 (line in Coconut source)
 
-@_coconut_tco  #170 (line in Coconut source)
+@_coconut_tco  #171 (line in Coconut source)
 def stars(xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_21, _coconut.typing.Iterable[_coconut_typevar_A_21]])]) -> Relation[_coconut_typevar_A_21]:  #170 (line in Coconut source)
     """stars :: Ord a => [(a, [a])] -> Relation a"""  #171 (line in Coconut source)
     return _coconut_tail_call_of(_symmetric)(_AM.stars(xs))  #172 (line in Coconut source)
@@ -416,7 +416,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(stars)  #170 (line in Coconut s
 
 _coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #175 (line in Coconut source)
 
-@_coconut_tco  #175 (line in Coconut source)
+@_coconut_tco  #176 (line in Coconut source)
 def tree(t: Node[_coconut_typevar_A_22]) -> Relation[_coconut_typevar_A_22]:  #175 (line in Coconut source)
     """tree :: Ord a => Tree a -> Relation a"""  #176 (line in Coconut source)
     return _coconut_tail_call_of(_symmetric)(_AM.tree(t))  #177 (line in Coconut source)
@@ -427,7 +427,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(tree)  #175 (line in Coconut so
 
 _coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #180 (line in Coconut source)
 
-@_coconut_tco  #180 (line in Coconut source)
+@_coconut_tco  #181 (line in Coconut source)
 def forest(trees: _coconut.typing.Iterable[Node[_coconut_typevar_A_23]]) -> Relation[_coconut_typevar_A_23]:  #180 (line in Coconut source)
     """forest :: Ord a => Forest a -> Relation a"""  #181 (line in Coconut source)
     return _coconut_tail_call_of(_symmetric)(_AM.forest(trees))  #182 (line in Coconut source)

@@ -103,14 +103,19 @@ def _planted(levels: T.List[T.List[(T.Any; T.List[T.Any])]]) -> T.List[Node[T.An
     return list(below.values())
 
 
-def _levels(g: AdjacencyMap[T.Any], xs: T.Any$[]) -> T.List[T.List[(T.Any; T.List[T.Any])]]:
+def _levels(
+    g: AdjacencyMap[T.Any],
+    xs: T.Any$[],
+) -> T.List[T.List[(T.Any; T.List[T.Any])]]:
     """The vertices at each distance, with those that are found from each."""
     seen: T.Set[T.Any] = set()
     next_to = _next_to(g)
 
     def found(ys: T.Any$[]) -> T.List[T.Any] = [y for y in ys if _is_new(seen, y)]
 
-    def spread(ys: T.Any$[]) -> T.List[(T.Any; T.List[T.Any])] = [(y, found(next_to(y))) for y in ys]
+    def spread(ys: T.Any$[]) -> T.List[(T.Any; T.List[T.Any])] = [
+        (y, found(next_to(y))) for y in ys
+    ]
 
     return list(
         takewhile(

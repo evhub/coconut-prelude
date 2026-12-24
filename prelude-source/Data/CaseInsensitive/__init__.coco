@@ -73,7 +73,9 @@ data CI[S](original: S, foldedCase: S):
     def __fromString__(s: str) -> CI[str] = mk(s)
 
     @staticmethod
-    def __readsPrec__(d: int, s: str) -> (CI[T.Any]; str)[] = [(mk(x), rest) for x, rest in readsPrec(d, s)]
+    def __readsPrec__(d: int, s: str) -> (CI[T.Any]; str)[] = [
+        (mk(x), rest) for x, rest in readsPrec(d, s)
+    ]
 
 
 case def foldCase[S]:

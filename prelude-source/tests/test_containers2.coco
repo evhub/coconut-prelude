@@ -281,7 +281,9 @@ def test_trees() -> None:
     assert unIO(readIORef(seen)) == [3, 2, 4, 1]
 
 
-def undirected(bounds: (int; int), edges: (int; int)[]) -> T.Any = buildG(bounds, [e for v, w in edges for e in ((v, w), (w, v))])
+def undirected(bounds: (int; int), edges: (int; int)[]) -> T.Any = buildG(
+    bounds, [e for v, w in edges for e in ((v, w), (w, v))]
+)
 
 
 def test_biconnected_components() -> None:

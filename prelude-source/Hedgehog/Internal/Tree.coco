@@ -131,7 +131,11 @@ def mapMaybe[A, B](pred: A -> Maybe[B], node: Node[A]) -> Node[B]? =
     mapMaybe :: (a -> Maybe b) -> Tree a -> Maybe (Tree b)
     -- a shrink that pred gives Nothing for is replaced by its own shrinks
     """
-    Node(y.x, () => flatmap(_kept$(pred), node.children())) if y `isinstance` Just else None where:
+    (
+        Node(y.x, () => flatmap(_kept$(pred), node.children()))
+        if y `isinstance` Just
+        else None
+    ) where:
         y = pred(node.value)
 
 
@@ -146,7 +150,9 @@ case def _kept_step:
     case(_, None) = ()
     # (whether there's something to replace isn't known until it's run)
     case(pred, Effect(_) as step) = [() => then(step, mapMaybe$(pred))]
-    case(pred, node) = flatmap(_kept$(pred), node.children()) if kept is None else [() => kept] where:
+    case(pred, node) = (
+        flatmap(_kept$(pred), node.children()) if kept is None else [() => kept]
+    ) where:
         kept = mapMaybe(pred, node)
 
 
@@ -202,7 +208,9 @@ def render(node: Node[str]) -> str =
 
 
 def _lines(node: Node[str]) -> T.List[str] =
-    _root_lines(node.value) + [line for i, child in enumerate(shrinks) for line in _hung(i == last, child)] where:
+    _root_lines(node.value) + [
+        line for i, child in enumerate(shrinks) for line in _hung(i == last, child)
+    ] where:
         shrinks = list(forced(node))
         last = len(shrinks) - 1
 

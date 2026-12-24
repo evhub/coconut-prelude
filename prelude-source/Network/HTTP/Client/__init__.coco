@@ -234,7 +234,13 @@ def getUri(req: Request) -> URI =
     """
     URI(
         "https:" if req.secure else "http:",
-        Just(URIAuth("", req.host.decode("latin-1"), "" if req.port == _PORTS[req.secure] else f":{req.port}")),
+        Just(
+            URIAuth(
+                "",
+                req.host.decode("latin-1"),
+                "" if req.port == _PORTS[req.secure] else f":{req.port}",
+            )
+        ),
         req.path.decode("latin-1"),
         "?" + query if query and not query.startswith("?") else query,
         "",
@@ -834,7 +840,11 @@ def _is_bad_line(line: bytes) -> bool =
     line.count(b" ") != 2 or any(c < 0x20 or c == 0x7f for c in line)
 
 
-def _exchange(connection: _H.Connection, req: Request, seconds: float?) -> (_Head; Header[]):
+def _exchange(
+    connection: _H.Connection,
+    req: Request,
+    seconds: float?,
+) -> (_Head; Header[]):
     """Send the request, and read the start of the response."""
     framing, send_body = _sending(req, req.requestBody)
     connection.send(_render_head(req, framing))
@@ -941,7 +951,13 @@ _NO_COOKIES: CookieJar = CookieJar()
 
 def _gunzip(pieces: bytes$[]) -> bytes$[] =
     """The pieces, decompressed, as they arrive."""
-    ((decompressor.decompress(piece) for piece in pieces) :: (decompressor.flush() for _ in range(1))) |> filter$(bool) where:
+    (
+        (
+            (decompressor.decompress(piece) for piece in pieces)
+            :: (decompressor.flush() for _ in range(1))
+        )
+        |> filter$(bool)
+    ) where:
         decompressor = _zlib.decompressobj(31)
 
 
@@ -993,7 +1009,9 @@ def _for_redirect(
     with_jar._replace(
         method=b"GET",
         requestBody=RequestBodyBS(b""),
-        requestHeaders=[header for header in with_jar.requestHeaders if header[0] != hContentType],
+        requestHeaders=[
+            header for header in with_jar.requestHeaders if header[0] != hContentType
+        ],
     ) if code in (302, 303) else with_jar where:
         strips = req.shouldStripHeaderOnRedirect
         stripped = [
@@ -1038,7 +1056,11 @@ def _with_cookies(manager: Manager, req: Request) -> (Request; Response[BodyRead
 
 
 def _follow(
-    manager: Manager, original: Request, req: Request, left: int, history: (Request; Response[bytes])[]
+    manager: Manager,
+    original: Request,
+    req: Request,
+    left: int,
+    history: (Request; Response[bytes])[],
 ) -> (Request; Response[BodyReader]; (Request; Response[bytes])[]):
     """Send a request, and follow where the response says to go next, up to so many times."""
     modified = unIO(manager.settings.managerModifyRequest(req))

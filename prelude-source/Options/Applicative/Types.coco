@@ -310,7 +310,9 @@ data ParserFailure[H](execFailure: str -> (H; ExitCode; int)):
     """
 
     def __fmap__[B](self, func: H -> B) -> ParserFailure[B] =
-        ParserFailure(self.execFailure ..> (def ((h, code, columns)) => (func(h), code, columns)))
+        ParserFailure(
+            self.execFailure ..> (def ((h, code, columns)) => (func(h), code, columns))
+        )
 
 
 data CompletionResult(execCompletion: str -> IO[str]):

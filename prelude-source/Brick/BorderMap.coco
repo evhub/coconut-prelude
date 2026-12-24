@@ -72,14 +72,32 @@ def _neighbors(edges: Edges[int]) -> Edges[(int; int)] =
         down = (edges.eTop, edges.eBottom)
 
 
-def _along(here: int, bound: (int; int), row: int, start: int, run: Run[T.Any], runs: IMap[T.Any]) -> IMap[T.Any] =
+def _along(
+    here: int,
+    bound: (int; int),
+    row: int,
+    start: int,
+    run: Run[T.Any],
+    runs: IMap[T.Any],
+) -> IMap[T.Any] =
     """Onto an edge that goes the same way."""
-    runs if row != here or last < first else _insert_run(first, Run(last - first + 1, run.val), runs) where:
+    (
+        runs
+        if row != here or last < first
+        else _insert_run(first, Run(last - first + 1, run.val), runs)
+    ) where:
         first = max(start, bound[0])
         last = min(start + run.len - 1, bound[1])
 
 
-def _across(here: int, bound: (int; int), row: int, start: int, run: Run[T.Any], runs: IMap[T.Any]) -> IMap[T.Any] =
+def _across(
+    here: int,
+    bound: (int; int),
+    row: int,
+    start: int,
+    run: Run[T.Any],
+    runs: IMap[T.Any],
+) -> IMap[T.Any] =
     """Onto an edge that it crosses."""
     _insert_run(row, Run(1, run.val), runs) if (
         bound[0] <= row <= bound[1] and start <= here <= start + run.len - 1
@@ -128,7 +146,12 @@ def lookupCol[A](column: int, m: BorderMap[A]) -> IMap[A] =
 
 
 def _look_up(
-    here: int, first: int, second: int, on_first: IMap[T.Any], on_second: IMap[T.Any], crossing: (int; IMap[T.Any])[]
+    here: int,
+    first: int,
+    second: int,
+    on_first: IMap[T.Any],
+    on_second: IMap[T.Any],
+    crossing: (int; IMap[T.Any])[],
 ) -> IMap[T.Any] =
     on_first if here == first else on_second if here == second else fromList(
         (key, Run(1, found.x))

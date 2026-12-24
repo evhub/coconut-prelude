@@ -99,7 +99,8 @@ def _byType(cache: DataCache) -> T.Mapping[type, CacheEntry[]] =
 
 
 def showCache(
-    cache: DataCache, readRes: T.Any -> IO[Maybe[Either[BaseException, T.Any]]]
+    cache: DataCache,
+    readRes: T.Any -> IO[Maybe[Either[BaseException, T.Any]]],
 ) -> IO[(type; (str; Either[BaseException, str])[])[]] =
     """
     showCache
@@ -123,7 +124,8 @@ def showCache(
 
 case def _showEntry:
     type(
-        entry: CacheEntry, result: Maybe[Either[BaseException, T.Any]]
+        entry: CacheEntry,
+        result: Maybe[Either[BaseException, T.Any]],
     ) -> (str; Either[BaseException, str])[]
     case(_, Nothing()) = []
     case(entry, Just(Left(exc))) = [(entry.showReq(entry.req), Left(exc))]
@@ -131,7 +133,8 @@ case def _showEntry:
 
 
 def readCache[A](
-    cache: DataCache, readRes: T.Any -> IO[A]
+    cache: DataCache,
+    readRes: T.Any -> IO[A],
 ) -> IO[(type; Either[BaseException, A][])[]] =
     """
     readCache

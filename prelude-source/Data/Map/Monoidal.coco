@@ -93,10 +93,13 @@ def _kept[**P, K, V](func: (**P) -> T.Mapping[K, V]) -> (**P) -> MonoidalMap[K, 
 
 
 def _kept_both[**P, K, V, W](
-    func: (**P) -> (T.Mapping[K, V]; T.Mapping[K, W])
+    func: (**P) -> (T.Mapping[K, V]; T.Mapping[K, W]),
 ) -> (**P) -> (MonoidalMap[K, V]; MonoidalMap[K, W]):
     @wraps(func)
-    def with_monoidal(*args: P.args, **kwargs: P.kwargs) -> (MonoidalMap[K, V]; MonoidalMap[K, W]):
+    def with_monoidal(
+        *args: P.args,
+        **kwargs: P.kwargs,
+    ) -> (MonoidalMap[K, V]; MonoidalMap[K, W]):
         m1, m2 = func(*args, **kwargs)
         return (MonoidalMap(m1), MonoidalMap(m2))
 
@@ -104,17 +107,22 @@ def _kept_both[**P, K, V, W](
 
 
 def _kept_ends[**P, K, V, W](
-    func: (**P) -> (T.Mapping[K, V]; W; T.Mapping[K, V])
+    func: (**P) -> (T.Mapping[K, V]; W; T.Mapping[K, V]),
 ) -> (**P) -> (MonoidalMap[K, V]; W; MonoidalMap[K, V]):
     @wraps(func)
-    def with_monoidal(*args: P.args, **kwargs: P.kwargs) -> (MonoidalMap[K, V]; W; MonoidalMap[K, V]):
+    def with_monoidal(
+        *args: P.args,
+        **kwargs: P.kwargs,
+    ) -> (MonoidalMap[K, V]; W; MonoidalMap[K, V]):
         m1, x, m2 = func(*args, **kwargs)
         return (MonoidalMap(m1), x, MonoidalMap(m2))
 
     return with_monoidal
 
 
-def _kept_second[**P, K, V, W](func: (**P) -> (W; T.Mapping[K, V])) -> (**P) -> (W; MonoidalMap[K, V]):
+def _kept_second[**P, K, V, W](
+    func: (**P) -> (W; T.Mapping[K, V]),
+) -> (**P) -> (W; MonoidalMap[K, V]):
     @wraps(func)
     def with_monoidal(*args: P.args, **kwargs: P.kwargs) -> (W; MonoidalMap[K, V]):
         x, m = func(*args, **kwargs)
@@ -124,10 +132,13 @@ def _kept_second[**P, K, V, W](func: (**P) -> (W; T.Mapping[K, V])) -> (**P) -> 
 
 
 def _kept_view[**P, K, V, W](
-    func: (**P) -> Maybe[(W; T.Mapping[K, V])]
+    func: (**P) -> Maybe[(W; T.Mapping[K, V])],
 ) -> (**P) -> Maybe[(W; MonoidalMap[K, V])]:
     @wraps(func)
-    def with_monoidal(*args: P.args, **kwargs: P.kwargs) -> Maybe[(W; MonoidalMap[K, V])] =
+    def with_monoidal(
+        *args: P.args,
+        **kwargs: P.kwargs,
+    ) -> Maybe[(W; MonoidalMap[K, V])] =
         func(*args, **kwargs).__fmap__((pair) => (pair[0], MonoidalMap(pair[1])))
 
     return with_monoidal

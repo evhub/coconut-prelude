@@ -52,7 +52,12 @@ from prelude.Text.Parsec import (
 
 
 @overloaded
-def taskList(tp: T.Any, listType: ListType, spacing: ListSpacing, items: T.List[(bool; T.Any)]) -> T.Any =
+def taskList(
+    tp: T.Any,
+    listType: ListType,
+    spacing: ListSpacing,
+    items: T.List[(bool; T.Any)],
+) -> T.Any =
     """
     taskList :: HasTaskList il bl => ListType -> ListSpacing -> [(Bool, bl)] -> bl
     -- first, it's given the type of the result, which implements this with a
@@ -75,7 +80,11 @@ def _with_checkbox(checked: bool, item: Html) -> Html =
 @instance(Html)
 class _HtmlTaskList:
     @staticmethod
-    def __taskList__(listType: ListType, spacing: ListSpacing, items: T.List[(bool; Html)]) -> Html =
+    def __taskList__(
+        listType: ListType,
+        spacing: ListSpacing,
+        items: T.List[(bool; Html)],
+    ) -> Html =
         addAttribute(
             ("class", "task-list"),
             list_(Html, listType, spacing, list(starmap(_with_checkbox, items))),

@@ -29,7 +29,9 @@ def overExpression(
     The text of an expression with a function done to it, such as Dhall.Lint's
     lint: formatText, but with changes.
     """
-    exprAndHeaderFromText(name, text).__fmap__(def ((header, e)) => f"{header}{\pretty(func(e), detectCharacterSet(text))}\n")
+    exprAndHeaderFromText(name, text).__fmap__(
+        def ((header, e)) => f"{header}{\pretty(func(e), detectCharacterSet(text))}\n"
+    )
 
 
 def detectCharacterSet(text: str) =

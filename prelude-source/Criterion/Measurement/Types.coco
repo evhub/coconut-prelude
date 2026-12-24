@@ -316,7 +316,9 @@ measureKeys: T.List[str] = [name for name, _ in measureAccessors_]
 
 #: measureAccessors :: Map String (Measured -> Maybe Double, String)
 #: -- how to get each of them, and what it is
-measureAccessors: T.Mapping[str, (Measured -> Maybe[float]; str)] = frozendict(measureAccessors_)
+measureAccessors: T.Mapping[str, (Measured -> Maybe[float]; str)] = frozendict(
+    measureAccessors_
+)
 
 
 def rescale(m: Measured) -> Measured =

@@ -40,7 +40,10 @@ def parseUTCTime(text: str) -> Either[str, UTCTime] =
     parseUTCTime :: Text -> Either String UTCTime
     -- with or without seconds, a T in the middle, and a time zone
     """
-    next((Right(time.x) for time in times if time `isinstance` Just), Left(f"not a time: {text!r}")) where:
+    next(
+        (Right(time.x) for time in times if time `isinstance` Just),
+        Left(f"not a time: {text!r}"),
+    ) where:
         times = (
             (parseTimeM(UTCTime, False, defaultTimeLocale, fmt, text) `asTypeOf` nothing)
             for fmt in _TIME_FORMATS

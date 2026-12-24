@@ -79,7 +79,9 @@ type _Row = int[]
 
 def _table(costs: EditCosts, swaps: bool, a: str, b: str) -> int =
     first = [*scan((+), a |> map$(_cost$(costs.deletionCosts)), 0)]
-    rows: (_Row; _Row) = reduce(_next_row$(costs, swaps, a), zip([""] :: b, b), (first, first))
+    rows: (_Row; _Row) = reduce(
+        _next_row$(costs, swaps, a), zip([""] :: b, b), (first, first)
+    )
     rows[1][-1]
 
 
@@ -121,7 +123,9 @@ def _bits(swaps: bool, a: str, b: str) -> int:
     if not a:
         return len(b)
     full = (1 << len(a)) - 1
-    places: T.Mapping[str, int] = mapreduce((def ((i, x)) => (x, 1 << i)), enumerate(a), reduce_func=(|))
+    places: T.Mapping[str, int] = mapreduce(
+        (def ((i, x)) => (x, 1 << i)), enumerate(a), reduce_func=(|)
+    )
 
     def step(state: _State, y: str) -> _State:
         _State(ups, downs, same, before, distance) = state

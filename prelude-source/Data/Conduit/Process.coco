@@ -45,13 +45,17 @@ class ProcessExitedUnsuccessfully(Exception):
     )
 
 
-def sourceProcessWithConsumer[R](cp: CreateProcess, consumer: Sink[bytes, R]) -> IO[(ExitCode; R)] =
+def sourceProcessWithConsumer[R](
+    cp: CreateProcess,
+    consumer: Sink[bytes, R],
+) -> IO[(ExitCode; R)] =
     """
     sourceProcessWithConsumer :: MonadIO m => CreateProcess -> ConduitT ByteString Void m a -> m (ExitCode, a)
     -- runs a process, and consumer on what it writes to stdout
     """
     bracket(createProcess(cp._replace(std_out=CreatePipe())), cleanupProcess, def ((_in, Just(stdout), _err, ph)) => (
-        finally_(runConduit(fuse(sourceHandle(stdout), consumer)), _IO.hClose(stdout)) `bind` _with_exit$(ph)
+        finally_(runConduit(fuse(sourceHandle(stdout), consumer)), _IO.hClose(stdout))
+        `bind` _with_exit$(ph)
     ))
 
 
@@ -59,7 +63,10 @@ def _with_exit(ph: ProcessHandle, result: T.Any) -> IO[T.Any] =
     waitForProcess(ph).__fmap__(code => (code, result))
 
 
-def sourceCmdWithConsumer[R](command: str, consumer: Sink[bytes, R]) -> IO[(ExitCode; R)] =
+def sourceCmdWithConsumer[R](
+    command: str,
+    consumer: Sink[bytes, R],
+) -> IO[(ExitCode; R)] =
     """
     sourceCmdWithConsumer :: MonadIO m => String -> ConduitT ByteString Void m a -> m (ExitCode, a)
     -- sourceProcessWithConsumer, on a command for the shell
@@ -75,11 +82,18 @@ def _feeding(handle: T.Any) -> Sink[bytes, Unit] =
 def _piped(cp: CreateProcess, use: (...) -> IO[T.Any]) -> IO[T.Any] =
     """use on the three pipes and the handle of a new process."""
     bracket(
-        createProcess(cp._replace(std_in=CreatePipe(), std_out=CreatePipe(), std_err=CreatePipe())),
+        createProcess(
+            cp._replace(std_in=CreatePipe(), std_out=CreatePipe(), std_err=CreatePipe())
+        ),
         (def ((Just(stdin), stdout, stderr, ph)) => (
-            _ignoring_closed(_IO.hClose(stdin)) `seqM` cleanupProcess((nothing, stdout, stderr, ph))
+            _ignoring_closed(_IO.hClose(stdin))
+            `seqM` cleanupProcess((nothing, stdout, stderr, ph))
         )),
-        (def ((Just(stdin), Just(stdout), Just(stderr), ph)) => use(stdin, stdout, stderr, ph)),
+        (
+            def ((Just(stdin), Just(stdout), Just(stderr), ph)) => use(
+                stdin, stdout, stderr, ph
+            )
+        ),
     )
 
 
@@ -89,7 +103,10 @@ def _ignoring_closed(action: IO[Unit]) -> IO[Unit] =
 
 
 def sourceProcessWithStreams[A, B](
-    cp: CreateProcess, stdin: Source[bytes], stdout: Sink[bytes, A], stderr: Sink[bytes, B]
+    cp: CreateProcess,
+    stdin: Source[bytes],
+    stdout: Sink[bytes, A],
+    stderr: Sink[bytes, B],
 ) -> IO[(ExitCode; A; B)] =
     """
     sourceProcessWithStreams :: MonadUnliftIO m => CreateProcess -> ConduitT () ByteString m () -> ConduitT ByteString Void m a -> ConduitT ByteString Void m b -> m (ExitCode, a, b)
@@ -115,7 +132,10 @@ def sourceProcessWithStreams[A, B](
 
 
 def sourceCmdWithStreams[A, B](
-    command: str, stdin: Source[bytes], stdout: Sink[bytes, A], stderr: Sink[bytes, B]
+    command: str,
+    stdin: Source[bytes],
+    stdout: Sink[bytes, A],
+    stderr: Sink[bytes, B],
 ) -> IO[(ExitCode; A; B)] =
     """
     sourceCmdWithStreams :: MonadUnliftIO m => String -> ConduitT () ByteString m () -> ConduitT ByteString Void m a -> ConduitT ByteString Void m b -> m (ExitCode, a, b)
@@ -124,7 +144,8 @@ def sourceCmdWithStreams[A, B](
 
 
 def withCheckedProcessCleanup[R](
-    cp: CreateProcess, use: ((Sink[bytes, Unit]; IO[Unit]), Source[bytes], Source[bytes]) -> IO[R]
+    cp: CreateProcess,
+    use: ((Sink[bytes, Unit]; IO[Unit]), Source[bytes], Source[bytes]) -> IO[R],
 ) -> IO[R] =
     """
     withCheckedProcessCleanup :: (InputSource stdin, OutputSink stderr, OutputSink stdout, MonadUnliftIO m) => CreateProcess -> (stdin -> stdout -> stderr -> m b) -> m b

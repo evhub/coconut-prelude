@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf1ce293d
+# __coconut_hash__ = 0x4a406ae1
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Brick/Widgets/MenuBar.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -57,7 +57,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -231,7 +231,7 @@ _coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_var
 _coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #69 (line in Coconut source)
 _coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #69 (line in Coconut source)
 
-@_coconut_tco  #69 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
 def closeAllMenus(bar: MenuBar[_coconut_typevar_S_2, _coconut_typevar_N_2, _coconut_typevar_K_2]) -> MenuBar[_coconut_typevar_S_2, _coconut_typevar_N_2, _coconut_typevar_K_2]:  #69 (line in Coconut source)
     """closeAllMenus :: MenuBar s n k -> MenuBar s n k"""  #70 (line in Coconut source)
     return _coconut_tail_call_of(bar._replace)(menuBarMenus=tuple(map(closeMenu, bar.menuBarMenus)))  #71 (line in Coconut source)
@@ -244,7 +244,7 @@ _coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_var
 _coconut_typevar_N_3 = _coconut.typing.TypeVar("_coconut_typevar_N_3", infer_variance=True)  #74 (line in Coconut source)
 _coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #74 (line in Coconut source)
 
-@_coconut_tco  #74 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
 def openMenuAtIndex(index: int, bar: MenuBar[_coconut_typevar_S_3, _coconut_typevar_N_3, _coconut_typevar_K_3]) -> MenuBar[_coconut_typevar_S_3, _coconut_typevar_N_3, _coconut_typevar_K_3]:  #74 (line in Coconut source)
     """openMenuAtIndex :: Int -> MenuBar s n k -> MenuBar s n k -- and closes the others"""  #75 (line in Coconut source)
     return _coconut_tail_call_of(bar._replace)(menuBarMenus=tuple(  #76 (line in Coconut source)
@@ -259,7 +259,7 @@ _coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_var
 _coconut_typevar_N_4 = _coconut.typing.TypeVar("_coconut_typevar_N_4", infer_variance=True)  #82 (line in Coconut source)
 _coconut_typevar_K_4 = _coconut.typing.TypeVar("_coconut_typevar_K_4", infer_variance=True)  #82 (line in Coconut source)
 
-@_coconut_tco  #82 (line in Coconut source)
+@_coconut_tco  #83 (line in Coconut source)
 def toggleMenuAtIndex(index: int, bar: MenuBar[_coconut_typevar_S_4, _coconut_typevar_N_4, _coconut_typevar_K_4]) -> MenuBar[_coconut_typevar_S_4, _coconut_typevar_N_4, _coconut_typevar_K_4]:  #82 (line in Coconut source)
     """toggleMenuAtIndex :: Int -> MenuBar s n k -> MenuBar s n k"""  #83 (line in Coconut source)
     if _open_index(bar) == Just(index):  #86 (line in Coconut source)
@@ -293,7 +293,7 @@ _coconut_typevar_S_6 = _coconut.typing.TypeVar("_coconut_typevar_S_6", infer_var
 _coconut_typevar_N_6 = _coconut.typing.TypeVar("_coconut_typevar_N_6", infer_variance=True)  #106 (line in Coconut source)
 _coconut_typevar_K_6 = _coconut.typing.TypeVar("_coconut_typevar_K_6", infer_variance=True)  #106 (line in Coconut source)
 
-@_coconut_tco  #106 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
 def openNamedMenu(  #106 (line in Coconut source)
     make_name: _coconut.typing.Callable[[MenuRegion], _coconut_typevar_N_6],  #107 (line in Coconut source)
     bar: MenuBar[_coconut_typevar_S_6, _coconut_typevar_N_6, _coconut_typevar_K_6]  #108 (line in Coconut source)
@@ -309,7 +309,7 @@ _coconut_typevar_S_7 = _coconut.typing.TypeVar("_coconut_typevar_S_7", infer_var
 _coconut_typevar_N_7 = _coconut.typing.TypeVar("_coconut_typevar_N_7", infer_variance=True)  #114 (line in Coconut source)
 _coconut_typevar_K_7 = _coconut.typing.TypeVar("_coconut_typevar_K_7", infer_variance=True)  #114 (line in Coconut source)
 
-@_coconut_tco  #114 (line in Coconut source)
+@_coconut_tco  #118 (line in Coconut source)
 def toggleNamedMenu(  #114 (line in Coconut source)
     make_name: _coconut.typing.Callable[[MenuRegion], _coconut_typevar_N_7],  #115 (line in Coconut source)
     bar: MenuBar[_coconut_typevar_S_7, _coconut_typevar_N_7, _coconut_typevar_K_7]  #116 (line in Coconut source)
@@ -339,7 +339,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(setMenuBarOrientation)  #122 (l
 _coconut_typevar_S_9 = _coconut.typing.TypeVar("_coconut_typevar_S_9", infer_variance=True)  #130 (line in Coconut source)
 _coconut_typevar_N_9 = _coconut.typing.TypeVar("_coconut_typevar_N_9", infer_variance=True)  #130 (line in Coconut source)
 
-@_coconut_tco  #130 (line in Coconut source)
+@_coconut_tco  #131 (line in Coconut source)
 def renderMenuBar(state: _coconut_typevar_S_9, bar: MenuBar[_coconut_typevar_S_9, _coconut_typevar_N_9, T.Any]) -> Widget[_coconut_typevar_N_9]:  #130 (line in Coconut source)
     """renderMenuBar :: Ord n => s -> MenuBar s n k -> Widget n -- all the way across"""  #131 (line in Coconut source)
     _coconut_where_titles_0 = hBox([padLeft(Pad(1), renderMenu(state, m)) for m in bar.menuBarMenus])  #135 (line in Coconut source)
@@ -394,7 +394,6 @@ async def handleMenuBarEvent(  #139 (line in Coconut source)
                 _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, KRight, 'KRight', 0)  # type: _coconut_matched_fields  #149 (line in Coconut source)
                 if _coconut_match_temp_7 is not None:  #149 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #149 (line in Coconut source)
-
 
     if _coconut_case_match_check_0:  #149 (line in Coconut source)
         key = _coconut_match_set_name_key  #149 (line in Coconut source)

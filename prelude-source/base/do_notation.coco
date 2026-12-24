@@ -123,7 +123,13 @@ case def _unmatched:
 _HOLDING = (Just, Right)
 
 
-def _continue(block: _Block, history: T.Tuple[T.Any, ...], gen: T.Any, step: (bool; T.Any), last: T.Any = None) -> T.Any:
+def _continue(
+    block: _Block,
+    history: T.Tuple[T.Any, ...],
+    gen: T.Any,
+    step: (bool; T.Any),
+    last: T.Any = None,
+) -> T.Any:
     running, found = step
     if not running:
         result = block.finish(found)

@@ -148,7 +148,10 @@ def renderQueryText(qmark: bool, query: QueryText) -> Builder =
 
 
 def _parse_item(replace_plus: bool, item: bytes) -> QueryItem =
-    (urlDecode(replace_plus, key), Just(urlDecode(replace_plus, value)) if equals else nothing) where:
+    (
+        urlDecode(replace_plus, key),
+        Just(urlDecode(replace_plus, value)) if equals else nothing,
+    ) where:
         key, equals, value = item.partition(b"=")
 
 
@@ -157,7 +160,10 @@ def parseQueryReplacePlus(replace_plus: bool, s: bytes) -> Query =
     parseQueryReplacePlus :: Bool -> ByteString -> Query
     -- given whether each + is a space
     """
-    [_parse_item(replace_plus, item) for item in (items[:-1] if items[-1] == b"" else items)] where:
+    [
+        _parse_item(replace_plus, item)
+        for item in (items[:-1] if items[-1] == b"" else items)
+    ] where:
         items = (s[1:] if s.startswith(b"?") else s).replace(b";", b"&").split(b"&")
 
 

@@ -176,7 +176,11 @@ _limits = (
 
 def _configured(options: OptionSet, prop: Property) -> Property =
     reduce(
-        (def (acc, (with_limit, option)) => maybe(acc, with_limit$(?, acc), lookupOption(option, options).limit)),
+        (
+            def (acc, (with_limit, option)) => maybe(
+                acc, with_limit$(?, acc), lookupOption(option, options).limit
+            )
+        ),
         _limits,
         prop,
     )

@@ -122,7 +122,13 @@ def _build(leaves: T.List[(int; T.Any)], start: int, end: int) -> Tree:
     return (bit, *halves[::-1]) if bit == _sign else (bit, *halves)
 
 
-def _split(leaves: T.List[(int; T.Any)], bit: int, side: int, low: int, high: int) -> int:
+def _split(
+    leaves: T.List[(int; T.Any)],
+    bit: int,
+    side: int,
+    low: int,
+    high: int,
+) -> int:
     """The index of the first leaf on the side of the last one, by binary search."""
     if low == high:
         return low

@@ -41,7 +41,11 @@ data Scan[A, B](step: A -> State[T.Any, B], begin: T.Any) from LiftedNum:
     def __pure__(x: T.Any) -> Scan[T.Any, T.Any] = Scan(_ => State.__pure__(x), ())
 
     def __ap__(self, other: Scan[A, T.Any]) -> Scan[A, T.Any] = Scan(
-        a => state(def ((x, y)) => _combined(runState(self.step(a), x), runState(other.step(a), y))),
+        a => state(
+            def ((x, y)) => _combined(
+                runState(self.step(a), x), runState(other.step(a), y)
+            )
+        ),
         (self.begin, other.begin),
     )
 
@@ -89,7 +93,11 @@ data ScanM[A, B](step: A -> StateT[T.Any, T.Any, B], begin: T.Any) from LiftedNu
     )
 
     def __ap__(self, other: ScanM[A, T.Any]) -> ScanM[A, T.Any] = ScanM(
-        a => StateT(def ((x, y)) => liftA2(_combined, runStateT(self.step(a), x), runStateT(other.step(a), y))),
+        a => StateT(
+            def ((x, y)) => liftA2(
+                _combined, runStateT(self.step(a), x), runStateT(other.step(a), y)
+            )
+        ),
         liftA2((,), self.begin, other.begin),
     )
 

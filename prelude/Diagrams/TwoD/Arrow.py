@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x78d95337
+# __coconut_hash__ = 0x2a7b063b
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Arrow.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -60,7 +60,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -322,387 +322,393 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joint_style)  #150 (line in Co
 
 
 def _end(  #165 (line in Coconut source)
-    make: ArrowHT, length: float, width: float, outwards: Vector, style: Style, shaft: Style, mirrored: bool  #166 (line in Coconut source)
-    ) -> (_coconut.typing.Tuple[QDiagram, float]):  #167 (line in Coconut source)
-    """A head or a tail, whose joint starts at the origin, and how much of the arrow it takes up."""  #168 (line in Coconut source)
-    end, joint = make(length, width)  #169 (line in Coconut source)
-    joint_width = _width(joint)  #170 (line in Coconut source)
-    drawn = (_coconut_op_U3c_U3e)(applyStyle(_joint_style(shaft), stroke(joint)), applyStyle(  #171 (line in Coconut source)
-        fc(black, style), stroke(end)))  #172 (line in Coconut source)
-    return ((  #174 (line in Coconut source)
-        lwO)(0,  #177 (line in Coconut source)
-        (moveOriginBy)(  #175 (line in Coconut source)
-            outwards * joint_width,  #176 (line in Coconut source)
-        (reflectY(drawn) if mirrored else drawn))),  #175 (line in Coconut source)
-        _width(end) + joint_width)  #178 (line in Coconut source)
+    make: ArrowHT,  #166 (line in Coconut source)
+    length: float,  #167 (line in Coconut source)
+    width: float,  #168 (line in Coconut source)
+    outwards: Vector,  #169 (line in Coconut source)
+    style: Style,  #170 (line in Coconut source)
+    shaft: Style,  #171 (line in Coconut source)
+    mirrored: bool) -> (  #172 (line in Coconut source)
+    _coconut.typing.Tuple[QDiagram, float]):  #173 (line in Coconut source)
+    """A head or a tail, whose joint starts at the origin, and how much of the arrow it takes up."""  #174 (line in Coconut source)
+    end, joint = make(length, width)  #175 (line in Coconut source)
+    joint_width = _width(joint)  #176 (line in Coconut source)
+    drawn = (_coconut_op_U3c_U3e)(applyStyle(_joint_style(shaft), stroke(joint)), applyStyle(  #177 (line in Coconut source)
+        fc(black, style), stroke(end)))  #178 (line in Coconut source)
+    return ((  #180 (line in Coconut source)
+        lwO)(0,  #183 (line in Coconut source)
+        (moveOriginBy)(  #181 (line in Coconut source)
+            outwards * joint_width,  #182 (line in Coconut source)
+        (reflectY(drawn) if mirrored else drawn))),  #181 (line in Coconut source)
+        _width(end) + joint_width)  #184 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_end)  #165 (line in Coconut source)
 
 
-def _spine(shaft: Trail, tailWidth: float, headWidth: float, size: float) -> Vector:  #182 (line in Coconut source)
-    """From one end of an arrow to the other, for a shaft that's scaled by size."""  #183 (line in Coconut source)
-    return (  #184 (line in Coconut source)
-        signorm(tangentAtStart(shaft)) * tailWidth  #185 (line in Coconut source)
-        + trailOffset(shaft) * size  #186 (line in Coconut source)
-        + signorm(tangentAtEnd(shaft)) * headWidth)  #187 (line in Coconut source)
+def _spine(shaft: Trail, tailWidth: float, headWidth: float, size: float) -> Vector:  #188 (line in Coconut source)
+    """From one end of an arrow to the other, for a shaft that's scaled by size."""  #189 (line in Coconut source)
+    return (  #190 (line in Coconut source)
+        signorm(tangentAtStart(shaft)) * tailWidth  #191 (line in Coconut source)
+        + trailOffset(shaft) * size  #192 (line in Coconut source)
+        + signorm(tangentAtEnd(shaft)) * headWidth)  #193 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_spine)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_spine)  #188 (line in Coconut source)
 
 
-def _scale_factor(  #191 (line in Coconut source)
-    shaft: Trail,  #192 (line in Coconut source)
-    tailWidth: float,  #193 (line in Coconut source)
-    headWidth: float,  #194 (line in Coconut source)
-    length: float  #195 (line in Coconut source)
-    ) -> float:  #196 (line in Coconut source)
-    """How much to scale the shaft by, so that all of the arrow has a length."""  #197 (line in Coconut source)
-    ends = (  #198 (line in Coconut source)
-        signorm(tangentAtStart(shaft)) * tailWidth  #199 (line in Coconut source)
-        + signorm(tangentAtEnd(shaft)) * headWidth)  #200 (line in Coconut source)
-    v = trailOffset(shaft)  #202 (line in Coconut source)
-    return max(quadForm(  #203 (line in Coconut source)
-        v.x * v.x + v.y * v.y,  #204 (line in Coconut source)
-        2 * (v.x * ends.x + v.y * ends.y),  #205 (line in Coconut source)
-        ends.x * ends.x + ends.y * ends.y - length * length),  #206 (line in Coconut source)
-        default=1)  #207 (line in Coconut source)
+def _scale_factor(  #197 (line in Coconut source)
+    shaft: Trail,  #198 (line in Coconut source)
+    tailWidth: float,  #199 (line in Coconut source)
+    headWidth: float,  #200 (line in Coconut source)
+    length: float  #201 (line in Coconut source)
+    ) -> float:  #202 (line in Coconut source)
+    """How much to scale the shaft by, so that all of the arrow has a length."""  #203 (line in Coconut source)
+    ends = (  #204 (line in Coconut source)
+        signorm(tangentAtStart(shaft)) * tailWidth  #205 (line in Coconut source)
+        + signorm(tangentAtEnd(shaft)) * headWidth)  #206 (line in Coconut source)
+    v = trailOffset(shaft)  #208 (line in Coconut source)
+    return max(quadForm(  #209 (line in Coconut source)
+        v.x * v.x + v.y * v.y,  #210 (line in Coconut source)
+        2 * (v.x * ends.x + v.y * ends.y),  #211 (line in Coconut source)
+        ends.x * ends.x + ends.y * ends.y - length * length),  #212 (line in Coconut source)
+        default=1)  #213 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_scale_factor)  #191 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_scale_factor)  #197 (line in Coconut source)
 
 
-@_coconut_tco  #210 (line in Coconut source)
-def arrow(length: float) -> QDiagram:  #210 (line in Coconut source)
+@_coconut_tco  #216 (line in Coconut source)
+def arrow(length: float) -> QDiagram:  #216 (line in Coconut source)
     """
     arrow :: n -> QDiagram b V2 n Any
     -- from the origin to the right
-    """  #214 (line in Coconut source)
-    return _coconut_tail_call_of(arrow_)(ArrowOpts(), length)  #215 (line in Coconut source)
+    """  #220 (line in Coconut source)
+    return _coconut_tail_call_of(arrow_)(ArrowOpts(), length)  #221 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrow)  #210 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrow)  #216 (line in Coconut source)
 
 
-@_coconut_tco  #218 (line in Coconut source)
-def arrow_(opts: ArrowOpts, length: float) -> QDiagram:  #218 (line in Coconut source)
+@_coconut_tco  #224 (line in Coconut source)
+def arrow_(opts: ArrowOpts, length: float) -> QDiagram:  #224 (line in Coconut source)
     """
     arrow' :: ArrowOpts n -> n -> QDiagram b V2 n Any
-    """  #221 (line in Coconut source)
-    shaft = toTrail(opts.arrowShaft)  #222 (line in Coconut source)
-    along = trailOffset(shaft)  #223 (line in Coconut source)
-    level = rotate(-_get_theta(along), shaft)  #224 (line in Coconut source)
+    """  #227 (line in Coconut source)
+    shaft = toTrail(opts.arrowShaft)  #228 (line in Coconut source)
+    along = trailOffset(shaft)  #229 (line in Coconut source)
+    level = rotate(-_get_theta(along), shaft)  #230 (line in Coconut source)
 # (its head and tail aren't part of the envelope, since it's not known yet how large they are)
-    return _coconut_tail_call_of(mkQD)(  #226 (line in Coconut source)
-        DelayedLeaf(_coconut_partial(_drawn_arrow, opts, level, length)),  #227 (line in Coconut source)
-        getEnvelope(at(scale(length / norm(along), level), origin)))  #228 (line in Coconut source)
+    return _coconut_tail_call_of(mkQD)(  #232 (line in Coconut source)
+        DelayedLeaf(_coconut_partial(_drawn_arrow, opts, level, length)),  #233 (line in Coconut source)
+        getEnvelope(at(scale(length / norm(along), level), origin)))  #234 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrow_)  #218 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrow_)  #224 (line in Coconut source)
 
 
-@_coconut_tco  #232 (line in Coconut source)
-def _drawn_arrow(  #232 (line in Coconut source)
-    opts: ArrowOpts,  #233 (line in Coconut source)
-    level: Trail,  #234 (line in Coconut source)
-    length: float,  #235 (line in Coconut source)
-    done: DownAnnots,  #236 (line in Coconut source)
-    globalUnit: float,  #237 (line in Coconut source)
-    normalUnit: float  #238 (line in Coconut source)
-    ) -> QDiagram:  #239 (line in Coconut source)
-    t, style = done.transformation, done.style  #240 (line in Coconut source)
-    start, end = papply(t, origin), papply(t, P(V2(length, 0)))  #241 (line in Coconut source)
-    from_measure = lambda m: fromMeasured(  #242 (line in Coconut source)
-        globalUnit, normalUnit, scaleLocal(avgScale(t), m))  #243 (line in Coconut source)
-    shaft_style = (applyStyle)(style, opts.shaftStyle.__transform__(t))  #245 (line in Coconut source)
-    line = getAttr(LineTexture, style)  #246 (line in Coconut source)
-    coloured = lambda own: fillTexture(  #247 (line in Coconut source)
-        line.x.getLineTexture, own  #248 (line in Coconut source)
-        ) if (isinstance)(line, Just) else own  #249 (line in Coconut source)
-    width = (  #250 (line in Coconut source)
-        (fromMaybe)(fromMeasured(globalUnit, normalUnit, medium),  #254 (line in Coconut source)
-        getAttr(LineWidth, unmeasureAttrs(globalUnit, normalUnit, shaft_style)).__fmap__(  #251 (line in Coconut source)
-            ((lambda _coconut_obj: _coconut_obj.getLineWidth) if TYPE_CHECKING else _coconut.operator.attrgetter("getLineWidth")))))  #252 (line in Coconut source)
-    shaft = transform(t, level)  #256 (line in Coconut source)
-    mirrored = isReflection(t)  #257 (line in Coconut source)
-    head, head_width = _end(  #258 (line in Coconut source)
-        opts.arrowHead,  #259 (line in Coconut source)
-        from_measure(opts.headLength),  #260 (line in Coconut source)
-        width,  #261 (line in Coconut source)
-        unit_X,  #262 (line in Coconut source)
-        coloured(opts.headStyle),  #263 (line in Coconut source)
-        shaft_style,  #264 (line in Coconut source)
-        mirrored)  #265 (line in Coconut source)
-    tail, tail_width = _end(  #267 (line in Coconut source)
-        opts.arrowTail,  #268 (line in Coconut source)
-        from_measure(opts.tailLength),  #269 (line in Coconut source)
-        width,  #270 (line in Coconut source)
-        unitX,  #271 (line in Coconut source)
-        coloured(opts.tailStyle),  #272 (line in Coconut source)
-        shaft_style,  #273 (line in Coconut source)
-        mirrored)  #274 (line in Coconut source)
-    before, after = (  #276 (line in Coconut source)
-        tail_width + from_measure(opts.tailGap), head_width + from_measure(opts.headGap))  #277 (line in Coconut source)
-    size = _scale_factor(shaft, before, after, norm(end.unP - start.unP))  #279 (line in Coconut source)
-    scaled = scale(size, shaft)  #280 (line in Coconut source)
-    start_angle, end_angle = (  #281 (line in Coconut source)
-        _get_theta(tangentAtStart(shaft)), _get_theta(tangentAtEnd(shaft)))  #282 (line in Coconut source)
-    return _coconut_tail_call_of((moveTo))(start,  #284 (line in Coconut source)
-        (rotate)(  #289 (line in Coconut source)
-            _get_theta(end.unP - start.unP)  #290 (line in Coconut source)
-            - _get_theta(_spine(shaft, before, after, size)),  #291 (line in Coconut source)
-        (moveOriginBy)(angleV(start_angle) * -before, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #288 (line in Coconut source)
-        ((moveTo)(P(trailOffset(scaled)), (rotate)(end_angle, head))),  #285 (line in Coconut source)
-        rotate(start_angle, tail)),  #286 (line in Coconut source)
-        applyStyle(shaft_style, stroke(at(scaled, origin)))))))  #287 (line in Coconut source)
+@_coconut_tco  #238 (line in Coconut source)
+def _drawn_arrow(  #238 (line in Coconut source)
+    opts: ArrowOpts,  #239 (line in Coconut source)
+    level: Trail,  #240 (line in Coconut source)
+    length: float,  #241 (line in Coconut source)
+    done: DownAnnots,  #242 (line in Coconut source)
+    globalUnit: float,  #243 (line in Coconut source)
+    normalUnit: float  #244 (line in Coconut source)
+    ) -> QDiagram:  #245 (line in Coconut source)
+    t, style = done.transformation, done.style  #246 (line in Coconut source)
+    start, end = papply(t, origin), papply(t, P(V2(length, 0)))  #247 (line in Coconut source)
+    from_measure = lambda m: fromMeasured(  #248 (line in Coconut source)
+        globalUnit, normalUnit, scaleLocal(avgScale(t), m))  #249 (line in Coconut source)
+    shaft_style = (applyStyle)(style, opts.shaftStyle.__transform__(t))  #251 (line in Coconut source)
+    line = getAttr(LineTexture, style)  #252 (line in Coconut source)
+    coloured = lambda own: fillTexture(  #253 (line in Coconut source)
+        line.x.getLineTexture, own  #254 (line in Coconut source)
+        ) if (isinstance)(line, Just) else own  #255 (line in Coconut source)
+    width = (  #256 (line in Coconut source)
+        (fromMaybe)(fromMeasured(globalUnit, normalUnit, medium),  #260 (line in Coconut source)
+        getAttr(LineWidth, unmeasureAttrs(globalUnit, normalUnit, shaft_style)).__fmap__(  #257 (line in Coconut source)
+            ((lambda _coconut_obj: _coconut_obj.getLineWidth) if TYPE_CHECKING else _coconut.operator.attrgetter("getLineWidth")))))  #258 (line in Coconut source)
+    shaft = transform(t, level)  #262 (line in Coconut source)
+    mirrored = isReflection(t)  #263 (line in Coconut source)
+    head, head_width = _end(  #264 (line in Coconut source)
+        opts.arrowHead,  #265 (line in Coconut source)
+        from_measure(opts.headLength),  #266 (line in Coconut source)
+        width,  #267 (line in Coconut source)
+        unit_X,  #268 (line in Coconut source)
+        coloured(opts.headStyle),  #269 (line in Coconut source)
+        shaft_style,  #270 (line in Coconut source)
+        mirrored)  #271 (line in Coconut source)
+    tail, tail_width = _end(  #273 (line in Coconut source)
+        opts.arrowTail,  #274 (line in Coconut source)
+        from_measure(opts.tailLength),  #275 (line in Coconut source)
+        width,  #276 (line in Coconut source)
+        unitX,  #277 (line in Coconut source)
+        coloured(opts.tailStyle),  #278 (line in Coconut source)
+        shaft_style,  #279 (line in Coconut source)
+        mirrored)  #280 (line in Coconut source)
+    before, after = (  #282 (line in Coconut source)
+        tail_width + from_measure(opts.tailGap), head_width + from_measure(opts.headGap))  #283 (line in Coconut source)
+    size = _scale_factor(shaft, before, after, norm(end.unP - start.unP))  #285 (line in Coconut source)
+    scaled = scale(size, shaft)  #286 (line in Coconut source)
+    start_angle, end_angle = (  #287 (line in Coconut source)
+        _get_theta(tangentAtStart(shaft)), _get_theta(tangentAtEnd(shaft)))  #288 (line in Coconut source)
+    return _coconut_tail_call_of((moveTo))(start,  #290 (line in Coconut source)
+        (rotate)(  #295 (line in Coconut source)
+            _get_theta(end.unP - start.unP)  #296 (line in Coconut source)
+            - _get_theta(_spine(shaft, before, after, size)),  #297 (line in Coconut source)
+        (moveOriginBy)(angleV(start_angle) * -before, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(  #294 (line in Coconut source)
+        ((moveTo)(P(trailOffset(scaled)), (rotate)(end_angle, head))),  #291 (line in Coconut source)
+        rotate(start_angle, tail)),  #292 (line in Coconut source)
+        applyStyle(shaft_style, stroke(at(scaled, origin)))))))  #293 (line in Coconut source)
 
 
 # between places:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_drawn_arrow)  #232 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_drawn_arrow)  #238 (line in Coconut source)
 
 
-@_coconut_tco  #300 (line in Coconut source)
-def arrowBetween(start: Point, end: Point) -> QDiagram:  #300 (line in Coconut source)
+@_coconut_tco  #306 (line in Coconut source)
+def arrowBetween(start: Point, end: Point) -> QDiagram:  #306 (line in Coconut source)
     """
     arrowBetween :: Point V2 n -> Point V2 n -> QDiagram b V2 n Any
-    """  #303 (line in Coconut source)
-    return _coconut_tail_call_of(arrowBetween_)(ArrowOpts(), start, end)  #304 (line in Coconut source)
+    """  #309 (line in Coconut source)
+    return _coconut_tail_call_of(arrowBetween_)(ArrowOpts(), start, end)  #310 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowBetween)  #300 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowBetween)  #306 (line in Coconut source)
 
 
-@_coconut_tco  #307 (line in Coconut source)
-def arrowBetween_(opts: ArrowOpts, start: Point, end: Point) -> QDiagram:  #307 (line in Coconut source)
+@_coconut_tco  #313 (line in Coconut source)
+def arrowBetween_(opts: ArrowOpts, start: Point, end: Point) -> QDiagram:  #313 (line in Coconut source)
     """
     arrowBetween' :: ArrowOpts n -> Point V2 n -> Point V2 n -> QDiagram b V2 n Any
-    """  #310 (line in Coconut source)
-    return _coconut_tail_call_of(arrowAt_)(opts, start, end.unP - start.unP)  #311 (line in Coconut source)
+    """  #316 (line in Coconut source)
+    return _coconut_tail_call_of(arrowAt_)(opts, start, end.unP - start.unP)  #317 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowBetween_)  #307 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowBetween_)  #313 (line in Coconut source)
 
 
-@_coconut_tco  #314 (line in Coconut source)
-def arrowAt(start: Point, v: Vector) -> QDiagram:  #314 (line in Coconut source)
+@_coconut_tco  #320 (line in Coconut source)
+def arrowAt(start: Point, v: Vector) -> QDiagram:  #320 (line in Coconut source)
     """
     arrowAt :: Point V2 n -> V2 n -> QDiagram b V2 n Any
-    """  #317 (line in Coconut source)
-    return _coconut_tail_call_of(arrowAt_)(ArrowOpts(), start, v)  #318 (line in Coconut source)
+    """  #323 (line in Coconut source)
+    return _coconut_tail_call_of(arrowAt_)(ArrowOpts(), start, v)  #324 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowAt)  #314 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowAt)  #320 (line in Coconut source)
 
 
-@_coconut_tco  #321 (line in Coconut source)
-def arrowAt_(opts: ArrowOpts, start: Point, v: Vector) -> QDiagram:  #321 (line in Coconut source)
+@_coconut_tco  #327 (line in Coconut source)
+def arrowAt_(opts: ArrowOpts, start: Point, v: Vector) -> QDiagram:  #327 (line in Coconut source)
     """
     arrowAt' :: ArrowOpts n -> Point V2 n -> V2 n -> QDiagram b V2 n Any
-    """  #324 (line in Coconut source)
-    return _coconut_tail_call_of((moveTo))(start,  #325 (line in Coconut source)
-        (rotate)(_get_theta(v),  #327 (line in Coconut source)
-        arrow_(opts, norm(v))))  #326 (line in Coconut source)
+    """  #330 (line in Coconut source)
+    return _coconut_tail_call_of((moveTo))(start,  #331 (line in Coconut source)
+        (rotate)(_get_theta(v),  #333 (line in Coconut source)
+        arrow_(opts, norm(v))))  #332 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowAt_)  #321 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowAt_)  #327 (line in Coconut source)
 
 
-@_coconut_tco  #332 (line in Coconut source)
-def arrowV(v: Vector) -> QDiagram:  #332 (line in Coconut source)
+@_coconut_tco  #338 (line in Coconut source)
+def arrowV(v: Vector) -> QDiagram:  #338 (line in Coconut source)
     """
     arrowV :: V2 n -> QDiagram b V2 n Any
     -- from the origin
-    """  #336 (line in Coconut source)
-    return _coconut_tail_call_of(arrowAt)(origin, v)  #337 (line in Coconut source)
+    """  #342 (line in Coconut source)
+    return _coconut_tail_call_of(arrowAt)(origin, v)  #343 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowV)  #332 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowV)  #338 (line in Coconut source)
 
 
-@_coconut_tco  #340 (line in Coconut source)
-def arrowV_(opts: ArrowOpts, v: Vector) -> QDiagram:  #340 (line in Coconut source)
+@_coconut_tco  #346 (line in Coconut source)
+def arrowV_(opts: ArrowOpts, v: Vector) -> QDiagram:  #346 (line in Coconut source)
     """
     arrowV' :: ArrowOpts n -> V2 n -> QDiagram b V2 n Any
-    """  #343 (line in Coconut source)
-    return _coconut_tail_call_of(arrowAt_)(opts, origin, v)  #344 (line in Coconut source)
+    """  #349 (line in Coconut source)
+    return _coconut_tail_call_of(arrowAt_)(opts, origin, v)  #350 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowV_)  #340 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowV_)  #346 (line in Coconut source)
 
 
-@_coconut_tco  #347 (line in Coconut source)
-def arrowFromLocatedTrail(trail: T.Any) -> QDiagram:  #347 (line in Coconut source)
+@_coconut_tco  #353 (line in Coconut source)
+def arrowFromLocatedTrail(trail: T.Any) -> QDiagram:  #353 (line in Coconut source)
     """
     arrowFromLocatedTrail :: Located (Trail V2 n) -> QDiagram b V2 n Any
     -- along a trail
-    """  #351 (line in Coconut source)
-    return _coconut_tail_call_of(arrowFromLocatedTrail_)(ArrowOpts(), trail)  #352 (line in Coconut source)
+    """  #357 (line in Coconut source)
+    return _coconut_tail_call_of(arrowFromLocatedTrail_)(ArrowOpts(), trail)  #358 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowFromLocatedTrail)  #347 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowFromLocatedTrail)  #353 (line in Coconut source)
 
 
-@_coconut_tco  #355 (line in Coconut source)
-def arrowFromLocatedTrail_(opts: ArrowOpts, trail: T.Any) -> QDiagram:  #355 (line in Coconut source)
+@_coconut_tco  #361 (line in Coconut source)
+def arrowFromLocatedTrail_(opts: ArrowOpts, trail: T.Any) -> QDiagram:  #361 (line in Coconut source)
     """
     arrowFromLocatedTrail' :: ArrowOpts n -> Located (Trail V2 n) -> QDiagram b V2 n Any
-    """  #358 (line in Coconut source)
-    located = toLocTrail(trail)  #359 (line in Coconut source)
-    return _coconut_tail_call_of(arrowBetween_)(  #360 (line in Coconut source)
-        opts._replace(arrowShaft=located.unLoc), atStart(located), atEnd(located))  #361 (line in Coconut source)
+    """  #364 (line in Coconut source)
+    located = toLocTrail(trail)  #365 (line in Coconut source)
+    return _coconut_tail_call_of(arrowBetween_)(  #366 (line in Coconut source)
+        opts._replace(arrowShaft=located.unLoc), atStart(located), atEnd(located))  #367 (line in Coconut source)
 
 
 # between names:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowFromLocatedTrail_)  #355 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(arrowFromLocatedTrail_)  #361 (line in Coconut source)
 
 
-@_coconut_tco  #368 (line in Coconut source)
-def _connected(  #368 (line in Coconut source)
-    opts: ArrowOpts,  #369 (line in Coconut source)
-    ends: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[Point, Point])],  #370 (line in Coconut source)
-    n1: T.Any,  #371 (line in Coconut source)
-    n2: T.Any,  #372 (line in Coconut source)
-    d: QDiagram  #373 (line in Coconut source)
-    ) -> QDiagram:  #374 (line in Coconut source)
-    return _coconut_tail_call_of(withName)(  #375 (line in Coconut source)
-        n1,  #376 (line in Coconut source)
-        lambda sub1, d1: withName(  #377 (line in Coconut source)
-            n2, lambda sub2, d2: atop(arrowBetween_(opts, *ends(sub1, sub2)), d2), d1),  #378 (line in Coconut source)
-        d)  #380 (line in Coconut source)
+@_coconut_tco  #374 (line in Coconut source)
+def _connected(  #374 (line in Coconut source)
+    opts: ArrowOpts,  #375 (line in Coconut source)
+    ends: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[Point, Point])],  #376 (line in Coconut source)
+    n1: T.Any,  #377 (line in Coconut source)
+    n2: T.Any,  #378 (line in Coconut source)
+    d: QDiagram  #379 (line in Coconut source)
+    ) -> QDiagram:  #380 (line in Coconut source)
+    return _coconut_tail_call_of(withName)(  #381 (line in Coconut source)
+        n1,  #382 (line in Coconut source)
+        lambda sub1, d1: withName(  #383 (line in Coconut source)
+            n2, lambda sub2, d2: atop(arrowBetween_(opts, *ends(sub1, sub2)), d2), d1),  #384 (line in Coconut source)
+        d)  #386 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_connected)  #368 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_connected)  #374 (line in Coconut source)
 
 
-@_coconut_tco  #384 (line in Coconut source)
-def connect(n1: T.Any, n2: T.Any, d: QDiagram) -> QDiagram:  #384 (line in Coconut source)
+@_coconut_tco  #390 (line in Coconut source)
+def connect(n1: T.Any, n2: T.Any, d: QDiagram) -> QDiagram:  #390 (line in Coconut source)
     """
     connect :: (IsName n1, IsName n2) => n1 -> n2 -> QDiagram b V2 n Any -> QDiagram b V2 n Any
     -- from the origin of what has one name to the origin of another
-    """  #388 (line in Coconut source)
-    return _coconut_tail_call_of(connect_)(ArrowOpts(), n1, n2, d)  #389 (line in Coconut source)
+    """  #394 (line in Coconut source)
+    return _coconut_tail_call_of(connect_)(ArrowOpts(), n1, n2, d)  #395 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(connect)  #384 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(connect)  #390 (line in Coconut source)
 
 
-@_coconut_tco  #392 (line in Coconut source)
-def connect_(opts: ArrowOpts, n1: T.Any, n2: T.Any, d: QDiagram) -> QDiagram:  #392 (line in Coconut source)
+@_coconut_tco  #398 (line in Coconut source)
+def connect_(opts: ArrowOpts, n1: T.Any, n2: T.Any, d: QDiagram) -> QDiagram:  #398 (line in Coconut source)
     """
     connect'
         :: (IsName n1, IsName n2) => ArrowOpts n -> n1 -> n2 -> QDiagram b V2 n Any -> QDiagram b V2 n Any
-    """  #396 (line in Coconut source)
-    return _coconut_tail_call_of(_connected)(opts, lambda x, y: (location(x), location(y)), n1, n2, d)  #397 (line in Coconut source)
+    """  #402 (line in Coconut source)
+    return _coconut_tail_call_of(_connected)(opts, lambda x, y: (location(x), location(y)), n1, n2, d)  #403 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(connect_)  #392 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(connect_)  #398 (line in Coconut source)
 
 
-@_coconut_tco  #400 (line in Coconut source)
-def connectPerim(n1: T.Any, n2: T.Any, a1: Angle, a2: Angle, d: QDiagram) -> QDiagram:  #400 (line in Coconut source)
+@_coconut_tco  #406 (line in Coconut source)
+def connectPerim(n1: T.Any, n2: T.Any, a1: Angle, a2: Angle, d: QDiagram) -> QDiagram:  #406 (line in Coconut source)
     """
     connectPerim
         :: (IsName n1, IsName n2) => n1 -> n2 -> Angle n -> Angle n -> QDiagram b V2 n Any -> QDiagram b V2 n Any
     -- from the edge of one, at an angle from its origin, to the edge of another
-    """  #405 (line in Coconut source)
-    return _coconut_tail_call_of(connectPerim_)(ArrowOpts(), n1, n2, a1, a2, d)  #406 (line in Coconut source)
+    """  #411 (line in Coconut source)
+    return _coconut_tail_call_of(connectPerim_)(ArrowOpts(), n1, n2, a1, a2, d)  #412 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(connectPerim)  #400 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(connectPerim)  #406 (line in Coconut source)
 
 
-@_coconut_tco  #409 (line in Coconut source)
-def connectPerim_(  #409 (line in Coconut source)
-    opts: ArrowOpts,  #410 (line in Coconut source)
-    n1: T.Any,  #411 (line in Coconut source)
-    n2: T.Any,  #412 (line in Coconut source)
-    a1: Angle,  #413 (line in Coconut source)
-    a2: Angle,  #414 (line in Coconut source)
-    d: QDiagram  #415 (line in Coconut source)
-    ) -> QDiagram:  #416 (line in Coconut source)
+@_coconut_tco  #415 (line in Coconut source)
+def connectPerim_(  #415 (line in Coconut source)
+    opts: ArrowOpts,  #416 (line in Coconut source)
+    n1: T.Any,  #417 (line in Coconut source)
+    n2: T.Any,  #418 (line in Coconut source)
+    a1: Angle,  #419 (line in Coconut source)
+    a2: Angle,  #420 (line in Coconut source)
+    d: QDiagram  #421 (line in Coconut source)
+    ) -> QDiagram:  #422 (line in Coconut source)
     """
     connectPerim'
         :: (IsName n1, IsName n2)
         => ArrowOpts n -> n1 -> n2 -> Angle n -> Angle n -> QDiagram b V2 n Any -> QDiagram b V2 n Any
-    """  #421 (line in Coconut source)
-    edge = lambda sub, a: fromMaybe(location(sub), maxTraceP(location(sub), angleV(a), sub))  #422 (line in Coconut source)
-    return _coconut_tail_call_of(_connected)(opts, lambda x, y: (edge(x, a1), edge(y, a2)), n1, n2, d)  #423 (line in Coconut source)
+    """  #427 (line in Coconut source)
+    edge = lambda sub, a: fromMaybe(location(sub), maxTraceP(location(sub), angleV(a), sub))  #428 (line in Coconut source)
+    return _coconut_tail_call_of(_connected)(opts, lambda x, y: (edge(x, a1), edge(y, a2)), n1, n2, d)  #429 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(connectPerim_)  #409 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(connectPerim_)  #415 (line in Coconut source)
 
 
-@_coconut_tco  #426 (line in Coconut source)
-def connectOutside(n1: T.Any, n2: T.Any, d: QDiagram) -> QDiagram:  #426 (line in Coconut source)
+@_coconut_tco  #432 (line in Coconut source)
+def connectOutside(n1: T.Any, n2: T.Any, d: QDiagram) -> QDiagram:  #432 (line in Coconut source)
     """
     connectOutside :: (IsName n1, IsName n2) => n1 -> n2 -> QDiagram b V2 n Any -> QDiagram b V2 n Any
     -- on the line between their origins, but only from edge to edge
-    """  #430 (line in Coconut source)
-    return _coconut_tail_call_of(connectOutside_)(ArrowOpts(), n1, n2, d)  #431 (line in Coconut source)
+    """  #436 (line in Coconut source)
+    return _coconut_tail_call_of(connectOutside_)(ArrowOpts(), n1, n2, d)  #437 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(connectOutside)  #426 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(connectOutside)  #432 (line in Coconut source)
 
 
-@_coconut_tco  #434 (line in Coconut source)
-def connectOutside_(opts: ArrowOpts, n1: T.Any, n2: T.Any, d: QDiagram) -> QDiagram:  #434 (line in Coconut source)
+@_coconut_tco  #440 (line in Coconut source)
+def connectOutside_(opts: ArrowOpts, n1: T.Any, n2: T.Any, d: QDiagram) -> QDiagram:  #440 (line in Coconut source)
     """
     connectOutside'
         :: (IsName n1, IsName n2) => ArrowOpts n -> n1 -> n2 -> QDiagram b V2 n Any -> QDiagram b V2 n Any
-    """  #438 (line in Coconut source)
+    """  #444 (line in Coconut source)
 
-    def ends(x: T.Any, y: T.Any) -> (_coconut.typing.Tuple[Point, Point]):  #440 (line in Coconut source)
-        start, end = location(x), location(y)  #441 (line in Coconut source)
-        v = end.unP - start.unP  #442 (line in Coconut source)
-        middle = P(start.unP + v * 0.5)  #443 (line in Coconut source)
-        return (  #444 (line in Coconut source)
-            fromMaybe(start, traceP(middle, -v, x)), fromMaybe(end, traceP(middle, v, y)))  #445 (line in Coconut source)
+    def ends(x: T.Any, y: T.Any) -> (_coconut.typing.Tuple[Point, Point]):  #446 (line in Coconut source)
+        start, end = location(x), location(y)  #447 (line in Coconut source)
+        v = end.unP - start.unP  #448 (line in Coconut source)
+        middle = P(start.unP + v * 0.5)  #449 (line in Coconut source)
+        return (  #450 (line in Coconut source)
+            fromMaybe(start, traceP(middle, -v, x)), fromMaybe(end, traceP(middle, v, y)))  #451 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ends, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut, "Point": lambda: Point})  #440 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(_connected)(opts, ends, n1, n2, d)  #448 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ends, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut, "Point": lambda: Point})  #446 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(connectOutside_)  #434 (line in Coconut source)
+    return _coconut_tail_call_of(_connected)(opts, ends, n1, n2, d)  #454 (line in Coconut source)
 
 
-__all__ = [  #451 (line in Coconut source)
-    "arrow",  #452 (line in Coconut source)
-    "arrow_",  #453 (line in Coconut source)
-    "arrowAt",  #454 (line in Coconut source)
-    "arrowAt_",  #455 (line in Coconut source)
-    "arrowBetween",  #456 (line in Coconut source)
-    "arrowBetween_",  #457 (line in Coconut source)
-    "arrowV",  #458 (line in Coconut source)
-    "arrowV_",  #459 (line in Coconut source)
-    "arrowFromLocatedTrail",  #460 (line in Coconut source)
-    "arrowFromLocatedTrail_",  #461 (line in Coconut source)
-    "connect",  #462 (line in Coconut source)
-    "connect_",  #463 (line in Coconut source)
-    "connectPerim",  #464 (line in Coconut source)
-    "connectPerim_",  #465 (line in Coconut source)
-    "connectOutside",  #466 (line in Coconut source)
-    "connectOutside_",  #467 (line in Coconut source)
-    "ArrowOpts",  #468 (line in Coconut source)
-    "arrowHead",  #469 (line in Coconut source)
-    "arrowTail",  #470 (line in Coconut source)
-    "arrowShaft",  #471 (line in Coconut source)
-    "headGap",  #472 (line in Coconut source)
-    "tailGap",  #473 (line in Coconut source)
-    "gaps",  #474 (line in Coconut source)
-    "gap",  #475 (line in Coconut source)
-    "headTexture",  #476 (line in Coconut source)
-    "headStyle",  #477 (line in Coconut source)
-    "headLength",  #478 (line in Coconut source)
-    "tailTexture",  #479 (line in Coconut source)
-    "tailStyle",  #480 (line in Coconut source)
-    "tailLength",  #481 (line in Coconut source)
-    "lengths",  #482 (line in Coconut source)
-    "shaftTexture",  #483 (line in Coconut source)
-    "shaftStyle",  #484 (line in Coconut source)
-    "straightShaft"]  #485 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(connectOutside_)  #440 (line in Coconut source)
+
+
+__all__ = [  #457 (line in Coconut source)
+    "arrow",  #458 (line in Coconut source)
+    "arrow_",  #459 (line in Coconut source)
+    "arrowAt",  #460 (line in Coconut source)
+    "arrowAt_",  #461 (line in Coconut source)
+    "arrowBetween",  #462 (line in Coconut source)
+    "arrowBetween_",  #463 (line in Coconut source)
+    "arrowV",  #464 (line in Coconut source)
+    "arrowV_",  #465 (line in Coconut source)
+    "arrowFromLocatedTrail",  #466 (line in Coconut source)
+    "arrowFromLocatedTrail_",  #467 (line in Coconut source)
+    "connect",  #468 (line in Coconut source)
+    "connect_",  #469 (line in Coconut source)
+    "connectPerim",  #470 (line in Coconut source)
+    "connectPerim_",  #471 (line in Coconut source)
+    "connectOutside",  #472 (line in Coconut source)
+    "connectOutside_",  #473 (line in Coconut source)
+    "ArrowOpts",  #474 (line in Coconut source)
+    "arrowHead",  #475 (line in Coconut source)
+    "arrowTail",  #476 (line in Coconut source)
+    "arrowShaft",  #477 (line in Coconut source)
+    "headGap",  #478 (line in Coconut source)
+    "tailGap",  #479 (line in Coconut source)
+    "gaps",  #480 (line in Coconut source)
+    "gap",  #481 (line in Coconut source)
+    "headTexture",  #482 (line in Coconut source)
+    "headStyle",  #483 (line in Coconut source)
+    "headLength",  #484 (line in Coconut source)
+    "tailTexture",  #485 (line in Coconut source)
+    "tailStyle",  #486 (line in Coconut source)
+    "tailLength",  #487 (line in Coconut source)
+    "lengths",  #488 (line in Coconut source)
+    "shaftTexture",  #489 (line in Coconut source)
+    "shaftStyle",  #490 (line in Coconut source)
+    "straightShaft"]  #491 (line in Coconut source)

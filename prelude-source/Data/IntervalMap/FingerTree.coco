@@ -156,7 +156,14 @@ def fromList[V <: Ord, A](items: (Interval[V]; A)$[]) -> IntervalMap[V, A] =
     fromList(items) is a map with each of items, a list of intervals and
     values (which isn't in the Haskell package either)
     """
-    items |> filter$(def ((i, _)) => i.low <= i.high) |> sorted$(key=.[0]) |> starmap$(_Entry) |> F.fromList |> IntervalMap
+    (
+        items
+        |> filter$(def ((i, _)) => i.low <= i.high)
+        |> sorted$(key=.[0])
+        |> starmap$(_Entry)
+        |> F.fromList
+        |> IntervalMap
+    )
 
 
 def union_[V, A, B](
@@ -191,7 +198,10 @@ case def _merge:
                 return _merge(F.append(done, before), after, first, not favor_first)
 
 
-def intersections[V, A](i: Interval[V], m: IntervalMap[V, A]) -> T.List[(Interval[V]; A)] =
+def intersections[V, A](
+    i: Interval[V],
+    m: IntervalMap[V, A],
+) -> T.List[(Interval[V]; A)] =
     """
     intersections :: Ord v => Interval v -> IntervalMap v a -> [(Interval v, a)]
     -- every interval that has a point in common with i
@@ -237,7 +247,9 @@ def bounds[V](m: IntervalMap[V, T.Any]) -> Maybe[Interval[V]] =
         case _ = nothing
 
 
-def leastView[V, A](m: IntervalMap[V, A]) -> Maybe[((Interval[V]; A); IntervalMap[V, A])] =
+def leastView[V, A](
+    m: IntervalMap[V, A],
+) -> Maybe[((Interval[V]; A); IntervalMap[V, A])] =
     """
     leastView :: Ord v => IntervalMap v a -> Maybe ((Interval v, a), IntervalMap v a)
     -- the first interval and its value, and the rest of the map
@@ -247,7 +259,10 @@ def leastView[V, A](m: IntervalMap[V, A]) -> Maybe[((Interval[V]; A); IntervalMa
         case _ = nothing
 
 
-def splitAfter[V, A](x: V, m: IntervalMap[V, A]) -> (IntervalMap[V, A]; IntervalMap[V, A]) =
+def splitAfter[V, A](
+    x: V,
+    m: IntervalMap[V, A],
+) -> (IntervalMap[V, A]; IntervalMap[V, A]) =
     """
     splitAfter :: Ord v => v -> IntervalMap v a -> (IntervalMap v a, IntervalMap v a)
     -- the intervals that start by x, and those that start after it

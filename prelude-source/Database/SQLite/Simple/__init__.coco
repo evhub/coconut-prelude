@@ -527,7 +527,8 @@ def _transaction[A](
     action: IO[A],
 ) -> IO[A] =
     mask(restore => execute_(conn, begin) `seqM` (
-        (restore(action) `bind` (x => execute_(conn, commit) |> fmap$(const(x)))) `onException` undo
+        (restore(action) `bind` (x => execute_(conn, commit) |> fmap$(const(x))))
+        `onException` undo
     )) where:
         # (some errors have already rolled everything back)
         undo = IO(() => conn.connectionHandle.in_transaction) `bind` (
@@ -585,7 +586,13 @@ def withSavepoint[A](conn: Connection, action: IO[A]) -> IO[A] =
 
 
 def _savepoint[A](conn: Connection, action: IO[A], n: int) -> IO[A] =
-    _transaction(conn, f"SAVEPOINT {name}", f"RELEASE {name}", [f"ROLLBACK TO {name}", f"RELEASE {name}"], action) where:
+    _transaction(
+        conn,
+        f"SAVEPOINT {name}",
+        f"RELEASE {name}",
+        [f"ROLLBACK TO {name}", f"RELEASE {name}"],
+        action,
+    ) where:
         name = f"sqlite_simple_savepoint_{n}"
 
 

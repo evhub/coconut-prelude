@@ -129,7 +129,9 @@ case def _shown_span:
 
 
 def _hunk_lines(pretty: T.Any -> str, hunk: T.Any) -> T.List[str] =
-    [f"@@ -{_shown_span(olds)} +{_shown_span(news)} @@"] + [line for run in hunk for line in _shown_run(pretty, run)] where:
+    [f"@@ -{_shown_span(olds)} +{_shown_span(news)} @@"] + [
+        line for run in hunk for line in _shown_run(pretty, run)
+    ] where:
         olds = [
             x.number for run in hunk if not run `isinstance` Second for x in run.first
         ]

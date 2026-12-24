@@ -50,7 +50,10 @@ def _palette(colors: _Color[]) -> Image[PixelRGB8] = Image(
 )
 
 
-def palettize(options: PaletteOptions, img: Image[PixelRGB8]) -> (Image[Pixel8]; Image[PixelRGB8]):
+def palettize(
+    options: PaletteOptions,
+    img: Image[PixelRGB8],
+) -> (Image[Pixel8]; Image[PixelRGB8]):
     """
     palettize :: PaletteOptions -> Image PixelRGB8 -> (Image Pixel8, Palette)
     -- an image of indices into the palette (images whose colors all fit in one
@@ -70,7 +73,11 @@ def palettize(options: PaletteOptions, img: Image[PixelRGB8]) -> (Image[Pixel8];
     )
 
 
-def _indexed(img: Image[T.Any], pixels: T.List[_Color], colors: _Color[]) -> (Image[Pixel8]; Image[PixelRGB8]):
+def _indexed(
+    img: Image[T.Any],
+    pixels: T.List[_Color],
+    colors: _Color[],
+) -> (Image[Pixel8]; Image[PixelRGB8]):
     found = _nearest(set(pixels), colors)
     return (
         Image(
@@ -135,7 +142,12 @@ def _uniform_colors(most: int) -> T.List[_Color]:
     return [(x, y, z) for x, y, z in cartesian_product(*steps)]
 
 
-data _Cluster(size: float, mean: (float; float; float), widest: int, colors: T.List[_Color]):
+data _Cluster(
+    size: float,
+    mean: (float; float; float),
+    widest: int,
+    colors: T.List[_Color],
+):
     """Colors that will be one, their mean, and which component they differ the most in."""
 
 
@@ -174,7 +186,10 @@ def _mean_colors(most: int, pixels: T.List[_Color]) -> T.List[_Color]:
     )
 
 
-def palettizeWithAlpha(frames: (int; Image[PixelRGBA8])$[], dispose: GifDisposalMethod) -> T.List[GifFrame] =
+def palettizeWithAlpha(
+    frames: (int; Image[PixelRGBA8])$[],
+    dispose: GifDisposalMethod,
+) -> T.List[GifFrame] =
     """
     palettizeWithAlpha :: [(GifDelay, Image PixelRGBA8)] -> GifDisposalMethod -> [GifFrame]
     -- each with a palette of its own, and one color that isn't drawn, for the

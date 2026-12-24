@@ -49,7 +49,10 @@ def _reading[K, V, A](func: LRU[K, V] -> A, cache: AtomicLRU[K, V]) -> IO[A] =
     readMVar(cache.mvar).__fmap__(func)
 
 
-def _changing[K, V, A](func: LRU[K, V] -> (LRU[K, V]; A), cache: AtomicLRU[K, V]) -> IO[A] =
+def _changing[K, V, A](
+    func: LRU[K, V] -> (LRU[K, V]; A),
+    cache: AtomicLRU[K, V],
+) -> IO[A] =
     modifyMVar(cache.mvar, func ..> pure)
 
 

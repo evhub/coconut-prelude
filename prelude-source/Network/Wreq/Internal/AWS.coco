@@ -77,7 +77,12 @@ def signRequestFull(
     )
 
 
-def _canonical(service: bytes, req: Request, headers: (bytes; bytes)[], body_hash: bytes) -> bytes =
+def _canonical(
+    service: bytes,
+    req: Request,
+    headers: (bytes; bytes)[],
+    body_hash: bytes,
+) -> bytes =
     """Everything about a request that's signed."""
     b"\n".join((
         req.method,

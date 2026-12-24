@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb6567054
+# __coconut_hash__ = 0x59e115ce
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Data/Bimap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -63,7 +63,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -236,7 +236,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #73 (l
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #76 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #76 (line in Coconut source)
 
-@_coconut_tco  #76 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
 def twist(bi: Bimap[_coconut_typevar_A_1, _coconut_typevar_B_1]) -> Bimap[_coconut_typevar_B_1, _coconut_typevar_A_1]:  #76 (line in Coconut source)
     """
     twist :: Bimap a b -> Bimap b a
@@ -350,7 +350,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(pairNotMember)  #145 (line in C
 
 _coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #152 (line in Coconut source)
 
-@_coconut_tco  #152 (line in Coconut source)
+@_coconut_tco  #156 (line in Coconut source)
 def lookup(x: T.Any, bi: Bimap[T.Any, _coconut_typevar_B_3]) -> Maybe[_coconut_typevar_B_3]:  #152 (line in Coconut source)
     """
     lookup :: (Ord a, Ord b) => a -> Bimap a b -> Maybe b
@@ -364,7 +364,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookup)  #152 (line in Coconut 
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #160 (line in Coconut source)
 
-@_coconut_tco  #160 (line in Coconut source)
+@_coconut_tco  #163 (line in Coconut source)
 def lookupR(y: T.Any, bi: Bimap[_coconut_typevar_A_3, T.Any]) -> Maybe[_coconut_typevar_A_3]:  #160 (line in Coconut source)
     """
     lookupR :: (Ord a, Ord b) => b -> Bimap a b -> Maybe a
@@ -397,7 +397,7 @@ if TYPE_CHECKING:  #167 (line in Coconut source)
         raise _coconut.NotImplementedError  #167 (line in Coconut source)
 else:  #167 (line in Coconut source)
     @_coconut_tco  #167 (line in Coconut source)
-    @_coconut_match_params('3 side, op, key', {"side": 'str', "op": 'str', "key": 'Maybe[T.Any]', "return": 'T.Any'})  #168 (line in Coconut source)
+    @_coconut_match_params('3 side, op, key', {"side": 'str', "op": 'str', "key": 'Maybe[T.Any]', "return": 'T.Any'})  #167 (line in Coconut source)
     def _found(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #167 (line in Coconut source)
 
         _coconut_match_check_0 = False  # type: _coconut.bool  #167 (line in Coconut source)
@@ -437,7 +437,7 @@ else:  #167 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #167 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _found:', _coconut_match_args, _coconut_match_kwargs)  #167 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _found', _coconut_match_args, _coconut_match_kwargs)  #167 (line in Coconut source)
 
 
 
@@ -471,7 +471,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U21_U3f_U3e)  #181 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #191 (line in Coconut source)
 _coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #191 (line in Coconut source)
 
-@_coconut_tco  #191 (line in Coconut source)
+@_coconut_tco  #194 (line in Coconut source)
 def singleton(x: _coconut_typevar_A_4, y: _coconut_typevar_B_4) -> Bimap[_coconut_typevar_A_4, _coconut_typevar_B_4]:  #191 (line in Coconut source)
     """
     singleton :: a -> b -> Bimap a b
@@ -485,7 +485,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #191 (line in Cocon
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #198 (line in Coconut source)
 _coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #198 (line in Coconut source)
 
-@_coconut_tco  #198 (line in Coconut source)
+@_coconut_tco  #202 (line in Coconut source)
 def insert(x: _coconut_typevar_A_5, y: _coconut_typevar_B_5, bi: Bimap[_coconut_typevar_A_5, _coconut_typevar_B_5]) -> Bimap[_coconut_typevar_A_5, _coconut_typevar_B_5]:  #198 (line in Coconut source)
     """
     insert :: (Ord a, Ord b) => a -> b -> Bimap a b -> Bimap a b
@@ -510,7 +510,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_added)  #211 (line in Coconut 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #215 (line in Coconut source)
 _coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #215 (line in Coconut source)
 
-@_coconut_tco  #215 (line in Coconut source)
+@_coconut_tco  #219 (line in Coconut source)
 def tryInsert(x: _coconut_typevar_A_6, y: _coconut_typevar_B_6, bi: Bimap[_coconut_typevar_A_6, _coconut_typevar_B_6]) -> Bimap[_coconut_typevar_A_6, _coconut_typevar_B_6]:  #215 (line in Coconut source)
     """
     tryInsert :: (Ord a, Ord b) => a -> b -> Bimap a b -> Bimap a b
@@ -527,7 +527,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryInsert)  #215 (line in Cocon
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #223 (line in Coconut source)
 _coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #223 (line in Coconut source)
 
-@_coconut_tco  #223 (line in Coconut source)
+@_coconut_tco  #227 (line in Coconut source)
 def delete(x: T.Any, bi: Bimap[_coconut_typevar_A_7, _coconut_typevar_B_7]) -> Bimap[_coconut_typevar_A_7, _coconut_typevar_B_7]:  #223 (line in Coconut source)
     """
     delete :: (Ord a, Ord b) => a -> Bimap a b -> Bimap a b
@@ -544,7 +544,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(delete)  #223 (line in Coconut 
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #235 (line in Coconut source)
 _coconut_typevar_B_8 = _coconut.typing.TypeVar("_coconut_typevar_B_8", infer_variance=True)  #235 (line in Coconut source)
 
-@_coconut_tco  #235 (line in Coconut source)
+@_coconut_tco  #238 (line in Coconut source)
 def deleteR(y: T.Any, bi: Bimap[_coconut_typevar_A_8, _coconut_typevar_B_8]) -> Bimap[_coconut_typevar_A_8, _coconut_typevar_B_8]:  #235 (line in Coconut source)
     """
     deleteR :: (Ord a, Ord b) => b -> Bimap a b -> Bimap a b
@@ -558,7 +558,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteR)  #235 (line in Coconut
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #242 (line in Coconut source)
 _coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #242 (line in Coconut source)
 
-@_coconut_tco  #242 (line in Coconut source)
+@_coconut_tco  #246 (line in Coconut source)
 def adjust(func: _coconut.typing.Callable[[_coconut_typevar_B_9], _coconut_typevar_B_9], x: T.Any, bi: Bimap[_coconut_typevar_A_9, _coconut_typevar_B_9]) -> Bimap[_coconut_typevar_A_9, _coconut_typevar_B_9]:  #242 (line in Coconut source)
     """
     adjust :: (Ord a, Ord b) => (b -> b) -> a -> Bimap a b -> Bimap a b
@@ -573,7 +573,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjust)  #242 (line in Coconut 
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #250 (line in Coconut source)
 _coconut_typevar_B_10 = _coconut.typing.TypeVar("_coconut_typevar_B_10", infer_variance=True)  #250 (line in Coconut source)
 
-@_coconut_tco  #250 (line in Coconut source)
+@_coconut_tco  #253 (line in Coconut source)
 def adjustR(func: _coconut.typing.Callable[[_coconut_typevar_A_10], _coconut_typevar_A_10], y: T.Any, bi: Bimap[_coconut_typevar_A_10, _coconut_typevar_B_10]) -> Bimap[_coconut_typevar_A_10, _coconut_typevar_B_10]:  #250 (line in Coconut source)
     """
     adjustR :: (Ord a, Ord b) => (a -> a) -> b -> Bimap a b -> Bimap a b
@@ -587,7 +587,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjustR)  #250 (line in Coconut
 _coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #257 (line in Coconut source)
 _coconut_typevar_B_11 = _coconut.typing.TypeVar("_coconut_typevar_B_11", infer_variance=True)  #257 (line in Coconut source)
 
-@_coconut_tco  #257 (line in Coconut source)
+@_coconut_tco  #260 (line in Coconut source)
 def adjustWithKey(func: _coconut.typing.Callable[[_coconut_typevar_A_11, _coconut_typevar_B_11], _coconut_typevar_B_11], x: T.Any, bi: Bimap[_coconut_typevar_A_11, _coconut_typevar_B_11]) -> Bimap[_coconut_typevar_A_11, _coconut_typevar_B_11]:  #257 (line in Coconut source)
     """
     adjustWithKey :: (Ord a, Ord b) => (a -> b -> b) -> a -> Bimap a b -> Bimap a b
@@ -601,7 +601,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjustWithKey)  #257 (line in C
 _coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #264 (line in Coconut source)
 _coconut_typevar_B_12 = _coconut.typing.TypeVar("_coconut_typevar_B_12", infer_variance=True)  #264 (line in Coconut source)
 
-@_coconut_tco  #264 (line in Coconut source)
+@_coconut_tco  #267 (line in Coconut source)
 def adjustWithKeyR(func: _coconut.typing.Callable[[_coconut_typevar_B_12, _coconut_typevar_A_12], _coconut_typevar_A_12], y: T.Any, bi: Bimap[_coconut_typevar_A_12, _coconut_typevar_B_12]) -> Bimap[_coconut_typevar_A_12, _coconut_typevar_B_12]:  #264 (line in Coconut source)
     """
     adjustWithKeyR :: (Ord a, Ord b) => (b -> a -> a) -> b -> Bimap a b -> Bimap a b
@@ -665,7 +665,7 @@ if TYPE_CHECKING:  #271 (line in Coconut source)
 
 else:  #271 (line in Coconut source)
     @_coconut_tco  #271 (line in Coconut source)
-    @_coconut_match_params('0 func, x, bi', {"x": 'T.Any'})  #276 (line in Coconut source)
+    @_coconut_match_params('0 func, x, bi', {"x": 'T.Any'})  #271 (line in Coconut source)
     def update(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #271 (line in Coconut source)
         """
     update :: (Ord a, Ord b) => (b -> Maybe b) -> a -> Bimap a b -> Bimap a b
@@ -748,7 +748,7 @@ else:  #271 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #271 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def update[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #271 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def update[A, B]', _coconut_match_args, _coconut_match_kwargs)  #271 (line in Coconut source)
 
 
 
@@ -756,7 +756,7 @@ else:  #271 (line in Coconut source)
 _coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #284 (line in Coconut source)
 _coconut_typevar_B_14 = _coconut.typing.TypeVar("_coconut_typevar_B_14", infer_variance=True)  #284 (line in Coconut source)
 
-@_coconut_tco  #284 (line in Coconut source)
+@_coconut_tco  #287 (line in Coconut source)
 def updateR(func: _coconut.typing.Callable[[_coconut_typevar_A_14], Maybe[_coconut_typevar_A_14]], y: T.Any, bi: Bimap[_coconut_typevar_A_14, _coconut_typevar_B_14]) -> Bimap[_coconut_typevar_A_14, _coconut_typevar_B_14]:  #284 (line in Coconut source)
     """
     updateR :: (Ord a, Ord b) => (a -> Maybe a) -> b -> Bimap a b -> Bimap a b
@@ -770,7 +770,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateR)  #284 (line in Coconut
 _coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #291 (line in Coconut source)
 _coconut_typevar_B_15 = _coconut.typing.TypeVar("_coconut_typevar_B_15", infer_variance=True)  #291 (line in Coconut source)
 
-@_coconut_tco  #291 (line in Coconut source)
+@_coconut_tco  #298 (line in Coconut source)
 def updateWithKey(  #291 (line in Coconut source)
     func: _coconut.typing.Callable[[_coconut_typevar_A_15, _coconut_typevar_B_15], Maybe[_coconut_typevar_B_15]],  #292 (line in Coconut source)
     x: T.Any,  #293 (line in Coconut source)
@@ -788,7 +788,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateWithKey)  #291 (line in C
 _coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #302 (line in Coconut source)
 _coconut_typevar_B_16 = _coconut.typing.TypeVar("_coconut_typevar_B_16", infer_variance=True)  #302 (line in Coconut source)
 
-@_coconut_tco  #302 (line in Coconut source)
+@_coconut_tco  #309 (line in Coconut source)
 def updateWithKeyR(  #302 (line in Coconut source)
     func: _coconut.typing.Callable[[_coconut_typevar_B_16, _coconut_typevar_A_16], Maybe[_coconut_typevar_A_16]],  #303 (line in Coconut source)
     y: T.Any,  #304 (line in Coconut source)
@@ -809,7 +809,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateWithKeyR)  #302 (line in 
 _coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #316 (line in Coconut source)
 _coconut_typevar_B_17 = _coconut.typing.TypeVar("_coconut_typevar_B_17", infer_variance=True)  #316 (line in Coconut source)
 
-@_coconut_tco  #316 (line in Coconut source)
+@_coconut_tco  #317 (line in Coconut source)
 def _nonempty(name: str, bi: Bimap[_coconut_typevar_A_17, _coconut_typevar_B_17]) -> T.Mapping[_coconut_typevar_A_17, _coconut_typevar_B_17]:  #316 (line in Coconut source)
     if bi:  #317 (line in Coconut source)
         return bi.left  #317 (line in Coconut source)
@@ -822,7 +822,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nonempty)  #316 (line in Cocon
 _coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #320 (line in Coconut source)
 _coconut_typevar_B_18 = _coconut.typing.TypeVar("_coconut_typevar_B_18", infer_variance=True)  #320 (line in Coconut source)
 
-@_coconut_tco  #320 (line in Coconut source)
+@_coconut_tco  #324 (line in Coconut source)
 def findMin(bi: Bimap[_coconut_typevar_A_18, _coconut_typevar_B_18]) -> (_coconut.typing.Tuple[_coconut_typevar_A_18, _coconut_typevar_B_18]):  #320 (line in Coconut source)
     """
     findMin :: Bimap a b -> (a, b)
@@ -837,7 +837,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(findMin)  #320 (line in Coconut
 _coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #328 (line in Coconut source)
 _coconut_typevar_B_19 = _coconut.typing.TypeVar("_coconut_typevar_B_19", infer_variance=True)  #328 (line in Coconut source)
 
-@_coconut_tco  #328 (line in Coconut source)
+@_coconut_tco  #332 (line in Coconut source)
 def findMinR(bi: Bimap[_coconut_typevar_A_19, _coconut_typevar_B_19]) -> (_coconut.typing.Tuple[_coconut_typevar_B_19, _coconut_typevar_A_19]):  #328 (line in Coconut source)
     """
     findMinR :: Bimap a b -> (b, a)
@@ -852,7 +852,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(findMinR)  #328 (line in Coconu
 _coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #336 (line in Coconut source)
 _coconut_typevar_B_20 = _coconut.typing.TypeVar("_coconut_typevar_B_20", infer_variance=True)  #336 (line in Coconut source)
 
-@_coconut_tco  #336 (line in Coconut source)
+@_coconut_tco  #339 (line in Coconut source)
 def findMax(bi: Bimap[_coconut_typevar_A_20, _coconut_typevar_B_20]) -> (_coconut.typing.Tuple[_coconut_typevar_A_20, _coconut_typevar_B_20]):  #336 (line in Coconut source)
     """
     findMax :: Bimap a b -> (a, b)
@@ -866,7 +866,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(findMax)  #336 (line in Coconut
 _coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #343 (line in Coconut source)
 _coconut_typevar_B_21 = _coconut.typing.TypeVar("_coconut_typevar_B_21", infer_variance=True)  #343 (line in Coconut source)
 
-@_coconut_tco  #343 (line in Coconut source)
+@_coconut_tco  #346 (line in Coconut source)
 def findMaxR(bi: Bimap[_coconut_typevar_A_21, _coconut_typevar_B_21]) -> (_coconut.typing.Tuple[_coconut_typevar_B_21, _coconut_typevar_A_21]):  #343 (line in Coconut source)
     """
     findMaxR :: Bimap a b -> (b, a)
@@ -995,7 +995,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMaxR)  #403 (line in Coco
 _coconut_typevar_A_30 = _coconut.typing.TypeVar("_coconut_typevar_A_30", infer_variance=True)  #413 (line in Coconut source)
 _coconut_typevar_B_30 = _coconut.typing.TypeVar("_coconut_typevar_B_30", infer_variance=True)  #413 (line in Coconut source)
 
-@_coconut_tco  #413 (line in Coconut source)
+@_coconut_tco  #416 (line in Coconut source)
 def filter(pred: _coconut.typing.Callable[[_coconut_typevar_A_30, _coconut_typevar_B_30], bool], bi: Bimap[_coconut_typevar_A_30, _coconut_typevar_B_30]) -> Bimap[_coconut_typevar_A_30, _coconut_typevar_B_30]:  #413 (line in Coconut source)
     """
     filter :: (a -> b -> Bool) -> Bimap a b -> Bimap a b
@@ -1020,316 +1020,322 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_unique)  #420 (line in Co
 _coconut_typevar_A_31 = _coconut.typing.TypeVar("_coconut_typevar_A_31", infer_variance=True)  #426 (line in Coconut source)
 _coconut_typevar_B_31 = _coconut.typing.TypeVar("_coconut_typevar_B_31", infer_variance=True)  #426 (line in Coconut source)
 
-def partition(pred: _coconut.typing.Callable[[_coconut_typevar_A_31, _coconut_typevar_B_31], bool], bi: Bimap[_coconut_typevar_A_31, _coconut_typevar_B_31]) -> (_coconut.typing.Tuple[Bimap[_coconut_typevar_A_31, _coconut_typevar_B_31], Bimap[_coconut_typevar_A_31, _coconut_typevar_B_31]]):  #426 (line in Coconut source)
+def partition(  #426 (line in Coconut source)
+    pred: _coconut.typing.Callable[[_coconut_typevar_A_31, _coconut_typevar_B_31], bool],  #427 (line in Coconut source)
+    bi: Bimap[_coconut_typevar_A_31, _coconut_typevar_B_31]) -> (  #428 (line in Coconut source)
+    _coconut.typing.Tuple[Bimap[_coconut_typevar_A_31, _coconut_typevar_B_31], Bimap[_coconut_typevar_A_31, _coconut_typevar_B_31]]):  #429 (line in Coconut source)
     """
     partition :: (a -> b -> Bool) -> Bimap a b -> (Bimap a b, Bimap a b)
-    """  #429 (line in Coconut source)
-    return (filter(pred, bi), filter(lambda x, y: not pred(x, y), bi))  #430 (line in Coconut source)
+    """  #432 (line in Coconut source)
+    return (filter(pred, bi), filter(lambda x, y: not pred(x, y), bi))  #433 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(partition)  #426 (line in Coconut source)
 
 
-_coconut_typevar_A_32 = _coconut.typing.TypeVar("_coconut_typevar_A_32", infer_variance=True)  #433 (line in Coconut source)
-_coconut_typevar_B_32 = _coconut.typing.TypeVar("_coconut_typevar_B_32", infer_variance=True)  #433 (line in Coconut source)
-_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #433 (line in Coconut source)
+_coconut_typevar_A_32 = _coconut.typing.TypeVar("_coconut_typevar_A_32", infer_variance=True)  #436 (line in Coconut source)
+_coconut_typevar_B_32 = _coconut.typing.TypeVar("_coconut_typevar_B_32", infer_variance=True)  #436 (line in Coconut source)
+_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #436 (line in Coconut source)
 
-@_coconut_tco  #433 (line in Coconut source)
-def map(func: _coconut.typing.Callable[[_coconut_typevar_A_32], _coconut_typevar_C_1], bi: Bimap[_coconut_typevar_A_32, _coconut_typevar_B_32]) -> Bimap[_coconut_typevar_C_1, _coconut_typevar_B_32]:  #433 (line in Coconut source)
+@_coconut_tco  #441 (line in Coconut source)
+def map(func: _coconut.typing.Callable[[_coconut_typevar_A_32], _coconut_typevar_C_1], bi: Bimap[_coconut_typevar_A_32, _coconut_typevar_B_32]) -> Bimap[_coconut_typevar_C_1, _coconut_typevar_B_32]:  #436 (line in Coconut source)
     """
     map :: Ord c => (a -> c) -> Bimap a b -> Bimap c b
     -- over the left keys (if func makes two of them the same, the pair of the
     --  larger one stays; in Haskell, the result is then invalid)
-    """  #438 (line in Coconut source)
-    return _coconut_tail_call_of(fromList)(((func(x), y) for x, y in bi.left.items()))  #439 (line in Coconut source)
+    """  #441 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)(((func(x), y) for x, y in bi.left.items()))  #442 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #433 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #436 (line in Coconut source)
 
 
-_coconut_typevar_A_33 = _coconut.typing.TypeVar("_coconut_typevar_A_33", infer_variance=True)  #442 (line in Coconut source)
-_coconut_typevar_B_33 = _coconut.typing.TypeVar("_coconut_typevar_B_33", infer_variance=True)  #442 (line in Coconut source)
-_coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #442 (line in Coconut source)
+_coconut_typevar_A_33 = _coconut.typing.TypeVar("_coconut_typevar_A_33", infer_variance=True)  #445 (line in Coconut source)
+_coconut_typevar_B_33 = _coconut.typing.TypeVar("_coconut_typevar_B_33", infer_variance=True)  #445 (line in Coconut source)
+_coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #445 (line in Coconut source)
 
-@_coconut_tco  #442 (line in Coconut source)
-def mapR(func: _coconut.typing.Callable[[_coconut_typevar_B_33], _coconut_typevar_C_2], bi: Bimap[_coconut_typevar_A_33, _coconut_typevar_B_33]) -> Bimap[_coconut_typevar_A_33, _coconut_typevar_C_2]:  #442 (line in Coconut source)
+@_coconut_tco  #449 (line in Coconut source)
+def mapR(func: _coconut.typing.Callable[[_coconut_typevar_B_33], _coconut_typevar_C_2], bi: Bimap[_coconut_typevar_A_33, _coconut_typevar_B_33]) -> Bimap[_coconut_typevar_A_33, _coconut_typevar_C_2]:  #445 (line in Coconut source)
     """
     mapR :: Ord c => (b -> c) -> Bimap a b -> Bimap a c
     -- over the right keys
-    """  #446 (line in Coconut source)
-    return _coconut_tail_call_of((twisted(_coconut_builtin_partial(map, func))))(bi)  #447 (line in Coconut source)
+    """  #449 (line in Coconut source)
+    return _coconut_tail_call_of((twisted(_coconut_builtin_partial(map, func))))(bi)  #450 (line in Coconut source)
 
 
 #: mapMonotonic :: (a -> c) -> Bimap a b -> Bimap c b
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapR)  #442 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapR)  #445 (line in Coconut source)
 
 
-mapMonotonic = map  #451 (line in Coconut source)
+mapMonotonic = map  #454 (line in Coconut source)
 #: mapMonotonicR :: (b -> c) -> Bimap a b -> Bimap a c
-mapMonotonicR = mapR  #453 (line in Coconut source)
+mapMonotonicR = mapR  #456 (line in Coconut source)
 
 
-_coconut_typevar_A_34 = _coconut.typing.TypeVar("_coconut_typevar_A_34", infer_variance=True)  #456 (line in Coconut source)
-_coconut_typevar_B_34 = _coconut.typing.TypeVar("_coconut_typevar_B_34", infer_variance=True)  #456 (line in Coconut source)
-_coconut_typevar_C_3 = _coconut.typing.TypeVar("_coconut_typevar_C_3", infer_variance=True)  #456 (line in Coconut source)
+_coconut_typevar_A_34 = _coconut.typing.TypeVar("_coconut_typevar_A_34", infer_variance=True)  #459 (line in Coconut source)
+_coconut_typevar_B_34 = _coconut.typing.TypeVar("_coconut_typevar_B_34", infer_variance=True)  #459 (line in Coconut source)
+_coconut_typevar_C_3 = _coconut.typing.TypeVar("_coconut_typevar_C_3", infer_variance=True)  #459 (line in Coconut source)
 
-@_coconut_tco  #456 (line in Coconut source)
-def fold(func: _coconut.typing.Callable[[_coconut_typevar_A_34, _coconut_typevar_B_34, _coconut_typevar_C_3], _coconut_typevar_C_3], z: _coconut_typevar_C_3, bi: Bimap[_coconut_typevar_A_34, _coconut_typevar_B_34]) -> _coconut_typevar_C_3:  #456 (line in Coconut source)
+@_coconut_tco  #463 (line in Coconut source)
+def fold(func: _coconut.typing.Callable[[_coconut_typevar_A_34, _coconut_typevar_B_34, _coconut_typevar_C_3], _coconut_typevar_C_3], z: _coconut_typevar_C_3, bi: Bimap[_coconut_typevar_A_34, _coconut_typevar_B_34]) -> _coconut_typevar_C_3:  #459 (line in Coconut source)
     """
     fold :: (a -> b -> c -> c) -> c -> Bimap a b -> c
     -- a right fold over the pairs, in order of the left keys
-    """  #460 (line in Coconut source)
-    return _coconut_tail_call_of(_foldr)(lambda pair, acc: func(*pair, acc), z, toList(bi))  #461 (line in Coconut source)
+    """  #463 (line in Coconut source)
+    return _coconut_tail_call_of(_foldr)(lambda pair, acc: func(*pair, acc), z, toList(bi))  #464 (line in Coconut source)
 
 
 # Conversions:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold)  #456 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold)  #459 (line in Coconut source)
 
 
-_coconut_typevar_A_35 = _coconut.typing.TypeVar("_coconut_typevar_A_35", infer_variance=True)  #467 (line in Coconut source)
-_coconut_typevar_B_35 = _coconut.typing.TypeVar("_coconut_typevar_B_35", infer_variance=True)  #467 (line in Coconut source)
+_coconut_typevar_A_35 = _coconut.typing.TypeVar("_coconut_typevar_A_35", infer_variance=True)  #470 (line in Coconut source)
+_coconut_typevar_B_35 = _coconut.typing.TypeVar("_coconut_typevar_B_35", infer_variance=True)  #470 (line in Coconut source)
 
-@_coconut_tco  #467 (line in Coconut source)
-def fromList(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_35, _coconut_typevar_B_35])]) -> Bimap[_coconut_typevar_A_35, _coconut_typevar_B_35]:  #467 (line in Coconut source)
+@_coconut_tco  #474 (line in Coconut source)
+def fromList(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_35, _coconut_typevar_B_35])]) -> Bimap[_coconut_typevar_A_35, _coconut_typevar_B_35]:  #470 (line in Coconut source)
     """
     fromList :: (Ord a, Ord b) => [(a, b)] -> Bimap a b
     -- a pair replaces any earlier ones that share a key with it
-    """  #471 (line in Coconut source)
-    return _coconut_tail_call_of(_from_list)(lambda bi, pair: insert(*pair, bi), list(pairs))  #472 (line in Coconut source)
+    """  #474 (line in Coconut source)
+    return _coconut_tail_call_of(_from_list)(lambda bi, pair: insert(*pair, bi), list(pairs))  #475 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #467 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #470 (line in Coconut source)
 
 
-@_coconut_tco  #475 (line in Coconut source)
-def _from_list(step: _coconut.typing.Callable[[Bimap, (_coconut.typing.Tuple[T.Any, T.Any])], Bimap], pairs: T.List[(_coconut.typing.Tuple[T.Any, T.Any])]) -> Bimap:  #475 (line in Coconut source)
-    """Inserts the pairs one by one, but only if some of them share a key, as that takes quadratic time."""  #476 (line in Coconut source)
-    _coconut_where_lefts_0 = [x for x, _ in pairs]  #478 (line in Coconut source)
-    _coconut_where_rights_0 = [y for _, y in pairs]  #479 (line in Coconut source)
+@_coconut_tco  #478 (line in Coconut source)
+def _from_list(  #478 (line in Coconut source)
+    step: _coconut.typing.Callable[[Bimap, (_coconut.typing.Tuple[T.Any, T.Any])], Bimap],  #479 (line in Coconut source)
+    pairs: T.List[(_coconut.typing.Tuple[T.Any, T.Any])]  #480 (line in Coconut source)
+    ) -> Bimap:  #481 (line in Coconut source)
+    """Inserts the pairs one by one, but only if some of them share a key, as that takes quadratic time."""  #482 (line in Coconut source)
+    _coconut_where_lefts_0 = [x for x, _ in pairs]  #488 (line in Coconut source)
+    _coconut_where_rights_0 = [y for _, y in pairs]  #489 (line in Coconut source)
 
 
-    if len(set(_coconut_where_lefts_0)) == len(pairs) == len(set(_coconut_where_rights_0)):  #477 (line in Coconut source)
-        return _coconut_tail_call_of(_from_unique)(pairs)  #477 (line in Coconut source)
-    return reduce(step, pairs, empty)  #477 (line in Coconut source)
+    if len(set(_coconut_where_lefts_0)) == len(pairs) == len(set(_coconut_where_rights_0)):  #485 (line in Coconut source)
+        return _coconut_tail_call_of(_from_unique)(pairs)  #484 (line in Coconut source)
+    return reduce(step, pairs, empty)  #486 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_list)  #475 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_list)  #478 (line in Coconut source)
 
 
-_coconut_typevar_A_36 = _coconut.typing.TypeVar("_coconut_typevar_A_36", infer_variance=True)  #482 (line in Coconut source)
-_coconut_typevar_B_36 = _coconut.typing.TypeVar("_coconut_typevar_B_36", infer_variance=True)  #482 (line in Coconut source)
+_coconut_typevar_A_36 = _coconut.typing.TypeVar("_coconut_typevar_A_36", infer_variance=True)  #492 (line in Coconut source)
+_coconut_typevar_B_36 = _coconut.typing.TypeVar("_coconut_typevar_B_36", infer_variance=True)  #492 (line in Coconut source)
 
-@_coconut_tco  #482 (line in Coconut source)
-def fromAList(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_36, _coconut_typevar_B_36])]) -> Bimap[_coconut_typevar_A_36, _coconut_typevar_B_36]:  #482 (line in Coconut source)
+@_coconut_tco  #496 (line in Coconut source)
+def fromAList(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_36, _coconut_typevar_B_36])]) -> Bimap[_coconut_typevar_A_36, _coconut_typevar_B_36]:  #492 (line in Coconut source)
     """
     fromAList :: (Ord a, Ord b) => [(a, b)] -> Bimap a b
     -- fromList, but the earlier pairs stay
-    """  #486 (line in Coconut source)
-    return _coconut_tail_call_of(_from_list)(lambda bi, pair: tryInsert(*pair, bi), list(pairs))  #487 (line in Coconut source)
+    """  #496 (line in Coconut source)
+    return _coconut_tail_call_of(_from_list)(lambda bi, pair: tryInsert(*pair, bi), list(pairs))  #497 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromAList)  #482 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromAList)  #492 (line in Coconut source)
 
 
-_coconut_typevar_A_37 = _coconut.typing.TypeVar("_coconut_typevar_A_37", infer_variance=True)  #490 (line in Coconut source)
-_coconut_typevar_B_37 = _coconut.typing.TypeVar("_coconut_typevar_B_37", infer_variance=True)  #490 (line in Coconut source)
+_coconut_typevar_A_37 = _coconut.typing.TypeVar("_coconut_typevar_A_37", infer_variance=True)  #500 (line in Coconut source)
+_coconut_typevar_B_37 = _coconut.typing.TypeVar("_coconut_typevar_B_37", infer_variance=True)  #500 (line in Coconut source)
 
-@_coconut_tco  #490 (line in Coconut source)
-def fromAscPairList(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_37, _coconut_typevar_B_37])]) -> Bimap[_coconut_typevar_A_37, _coconut_typevar_B_37]:  #490 (line in Coconut source)
+@_coconut_tco  #504 (line in Coconut source)
+def fromAscPairList(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_37, _coconut_typevar_B_37])]) -> Bimap[_coconut_typevar_A_37, _coconut_typevar_B_37]:  #500 (line in Coconut source)
     """
     fromAscPairList :: (Ord a, Ord b) => [(a, b)] -> Bimap a b
     -- raises an ErrorCall unless both sides are in strictly ascending order
-    """  #494 (line in Coconut source)
-    _coconut_where_items_1: T.List[T.Any] = list(pairs)  #498 (line in Coconut source)
-    _coconut_where_ascending_0 = all(  #499 (line in Coconut source)
-        (x1 < x2 and y1 < y2 for (x1, y1), (x2, y2) in zip(_coconut_where_items_1, _coconut_where_items_1[1:])))  #500 (line in Coconut source)
+    """  #504 (line in Coconut source)
+    _coconut_where_items_1: T.List[T.Any] = list(pairs)  #508 (line in Coconut source)
+    _coconut_where_ascending_0 = all(  #509 (line in Coconut source)
+        (x1 < x2 and y1 < y2 for (x1, y1), (x2, y2) in zip(_coconut_where_items_1, _coconut_where_items_1[1:])))  #510 (line in Coconut source)
 
 
-    if _coconut_where_ascending_0:  #495 (line in Coconut source)
-        return _coconut_tail_call_of(fromAscPairListUnchecked)(_coconut_where_items_1)  #495 (line in Coconut source)
-    return _coconut_tail_call_of(error)(  #495 (line in Coconut source)
-        "Data.Bimap.fromAscPairList: list not correctly ascending")  #496 (line in Coconut source)
+    if _coconut_where_ascending_0:  #505 (line in Coconut source)
+        return _coconut_tail_call_of(fromAscPairListUnchecked)(_coconut_where_items_1)  #505 (line in Coconut source)
+    return _coconut_tail_call_of(error)(  #505 (line in Coconut source)
+        "Data.Bimap.fromAscPairList: list not correctly ascending")  #506 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromAscPairList)  #490 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromAscPairList)  #500 (line in Coconut source)
 
 
-_coconut_typevar_A_38 = _coconut.typing.TypeVar("_coconut_typevar_A_38", infer_variance=True)  #504 (line in Coconut source)
-_coconut_typevar_B_38 = _coconut.typing.TypeVar("_coconut_typevar_B_38", infer_variance=True)  #504 (line in Coconut source)
+_coconut_typevar_A_38 = _coconut.typing.TypeVar("_coconut_typevar_A_38", infer_variance=True)  #514 (line in Coconut source)
+_coconut_typevar_B_38 = _coconut.typing.TypeVar("_coconut_typevar_B_38", infer_variance=True)  #514 (line in Coconut source)
 
-@_coconut_tco  #504 (line in Coconut source)
-def fromAscPairListUnchecked(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_38, _coconut_typevar_B_38])]) -> Bimap[_coconut_typevar_A_38, _coconut_typevar_B_38]:  #504 (line in Coconut source)
+@_coconut_tco  #517 (line in Coconut source)
+def fromAscPairListUnchecked(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_38, _coconut_typevar_B_38])]) -> Bimap[_coconut_typevar_A_38, _coconut_typevar_B_38]:  #514 (line in Coconut source)
     """
     fromAscPairListUnchecked :: (Ord a, Ord b) => [(a, b)] -> Bimap a b
-    """  #507 (line in Coconut source)
-    return _coconut_tail_call_of(_from_unique)(pairs)  #508 (line in Coconut source)
+    """  #517 (line in Coconut source)
+    return _coconut_tail_call_of(_from_unique)(pairs)  #518 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromAscPairListUnchecked)  #504 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromAscPairListUnchecked)  #514 (line in Coconut source)
 
 
-_coconut_typevar_A_39 = _coconut.typing.TypeVar("_coconut_typevar_A_39", infer_variance=True)  #511 (line in Coconut source)
-_coconut_typevar_B_39 = _coconut.typing.TypeVar("_coconut_typevar_B_39", infer_variance=True)  #511 (line in Coconut source)
+_coconut_typevar_A_39 = _coconut.typing.TypeVar("_coconut_typevar_A_39", infer_variance=True)  #521 (line in Coconut source)
+_coconut_typevar_B_39 = _coconut.typing.TypeVar("_coconut_typevar_B_39", infer_variance=True)  #521 (line in Coconut source)
 
-@_coconut_tco  #511 (line in Coconut source)
-def toList(bi: Bimap[_coconut_typevar_A_39, _coconut_typevar_B_39]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_39, _coconut_typevar_B_39])]:  #511 (line in Coconut source)
+@_coconut_tco  #525 (line in Coconut source)
+def toList(bi: Bimap[_coconut_typevar_A_39, _coconut_typevar_B_39]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_39, _coconut_typevar_B_39])]:  #521 (line in Coconut source)
     """
     toList :: Bimap a b -> [(a, b)]
     -- in order of the left keys
-    """  #515 (line in Coconut source)
-    return _coconut_tail_call_of(_Map.toList)(bi.left)  #516 (line in Coconut source)
+    """  #525 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.toList)(bi.left)  #526 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #511 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #521 (line in Coconut source)
 
 
-toAscList = toList  #519 (line in Coconut source)
-assocs = toList  #520 (line in Coconut source)
+toAscList = toList  #529 (line in Coconut source)
+assocs = toList  #530 (line in Coconut source)
 
 
-_coconut_typevar_A_40 = _coconut.typing.TypeVar("_coconut_typevar_A_40", infer_variance=True)  #523 (line in Coconut source)
-_coconut_typevar_B_40 = _coconut.typing.TypeVar("_coconut_typevar_B_40", infer_variance=True)  #523 (line in Coconut source)
+_coconut_typevar_A_40 = _coconut.typing.TypeVar("_coconut_typevar_A_40", infer_variance=True)  #533 (line in Coconut source)
+_coconut_typevar_B_40 = _coconut.typing.TypeVar("_coconut_typevar_B_40", infer_variance=True)  #533 (line in Coconut source)
 
-@_coconut_tco  #523 (line in Coconut source)
-def toAscListR(bi: Bimap[_coconut_typevar_A_40, _coconut_typevar_B_40]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_B_40, _coconut_typevar_A_40])]:  #523 (line in Coconut source)
+@_coconut_tco  #537 (line in Coconut source)
+def toAscListR(bi: Bimap[_coconut_typevar_A_40, _coconut_typevar_B_40]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_B_40, _coconut_typevar_A_40])]:  #533 (line in Coconut source)
     """
     toAscListR :: Bimap a b -> [(b, a)]
     -- in order of the right keys, with those first
-    """  #527 (line in Coconut source)
-    return _coconut_tail_call_of(_Map.toList)(bi.right)  #528 (line in Coconut source)
+    """  #537 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.toList)(bi.right)  #538 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toAscListR)  #523 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toAscListR)  #533 (line in Coconut source)
 
 
-_coconut_typevar_A_41 = _coconut.typing.TypeVar("_coconut_typevar_A_41", infer_variance=True)  #531 (line in Coconut source)
+_coconut_typevar_A_41 = _coconut.typing.TypeVar("_coconut_typevar_A_41", infer_variance=True)  #541 (line in Coconut source)
 
-@_coconut_tco  #531 (line in Coconut source)
-def keys(bi: Bimap[_coconut_typevar_A_41, T.Any]) -> T.List[_coconut_typevar_A_41]:  #531 (line in Coconut source)
+@_coconut_tco  #544 (line in Coconut source)
+def keys(bi: Bimap[_coconut_typevar_A_41, T.Any]) -> T.List[_coconut_typevar_A_41]:  #541 (line in Coconut source)
     """
     keys :: Bimap a b -> [a]
-    """  #534 (line in Coconut source)
-    return _coconut_tail_call_of(_Map.keys)(bi.left)  #535 (line in Coconut source)
+    """  #544 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.keys)(bi.left)  #545 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(keys)  #531 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(keys)  #541 (line in Coconut source)
 
 
-_coconut_typevar_B_41 = _coconut.typing.TypeVar("_coconut_typevar_B_41", infer_variance=True)  #538 (line in Coconut source)
+_coconut_typevar_B_41 = _coconut.typing.TypeVar("_coconut_typevar_B_41", infer_variance=True)  #548 (line in Coconut source)
 
-@_coconut_tco  #538 (line in Coconut source)
-def keysR(bi: Bimap[T.Any, _coconut_typevar_B_41]) -> T.List[_coconut_typevar_B_41]:  #538 (line in Coconut source)
+@_coconut_tco  #551 (line in Coconut source)
+def keysR(bi: Bimap[T.Any, _coconut_typevar_B_41]) -> T.List[_coconut_typevar_B_41]:  #548 (line in Coconut source)
     """
     keysR :: Bimap a b -> [b]
-    """  #541 (line in Coconut source)
-    return _coconut_tail_call_of(_Map.keys)(bi.right)  #542 (line in Coconut source)
+    """  #551 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.keys)(bi.right)  #552 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(keysR)  #538 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(keysR)  #548 (line in Coconut source)
 
 
-elems = keysR  #545 (line in Coconut source)
+elems = keysR  #555 (line in Coconut source)
 
 
-_coconut_typevar_A_42 = _coconut.typing.TypeVar("_coconut_typevar_A_42", infer_variance=True)  #548 (line in Coconut source)
-_coconut_typevar_B_42 = _coconut.typing.TypeVar("_coconut_typevar_B_42", infer_variance=True)  #548 (line in Coconut source)
+_coconut_typevar_A_42 = _coconut.typing.TypeVar("_coconut_typevar_A_42", infer_variance=True)  #558 (line in Coconut source)
+_coconut_typevar_B_42 = _coconut.typing.TypeVar("_coconut_typevar_B_42", infer_variance=True)  #558 (line in Coconut source)
 
-def toMap(bi: Bimap[_coconut_typevar_A_42, _coconut_typevar_B_42]) -> T.Mapping[_coconut_typevar_A_42, _coconut_typevar_B_42]:  #548 (line in Coconut source)
+def toMap(bi: Bimap[_coconut_typevar_A_42, _coconut_typevar_B_42]) -> T.Mapping[_coconut_typevar_A_42, _coconut_typevar_B_42]:  #558 (line in Coconut source)
     """
     toMap :: Bimap a b -> Map a b
-    """  #551 (line in Coconut source)
-    return bi.left  #552 (line in Coconut source)
+    """  #561 (line in Coconut source)
+    return bi.left  #562 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMap)  #548 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMap)  #558 (line in Coconut source)
 
 
-_coconut_typevar_A_43 = _coconut.typing.TypeVar("_coconut_typevar_A_43", infer_variance=True)  #555 (line in Coconut source)
-_coconut_typevar_B_43 = _coconut.typing.TypeVar("_coconut_typevar_B_43", infer_variance=True)  #555 (line in Coconut source)
+_coconut_typevar_A_43 = _coconut.typing.TypeVar("_coconut_typevar_A_43", infer_variance=True)  #565 (line in Coconut source)
+_coconut_typevar_B_43 = _coconut.typing.TypeVar("_coconut_typevar_B_43", infer_variance=True)  #565 (line in Coconut source)
 
-def toMapR(bi: Bimap[_coconut_typevar_A_43, _coconut_typevar_B_43]) -> T.Mapping[_coconut_typevar_B_43, _coconut_typevar_A_43]:  #555 (line in Coconut source)
+def toMapR(bi: Bimap[_coconut_typevar_A_43, _coconut_typevar_B_43]) -> T.Mapping[_coconut_typevar_B_43, _coconut_typevar_A_43]:  #565 (line in Coconut source)
     """
     toMapR :: Bimap a b -> Map b a
-    """  #558 (line in Coconut source)
-    return bi.right  #559 (line in Coconut source)
+    """  #568 (line in Coconut source)
+    return bi.right  #569 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMapR)  #555 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMapR)  #565 (line in Coconut source)
 
 
-def valid(bi: Bimap[T.Any, T.Any]) -> bool:  #562 (line in Coconut source)
+def valid(bi: Bimap[T.Any, T.Any]) -> bool:  #572 (line in Coconut source)
     """
     valid :: (Ord a, Ord b) => Bimap a b -> Bool
     -- whether the two sides agree, as they always do unless
     --  fromAscPairListUnchecked was given something else
-    """  #567 (line in Coconut source)
-    return (  #568 (line in Coconut source)
-        _Map.valid(bi.left)  #569 (line in Coconut source)
-        and _Map.valid(bi.right)  #570 (line in Coconut source)
-        and bi.left == _coconut_frozendict({x: y for y, x in bi.right.items()}))  #571 (line in Coconut source)
+    """  #577 (line in Coconut source)
+    return (  #578 (line in Coconut source)
+        _Map.valid(bi.left)  #579 (line in Coconut source)
+        and _Map.valid(bi.right)  #580 (line in Coconut source)
+        and bi.left == _coconut_frozendict({x: y for y, x in bi.right.items()}))  #581 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(valid)  #562 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(valid)  #572 (line in Coconut source)
 
 
-__all__ = [  #575 (line in Coconut source)
-    "Bimap",  #576 (line in Coconut source)
-    "empty",  #577 (line in Coconut source)
-    "twist",  #578 (line in Coconut source)
-    "twisted",  #579 (line in Coconut source)
-    "null",  #580 (line in Coconut source)
-    "size",  #581 (line in Coconut source)
-    "member",  #582 (line in Coconut source)
-    "memberR",  #583 (line in Coconut source)
-    "notMember",  #584 (line in Coconut source)
-    "notMemberR",  #585 (line in Coconut source)
-    "pairMember",  #586 (line in Coconut source)
-    "pairNotMember",  #587 (line in Coconut source)
-    "lookup",  #588 (line in Coconut source)
-    "lookupR",  #589 (line in Coconut source)
-    "singleton",  #590 (line in Coconut source)
-    "insert",  #591 (line in Coconut source)
-    "tryInsert",  #592 (line in Coconut source)
-    "delete",  #593 (line in Coconut source)
-    "deleteR",  #594 (line in Coconut source)
-    "adjust",  #595 (line in Coconut source)
-    "adjustR",  #596 (line in Coconut source)
-    "adjustWithKey",  #597 (line in Coconut source)
-    "adjustWithKeyR",  #598 (line in Coconut source)
-    "update",  #599 (line in Coconut source)
-    "updateR",  #600 (line in Coconut source)
-    "updateWithKey",  #601 (line in Coconut source)
-    "updateWithKeyR",  #602 (line in Coconut source)
-    "findMin",  #603 (line in Coconut source)
-    "findMinR",  #604 (line in Coconut source)
-    "findMax",  #605 (line in Coconut source)
-    "findMaxR",  #606 (line in Coconut source)
-    "deleteFindMin",  #607 (line in Coconut source)
-    "deleteFindMinR",  #608 (line in Coconut source)
-    "deleteFindMax",  #609 (line in Coconut source)
-    "deleteFindMaxR",  #610 (line in Coconut source)
-    "deleteMin",  #611 (line in Coconut source)
-    "deleteMinR",  #612 (line in Coconut source)
-    "deleteMax",  #613 (line in Coconut source)
-    "deleteMaxR",  #614 (line in Coconut source)
-    "filter",  #615 (line in Coconut source)
-    "partition",  #616 (line in Coconut source)
-    "map",  #617 (line in Coconut source)
-    "mapR",  #618 (line in Coconut source)
-    "mapMonotonic",  #619 (line in Coconut source)
-    "mapMonotonicR",  #620 (line in Coconut source)
-    "fold",  #621 (line in Coconut source)
-    "fromList",  #622 (line in Coconut source)
-    "fromAList",  #623 (line in Coconut source)
-    "fromAscPairList",  #624 (line in Coconut source)
-    "fromAscPairListUnchecked",  #625 (line in Coconut source)
-    "toList",  #626 (line in Coconut source)
-    "toAscList",  #627 (line in Coconut source)
-    "assocs",  #628 (line in Coconut source)
-    "toAscListR",  #629 (line in Coconut source)
-    "keys",  #630 (line in Coconut source)
-    "keysR",  #631 (line in Coconut source)
-    "elems",  #632 (line in Coconut source)
-    "toMap",  #633 (line in Coconut source)
-    "toMapR",  #634 (line in Coconut source)
-    "valid", "_coconut_op_U21", "_coconut_op_U21_U3f", "_coconut_op_U21_U3e", "_coconut_op_U21_U3f_U3e"]  #635 (line in Coconut source)
+__all__ = [  #585 (line in Coconut source)
+    "Bimap",  #586 (line in Coconut source)
+    "empty",  #587 (line in Coconut source)
+    "twist",  #588 (line in Coconut source)
+    "twisted",  #589 (line in Coconut source)
+    "null",  #590 (line in Coconut source)
+    "size",  #591 (line in Coconut source)
+    "member",  #592 (line in Coconut source)
+    "memberR",  #593 (line in Coconut source)
+    "notMember",  #594 (line in Coconut source)
+    "notMemberR",  #595 (line in Coconut source)
+    "pairMember",  #596 (line in Coconut source)
+    "pairNotMember",  #597 (line in Coconut source)
+    "lookup",  #598 (line in Coconut source)
+    "lookupR",  #599 (line in Coconut source)
+    "singleton",  #600 (line in Coconut source)
+    "insert",  #601 (line in Coconut source)
+    "tryInsert",  #602 (line in Coconut source)
+    "delete",  #603 (line in Coconut source)
+    "deleteR",  #604 (line in Coconut source)
+    "adjust",  #605 (line in Coconut source)
+    "adjustR",  #606 (line in Coconut source)
+    "adjustWithKey",  #607 (line in Coconut source)
+    "adjustWithKeyR",  #608 (line in Coconut source)
+    "update",  #609 (line in Coconut source)
+    "updateR",  #610 (line in Coconut source)
+    "updateWithKey",  #611 (line in Coconut source)
+    "updateWithKeyR",  #612 (line in Coconut source)
+    "findMin",  #613 (line in Coconut source)
+    "findMinR",  #614 (line in Coconut source)
+    "findMax",  #615 (line in Coconut source)
+    "findMaxR",  #616 (line in Coconut source)
+    "deleteFindMin",  #617 (line in Coconut source)
+    "deleteFindMinR",  #618 (line in Coconut source)
+    "deleteFindMax",  #619 (line in Coconut source)
+    "deleteFindMaxR",  #620 (line in Coconut source)
+    "deleteMin",  #621 (line in Coconut source)
+    "deleteMinR",  #622 (line in Coconut source)
+    "deleteMax",  #623 (line in Coconut source)
+    "deleteMaxR",  #624 (line in Coconut source)
+    "filter",  #625 (line in Coconut source)
+    "partition",  #626 (line in Coconut source)
+    "map",  #627 (line in Coconut source)
+    "mapR",  #628 (line in Coconut source)
+    "mapMonotonic",  #629 (line in Coconut source)
+    "mapMonotonicR",  #630 (line in Coconut source)
+    "fold",  #631 (line in Coconut source)
+    "fromList",  #632 (line in Coconut source)
+    "fromAList",  #633 (line in Coconut source)
+    "fromAscPairList",  #634 (line in Coconut source)
+    "fromAscPairListUnchecked",  #635 (line in Coconut source)
+    "toList",  #636 (line in Coconut source)
+    "toAscList",  #637 (line in Coconut source)
+    "assocs",  #638 (line in Coconut source)
+    "toAscListR",  #639 (line in Coconut source)
+    "keys",  #640 (line in Coconut source)
+    "keysR",  #641 (line in Coconut source)
+    "elems",  #642 (line in Coconut source)
+    "toMap",  #643 (line in Coconut source)
+    "toMapR",  #644 (line in Coconut source)
+    "valid", "_coconut_op_U21", "_coconut_op_U21_U3f", "_coconut_op_U21_U3e", "_coconut_op_U21_U3f_U3e"]  #645 (line in Coconut source)

@@ -107,7 +107,11 @@ def splitByInst(events: Performance) -> (InstrumentName; Performance)[] =
 def _ticks(seconds: T.Any) -> Ticks = round(seconds * 2 * division)
 
 
-def _messages(channel: Channel, index: int, event: MEvent) -> (((int; int; int); Message))[]:
+def _messages(
+    channel: Channel,
+    index: int,
+    event: MEvent,
+) -> (((int; int; int); Message))[]:
     """
     A note's start and end, with what puts them in order: a note ends
     before one that starts then, unless it takes no time.

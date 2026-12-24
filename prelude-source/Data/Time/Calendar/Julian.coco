@@ -47,7 +47,9 @@ def fromJulianYearAndDay(year: int, day_of_year: int) -> Day =
     fromJulianYearAndDay :: Year -> DayOfYear -> Day
     -- the day is clipped to the year's length
     """
-    Day(_clip(1, _julian_year_length(year), day_of_year) + 365 * y + y // 4 - 678578) where:
+    Day(
+        _clip(1, _julian_year_length(year), day_of_year) + 365 * y + y // 4 - 678578
+    ) where:
         y = year - 1
 
 

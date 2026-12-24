@@ -713,7 +713,12 @@ def hSetNewlineMode(handle: T.Any, mode: NewlineMode) -> IO[Unit] =
 # Temporary files:
 
 
-def _open_temp(directory: str, template: str, binary: bool, private: bool) -> (str; T.Any):
+def _open_temp(
+    directory: str,
+    template: str,
+    binary: bool,
+    private: bool,
+) -> (str; T.Any):
     stem, ext = _os.path.splitext(template)
     fd, path = _tempfile.mkstemp(ext, stem, directory)
     if not private:
@@ -741,14 +746,20 @@ def openBinaryTempFile(directory: str, template: str) -> IO[(str; T.Any)] =
     IO(() => _open_temp(directory, template, True, True))
 
 
-def openTempFileWithDefaultPermissions(directory: str, template: str) -> IO[(str; T.Any)] =
+def openTempFileWithDefaultPermissions(
+    directory: str,
+    template: str,
+) -> IO[(str; T.Any)] =
     """
     openTempFileWithDefaultPermissions :: FilePath -> String -> IO (FilePath, Handle)
     """
     IO(() => _open_temp(directory, template, False, False))
 
 
-def openBinaryTempFileWithDefaultPermissions(directory: str, template: str) -> IO[(str; T.Any)] =
+def openBinaryTempFileWithDefaultPermissions(
+    directory: str,
+    template: str,
+) -> IO[(str; T.Any)] =
     """
     openBinaryTempFileWithDefaultPermissions :: FilePath -> String -> IO (FilePath, Handle)
     """

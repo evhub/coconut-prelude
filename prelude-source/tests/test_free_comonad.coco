@@ -154,8 +154,16 @@ data Twice[Next](x: Next, y: Next)
 case def on_state:
     type(fx: Teletype[T.Any]) -> T.Any
     case(GetLine(cont)) =
-        get `bind` ((def ((given, said)) => put((given[1:], said)) `bind` (_ => pure(cont(given[0])))))
-    case(PutLine(line, rest)) = get `bind` ((def ((given, said)) => put((given, said + [line])) `bind` (_ => pure(rest))))
+        get `bind` (
+            (
+                def ((given, said)) => put((given[1:], said)) `bind` (
+                    _ => pure(cont(given[0]))
+                )
+            )
+        )
+    case(PutLine(line, rest)) = get `bind` (
+        (def ((given, said)) => put((given, said + [line])) `bind` (_ => pure(rest)))
+    )
     case(Exit()) = pure(())
 
 

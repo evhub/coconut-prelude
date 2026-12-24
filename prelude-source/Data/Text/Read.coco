@@ -19,9 +19,16 @@ _rational = _re.compile(r"[+-]?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?")
 
 
 def _read_match(
-    pattern: _re.Pattern, convert: str -> T.Any, expected: str, t: str
+    pattern: _re.Pattern,
+    convert: str -> T.Any,
+    expected: str,
+    t: str,
 ) -> Either[str, (T.Any; str)] =
-    Left("input does not start with " + expected) if m is None else Right((convert(m.group()), t[m.end() :])) where:
+    (
+        Left("input does not start with " + expected)
+        if m is None
+        else Right((convert(m.group()), t[m.end() :]))
+    ) where:
         m = pattern.match(t)
 
 

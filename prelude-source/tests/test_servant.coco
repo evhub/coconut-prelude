@@ -162,7 +162,11 @@ app: Application = serve(api, (listed, found, added, removed))
 
 
 def fetch(
-    app: Application, path: str, method: str = "GET", body: bytes = b"", headers: (str; str)[] = ()
+    app: Application,
+    path: str,
+    method: str = "GET",
+    body: bytes = b"",
+    headers: (str; str)[] = (),
 ) -> SResponse:
     """What an application answers, without a server for it."""
     req = setPath(defaultRequest._replace(
@@ -172,7 +176,13 @@ def fetch(
     return unIO(runSession(srequest(SRequest(req, body)), app))
 
 
-def said(app: Application, path: str, method: str = "GET", body: bytes = b"", headers: (str; str)[] = ()) -> (int; bytes) =
+def said(
+    app: Application,
+    path: str,
+    method: str = "GET",
+    body: bytes = b"",
+    headers: (str; str)[] = (),
+) -> (int; bytes) =
     (res.simpleStatus.statusCode, res.simpleBody) where:
         res = fetch(app, path, method, body, headers)
 

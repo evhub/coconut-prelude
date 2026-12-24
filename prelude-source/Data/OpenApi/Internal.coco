@@ -164,7 +164,9 @@ case def _parse_ref:
     type(v: Value) -> Either
     case(Object(items) if "$ref" in items and items["$ref"] `isinstance` String) = (
         Right(Ref(found[2], found[1])) if found
-        else Left(f'expected a $ref of the form "#/components/schemas/*", but got {text}')
+        else Left(
+            f'expected a $ref of the form "#/components/schemas/*", but got {text}'
+        )
     ) where:
         text = T.cast(String, items["$ref"]).text
         found = _re.fullmatch(r"#/components/(\w+)/(.+)", text)
@@ -331,7 +333,10 @@ data Schema(
 # (OpenAPI 3.0 can't say that an array has a schema for each element, and least of all that it has none)
 def _with_no_items(s: Schema) -> Value =
     Object({
-        **T.cast(Object, json).items, "items": Object(fd{}), "maxItems": toJSON(0), "example": toJSON([])
+        **T.cast(Object, json).items,
+        "items": Object(fd{}),
+        "maxItems": toJSON(0),
+        "example": toJSON([]),
     }) if (
         s.items is not None and s.items == []
     ) else json where:
@@ -648,7 +653,15 @@ def _object(**items: T.Any) -> Value = toJSON(items)
 
 case def _parse_scheme:
     type(v: Value) -> Either
-    case(Object({"type": String("http"), "scheme": String(scheme), "bearerFormat": String(form)})) = Right(
+    case(
+        Object(
+            {
+                "type": String("http"),
+                "scheme": String(scheme),
+                "bearerFormat": String(form),
+            }
+        ),
+    ) = Right(
         SecuritySchemeHttp(scheme, form)
     )
     case(
@@ -658,7 +671,9 @@ case def _parse_scheme:
         parseJSON(ApiKeyLocation, place) |> fmap$(SecuritySchemeApiKey$(name))
     case(Object({"type": String("oauth2"), "flows": flows})) =
         parseJSON(OAuth2Flows, flows) |> fmap$(SecuritySchemeOAuth2)
-    case(Object({"type": String("openIdConnect"), "openIdConnectUrl": String(url)})) = Right(
+    case(
+        Object({"type": String("openIdConnect"), "openIdConnectUrl": String(url)}),
+    ) = Right(
         SecuritySchemeOpenIdConnect(url)
     )
     case(_) = Left("expected a type of security scheme, with what it needs")
@@ -671,7 +686,11 @@ data SecurityScheme(type_: SecuritySchemeType, description: str? = None) from Pa
     _inside = "type_"
 
     @classmethod
-    def __parseJSON__(cls, v: Value, *_args: T.Any) -> Either = parseJSON(SecuritySchemeType, v) |> fmap$(
+    def __parseJSON__(
+        cls,
+        v: Value,
+        *_args: T.Any,
+    ) -> Either = parseJSON(SecuritySchemeType, v) |> fmap$(
         tp => SecurityScheme(tp, _description_in(v))
     )
 

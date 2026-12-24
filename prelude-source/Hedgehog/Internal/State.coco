@@ -261,7 +261,9 @@ def _gen_action(commands: Command[], context: _Context) -> Gen[Action]:
     ]
     output = Symbolic(max(context.known, default=-1) + 1)
     return just(element_(usable).__bind__(def ((command, g)) => g.__fmap__(
-        input_ => Just(Action(input_, output, command)) if _is_allowed(command, context.state, input_) else nothing
+        input_ => Just(Action(input_, output, command)) if _is_allowed(
+            command, context.state, input_
+        ) else nothing
     )))
 
 
@@ -273,7 +275,9 @@ def _gen_frozen(
 ) -> Gen[T.Any] =
     """n actions, each allowed after the ones before it, as generators that only shrink."""
     GenT.__pure__(_reversed_stack(done)) if n <= 0 else freeze(_gen_action(commands, context)).__bind__(
-        def ((action, frozen)) => _gen_frozen(n - 1, commands, context.after(action), (frozen, done))
+        def ((action, frozen)) => _gen_frozen(
+            n - 1, commands, context.after(action), (frozen, done)
+        )
     )
 
 
@@ -281,7 +285,11 @@ def _reversed_stack(stack: T.Any) -> T.List[T.Any] =
     (iterate(.[1], stack) |> takewhile$(=> _ != ()) |> map$(.[0]) |> list)[::-1]
 
 
-def _gen_actions(r: Range[int], commands: Command[], context: _Context) -> Gen[(T.List[Action]; _Context)] =
+def _gen_actions(
+    r: Range[int],
+    commands: Command[],
+    context: _Context,
+) -> Gen[(T.List[Action]; _Context)] =
     sized(size => ensure(
         (actions => len(actions) >= lowerBound(size, r)),
         integral_(r).__bind__(n => _gen_frozen(n, commands, context, ())).__bind__(
@@ -290,7 +298,10 @@ def _gen_actions(r: Range[int], commands: Command[], context: _Context) -> Gen[(
     )).__fmap__(actions => _drop_invalid(actions, context))
 
 
-def _drop_invalid(actions: T.List[Action], context: _Context) -> (T.List[Action]; _Context):
+def _drop_invalid(
+    actions: T.List[Action],
+    context: _Context,
+) -> (T.List[Action]; _Context):
     """Leaves out the actions that aren't allowed any more, now that some before them are gone."""
     contexts = (
         scan(
@@ -333,7 +344,9 @@ def sequential(r: Range[int], initial: T.Any, commands: Command[]) -> Gen[Sequen
         => Range Int -> (forall v. state v) -> [Command gen m state] -> gen (Sequential m state)
     -- a list of actions, from the model's initial state
     """
-    _gen_actions(r, commands, _Context(initial, frozenset())).__fmap__(def ((actions, _)) => Sequential(actions))
+    _gen_actions(r, commands, _Context(initial, frozenset())).__fmap__(
+        def ((actions, _)) => Sequential(actions)
+    )
 
 
 def parallel(
@@ -361,7 +374,10 @@ def parallel(
 
 
 def _titled(action: Action, shown: str) -> T.List[str] =
-    [(title if i == 0 else " " * len(title)) + line for i, line in enumerate(shown.split("\n"))] where:
+    [
+        (title if i == 0 else " " * len(title)) + line
+        for i, line in enumerate(shown.split("\n"))
+    ] where:
         title = f"Var {action.actionOutput.name} = "
 
 
@@ -371,7 +387,9 @@ def _action_lines(action: Action) -> T.List[str] = _titled(
 
 
 def _result_lines(env: Environment, action: Action) -> T.List[str] =
-    _titled(action, showPretty(env[name]) if name in env else "<<not found in environment>>") where:
+    _titled(
+        action, showPretty(env[name]) if name in env else "<<not found in environment>>"
+    ) where:
         name = action.actionOutput.name
 
 
@@ -407,7 +425,11 @@ case def _as_test:
     case(m) = asPropertyT(m)
 
 
-def _execute(site: Span?, env: Environment, action: Action) -> PropertyT[T.Any, (_Check; Environment)]:
+def _execute(
+    site: Span?,
+    env: Environment,
+    action: Action,
+) -> PropertyT[T.Any, (_Check; Environment)]:
     missing = variables(action.actionInput) - env.keys()
     if missing:
         return _fail_at(
@@ -421,7 +443,10 @@ def _execute(site: Span?, env: Environment, action: Action) -> PropertyT[T.Any, 
 
 
 def _execute_checking(
-    site: Span?, state: T.Any, env: Environment, actions: Action[]
+    site: Span?,
+    state: T.Any,
+    env: Environment,
+    actions: Action[],
 ) -> PropertyT[T.Any, (T.Any; Environment)] =
     """Runs actions one at a time, checking each."""
     PropertyT.__pure__((state, env)) if not actions else _execute(site, env, actions[0]).__bind__(
@@ -438,11 +463,16 @@ def _checked(check: _Check, state: T.Any) -> PropertyT[T.Any, T.Any] =
 
 
 def _execute_branch(
-    site: Span?, env: Environment, actions: Action[], done: T.Tuple[_Check, ...] = ()
+    site: Span?,
+    env: Environment,
+    actions: Action[],
+    done: T.Tuple[_Check, ...] = (),
 ) -> PropertyT[T.Any, (T.Tuple[_Check, ...]; Environment)] =
     """Runs actions without checking them, since other ones might have come in between."""
     PropertyT.__pure__((done, env)) if not actions else _execute(site, env, actions[0]).__bind__(
-        def ((check, new_env)) => _execute_branch(site, new_env, actions[1:], done + (check,))
+        def ((check, new_env)) => _execute_branch(
+            site, new_env, actions[1:], done + (check,)
+        )
     )
 
 
@@ -480,10 +510,13 @@ def executeParallel(initial: T.Any, p: Parallel) -> PropertyT[T.Any, Unit] =
     site = getCaller()
     _failing_at(site, _execute_checking(site, initial, {}, p.parallelPrefix).__bind__(
         def ((state, env)) => _concurrently(
-            _execute_branch(site, env, p.parallelBranch1), _execute_branch(site, env, p.parallelBranch2)
+            _execute_branch(site, env, p.parallelBranch1),
+            _execute_branch(site, env, p.parallelBranch2),
         ).__bind__(def (((xs, env1), (ys, env2))) => (
             _log(Annotation(site, () => _render_parallel(_result_lines$({**env1, **env2}), p))).__bind__(
-                _ => success if _can_order(state, xs, ys) else _fail_at(site, "no valid interleaving")
+                _ => success if _can_order(state, xs, ys) else _fail_at(
+                    site, "no valid interleaving"
+                )
             )
         ))
     ))
@@ -493,7 +526,13 @@ def _concurrently(
     m1: PropertyT[T.Any, T.Any],
     m2: PropertyT[T.Any, T.Any],
 ) -> PropertyT[T.Any, T.Any] =
-    PropertyT(_P.Control(run => concurrently(run(m1.program), run(m2.program)).__fmap__(def ((n1, n2)) => _both(n1, n2))))
+    PropertyT(
+        _P.Control(
+            run => concurrently(run(m1.program), run(m2.program)).__fmap__(
+                def ((n1, n2)) => _both(n1, n2)
+            )
+        )
+    )
 
 
 case def _both:

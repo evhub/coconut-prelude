@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x55b13cad
+# __coconut_hash__ = 0xdd2898c9
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Data/Functor/Rep.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -38,7 +38,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -73,7 +73,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -202,40 +202,37 @@ if TYPE_CHECKING:  #70 (line in Coconut source)
         _coconut_case_item_0 = xs  #82 (line in Coconut source)
         _coconut_case_item_1 = position  #82 (line in Coconut source)
         if _coconut.bool():  #82 (line in Coconut source)
+            xss = _coconut_sentinel  #82 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_0, Compose)  #82 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_1, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_1, (_coconut.str, _coconut.bytes))  #82 (line in Coconut source)
             assert _coconut.len(_coconut_case_item_1) == 2  #82 (line in Coconut source)
-            xss = _coconut.fields_of(Compose)(_coconut_case_item_0)[0]  #82 (line in Coconut source)
             _coconut_case_i_0 = _coconut_case_item_1[0]  # pyright: ignore[reportGeneralTypeIssues]  #82 (line in Coconut source)
             j = _coconut_case_item_1[1]  # pyright: ignore[reportGeneralTypeIssues]  #82 (line in Coconut source)
             return index(index(xss, _coconut_case_i_0), j)  #82 (line in Coconut source)
         _coconut_case_item_2 = xs  #83 (line in Coconut source)
         _coconut_case_item_3 = position  #83 (line in Coconut source)
         if _coconut.bool():  #83 (line in Coconut source)
+            _coconut_case_xs_2 = _coconut_sentinel  #83 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_2, Pair)  #83 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_3, Left)  #83 (line in Coconut source)
-            _coconut_case_xs_2 = _coconut.fields_of(Pair)(_coconut_case_item_2)[0]  #83 (line in Coconut source)
             _coconut_case_i_1 = _coconut.fields_of(Left)(_coconut_case_item_3)[0]  #83 (line in Coconut source)
             return index(_coconut_case_xs_2, _coconut_case_i_1)  #83 (line in Coconut source)
         _coconut_case_item_4 = xs  #84 (line in Coconut source)
         _coconut_case_item_5 = position  #84 (line in Coconut source)
         if _coconut.bool():  #84 (line in Coconut source)
+            _coconut_case_xs_3 = _coconut_sentinel  #84 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_4, Pair)  #84 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_5, Right)  #84 (line in Coconut source)
-            _coconut_case_xs_3 = _coconut.fields_of(Pair)(_coconut_case_item_4)[1]  #84 (line in Coconut source)
             _coconut_case_i_2 = _coconut.fields_of(Right)(_coconut_case_item_5)[0]  #84 (line in Coconut source)
             return index(_coconut_case_xs_3, _coconut_case_i_2)  #84 (line in Coconut source)
         if _coconut.isinstance(xs, Reverse):  #85 (line in Coconut source)
-            _coconut_case_position_1 = _coconut_sentinel  #85 (line in Coconut source)
-            _coconut_case_xs_4 = _coconut.fields_of(Reverse)(xs)[0]  #85 (line in Coconut source)
+            _coconut_case_xs_4 = _coconut_case_position_1 = _coconut_sentinel  #85 (line in Coconut source)
             return index(_coconut_case_xs_4, _coconut_case_position_1)  #85 (line in Coconut source)
         if _coconut.isinstance(xs, Backwards):  #86 (line in Coconut source)
-            _coconut_case_position_2 = _coconut_sentinel  #86 (line in Coconut source)
-            _coconut_case_xs_5 = _coconut.fields_of(Backwards)(xs)[0]  #86 (line in Coconut source)
+            _coconut_case_xs_5 = _coconut_case_position_2 = _coconut_sentinel  #86 (line in Coconut source)
             return index(_coconut_case_xs_5, _coconut_case_position_2)  #86 (line in Coconut source)
         if _coconut.isinstance(xs, IdentityT):  #87 (line in Coconut source)
-            _coconut_case_position_3 = _coconut_sentinel  #87 (line in Coconut source)
-            _coconut_case_xs_6 = _coconut.fields_of(IdentityT)(xs)[0]  #87 (line in Coconut source)
+            _coconut_case_xs_6 = _coconut_case_position_3 = _coconut_sentinel  #87 (line in Coconut source)
             return index(_coconut_case_xs_6, _coconut_case_position_3)  #87 (line in Coconut source)
         _coconut_case_item_6 = xs  #88 (line in Coconut source)
         _coconut_case_instance_2 = _coconut.instance_of(ReaderT, _coconut.typing.cast(ReaderT, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #88 (line in Coconut source)
@@ -251,10 +248,10 @@ if TYPE_CHECKING:  #70 (line in Coconut source)
         _coconut_case_item_8 = xs  #89 (line in Coconut source)
         _coconut_case_item_9 = position  #89 (line in Coconut source)
         if _coconut.bool():  #89 (line in Coconut source)
+            _coconut_case_w_0 = _coconut_sentinel  #89 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_8, TracedT)  #89 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_9, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_9, (_coconut.str, _coconut.bytes))  #89 (line in Coconut source)
             assert _coconut.len(_coconut_case_item_9) == 2  #89 (line in Coconut source)
-            _coconut_case_w_0 = _coconut.fields_of(TracedT)(_coconut_case_item_8)[0]  #89 (line in Coconut source)
             _coconut_case_e_1 = _coconut_case_item_9[0]  # pyright: ignore[reportGeneralTypeIssues]  #89 (line in Coconut source)
             _coconut_case_position_5 = _coconut_case_item_9[1]  # pyright: ignore[reportGeneralTypeIssues]  #89 (line in Coconut source)
             return index(_coconut_case_w_0, _coconut_case_position_5)(_coconut_case_e_1)  #89 (line in Coconut source)
@@ -291,7 +288,7 @@ if TYPE_CHECKING:  #70 (line in Coconut source)
 
 else:  #70 (line in Coconut source)
     @_coconut_tco  #70 (line in Coconut source)
-    @_coconut_match_params('0 xs, position', {"xs": 'T.Any', "position": 'T.Any', "return": 'T.Any'})  #74 (line in Coconut source)
+    @_coconut_match_params('0 xs, position', {"xs": 'T.Any', "position": 'T.Any', "return": 'T.Any'})  #70 (line in Coconut source)
     def index(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #70 (line in Coconut source)
         """
     index :: Representable f => f a -> Rep f -> a
@@ -370,7 +367,7 @@ else:  #70 (line in Coconut source)
                     i = _coconut_match_set_name_i  #82 (line in Coconut source)
                     j = _coconut_match_set_name_j  #82 (line in Coconut source)
                     if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #82 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def index:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #82 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def index\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #82 (line in Coconut source)
 
                     try:  #82 (line in Coconut source)
                         _coconut_tre_check_0 = index is _coconut_recursive_func_0  #82 (line in Coconut source)
@@ -536,7 +533,7 @@ else:  #70 (line in Coconut source)
                     e = _coconut_match_set_name_e  #88 (line in Coconut source)
                     position = _coconut_match_set_name_position  #88 (line in Coconut source)
                     if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_24, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_24, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_24, _coconut.str_like_types)):  #88 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def index:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #88 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def index\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #88 (line in Coconut source)
 
                     try:  #88 (line in Coconut source)
                         _coconut_tre_check_0 = index is _coconut_recursive_func_0  #88 (line in Coconut source)
@@ -567,7 +564,7 @@ else:  #70 (line in Coconut source)
                     e = _coconut_match_set_name_e  #89 (line in Coconut source)
                     position = _coconut_match_set_name_position  #89 (line in Coconut source)
                     if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_26, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_26, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_26, _coconut.str_like_types)):  #89 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def index:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #89 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def index\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #89 (line in Coconut source)
 
                     return _coconut_tail_call_of(index(w, position))(e)  #89 (line in Coconut source)
 
@@ -583,7 +580,7 @@ else:  #70 (line in Coconut source)
                 if _coconut_match_check_0:  #90 (line in Coconut source)
                     w = _coconut_match_set_name_w  #90 (line in Coconut source)
                     if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_28, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_28, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_28, _coconut.str_like_types)):  #90 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def index:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #90 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def index\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #90 (line in Coconut source)
 
                     return w.head  #90 (line in Coconut source)
 
@@ -604,7 +601,7 @@ else:  #70 (line in Coconut source)
                     step = _coconut_match_set_name_step  #91 (line in Coconut source)
                     steps = _coconut_match_set_name_steps  #91 (line in Coconut source)
                     if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_args[1], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[1], _coconut.list)) and (not _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_args[1], _coconut.str_like_types))):  #91 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def index:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #91 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def index\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #91 (line in Coconut source)
 
                     try:  #91 (line in Coconut source)
                         _coconut_tre_check_0 = index is _coconut_recursive_func_0  #91 (line in Coconut source)
@@ -667,7 +664,7 @@ else:  #70 (line in Coconut source)
 
 
             if _coconut_match_check_0 is False:  #70 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def index:', _coconut_match_args, _coconut_match_kwargs)  #70 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def index', _coconut_match_args, _coconut_match_kwargs)  #70 (line in Coconut source)
             return None  #70 (line in Coconut source)
 
     _coconut_recursive_func_0 = index  #70 (line in Coconut source)
@@ -700,28 +697,27 @@ if TYPE_CHECKING:  #99 (line in Coconut source)
             _coconut_case_like_2 = _coconut_sentinel  #108 (line in Coconut source)
             return _tabulate_type(type(_coconut_case_like_2), func)  #111 (line in Coconut source)
         if _coconut.isinstance(like, Compose):  #112 (line in Coconut source)
-            xss = _coconut.fields_of(Compose)(like)[0]  #112 (line in Coconut source)
+            xss = _coconut_sentinel  #112 (line in Coconut source)
             return Compose(tabulate(xss, lambda i: tabulate(index(xss, i), lambda j: func((i, j)))))  #113 (line in Coconut source)
         if _coconut.isinstance(like, Pair):  #114 (line in Coconut source)
-            _coconut_case_xs_9 = _coconut.fields_of(Pair)(like)[0]  #114 (line in Coconut source)
-            ys = _coconut.fields_of(Pair)(like)[1]  #114 (line in Coconut source)
+            _coconut_case_xs_9 = ys = _coconut_sentinel  #114 (line in Coconut source)
             return Pair(  #114 (line in Coconut source)
                 tabulate(_coconut_case_xs_9, _coconut_base_compose(Left, (func, 0, False))), tabulate(ys, _coconut_base_compose(Right, (func, 0, False))))  #115 (line in Coconut source)
         if _coconut.isinstance(like, Reverse):  #117 (line in Coconut source)
-            _coconut_case_xs_10 = _coconut.fields_of(Reverse)(like)[0]  #117 (line in Coconut source)
+            _coconut_case_xs_10 = _coconut_sentinel  #117 (line in Coconut source)
             return Reverse(tabulate(_coconut_case_xs_10, func))  #117 (line in Coconut source)
         if _coconut.isinstance(like, Backwards):  #118 (line in Coconut source)
-            _coconut_case_xs_11 = _coconut.fields_of(Backwards)(like)[0]  #118 (line in Coconut source)
+            _coconut_case_xs_11 = _coconut_sentinel  #118 (line in Coconut source)
             return Backwards(tabulate(_coconut_case_xs_11, func))  #118 (line in Coconut source)
         if _coconut.isinstance(like, IdentityT):  #119 (line in Coconut source)
-            _coconut_case_xs_12 = _coconut.fields_of(IdentityT)(like)[0]  #119 (line in Coconut source)
+            _coconut_case_xs_12 = _coconut_sentinel  #119 (line in Coconut source)
             return IdentityT(tabulate(_coconut_case_xs_12, func))  #119 (line in Coconut source)
         _coconut_case_instance_6 = _coconut.instance_of(ReaderT, _coconut.typing.cast(ReaderT, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #120 (line in Coconut source)
         if _coconut.is_instance(like, _coconut_case_instance_6):  #120 (line in Coconut source)
             _coconut_case_like_3 = _coconut_sentinel  #120 (line in Coconut source)
             return ReaderT(lambda e: tabulate(runReaderT(_coconut_case_like_3, e), lambda position: func((e, position))))  #121 (line in Coconut source)
         if _coconut.isinstance(like, TracedT):  #122 (line in Coconut source)
-            w = _coconut.fields_of(TracedT)(like)[0]  #122 (line in Coconut source)
+            w = _coconut_sentinel  #122 (line in Coconut source)
             return TracedT(tabulate(w, lambda position: lambda e: func((e, position))))  #122 (line in Coconut source)
         _coconut_case_instance_7 = _coconut.instance_of(Cofree, _coconut.typing.cast(Cofree, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #123 (line in Coconut source)
         if _coconut.is_instance(like, _coconut_case_instance_7):  #123 (line in Coconut source)
@@ -739,7 +735,7 @@ if TYPE_CHECKING:  #99 (line in Coconut source)
 
 else:  #99 (line in Coconut source)
     @_coconut_tco  #99 (line in Coconut source)
-    @_coconut_match_params('0 like, func', {"like": 'T.Any', "func": '_coconut.typing.Callable[[T.Any], T.Any]', "return": 'T.Any'})  #103 (line in Coconut source)
+    @_coconut_match_params('0 like, func', {"like": 'T.Any', "func": '_coconut.typing.Callable[[T.Any], T.Any]', "return": 'T.Any'})  #99 (line in Coconut source)
     def tabulate(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #99 (line in Coconut source)
         """
     tabulate :: Representable f => (Rep f -> a) -> f a
@@ -979,7 +975,7 @@ else:  #99 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #99 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def tabulate:', _coconut_match_args, _coconut_match_kwargs)  #99 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def tabulate', _coconut_match_args, _coconut_match_kwargs)  #99 (line in Coconut source)
 
 
 
@@ -1010,7 +1006,7 @@ if TYPE_CHECKING:  #142 (line in Coconut source)
 
 else:  #142 (line in Coconut source)
     @_coconut_tco  #142 (line in Coconut source)
-    @_coconut_match_params('0 like, func', {"like": 'type', "func": '_coconut.typing.Callable[[T.Any], T.Any]', "return": 'T.Any'})  #143 (line in Coconut source)
+    @_coconut_match_params('0 like, func', {"like": 'type', "func": '_coconut.typing.Callable[[T.Any], T.Any]', "return": 'T.Any'})  #142 (line in Coconut source)
     def _tabulate_type(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #142 (line in Coconut source)
 
         _coconut_match_check_2 = False  # type: _coconut.bool  #142 (line in Coconut source)
@@ -1083,7 +1079,7 @@ else:  #142 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #142 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _tabulate_type:', _coconut_match_args, _coconut_match_kwargs)  #142 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _tabulate_type', _coconut_match_args, _coconut_match_kwargs)  #142 (line in Coconut source)
 
 
 

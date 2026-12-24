@@ -6,7 +6,12 @@ pentagonal number theorem.
 #: 1, 2, 5, 7, 12, 15, ..., for each of which the sign changes after two
 _PENTAGONAL: (int; int)$[] = (
     count(1)
-    |> map$(k => (((-1) ** (k + 1), k * (3 * k - 1) // 2), ((-1) ** (k + 1), k * (3 * k + 1) // 2)))
+    |> map$(
+        k => (
+            ((-1) ** (k + 1), k * (3 * k - 1) // 2),
+            ((-1) ** (k + 1), k * (3 * k + 1) // 2),
+        )
+    )
     |> flatten
 )
 

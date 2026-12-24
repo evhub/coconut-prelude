@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x392d5668
+# __coconut_hash__ = 0x3e41766
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Derived.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -52,7 +52,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -253,214 +253,215 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeFileChanged)  #106 (line i
 
 
 @_coconut_tco  #118 (line in Coconut source)
-def _temporary_file(directory: _coconut.typing.Optional[str]) -> str:  #118 (line in Coconut source)
+def _temporary_file(  #118 (line in Coconut source)
+    directory: _coconut.typing.Optional[str]  #119 (line in Coconut source)
+    ) -> str:  #120 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #118 (line in Coconut source)
     def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #118 (line in Coconut source)
-        _coconut_match_check_0 = False  #118 (line in Coconut source)
         if TYPE_CHECKING:  #118 (line in Coconut source)
             _coconut_match_set_name_handle = _coconut_sentinel  #118 (line in Coconut source)
             _coconut_match_set_name_path = _coconut_sentinel  #118 (line in Coconut source)
             handle = _coconut_sentinel  #118 (line in Coconut source)
             path = _coconut_sentinel  #118 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #119 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #123 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #118 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #118 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_args[0]  #118 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #118 (line in Coconut source)
-                _coconut_match_set_name_handle = _coconut_match_temp_0[0]  #118 (line in Coconut source)
-                _coconut_match_set_name_path = _coconut_match_temp_0[1]  #118 (line in Coconut source)
-                if not _coconut_match_kwargs:  #118 (line in Coconut source)
-                    _coconut_match_check_0 = True  #118 (line in Coconut source)
-        if _coconut_match_check_0:  #118 (line in Coconut source)
-            handle = _coconut_match_set_name_handle  #118 (line in Coconut source)
-            path = _coconut_match_set_name_path  #118 (line in Coconut source)
-        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #118 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def _temporary_file(directory: str?) -> str = _tempfile.mkstemp(prefix="extra-file-", dir=directory) |> (def ((handle, path)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #118 (line in Coconut source)
-        if _coconut_match_check_0 is False:  #118 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def _temporary_file(directory: str?) -> str = _tempfile.mkstemp(prefix="extra-file-", dir=directory) |> (def ((handle, path)) => (', _coconut_match_args, _coconut_match_kwargs)  #118 (line in Coconut source)
-        return (_os.close(handle), path  #119 (line in Coconut source)
-            )[1]  #120 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #118 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((handle, path))', _coconut_match_args, _coconut_match_kwargs)  #118 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_args[0]  #118 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #118 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((handle, path))', _coconut_match_args, _coconut_match_kwargs)  #118 (line in Coconut source)
+        _coconut_match_set_name_handle = _coconut_match_temp_0[0]  #118 (line in Coconut source)
+        _coconut_match_set_name_path = _coconut_match_temp_0[1]  #118 (line in Coconut source)
+        if _coconut_match_kwargs:  #118 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((handle, path))', _coconut_match_args, _coconut_match_kwargs)  #118 (line in Coconut source)
+        handle = _coconut_match_set_name_handle  #118 (line in Coconut source)
+        path = _coconut_match_set_name_path  #118 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #118 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((handle, path))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #118 (line in Coconut source)
+        return (_os.close(handle), path  #123 (line in Coconut source)
+            )[1]  #124 (line in Coconut source)
 
-    return _coconut_tail_call_of(((_coconut_lambda_0)))(_tempfile.mkstemp(prefix="extra-file-", dir=directory))  #118 (line in Coconut source)
+    return _coconut_tail_call_of(((_coconut_lambda_0)))(_tempfile.mkstemp(  #120 (line in Coconut source)
+        prefix="extra-file-", dir=directory))  #121 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_temporary_file)  #118 (line in Coconut source)
 
 
-@_coconut_tco  #123 (line in Coconut source)
-def _temporary_directory(directory: _coconut.typing.Optional[str]) -> str:  #123 (line in Coconut source)
-    return _coconut_tail_call_of(_tempfile.mkdtemp)(  #123 (line in Coconut source)
-        prefix="extra-dir-", dir=directory)  #124 (line in Coconut source)
+@_coconut_tco  #127 (line in Coconut source)
+def _temporary_directory(directory: _coconut.typing.Optional[str]) -> str:  #127 (line in Coconut source)
+    return _coconut_tail_call_of(_tempfile.mkdtemp)(  #127 (line in Coconut source)
+        prefix="extra-dir-", dir=directory)  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_temporary_directory)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_temporary_directory)  #127 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #128 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #132 (line in Coconut source)
 
-@_coconut_tco  #128 (line in Coconut source)
-def _with_temporary(  #128 (line in Coconut source)
-    make: _coconut.typing.Callable[[], str],  #129 (line in Coconut source)
-    remove: _coconut.typing.Callable[[str], None],  #130 (line in Coconut source)
-    act: _coconut.typing.Callable[[str], Action[_coconut_typevar_A_0]]  #131 (line in Coconut source)
-    ) -> Action[_coconut_typevar_A_0]:  #132 (line in Coconut source)
-    return _coconut_tail_call_of(actionBracket)(IO(make), lambda path: IO(lambda: remove(path)), act)  #133 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_temporary)  #128 (line in Coconut source)
+@_coconut_tco  #137 (line in Coconut source)
+def _with_temporary(  #132 (line in Coconut source)
+    make: _coconut.typing.Callable[[], str],  #133 (line in Coconut source)
+    remove: _coconut.typing.Callable[[str], None],  #134 (line in Coconut source)
+    act: _coconut.typing.Callable[[str], Action[_coconut_typevar_A_0]]  #135 (line in Coconut source)
+    ) -> Action[_coconut_typevar_A_0]:  #136 (line in Coconut source)
+    return _coconut_tail_call_of(actionBracket)(IO(make), lambda path: IO(lambda: remove(path)), act)  #137 (line in Coconut source)
 
 
-_remove_directory: _coconut.typing.Callable[[str], None] = _coconut_partial(_shutil.rmtree, ignore_errors=True)  #136 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_temporary)  #132 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #139 (line in Coconut source)
+_remove_directory: _coconut.typing.Callable[[str], None] = _coconut_partial(_shutil.rmtree, ignore_errors=True)  #140 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #140 (line in Coconut source)
 
-@_coconut_tco  #139 (line in Coconut source)
-def withTempFile(act: _coconut.typing.Callable[[str], Action[_coconut_typevar_A_1]]) -> Action[_coconut_typevar_A_1]:  #139 (line in Coconut source)
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #143 (line in Coconut source)
+
+@_coconut_tco  #147 (line in Coconut source)
+def withTempFile(act: _coconut.typing.Callable[[str], Action[_coconut_typevar_A_1]]) -> Action[_coconut_typevar_A_1]:  #143 (line in Coconut source)
     """
     withTempFile :: (FilePath -> Action a) -> Action a
     -- act, with a file that's removed afterwards
-    """  #143 (line in Coconut source)
-    return _coconut_tail_call_of(_with_temporary)(lambda: _temporary_file(None), _remove, act)  #144 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    return _coconut_tail_call_of(_with_temporary)(lambda: _temporary_file(None), _remove, act)  #148 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempFile)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempFile)  #143 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #147 (line in Coconut source)
-
-@_coconut_tco  #147 (line in Coconut source)
-def withTempFileWithin(directory: str, act: _coconut.typing.Callable[[str], Action[_coconut_typevar_A_2]]) -> Action[_coconut_typevar_A_2]:  #147 (line in Coconut source)
-    """
-    withTempFileWithin :: FilePath -> (FilePath -> Action a) -> Action a
-    """  #150 (line in Coconut source)
-    return _coconut_tail_call_of(_with_temporary)(lambda: _temporary_file(directory), _remove, act)  #151 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempFileWithin)  #147 (line in Coconut source)
-
-
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #154 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #151 (line in Coconut source)
 
 @_coconut_tco  #154 (line in Coconut source)
-def withTempDir(act: _coconut.typing.Callable[[str], Action[_coconut_typevar_A_3]]) -> Action[_coconut_typevar_A_3]:  #154 (line in Coconut source)
+def withTempFileWithin(directory: str, act: _coconut.typing.Callable[[str], Action[_coconut_typevar_A_2]]) -> Action[_coconut_typevar_A_2]:  #151 (line in Coconut source)
+    """
+    withTempFileWithin :: FilePath -> (FilePath -> Action a) -> Action a
+    """  #154 (line in Coconut source)
+    return _coconut_tail_call_of(_with_temporary)(lambda: _temporary_file(directory), _remove, act)  #155 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempFileWithin)  #151 (line in Coconut source)
+
+
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #158 (line in Coconut source)
+
+@_coconut_tco  #162 (line in Coconut source)
+def withTempDir(act: _coconut.typing.Callable[[str], Action[_coconut_typevar_A_3]]) -> Action[_coconut_typevar_A_3]:  #158 (line in Coconut source)
     """
     withTempDir :: (FilePath -> Action a) -> Action a
     -- act, with a directory that's removed afterwards
-    """  #158 (line in Coconut source)
-    return _coconut_tail_call_of(_with_temporary)(lambda: _temporary_directory(None), _remove_directory, act)  #159 (line in Coconut source)
+    """  #162 (line in Coconut source)
+    return _coconut_tail_call_of(_with_temporary)(lambda: _temporary_directory(None), _remove_directory, act)  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempDir)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempDir)  #158 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #162 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #166 (line in Coconut source)
 
-@_coconut_tco  #162 (line in Coconut source)
-def withTempDirWithin(directory: str, act: _coconut.typing.Callable[[str], Action[_coconut_typevar_A_4]]) -> Action[_coconut_typevar_A_4]:  #162 (line in Coconut source)
+@_coconut_tco  #169 (line in Coconut source)
+def withTempDirWithin(directory: str, act: _coconut.typing.Callable[[str], Action[_coconut_typevar_A_4]]) -> Action[_coconut_typevar_A_4]:  #166 (line in Coconut source)
     """
     withTempDirWithin :: FilePath -> (FilePath -> Action a) -> Action a
-    """  #165 (line in Coconut source)
-    return _coconut_tail_call_of(_with_temporary)(lambda: _temporary_directory(directory), _remove_directory, act)  #166 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    return _coconut_tail_call_of(_with_temporary)(lambda: _temporary_directory(directory), _remove_directory, act)  #170 (line in Coconut source)
 
 
 # Options:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempDirWithin)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempDirWithin)  #166 (line in Coconut source)
 
 
-def _hash_files(paths: _coconut.typing.Sequence[str]) -> str:  #172 (line in Coconut source)
-    hashed = _hashlib.blake2b(digest_size=16)  #173 (line in Coconut source)
-    consume(map(lambda path: hashed.update(_hash_file(path)), paths))  #174 (line in Coconut source)
-    return f"hash-{hashed.hexdigest()}"  #175 (line in Coconut source)
+def _hash_files(paths: _coconut.typing.Sequence[str]) -> str:  #176 (line in Coconut source)
+    hashed = _hashlib.blake2b(digest_size=16)  #177 (line in Coconut source)
+    consume(map(lambda path: hashed.update(_hash_file(path)), paths))  #178 (line in Coconut source)
+    return f"hash-{hashed.hexdigest()}"  #179 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hash_files)  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hash_files)  #176 (line in Coconut source)
 
 
-def _hash_file(path: str) -> bytes:  #178 (line in Coconut source)
-    with open(path, "rb") as file:  #179 (line in Coconut source)
-        return _hashlib.blake2b(file.read(), digest_size=16).digest()  #180 (line in Coconut source)
+def _hash_file(path: str) -> bytes:  #182 (line in Coconut source)
+    with open(path, "rb") as file:  #183 (line in Coconut source)
+        return _hashlib.blake2b(file.read(), digest_size=16).digest()  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hash_file)  #178 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hash_file)  #182 (line in Coconut source)
 
 
-@_coconut_tco  #183 (line in Coconut source)
-def getHashedShakeVersion(paths: _coconut.typing.Sequence[str]) -> IO[str]:  #183 (line in Coconut source)
+@_coconut_tco  #187 (line in Coconut source)
+def getHashedShakeVersion(paths: _coconut.typing.Sequence[str]) -> IO[str]:  #187 (line in Coconut source)
     """
     getHashedShakeVersion :: [FilePath] -> IO String
     -- something to use as shakeVersion, so that everything is built again if
     --  the files of the build system itself change
-    """  #188 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _hash_files(paths))  #189 (line in Coconut source)
+    """  #192 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _hash_files(paths))  #193 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getHashedShakeVersion)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getHashedShakeVersion)  #187 (line in Coconut source)
 
 
-def _extra(tp: type, opts: ShakeOptions) -> Maybe[T.Any]:  #192 (line in Coconut source)
-    return next((Just(value) for value in opts.shakeExtra if type(value) is tp), nothing)  #193 (line in Coconut source)
+def _extra(tp: type, opts: ShakeOptions) -> Maybe[T.Any]:  #196 (line in Coconut source)
+    return next((Just(value) for value in opts.shakeExtra if type(value) is tp), nothing)  #197 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_extra)  #192 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_extra)  #196 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #196 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #200 (line in Coconut source)
 
-@_coconut_tco  #196 (line in Coconut source)
-def getShakeExtra(tp: type[_coconut_typevar_A_5]) -> Action[Maybe[_coconut_typevar_A_5]]:  #196 (line in Coconut source)
+@_coconut_tco  #204 (line in Coconut source)
+def getShakeExtra(tp: type[_coconut_typevar_A_5]) -> Action[Maybe[_coconut_typevar_A_5]]:  #200 (line in Coconut source)
     """
     getShakeExtra :: Typeable a => Action (Maybe a)
     -- shakeExtra's value of type tp
-    """  #200 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(_coconut_partial(_extra, tp), getShakeOptions)  #201 (line in Coconut source)
+    """  #204 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_coconut_partial(_extra, tp), getShakeOptions)  #205 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getShakeExtra)  #196 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getShakeExtra)  #200 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #204 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #208 (line in Coconut source)
 
-@_coconut_tco  #204 (line in Coconut source)
-def getShakeExtraRules(tp: type[_coconut_typevar_A_6]) -> Rules[Maybe[_coconut_typevar_A_6]]:  #204 (line in Coconut source)
+@_coconut_tco  #211 (line in Coconut source)
+def getShakeExtraRules(tp: type[_coconut_typevar_A_6]) -> Rules[Maybe[_coconut_typevar_A_6]]:  #208 (line in Coconut source)
     """
     getShakeExtraRules :: Typeable a => Rules (Maybe a)
-    """  #207 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(_coconut_partial(_extra, tp), getShakeOptionsRules)  #208 (line in Coconut source)
+    """  #211 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_coconut_partial(_extra, tp), getShakeOptionsRules)  #212 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getShakeExtraRules)  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getShakeExtraRules)  #208 (line in Coconut source)
 
 
-def addShakeExtra(value: T.Any, extra: _coconut.typing.Sequence[T.Any]) -> T.Tuple[T.Any, ...]:  #211 (line in Coconut source)
+def addShakeExtra(value: T.Any, extra: _coconut.typing.Sequence[T.Any]) -> T.Tuple[T.Any, ...]:  #215 (line in Coconut source)
     """
     addShakeExtra :: Typeable a => a -> HashMap TypeRep Dynamic -> HashMap TypeRep Dynamic
     -- extra, with value instead of any other value of its type
-    """  #215 (line in Coconut source)
-    return (*(other for other in extra if type(other) is not type(value)), value)  #216 (line in Coconut source)
+    """  #219 (line in Coconut source)
+    return (*(other for other in extra if type(other) is not type(value)), value)  #220 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addShakeExtra)  #211 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addShakeExtra)  #215 (line in Coconut source)
 
 
-__all__ = [  #219 (line in Coconut source)
-    "copyFile_",  #220 (line in Coconut source)
-    "copyFileChanged",  #221 (line in Coconut source)
-    "readFile_",  #222 (line in Coconut source)
-    "readFileLines",  #223 (line in Coconut source)
-    "writeFile_",  #224 (line in Coconut source)
-    "writeFileLines",  #225 (line in Coconut source)
-    "writeFileChangedIO",  #226 (line in Coconut source)
-    "writeFileChanged",  #227 (line in Coconut source)
-    "withTempFile",  #228 (line in Coconut source)
-    "withTempFileWithin",  #229 (line in Coconut source)
-    "withTempDir",  #230 (line in Coconut source)
-    "withTempDirWithin",  #231 (line in Coconut source)
-    "getHashedShakeVersion",  #232 (line in Coconut source)
-    "getShakeExtra",  #233 (line in Coconut source)
-    "getShakeExtraRules",  #234 (line in Coconut source)
-    "addShakeExtra"]  #235 (line in Coconut source)
+__all__ = [  #223 (line in Coconut source)
+    "copyFile_",  #224 (line in Coconut source)
+    "copyFileChanged",  #225 (line in Coconut source)
+    "readFile_",  #226 (line in Coconut source)
+    "readFileLines",  #227 (line in Coconut source)
+    "writeFile_",  #228 (line in Coconut source)
+    "writeFileLines",  #229 (line in Coconut source)
+    "writeFileChangedIO",  #230 (line in Coconut source)
+    "writeFileChanged",  #231 (line in Coconut source)
+    "withTempFile",  #232 (line in Coconut source)
+    "withTempFileWithin",  #233 (line in Coconut source)
+    "withTempDir",  #234 (line in Coconut source)
+    "withTempDirWithin",  #235 (line in Coconut source)
+    "getHashedShakeVersion",  #236 (line in Coconut source)
+    "getShakeExtra",  #237 (line in Coconut source)
+    "getShakeExtraRules",  #238 (line in Coconut source)
+    "addShakeExtra"]  #239 (line in Coconut source)

@@ -114,7 +114,9 @@ def conduitParser(p: Parser[T.Any]) -> Conduit[T.Any, (PositionRange; T.Any)] =
     )
 
 
-def conduitParserEither(p: Parser[T.Any]) -> Conduit[T.Any, Either[ParseError, (PositionRange; T.Any)]] =
+def conduitParserEither(
+    p: Parser[T.Any],
+) -> Conduit[T.Any, Either[ParseError, (PositionRange; T.Any)]] =
     """
     conduitParserEither :: (Monad m, AttoparsecInput a) => Parser a b -> ConduitT a (Either ParseError (PositionRange, b)) m ()
     -- conduitParser, but yields the error at the end if the parser fails
@@ -147,7 +149,9 @@ def _or_throw(result: Either[ParseError, T.Any]) -> _C =
 
 
 def _feeding(
-    pos: Position, empty: str | bytes, run: T.Any -> IResult
+    pos: Position,
+    empty: str | bytes,
+    run: T.Any -> IResult,
 ) -> ConduitT[T.Any, T.Any, Either[ParseError, (Position; T.Any)]] =
     """Gives chunks to run, the next of which starts at pos: the parser's result, and where it ended."""
     _await_with(on_input) where:

@@ -251,7 +251,11 @@ case def _tokenize:
 case def _tokenize_range:
     """What comes after a [ or <, given what it turned out to be, with the rest of the pattern."""
     type(
-        opts: CompOptions, start: str, after: str, found: Either[str, (Token; str)], done: Token[],
+        opts: CompOptions,
+        start: str,
+        after: str,
+        found: Either[str, (Token; str)],
+        done: Token[],
     ) -> Either[str, Token[]]
     case(opts, _, _, Right((token, rest)), done) = _tokenize(opts, rest, (*done, token))
     case(opts, start, after, _, done if opts.errorRecovery) =
@@ -282,7 +286,9 @@ case def _char_range:
     case(opts, s) = _first_in_range(opts, s) |> \fmap$(_ranged$(True))
 
 
-def _ranged(included: bool, found: _Ranges) -> (Token; str) = (CharRange(included, found[0]), found[1])
+def _ranged(included: bool, found: _Ranges) -> (Token; str) = (
+    CharRange(included, found[0]), found[1]
+)
 
 
 case def _first_in_range:
@@ -635,7 +641,9 @@ def globDir(patterns: (Pattern | str)$[], path: str) -> IO[T.List[T.List[str]]] 
 
 
 def globDirWith(
-    opts: GlobOptions, patterns: (Pattern | str)$[], path: str,
+    opts: GlobOptions,
+    patterns: (Pattern | str)$[],
+    path: str,
 ) -> IO[(T.List[T.List[str]]; Maybe[T.List[str]])] =
     """
     globDirWith :: GlobOptions -> [Pattern] -> FilePath -> IO ([[FilePath]], Maybe [FilePath])
@@ -649,7 +657,9 @@ type _Found = (T.List[str]; T.List[str])
 
 case def _glob_all:
     type(
-        opts: GlobOptions, patterns: T.List[Pattern], path: str,
+        opts: GlobOptions,
+        patterns: T.List[Pattern],
+        path: str,
     ) -> (T.List[T.List[str]]; Maybe[T.List[str]])
     case(opts, [pattern], path if not opts.includeUnmatched):
         # (without listing the directories that the pattern names)
@@ -768,7 +778,10 @@ def commonDirectory(pattern: Pattern | str) -> (str; Pattern) =
     commonDirectory :: Pattern -> (FilePath, Pattern)
     -- the directory that everything that matches is in, and the rest of the pattern
     """
-    (_join("", *(_literal_text(_part_tokens(part)) for part in literal)), _unseparate(rest)) where:
+    (
+        _join("", *(_literal_text(_part_tokens(part)) for part in literal)),
+        _unseparate(rest),
+    ) where:
         parts = _separate(_compiled(pattern))
         literal = list(
             takewhile(part => part `isinstance` _Dir and isLiteral(part.pattern), parts)
@@ -786,7 +799,9 @@ case def _glob_in:
         )
 
 
-def _together(found: _Found$[]) -> _Found = (list(flatten(matched)), list(flatten(others))) where:
+def _together(found: _Found$[]) -> _Found = (
+    list(flatten(matched)), list(flatten(others))
+) where:
     kept = list(found)
     matched, others = map(.[0], kept), map(.[1], kept)
 

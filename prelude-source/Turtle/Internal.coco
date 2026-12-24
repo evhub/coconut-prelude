@@ -40,7 +40,11 @@ def _longest_path_prefix(left: str, right: str) -> str:
 
 
 def _longest_prefix(xs: str[], ys: str[]) -> T.List[str] =
-    list(zip(xs, ys) |> takewhile$(def ((x, y)) => x == y) |> map$(.[0]))
+    list(
+        zip(xs, ys)
+        |> takewhile$(def ((x, y)) => x == y)
+        |> map$(.[0])
+    )
 
 
 def \stripPrefix(before: str, path: str) -> Maybe[str]:

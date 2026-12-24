@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3716dd03
+# __coconut_hash__ = 0x2b7b1740
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Control/Lens/Traversal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -52,7 +52,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -371,469 +371,491 @@ def _one_focus(name: str, n: int, l: Traversal) -> Lens:  #184 (line in Coconut 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_one_focus)  #184 (line in Coconut source)
 
 
-def _run_one(name: str, n: int, k: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]) -> _coconut.typing.Iterable[T.Any]:  #189 (line in Coconut source)
-    found = list(_coconut_iter_getitem(xs, _coconut.slice(None, 1)) if n == 0 else xs)  #190 (line in Coconut source)
-    return [pure(x) for _, x in found[:-1]] + [  #191 (line in Coconut source)
-        k(*found[-1]) if found else _Unfocused(name, None),]  #192 (line in Coconut source)
+def _run_one(  #189 (line in Coconut source)
+    name: str,  #190 (line in Coconut source)
+    n: int,  #191 (line in Coconut source)
+    k: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #192 (line in Coconut source)
+    xs: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T.Any])]) -> _coconut.typing.Iterable[T.Any]:  #193 (line in Coconut source)
+    found = list(_coconut_iter_getitem(xs, _coconut.slice(None, 1)) if n == 0 else xs)  #195 (line in Coconut source)
+    return [pure(x) for _, x in found[:-1]] + [  #196 (line in Coconut source)
+        k(*found[-1]) if found else _Unfocused(name, None),]  #197 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_one)  #189 (line in Coconut source)
 
 
-@_coconut_tco  #196 (line in Coconut source)
-def singular(l: Traversal) -> Lens:  #196 (line in Coconut source)
+@_coconut_tco  #201 (line in Coconut source)
+def singular(l: Traversal) -> Lens:  #201 (line in Coconut source)
     """
     singular :: Traversal s t a a -> Lens s t a a
     -- a traversal as a lens onto its first focus, which has to exist to
     --  look at it (setting it does nothing if it doesn't)
-    """  #201 (line in Coconut source)
-    return _coconut_tail_call_of(_one_focus)("singular", 0, l)  #202 (line in Coconut source)
+    """  #206 (line in Coconut source)
+    return _coconut_tail_call_of(_one_focus)("singular", 0, l)  #207 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(singular)  #196 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(singular)  #201 (line in Coconut source)
 
 
-unsafeSingular = singular  #205 (line in Coconut source)
+unsafeSingular = singular  #210 (line in Coconut source)
 
 #: head1 :: Traversable1 t => Lens' (t a) a
 #: -- the first element of something that has to have one, such as a NonEmpty
-head1: Lens = _one_focus("head1", 0, traversed)  #209 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #209 (line in Coconut source)
+head1: Lens = _one_focus("head1", 0, traversed)  #214 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #214 (line in Coconut source)
 
 #: last1 :: Traversable1 t => Lens' (t a) a
-last1: Lens = _one_focus("last1", -1, traversed)  #212 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #212 (line in Coconut source)
+last1: Lens = _one_focus("last1", -1, traversed)  #217 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #217 (line in Coconut source)
 
 
-@_coconut_tco  #215 (line in Coconut source)
-def partsOf(l: Traversal) -> Lens:  #215 (line in Coconut source)
+@_coconut_tco  #220 (line in Coconut source)
+def partsOf(l: Traversal) -> Lens:  #220 (line in Coconut source)
     """
     partsOf :: Traversal s t a a -> Lens s t [a] [a]
     -- all the foci of l as one list, so that they can be sorted, reversed, ...:
     --  ((3, 1), 2) |> partsOf(beside(both, ident)) %~ sorted == ((1, 2), 3); if it's set to a shorter
     --  list, the rest of the foci are left alone, and any extras are ignored
-    """  #221 (line in Coconut source)
-    return _coconut_tail_call_of(lens)(_coconut_partial(toListOf, l), _coconut_partial(refill, l))  #222 (line in Coconut source)
+    """  #226 (line in Coconut source)
+    return _coconut_tail_call_of(lens)(_coconut_partial(toListOf, l), _coconut_partial(refill, l))  #227 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(partsOf)  #215 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(partsOf)  #220 (line in Coconut source)
 
 
-@_coconut_tco  #225 (line in Coconut source)
-def _refill_all(l: Traversal, s: T.Any, xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #225 (line in Coconut source)
-    new = list(xs)  #226 (line in Coconut source)
-    if len(new) < len(toListOf(l, s)):  #227 (line in Coconut source)
-        raise ValueError("unsafePartsOf: not enough elements were supplied")  #228 (line in Coconut source)
-    return _coconut_tail_call_of(refill)(l, s, new)  #229 (line in Coconut source)
+@_coconut_tco  #230 (line in Coconut source)
+def _refill_all(l: Traversal, s: T.Any, xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #230 (line in Coconut source)
+    new = list(xs)  #231 (line in Coconut source)
+    if len(new) < len(toListOf(l, s)):  #232 (line in Coconut source)
+        raise ValueError("unsafePartsOf: not enough elements were supplied")  #233 (line in Coconut source)
+    return _coconut_tail_call_of(refill)(l, s, new)  #234 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_refill_all)  #225 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_refill_all)  #230 (line in Coconut source)
 
 
-@_coconut_tco  #232 (line in Coconut source)
-def unsafePartsOf(l: Traversal) -> Lens:  #232 (line in Coconut source)
+@_coconut_tco  #237 (line in Coconut source)
+def unsafePartsOf(l: Traversal) -> Lens:  #237 (line in Coconut source)
     """
     unsafePartsOf :: Traversal s t a b -> Lens s t [a] [b]
     -- partsOf, but it has to be set to a list of at least the same length
-    """  #236 (line in Coconut source)
-    return _coconut_tail_call_of(lens)(_coconut_partial(toListOf, l), _coconut_partial(_refill_all, l))  #237 (line in Coconut source)
+    """  #241 (line in Coconut source)
+    return _coconut_tail_call_of(lens)(_coconut_partial(toListOf, l), _coconut_partial(_refill_all, l))  #242 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafePartsOf)  #232 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafePartsOf)  #237 (line in Coconut source)
 
 
-partsOf_ = partsOf  #240 (line in Coconut source)
-unsafePartsOf_ = unsafePartsOf  #241 (line in Coconut source)
+partsOf_ = partsOf  #245 (line in Coconut source)
+unsafePartsOf_ = unsafePartsOf  #246 (line in Coconut source)
 
 
-@_coconut_tco  #244 (line in Coconut source)
-def _iparts(l: IndexedTraversal, k: _coconut.typing.Callable[[T.Any, T.Any], T.Any], s: T.Any) -> T.Any:  #244 (line in Coconut source)
-    _coconut_where_pairs_0 = list(foci_from(l, (), s))  #246 (line in Coconut source)
+@_coconut_tco  #249 (line in Coconut source)
+def _iparts(l: IndexedTraversal, k: _coconut.typing.Callable[[T.Any, T.Any], T.Any], s: T.Any) -> T.Any:  #249 (line in Coconut source)
+    _coconut_where_pairs_0 = list(foci_from(l, (), s))  #251 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((fmap))(_coconut_partial(refill, l, s), k([i for i, _ in _coconut_where_pairs_0], [x for _, x in _coconut_where_pairs_0]))  #245 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_coconut_partial(refill, l, s), k([i for i, _ in _coconut_where_pairs_0], [x for _, x in _coconut_where_pairs_0]))  #250 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_iparts)  #244 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_iparts)  #249 (line in Coconut source)
 
 
-def ipartsOf(l: IndexedTraversal) -> IndexedTraversal:  #249 (line in Coconut source)
+def ipartsOf(l: IndexedTraversal) -> IndexedTraversal:  #254 (line in Coconut source)
     """
     ipartsOf :: IndexedTraversal i s t a a -> IndexedLens [i] s t [a] [a]
-    """  #252 (line in Coconut source)
-    return _coconut_partial(withIndices, _coconut_partial(_iparts, l))  #253 (line in Coconut source)
+    """  #257 (line in Coconut source)
+    return _coconut_partial(withIndices, _coconut_partial(_iparts, l))  #258 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ipartsOf)  #249 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ipartsOf)  #254 (line in Coconut source)
 
 
-@_coconut_tco  #256 (line in Coconut source)
-def _with_hole(l: Traversal, s: T.Any, xs: T.List[T.Any], i: int, new: T.Any) -> T.Any:  #256 (line in Coconut source)
-    return _coconut_tail_call_of(refill)(l, s, [*xs[:i], new, *xs[i + 1:]])  #257 (line in Coconut source)
+@_coconut_tco  #261 (line in Coconut source)
+def _with_hole(l: Traversal, s: T.Any, xs: T.List[T.Any], i: int, new: T.Any) -> T.Any:  #261 (line in Coconut source)
+    return _coconut_tail_call_of(refill)(l, s, [*xs[:i], new, *xs[i + 1:]])  #262 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_hole)  #256 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_hole)  #261 (line in Coconut source)
 
 
-def holesOf(l: Traversal, s: T.Any) -> T.List[Store[T.Any, T.Any]]:  #260 (line in Coconut source)
+def holesOf(l: Traversal, s: T.Any) -> T.List[Store[T.Any, T.Any]]:  #265 (line in Coconut source)
     """
     holesOf :: Traversal s t a a -> s -> [Store a t]
     -- for each focus of l, a Store of it that rebuilds s with just that one
     --  changed: [peek(0, hole) for hole in holesOf(traversed, [1, 2])]
     --  == [[0, 2], [1, 0]]
-    """  #266 (line in Coconut source)
-    xs = toListOf(l, s)  #267 (line in Coconut source)
-    return [Store(_coconut_partial(_with_hole, l, s, xs, i), x) for i, x in enumerate(xs)]  #268 (line in Coconut source)
+    """  #271 (line in Coconut source)
+    xs = toListOf(l, s)  #272 (line in Coconut source)
+    return [Store(_coconut_partial(_with_hole, l, s, xs, i), x) for i, x in enumerate(xs)]  #273 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(holesOf)  #260 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(holesOf)  #265 (line in Coconut source)
 
 
-holes1Of = holesOf  #271 (line in Coconut source)
+holes1Of = holesOf  #276 (line in Coconut source)
 
 
-@_coconut_tco  #274 (line in Coconut source)
-def _at_end(  #274 (line in Coconut source)
-    choose: _coconut.typing.Callable[..., T.Any],  #275 (line in Coconut source)
-    k: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #276 (line in Coconut source)
-    s: _Mapping[T.Any, T.Any]  #277 (line in Coconut source)
-    ) -> T.Any:  #278 (line in Coconut source)
-    if not s:  #279 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(s)  #280 (line in Coconut source)
-    key: T.Any = choose(s)  #281 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda x: type(s)({**s, key: x}), k(key, s[key]))  # type: ignore  #282 (line in Coconut source)
+@_coconut_tco  #279 (line in Coconut source)
+def _at_end(  #279 (line in Coconut source)
+    choose: _coconut.typing.Callable[..., T.Any],  #280 (line in Coconut source)
+    k: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #281 (line in Coconut source)
+    s: _Mapping[T.Any, T.Any]  #282 (line in Coconut source)
+    ) -> T.Any:  #283 (line in Coconut source)
+    if not s:  #284 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(s)  #285 (line in Coconut source)
+    key: T.Any = choose(s)  #286 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda x: type(s)({**s, key: x}), k(key, s[key]))  # type: ignore  #287 (line in Coconut source)
 
 
 #: traverseMin :: TraverseMin k m => IndexedTraversal' k (m v) v
 #: -- the value of a mapping's smallest key
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at_end)  #274 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at_end)  #279 (line in Coconut source)
 
 
-traverseMin: IndexedTraversal = _coconut_partial(withIndices, _coconut_partial(_at_end, min))  #287 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #287 (line in Coconut source)
+traverseMin: IndexedTraversal = _coconut_partial(withIndices, _coconut_partial(_at_end, min))  #292 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #292 (line in Coconut source)
 
 #: traverseMax :: TraverseMax k m => IndexedTraversal' k (m v) v
 #: -- the value of a mapping's largest key
-traverseMax: IndexedTraversal = _coconut_partial(withIndices, _coconut_partial(_at_end, max))  #291 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #291 (line in Coconut source)
+traverseMax: IndexedTraversal = _coconut_partial(withIndices, _coconut_partial(_at_end, max))  #296 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #296 (line in Coconut source)
 
 
 # Using traversals:
 
 
-@_coconut_tco  #297 (line in Coconut source)
-def traverseOf(l: Traversal, func: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any) -> T.Any:  #297 (line in Coconut source)
+@_coconut_tco  #302 (line in Coconut source)
+def traverseOf(l: Traversal, func: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any) -> T.Any:  #302 (line in Coconut source)
     """
     traverseOf :: Applicative f => Traversal s t a b -> (a -> f b) -> s -> f t
     (%%~) = traverseOf
     -- runs an effectful function on every focus
-    """  #302 (line in Coconut source)
-    return _coconut_tail_call_of(applied)(l, func, s)  #303 (line in Coconut source)
+    """  #307 (line in Coconut source)
+    return _coconut_tail_call_of(applied)(l, func, s)  #308 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseOf)  #297 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseOf)  #302 (line in Coconut source)
 
 
-mapMOf = traverseOf  #306 (line in Coconut source)
+mapMOf = traverseOf  #311 (line in Coconut source)
 
 
-@_coconut_tco  #309 (line in Coconut source)
-def forOf(l: Traversal, s: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #309 (line in Coconut source)
+@_coconut_tco  #314 (line in Coconut source)
+def forOf(l: Traversal, s: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #314 (line in Coconut source)
     """
     forOf :: Applicative f => Traversal s t a b -> s -> (a -> f b) -> f t
-    """  #312 (line in Coconut source)
-    return _coconut_tail_call_of(applied)(l, func, s)  #313 (line in Coconut source)
+    """  #317 (line in Coconut source)
+    return _coconut_tail_call_of(applied)(l, func, s)  #318 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forOf)  #309 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forOf)  #314 (line in Coconut source)
 
 
-forMOf = forOf  #316 (line in Coconut source)
+forMOf = forOf  #321 (line in Coconut source)
 
 
-@_coconut_tco  #319 (line in Coconut source)
-def sequenceAOf(l: Traversal, s: T.Any) -> T.Any:  #319 (line in Coconut source)
+@_coconut_tco  #324 (line in Coconut source)
+def sequenceAOf(l: Traversal, s: T.Any) -> T.Any:  #324 (line in Coconut source)
     """
     sequenceAOf :: Applicative f => Traversal s t (f b) b -> s -> f t
-    """  #322 (line in Coconut source)
-    return _coconut_tail_call_of(applied)(l, ident, s)  #323 (line in Coconut source)
+    """  #327 (line in Coconut source)
+    return _coconut_tail_call_of(applied)(l, ident, s)  #328 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sequenceAOf)  #319 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sequenceAOf)  #324 (line in Coconut source)
 
 
-sequenceOf = sequenceAOf  #326 (line in Coconut source)
+sequenceOf = sequenceAOf  #331 (line in Coconut source)
 
 
-@_coconut_tco  #329 (line in Coconut source)
-def itraverseOf(l: IndexedTraversal, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], s: T.Any) -> T.Any:  #329 (line in Coconut source)
+@_coconut_tco  #334 (line in Coconut source)
+def itraverseOf(l: IndexedTraversal, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], s: T.Any) -> T.Any:  #334 (line in Coconut source)
     """
     itraverseOf :: Applicative f => IndexedTraversal i s t a b -> (i -> a -> f b) -> s -> f t
     (%%@~) = itraverseOf
-    """  #333 (line in Coconut source)
-    return _coconut_tail_call_of(applied)(l, Indexed(func), s)  #334 (line in Coconut source)
+    """  #338 (line in Coconut source)
+    return _coconut_tail_call_of(applied)(l, Indexed(func), s)  #339 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(itraverseOf)  #329 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(itraverseOf)  #334 (line in Coconut source)
 
 
-imapMOf = itraverseOf  #337 (line in Coconut source)
+imapMOf = itraverseOf  #342 (line in Coconut source)
 
 
-@_coconut_tco  #340 (line in Coconut source)
-def iforOf(l: IndexedTraversal, s: T.Any, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> T.Any:  #340 (line in Coconut source)
+@_coconut_tco  #345 (line in Coconut source)
+def iforOf(l: IndexedTraversal, s: T.Any, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> T.Any:  #345 (line in Coconut source)
     """
     iforOf :: Applicative f => IndexedTraversal i s t a b -> s -> (i -> a -> f b) -> f t
-    """  #343 (line in Coconut source)
-    return _coconut_tail_call_of(itraverseOf)(l, func, s)  #344 (line in Coconut source)
+    """  #348 (line in Coconut source)
+    return _coconut_tail_call_of(itraverseOf)(l, func, s)  #349 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(iforOf)  #340 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(iforOf)  #345 (line in Coconut source)
 
 
-iforMOf = iforOf  #347 (line in Coconut source)
+iforMOf = iforOf  #352 (line in Coconut source)
 
 
-def transposeOf(l: Traversal, s: T.Any) -> T.List[T.Any]:  #350 (line in Coconut source)
+def transposeOf(l: Traversal, s: T.Any) -> T.List[T.Any]:  #355 (line in Coconut source)
     """
     transposeOf :: Traversal s t [a] a -> s -> [t]
     -- transposeOf(traversed, [[1, 2], [3, 4]]) == [[1, 3], [2, 4]]
-    """  #354 (line in Coconut source)
-    return list(applied(l, ZipList, s).getZipList)  #355 (line in Coconut source)
+    """  #359 (line in Coconut source)
+    return list(applied(l, ZipList, s).getZipList)  #360 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transposeOf)  #350 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transposeOf)  #355 (line in Coconut source)
 
 
-def mapAccumLOf(l: Traversal, func: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])], init: T.Any, s: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #358 (line in Coconut source)
+def mapAccumLOf(  #363 (line in Coconut source)
+    l: Traversal,  #364 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])],  #365 (line in Coconut source)
+    init: T.Any,  #366 (line in Coconut source)
+    s: T.Any) -> (  #367 (line in Coconut source)
+    _coconut.typing.Tuple[T.Any, T.Any]):  #368 (line in Coconut source)
     """
     mapAccumLOf :: Traversal s t a b -> (acc -> a -> (acc, b)) -> acc -> s -> (acc, t)
     -- updates the foci from left to right, passing along an accumulator
-    """  #362 (line in Coconut source)
-    _coconut_where_acc_0, _coconut_where_new_0 = mapAccumL(func, init, toListOf(l, s))  #364 (line in Coconut source)
+    """  #372 (line in Coconut source)
+    _coconut_where_acc_0, _coconut_where_new_0 = mapAccumL(func, init, toListOf(l, s))  #374 (line in Coconut source)
 
 
-    return (_coconut_where_acc_0, refill(l, s, _coconut_where_new_0))  #363 (line in Coconut source)
+    return (_coconut_where_acc_0, refill(l, s, _coconut_where_new_0))  #373 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumLOf)  #358 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumLOf)  #363 (line in Coconut source)
 
 
-def mapAccumROf(l: Traversal, func: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])], init: T.Any, s: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #367 (line in Coconut source)
+def mapAccumROf(  #377 (line in Coconut source)
+    l: Traversal,  #378 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])],  #379 (line in Coconut source)
+    init: T.Any,  #380 (line in Coconut source)
+    s: T.Any) -> (  #381 (line in Coconut source)
+    _coconut.typing.Tuple[T.Any, T.Any]):  #382 (line in Coconut source)
     """
     mapAccumROf :: Traversal s t a b -> (acc -> a -> (acc, b)) -> acc -> s -> (acc, t)
-    """  #370 (line in Coconut source)
-    _coconut_where_acc_1, _coconut_where_new_1 = mapAccumR(func, init, toListOf(l, s))  #372 (line in Coconut source)
+    """  #385 (line in Coconut source)
+    _coconut_where_acc_1, _coconut_where_new_1 = mapAccumR(func, init, toListOf(l, s))  #387 (line in Coconut source)
 
 
-    return (_coconut_where_acc_1, refill(l, s, _coconut_where_new_1))  #371 (line in Coconut source)
+    return (_coconut_where_acc_1, refill(l, s, _coconut_where_new_1))  #386 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumROf)  #367 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumROf)  #377 (line in Coconut source)
 
 
-def imapAccumLOf(l: IndexedTraversal, func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])], init: T.Any, s: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #375 (line in Coconut source)
+def imapAccumLOf(  #390 (line in Coconut source)
+    l: IndexedTraversal,  #391 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])],  #392 (line in Coconut source)
+    init: T.Any,  #393 (line in Coconut source)
+    s: T.Any) -> (  #394 (line in Coconut source)
+    _coconut.typing.Tuple[T.Any, T.Any]):  #395 (line in Coconut source)
     """
     imapAccumLOf :: IndexedTraversal i s t a b -> (i -> acc -> a -> (acc, b)) -> acc -> s -> (acc, t)
-    """  #378 (line in Coconut source)
-    if TYPE_CHECKING:  #379 (line in Coconut source)
-        _coconut_lambda_0 = (lambda z, _coconut_lambda_arg_1: ([(func(i, z, x)) for [i, x] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0]))  #379 (line in Coconut source)
-    else:  #379 (line in Coconut source)
-        @_coconut_tco  #379 (line in Coconut source)
-        @_coconut_match_params('2 z, _coconut_match_arg_1')  #379 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #379 (line in Coconut source)
-            _coconut_match_check_0 = False  #379 (line in Coconut source)
-            if TYPE_CHECKING:  #379 (line in Coconut source)
-                _coconut_match_set_name_z = _coconut_sentinel  #379 (line in Coconut source)
-                _coconut_match_set_name_i = _coconut_sentinel  #379 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #379 (line in Coconut source)
-                z = _coconut_sentinel  #379 (line in Coconut source)
-                i = _coconut_sentinel  #379 (line in Coconut source)
-                x = _coconut_sentinel  #379 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #379 (line in Coconut source)
+    """  #398 (line in Coconut source)
+    if TYPE_CHECKING:  #400 (line in Coconut source)
+        _coconut_lambda_0 = (lambda z, _coconut_lambda_arg_1: ([(func(i, z, x)) for [i, x] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0]))  #401 (line in Coconut source)
+    else:  #400 (line in Coconut source)
+        @_coconut_tco  #400 (line in Coconut source)
+        @_coconut_match_params('2 z, _coconut_match_arg_1')  #400 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #400 (line in Coconut source)
+            if TYPE_CHECKING:  #400 (line in Coconut source)
+                _coconut_match_set_name_z = _coconut_sentinel  #400 (line in Coconut source)
+                _coconut_match_set_name_i = _coconut_sentinel  #400 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #400 (line in Coconut source)
+                z = _coconut_sentinel  #400 (line in Coconut source)
+                i = _coconut_sentinel  #400 (line in Coconut source)
+                x = _coconut_sentinel  #400 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #400 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #379 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("z" not in _coconut_match_kwargs):  #379 (line in Coconut source)
-                _coconut_match_set_name_z = _coconut_match_args[0]  #379 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[1]  #379 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #379 (line in Coconut source)
-                    _coconut_match_set_name_i = _coconut_match_temp_0[0]  #379 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_0[1]  #379 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #379 (line in Coconut source)
-                        _coconut_match_check_0 = True  #379 (line in Coconut source)
-            if _coconut_match_check_0:  #379 (line in Coconut source)
-                z = _coconut_match_set_name_z  #379 (line in Coconut source)
-                i = _coconut_match_set_name_i  #379 (line in Coconut source)
-                x = _coconut_match_set_name_x  #379 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #379 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'acc, new = mapAccumL((def (z, (i, x)) => func(i, z, x)), init, list(foci_from(l, (), s)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #379 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #379 (line in Coconut source)
-                raise _coconut_FunctionMatchError('acc, new = mapAccumL((def (z, (i, x)) => func(i, z, x)), init, list(foci_from(l, (), s)))', _coconut_match_args, _coconut_match_kwargs)  #379 (line in Coconut source)
-            return _coconut_tail_call_of(func)(i, z, x)  #379 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #400 (line in Coconut source)
+            if not (_coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("z" not in _coconut_match_kwargs)):  #400 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def (z, (i, x))', _coconut_match_args, _coconut_match_kwargs)  #400 (line in Coconut source)
+            _coconut_match_set_name_z = _coconut_match_args[0]  #400 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[1]  #400 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #400 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def (z, (i, x))', _coconut_match_args, _coconut_match_kwargs)  #400 (line in Coconut source)
+            _coconut_match_set_name_i = _coconut_match_temp_0[0]  #400 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_match_temp_0[1]  #400 (line in Coconut source)
+            if _coconut_match_kwargs:  #400 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def (z, (i, x))', _coconut_match_args, _coconut_match_kwargs)  #400 (line in Coconut source)
+            z = _coconut_match_set_name_z  #400 (line in Coconut source)
+            i = _coconut_match_set_name_i  #400 (line in Coconut source)
+            x = _coconut_match_set_name_x  #400 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #400 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def (z, (i, x))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #400 (line in Coconut source)
+            return _coconut_tail_call_of(func)(i, z, x)  #401 (line in Coconut source)
 
-    _coconut_where_acc_2, _coconut_where_new_2 = mapAccumL((((lambda z, _coconut_lambda_arg_1: ([(func(i, z, x)) for [i, x] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), init, list(foci_from(l, (), s)))  #380 (line in Coconut source)
-
-
-    return (_coconut_where_acc_2, refill(l, s, _coconut_where_new_2))  #379 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(imapAccumLOf)  #375 (line in Coconut source)
+    _coconut_where_acc_2, _coconut_where_new_2 = mapAccumL(  #400 (line in Coconut source)
+        (((lambda z, _coconut_lambda_arg_1: ([(func(i, z, x)) for [i, x] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), init, list(foci_from(l, (), s)))  #401 (line in Coconut source)
 
 
-def imapAccumROf(l: IndexedTraversal, func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])], init: T.Any, s: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #383 (line in Coconut source)
+    return (_coconut_where_acc_2, refill(l, s, _coconut_where_new_2))  #399 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(imapAccumLOf)  #390 (line in Coconut source)
+
+
+def imapAccumROf(  #405 (line in Coconut source)
+    l: IndexedTraversal,  #406 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])],  #407 (line in Coconut source)
+    init: T.Any,  #408 (line in Coconut source)
+    s: T.Any) -> (  #409 (line in Coconut source)
+    _coconut.typing.Tuple[T.Any, T.Any]):  #410 (line in Coconut source)
     """
     imapAccumROf :: IndexedTraversal i s t a b -> (i -> acc -> a -> (acc, b)) -> acc -> s -> (acc, t)
-    """  #386 (line in Coconut source)
-    if TYPE_CHECKING:  #387 (line in Coconut source)
-        _coconut_lambda_1 = (lambda z, _coconut_lambda_arg_1: ([(func(i, z, x)) for [i, x] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0]))  #387 (line in Coconut source)
-    else:  #387 (line in Coconut source)
-        @_coconut_tco  #387 (line in Coconut source)
-        @_coconut_match_params('2 z, _coconut_match_arg_1')  #387 (line in Coconut source)
-        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #387 (line in Coconut source)
-            _coconut_match_check_1 = False  #387 (line in Coconut source)
-            if TYPE_CHECKING:  #387 (line in Coconut source)
-                _coconut_match_set_name_z = _coconut_sentinel  #387 (line in Coconut source)
-                _coconut_match_set_name_i = _coconut_sentinel  #387 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #387 (line in Coconut source)
-                z = _coconut_sentinel  #387 (line in Coconut source)
-                i = _coconut_sentinel  #387 (line in Coconut source)
-                x = _coconut_sentinel  #387 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #387 (line in Coconut source)
+    """  #413 (line in Coconut source)
+    if TYPE_CHECKING:  #415 (line in Coconut source)
+        _coconut_lambda_1 = (lambda z, _coconut_lambda_arg_1: ([(func(i, z, x)) for [i, x] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0]))  #416 (line in Coconut source)
+    else:  #415 (line in Coconut source)
+        @_coconut_tco  #415 (line in Coconut source)
+        @_coconut_match_params('2 z, _coconut_match_arg_1')  #415 (line in Coconut source)
+        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #415 (line in Coconut source)
+            if TYPE_CHECKING:  #415 (line in Coconut source)
+                _coconut_match_set_name_z = _coconut_sentinel  #415 (line in Coconut source)
+                _coconut_match_set_name_i = _coconut_sentinel  #415 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #415 (line in Coconut source)
+                z = _coconut_sentinel  #415 (line in Coconut source)
+                i = _coconut_sentinel  #415 (line in Coconut source)
+                x = _coconut_sentinel  #415 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #415 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #387 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("z" not in _coconut_match_kwargs):  #387 (line in Coconut source)
-                _coconut_match_set_name_z = _coconut_match_args[0]  #387 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1]  #387 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #387 (line in Coconut source)
-                    _coconut_match_set_name_i = _coconut_match_temp_1[0]  #387 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_1[1]  #387 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #387 (line in Coconut source)
-                        _coconut_match_check_1 = True  #387 (line in Coconut source)
-            if _coconut_match_check_1:  #387 (line in Coconut source)
-                z = _coconut_match_set_name_z  #387 (line in Coconut source)
-                i = _coconut_match_set_name_i  #387 (line in Coconut source)
-                x = _coconut_match_set_name_x  #387 (line in Coconut source)
-            if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #387 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'acc, new = mapAccumR((def (z, (i, x)) => func(i, z, x)), init, list(foci_from(l, (), s)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #387 (line in Coconut source)
-            if _coconut_match_check_1 is False:  #387 (line in Coconut source)
-                raise _coconut_FunctionMatchError('acc, new = mapAccumR((def (z, (i, x)) => func(i, z, x)), init, list(foci_from(l, (), s)))', _coconut_match_args, _coconut_match_kwargs)  #387 (line in Coconut source)
-            return _coconut_tail_call_of(func)(i, z, x)  #387 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #415 (line in Coconut source)
+            if not (_coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("z" not in _coconut_match_kwargs)):  #415 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def (z, (i, x))', _coconut_match_args, _coconut_match_kwargs)  #415 (line in Coconut source)
+            _coconut_match_set_name_z = _coconut_match_args[0]  #415 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_args[1]  #415 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2)):  #415 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def (z, (i, x))', _coconut_match_args, _coconut_match_kwargs)  #415 (line in Coconut source)
+            _coconut_match_set_name_i = _coconut_match_temp_1[0]  #415 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_match_temp_1[1]  #415 (line in Coconut source)
+            if _coconut_match_kwargs:  #415 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def (z, (i, x))', _coconut_match_args, _coconut_match_kwargs)  #415 (line in Coconut source)
+            z = _coconut_match_set_name_z  #415 (line in Coconut source)
+            i = _coconut_match_set_name_i  #415 (line in Coconut source)
+            x = _coconut_match_set_name_x  #415 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #415 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def (z, (i, x))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #415 (line in Coconut source)
+            return _coconut_tail_call_of(func)(i, z, x)  #416 (line in Coconut source)
 
-    _coconut_where_acc_3, _coconut_where_new_3 = mapAccumR((((lambda z, _coconut_lambda_arg_1: ([(func(i, z, x)) for [i, x] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)), init, list(foci_from(l, (), s)))  #388 (line in Coconut source)
-
-
-    return (_coconut_where_acc_3, refill(l, s, _coconut_where_new_3))  #387 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(imapAccumROf)  #383 (line in Coconut source)
+    _coconut_where_acc_3, _coconut_where_new_3 = mapAccumR(  #415 (line in Coconut source)
+        (((lambda z, _coconut_lambda_arg_1: ([(func(i, z, x)) for [i, x] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)), init, list(foci_from(l, (), s)))  #416 (line in Coconut source)
 
 
-@_coconut_tco  #391 (line in Coconut source)
-def scanl1Of(l: Traversal, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], s: T.Any) -> T.Any:  #391 (line in Coconut source)
+    return (_coconut_where_acc_3, refill(l, s, _coconut_where_new_3))  #414 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(imapAccumROf)  #405 (line in Coconut source)
+
+
+@_coconut_tco  #420 (line in Coconut source)
+def scanl1Of(l: Traversal, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], s: T.Any) -> T.Any:  #420 (line in Coconut source)
     """
     scanl1Of :: Traversal s t a a -> (a -> a -> a) -> s -> t
-    """  #394 (line in Coconut source)
-    return _coconut_tail_call_of(refill)(l, s, scan(func, toListOf(l, s)))  #395 (line in Coconut source)
+    """  #423 (line in Coconut source)
+    return _coconut_tail_call_of(refill)(l, s, scan(func, toListOf(l, s)))  #424 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanl1Of)  #391 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanl1Of)  #420 (line in Coconut source)
 
 
-@_coconut_tco  #398 (line in Coconut source)
-def scanr1Of(l: Traversal, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], s: T.Any) -> T.Any:  #398 (line in Coconut source)
+@_coconut_tco  #427 (line in Coconut source)
+def scanr1Of(l: Traversal, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], s: T.Any) -> T.Any:  #427 (line in Coconut source)
     """
     scanr1Of :: Traversal s t a a -> (a -> a -> a) -> s -> t
-    """  #401 (line in Coconut source)
-    return _coconut_tail_call_of(refill)(l, s, list(scan(lambda acc, x: func(x, acc), toListOf(l, s)[::-1]))[::-1])  #402 (line in Coconut source)
+    """  #430 (line in Coconut source)
+    return _coconut_tail_call_of(refill)(l, s, list(scan(lambda acc, x: func(x, acc), toListOf(l, s)[::-1]))[::-1])  #431 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr1Of)  #398 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr1Of)  #427 (line in Coconut source)
 
 
-@_coconut_tco  #405 (line in Coconut source)
-def failover(l: Traversal, func: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any) -> Maybe[T.Any]:  #405 (line in Coconut source)
+@_coconut_tco  #434 (line in Coconut source)
+def failover(l: Traversal, func: _coconut.typing.Callable[[T.Any], T.Any], s: T.Any) -> Maybe[T.Any]:  #434 (line in Coconut source)
     """
     failover :: Alternative m => Traversal s t a b -> (a -> b) -> s -> m t
     -- over, but Nothing if there are no foci
-    """  #409 (line in Coconut source)
-    if has(l, s):  #410 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(over(l, func, s))  #410 (line in Coconut source)
-    return nothing  #410 (line in Coconut source)
+    """  #438 (line in Coconut source)
+    if has(l, s):  #439 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(over(l, func, s))  #439 (line in Coconut source)
+    return nothing  #439 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(failover)  #405 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(failover)  #434 (line in Coconut source)
 
 
-@_coconut_tco  #413 (line in Coconut source)
-def ifailover(  #413 (line in Coconut source)
-    l: IndexedTraversal,  #414 (line in Coconut source)
-    func: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #415 (line in Coconut source)
-    s: T.Any  #416 (line in Coconut source)
-    ) -> Maybe[T.Any]:  #417 (line in Coconut source)
+@_coconut_tco  #442 (line in Coconut source)
+def ifailover(  #442 (line in Coconut source)
+    l: IndexedTraversal,  #443 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #444 (line in Coconut source)
+    s: T.Any  #445 (line in Coconut source)
+    ) -> Maybe[T.Any]:  #446 (line in Coconut source)
     """
     ifailover :: Alternative m => IndexedTraversal i s t a b -> (i -> a -> b) -> s -> m t
-    """  #420 (line in Coconut source)
-    if has(l, s):  #421 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(iover(l, func, s))  #421 (line in Coconut source)
-    return nothing  #421 (line in Coconut source)
+    """  #449 (line in Coconut source)
+    if has(l, s):  #450 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(iover(l, func, s))  #450 (line in Coconut source)
+    return nothing  #450 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifailover)  #413 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifailover)  #442 (line in Coconut source)
 
 
-cloneTraversal = ident  #424 (line in Coconut source)
-cloneIndexedTraversal = ident  #425 (line in Coconut source)
-cloneIndexPreservingTraversal = ident  #426 (line in Coconut source)
-confusing = ident  #427 (line in Coconut source)
+cloneTraversal = ident  #453 (line in Coconut source)
+cloneIndexedTraversal = ident  #454 (line in Coconut source)
+cloneIndexPreservingTraversal = ident  #455 (line in Coconut source)
+confusing = ident  #456 (line in Coconut source)
 
 
-__all__ = [  #430 (line in Coconut source)
-    "traversal",  #431 (line in Coconut source)
-    "traversed",  #432 (line in Coconut source)
-    "traversed64",  #433 (line in Coconut source)
-    "indexing",  #434 (line in Coconut source)
-    "indexing64",  #435 (line in Coconut source)
-    "both",  #436 (line in Coconut source)
-    "both1",  #437 (line in Coconut source)
-    "traverse1",  #438 (line in Coconut source)
-    "head1",  #439 (line in Coconut source)
-    "last1",  #440 (line in Coconut source)
-    "beside",  #441 (line in Coconut source)
-    "ignored",  #442 (line in Coconut source)
-    "failing",  #443 (line in Coconut source)
-    "deepOf",  #444 (line in Coconut source)
-    "taking",  #445 (line in Coconut source)
-    "dropping",  #446 (line in Coconut source)
-    "elementsOf",  #447 (line in Coconut source)
-    "elements",  #448 (line in Coconut source)
-    "elementOf",  #449 (line in Coconut source)
-    "element",  #450 (line in Coconut source)
-    "singular",  #451 (line in Coconut source)
-    "unsafeSingular",  #452 (line in Coconut source)
-    "partsOf",  #453 (line in Coconut source)
-    "unsafePartsOf",  #454 (line in Coconut source)
-    "partsOf_",  #455 (line in Coconut source)
-    "unsafePartsOf_",  #456 (line in Coconut source)
-    "ipartsOf",  #457 (line in Coconut source)
-    "holesOf",  #458 (line in Coconut source)
-    "holes1Of",  #459 (line in Coconut source)
-    "traverseMin",  #460 (line in Coconut source)
-    "traverseMax",  #461 (line in Coconut source)
-    "traverseOf",  #462 (line in Coconut source)
-    "mapMOf",  #463 (line in Coconut source)
-    "forOf",  #464 (line in Coconut source)
-    "forMOf",  #465 (line in Coconut source)
-    "sequenceAOf",  #466 (line in Coconut source)
-    "sequenceOf",  #467 (line in Coconut source)
-    "itraverseOf",  #468 (line in Coconut source)
-    "imapMOf",  #469 (line in Coconut source)
-    "iforOf",  #470 (line in Coconut source)
-    "iforMOf",  #471 (line in Coconut source)
-    "transposeOf",  #472 (line in Coconut source)
-    "mapAccumLOf",  #473 (line in Coconut source)
-    "mapAccumROf",  #474 (line in Coconut source)
-    "imapAccumLOf",  #475 (line in Coconut source)
-    "imapAccumROf",  #476 (line in Coconut source)
-    "scanl1Of",  #477 (line in Coconut source)
-    "scanr1Of",  #478 (line in Coconut source)
-    "failover",  #479 (line in Coconut source)
-    "ifailover",  #480 (line in Coconut source)
-    "cloneTraversal",  #481 (line in Coconut source)
-    "cloneIndexedTraversal",  #482 (line in Coconut source)
-    "cloneIndexPreservingTraversal",  #483 (line in Coconut source)
-    "confusing"]  #484 (line in Coconut source)
+__all__ = [  #459 (line in Coconut source)
+    "traversal",  #460 (line in Coconut source)
+    "traversed",  #461 (line in Coconut source)
+    "traversed64",  #462 (line in Coconut source)
+    "indexing",  #463 (line in Coconut source)
+    "indexing64",  #464 (line in Coconut source)
+    "both",  #465 (line in Coconut source)
+    "both1",  #466 (line in Coconut source)
+    "traverse1",  #467 (line in Coconut source)
+    "head1",  #468 (line in Coconut source)
+    "last1",  #469 (line in Coconut source)
+    "beside",  #470 (line in Coconut source)
+    "ignored",  #471 (line in Coconut source)
+    "failing",  #472 (line in Coconut source)
+    "deepOf",  #473 (line in Coconut source)
+    "taking",  #474 (line in Coconut source)
+    "dropping",  #475 (line in Coconut source)
+    "elementsOf",  #476 (line in Coconut source)
+    "elements",  #477 (line in Coconut source)
+    "elementOf",  #478 (line in Coconut source)
+    "element",  #479 (line in Coconut source)
+    "singular",  #480 (line in Coconut source)
+    "unsafeSingular",  #481 (line in Coconut source)
+    "partsOf",  #482 (line in Coconut source)
+    "unsafePartsOf",  #483 (line in Coconut source)
+    "partsOf_",  #484 (line in Coconut source)
+    "unsafePartsOf_",  #485 (line in Coconut source)
+    "ipartsOf",  #486 (line in Coconut source)
+    "holesOf",  #487 (line in Coconut source)
+    "holes1Of",  #488 (line in Coconut source)
+    "traverseMin",  #489 (line in Coconut source)
+    "traverseMax",  #490 (line in Coconut source)
+    "traverseOf",  #491 (line in Coconut source)
+    "mapMOf",  #492 (line in Coconut source)
+    "forOf",  #493 (line in Coconut source)
+    "forMOf",  #494 (line in Coconut source)
+    "sequenceAOf",  #495 (line in Coconut source)
+    "sequenceOf",  #496 (line in Coconut source)
+    "itraverseOf",  #497 (line in Coconut source)
+    "imapMOf",  #498 (line in Coconut source)
+    "iforOf",  #499 (line in Coconut source)
+    "iforMOf",  #500 (line in Coconut source)
+    "transposeOf",  #501 (line in Coconut source)
+    "mapAccumLOf",  #502 (line in Coconut source)
+    "mapAccumROf",  #503 (line in Coconut source)
+    "imapAccumLOf",  #504 (line in Coconut source)
+    "imapAccumROf",  #505 (line in Coconut source)
+    "scanl1Of",  #506 (line in Coconut source)
+    "scanr1Of",  #507 (line in Coconut source)
+    "failover",  #508 (line in Coconut source)
+    "ifailover",  #509 (line in Coconut source)
+    "cloneTraversal",  #510 (line in Coconut source)
+    "cloneIndexedTraversal",  #511 (line in Coconut source)
+    "cloneIndexPreservingTraversal",  #512 (line in Coconut source)
+    "confusing"]  #513 (line in Coconut source)

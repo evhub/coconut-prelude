@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x32d06c5f
+# __coconut_hash__ = 0x114b9b1
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Text/HTML/Scalpel/Scrape.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -293,7 +293,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_scraped)  #91 (line in Coconut
 _coconut_typevar_M_1 = _coconut.typing.TypeVar("_coconut_typevar_M_1", infer_variance=True)  #99 (line in Coconut source)
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #99 (line in Coconut source)
 
-@_coconut_tco  #99 (line in Coconut source)
+@_coconut_tco  #102 (line in Coconut source)
 def scrapeT(scraper: ScraperT[TagSpec, _coconut_typevar_M_1, _coconut_typevar_A_2], tags: _coconut.typing.Iterable[Tag[str]]) -> T.Any:  #99 (line in Coconut source)
     """
     scrapeT :: StringLike str => ScraperT str m a -> [Tag str] -> m (Maybe a)
@@ -306,7 +306,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(scrapeT)  #99 (line in Coconut 
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #106 (line in Coconut source)
 
-@_coconut_tco  #106 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
 def scrape(scraper: ScraperT[TagSpec, T.Any, _coconut_typevar_A_3], tags: _coconut.typing.Iterable[Tag[str]]) -> Maybe[_coconut_typevar_A_3]:  #106 (line in Coconut source)
     """
     scrape :: StringLike str => Scraper str a -> [Tag str] -> Maybe a
@@ -321,7 +321,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(scrape)  #106 (line in Coconut 
 _coconut_typevar_M_2 = _coconut.typing.TypeVar("_coconut_typevar_M_2", infer_variance=True)  #114 (line in Coconut source)
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #114 (line in Coconut source)
 
-@_coconut_tco  #114 (line in Coconut source)
+@_coconut_tco  #120 (line in Coconut source)
 def scrapeStringLikeT(  #114 (line in Coconut source)
     html: _coconut.typing.Union[str, bytes],  #115 (line in Coconut source)
     scraper: ScraperT[TagSpec, _coconut_typevar_M_2, _coconut_typevar_A_4]  #116 (line in Coconut source)
@@ -337,7 +337,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(scrapeStringLikeT)  #114 (line 
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #124 (line in Coconut source)
 
-@_coconut_tco  #124 (line in Coconut source)
+@_coconut_tco  #131 (line in Coconut source)
 def scrapeStringLike(  #124 (line in Coconut source)
     html: _coconut.typing.Union[str, bytes],  #125 (line in Coconut source)
     scraper: ScraperT[TagSpec, T.Any, _coconut_typevar_A_5]  #126 (line in Coconut source)
@@ -357,7 +357,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(scrapeStringLike)  #124 (line i
 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #138 (line in Coconut source)
 
-@_coconut_tco  #138 (line in Coconut source)
+@_coconut_tco  #142 (line in Coconut source)
 def _selected(  #138 (line in Coconut source)
     func: _coconut.typing.Callable[[T.List[TagSpec]], Maybe[_coconut_typevar_A_6]],  #139 (line in Coconut source)
     selector: _coconut.typing.Union[Selector, str]  #140 (line in Coconut source)
@@ -370,7 +370,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_selected)  #138 (line in Cocon
 
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #145 (line in Coconut source)
 
-@_coconut_tco  #145 (line in Coconut source)
+@_coconut_tco  #149 (line in Coconut source)
 def _first(  #145 (line in Coconut source)
     func: _coconut.typing.Callable[[TagSpec], _coconut_typevar_A_7],  #146 (line in Coconut source)
     selector: _coconut.typing.Union[Selector, str]  #147 (line in Coconut source)
@@ -383,7 +383,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first)  #145 (line in Coconut 
 
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #152 (line in Coconut source)
 
-@_coconut_tco  #152 (line in Coconut source)
+@_coconut_tco  #156 (line in Coconut source)
 def _every(  #152 (line in Coconut source)
     func: _coconut.typing.Callable[[TagSpec], _coconut_typevar_A_8],  #153 (line in Coconut source)
     selector: _coconut.typing.Union[Selector, str]  #154 (line in Coconut source)
@@ -489,118 +489,121 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(innerHTMLs)  #212 (line in Coco
 
 
 def _values(name: str, specs: _coconut.typing.Sequence[TagSpec]) -> T.List[str]:  #219 (line in Coconut source)
-    _coconut_where_tags_0 = [spec.tags[spec.forest[0].start] for spec in specs]  #221 (line in Coconut source)
+    _coconut_where_tags_0 = [spec.tags[spec.forest[0].start] for spec in specs]  #225 (line in Coconut source)
 
 
-    return [dict(reversed(tag.attributes)).get(name, "") for tag in _coconut_where_tags_0 if (isinstance)(tag, TagOpen)]  #220 (line in Coconut source)
+    return [  #220 (line in Coconut source)
+        dict(reversed(tag.attributes)).get(name, "")  #221 (line in Coconut source)
+        for tag in _coconut_where_tags_0 if  #222 (line in Coconut source)
+        (isinstance)(tag, TagOpen)]  #223 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_values)  #219 (line in Coconut source)
 
 
-@_coconut_tco  #224 (line in Coconut source)
-def attr(name: str, selector: _coconut.typing.Union[Selector, str]) -> ScraperT[TagSpec, T.Any, str]:  #224 (line in Coconut source)
+@_coconut_tco  #228 (line in Coconut source)
+def attr(name: str, selector: _coconut.typing.Union[Selector, str]) -> ScraperT[TagSpec, T.Any, str]:  #228 (line in Coconut source)
     """
     attr :: (Show str, StringLike str, Monad m) => String -> Selector -> ScraperT str m str
     -- an attribute of the first match, or "" if it doesn't have that one
-    """  #228 (line in Coconut source)
-    return _coconut_tail_call_of(_selected)(_coconut_base_compose(_coconut_partial(_values, name), (listToMaybe, 0, False)), selector)  #229 (line in Coconut source)
+    """  #232 (line in Coconut source)
+    return _coconut_tail_call_of(_selected)(_coconut_base_compose(_coconut_partial(_values, name), (listToMaybe, 0, False)), selector)  #233 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(attr)  #224 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(attr)  #228 (line in Coconut source)
 
 
-@_coconut_tco  #232 (line in Coconut source)
-def attrs(name: str, selector: _coconut.typing.Union[Selector, str]) -> ScraperT[TagSpec, T.Any, T.List[str]]:  #232 (line in Coconut source)
+@_coconut_tco  #236 (line in Coconut source)
+def attrs(name: str, selector: _coconut.typing.Union[Selector, str]) -> ScraperT[TagSpec, T.Any, T.List[str]]:  #236 (line in Coconut source)
     """
     attrs :: (Show str, StringLike str, Monad m) => String -> Selector -> ScraperT str m [str]
-    """  #235 (line in Coconut source)
-    return _coconut_tail_call_of(_selected)(lambda specs: Just(_values(name, specs)), selector)  #236 (line in Coconut source)
+    """  #239 (line in Coconut source)
+    return _coconut_tail_call_of(_selected)(lambda specs: Just(_values(name, specs)), selector)  #240 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(attrs)  #232 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(attrs)  #236 (line in Coconut source)
 
 
-@_coconut_tco  #239 (line in Coconut source)
-def matches(selector: _coconut.typing.Union[Selector, str]) -> ScraperT[TagSpec, T.Any, (_coconut.typing.Tuple[()])]:  #239 (line in Coconut source)
+@_coconut_tco  #243 (line in Coconut source)
+def matches(selector: _coconut.typing.Union[Selector, str]) -> ScraperT[TagSpec, T.Any, (_coconut.typing.Tuple[()])]:  #243 (line in Coconut source)
     """
     matches :: (StringLike str, Monad m) => Selector -> ScraperT str m ()
     -- fails if there isn't a match
-    """  #243 (line in Coconut source)
-    return _coconut_tail_call_of(_first)(lambda _: (), selector)  #244 (line in Coconut source)
+    """  #247 (line in Coconut source)
+    return _coconut_tail_call_of(_first)(lambda _: (), selector)  #248 (line in Coconut source)
 
 
 #: position :: (StringLike str, Monad m) => ScraperT str m Int
 #: -- inside of chroots, which of the matches this is, from 0
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(matches)  #239 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(matches)  #243 (line in Coconut source)
 
 
-position: ScraperT[TagSpec, T.Any, int] = _scraper(  #249 (line in Coconut source)
-    lambda spec: pure(Just((spec.place, spec))))  #250 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #249 (line in Coconut source)
+position: ScraperT[TagSpec, T.Any, int] = _scraper(  #253 (line in Coconut source)
+    lambda spec: pure(Just((spec.place, spec))))  #254 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #253 (line in Coconut source)
 
 
-_coconut_typevar_M_3 = _coconut.typing.TypeVar("_coconut_typevar_M_3", infer_variance=True)  #254 (line in Coconut source)
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #254 (line in Coconut source)
+_coconut_typevar_M_3 = _coconut.typing.TypeVar("_coconut_typevar_M_3", infer_variance=True)  #258 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #258 (line in Coconut source)
 
-@_coconut_tco  #254 (line in Coconut source)
-def chroots(  #254 (line in Coconut source)
-    selector: _coconut.typing.Union[Selector, str],  #255 (line in Coconut source)
-    inner: ScraperT[TagSpec, _coconut_typevar_M_3, _coconut_typevar_A_9]  #256 (line in Coconut source)
-    ) -> ScraperT[TagSpec, _coconut_typevar_M_3, T.List[_coconut_typevar_A_9]]:  #257 (line in Coconut source)
+@_coconut_tco  #266 (line in Coconut source)
+def chroots(  #258 (line in Coconut source)
+    selector: _coconut.typing.Union[Selector, str],  #259 (line in Coconut source)
+    inner: ScraperT[TagSpec, _coconut_typevar_M_3, _coconut_typevar_A_9]  #260 (line in Coconut source)
+    ) -> ScraperT[TagSpec, _coconut_typevar_M_3, T.List[_coconut_typevar_A_9]]:  #261 (line in Coconut source)
     """
     chroots :: (StringLike str, Monad m) => Selector -> ScraperT str m a -> ScraperT str m [a]
     -- what a scraper gets out of each match on its own, except for those
     --  that it fails for
-    """  #262 (line in Coconut source)
-    return _coconut_tail_call_of(_scraper)(  #263 (line in Coconut source)
-        lambda spec: (fmap)(  #264 (line in Coconut source)
-            lambda found: Just((list(catMaybes(found)), spec)),  #265 (line in Coconut source)
-        forM(select(selector, spec), _coconut_partial(_scraped, inner))))  #264 (line in Coconut source)
+    """  #266 (line in Coconut source)
+    return _coconut_tail_call_of(_scraper)(  #267 (line in Coconut source)
+        lambda spec: (fmap)(  #268 (line in Coconut source)
+            lambda found: Just((list(catMaybes(found)), spec)),  #269 (line in Coconut source)
+        forM(select(selector, spec), _coconut_partial(_scraped, inner))))  #268 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(chroots)  #254 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(chroots)  #258 (line in Coconut source)
 
 
-_coconut_typevar_M_4 = _coconut.typing.TypeVar("_coconut_typevar_M_4", infer_variance=True)  #270 (line in Coconut source)
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #270 (line in Coconut source)
+_coconut_typevar_M_4 = _coconut.typing.TypeVar("_coconut_typevar_M_4", infer_variance=True)  #274 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #274 (line in Coconut source)
 
-@_coconut_tco  #270 (line in Coconut source)
-def chroot(  #270 (line in Coconut source)
-    selector: _coconut.typing.Union[Selector, str],  #271 (line in Coconut source)
-    inner: ScraperT[TagSpec, _coconut_typevar_M_4, _coconut_typevar_A_10]  #272 (line in Coconut source)
-    ) -> ScraperT[TagSpec, _coconut_typevar_M_4, _coconut_typevar_A_10]:  #273 (line in Coconut source)
+@_coconut_tco  #282 (line in Coconut source)
+def chroot(  #274 (line in Coconut source)
+    selector: _coconut.typing.Union[Selector, str],  #275 (line in Coconut source)
+    inner: ScraperT[TagSpec, _coconut_typevar_M_4, _coconut_typevar_A_10]  #276 (line in Coconut source)
+    ) -> ScraperT[TagSpec, _coconut_typevar_M_4, _coconut_typevar_A_10]:  #277 (line in Coconut source)
     """
     chroot :: (StringLike str, Monad m) => Selector -> ScraperT str m a -> ScraperT str m a
     -- of the first match that it doesn't fail for (after which it doesn't
     --  go on, where Haskell's would for effects)
-    """  #278 (line in Coconut source)
-    return _coconut_tail_call_of(_scraper)(  #279 (line in Coconut source)
-        lambda spec: (fmap)(_coconut_lambda_partial(fmap,  #280 (line in Coconut source)
-            lambda a: (a  #281 (line in Coconut source)
-        , spec)), firstJustM(_coconut_partial(_scraped, inner), select(selector  #280 (line in Coconut source)
-            , spec))))  #281 (line in Coconut source)
+    """  #282 (line in Coconut source)
+    return _coconut_tail_call_of(_scraper)(  #283 (line in Coconut source)
+        lambda spec: (fmap)(_coconut_lambda_partial(fmap,  #284 (line in Coconut source)
+            lambda a: (a  #285 (line in Coconut source)
+        , spec)), firstJustM(_coconut_partial(_scraped, inner), select(selector  #284 (line in Coconut source)
+            , spec))))  #285 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(chroot)  #270 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(chroot)  #274 (line in Coconut source)
 
 
-__all__ = [  #286 (line in Coconut source)
-    "ScraperT",  #287 (line in Coconut source)
-    "asScraperT",  #288 (line in Coconut source)
-    "scrapeT",  #289 (line in Coconut source)
-    "scrape",  #290 (line in Coconut source)
-    "scrapeStringLikeT",  #291 (line in Coconut source)
-    "scrapeStringLike",  #292 (line in Coconut source)
-    "text",  #293 (line in Coconut source)
-    "texts",  #294 (line in Coconut source)
-    "html",  #295 (line in Coconut source)
-    "htmls",  #296 (line in Coconut source)
-    "innerHTML",  #297 (line in Coconut source)
-    "innerHTMLs",  #298 (line in Coconut source)
-    "attr",  #299 (line in Coconut source)
-    "attrs",  #300 (line in Coconut source)
-    "matches",  #301 (line in Coconut source)
-    "position",  #302 (line in Coconut source)
-    "chroots",  #303 (line in Coconut source)
-    "chroot",  #304 (line in Coconut source)
-    "Scraper"]  #305 (line in Coconut source)
+__all__ = [  #290 (line in Coconut source)
+    "ScraperT",  #291 (line in Coconut source)
+    "asScraperT",  #292 (line in Coconut source)
+    "scrapeT",  #293 (line in Coconut source)
+    "scrape",  #294 (line in Coconut source)
+    "scrapeStringLikeT",  #295 (line in Coconut source)
+    "scrapeStringLike",  #296 (line in Coconut source)
+    "text",  #297 (line in Coconut source)
+    "texts",  #298 (line in Coconut source)
+    "html",  #299 (line in Coconut source)
+    "htmls",  #300 (line in Coconut source)
+    "innerHTML",  #301 (line in Coconut source)
+    "innerHTMLs",  #302 (line in Coconut source)
+    "attr",  #303 (line in Coconut source)
+    "attrs",  #304 (line in Coconut source)
+    "matches",  #305 (line in Coconut source)
+    "position",  #306 (line in Coconut source)
+    "chroots",  #307 (line in Coconut source)
+    "chroot",  #308 (line in Coconut source)
+    "Scraper"]  #309 (line in Coconut source)

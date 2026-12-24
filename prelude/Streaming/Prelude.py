@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x59923f8e
+# __coconut_hash__ = 0x519c398d
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Streaming/Prelude.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -64,7 +64,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -226,7 +226,7 @@ _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_var
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #121 (line in Coconut source)
 _coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #121 (line in Coconut source)
 
-@_coconut_tco  #121 (line in Coconut source)
+@_coconut_tco  #122 (line in Coconut source)
 def mapOf(func: _coconut.typing.Callable[[_coconut_typevar_A_2], _coconut_typevar_B_1], pair: Of[_coconut_typevar_A_2, _coconut_typevar_R_0]) -> Of[_coconut_typevar_B_1, _coconut_typevar_R_0]:  #121 (line in Coconut source)
     """mapOf :: (a -> b) -> Of a r -> Of b r"""  #122 (line in Coconut source)
     return _coconut_tail_call_of(Of)(func(pair.elem), pair.rest)  #123 (line in Coconut source)
@@ -271,7 +271,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(lazily)  #140 (line in Coconut 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #145 (line in Coconut source)
 _coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #145 (line in Coconut source)
 
-@_coconut_tco  #145 (line in Coconut source)
+@_coconut_tco  #146 (line in Coconut source)
 def strictly(pair: (_coconut.typing.Tuple[_coconut_typevar_A_4, _coconut_typevar_B_3])) -> Of[_coconut_typevar_A_4, _coconut_typevar_B_3]:  #145 (line in Coconut source)
     """strictly :: (a, b) -> Of a b"""  #146 (line in Coconut source)
     return _coconut_tail_call_of(Of)(*pair)  #147 (line in Coconut source)
@@ -285,7 +285,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(strictly)  #145 (line in Coconu
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #153 (line in Coconut source)
 
-@_coconut_tco  #153 (line in Coconut source)
+@_coconut_tco  #156 (line in Coconut source)
 def yield_(x: _coconut_typevar_A_5) -> Stream[Of[_coconut_typevar_A_5, T.Any], Unit]:  #153 (line in Coconut source)
     """
     yield :: Monad m => a -> Stream (Of a) m ()
@@ -298,7 +298,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(yield_)  #153 (line in Coconut 
 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #160 (line in Coconut source)
 
-@_coconut_tco  #160 (line in Coconut source)
+@_coconut_tco  #164 (line in Coconut source)
 def each(xs: _coconut.typing.Iterable[_coconut_typevar_A_6]) -> Stream[Of[_coconut_typevar_A_6, T.Any], Unit]:  #160 (line in Coconut source)
     """
     each :: (Monad m, Foldable f) => f a -> Stream (Of a) m ()
@@ -348,7 +348,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pull)  #175 (line in Coconut s
 
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #183 (line in Coconut source)
 
-@_coconut_tco  #183 (line in Coconut source)
+@_coconut_tco  #186 (line in Coconut source)
 def cons(x: _coconut_typevar_A_7, stream: T.Any) -> _Of[_coconut_typevar_A_7]:  #183 (line in Coconut source)
     """
     cons :: Monad m => a -> Stream (Of a) m r -> Stream (Of a) m r
@@ -384,7 +384,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_line)  #198 (line in Coco
 
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #205 (line in Coconut source)
 
-@_coconut_tco  #205 (line in Coconut source)
+@_coconut_tco  #208 (line in Coconut source)
 def iterate(func: _coconut.typing.Callable[[_coconut_typevar_A_8], _coconut_typevar_A_8], x: _coconut_typevar_A_8) -> _Of[_coconut_typevar_A_8]:  #205 (line in Coconut source)
     """
     iterate :: Monad m => (a -> a) -> a -> Stream (Of a) m r
@@ -408,7 +408,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(iterateM)  #212 (line in Coconu
 
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #219 (line in Coconut source)
 
-@_coconut_tco  #219 (line in Coconut source)
+@_coconut_tco  #222 (line in Coconut source)
 def repeat(x: _coconut_typevar_A_9) -> _Of[_coconut_typevar_A_9]:  #219 (line in Coconut source)
     """
     repeat :: Monad m => a -> Stream (Of a) m r
@@ -433,7 +433,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(repeatM)  #226 (line in Coconut
 
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #234 (line in Coconut source)
 
-@_coconut_tco  #234 (line in Coconut source)
+@_coconut_tco  #237 (line in Coconut source)
 def replicate(n: int, x: _coconut_typevar_A_10) -> Stream[Of[_coconut_typevar_A_10, T.Any], Unit]:  #234 (line in Coconut source)
     """
     replicate :: Monad m => Int -> a -> Stream (Of a) m ()
@@ -502,7 +502,7 @@ if TYPE_CHECKING:  #263 (line in Coconut source)
         raise _coconut.NotImplementedError  #263 (line in Coconut source)
 else:  #263 (line in Coconut source)
     @_coconut_tco  #263 (line in Coconut source)
-    @_coconut_match_params('1 result', {"result": 'Either[T.Any, T.Any]', "return": 'Either[T.Any, T.Any]'})  #264 (line in Coconut source)
+    @_coconut_match_params('1 result', {"result": 'Either[T.Any, T.Any]', "return": 'Either[T.Any, T.Any]'})  #263 (line in Coconut source)
     def _flipped(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #263 (line in Coconut source)
 
         _coconut_match_check_0 = False  # type: _coconut.bool  #263 (line in Coconut source)
@@ -540,7 +540,7 @@ else:  #263 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #263 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _flipped:', _coconut_match_args, _coconut_match_kwargs)  #263 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _flipped', _coconut_match_args, _coconut_match_kwargs)  #263 (line in Coconut source)
 
 
 
@@ -589,7 +589,7 @@ if TYPE_CHECKING:  #276 (line in Coconut source)
         raise _coconut.NotImplementedError  #276 (line in Coconut source)
 else:  #276 (line in Coconut source)
     @_coconut_tco  #276 (line in Coconut source)
-    @_coconut_match_params('2 func, result', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "result": 'Either[T.Any, (_coconut.typing.Tuple[T.Any, T.Any])]', "return": '_Any'})  #277 (line in Coconut source)
+    @_coconut_match_params('2 func, result', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "result": 'Either[T.Any, (_coconut.typing.Tuple[T.Any, T.Any])]', "return": '_Any'})  #276 (line in Coconut source)
     def _unfolded(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #276 (line in Coconut source)
 
         _coconut_match_check_1 = False  # type: _coconut.bool  #276 (line in Coconut source)
@@ -628,14 +628,14 @@ else:  #276 (line in Coconut source)
                 x = _coconut_match_set_name_x  #279 (line in Coconut source)
                 seed = _coconut_match_set_name_seed  #279 (line in Coconut source)
                 if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_8, _coconut.str_like_types)):  #279 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _unfolded:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #279 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _unfolded\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #279 (line in Coconut source)
 
                 return _coconut_tail_call_of(_step)(x, unfoldr(func, seed))  #279 (line in Coconut source)
 
 
 
         if _coconut_match_check_1 is False:  #276 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _unfolded:', _coconut_match_args, _coconut_match_kwargs)  #276 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _unfolded', _coconut_match_args, _coconut_match_kwargs)  #276 (line in Coconut source)
 
 
 
@@ -675,7 +675,7 @@ if TYPE_CHECKING:  #290 (line in Coconut source)
         raise _coconut.NotImplementedError  #290 (line in Coconut source)
 else:  #290 (line in Coconut source)
     @_coconut_tco  #290 (line in Coconut source)
-    @_coconut_match_params('1 found', {"found": 'Maybe[T.Any]', "return": 'Either[T.Any, T.Any]'})  #291 (line in Coconut source)
+    @_coconut_match_params('1 found', {"found": 'Maybe[T.Any]', "return": 'Either[T.Any, T.Any]'})  #290 (line in Coconut source)
     def _reread(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #290 (line in Coconut source)
 
         _coconut_match_check_2 = False  # type: _coconut.bool  #290 (line in Coconut source)
@@ -712,7 +712,7 @@ else:  #290 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #290 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _reread:', _coconut_match_args, _coconut_match_kwargs)  #290 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _reread', _coconut_match_args, _coconut_match_kwargs)  #290 (line in Coconut source)
 
 
 
@@ -722,7 +722,7 @@ cycle = cycles  #297 (line in Coconut source)
 
 _coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #300 (line in Coconut source)
 
-@_coconut_tco  #300 (line in Coconut source)
+@_coconut_tco  #303 (line in Coconut source)
 def enumFrom(x: _coconut_typevar_A_11) -> _Of[_coconut_typevar_A_11]:  #300 (line in Coconut source)
     """
     enumFrom :: (Monad m, Enum n) => n -> Stream (Of n) m r
@@ -735,7 +735,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumFrom)  #300 (line in Coconu
 
 _coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #307 (line in Coconut source)
 
-@_coconut_tco  #307 (line in Coconut source)
+@_coconut_tco  #310 (line in Coconut source)
 def enumFromThen(x: _coconut_typevar_A_12, y: _coconut_typevar_A_12) -> _Of[_coconut_typevar_A_12]:  #307 (line in Coconut source)
     """
     enumFromThen :: (Monad m, Enum a) => a -> a -> Stream (Of a) m r
@@ -1077,7 +1077,7 @@ if TYPE_CHECKING:  #412 (line in Coconut source)
 
 else:  #412 (line in Coconut source)
     @_coconut_tco  #412 (line in Coconut source)
-    @_coconut_match_params('3 path, stream, example', {"path": 'str', "stream": 'T.Any', "example": 'T.Any', "return": 'T.Any'})  #413 (line in Coconut source)
+    @_coconut_match_params('3 path, stream, example', {"path": 'str', "stream": 'T.Any', "example": 'T.Any', "return": 'T.Any'})  #412 (line in Coconut source)
     def _write_at(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #412 (line in Coconut source)
 
         _coconut_match_check_3 = False  # type: _coconut.bool  #412 (line in Coconut source)
@@ -1118,7 +1118,7 @@ else:  #412 (line in Coconut source)
 
 
         if _coconut_match_check_3 is False:  #412 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _write_at:', _coconut_match_args, _coconut_match_kwargs)  #412 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _write_at', _coconut_match_args, _coconut_match_kwargs)  #412 (line in Coconut source)
 
 
 
@@ -1156,7 +1156,7 @@ _coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_v
 _coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #443 (line in Coconut source)
 _coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #443 (line in Coconut source)
 
-@_coconut_tco  #443 (line in Coconut source)
+@_coconut_tco  #449 (line in Coconut source)
 def map(  #443 (line in Coconut source)
     func: _coconut.typing.Callable[[_coconut_typevar_A_13], _coconut_typevar_B_4],  #444 (line in Coconut source)
     stream: Stream[Of[_coconut_typevar_A_13, T.Any], _coconut_typevar_R_1]  #445 (line in Coconut source)
@@ -1273,7 +1273,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(store)  #514 (line in Coconut s
 _coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #523 (line in Coconut source)
 _coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #523 (line in Coconut source)
 
-@_coconut_tco  #523 (line in Coconut source)
+@_coconut_tco  #529 (line in Coconut source)
 def filter(  #523 (line in Coconut source)
     pred: _coconut.typing.Callable[[_coconut_typevar_A_14], bool],  #524 (line in Coconut source)
     stream: Stream[Of[_coconut_typevar_A_14, T.Any], _coconut_typevar_R_2]  #525 (line in Coconut source)
@@ -1335,7 +1335,7 @@ if TYPE_CHECKING:  #553 (line in Coconut source)
         raise _coconut.NotImplementedError  #553 (line in Coconut source)
 else:  #553 (line in Coconut source)
     @_coconut_tco  #553 (line in Coconut source)
-    @_coconut_match_params('1 found, rest', {"found": 'Maybe[T.Any]', "rest": 'T.Any', "return": 'T.Any'})  #554 (line in Coconut source)
+    @_coconut_match_params('1 found, rest', {"found": 'Maybe[T.Any]', "rest": 'T.Any', "return": 'T.Any'})  #553 (line in Coconut source)
     def _maybe_step(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #553 (line in Coconut source)
 
         _coconut_match_check_4 = False  # type: _coconut.bool  #553 (line in Coconut source)
@@ -1380,7 +1380,7 @@ else:  #553 (line in Coconut source)
 
 
         if _coconut_match_check_4 is False:  #553 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _maybe_step:', _coconut_match_args, _coconut_match_kwargs)  #553 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _maybe_step', _coconut_match_args, _coconut_match_kwargs)  #553 (line in Coconut source)
 
 
 
@@ -1464,13 +1464,13 @@ if TYPE_CHECKING:  #605 (line in Coconut source)
         if _coconut.isinstance(stream, Effect):  #608 (line in Coconut source)
             m = _coconut_sentinel  #608 (line in Coconut source)
             return Effect(fmap(_coconut_partial(intersperse, sep), m))  #608 (line in Coconut source)
-        done = stream  #609 (line in Coconut source)
+        done = _coconut_sentinel  #609 (line in Coconut source)
         return done  #609 (line in Coconut source)
 
 
 else:  #605 (line in Coconut source)
     @_coconut_tco  #605 (line in Coconut source)
-    @_coconut_match_params('2 sep, stream', {"sep": 'T.Any', "stream": '_Any', "return": '_Any'})  #606 (line in Coconut source)
+    @_coconut_match_params('2 sep, stream', {"sep": 'T.Any', "stream": '_Any', "return": '_Any'})  #605 (line in Coconut source)
     def _intersperse(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #605 (line in Coconut source)
 
         _coconut_match_check_5 = False  # type: _coconut.bool  #605 (line in Coconut source)
@@ -1529,7 +1529,7 @@ else:  #605 (line in Coconut source)
 
 
         if _coconut_match_check_5 is False:  #605 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _intersperse:', _coconut_match_args, _coconut_match_kwargs)  #605 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _intersperse', _coconut_match_args, _coconut_match_kwargs)  #605 (line in Coconut source)
 
 
 
@@ -1605,7 +1605,7 @@ if TYPE_CHECKING:  #643 (line in Coconut source)
         raise _coconut.NotImplementedError  #643 (line in Coconut source)
 else:  #643 (line in Coconut source)
     @_coconut_tco  #643 (line in Coconut source)
-    @_coconut_match_params('3 m, func, result', {"m": 'T.Any', "func": '_coconut.typing.Callable[[T.Any], T.Any]', "result": 'Either[T.Any, T.Any]', "return": '_Any'})  #644 (line in Coconut source)
+    @_coconut_match_params('3 m, func, result', {"m": 'T.Any', "func": '_coconut.typing.Callable[[T.Any], T.Any]', "result": 'Either[T.Any, T.Any]', "return": '_Any'})  #643 (line in Coconut source)
     def _wrapped(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #643 (line in Coconut source)
 
         _coconut_match_check_6 = False  # type: _coconut.bool  #643 (line in Coconut source)
@@ -1650,7 +1650,7 @@ else:  #643 (line in Coconut source)
 
 
         if _coconut_match_check_6 is False:  #643 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _wrapped:', _coconut_match_args, _coconut_match_kwargs)  #643 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _wrapped', _coconut_match_args, _coconut_match_kwargs)  #643 (line in Coconut source)
 
 
 
@@ -1704,13 +1704,13 @@ if TYPE_CHECKING:  #676 (line in Coconut source)
         if _coconut.isinstance(stream, Effect):  #686 (line in Coconut source)
             m = _coconut_sentinel  #686 (line in Coconut source)
             return Effect(fmap(_coconut_partial(_scanning, step, done, acc), m))  #686 (line in Coconut source)
-        finished = stream  #687 (line in Coconut source)
+        finished = _coconut_sentinel  #687 (line in Coconut source)
         return finished  #687 (line in Coconut source)
 
 
 else:  #676 (line in Coconut source)
     @_coconut_tco  #676 (line in Coconut source)
-    @_coconut_match_params('4 step, done, acc, stream', {"step": '_coconut.typing.Callable[[T.Any, T.Any], T.Any]', "done": '_coconut.typing.Callable[[T.Any], T.Any]', "acc": 'T.Any', "stream": '_Any', "return": '_Any'})  #677 (line in Coconut source)
+    @_coconut_match_params('4 step, done, acc, stream', {"step": '_coconut.typing.Callable[[T.Any, T.Any], T.Any]', "done": '_coconut.typing.Callable[[T.Any], T.Any]', "acc": 'T.Any', "stream": '_Any', "return": '_Any'})  #676 (line in Coconut source)
     def _scanned(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #676 (line in Coconut source)
 
         _coconut_match_check_7 = False  # type: _coconut.bool  #676 (line in Coconut source)
@@ -1778,7 +1778,7 @@ else:  #676 (line in Coconut source)
 
 
         if _coconut_match_check_7 is False:  #676 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _scanned:', _coconut_match_args, _coconut_match_kwargs)  #676 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _scanned', _coconut_match_args, _coconut_match_kwargs)  #676 (line in Coconut source)
 
 
 
@@ -1830,13 +1830,13 @@ if TYPE_CHECKING:  #711 (line in Coconut source)
             m = _coconut_sentinel  #721 (line in Coconut source)
             return Effect(  #721 (line in Coconut source)
                 fmap(lambda s: _scan_after(step, done, acc, expose(s)), m))  #722 (line in Coconut source)
-        finished = stream  #724 (line in Coconut source)
+        finished = _coconut_sentinel  #724 (line in Coconut source)
         return finished  #724 (line in Coconut source)
 
 
 else:  #711 (line in Coconut source)
     @_coconut_tco  #711 (line in Coconut source)
-    @_coconut_match_params('4 step, done, acc, stream', {"step": '_coconut.typing.Callable[[T.Any, T.Any], T.Any]', "done": '_coconut.typing.Callable[[T.Any], T.Any]', "acc": 'T.Any', "stream": '_Any', "return": '_Any'})  #712 (line in Coconut source)
+    @_coconut_match_params('4 step, done, acc, stream', {"step": '_coconut.typing.Callable[[T.Any, T.Any], T.Any]', "done": '_coconut.typing.Callable[[T.Any], T.Any]', "acc": 'T.Any', "stream": '_Any', "return": '_Any'})  #711 (line in Coconut source)
     def _scan_after(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #711 (line in Coconut source)
 
         _coconut_match_check_8 = False  # type: _coconut.bool  #711 (line in Coconut source)
@@ -1907,7 +1907,7 @@ else:  #711 (line in Coconut source)
 
 
         if _coconut_match_check_8 is False:  #711 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _scan_after:', _coconut_match_args, _coconut_match_kwargs)  #711 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _scan_after', _coconut_match_args, _coconut_match_kwargs)  #711 (line in Coconut source)
 
 
 
@@ -1971,13 +1971,13 @@ if TYPE_CHECKING:  #762 (line in Coconut source)
         if _coconut.isinstance(stream, Effect):  #765 (line in Coconut source)
             m = _coconut.fields_of(Effect)(stream)[0]  #765 (line in Coconut source)
             return Effect(fmap(_coconut_partial(span, pred), m))  #765 (line in Coconut source)
-        _coconut_case_rest_1 = stream  #766 (line in Coconut source)
+        _coconut_case_rest_1 = _coconut_sentinel  #766 (line in Coconut source)
         return Return(_coconut_case_rest_1)  #766 (line in Coconut source)
 
 
 else:  #762 (line in Coconut source)
     @_coconut_tco  #762 (line in Coconut source)
-    @_coconut_match_params('2 pred, stream', {"pred": '_coconut.typing.Callable[[T.Any], bool]', "stream": '_Any', "return": '_Any'})  #763 (line in Coconut source)
+    @_coconut_match_params('2 pred, stream', {"pred": '_coconut.typing.Callable[[T.Any], bool]', "stream": '_Any', "return": '_Any'})  #762 (line in Coconut source)
     def _span(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #762 (line in Coconut source)
 
         _coconut_match_check_9 = False  # type: _coconut.bool  #762 (line in Coconut source)
@@ -2039,7 +2039,7 @@ else:  #762 (line in Coconut source)
 
 
         if _coconut_match_check_9 is False:  #762 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _span:', _coconut_match_args, _coconut_match_kwargs)  #762 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _span', _coconut_match_args, _coconut_match_kwargs)  #762 (line in Coconut source)
 
 
 
@@ -2137,13 +2137,13 @@ if TYPE_CHECKING:  #827 (line in Coconut source)
         if _coconut.isinstance(stream, Effect):  #830 (line in Coconut source)
             m = _coconut_sentinel  #830 (line in Coconut source)
             return Effect(fmap(rec, m))  #830 (line in Coconut source)
-        done = stream  #831 (line in Coconut source)
+        done = _coconut_sentinel  #831 (line in Coconut source)
         return done  #831 (line in Coconut source)
 
 
 else:  #827 (line in Coconut source)
     @_coconut_tco  #827 (line in Coconut source)
-    @_coconut_match_params('3 rec, on_step, stream', {"rec": '_coconut.typing.Callable[[T.Any], _Any]', "on_step": '_coconut.typing.Callable[[T.Any, T.Any], _Any]', "stream": '_Any', "return": '_Any'})  #828 (line in Coconut source)
+    @_coconut_match_params('3 rec, on_step, stream', {"rec": '_coconut.typing.Callable[[T.Any], _Any]', "on_step": '_coconut.typing.Callable[[T.Any, T.Any], _Any]', "stream": '_Any', "return": '_Any'})  #827 (line in Coconut source)
     def _with_rest(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #827 (line in Coconut source)
 
         _coconut_match_check_10 = False  # type: _coconut.bool  #827 (line in Coconut source)
@@ -2202,7 +2202,7 @@ else:  #827 (line in Coconut source)
 
 
         if _coconut_match_check_10 is False:  #827 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _with_rest:', _coconut_match_args, _coconut_match_kwargs)  #827 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _with_rest', _coconut_match_args, _coconut_match_kwargs)  #827 (line in Coconut source)
 
 
 
@@ -2327,7 +2327,7 @@ if TYPE_CHECKING:  #906 (line in Coconut source)
             m = _coconut_sentinel  #921 (line in Coconut source)
             return Effect(  #921 (line in Coconut source)
                 fmap(_coconut_partial(breakWhen, step, acc, done, pred), m))  #922 (line in Coconut source)
-        finished = stream  #924 (line in Coconut source)
+        finished = _coconut_sentinel  #924 (line in Coconut source)
         return Return(finished)  #924 (line in Coconut source)
 
 
@@ -2336,7 +2336,7 @@ if TYPE_CHECKING:  #906 (line in Coconut source)
 
 else:  #906 (line in Coconut source)
     @_coconut_tco  #906 (line in Coconut source)
-    @_coconut_match_params('0 step, acc, done, pred, stream', {"step": '_coconut.typing.Callable[[T.Any, T.Any], T.Any]', "acc": 'T.Any', "done": '_coconut.typing.Callable[[T.Any], T.Any]', "pred": '_coconut.typing.Callable[[T.Any], bool]', "stream": '_Any', "return": '_Any'})  #907 (line in Coconut source)
+    @_coconut_match_params('0 step, acc, done, pred, stream', {"step": '_coconut.typing.Callable[[T.Any, T.Any], T.Any]', "acc": 'T.Any', "done": '_coconut.typing.Callable[[T.Any], T.Any]', "pred": '_coconut.typing.Callable[[T.Any], bool]', "stream": '_Any', "return": '_Any'})  #906 (line in Coconut source)
     def _break_when(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #906 (line in Coconut source)
 
         _coconut_match_check_11 = False  # type: _coconut.bool  #906 (line in Coconut source)
@@ -2424,7 +2424,7 @@ else:  #906 (line in Coconut source)
 
 
         if _coconut_match_check_11 is False:  #906 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _break_when:', _coconut_match_args, _coconut_match_kwargs)  #906 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _break_when', _coconut_match_args, _coconut_match_kwargs)  #906 (line in Coconut source)
 
 
 
@@ -2487,7 +2487,7 @@ if TYPE_CHECKING:  #960 (line in Coconut source)
 
 else:  #960 (line in Coconut source)
     @_coconut_tco  #960 (line in Coconut source)
-    @_coconut_match_params('0 key, seen, x, k, same_hash, rest', {"key": '_coconut.typing.Callable[[T.Any], T.Any]', "seen": '_inttree.Tree', "x": 'T.Any', "k": 'T.Any', "same_hash": 'T.Tuple[T.Any, ...]', "rest": 'T.Any', "return": '_Any'})  #961 (line in Coconut source)
+    @_coconut_match_params('0 key, seen, x, k, same_hash, rest', {"key": '_coconut.typing.Callable[[T.Any], T.Any]', "seen": '_inttree.Tree', "x": 'T.Any', "k": 'T.Any', "same_hash": 'T.Tuple[T.Any, ...]', "rest": 'T.Any', "return": '_Any'})  #960 (line in Coconut source)
     def _nub_step(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #960 (line in Coconut source)
 
         _coconut_match_check_12 = False  # type: _coconut.bool  #960 (line in Coconut source)
@@ -2550,7 +2550,7 @@ else:  #960 (line in Coconut source)
 
 
         if _coconut_match_check_12 is False:  #960 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _nub_step:', _coconut_match_args, _coconut_match_kwargs)  #960 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _nub_step', _coconut_match_args, _coconut_match_kwargs)  #960 (line in Coconut source)
 
 
 
@@ -2609,13 +2609,13 @@ if TYPE_CHECKING:  #994 (line in Coconut source)
             m = _coconut_sentinel  #1002 (line in Coconut source)
             return Effect(  #1002 (line in Coconut source)
                 fmap(lambda s: Delay(lambda: _fill_window(n, window, s)), m))  #1003 (line in Coconut source)
-        done = stream  #1005 (line in Coconut source)
+        done = _coconut_sentinel  #1005 (line in Coconut source)
         return _step(window, done)  #1005 (line in Coconut source)
 
 
 else:  #994 (line in Coconut source)
     @_coconut_tco  #994 (line in Coconut source)
-    @_coconut_match_params('3 n, window, stream', {"n": 'int', "window": 'T.Tuple[T.Any, ...]', "stream": '_Any', "return": '_Any'})  #995 (line in Coconut source)
+    @_coconut_match_params('3 n, window, stream', {"n": 'int', "window": 'T.Tuple[T.Any, ...]', "stream": '_Any', "return": '_Any'})  #994 (line in Coconut source)
     def _window_step(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #994 (line in Coconut source)
 
         _coconut_match_check_13 = False  # type: _coconut.bool  #994 (line in Coconut source)
@@ -2709,7 +2709,7 @@ else:  #994 (line in Coconut source)
 
 
         if _coconut_match_check_13 is False:  #994 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _window_step:', _coconut_match_args, _coconut_match_kwargs)  #994 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _window_step', _coconut_match_args, _coconut_match_kwargs)  #994 (line in Coconut source)
 
 
 
@@ -2827,7 +2827,7 @@ if TYPE_CHECKING:  #1072 (line in Coconut source)
         raise _coconut.NotImplementedError  #1072 (line in Coconut source)
 else:  #1072 (line in Coconut source)
     @_coconut_tco  #1072 (line in Coconut source)
-    @_coconut_match_params('1 is_right, x', {"is_right": 'bool', "x": 'T.Any', "return": 'Sum'})  #1073 (line in Coconut source)
+    @_coconut_match_params('1 is_right, x', {"is_right": 'bool', "x": 'T.Any', "return": 'Sum'})  #1072 (line in Coconut source)
     def _side(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1072 (line in Coconut source)
 
         _coconut_match_check_14 = False  # type: _coconut.bool  #1072 (line in Coconut source)
@@ -2864,7 +2864,7 @@ else:  #1072 (line in Coconut source)
 
 
         if _coconut_match_check_14 is False:  #1072 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _side:', _coconut_match_args, _coconut_match_kwargs)  #1072 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _side', _coconut_match_args, _coconut_match_kwargs)  #1072 (line in Coconut source)
 
 
 
@@ -2918,7 +2918,7 @@ if TYPE_CHECKING:  #1086 (line in Coconut source)
         raise _coconut.NotImplementedError  #1086 (line in Coconut source)
 else:  #1086 (line in Coconut source)
     @_coconut_tco  #1086 (line in Coconut source)
-    @_coconut_match_params('1 pair', {"pair": 'Of[Either[T.Any, T.Any], T.Any]', "return": 'Sum'})  #1089 (line in Coconut source)
+    @_coconut_match_params('1 pair', {"pair": 'Of[Either[T.Any, T.Any], T.Any]', "return": 'Sum'})  #1086 (line in Coconut source)
     def eitherToSum(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1086 (line in Coconut source)
         """
     eitherToSum :: Of (Either a b) r -> Sum (Of a) (Of b) r
@@ -2971,7 +2971,7 @@ else:  #1086 (line in Coconut source)
 
 
         if _coconut_match_check_15 is False:  #1086 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def eitherToSum:', _coconut_match_args, _coconut_match_kwargs)  #1086 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def eitherToSum', _coconut_match_args, _coconut_match_kwargs)  #1086 (line in Coconut source)
 
 
 
@@ -3023,7 +3023,7 @@ if TYPE_CHECKING:  #1095 (line in Coconut source)
         raise _coconut.NotImplementedError  #1095 (line in Coconut source)
 else:  #1095 (line in Coconut source)
     @_coconut_tco  #1095 (line in Coconut source)
-    @_coconut_match_params('1 pair', {"pair": 'Sum', "return": 'Of[Either[T.Any, T.Any], T.Any]'})  #1098 (line in Coconut source)
+    @_coconut_match_params('1 pair', {"pair": 'Sum', "return": 'Of[Either[T.Any, T.Any], T.Any]'})  #1095 (line in Coconut source)
     def sumToEither(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1095 (line in Coconut source)
         """
     sumToEither :: Sum (Of a) (Of b) r -> Of (Either a b) r
@@ -3076,7 +3076,7 @@ else:  #1095 (line in Coconut source)
 
 
         if _coconut_match_check_16 is False:  #1095 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def sumToEither:', _coconut_match_args, _coconut_match_kwargs)  #1095 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def sumToEither', _coconut_match_args, _coconut_match_kwargs)  #1095 (line in Coconut source)
 
 
 
@@ -3117,7 +3117,7 @@ if TYPE_CHECKING:  #1111 (line in Coconut source)
         raise _coconut.NotImplementedError  #1111 (line in Coconut source)
 else:  #1111 (line in Coconut source)
     @_coconut_tco  #1111 (line in Coconut source)
-    @_coconut_match_params('1 side', {"side": 'Sum', "return": 'Compose'})  #1114 (line in Coconut source)
+    @_coconut_match_params('1 side', {"side": 'Sum', "return": 'Compose'})  #1111 (line in Coconut source)
     def sumToCompose(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1111 (line in Coconut source)
         """
     sumToCompose :: Sum f f r -> Compose (Of Bool) f r
@@ -3158,7 +3158,7 @@ else:  #1111 (line in Coconut source)
 
 
         if _coconut_match_check_17 is False:  #1111 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def sumToCompose:', _coconut_match_args, _coconut_match_kwargs)  #1111 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def sumToCompose', _coconut_match_args, _coconut_match_kwargs)  #1111 (line in Coconut source)
 
 
 
@@ -3285,7 +3285,7 @@ if TYPE_CHECKING:  #1193 (line in Coconut source)
 
 else:  #1193 (line in Coconut source)
     @_coconut_tco  #1193 (line in Coconut source)
-    @_coconut_match_params('0 cmp, xs, ys', {"cmp": '_coconut.typing.Callable[[T.Any, T.Any], Ordering]', "xs": '_Any', "ys": '_Any', "return": '_Any'})  #1194 (line in Coconut source)
+    @_coconut_match_params('0 cmp, xs, ys', {"cmp": '_coconut.typing.Callable[[T.Any, T.Any], Ordering]', "xs": '_Any', "ys": '_Any', "return": '_Any'})  #1193 (line in Coconut source)
     def _merge_first(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1193 (line in Coconut source)
 
         _coconut_match_check_18 = False  # type: _coconut.bool  #1193 (line in Coconut source)
@@ -3352,7 +3352,7 @@ else:  #1193 (line in Coconut source)
 
 
         if _coconut_match_check_18 is False:  #1193 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _merge_first:', _coconut_match_args, _coconut_match_kwargs)  #1193 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _merge_first', _coconut_match_args, _coconut_match_kwargs)  #1193 (line in Coconut source)
 
 
 
@@ -3387,15 +3387,16 @@ if TYPE_CHECKING:  #1200 (line in Coconut source)
             _coconut_case_ys_0 = ys  #1207 (line in Coconut source)
             return _step(_coconut_case_x_9, mergeBy(cmp, rest, _coconut_case_ys_0))  #1207 (line in Coconut source)
         if _coconut.isinstance(ys, Effect):  #1208 (line in Coconut source)
+            _coconut_case_xs_2 = _coconut_sentinel  #1208 (line in Coconut source)
             m = _coconut.fields_of(Effect)(ys)[0]  #1208 (line in Coconut source)
-            return Effect(fmap(_coconut_partial(mergeBy, cmp, xs), m))  #1208 (line in Coconut source)
-        done = ys  #1209 (line in Coconut source)
-        return (fmap)(lambda r: (r, T.cast(T.Any, done).result), xs)  #1209 (line in Coconut source)
+            return Effect(fmap(_coconut_partial(mergeBy, cmp, _coconut_case_xs_2), m))  #1208 (line in Coconut source)
+        _coconut_case_xs_3 = done = _coconut_sentinel  #1209 (line in Coconut source)
+        return (fmap)(lambda r: (r, T.cast(T.Any, done).result), _coconut_case_xs_3)  #1209 (line in Coconut source)
 
 
 else:  #1200 (line in Coconut source)
     @_coconut_tco  #1200 (line in Coconut source)
-    @_coconut_match_params('0 cmp, xs, ys', {"cmp": '_coconut.typing.Callable[[T.Any, T.Any], Ordering]', "xs": '_Any', "ys": '_Any', "return": '_Any'})  #1201 (line in Coconut source)
+    @_coconut_match_params('0 cmp, xs, ys', {"cmp": '_coconut.typing.Callable[[T.Any, T.Any], Ordering]', "xs": '_Any', "ys": '_Any', "return": '_Any'})  #1200 (line in Coconut source)
     def _merge_second(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1200 (line in Coconut source)
 
         _coconut_match_check_19 = False  # type: _coconut.bool  #1200 (line in Coconut source)
@@ -3504,7 +3505,7 @@ else:  #1200 (line in Coconut source)
 
 
         if _coconut_match_check_19 is False:  #1200 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _merge_second:', _coconut_match_args, _coconut_match_kwargs)  #1200 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _merge_second', _coconut_match_args, _coconut_match_kwargs)  #1200 (line in Coconut source)
 
 
 
@@ -4149,7 +4150,7 @@ if TYPE_CHECKING:  #1462 (line in Coconut source)
         raise _coconut.NotImplementedError  #1462 (line in Coconut source)
 else:  #1462 (line in Coconut source)
     @_coconut_tco  #1462 (line in Coconut source)
-    @_coconut_match_params('2 func, best, x', {"func": '_coconut.typing.Callable[[T.Any, T.Any], T.Any]', "best": 'Maybe[T.Any]', "x": 'T.Any', "return": 'Maybe[T.Any]'})  #1463 (line in Coconut source)
+    @_coconut_match_params('2 func, best, x', {"func": '_coconut.typing.Callable[[T.Any, T.Any], T.Any]', "best": 'Maybe[T.Any]', "x": 'T.Any', "return": 'Maybe[T.Any]'})  #1462 (line in Coconut source)
     def _choose(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1462 (line in Coconut source)
 
         _coconut_match_check_20 = False  # type: _coconut.bool  #1462 (line in Coconut source)
@@ -4196,7 +4197,7 @@ else:  #1462 (line in Coconut source)
 
 
         if _coconut_match_check_20 is False:  #1462 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _choose:', _coconut_match_args, _coconut_match_kwargs)  #1462 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _choose', _coconut_match_args, _coconut_match_kwargs)  #1462 (line in Coconut source)
 
 
 

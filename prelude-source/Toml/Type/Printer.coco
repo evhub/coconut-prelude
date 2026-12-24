@@ -184,7 +184,9 @@ case def _value:
     case(_, Zoned(t)) = _zoned(t)
     case(options, Array(vs) if options.printOptionsLines `isinstance` OneLine) =
         "[" + ", ".join(map(_value$(options), vs)) + "]"
-    case(options, Array(vs)) = f"[ {f"{line}, ".join(map(_value$(options), vs))}{line}]" where:
+    case(options, Array(vs)) = (
+        f"[ {f"{line}, ".join(map(_value$(options), vs))}{line}]"
+    ) where:
         line = "\n" + " " * options.printOptionsIndent
     case(_, v) = show(v.value)
 

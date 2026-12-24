@@ -136,7 +136,12 @@ def menu[S, N, K](
 ) -> Menu[S, N, K] =
     """menu :: Text -> (MenuRegion -> n) -> [MenuItem s n k] -> (k -> EventM n s ()) -> Menu s n k"""
     Menu(
-        title, make_name(MenuTitle()), entries, max(map(_item_width, entries), default=0) + 7, make_name, handler
+        title,
+        make_name(MenuTitle()),
+        entries,
+        max(map(_item_width, entries), default=0) + 7,
+        make_name,
+        handler,
     ) where:
         entries = tuple(items)
 

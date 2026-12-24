@@ -119,7 +119,11 @@ def _parse_authority(s: str) -> Maybe[URIAuth]:
 
 def _is_ip_literal(s: str) -> bool =
     """Whether s can be in the brackets of an address."""
-    _future_ip.fullmatch(s) is not None or isIPv6address(address) and (not zone or _zone.fullmatch(zone) is not None) where:
+    (
+        _future_ip.fullmatch(s) is not None
+        or isIPv6address(address)
+        and (not zone or _zone.fullmatch(zone) is not None)
+    ) where:
         address = s.split("%")[0]
         zone = s[len(address) :]
 
@@ -464,7 +468,15 @@ case def _path_from:
 
 
 def _name_from((folder, name), (base_folder, base_name)) =
-    up + name if up else "" if name == base_name else "./" + name if not name or ":" in name else name where:
+    (
+        up + name
+        if up
+        else ""
+        if name == base_name
+        else "./" + name
+        if not name or ":" in name
+        else name
+    ) where:
         ours, theirs = _segments(folder), _segments(base_folder)
         shared = len([*takewhile((def ((a, b)) => a == b), zip(ours, theirs))])
         up = "../" * (len(theirs) - shared) + "".join(ours[shared:])

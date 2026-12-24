@@ -94,7 +94,11 @@ def defaultDecoder(response: HTTP.Response[bytes]) -> str =
     defaultDecoder :: StringLike str => Decoder str
     -- as UTF-8 if the response says that it is, and otherwise as Latin-1
     """
-    utf8Decoder(response) if any("charset=utf-8" in kind for kind in kinds) else iso88591Decoder(response) where:
+    (
+        utf8Decoder(response)
+        if any("charset=utf-8" in kind for kind in kinds)
+        else iso88591Decoder(response)
+    ) where:
         kinds = [
             value.decode("latin-1").lower()
             for name, value in response.responseHeaders if name == hContentType

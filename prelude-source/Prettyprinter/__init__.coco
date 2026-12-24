@@ -646,7 +646,13 @@ def _best_item(
                 out,
             )
         case _Annotated(ann, annotated):
-            return _best(page, nl, cc, _push(item, annotated, (_Undo(len(anns)), rest)), reduce((acc, a) => (SAnnPush(a), acc), anns, out)) where:
+            return _best(
+                page,
+                nl,
+                cc,
+                _push(item, annotated, (_Undo(len(anns)), rest)),
+                reduce((acc, a) => (SAnnPush(a), acc), anns, out),
+            ) where:
                 anns = alter(ann)
         case _Alter(func, altered):
             return _best(
@@ -824,7 +830,9 @@ def _fits_item(
 def _fix_trailing(out: T.Any) -> SimpleDocStream =
     # out as a tuple in order, dropping the indentation of empty lines
     tuple(
-        SLine(0) if x `isinstance` SLine and (after is None or after `isinstance` SLine) else x
+        SLine(0) if x `isinstance` SLine and (
+            after is None or after `isinstance` SLine
+        ) else x
         for x, after in zip(elems, elems[1:] + (None,))
     ) where:
         elems = (out |> iterate$(.[1]) |> takewhile$(bool) |> map$(.[0]) |> tuple)[::-1]
@@ -876,7 +884,11 @@ def alterAnnotationsS(
     tuple(
         SAnnPush(elem.ann.x) if elem `isinstance` SAnnPush else elem
         for elem, kept in zip(altered, scan(_annotation_kept, altered, ()))
-        if (kept[0] if elem `isinstance` SAnnPop else not elem `isinstance` SAnnPush or bool(elem.ann))
+        if (
+            kept[0]
+            if elem `isinstance` SAnnPop
+            else not elem `isinstance` SAnnPush or bool(elem.ann)
+        )
     ) where:
         altered = [
             SAnnPush(func(elem.ann)) if elem `isinstance` SAnnPush else elem

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfcca93f4
+# __coconut_hash__ = 0x4d6cc64a
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/System/Directory/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -54,7 +54,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -343,7 +343,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(setCurrentDirectory)  #158 (lin
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #165 (line in Coconut source)
 
-@_coconut_tco  #165 (line in Coconut source)
+@_coconut_tco  #169 (line in Coconut source)
 def withCurrentDirectory(path: str, action: IO[_coconut_typevar_A_0]) -> IO[_coconut_typevar_A_0]:  #165 (line in Coconut source)
     """
     withCurrentDirectory :: FilePath -> IO a -> IO a
@@ -630,7 +630,7 @@ else:  #222 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #222 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _xdg_place:', _coconut_match_args, _coconut_match_kwargs)  #222 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _xdg_place', _coconut_match_args, _coconut_match_kwargs)  #222 (line in Coconut source)
 
 
 
@@ -694,7 +694,7 @@ if TYPE_CHECKING:  #254 (line in Coconut source)
         raise _coconut.NotImplementedError  #254 (line in Coconut source)
 else:  #254 (line in Coconut source)
     @_coconut_tco  #254 (line in Coconut source)
-    @_coconut_match_params('1 kind', {"kind": 'XdgDirectoryList', "return": 'IO[T.List[str]]'})  #257 (line in Coconut source)
+    @_coconut_match_params('1 kind', {"kind": 'XdgDirectoryList', "return": 'IO[T.List[str]]'})  #254 (line in Coconut source)
     def getXdgDirectoryList(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #254 (line in Coconut source)
         """
     getXdgDirectoryList :: XdgDirectoryList -> IO [FilePath]
@@ -732,7 +732,7 @@ else:  #254 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #254 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def getXdgDirectoryList:', _coconut_match_args, _coconut_match_kwargs)  #254 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def getXdgDirectoryList', _coconut_match_args, _coconut_match_kwargs)  #254 (line in Coconut source)
 
 
 
@@ -997,260 +997,264 @@ def _set_times(  #436 (line in Coconut source)
     path: str,  #437 (line in Coconut source)
     atime: _coconut.typing.Optional[_datetime.datetime],  #438 (line in Coconut source)
     mtime: _coconut.typing.Optional[_datetime.datetime]) -> None:  #439 (line in Coconut source)
-    _coconut_where_now_0 = _os.stat(path)  #442 (line in Coconut source)
+    _coconut_where_now_0 = _os.stat(path)  #448 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_os.utime)(path, ns=((_coconut_where_now_0.st_atime_ns if (__coconut_none_coalesce_0__ := _nanoseconds(atime)) is None else __coconut_none_coalesce_0__), (_coconut_where_now_0.st_mtime_ns if (__coconut_none_coalesce_1__ := _nanoseconds(mtime)) is None else __coconut_none_coalesce_1__)))  #441 (line in Coconut source)
+    return _coconut_tail_call_of(_os.utime)(  #441 (line in Coconut source)
+        path,  #442 (line in Coconut source)
+        ns=(  #443 (line in Coconut source)
+            (_coconut_where_now_0.st_atime_ns if (__coconut_none_coalesce_0__ := _nanoseconds(atime)) is None else __coconut_none_coalesce_0__),  #444 (line in Coconut source)
+            (_coconut_where_now_0.st_mtime_ns if (__coconut_none_coalesce_1__ := _nanoseconds(mtime)) is None else __coconut_none_coalesce_1__)))  #445 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_times)  #436 (line in Coconut source)
 
 
-def _nanoseconds(t: _coconut.typing.Optional[_datetime.datetime]) -> _coconut.typing.Optional[int]:  #445 (line in Coconut source)
-    return None if t is None else (t - _utc(0)) // _datetime.timedelta(microseconds=1) * 1000  #446 (line in Coconut source)
+def _nanoseconds(t: _coconut.typing.Optional[_datetime.datetime]) -> _coconut.typing.Optional[int]:  #451 (line in Coconut source)
+    return None if t is None else (t - _utc(0)) // _datetime.timedelta(microseconds=1) * 1000  #452 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nanoseconds)  #445 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nanoseconds)  #451 (line in Coconut source)
 
 
-@_coconut_tco  #449 (line in Coconut source)
-def setAccessTime(path: str, t: _datetime.datetime) -> IO[Unit]:  #449 (line in Coconut source)
+@_coconut_tco  #455 (line in Coconut source)
+def setAccessTime(path: str, t: _datetime.datetime) -> IO[Unit]:  #455 (line in Coconut source)
     """
     setAccessTime :: FilePath -> UTCTime -> IO ()
-    """  #452 (line in Coconut source)
-    return _coconut_tail_call_of(_unit_io)(_set_times, path, t, None)  #453 (line in Coconut source)
+    """  #458 (line in Coconut source)
+    return _coconut_tail_call_of(_unit_io)(_set_times, path, t, None)  #459 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setAccessTime)  #449 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setAccessTime)  #455 (line in Coconut source)
 
 
-@_coconut_tco  #456 (line in Coconut source)
-def setModificationTime(path: str, t: _datetime.datetime) -> IO[Unit]:  #456 (line in Coconut source)
+@_coconut_tco  #462 (line in Coconut source)
+def setModificationTime(path: str, t: _datetime.datetime) -> IO[Unit]:  #462 (line in Coconut source)
     """
     setModificationTime :: FilePath -> UTCTime -> IO ()
-    """  #459 (line in Coconut source)
-    return _coconut_tail_call_of(_unit_io)(_set_times, path, None, t)  #460 (line in Coconut source)
+    """  #465 (line in Coconut source)
+    return _coconut_tail_call_of(_unit_io)(_set_times, path, None, t)  #466 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setModificationTime)  #456 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setModificationTime)  #462 (line in Coconut source)
 
 
-class Permissions(_coconut.typing.NamedTuple("Permissions", [("readable", 'bool'), ("writable", 'bool'), ("executable", 'bool'), ("searchable", 'bool')])):  #463 (line in Coconut source)
+class Permissions(_coconut.typing.NamedTuple("Permissions", [("readable", 'bool'), ("writable", 'bool'), ("executable", 'bool'), ("searchable", 'bool')])):  #469 (line in Coconut source)
     """
     data Permissions = Permissions {readable, writable, executable, searchable :: Bool}
     -- a directory is searchable (and never executable); a file is
     --  executable (and never searchable)
-    """  #468 (line in Coconut source)
+    """  #474 (line in Coconut source)
 
 
-    __slots__ = ()  #463 (line in Coconut source)
-    _coconut_is_data = True  #463 (line in Coconut source)
-    __match_args__ = ('readable', 'writable', 'executable', 'searchable')  #463 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #463 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #463 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #463 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #463 (line in Coconut source)
-    def __eq__(self, other):  #463 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #463 (line in Coconut source)
-    def __hash__(self):  #463 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #463 (line in Coconut source)
-    if not TYPE_CHECKING:  #463 (line in Coconut source)
-        readable: bool  #463 (line in Coconut source)
-        writable: bool  #463 (line in Coconut source)
-        executable: bool  #463 (line in Coconut source)
-        searchable: bool  #463 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #463 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #463 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #463 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #463 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #463 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (readable, writable, executable, searchable,) = _coconut.data_field_getters(4)  #463 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #463 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('readable', 'writable', 'executable', 'searchable'))  #463 (line in Coconut source)
+    __slots__ = ()  #469 (line in Coconut source)
+    _coconut_is_data = True  #469 (line in Coconut source)
+    __match_args__ = ('readable', 'writable', 'executable', 'searchable')  #469 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #469 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #469 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #469 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #469 (line in Coconut source)
+    def __eq__(self, other):  #469 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #469 (line in Coconut source)
+    def __hash__(self):  #469 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #469 (line in Coconut source)
+    if not TYPE_CHECKING:  #469 (line in Coconut source)
+        readable: bool  #469 (line in Coconut source)
+        writable: bool  #469 (line in Coconut source)
+        executable: bool  #469 (line in Coconut source)
+        searchable: bool  #469 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #469 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #469 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #469 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #469 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #469 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (readable, writable, executable, searchable,) = _coconut.data_field_getters(4)  #469 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #469 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('readable', 'writable', 'executable', 'searchable'))  #469 (line in Coconut source)
 
-emptyPermissions = Permissions(False, False, False, False)  #471 (line in Coconut source)
+emptyPermissions = Permissions(False, False, False, False)  #477 (line in Coconut source)
 
 
-@_coconut_tco  #474 (line in Coconut source)
-def setOwnerReadable(b: bool, p: Permissions) -> Permissions:  #474 (line in Coconut source)
+@_coconut_tco  #480 (line in Coconut source)
+def setOwnerReadable(b: bool, p: Permissions) -> Permissions:  #480 (line in Coconut source)
     """
     setOwnerReadable :: Bool -> Permissions -> Permissions
-    """  #477 (line in Coconut source)
-    return _coconut_tail_call_of(p._replace)(readable=b)  #478 (line in Coconut source)
+    """  #483 (line in Coconut source)
+    return _coconut_tail_call_of(p._replace)(readable=b)  #484 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOwnerReadable)  #474 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOwnerReadable)  #480 (line in Coconut source)
 
 
-@_coconut_tco  #481 (line in Coconut source)
-def setOwnerWritable(b: bool, p: Permissions) -> Permissions:  #481 (line in Coconut source)
+@_coconut_tco  #487 (line in Coconut source)
+def setOwnerWritable(b: bool, p: Permissions) -> Permissions:  #487 (line in Coconut source)
     """
     setOwnerWritable :: Bool -> Permissions -> Permissions
-    """  #484 (line in Coconut source)
-    return _coconut_tail_call_of(p._replace)(writable=b)  #485 (line in Coconut source)
+    """  #490 (line in Coconut source)
+    return _coconut_tail_call_of(p._replace)(writable=b)  #491 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOwnerWritable)  #481 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOwnerWritable)  #487 (line in Coconut source)
 
 
-@_coconut_tco  #488 (line in Coconut source)
-def setOwnerExecutable(b: bool, p: Permissions) -> Permissions:  #488 (line in Coconut source)
+@_coconut_tco  #494 (line in Coconut source)
+def setOwnerExecutable(b: bool, p: Permissions) -> Permissions:  #494 (line in Coconut source)
     """
     setOwnerExecutable :: Bool -> Permissions -> Permissions
-    """  #491 (line in Coconut source)
-    return _coconut_tail_call_of(p._replace)(executable=b)  #492 (line in Coconut source)
+    """  #497 (line in Coconut source)
+    return _coconut_tail_call_of(p._replace)(executable=b)  #498 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOwnerExecutable)  #488 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOwnerExecutable)  #494 (line in Coconut source)
 
 
-@_coconut_tco  #495 (line in Coconut source)
-def setOwnerSearchable(b: bool, p: Permissions) -> Permissions:  #495 (line in Coconut source)
+@_coconut_tco  #501 (line in Coconut source)
+def setOwnerSearchable(b: bool, p: Permissions) -> Permissions:  #501 (line in Coconut source)
     """
     setOwnerSearchable :: Bool -> Permissions -> Permissions
-    """  #498 (line in Coconut source)
-    return _coconut_tail_call_of(p._replace)(searchable=b)  #499 (line in Coconut source)
+    """  #504 (line in Coconut source)
+    return _coconut_tail_call_of(p._replace)(searchable=b)  #505 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOwnerSearchable)  #495 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOwnerSearchable)  #501 (line in Coconut source)
 
 
-def _get_permissions(path: str) -> Permissions:  #502 (line in Coconut source)
-    if not _os.path.exists(path):  #503 (line in Coconut source)
-        raise FileNotFoundError(path)  #504 (line in Coconut source)
-    is_dir = _os.path.isdir(path)  #505 (line in Coconut source)
-    return Permissions(  #506 (line in Coconut source)
-        readable=_os.access(path, _os.R_OK),  #507 (line in Coconut source)
-        writable=_os.access(path, _os.W_OK),  #508 (line in Coconut source)
-        executable=not is_dir and _os.access(path, _os.X_OK),  #509 (line in Coconut source)
-        searchable=is_dir and _os.access(path, _os.X_OK))  #510 (line in Coconut source)
+def _get_permissions(path: str) -> Permissions:  #508 (line in Coconut source)
+    if not _os.path.exists(path):  #509 (line in Coconut source)
+        raise FileNotFoundError(path)  #510 (line in Coconut source)
+    is_dir = _os.path.isdir(path)  #511 (line in Coconut source)
+    return Permissions(  #512 (line in Coconut source)
+        readable=_os.access(path, _os.R_OK),  #513 (line in Coconut source)
+        writable=_os.access(path, _os.W_OK),  #514 (line in Coconut source)
+        executable=not is_dir and _os.access(path, _os.X_OK),  #515 (line in Coconut source)
+        searchable=is_dir and _os.access(path, _os.X_OK))  #516 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_permissions)  #502 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_permissions)  #508 (line in Coconut source)
 
 
-@_coconut_tco  #514 (line in Coconut source)
-def getPermissions(path: str) -> IO[Permissions]:  #514 (line in Coconut source)
+@_coconut_tco  #520 (line in Coconut source)
+def getPermissions(path: str) -> IO[Permissions]:  #520 (line in Coconut source)
     """
     getPermissions :: FilePath -> IO Permissions
     -- the current user's permissions on path
-    """  #518 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _get_permissions(path))  #519 (line in Coconut source)
+    """  #524 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _get_permissions(path))  #525 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getPermissions)  #514 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getPermissions)  #520 (line in Coconut source)
 
 
-@_coconut_tco  #522 (line in Coconut source)
-def _set_permissions(path: str, p: Permissions) -> None:  #522 (line in Coconut source)
-    _coconut_where_bits_0 = [  #524 (line in Coconut source)
-        (p.readable, _stat.S_IRUSR),  #525 (line in Coconut source)
-        (p.writable, _stat.S_IWUSR),  #526 (line in Coconut source)
-        (p.executable or p.searchable, _stat.S_IXUSR)]  #527 (line in Coconut source)
-    _coconut_where_others_0 = _os.stat(path).st_mode & ~(  #529 (line in Coconut source)
-        _stat.S_IRUSR | _stat.S_IWUSR | _stat.S_IXUSR)  #530 (line in Coconut source)
-    _coconut_where_mode_0 = reduce((_coconut.operator.or_), (bit for on, bit in _coconut_where_bits_0 if on), _coconut_where_others_0)  #532 (line in Coconut source)
+@_coconut_tco  #528 (line in Coconut source)
+def _set_permissions(path: str, p: Permissions) -> None:  #528 (line in Coconut source)
+    _coconut_where_bits_0 = [  #530 (line in Coconut source)
+        (p.readable, _stat.S_IRUSR),  #531 (line in Coconut source)
+        (p.writable, _stat.S_IWUSR),  #532 (line in Coconut source)
+        (p.executable or p.searchable, _stat.S_IXUSR)]  #533 (line in Coconut source)
+    _coconut_where_others_0 = _os.stat(path).st_mode & ~(  #535 (line in Coconut source)
+        _stat.S_IRUSR | _stat.S_IWUSR | _stat.S_IXUSR)  #536 (line in Coconut source)
+    _coconut_where_mode_0 = reduce((_coconut.operator.or_), (bit for on, bit in _coconut_where_bits_0 if on), _coconut_where_others_0)  #538 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_os.chmod)(path, _coconut_where_mode_0)  #523 (line in Coconut source)
+    return _coconut_tail_call_of(_os.chmod)(path, _coconut_where_mode_0)  #529 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_permissions)  #522 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_permissions)  #528 (line in Coconut source)
 
 
-@_coconut_tco  #535 (line in Coconut source)
-def setPermissions(path: str, p: Permissions) -> IO[Unit]:  #535 (line in Coconut source)
+@_coconut_tco  #541 (line in Coconut source)
+def setPermissions(path: str, p: Permissions) -> IO[Unit]:  #541 (line in Coconut source)
     """
     setPermissions :: FilePath -> Permissions -> IO ()
     -- sets the owner's permission bits (the rest are left alone)
-    """  #539 (line in Coconut source)
-    return _coconut_tail_call_of(_unit_io)(_set_permissions, path, p)  #540 (line in Coconut source)
+    """  #545 (line in Coconut source)
+    return _coconut_tail_call_of(_unit_io)(_set_permissions, path, p)  #546 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setPermissions)  #535 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setPermissions)  #541 (line in Coconut source)
 
 
-readable = ((lambda _coconut_obj: _coconut_obj.readable) if TYPE_CHECKING else _coconut.operator.attrgetter("readable"))  #543 (line in Coconut source)
-writable = ((lambda _coconut_obj: _coconut_obj.writable) if TYPE_CHECKING else _coconut.operator.attrgetter("writable"))  #544 (line in Coconut source)
-executable = ((lambda _coconut_obj: _coconut_obj.executable) if TYPE_CHECKING else _coconut.operator.attrgetter("executable"))  #545 (line in Coconut source)
-searchable = ((lambda _coconut_obj: _coconut_obj.searchable) if TYPE_CHECKING else _coconut.operator.attrgetter("searchable"))  #546 (line in Coconut source)
+readable = ((lambda _coconut_obj: _coconut_obj.readable) if TYPE_CHECKING else _coconut.operator.attrgetter("readable"))  #549 (line in Coconut source)
+writable = ((lambda _coconut_obj: _coconut_obj.writable) if TYPE_CHECKING else _coconut.operator.attrgetter("writable"))  #550 (line in Coconut source)
+executable = ((lambda _coconut_obj: _coconut_obj.executable) if TYPE_CHECKING else _coconut.operator.attrgetter("executable"))  #551 (line in Coconut source)
+searchable = ((lambda _coconut_obj: _coconut_obj.searchable) if TYPE_CHECKING else _coconut.operator.attrgetter("searchable"))  #552 (line in Coconut source)
 
 
-@_coconut_tco  #549 (line in Coconut source)
-def copyPermissions(source: str, target: str) -> IO[Unit]:  #549 (line in Coconut source)
+@_coconut_tco  #555 (line in Coconut source)
+def copyPermissions(source: str, target: str) -> IO[Unit]:  #555 (line in Coconut source)
     """
     copyPermissions :: FilePath -> FilePath -> IO ()
-    """  #552 (line in Coconut source)
-    return _coconut_tail_call_of(_unit_io)(_shutil.copymode, source, target)  #553 (line in Coconut source)
+    """  #558 (line in Coconut source)
+    return _coconut_tail_call_of(_unit_io)(_shutil.copymode, source, target)  #559 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyPermissions)  #549 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyPermissions)  #555 (line in Coconut source)
 
 
-__all__ = [  #556 (line in Coconut source)
-    "createDirectory",  #557 (line in Coconut source)
-    "createDirectoryIfMissing",  #558 (line in Coconut source)
-    "removeDirectory",  #559 (line in Coconut source)
-    "removeDirectoryRecursive",  #560 (line in Coconut source)
-    "removePathForcibly",  #561 (line in Coconut source)
-    "removeFile",  #562 (line in Coconut source)
-    "renameFile",  #563 (line in Coconut source)
-    "renameDirectory",  #564 (line in Coconut source)
-    "renamePath",  #565 (line in Coconut source)
-    "copyFile",  #566 (line in Coconut source)
-    "copyFileWithMetadata",  #567 (line in Coconut source)
-    "createFileLink",  #568 (line in Coconut source)
-    "createDirectoryLink",  #569 (line in Coconut source)
-    "listDirectory",  #570 (line in Coconut source)
-    "getDirectoryContents",  #571 (line in Coconut source)
-    "getCurrentDirectory",  #572 (line in Coconut source)
-    "setCurrentDirectory",  #573 (line in Coconut source)
-    "withCurrentDirectory",  #574 (line in Coconut source)
-    "getHomeDirectory",  #575 (line in Coconut source)
-    "getTemporaryDirectory",  #576 (line in Coconut source)
-    "getAppUserDataDirectory",  #577 (line in Coconut source)
-    "makeAbsolute",  #578 (line in Coconut source)
-    "canonicalizePath",  #579 (line in Coconut source)
-    "makeRelativeToCurrentDirectory",  #580 (line in Coconut source)
-    "doesPathExist",  #581 (line in Coconut source)
-    "doesFileExist",  #582 (line in Coconut source)
-    "doesDirectoryExist",  #583 (line in Coconut source)
-    "pathIsSymbolicLink",  #584 (line in Coconut source)
-    "getSymbolicLinkTarget",  #585 (line in Coconut source)
-    "exeExtension",  #586 (line in Coconut source)
-    "findExecutable",  #587 (line in Coconut source)
-    "findFiles",  #588 (line in Coconut source)
-    "findFilesWith",  #589 (line in Coconut source)
-    "findFile",  #590 (line in Coconut source)
-    "getFileSize",  #591 (line in Coconut source)
-    "getModificationTime",  #592 (line in Coconut source)
-    "getAccessTime",  #593 (line in Coconut source)
-    "Permissions",  #594 (line in Coconut source)
-    "emptyPermissions",  #595 (line in Coconut source)
-    "setOwnerReadable",  #596 (line in Coconut source)
-    "setOwnerWritable",  #597 (line in Coconut source)
-    "setOwnerExecutable",  #598 (line in Coconut source)
-    "setOwnerSearchable",  #599 (line in Coconut source)
-    "getPermissions",  #600 (line in Coconut source)
-    "setPermissions",  #601 (line in Coconut source)
-    "XdgDirectory",  #602 (line in Coconut source)
-    "XdgData",  #603 (line in Coconut source)
-    "XdgConfig",  #604 (line in Coconut source)
-    "XdgCache",  #605 (line in Coconut source)
-    "XdgState",  #606 (line in Coconut source)
-    "getXdgDirectory",  #607 (line in Coconut source)
-    "XdgDirectoryList",  #608 (line in Coconut source)
-    "XdgDataDirs",  #609 (line in Coconut source)
-    "XdgConfigDirs",  #610 (line in Coconut source)
-    "getXdgDirectoryList",  #611 (line in Coconut source)
-    "getUserDocumentsDirectory",  #612 (line in Coconut source)
-    "getExecSearchPath",  #613 (line in Coconut source)
-    "findExecutables",  #614 (line in Coconut source)
-    "findExecutablesInDirectories",  #615 (line in Coconut source)
-    "findFileWith",  #616 (line in Coconut source)
-    "removeDirectoryLink",  #617 (line in Coconut source)
-    "readable",  #618 (line in Coconut source)
-    "writable",  #619 (line in Coconut source)
-    "executable",  #620 (line in Coconut source)
-    "searchable",  #621 (line in Coconut source)
-    "copyPermissions",  #622 (line in Coconut source)
-    "setAccessTime",  #623 (line in Coconut source)
-    "setModificationTime"]  #624 (line in Coconut source)
+__all__ = [  #562 (line in Coconut source)
+    "createDirectory",  #563 (line in Coconut source)
+    "createDirectoryIfMissing",  #564 (line in Coconut source)
+    "removeDirectory",  #565 (line in Coconut source)
+    "removeDirectoryRecursive",  #566 (line in Coconut source)
+    "removePathForcibly",  #567 (line in Coconut source)
+    "removeFile",  #568 (line in Coconut source)
+    "renameFile",  #569 (line in Coconut source)
+    "renameDirectory",  #570 (line in Coconut source)
+    "renamePath",  #571 (line in Coconut source)
+    "copyFile",  #572 (line in Coconut source)
+    "copyFileWithMetadata",  #573 (line in Coconut source)
+    "createFileLink",  #574 (line in Coconut source)
+    "createDirectoryLink",  #575 (line in Coconut source)
+    "listDirectory",  #576 (line in Coconut source)
+    "getDirectoryContents",  #577 (line in Coconut source)
+    "getCurrentDirectory",  #578 (line in Coconut source)
+    "setCurrentDirectory",  #579 (line in Coconut source)
+    "withCurrentDirectory",  #580 (line in Coconut source)
+    "getHomeDirectory",  #581 (line in Coconut source)
+    "getTemporaryDirectory",  #582 (line in Coconut source)
+    "getAppUserDataDirectory",  #583 (line in Coconut source)
+    "makeAbsolute",  #584 (line in Coconut source)
+    "canonicalizePath",  #585 (line in Coconut source)
+    "makeRelativeToCurrentDirectory",  #586 (line in Coconut source)
+    "doesPathExist",  #587 (line in Coconut source)
+    "doesFileExist",  #588 (line in Coconut source)
+    "doesDirectoryExist",  #589 (line in Coconut source)
+    "pathIsSymbolicLink",  #590 (line in Coconut source)
+    "getSymbolicLinkTarget",  #591 (line in Coconut source)
+    "exeExtension",  #592 (line in Coconut source)
+    "findExecutable",  #593 (line in Coconut source)
+    "findFiles",  #594 (line in Coconut source)
+    "findFilesWith",  #595 (line in Coconut source)
+    "findFile",  #596 (line in Coconut source)
+    "getFileSize",  #597 (line in Coconut source)
+    "getModificationTime",  #598 (line in Coconut source)
+    "getAccessTime",  #599 (line in Coconut source)
+    "Permissions",  #600 (line in Coconut source)
+    "emptyPermissions",  #601 (line in Coconut source)
+    "setOwnerReadable",  #602 (line in Coconut source)
+    "setOwnerWritable",  #603 (line in Coconut source)
+    "setOwnerExecutable",  #604 (line in Coconut source)
+    "setOwnerSearchable",  #605 (line in Coconut source)
+    "getPermissions",  #606 (line in Coconut source)
+    "setPermissions",  #607 (line in Coconut source)
+    "XdgDirectory",  #608 (line in Coconut source)
+    "XdgData",  #609 (line in Coconut source)
+    "XdgConfig",  #610 (line in Coconut source)
+    "XdgCache",  #611 (line in Coconut source)
+    "XdgState",  #612 (line in Coconut source)
+    "getXdgDirectory",  #613 (line in Coconut source)
+    "XdgDirectoryList",  #614 (line in Coconut source)
+    "XdgDataDirs",  #615 (line in Coconut source)
+    "XdgConfigDirs",  #616 (line in Coconut source)
+    "getXdgDirectoryList",  #617 (line in Coconut source)
+    "getUserDocumentsDirectory",  #618 (line in Coconut source)
+    "getExecSearchPath",  #619 (line in Coconut source)
+    "findExecutables",  #620 (line in Coconut source)
+    "findExecutablesInDirectories",  #621 (line in Coconut source)
+    "findFileWith",  #622 (line in Coconut source)
+    "removeDirectoryLink",  #623 (line in Coconut source)
+    "readable",  #624 (line in Coconut source)
+    "writable",  #625 (line in Coconut source)
+    "executable",  #626 (line in Coconut source)
+    "searchable",  #627 (line in Coconut source)
+    "copyPermissions",  #628 (line in Coconut source)
+    "setAccessTime",  #629 (line in Coconut source)
+    "setModificationTime"]  #630 (line in Coconut source)

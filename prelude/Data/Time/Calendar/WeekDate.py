@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf41e5a8c
+# __coconut_hash__ = 0x61718e6b
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/WeekDate.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -222,7 +222,7 @@ if TYPE_CHECKING:  #58 (line in Coconut source)
         raise _coconut.NotImplementedError  #58 (line in Coconut source)
 else:  #58 (line in Coconut source)
     @_coconut_tco  #58 (line in Coconut source)
-    @_coconut_match_params('1 first_week, start, year', {"first_week": 'FirstWeekType', "start": 'DayOfWeek', "year": 'int', "return": 'Day'})  #59 (line in Coconut source)
+    @_coconut_match_params('1 first_week, start, year', {"first_week": 'FirstWeekType', "start": 'DayOfWeek', "year": 'int', "return": 'Day'})  #58 (line in Coconut source)
     def _first_day(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #58 (line in Coconut source)
         """The first day of a week calendar's year."""  #58 (line in Coconut source)
 
@@ -274,97 +274,102 @@ else:  #58 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #58 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _first_day:', _coconut_match_args, _coconut_match_kwargs)  #58 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _first_day', _coconut_match_args, _coconut_match_kwargs)  #58 (line in Coconut source)
 
 
 
 
-def toWeekCalendar(first_week: FirstWeekType, start: DayOfWeek, day: Day) -> (_coconut.typing.Tuple[int, int, DayOfWeek]):  #69 (line in Coconut source)
+def toWeekCalendar(  #69 (line in Coconut source)
+    first_week: FirstWeekType,  #70 (line in Coconut source)
+    start: DayOfWeek,  #71 (line in Coconut source)
+    day: Day) -> (  #72 (line in Coconut source)
+    _coconut.typing.Tuple[int, int, DayOfWeek]):  #73 (line in Coconut source)
     """
     toWeekCalendar :: FirstWeekType -> DayOfWeek -> Day -> (Year, WeekOfYear, DayOfWeek)
     -- the year, week, and day in the calendar whose weeks start on start
-    """  #73 (line in Coconut source)
-    _coconut_where_y_0 = toOrdinalDate(day)[0]  #75 (line in Coconut source)
-    _coconut_where_year_1 = next(  #76 (line in Coconut source)
-        (n for n in (_coconut_where_y_0 + 1, _coconut_where_y_0, _coconut_where_y_0 - 1) if day >= _first_day(first_week, start, n)))  #77 (line in Coconut source)
+    """  #77 (line in Coconut source)
+    _coconut_where_y_0 = toOrdinalDate(day)[0]  #81 (line in Coconut source)
+    _coconut_where_year_1 = next(  #82 (line in Coconut source)
+        (n for n in (_coconut_where_y_0 + 1, _coconut_where_y_0, _coconut_where_y_0 - 1) if day >= _first_day(first_week, start, n)))  #83 (line in Coconut source)
 
 
-    return (_coconut_where_year_1, diffDays(day, _first_day(first_week, start, _coconut_where_year_1)) // 7 + 1, dayOfWeek(day))  #74 (line in Coconut source)
+    return (  #78 (line in Coconut source)
+        _coconut_where_year_1, diffDays(day, _first_day(first_week, start, _coconut_where_year_1)) // 7 + 1, dayOfWeek(day))  #79 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toWeekCalendar)  #69 (line in Coconut source)
 
 
-@_coconut_tco  #81 (line in Coconut source)
-def _week_calendar_day(  #81 (line in Coconut source)
-    first_week: FirstWeekType,  #82 (line in Coconut source)
-    start: DayOfWeek,  #83 (line in Coconut source)
-    year: int,  #84 (line in Coconut source)
-    week: int,  #85 (line in Coconut source)
-    day: DayOfWeek  #86 (line in Coconut source)
-    ) -> Day:  #87 (line in Coconut source)
-    return _coconut_tail_call_of(addDays)(  #88 (line in Coconut source)
-        (week - 1) * 7 + dayOfWeekDiff(day, start), _first_day(first_week, start, year))  #89 (line in Coconut source)
+@_coconut_tco  #87 (line in Coconut source)
+def _week_calendar_day(  #87 (line in Coconut source)
+    first_week: FirstWeekType,  #88 (line in Coconut source)
+    start: DayOfWeek,  #89 (line in Coconut source)
+    year: int,  #90 (line in Coconut source)
+    week: int,  #91 (line in Coconut source)
+    day: DayOfWeek  #92 (line in Coconut source)
+    ) -> Day:  #93 (line in Coconut source)
+    return _coconut_tail_call_of(addDays)(  #94 (line in Coconut source)
+        (week - 1) * 7 + dayOfWeekDiff(day, start), _first_day(first_week, start, year))  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_week_calendar_day)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_week_calendar_day)  #87 (line in Coconut source)
 
 
-@_coconut_tco  #93 (line in Coconut source)
-def fromWeekCalendar(  #93 (line in Coconut source)
-    first_week: FirstWeekType,  #94 (line in Coconut source)
-    start: DayOfWeek,  #95 (line in Coconut source)
-    year: int,  #96 (line in Coconut source)
-    week: int,  #97 (line in Coconut source)
-    day: DayOfWeek  #98 (line in Coconut source)
-    ) -> Day:  #99 (line in Coconut source)
+@_coconut_tco  #99 (line in Coconut source)
+def fromWeekCalendar(  #99 (line in Coconut source)
+    first_week: FirstWeekType,  #100 (line in Coconut source)
+    start: DayOfWeek,  #101 (line in Coconut source)
+    year: int,  #102 (line in Coconut source)
+    week: int,  #103 (line in Coconut source)
+    day: DayOfWeek  #104 (line in Coconut source)
+    ) -> Day:  #105 (line in Coconut source)
     """
     fromWeekCalendar :: FirstWeekType -> DayOfWeek -> Year -> WeekOfYear -> DayOfWeek -> Day
     -- the inverse of toWeekCalendar; clips the week
-    """  #103 (line in Coconut source)
-    _coconut_where_clipped_0 = _week_calendar_day(first_week, start, year, _clip(1, 53, week), day)  #105 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    _coconut_where_clipped_0 = _week_calendar_day(first_week, start, year, _clip(1, 53, week), day)  #115 (line in Coconut source)
 
 
-    if _coconut_where_clipped_0 < _first_day(first_week, start, year + 1):  #104 (line in Coconut source)
-        return _coconut_where_clipped_0  #104 (line in Coconut source)
-    return _coconut_tail_call_of(addDays)(-7, _coconut_where_clipped_0)  #104 (line in Coconut source)
+    if _coconut_where_clipped_0 < _first_day(first_week, start, year + 1):  #112 (line in Coconut source)
+        return _coconut_where_clipped_0  #112 (line in Coconut source)
+    return _coconut_tail_call_of(addDays)(-7, _coconut_where_clipped_0)  #113 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromWeekCalendar)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromWeekCalendar)  #99 (line in Coconut source)
 
 
-@_coconut_tco  #108 (line in Coconut source)
-def fromWeekCalendarValid(  #108 (line in Coconut source)
-    first_week: FirstWeekType,  #109 (line in Coconut source)
-    start: DayOfWeek,  #110 (line in Coconut source)
-    year: int,  #111 (line in Coconut source)
-    week: int,  #112 (line in Coconut source)
-    day: DayOfWeek  #113 (line in Coconut source)
-    ) -> Maybe[Day]:  #114 (line in Coconut source)
+@_coconut_tco  #118 (line in Coconut source)
+def fromWeekCalendarValid(  #118 (line in Coconut source)
+    first_week: FirstWeekType,  #119 (line in Coconut source)
+    start: DayOfWeek,  #120 (line in Coconut source)
+    year: int,  #121 (line in Coconut source)
+    week: int,  #122 (line in Coconut source)
+    day: DayOfWeek  #123 (line in Coconut source)
+    ) -> Maybe[Day]:  #124 (line in Coconut source)
     """
     fromWeekCalendarValid :: FirstWeekType -> DayOfWeek -> Year -> WeekOfYear -> DayOfWeek -> Maybe Day
-    """  #117 (line in Coconut source)
-    _coconut_where_result_0 = _week_calendar_day(first_week, start, year, week, day)  #119 (line in Coconut source)
+    """  #127 (line in Coconut source)
+    _coconut_where_result_0 = _week_calendar_day(first_week, start, year, week, day)  #133 (line in Coconut source)
 
 
-    if toWeekCalendar(first_week, start, _coconut_where_result_0) == (year, week, day):  #118 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(_coconut_where_result_0)  #118 (line in Coconut source)
-    return nothing  #118 (line in Coconut source)
+    if toWeekCalendar(first_week, start, _coconut_where_result_0) == (year, week, day):  #130 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_coconut_where_result_0)  #129 (line in Coconut source)
+    return nothing  #131 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromWeekCalendarValid)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromWeekCalendarValid)  #118 (line in Coconut source)
 
 
-__all__ = [  #122 (line in Coconut source)
-    "Year",  #123 (line in Coconut source)
-    "WeekOfYear",  #124 (line in Coconut source)
-    "DayOfWeek",  #125 (line in Coconut source)
-    "dayOfWeek",  #126 (line in Coconut source)
-    "FirstWeekType",  #127 (line in Coconut source)
-    "FirstWholeWeek",  #128 (line in Coconut source)
-    "FirstMostWeek",  #129 (line in Coconut source)
-    "toWeekCalendar",  #130 (line in Coconut source)
-    "fromWeekCalendar",  #131 (line in Coconut source)
-    "fromWeekCalendarValid",  #132 (line in Coconut source)
-    "YearWeekDay",  #133 (line in Coconut source)
-    "toWeekDate",  #134 (line in Coconut source)
-    "fromWeekDate",  #135 (line in Coconut source)
-    "fromWeekDateValid",  #136 (line in Coconut source)
-    "showWeekDate"]  #137 (line in Coconut source)
+__all__ = [  #136 (line in Coconut source)
+    "Year",  #137 (line in Coconut source)
+    "WeekOfYear",  #138 (line in Coconut source)
+    "DayOfWeek",  #139 (line in Coconut source)
+    "dayOfWeek",  #140 (line in Coconut source)
+    "FirstWeekType",  #141 (line in Coconut source)
+    "FirstWholeWeek",  #142 (line in Coconut source)
+    "FirstMostWeek",  #143 (line in Coconut source)
+    "toWeekCalendar",  #144 (line in Coconut source)
+    "fromWeekCalendar",  #145 (line in Coconut source)
+    "fromWeekCalendarValid",  #146 (line in Coconut source)
+    "YearWeekDay",  #147 (line in Coconut source)
+    "toWeekDate",  #148 (line in Coconut source)
+    "fromWeekDate",  #149 (line in Coconut source)
+    "fromWeekDateValid",  #150 (line in Coconut source)
+    "showWeekDate"]  #151 (line in Coconut source)

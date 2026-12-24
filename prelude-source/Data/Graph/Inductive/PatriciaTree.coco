@@ -74,7 +74,12 @@ data Gr[A, B](tree: T.Any):
     def __fmap__[C](self, func: B -> C) -> Gr[A, C] = self.__bimap__(ident, func)
 
     def __bimap__[C, D](self, f: A -> C, g: B -> D) -> Gr[C, D] =
-        Gr(_tree.mapWithKey((_, entry) => (relabel(entry[0]), f(entry[1]), relabel(entry[2])), self.tree)) where:
+        Gr(
+            _tree.mapWithKey(
+                (_, entry) => (relabel(entry[0]), f(entry[1]), relabel(entry[2])),
+                self.tree,
+            )
+        ) where:
             relabel = _tree.mapWithKey$((_, ls) => tuple(map(g, ls)))
 
     def __rand__[C, D](
@@ -106,7 +111,8 @@ def _is_permutation(xs: T.Any[], ys: T.Any[]) -> bool =
 
 def _same_entries(g: Gr, h: Gr) -> bool =
     _lab_nodes(g) == _lab_nodes(h) and len(es) == len(fs) and all(
-        (v, w) == (x, y) and _is_permutation(ls, ms) for (v, w, ls), (x, y, ms) in zip(es, fs)
+        (v, w) == (x, y) and _is_permutation(ls, ms)
+        for (v, w, ls), (x, y, ms) in zip(es, fs)
     ) where:
         es = _grouped_edges(g)
         fs = _grouped_edges(h)
@@ -130,7 +136,9 @@ def _with_label(v: int, l: T.Any, edges: _tree.Tree) -> _tree.Tree = _tree.inser
 )
 
 
-def _edges_from(adj: (T.Any; int)$[]) -> _tree.Tree = reduce((edges, lv) => _with_label(lv[1], lv[0], edges), adj, None)
+def _edges_from(adj: (T.Any; int)$[]) -> _tree.Tree = reduce(
+    (edges, lv) => _with_label(lv[1], lv[0], edges), adj, None
+)
 
 
 def _drop_pred(v: int, tree: _tree.Tree, w: int) -> _tree.Tree =
@@ -157,11 +165,27 @@ def _match[A, B](v: int, g: Gr[A, B]) -> (Maybe[Context[A, B]]; Gr[A, B]):
 
 
 def _add_pred(v: int, tree: _tree.Tree, w: int, ls: T.Tuple[T.Any, ...]) -> _tree.Tree =
-    _tree.adjust(w, (def ((ps, l, ss)) => (_tree.insert(v, ls + _tree.lookup(v, ps, ()), ps), l, ss)), tree)
+    _tree.adjust(
+        w,
+        (
+            def ((ps, l, ss)) => (
+                _tree.insert(v, ls + _tree.lookup(v, ps, ()), ps), l, ss
+            )
+        ),
+        tree,
+    )
 
 
 def _add_succ(v: int, tree: _tree.Tree, w: int, ls: T.Tuple[T.Any, ...]) -> _tree.Tree =
-    _tree.adjust(w, (def ((ps, l, ss)) => (ps, l, _tree.insert(v, ls + _tree.lookup(v, ss, ()), ss))), tree)
+    _tree.adjust(
+        w,
+        (
+            def ((ps, l, ss)) => (
+                ps, l, _tree.insert(v, ls + _tree.lookup(v, ss, ()), ss)
+            )
+        ),
+        tree,
+    )
 
 
 def _check_node(name: str, tree: _tree.Tree, v: int) -> None:
@@ -191,8 +215,12 @@ def _ins_node(node: LNode[T.Any], g: Gr) -> Gr:
 def _ins_edge(edge: LEdge[T.Any], g: Gr) -> Gr:
     v, w, l = edge
     consume(_check_node("insEdge", g.tree, u) for u in (v, w))
-    from_v = _tree.adjust(v, (def ((ps, a, ss)) => (ps, a, _with_label(w, l, ss))), g.tree)
-    return Gr(_tree.adjust(w, (def ((ps, a, ss)) => (_with_label(v, l, ps), a, ss)), from_v))
+    from_v = _tree.adjust(
+        v, (def ((ps, a, ss)) => (ps, a, _with_label(w, l, ss))), g.tree
+    )
+    return Gr(
+        _tree.adjust(w, (def ((ps, a, ss)) => (_with_label(v, l, ps), a, ss)), from_v)
+    )
 
 
 def _del_edges_to(
@@ -225,8 +253,14 @@ def _change_edge[A, B](
         i = next(i for i, l in enumerate(ls) if pick(l))
         (*ls[:i], func(ls[i]), *ls[i + 1 :])
 
-    from_v = _tree.adjust(v, (def ((ps, a, ss)) => (ps, a, _tree.adjust(w, change, ss))), g.tree)
-    return Gr(_tree.adjust(w, (def ((ps, a, ss)) => (_tree.adjust(v, change, ps), a, ss)), from_v))
+    from_v = _tree.adjust(
+        v, (def ((ps, a, ss)) => (ps, a, _tree.adjust(w, change, ss))), g.tree
+    )
+    return Gr(
+        _tree.adjust(
+            w, (def ((ps, a, ss)) => (_tree.adjust(v, change, ps), a, ss)), from_v
+        )
+    )
 
 
 def mkGraph[A, B](ns: LNode[A]$[], es: LEdge[B]$[]) -> Gr[A, B]:

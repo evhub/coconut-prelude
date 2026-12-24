@@ -86,7 +86,9 @@ def runParser[A](p: Parser[A], text: str) -> ParseResult[A] =
 
 def _delimited(end: str) -> ReadP[str] =
     """Text that's between two ends, in which a backslash can come before an end or a backslash."""
-    _token(between(char(end), char(end), many(plain `alt` escaped)) |> fmap$("".join)) where:
+    _token(
+        between(char(end), char(end), many(plain `alt` escaped)) |> fmap$("".join)
+    ) where:
         plain = satisfy(c => c not in (end, "\\"))
         escaped = _then(char("\\"), satisfy(c => c in (end, "\\")))
 

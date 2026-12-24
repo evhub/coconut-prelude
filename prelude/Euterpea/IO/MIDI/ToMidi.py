@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8be1ab44
+# __coconut_hash__ = 0x7bf72a38
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Euterpea/IO/MIDI/ToMidi.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -215,126 +215,129 @@ def _ticks(seconds: T.Any) -> Ticks:  #107 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ticks)  #107 (line in Coconut source)
 
 
-def _messages(channel: Channel, index: int, event: MEvent) -> _coconut.typing.Sequence[((_coconut.typing.Tuple[(_coconut.typing.Tuple[int, int, int]), Message]))]:  #110 (line in Coconut source)
+def _messages(  #110 (line in Coconut source)
+    channel: Channel,  #111 (line in Coconut source)
+    index: int,  #112 (line in Coconut source)
+    event: MEvent) -> _coconut.typing.Sequence[((_coconut.typing.Tuple[(_coconut.typing.Tuple[int, int, int]), Message]))]:  #113 (line in Coconut source)
     """
     A note's start and end, with what puts them in order: a note ends
     before one that starts then, unless it takes no time.
-    """  #114 (line in Coconut source)
-    volume = max(0, min(127, event.eVol))  #115 (line in Coconut source)
-    return [  #116 (line in Coconut source)
-        ((_ticks(event.eTime), index, 0), NoteOn(channel, event.ePitch, volume)), (  #117 (line in Coconut source)
-            (_ticks(event.eTime + event.eDur), index, 1),  #119 (line in Coconut source)
-            NoteOff(channel, event.ePitch, volume))]  #120 (line in Coconut source)
+    """  #118 (line in Coconut source)
+    volume = max(0, min(127, event.eVol))  #119 (line in Coconut source)
+    return [  #120 (line in Coconut source)
+        ((_ticks(event.eTime), index, 0), NoteOn(channel, event.ePitch, volume)), (  #121 (line in Coconut source)
+            (_ticks(event.eTime + event.eDur), index, 1),  #123 (line in Coconut source)
+            NoteOff(channel, event.ePitch, volume))]  #124 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_messages)  #110 (line in Coconut source)
 
 
-def mevsToMessages(  #125 (line in Coconut source)
-    patches: UserPatchMap,  #126 (line in Coconut source)
-    name: InstrumentName,  #127 (line in Coconut source)
-    events: Performance  #128 (line in Coconut source)
-    ) -> Track[Ticks]:  #129 (line in Coconut source)
+def mevsToMessages(  #129 (line in Coconut source)
+    patches: UserPatchMap,  #130 (line in Coconut source)
+    name: InstrumentName,  #131 (line in Coconut source)
+    events: Performance  #132 (line in Coconut source)
+    ) -> Track[Ticks]:  #133 (line in Coconut source)
     """
     mevsToMessages :: UserPatchMap -> (InstrumentName, [MEvent]) -> [MidiEvent]
     -- with times from the start
-    """  #133 (line in Coconut source)
-    channel, program = upmLookup(patches, name)  #134 (line in Coconut source)
-    notes = [  #135 (line in Coconut source)
-        message  #136 (line in Coconut source)
-        for i, event in enumerate(events)  #137 (line in Coconut source)
-        for message in _messages(channel, i, event)]  #138 (line in Coconut source)
-    return [  #140 (line in Coconut source)
-        (0, ProgramChange(channel, program)),  #141 (line in Coconut source)
-        (0, TempoChange(500000)),  #142 (line in Coconut source)
-        *((when, message) for (when, _, _), message in sorted(notes, key=_coconut.operator.itemgetter((0))))]  #143 (line in Coconut source)
+    """  #137 (line in Coconut source)
+    channel, program = upmLookup(patches, name)  #138 (line in Coconut source)
+    notes = [  #139 (line in Coconut source)
+        message  #140 (line in Coconut source)
+        for i, event in enumerate(events)  #141 (line in Coconut source)
+        for message in _messages(channel, i, event)]  #142 (line in Coconut source)
+    return [  #144 (line in Coconut source)
+        (0, ProgramChange(channel, program)),  #145 (line in Coconut source)
+        (0, TempoChange(500000)),  #146 (line in Coconut source)
+        *((when, message) for (when, _, _), message in sorted(notes, key=_coconut.operator.itemgetter((0))))]  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mevsToMessages)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mevsToMessages)  #129 (line in Coconut source)
 
 
-@_coconut_tco  #147 (line in Coconut source)
-def toMidi(events: Performance) -> Midi:  #147 (line in Coconut source)
+@_coconut_tco  #151 (line in Coconut source)
+def toMidi(events: Performance) -> Midi:  #151 (line in Coconut source)
     """
     toMidi :: [MEvent] -> Midi
-    """  #150 (line in Coconut source)
-    return _coconut_tail_call_of(toMidiUPM)(defUpm, events)  #151 (line in Coconut source)
+    """  #154 (line in Coconut source)
+    return _coconut_tail_call_of(toMidiUPM)(defUpm, events)  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMidi)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMidi)  #151 (line in Coconut source)
 
 
-@_coconut_tco  #154 (line in Coconut source)
-def toMidiUPM(patches: UserPatchMap, events: Performance) -> Midi:  #154 (line in Coconut source)
+@_coconut_tco  #158 (line in Coconut source)
+def toMidiUPM(patches: UserPatchMap, events: Performance) -> Midi:  #158 (line in Coconut source)
     """
     toMidiUPM :: UserPatchMap -> [MEvent] -> Midi
     -- with those channels, if they have all of the instruments
-    """  #158 (line in Coconut source)
-    split = [(resolveInstrumentName(name), found) for name, found in splitByInst(events)]  #159 (line in Coconut source)
-    names = [name for name, _ in split]  #160 (line in Coconut source)
-    known = {name for name, _ in patches}  #161 (line in Coconut source)
-    channels = patches if known.issuperset(names) else makeGMMap(names)  #162 (line in Coconut source)
-    return _coconut_tail_call_of(Midi)(  #163 (line in Coconut source)
-        SingleTrack() if len(split) == 1 else MultiTrack(),  #164 (line in Coconut source)
-        TicksPerBeat(division),  #165 (line in Coconut source)
-        [fromAbsTime(mevsToMessages(channels, name, found)) for name, found in split])  #166 (line in Coconut source)
+    """  #162 (line in Coconut source)
+    split = [(resolveInstrumentName(name), found) for name, found in splitByInst(events)]  #163 (line in Coconut source)
+    names = [name for name, _ in split]  #164 (line in Coconut source)
+    known = {name for name, _ in patches}  #165 (line in Coconut source)
+    channels = patches if known.issuperset(names) else makeGMMap(names)  #166 (line in Coconut source)
+    return _coconut_tail_call_of(Midi)(  #167 (line in Coconut source)
+        SingleTrack() if len(split) == 1 else MultiTrack(),  #168 (line in Coconut source)
+        TicksPerBeat(division),  #169 (line in Coconut source)
+        [fromAbsTime(mevsToMessages(channels, name, found)) for name, found in split])  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMidiUPM)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMidiUPM)  #158 (line in Coconut source)
 
 
-def resolveInstrumentName(name: InstrumentName) -> InstrumentName:  #170 (line in Coconut source)
+def resolveInstrumentName(name: InstrumentName) -> InstrumentName:  #174 (line in Coconut source)
     """
     resolveInstrumentName :: InstrumentName -> InstrumentName
     -- a custom instrument whose name starts with one of General MIDI's is
     --  that one (toMidi does this itself, so there's no writeMidi2)
-    """  #175 (line in Coconut source)
-    if name.number >= 0:  #176 (line in Coconut source)
-        return name  #177 (line in Coconut source)
-    first = name.name.split(" ")[0]  #178 (line in Coconut source)
-    return next(iter((known for known in _instruments if known.name == first)), name)  #179 (line in Coconut source)
+    """  #179 (line in Coconut source)
+    if name.number >= 0:  #180 (line in Coconut source)
+        return name  #181 (line in Coconut source)
+    first = name.name.split(" ")[0]  #182 (line in Coconut source)
+    return next(iter((known for known in _instruments if known.name == first)), name)  #183 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(resolveInstrumentName)  #170 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(resolveInstrumentName)  #174 (line in Coconut source)
 
 
-@_coconut_tco  #182 (line in Coconut source)
-def exportMidiFile(path: str, midi: Midi) -> IO[Unit]:  #182 (line in Coconut source)
+@_coconut_tco  #186 (line in Coconut source)
+def exportMidiFile(path: str, midi: Midi) -> IO[Unit]:  #186 (line in Coconut source)
     """
     exportMidiFile :: FilePath -> Midi -> IO ()
     -- (tracks that don't say where they end do so a beat after)
-    """  #186 (line in Coconut source)
-    ended = [  #187 (line in Coconut source)
-        track if track and isTrackEnd(track[-1][1]) else [*track, (96, TrackEnd())]  #188 (line in Coconut source)
-        for track in midi.tracks]  #189 (line in Coconut source)
-    return _coconut_tail_call_of(exportFile)(path, midi._replace(tracks=ended))  #191 (line in Coconut source)
+    """  #190 (line in Coconut source)
+    ended = [  #191 (line in Coconut source)
+        track if track and isTrackEnd(track[-1][1]) else [*track, (96, TrackEnd())]  #192 (line in Coconut source)
+        for track in midi.tracks]  #193 (line in Coconut source)
+    return _coconut_tail_call_of(exportFile)(path, midi._replace(tracks=ended))  #195 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exportMidiFile)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exportMidiFile)  #186 (line in Coconut source)
 
 
-@_coconut_tco  #194 (line in Coconut source)
-def writeMidi(path: str, music: Music[T.Any]) -> IO[Unit]:  #194 (line in Coconut source)
+@_coconut_tco  #198 (line in Coconut source)
+def writeMidi(path: str, music: Music[T.Any]) -> IO[Unit]:  #198 (line in Coconut source)
     """
     writeMidi :: ToMusic1 a => FilePath -> Music a -> IO ()
-    """  #197 (line in Coconut source)
-    return _coconut_tail_call_of(IO(lambda: toMidi(perform(music))).__bind__)(_coconut_partial(exportMidiFile, path))  #198 (line in Coconut source)
+    """  #201 (line in Coconut source)
+    return _coconut_tail_call_of(IO(lambda: toMidi(perform(music))).__bind__)(_coconut_partial(exportMidiFile, path))  #202 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeMidi)  #194 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeMidi)  #198 (line in Coconut source)
 
 
-__all__ = [  #201 (line in Coconut source)
-    "ProgNum",  #202 (line in Coconut source)
-    "UserPatchMap",  #203 (line in Coconut source)
-    "division",  #204 (line in Coconut source)
-    "makeGMMap",  #205 (line in Coconut source)
-    "upmLookup",  #206 (line in Coconut source)
-    "defUpm",  #207 (line in Coconut source)
-    "splitByInst",  #208 (line in Coconut source)
-    "mevsToMessages",  #209 (line in Coconut source)
-    "toMidi",  #210 (line in Coconut source)
-    "toMidiUPM",  #211 (line in Coconut source)
-    "resolveInstrumentName",  #212 (line in Coconut source)
-    "exportMidiFile",  #213 (line in Coconut source)
-    "writeMidi"]  #214 (line in Coconut source)
+__all__ = [  #205 (line in Coconut source)
+    "ProgNum",  #206 (line in Coconut source)
+    "UserPatchMap",  #207 (line in Coconut source)
+    "division",  #208 (line in Coconut source)
+    "makeGMMap",  #209 (line in Coconut source)
+    "upmLookup",  #210 (line in Coconut source)
+    "defUpm",  #211 (line in Coconut source)
+    "splitByInst",  #212 (line in Coconut source)
+    "mevsToMessages",  #213 (line in Coconut source)
+    "toMidi",  #214 (line in Coconut source)
+    "toMidiUPM",  #215 (line in Coconut source)
+    "resolveInstrumentName",  #216 (line in Coconut source)
+    "exportMidiFile",  #217 (line in Coconut source)
+    "writeMidi"]  #218 (line in Coconut source)

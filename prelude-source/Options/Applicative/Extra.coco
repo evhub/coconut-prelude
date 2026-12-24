@@ -143,7 +143,9 @@ def simpleVersioner(version: str) -> Parser[T.Any -> T.Any] =
 
 def _did_you_mean(arg: str, p: Parser) -> Chunk[Doc] =
     """The options and commands of p that are almost arg."""
-    vcatChunks(map(stringChunk, close)) |> fmap$(doc => pretty(prose) `above` indent(4, doc)) where:
+    vcatChunks(map(stringChunk, close)) |> fmap$(
+        doc => pretty(prose) `above` indent(4, doc)
+    ) where:
         def names(unreachable: bool, o: Option) -> str$[] = (
             optionNames(o) if not o.optMain `isinstance` CmdReader
             else [] if unreachable
@@ -237,7 +239,11 @@ def parserFailure(
 
         def usage(progn: str) -> ParserHelp =
             usageHelp(
-                Chunk(Just(parserUsage(prefs, current.infoParser, " ".join([progn, *names]))))
+                Chunk(
+                    Just(
+                        parserUsage(prefs, current.infoParser, " ".join([progn, *names]))
+                    )
+                )
             ).__mappend__(descriptionHelp(current.infoProgDesc if current.infoFullDesc else noChunk)) where:
                 names = [ctx.name for ctx in inside][::-1]
 

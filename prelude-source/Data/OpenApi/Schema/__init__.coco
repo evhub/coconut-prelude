@@ -354,7 +354,11 @@ def genericDeclareNamedSchema(opts: SchemaOptions, tp: T.Any) -> Declare[NamedSc
     genericDeclareNamedSchema :: (Generic a, GToSchema (Rep a), Typeable a) => SchemaOptions -> Proxy a -> Declare (Definitions Schema) NamedSchema
     -- of a data type or a union
     """
-    _of_type(opts.datatypeNameModifier(_label(tp)), tp, _of_constructors(opts, origin, args, tp)) where:
+    _of_type(
+        opts.datatypeNameModifier(_label(tp)),
+        tp,
+        _of_constructors(opts, origin, args, tp),
+    ) where:
         origin, args = type_parts(tp)
 
 
@@ -426,7 +430,9 @@ async def _of_fields(
     ))
 
 
-def _is_optional(tp: T.Any) -> bool = origin is Maybe or origin is Just or origin is T.Union and type(None) in args where:
+def _is_optional(tp: T.Any) -> bool = (
+    origin is Maybe or origin is Just or origin is T.Union and type(None) in args
+) where:
     origin, args = type_parts(tp)
 
 
@@ -441,12 +447,17 @@ case def _with_default:
 
 
 @do
-async def _of_variants(opts: SchemaOptions, variants: (str; Declare[Schema]?)[]) -> Declare[Schema]:
+async def _of_variants(
+    opts: SchemaOptions,
+    variants: (str; Declare[Schema]?)[],
+) -> Declare[Schema]:
     """A union, from its variants' names and the schemas of those that have fields."""
     names = [opts.constructorTagModifier(name) for name, _ in variants]
     if opts.allNullaryToStringTag and all(fields is None for _, fields in variants):
         return pure(Schema(OpenApiString(), enum_=names))
-    found = await mapM((def ((_, fields)) => pure(None) if fields is None else fields), variants)
+    found = await mapM(
+        (def ((_, fields)) => pure(None) if fields is None else fields), variants
+    )
     return pure(Schema(oneOf=[
         _variant(opts.sumEncoding, tag, fields)._replace(title=name)
         for tag, (name, _), fields in zip(names, variants, found)
@@ -520,7 +531,9 @@ def declareSchemaBoundedEnumKeyMapping(tp: T.Any) -> Declare[Schema] =
     -- of a mapping, naming all of the keys that it can have
     """
     declareSchemaRef(value) |> fmap$(found => Schema(OpenApiObject(), properties=frozendict({
-        name.x: found for name in map(toJSONKey, enumFromTo(minBound(key), maxBound(key))) if name `isinstance` Just
+        name.x: found
+        for name in map(toJSONKey, enumFromTo(minBound(key), maxBound(key)))
+        if name `isinstance` Just
     }))) where:
         key, value = type_parts(tp)[1]
 
@@ -699,7 +712,9 @@ def sketchSchema(x: T.Any) -> Schema =
 case def _sketched:
     type(json: Value) -> Schema
     case(Array(elements)) = Schema(OpenApiArray(), items=(
-        sketches[0] if sketches and sketches.count(sketches[0]) == len(sketches) else sketches
+        sketches[0]
+        if sketches and sketches.count(sketches[0]) == len(sketches)
+        else sketches
     )) where:
         sketches = list(map(_sketched, elements))
     case(Object(items)) = Schema(

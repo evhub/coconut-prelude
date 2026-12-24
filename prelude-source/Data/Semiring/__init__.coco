@@ -117,7 +117,9 @@ case def _natural_at:
     )
     case(0, _ `isinstance` _Mapping) = fd{}
     case(n, m `isinstance` _Mapping if not m) = fd{mempty: fromNatural(n)}
-    case(n, m `isinstance` _Mapping) = fd{mempty `asTypeOf` k: fromNatural(n) `asTypeOf` v} where:
+    case(n, m `isinstance` _Mapping) = fd{
+        mempty `asTypeOf` k: fromNatural(n) `asTypeOf` v
+    } where:
         k, v = next(iter(m.items()))
     case(n, _ `isinstance` IO) = IO.__pure__(fromNatural(n))
     case(n, x if x `_is_function`) = const(fromNatural(n))

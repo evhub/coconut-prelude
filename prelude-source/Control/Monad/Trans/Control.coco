@@ -159,7 +159,12 @@ def _lift_catch(t: T.Any, catch: T.Any, m: T.Any, handler: T.Any -> T.Any) -> T.
 
 
 def _lift_listen(t: T.Any, listen: T.Any, m: T.Any) -> T.Any =
-    _layer(t, run => listen(run(m)) `bind` (def ((state, w)) => run(fmap(a => (a, w), _restored(t, state)))))
+    _layer(
+        t,
+        run => listen(run(m)) `bind` (
+            def ((state, w)) => run(fmap(a => (a, w), _restored(t, state)))
+        ),
+    )
 
 
 def _lift_pass(t: T.Any, pass_: T.Any, m: T.Any) -> T.Any =

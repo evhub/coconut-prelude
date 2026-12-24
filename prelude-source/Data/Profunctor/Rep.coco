@@ -143,7 +143,10 @@ data Prep(input: T.Any, inner: T.Any) from Monadic[T.Any]:
     def __pure__(x: T.Any) -> Prep = Prep((), Star(const(pure(x))))
 
     def __ap__(self, other: Prep) -> Prep =
-        Prep((self.input, other.input), Star(def ((x, y)) => ap(sieve(self.inner, x), sieve(other.inner, y))))
+        Prep(
+            (self.input, other.input),
+            Star(def ((x, y)) => ap(sieve(self.inner, x), sieve(other.inner, y))),
+        )
 
     def __bind__(self, func: T.Any -> Prep) -> Prep =
         Prep(

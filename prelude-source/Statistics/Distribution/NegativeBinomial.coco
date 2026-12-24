@@ -38,7 +38,9 @@ data NegativeBinomialDistribution(
     def __probability__(self, k: int) -> float =
         (
             0.0 if k < 0
-            else _choose(k + r - 1, k) * pk * pr if k + r < 1000 and pk >= m_tiny and pr >= m_tiny
+            else _choose(
+                k + r - 1, k
+            ) * pk * pr if k + r < 1000 and pk >= m_tiny and pr >= m_tiny
             else _math.exp(self.__logProbability__(k))
         ) where:
             r, p = self.nbdSuccesses, self.nbdProbability

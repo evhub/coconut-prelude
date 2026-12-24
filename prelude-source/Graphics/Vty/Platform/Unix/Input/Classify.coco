@@ -67,7 +67,9 @@ _buttons: T.Dict[int, Button] = {
 _button_mask = 67
 
 
-def _button(status: int) -> Maybe[Button] = Just(_buttons[code]) if code in _buttons else nothing where:
+def _button(status: int) -> Maybe[Button] = (
+    Just(_buttons[code]) if code in _buttons else nothing
+) where:
     code = status & _button_mask
 
 
@@ -176,14 +178,19 @@ nothingRead = Classifying(ClassifierStart(), b"")
 
 
 def classifyBlock(
-    classifier: (ClassifierState, bytes) -> KClass, before: Classifying, block: bytes
+    classifier: (ClassifierState, bytes) -> KClass,
+    before: Classifying,
+    block: bytes,
 ) -> (T.List[Event]; Classifying) =
     """The events that another block finishes, and what's left over."""
     _all_events(classifier, before.state, before.unprocessed + block, [])
 
 
 def _all_events(
-    classifier: (ClassifierState, bytes) -> KClass, state: ClassifierState, s: bytes, found: T.List[Event]
+    classifier: (ClassifierState, bytes) -> KClass,
+    state: ClassifierState,
+    s: bytes,
+    found: T.List[Event],
 ) -> (T.List[Event]; Classifying):
     match classifier(state, s) if s else Prefix():
         case Valid(event, rest):

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x79c1f10e
+# __coconut_hash__ = 0x6a2277f9
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Path/IO.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -58,7 +58,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -254,7 +254,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(renameDir)  #97 (line in Coconu
 
 _coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #102 (line in Coconut source)
 
-@_coconut_tco  #102 (line in Coconut source)
+@_coconut_tco  #103 (line in Coconut source)
 def renamePath(old: Path[T.Any, _coconut_typevar_K_0], new: Path[T.Any, _coconut_typevar_K_0]) -> IO[Unit]:  #102 (line in Coconut source)
     """renamePath :: MonadIO m => Path b0 t -> Path b1 t -> m ()"""  #103 (line in Coconut source)
     return _coconut_tail_call_of(D.renamePath)(_plain(old), _plain(new))  #104 (line in Coconut source)
@@ -710,702 +710,708 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(listDirRecurRel)  #301 (line in
 
 
 def _copy_link(source: str, target: str) -> (_coconut.typing.Tuple[()]):  #314 (line in Coconut source)
-    return _os.symlink(_os.readlink(source), target) or ()  #314 (line in Coconut source)
+    return (_os.symlink(_os.readlink(source), target) or ())  #315 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_copy_link)  #314 (line in Coconut source)
 
 
-@do  #317 (line in Coconut source)
-async def _copy_recursively(  #318 (line in Coconut source)
-    keep_permissions: bool,  #319 (line in Coconut source)
-    source: Path[T.Any, Dir],  #320 (line in Coconut source)
-    target: Path[T.Any, Dir]  #321 (line in Coconut source)
-    ) -> IO[Unit]:  #322 (line in Coconut source)
-    dirs, files = await listDirRecurRel(source)  #323 (line in Coconut source)
-    await ensureDir(target)  #324 (line in Coconut source)
-    await mapM_(lambda d: _copy_dir((_coconut_op_U3c_U2f_U3e)(source, d), (_coconut_op_U3c_U2f_U3e)(target, d)), dirs)  #325 (line in Coconut source)
-    await mapM_(lambda f: _copy_file((_coconut_op_U3c_U2f_U3e)(source, f), (_coconut_op_U3c_U2f_U3e)(target, f)), files)  #326 (line in Coconut source)
-    return mapM_(  #327 (line in Coconut source)
-        lambda d: _ignoring(copyPermissions((_coconut_op_U3c_U2f_U3e)(source, d), (_coconut_op_U3c_U2f_U3e)(target, d))), [reldir("."), *dirs]  #328 (line in Coconut source)
-        ) if keep_permissions else pure(())  #329 (line in Coconut source)
+@do  #319 (line in Coconut source)
+async def _copy_recursively(  #320 (line in Coconut source)
+    keep_permissions: bool,  #321 (line in Coconut source)
+    source: Path[T.Any, Dir],  #322 (line in Coconut source)
+    target: Path[T.Any, Dir]  #323 (line in Coconut source)
+    ) -> IO[Unit]:  #324 (line in Coconut source)
+    dirs, files = await listDirRecurRel(source)  #325 (line in Coconut source)
+    await ensureDir(target)  #326 (line in Coconut source)
+    await mapM_(lambda d: _copy_dir((_coconut_op_U3c_U2f_U3e)(source, d), (_coconut_op_U3c_U2f_U3e)(target, d)), dirs)  #327 (line in Coconut source)
+    await mapM_(lambda f: _copy_file((_coconut_op_U3c_U2f_U3e)(source, f), (_coconut_op_U3c_U2f_U3e)(target, f)), files)  #328 (line in Coconut source)
+    return mapM_(  #329 (line in Coconut source)
+        lambda d: _ignoring(copyPermissions((_coconut_op_U3c_U2f_U3e)(source, d), (_coconut_op_U3c_U2f_U3e)(target, d))), [reldir("."), *dirs]  #330 (line in Coconut source)
+        ) if keep_permissions else pure(())  #331 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_copy_recursively)  #317 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_copy_recursively)  #319 (line in Coconut source)
 
 
-@_coconut_tco  #332 (line in Coconut source)
-def _ignoring(action: IO[Unit]) -> IO[Unit]:  #332 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(const(()), try_(action, OSError))  #332 (line in Coconut source)
+@_coconut_tco  #334 (line in Coconut source)
+def _ignoring(action: IO[Unit]) -> IO[Unit]:  #334 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(const(()), try_(action, OSError))  #334 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ignoring)  #332 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ignoring)  #334 (line in Coconut source)
 
 
-@_coconut_tco  #335 (line in Coconut source)
-def _copy_dir(source: Path[T.Any, Dir], target: Path[T.Any, Dir]) -> IO[Unit]:  #335 (line in Coconut source)
-    return _coconut_tail_call_of(isSymlink(source).__bind__)(  #336 (line in Coconut source)
-        lambda is_link: IO(  #337 (line in Coconut source)
-            lambda: _copy_link(_plain(source), _plain(target))  #338 (line in Coconut source)
-        ) if is_link else ensureDir(target))  #339 (line in Coconut source)
+@_coconut_tco  #337 (line in Coconut source)
+def _copy_dir(source: Path[T.Any, Dir], target: Path[T.Any, Dir]) -> IO[Unit]:  #337 (line in Coconut source)
+    return _coconut_tail_call_of(isSymlink(source).__bind__)(  #338 (line in Coconut source)
+        lambda is_link: IO(  #339 (line in Coconut source)
+            lambda: _copy_link(_plain(source), _plain(target))  #340 (line in Coconut source)
+        ) if is_link else ensureDir(target))  #341 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_copy_dir)  #335 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_copy_dir)  #337 (line in Coconut source)
 
 
-@_coconut_tco  #343 (line in Coconut source)
-def _copy_file(source: Path[T.Any, File], target: Path[T.Any, File]) -> IO[Unit]:  #343 (line in Coconut source)
-    return _coconut_tail_call_of(isSymlink(source).__bind__)(  #344 (line in Coconut source)
-        lambda is_link: IO(  #345 (line in Coconut source)
-            lambda: _copy_link(str(source), str(target))  #346 (line in Coconut source)
-        ) if is_link else copyFile(source, target))  #347 (line in Coconut source)
+@_coconut_tco  #345 (line in Coconut source)
+def _copy_file(source: Path[T.Any, File], target: Path[T.Any, File]) -> IO[Unit]:  #345 (line in Coconut source)
+    return _coconut_tail_call_of(isSymlink(source).__bind__)(  #346 (line in Coconut source)
+        lambda is_link: IO(  #347 (line in Coconut source)
+            lambda: _copy_link(str(source), str(target))  #348 (line in Coconut source)
+        ) if is_link else copyFile(source, target))  #349 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_copy_file)  #343 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_copy_file)  #345 (line in Coconut source)
 
 
-@_coconut_tco  #351 (line in Coconut source)
-def copyDirRecur(source: Path[T.Any, Dir], target: Path[T.Any, Dir]) -> IO[Unit]:  #351 (line in Coconut source)
+@_coconut_tco  #353 (line in Coconut source)
+def copyDirRecur(source: Path[T.Any, Dir], target: Path[T.Any, Dir]) -> IO[Unit]:  #353 (line in Coconut source)
     """
     copyDirRecur :: MonadIO m => Path b0 Dir -> Path b1 Dir -> m ()
     -- copies links as links, and directories' permissions too
-    """  #355 (line in Coconut source)
-    return _coconut_tail_call_of(_copy_recursively)(True, source, target)  #356 (line in Coconut source)
+    """  #357 (line in Coconut source)
+    return _coconut_tail_call_of(_copy_recursively)(True, source, target)  #358 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyDirRecur)  #351 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyDirRecur)  #353 (line in Coconut source)
 
 
-@_coconut_tco  #359 (line in Coconut source)
-def copyDirRecur_(source: Path[T.Any, Dir], target: Path[T.Any, Dir]) -> IO[Unit]:  #359 (line in Coconut source)
-    """copyDirRecur' :: MonadIO m => Path b0 Dir -> Path b1 Dir -> m () -- without directories' permissions"""  #360 (line in Coconut source)
-    return _coconut_tail_call_of(_copy_recursively)(False, source, target)  #361 (line in Coconut source)
+@_coconut_tco  #361 (line in Coconut source)
+def copyDirRecur_(source: Path[T.Any, Dir], target: Path[T.Any, Dir]) -> IO[Unit]:  #361 (line in Coconut source)
+    """copyDirRecur' :: MonadIO m => Path b0 Dir -> Path b1 Dir -> m () -- without directories' permissions"""  #362 (line in Coconut source)
+    return _coconut_tail_call_of(_copy_recursively)(False, source, target)  #363 (line in Coconut source)
 
 
 # Places:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyDirRecur_)  #359 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyDirRecur_)  #361 (line in Coconut source)
 
 
-@_coconut_tco  #367 (line in Coconut source)
-def _abs_dir_of(found: IO[str]) -> IO[Path[Abs, Dir]]:  #367 (line in Coconut source)
-    return _coconut_tail_call_of(found.__fmap__)(_coconut_base_compose(  #367 (line in Coconut source)
-        _abs_dir, (_sure, 0, False)))  #368 (line in Coconut source)
+@_coconut_tco  #369 (line in Coconut source)
+def _abs_dir_of(found: IO[str]) -> IO[Path[Abs, Dir]]:  #369 (line in Coconut source)
+    return _coconut_tail_call_of(found.__fmap__)(_coconut_base_compose(  #369 (line in Coconut source)
+        _abs_dir, (_sure, 0, False)))  #370 (line in Coconut source)
 
 
 #: getCurrentDir :: MonadIO m => m (Path Abs Dir)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_abs_dir_of)  #367 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_abs_dir_of)  #369 (line in Coconut source)
 
 
-getCurrentDir: IO[Path[Abs, Dir]] = _abs_dir_of(D.getCurrentDirectory)  #373 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #373 (line in Coconut source)
+getCurrentDir: IO[Path[Abs, Dir]] = _abs_dir_of(D.getCurrentDirectory)  #375 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #375 (line in Coconut source)
 
 
-@_coconut_tco  #376 (line in Coconut source)
-def setCurrentDir(path: Path[T.Any, Dir]) -> IO[Unit]:  #376 (line in Coconut source)
-    """setCurrentDir :: MonadIO m => Path b Dir -> m ()"""  #377 (line in Coconut source)
-    return _coconut_tail_call_of(D.setCurrentDirectory)(_plain(path))  #378 (line in Coconut source)
+@_coconut_tco  #378 (line in Coconut source)
+def setCurrentDir(path: Path[T.Any, Dir]) -> IO[Unit]:  #378 (line in Coconut source)
+    """setCurrentDir :: MonadIO m => Path b Dir -> m ()"""  #379 (line in Coconut source)
+    return _coconut_tail_call_of(D.setCurrentDirectory)(_plain(path))  #380 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setCurrentDir)  #376 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setCurrentDir)  #378 (line in Coconut source)
 
 
-@_coconut_tco  #381 (line in Coconut source)
-def withCurrentDir(path: Path[T.Any, Dir], action: T.Any) -> T.Any:  #381 (line in Coconut source)
-    """withCurrentDir :: (MonadIO m, MonadMask m) => Path b Dir -> m a -> m a"""  #382 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(  #383 (line in Coconut source)
-        liftIO(getCurrentDir),  #384 (line in Coconut source)
-        lambda before: liftIO(setCurrentDir(before)),  #385 (line in Coconut source)
-        lambda _: (seqM)(liftIO(setCurrentDir(path)), action))  #386 (line in Coconut source)
+@_coconut_tco  #383 (line in Coconut source)
+def withCurrentDir(path: Path[T.Any, Dir], action: T.Any) -> T.Any:  #383 (line in Coconut source)
+    """withCurrentDir :: (MonadIO m, MonadMask m) => Path b Dir -> m a -> m a"""  #384 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(  #385 (line in Coconut source)
+        liftIO(getCurrentDir),  #386 (line in Coconut source)
+        lambda before: liftIO(setCurrentDir(before)),  #387 (line in Coconut source)
+        lambda _: (seqM)(liftIO(setCurrentDir(path)), action))  #388 (line in Coconut source)
 
 
 #: getHomeDir :: MonadIO m => m (Path Abs Dir)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withCurrentDir)  #381 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withCurrentDir)  #383 (line in Coconut source)
 
 
-getHomeDir: IO[Path[Abs, Dir]] = _abs_dir_of(D.getHomeDirectory)  #391 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #391 (line in Coconut source)
+getHomeDir: IO[Path[Abs, Dir]] = _abs_dir_of(D.getHomeDirectory)  #393 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #393 (line in Coconut source)
 
 #: getUserDocsDir :: MonadIO m => m (Path Abs Dir)
-getUserDocsDir: IO[Path[Abs, Dir]] = _abs_dir_of(D.getUserDocumentsDirectory)  #394 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #394 (line in Coconut source)
+getUserDocsDir: IO[Path[Abs, Dir]] = _abs_dir_of(D.getUserDocumentsDirectory)  #396 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #396 (line in Coconut source)
 
 #: getTempDir :: MonadIO m => m (Path Abs Dir)
-getTempDir: IO[Path[Abs, Dir]] = _abs_dir_of(  #397 (line in Coconut source)
-    (bind)(D.getTemporaryDirectory, D.canonicalizePath))  #398 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #397 (line in Coconut source)
+getTempDir: IO[Path[Abs, Dir]] = _abs_dir_of(  #399 (line in Coconut source)
+    (bind)(D.getTemporaryDirectory, D.canonicalizePath))  #400 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #399 (line in Coconut source)
 
 
-@_coconut_tco  #402 (line in Coconut source)
-def getAppUserDataDir(app: str) -> IO[Path[Abs, Dir]]:  #402 (line in Coconut source)
-    """getAppUserDataDir :: MonadIO m => String -> m (Path Abs Dir)"""  #403 (line in Coconut source)
-    return _coconut_tail_call_of(_abs_dir_of)(D.getAppUserDataDirectory(app))  #404 (line in Coconut source)
+@_coconut_tco  #404 (line in Coconut source)
+def getAppUserDataDir(app: str) -> IO[Path[Abs, Dir]]:  #404 (line in Coconut source)
+    """getAppUserDataDir :: MonadIO m => String -> m (Path Abs Dir)"""  #405 (line in Coconut source)
+    return _coconut_tail_call_of(_abs_dir_of)(D.getAppUserDataDirectory(app))  #406 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAppUserDataDir)  #402 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAppUserDataDir)  #404 (line in Coconut source)
 
 
-@_coconut_tco  #407 (line in Coconut source)
-def getXdgDir(  #407 (line in Coconut source)
-    kind: D.XdgDirectory,  #408 (line in Coconut source)
-    suffix: Maybe[Path[Rel, Dir]]=nothing  #409 (line in Coconut source)
-    ) -> IO[Path[Abs, Dir]]:  #410 (line in Coconut source)
-    """getXdgDir :: MonadIO m => XdgDirectory -> Maybe (Path Rel Dir) -> m (Path Abs Dir)"""  #411 (line in Coconut source)
-    return _coconut_tail_call_of(_abs_dir_of)(D.getXdgDirectory(kind, maybe("", str, suffix)))  #412 (line in Coconut source)
+@_coconut_tco  #409 (line in Coconut source)
+def getXdgDir(  #409 (line in Coconut source)
+    kind: D.XdgDirectory,  #410 (line in Coconut source)
+    suffix: Maybe[Path[Rel, Dir]]=nothing  #411 (line in Coconut source)
+    ) -> IO[Path[Abs, Dir]]:  #412 (line in Coconut source)
+    """getXdgDir :: MonadIO m => XdgDirectory -> Maybe (Path Rel Dir) -> m (Path Abs Dir)"""  #413 (line in Coconut source)
+    return _coconut_tail_call_of(_abs_dir_of)(D.getXdgDirectory(kind, maybe("", str, suffix)))  #414 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getXdgDir)  #407 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getXdgDir)  #409 (line in Coconut source)
 
 
-@_coconut_tco  #415 (line in Coconut source)
-def getXdgDirList(kind: D.XdgDirectoryList) -> IO[T.List[Path[Abs, Dir]]]:  #415 (line in Coconut source)
-    """getXdgDirList :: MonadIO m => XdgDirectoryList -> m [Path Abs Dir]"""  #416 (line in Coconut source)
-    return _coconut_tail_call_of(D.getXdgDirectoryList(kind).__fmap__)(  #417 (line in Coconut source)
-        lambda found: [_sure(_abs_dir(path)) for path in found])  #418 (line in Coconut source)
+@_coconut_tco  #417 (line in Coconut source)
+def getXdgDirList(kind: D.XdgDirectoryList) -> IO[T.List[Path[Abs, Dir]]]:  #417 (line in Coconut source)
+    """getXdgDirList :: MonadIO m => XdgDirectoryList -> m [Path Abs Dir]"""  #418 (line in Coconut source)
+    return _coconut_tail_call_of(D.getXdgDirectoryList(kind).__fmap__)(  #419 (line in Coconut source)
+        lambda found: [_sure(_abs_dir(path)) for path in found])  #420 (line in Coconut source)
 
 
 # Any path:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getXdgDirList)  #415 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getXdgDirList)  #417 (line in Coconut source)
 
 
-def _some(path: _coconut.typing.Union[Path[T.Any, T.Any], SomeBase[T.Any]]) -> Path[T.Any, T.Any]:  #425 (line in Coconut source)
-    return path if (isinstance)(path, Path) else path.path  #426 (line in Coconut source)
+def _some(path: _coconut.typing.Union[Path[T.Any, T.Any], SomeBase[T.Any]]) -> Path[T.Any, T.Any]:  #427 (line in Coconut source)
+    return path if (isinstance)(path, Path) else path.path  #428 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_some)  #425 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_some)  #427 (line in Coconut source)
 
 
-_coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #429 (line in Coconut source)
+_coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #431 (line in Coconut source)
 
-@_coconut_tco  #429 (line in Coconut source)
-def canonicalizePath(path: _coconut.typing.Union[Path[T.Any, _coconut_typevar_K_1], SomeBase[_coconut_typevar_K_1]]) -> IO[Path[Abs, _coconut_typevar_K_1]]:  #429 (line in Coconut source)
-    """canonicalizePath :: (AnyPath path, MonadIO m) => path -> m (AbsPath path) -- following links"""  #430 (line in Coconut source)
-    return _coconut_tail_call_of(D.canonicalizePath(str(path)).__fmap__)(_coconut_partial(_absolute_like, _some(path)))  #431 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(canonicalizePath)  #429 (line in Coconut source)
+@_coconut_tco  #432 (line in Coconut source)
+def canonicalizePath(path: _coconut.typing.Union[Path[T.Any, _coconut_typevar_K_1], SomeBase[_coconut_typevar_K_1]]) -> IO[Path[Abs, _coconut_typevar_K_1]]:  #431 (line in Coconut source)
+    """canonicalizePath :: (AnyPath path, MonadIO m) => path -> m (AbsPath path) -- following links"""  #432 (line in Coconut source)
+    return _coconut_tail_call_of(D.canonicalizePath(str(path)).__fmap__)(_coconut_partial(_absolute_like, _some(path)))  #433 (line in Coconut source)
 
 
-_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #434 (line in Coconut source)
-
-@_coconut_tco  #434 (line in Coconut source)
-def makeAbsolute(path: _coconut.typing.Union[Path[T.Any, _coconut_typevar_K_2], SomeBase[_coconut_typevar_K_2]]) -> IO[Path[Abs, _coconut_typevar_K_2]]:  #434 (line in Coconut source)
-    """makeAbsolute :: (AnyPath path, MonadIO m) => path -> m (AbsPath path)"""  #435 (line in Coconut source)
-    return _coconut_tail_call_of(D.makeAbsolute(str(path)).__fmap__)(_coconut_partial(_absolute_like, _some(path)))  #436 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(canonicalizePath)  #431 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeAbsolute)  #434 (line in Coconut source)
+_coconut_typevar_K_2 = _coconut.typing.TypeVar("_coconut_typevar_K_2", infer_variance=True)  #436 (line in Coconut source)
+
+@_coconut_tco  #437 (line in Coconut source)
+def makeAbsolute(path: _coconut.typing.Union[Path[T.Any, _coconut_typevar_K_2], SomeBase[_coconut_typevar_K_2]]) -> IO[Path[Abs, _coconut_typevar_K_2]]:  #436 (line in Coconut source)
+    """makeAbsolute :: (AnyPath path, MonadIO m) => path -> m (AbsPath path)"""  #437 (line in Coconut source)
+    return _coconut_tail_call_of(D.makeAbsolute(str(path)).__fmap__)(_coconut_partial(_absolute_like, _some(path)))  #438 (line in Coconut source)
 
 
-@_coconut_tco  #439 (line in Coconut source)
-def makeRelative(  #439 (line in Coconut source)
-    directory: Path[Abs, Dir],  #440 (line in Coconut source)
-    path: _coconut.typing.Union[Path[T.Any, T.Any], SomeBase[T.Any]]  #441 (line in Coconut source)
-    ) -> T.Any:  #442 (line in Coconut source)
-    """makeRelative :: (AnyPath path, MonadThrow m) => Path Abs Dir -> path -> m (RelPath path)"""  #443 (line in Coconut source)
-    _coconut_where_relative_0 = F.makeRelative(str(directory), str(path))  #445 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeAbsolute)  #436 (line in Coconut source)
 
 
-    if _is_dir(_some(path)):  #444 (line in Coconut source)
-        return _coconut_tail_call_of(either)(throwM, pure, _rel_dir(_coconut_where_relative_0))  #444 (line in Coconut source)
-    return _coconut_tail_call_of(either)(throwM, pure, _rel_file(_coconut_where_relative_0))  #444 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRelative)  #439 (line in Coconut source)
-
-
-_coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #448 (line in Coconut source)
-
-@_coconut_tco  #448 (line in Coconut source)
-def makeRelativeToCurrentDir(path: _coconut.typing.Union[Path[T.Any, _coconut_typevar_K_3], SomeBase[_coconut_typevar_K_3]]) -> IO[Path[Rel, _coconut_typevar_K_3]]:  #448 (line in Coconut source)
-    """makeRelativeToCurrentDir :: (AnyPath path, MonadIO m) => path -> m (RelPath path)"""  #449 (line in Coconut source)
-    return _coconut_tail_call_of(getCurrentDir.__bind__)(lambda here: makeRelative(here, path))  #450 (line in Coconut source)
+@_coconut_tco  #441 (line in Coconut source)
+def makeRelative(  #441 (line in Coconut source)
+    directory: Path[Abs, Dir],  #442 (line in Coconut source)
+    path: _coconut.typing.Union[Path[T.Any, T.Any], SomeBase[T.Any]]  #443 (line in Coconut source)
+    ) -> T.Any:  #444 (line in Coconut source)
+    """makeRelative :: (AnyPath path, MonadThrow m) => Path Abs Dir -> path -> m (RelPath path)"""  #445 (line in Coconut source)
+    _coconut_where_relative_0 = F.makeRelative(str(directory), str(path))  #451 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRelativeToCurrentDir)  #448 (line in Coconut source)
+    if _is_dir(_some(path)):  #448 (line in Coconut source)
+        return _coconut_tail_call_of(either)(throwM, pure, _rel_dir(_coconut_where_relative_0))  #447 (line in Coconut source)
+    return _coconut_tail_call_of(either)(throwM, pure, _rel_file(_coconut_where_relative_0))  #449 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRelative)  #441 (line in Coconut source)
 
 
-@_coconut_tco  #453 (line in Coconut source)
-def _resolved(directory: Path[Abs, Dir], path: str) -> IO[str]:  #453 (line in Coconut source)
-    return _coconut_tail_call_of(D.canonicalizePath)(  #453 (line in Coconut source)
-        F.combine(str(directory), path))  #454 (line in Coconut source)
+_coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #454 (line in Coconut source)
+
+@_coconut_tco  #455 (line in Coconut source)
+def makeRelativeToCurrentDir(path: _coconut.typing.Union[Path[T.Any, _coconut_typevar_K_3], SomeBase[_coconut_typevar_K_3]]) -> IO[Path[Rel, _coconut_typevar_K_3]]:  #454 (line in Coconut source)
+    """makeRelativeToCurrentDir :: (AnyPath path, MonadIO m) => path -> m (RelPath path)"""  #455 (line in Coconut source)
+    return _coconut_tail_call_of(getCurrentDir.__bind__)(lambda here: makeRelative(here, path))  #456 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_resolved)  #453 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRelativeToCurrentDir)  #454 (line in Coconut source)
 
 
-@_coconut_tco  #458 (line in Coconut source)
-def resolveFile(directory: Path[Abs, Dir], path: str) -> IO[Path[Abs, File]]:  #458 (line in Coconut source)
-    """resolveFile :: MonadIO m => Path Abs Dir -> FilePath -> m (Path Abs File) -- any path, even with .. in it"""  #459 (line in Coconut source)
-    return _coconut_tail_call_of(_resolved(directory, path).__fmap__)(_coconut_base_compose(_abs_file, (_sure, 0, False)))  #460 (line in Coconut source)
+@_coconut_tco  #459 (line in Coconut source)
+def _resolved(directory: Path[Abs, Dir], path: str) -> IO[str]:  #459 (line in Coconut source)
+    return _coconut_tail_call_of(D.canonicalizePath)(  #459 (line in Coconut source)
+        F.combine(str(directory), path))  #460 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(resolveFile)  #458 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_resolved)  #459 (line in Coconut source)
 
 
-@_coconut_tco  #463 (line in Coconut source)
-def resolveFile_(path: str) -> IO[Path[Abs, File]]:  #463 (line in Coconut source)
-    """resolveFile' :: MonadIO m => FilePath -> m (Path Abs File) -- from the current directory"""  #464 (line in Coconut source)
-    return _coconut_tail_call_of(getCurrentDir.__bind__)(_coconut_complex_partial(resolveFile, {1: path}, 2, ()))  #465 (line in Coconut source)
+@_coconut_tco  #464 (line in Coconut source)
+def resolveFile(directory: Path[Abs, Dir], path: str) -> IO[Path[Abs, File]]:  #464 (line in Coconut source)
+    """resolveFile :: MonadIO m => Path Abs Dir -> FilePath -> m (Path Abs File) -- any path, even with .. in it"""  #465 (line in Coconut source)
+    return _coconut_tail_call_of(_resolved(directory, path).__fmap__)(_coconut_base_compose(_abs_file, (_sure, 0, False)))  #466 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(resolveFile_)  #463 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(resolveFile)  #464 (line in Coconut source)
 
 
-@_coconut_tco  #468 (line in Coconut source)
-def resolveDir(directory: Path[Abs, Dir], path: str) -> IO[Path[Abs, Dir]]:  #468 (line in Coconut source)
-    """resolveDir :: MonadIO m => Path Abs Dir -> FilePath -> m (Path Abs Dir)"""  #469 (line in Coconut source)
-    return _coconut_tail_call_of(_abs_dir_of)(_resolved(directory, path))  #470 (line in Coconut source)
+@_coconut_tco  #469 (line in Coconut source)
+def resolveFile_(path: str) -> IO[Path[Abs, File]]:  #469 (line in Coconut source)
+    """resolveFile' :: MonadIO m => FilePath -> m (Path Abs File) -- from the current directory"""  #470 (line in Coconut source)
+    return _coconut_tail_call_of(getCurrentDir.__bind__)(_coconut_complex_partial(resolveFile, {1: path}, 2, ()))  #471 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(resolveDir)  #468 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(resolveFile_)  #469 (line in Coconut source)
 
 
-@_coconut_tco  #473 (line in Coconut source)
-def resolveDir_(path: str) -> IO[Path[Abs, Dir]]:  #473 (line in Coconut source)
-    """resolveDir' :: MonadIO m => FilePath -> m (Path Abs Dir)"""  #474 (line in Coconut source)
-    return _coconut_tail_call_of(getCurrentDir.__bind__)(_coconut_complex_partial(resolveDir, {1: path}, 2, ()))  #475 (line in Coconut source)
+@_coconut_tco  #474 (line in Coconut source)
+def resolveDir(directory: Path[Abs, Dir], path: str) -> IO[Path[Abs, Dir]]:  #474 (line in Coconut source)
+    """resolveDir :: MonadIO m => Path Abs Dir -> FilePath -> m (Path Abs Dir)"""  #475 (line in Coconut source)
+    return _coconut_tail_call_of(_abs_dir_of)(_resolved(directory, path))  #476 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(resolveDir)  #474 (line in Coconut source)
+
+
+@_coconut_tco  #479 (line in Coconut source)
+def resolveDir_(path: str) -> IO[Path[Abs, Dir]]:  #479 (line in Coconut source)
+    """resolveDir' :: MonadIO m => FilePath -> m (Path Abs Dir)"""  #480 (line in Coconut source)
+    return _coconut_tail_call_of(getCurrentDir.__bind__)(_coconut_complex_partial(resolveDir, {1: path}, 2, ()))  #481 (line in Coconut source)
 
 
 # Files:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(resolveDir_)  #473 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(resolveDir_)  #479 (line in Coconut source)
 
 
-@_coconut_tco  #481 (line in Coconut source)
-def removeFile(path: Path[T.Any, File]) -> IO[Unit]:  #481 (line in Coconut source)
-    """removeFile :: MonadIO m => Path b File -> m ()"""  #482 (line in Coconut source)
-    return _coconut_tail_call_of(D.removeFile)(str(path))  #483 (line in Coconut source)
+@_coconut_tco  #487 (line in Coconut source)
+def removeFile(path: Path[T.Any, File]) -> IO[Unit]:  #487 (line in Coconut source)
+    """removeFile :: MonadIO m => Path b File -> m ()"""  #488 (line in Coconut source)
+    return _coconut_tail_call_of(D.removeFile)(str(path))  #489 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeFile)  #481 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeFile)  #487 (line in Coconut source)
 
 
-@_coconut_tco  #486 (line in Coconut source)
-def renameFile(old: Path[T.Any, File], new: Path[T.Any, File]) -> IO[Unit]:  #486 (line in Coconut source)
-    """renameFile :: MonadIO m => Path b0 File -> Path b1 File -> m ()"""  #487 (line in Coconut source)
-    return _coconut_tail_call_of(D.renameFile)(str(old), str(new))  #488 (line in Coconut source)
+@_coconut_tco  #492 (line in Coconut source)
+def renameFile(old: Path[T.Any, File], new: Path[T.Any, File]) -> IO[Unit]:  #492 (line in Coconut source)
+    """renameFile :: MonadIO m => Path b0 File -> Path b1 File -> m ()"""  #493 (line in Coconut source)
+    return _coconut_tail_call_of(D.renameFile)(str(old), str(new))  #494 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renameFile)  #486 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renameFile)  #492 (line in Coconut source)
 
 
-@_coconut_tco  #491 (line in Coconut source)
-def copyFile(source: Path[T.Any, File], target: Path[T.Any, File]) -> IO[Unit]:  #491 (line in Coconut source)
-    """copyFile :: MonadIO m => Path b0 File -> Path b1 File -> m ()"""  #492 (line in Coconut source)
-    return _coconut_tail_call_of(D.copyFile)(str(source), str(target))  #493 (line in Coconut source)
+@_coconut_tco  #497 (line in Coconut source)
+def copyFile(source: Path[T.Any, File], target: Path[T.Any, File]) -> IO[Unit]:  #497 (line in Coconut source)
+    """copyFile :: MonadIO m => Path b0 File -> Path b1 File -> m ()"""  #498 (line in Coconut source)
+    return _coconut_tail_call_of(D.copyFile)(str(source), str(target))  #499 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyFile)  #491 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyFile)  #497 (line in Coconut source)
 
 
-@_coconut_tco  #496 (line in Coconut source)
-def getFileSize(path: Path[T.Any, File]) -> IO[int]:  #496 (line in Coconut source)
-    """getFileSize :: MonadIO m => Path b File -> m Integer"""  #497 (line in Coconut source)
-    return _coconut_tail_call_of(D.getFileSize)(str(path))  #498 (line in Coconut source)
+@_coconut_tco  #502 (line in Coconut source)
+def getFileSize(path: Path[T.Any, File]) -> IO[int]:  #502 (line in Coconut source)
+    """getFileSize :: MonadIO m => Path b File -> m Integer"""  #503 (line in Coconut source)
+    return _coconut_tail_call_of(D.getFileSize)(str(path))  #504 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getFileSize)  #496 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getFileSize)  #502 (line in Coconut source)
 
 
-@_coconut_tco  #501 (line in Coconut source)
-def findExecutable(name: Path[Rel, File]) -> IO[Maybe[Path[Abs, File]]]:  #501 (line in Coconut source)
-    """findExecutable :: MonadIO m => Path Rel File -> m (Maybe (Path Abs File))"""  #502 (line in Coconut source)
-    return _coconut_tail_call_of(D.findExecutable(str(name)).__fmap__)(lambda found: found.__fmap__(_coconut_base_compose(_abs_file, (_sure, 0, False))))  #503 (line in Coconut source)
+@_coconut_tco  #507 (line in Coconut source)
+def findExecutable(name: Path[Rel, File]) -> IO[Maybe[Path[Abs, File]]]:  #507 (line in Coconut source)
+    """findExecutable :: MonadIO m => Path Rel File -> m (Maybe (Path Abs File))"""  #508 (line in Coconut source)
+    return _coconut_tail_call_of(D.findExecutable(str(name)).__fmap__)(lambda found: found.__fmap__(_coconut_base_compose(_abs_file, (_sure, 0, False))))  #509 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findExecutable)  #501 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findExecutable)  #507 (line in Coconut source)
 
 
-@_coconut_tco  #506 (line in Coconut source)
-def findFilesWith(  #506 (line in Coconut source)
-    p: _coconut.typing.Callable[[Path[Abs, File]], IO[bool]],  #507 (line in Coconut source)
-    directories: _coconut.typing.Iterable[Path[T.Any, Dir]],  #508 (line in Coconut source)
-    file: Path[Rel, File]  #509 (line in Coconut source)
-    ) -> IO[T.List[Path[Abs, File]]]:  #510 (line in Coconut source)
+@_coconut_tco  #512 (line in Coconut source)
+def findFilesWith(  #512 (line in Coconut source)
+    p: _coconut.typing.Callable[[Path[Abs, File]], IO[bool]],  #513 (line in Coconut source)
+    directories: _coconut.typing.Iterable[Path[T.Any, Dir]],  #514 (line in Coconut source)
+    file: Path[Rel, File]  #515 (line in Coconut source)
+    ) -> IO[T.List[Path[Abs, File]]]:  #516 (line in Coconut source)
     """
     findFilesWith :: MonadIO m => (Path Abs File -> m Bool) -> [Path b Dir] -> Path Rel File -> m [Path Abs File]
-    """  #513 (line in Coconut source)
-    return _coconut_tail_call_of(mapM(makeAbsolute, list(directories)).__bind__)(lambda found: filterM(  #514 (line in Coconut source)
-        lambda path: doesFileExist(path).__bind__(  #515 (line in Coconut source)
-            lambda exists: p(path) if exists else pure(False)),  #516 (line in Coconut source)
-        [(_coconut_op_U3c_U2f_U3e)(d, file) for d in found]))  #518 (line in Coconut source)
+    """  #519 (line in Coconut source)
+    return _coconut_tail_call_of(mapM(makeAbsolute, list(directories)).__bind__)(lambda found: filterM(  #520 (line in Coconut source)
+        lambda path: doesFileExist(path).__bind__(  #521 (line in Coconut source)
+            lambda exists: p(path) if exists else pure(False)),  #522 (line in Coconut source)
+        [(_coconut_op_U3c_U2f_U3e)(d, file) for d in found]))  #524 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFilesWith)  #506 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFilesWith)  #512 (line in Coconut source)
 
 
-@_coconut_tco  #522 (line in Coconut source)
-def findFiles(  #522 (line in Coconut source)
-    directories: _coconut.typing.Iterable[Path[T.Any, Dir]],  #523 (line in Coconut source)
-    file: Path[Rel, File]  #524 (line in Coconut source)
-    ) -> IO[T.List[Path[Abs, File]]]:  #525 (line in Coconut source)
-    """findFiles :: MonadIO m => [Path b Dir] -> Path Rel File -> m [Path Abs File]"""  #526 (line in Coconut source)
-    return _coconut_tail_call_of(findFilesWith)(lambda _: pure(True), directories, file)  #527 (line in Coconut source)
+@_coconut_tco  #528 (line in Coconut source)
+def findFiles(  #528 (line in Coconut source)
+    directories: _coconut.typing.Iterable[Path[T.Any, Dir]],  #529 (line in Coconut source)
+    file: Path[Rel, File]  #530 (line in Coconut source)
+    ) -> IO[T.List[Path[Abs, File]]]:  #531 (line in Coconut source)
+    """findFiles :: MonadIO m => [Path b Dir] -> Path Rel File -> m [Path Abs File]"""  #532 (line in Coconut source)
+    return _coconut_tail_call_of(findFilesWith)(lambda _: pure(True), directories, file)  #533 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFiles)  #522 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFiles)  #528 (line in Coconut source)
 
 
-@_coconut_tco  #530 (line in Coconut source)
-def findFile(  #530 (line in Coconut source)
-    directories: _coconut.typing.Iterable[Path[T.Any, Dir]],  #531 (line in Coconut source)
-    file: Path[Rel, File]  #532 (line in Coconut source)
-    ) -> IO[Maybe[Path[Abs, File]]]:  #533 (line in Coconut source)
-    """findFile :: MonadIO m => [Path b Dir] -> Path Rel File -> m (Maybe (Path Abs File)) -- in the first that has it"""  #534 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(  #535 (line in Coconut source)
-        lambda: (listToMaybe)(  #539 (line in Coconut source)
-        _coconut_iter_getitem(((filter)(lambda path: unIO(doesFileExist(path)),  #537 (line in Coconut source)
-        (map)(lambda directory: (_coconut_op_U3c_U2f_U3e)(unIO(makeAbsolute(directory)), file),  #536 (line in Coconut source)
-        directories))), (_coconut.slice(None, 1)))))  #535 (line in Coconut source)
+@_coconut_tco  #536 (line in Coconut source)
+def findFile(  #536 (line in Coconut source)
+    directories: _coconut.typing.Iterable[Path[T.Any, Dir]],  #537 (line in Coconut source)
+    file: Path[Rel, File]  #538 (line in Coconut source)
+    ) -> IO[Maybe[Path[Abs, File]]]:  #539 (line in Coconut source)
+    """findFile :: MonadIO m => [Path b Dir] -> Path Rel File -> m (Maybe (Path Abs File)) -- in the first that has it"""  #540 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #541 (line in Coconut source)
+        lambda: (listToMaybe)(  #545 (line in Coconut source)
+        _coconut_iter_getitem(((filter)(lambda path: unIO(doesFileExist(path)),  #543 (line in Coconut source)
+        (map)(lambda directory: (_coconut_op_U3c_U2f_U3e)(unIO(makeAbsolute(directory)), file),  #542 (line in Coconut source)
+        directories))), (_coconut.slice(None, 1)))))  #541 (line in Coconut source)
 
 
 # Links:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFile)  #530 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFile)  #536 (line in Coconut source)
 
 
-@_coconut_tco  #546 (line in Coconut source)
-def createFileLink(target: Path[T.Any, File], link: Path[T.Any, File]) -> IO[Unit]:  #546 (line in Coconut source)
-    """createFileLink :: MonadIO m => Path b0 File -> Path b1 File -> m ()"""  #547 (line in Coconut source)
-    return _coconut_tail_call_of(D.createFileLink)(str(target), str(link))  #548 (line in Coconut source)
+@_coconut_tco  #552 (line in Coconut source)
+def createFileLink(target: Path[T.Any, File], link: Path[T.Any, File]) -> IO[Unit]:  #552 (line in Coconut source)
+    """createFileLink :: MonadIO m => Path b0 File -> Path b1 File -> m ()"""  #553 (line in Coconut source)
+    return _coconut_tail_call_of(D.createFileLink)(str(target), str(link))  #554 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(createFileLink)  #546 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(createFileLink)  #552 (line in Coconut source)
 
 
-@_coconut_tco  #551 (line in Coconut source)
-def createDirLink(target: Path[T.Any, Dir], link: Path[T.Any, Dir]) -> IO[Unit]:  #551 (line in Coconut source)
-    """createDirLink :: MonadIO m => Path b0 Dir -> Path b1 Dir -> m ()"""  #552 (line in Coconut source)
-    return _coconut_tail_call_of(D.createDirectoryLink)(str(target), _plain(link))  #553 (line in Coconut source)
+@_coconut_tco  #557 (line in Coconut source)
+def createDirLink(target: Path[T.Any, Dir], link: Path[T.Any, Dir]) -> IO[Unit]:  #557 (line in Coconut source)
+    """createDirLink :: MonadIO m => Path b0 Dir -> Path b1 Dir -> m ()"""  #558 (line in Coconut source)
+    return _coconut_tail_call_of(D.createDirectoryLink)(str(target), _plain(link))  #559 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(createDirLink)  #551 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(createDirLink)  #557 (line in Coconut source)
 
 
-@_coconut_tco  #556 (line in Coconut source)
-def removeDirLink(link: Path[T.Any, Dir]) -> IO[Unit]:  #556 (line in Coconut source)
-    """removeDirLink :: MonadIO m => Path b Dir -> m ()"""  #557 (line in Coconut source)
-    return _coconut_tail_call_of(D.removeDirectoryLink)(_plain(link))  #558 (line in Coconut source)
+@_coconut_tco  #562 (line in Coconut source)
+def removeDirLink(link: Path[T.Any, Dir]) -> IO[Unit]:  #562 (line in Coconut source)
+    """removeDirLink :: MonadIO m => Path b Dir -> m ()"""  #563 (line in Coconut source)
+    return _coconut_tail_call_of(D.removeDirectoryLink)(_plain(link))  #564 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeDirLink)  #556 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeDirLink)  #562 (line in Coconut source)
 
 
-@_coconut_tco  #561 (line in Coconut source)
-def getSymlinkTarget(link: Path[T.Any, T.Any]) -> IO[str]:  #561 (line in Coconut source)
-    """getSymlinkTarget :: MonadIO m => Path b t -> m FilePath -- which may be from the directory that the link is in"""  #562 (line in Coconut source)
-    return _coconut_tail_call_of(D.getSymbolicLinkTarget)(_plain(link))  #563 (line in Coconut source)
+@_coconut_tco  #567 (line in Coconut source)
+def getSymlinkTarget(link: Path[T.Any, T.Any]) -> IO[str]:  #567 (line in Coconut source)
+    """getSymlinkTarget :: MonadIO m => Path b t -> m FilePath -- which may be from the directory that the link is in"""  #568 (line in Coconut source)
+    return _coconut_tail_call_of(D.getSymbolicLinkTarget)(_plain(link))  #569 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getSymlinkTarget)  #561 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getSymlinkTarget)  #567 (line in Coconut source)
 
 
-@_coconut_tco  #566 (line in Coconut source)
-def isSymlink(path: Path[T.Any, T.Any]) -> IO[bool]:  #566 (line in Coconut source)
-    """isSymlink :: MonadIO m => Path b t -> m Bool"""  #567 (line in Coconut source)
-    return _coconut_tail_call_of(D.pathIsSymbolicLink)(_plain(path))  #568 (line in Coconut source)
+@_coconut_tco  #572 (line in Coconut source)
+def isSymlink(path: Path[T.Any, T.Any]) -> IO[bool]:  #572 (line in Coconut source)
+    """isSymlink :: MonadIO m => Path b t -> m Bool"""  #573 (line in Coconut source)
+    return _coconut_tail_call_of(D.pathIsSymbolicLink)(_plain(path))  #574 (line in Coconut source)
 
 
 # Temporary files:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSymlink)  #566 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSymlink)  #572 (line in Coconut source)
 
 
-@_coconut_tco  #574 (line in Coconut source)
-def withTempFile(  #574 (line in Coconut source)
-    directory: Path[T.Any, Dir],  #575 (line in Coconut source)
-    template: str,  #576 (line in Coconut source)
-    use: _coconut.typing.Callable[[Path[Abs, File], _IO.Handle], T.Any]  #577 (line in Coconut source)
-    ) -> T.Any:  #578 (line in Coconut source)
+@_coconut_tco  #580 (line in Coconut source)
+def withTempFile(  #580 (line in Coconut source)
+    directory: Path[T.Any, Dir],  #581 (line in Coconut source)
+    template: str,  #582 (line in Coconut source)
+    use: _coconut.typing.Callable[[Path[Abs, File], _IO.Handle], T.Any]  #583 (line in Coconut source)
+    ) -> T.Any:  #584 (line in Coconut source)
     """
     withTempFile :: (MonadIO m, MonadMask m) => Path b Dir -> String -> (Path Abs File -> Handle -> m a) -> m a
     -- a file that's gone after it's used
-    """  #582 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(liftIO(makeAbsolute(directory)), (lambda here: Temp.withTempFile(  #583 (line in Coconut source)
-        str(here), template, lambda path, handle: use(_sure(_abs_file(path)), handle))))  #584 (line in Coconut source)
+    """  #588 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(liftIO(makeAbsolute(directory)), (lambda here: Temp.withTempFile(  #589 (line in Coconut source)
+        str(here), template, lambda path, handle: use(_sure(_abs_file(path)), handle))))  #590 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempFile)  #574 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempFile)  #580 (line in Coconut source)
 
 
-@_coconut_tco  #588 (line in Coconut source)
-def withTempDir(  #588 (line in Coconut source)
-    directory: Path[T.Any, Dir],  #589 (line in Coconut source)
-    template: str,  #590 (line in Coconut source)
-    use: _coconut.typing.Callable[[Path[Abs, Dir]], T.Any]  #591 (line in Coconut source)
-    ) -> T.Any:  #592 (line in Coconut source)
-    """withTempDir :: (MonadIO m, MonadMask m) => Path b Dir -> String -> (Path Abs Dir -> m a) -> m a"""  #593 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(liftIO(makeAbsolute(directory)), (lambda here: Temp.withTempDirectory(  #594 (line in Coconut source)
-        str(here), template, _coconut_base_compose(_abs_dir, (_sure, 0, False), (use, 0, False)))))  #595 (line in Coconut source)
+@_coconut_tco  #594 (line in Coconut source)
+def withTempDir(  #594 (line in Coconut source)
+    directory: Path[T.Any, Dir],  #595 (line in Coconut source)
+    template: str,  #596 (line in Coconut source)
+    use: _coconut.typing.Callable[[Path[Abs, Dir]], T.Any]  #597 (line in Coconut source)
+    ) -> T.Any:  #598 (line in Coconut source)
+    """withTempDir :: (MonadIO m, MonadMask m) => Path b Dir -> String -> (Path Abs Dir -> m a) -> m a"""  #599 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(liftIO(makeAbsolute(directory)), (lambda here: Temp.withTempDirectory(  #600 (line in Coconut source)
+        str(here), template, _coconut_base_compose(_abs_dir, (_sure, 0, False), (use, 0, False)))))  #601 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempDir)  #588 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTempDir)  #594 (line in Coconut source)
 
 
-@_coconut_tco  #599 (line in Coconut source)
-def withSystemTempFile(  #599 (line in Coconut source)
-    template: str,  #600 (line in Coconut source)
-    use: _coconut.typing.Callable[[Path[Abs, File], _IO.Handle], T.Any]  #601 (line in Coconut source)
-    ) -> T.Any:  #602 (line in Coconut source)
-    """withSystemTempFile :: (MonadIO m, MonadMask m) => String -> (Path Abs File -> Handle -> m a) -> m a"""  #603 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(liftIO(getTempDir), (lambda directory: withTempFile(directory, template, use)))  #604 (line in Coconut source)
+@_coconut_tco  #605 (line in Coconut source)
+def withSystemTempFile(  #605 (line in Coconut source)
+    template: str,  #606 (line in Coconut source)
+    use: _coconut.typing.Callable[[Path[Abs, File], _IO.Handle], T.Any]  #607 (line in Coconut source)
+    ) -> T.Any:  #608 (line in Coconut source)
+    """withSystemTempFile :: (MonadIO m, MonadMask m) => String -> (Path Abs File -> Handle -> m a) -> m a"""  #609 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(liftIO(getTempDir), (lambda directory: withTempFile(directory, template, use)))  #610 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSystemTempFile)  #599 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSystemTempFile)  #605 (line in Coconut source)
 
 
-@_coconut_tco  #607 (line in Coconut source)
-def withSystemTempDir(template: str, use: _coconut.typing.Callable[[Path[Abs, Dir]], T.Any]) -> T.Any:  #607 (line in Coconut source)
-    """withSystemTempDir :: (MonadIO m, MonadMask m) => String -> (Path Abs Dir -> m a) -> m a"""  #608 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(liftIO(getTempDir), (lambda directory: withTempDir(directory, template, use)))  #609 (line in Coconut source)
+@_coconut_tco  #613 (line in Coconut source)
+def withSystemTempDir(template: str, use: _coconut.typing.Callable[[Path[Abs, Dir]], T.Any]) -> T.Any:  #613 (line in Coconut source)
+    """withSystemTempDir :: (MonadIO m, MonadMask m) => String -> (Path Abs Dir -> m a) -> m a"""  #614 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(liftIO(getTempDir), (lambda directory: withTempDir(directory, template, use)))  #615 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSystemTempDir)  #607 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSystemTempDir)  #613 (line in Coconut source)
 
 
-def _opened(found: (_coconut.typing.Tuple[str, _IO.Handle])) -> (_coconut.typing.Tuple[Path[Abs, File], _IO.Handle]):  #612 (line in Coconut source)
-    _coconut_where_path_0, _coconut_where_handle_0 = found  #614 (line in Coconut source)
+def _opened(found: (_coconut.typing.Tuple[str, _IO.Handle])) -> (_coconut.typing.Tuple[Path[Abs, File], _IO.Handle]):  #618 (line in Coconut source)
+    _coconut_where_path_0, _coconut_where_handle_0 = found  #620 (line in Coconut source)
 
 
-    return _sure(_abs_file(_coconut_where_path_0)), _coconut_where_handle_0  #613 (line in Coconut source)
+    return _sure(_abs_file(_coconut_where_path_0)), _coconut_where_handle_0  #619 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_opened)  #612 (line in Coconut source)
-
-
-@_coconut_tco  #617 (line in Coconut source)
-def openTempFile(directory: Path[T.Any, Dir], template: str) -> IO[(_coconut.typing.Tuple[Path[Abs, File], _IO.Handle])]:  #617 (line in Coconut source)
-    """openTempFile :: MonadIO m => Path b Dir -> String -> m (Path Abs File, Handle) -- which nothing removes"""  #618 (line in Coconut source)
-    return _coconut_tail_call_of(makeAbsolute(directory)  #619 (line in Coconut source)
-        .__bind__(lambda here: _IO.openTempFile(str(here), template))  #621 (line in Coconut source)
-        .__fmap__)(_opened)  #622 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_opened)  #618 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(openTempFile)  #617 (line in Coconut source)
-
-
-@_coconut_tco  #626 (line in Coconut source)
-def openBinaryTempFile(directory: Path[T.Any, Dir], template: str) -> IO[(_coconut.typing.Tuple[Path[Abs, File], _IO.Handle])]:  #626 (line in Coconut source)
-    """openBinaryTempFile :: MonadIO m => Path b Dir -> String -> m (Path Abs File, Handle)"""  #627 (line in Coconut source)
+@_coconut_tco  #623 (line in Coconut source)
+def openTempFile(  #623 (line in Coconut source)
+    directory: Path[T.Any, Dir],  #624 (line in Coconut source)
+    template: str  #625 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[Path[Abs, File], _IO.Handle])]:  #626 (line in Coconut source)
+    """openTempFile :: MonadIO m => Path b Dir -> String -> m (Path Abs File, Handle) -- which nothing removes"""  #627 (line in Coconut source)
     return _coconut_tail_call_of(makeAbsolute(directory)  #628 (line in Coconut source)
-        .__bind__(lambda here: _IO.openBinaryTempFile(str(here), template))  #630 (line in Coconut source)
+        .__bind__(lambda here: _IO.openTempFile(str(here), template))  #630 (line in Coconut source)
         .__fmap__)(_opened)  #631 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(openBinaryTempFile)  #626 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(openTempFile)  #623 (line in Coconut source)
 
 
 @_coconut_tco  #635 (line in Coconut source)
-def createTempDir(directory: Path[T.Any, Dir], template: str) -> IO[Path[Abs, Dir]]:  #635 (line in Coconut source)
-    """createTempDir :: MonadIO m => Path b Dir -> String -> m (Path Abs Dir)"""  #636 (line in Coconut source)
-    return _coconut_tail_call_of(makeAbsolute(directory).__bind__)(  #637 (line in Coconut source)
-        lambda here: _abs_dir_of(Temp.createTempDirectory(str(here), template)))  #638 (line in Coconut source)
+def openBinaryTempFile(  #635 (line in Coconut source)
+    directory: Path[T.Any, Dir],  #636 (line in Coconut source)
+    template: str  #637 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[Path[Abs, File], _IO.Handle])]:  #638 (line in Coconut source)
+    """openBinaryTempFile :: MonadIO m => Path b Dir -> String -> m (Path Abs File, Handle)"""  #639 (line in Coconut source)
+    return _coconut_tail_call_of(makeAbsolute(directory)  #640 (line in Coconut source)
+        .__bind__(lambda here: _IO.openBinaryTempFile(str(here), template))  #642 (line in Coconut source)
+        .__fmap__)(_opened)  #643 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(openBinaryTempFile)  #635 (line in Coconut source)
+
+
+@_coconut_tco  #647 (line in Coconut source)
+def createTempDir(directory: Path[T.Any, Dir], template: str) -> IO[Path[Abs, Dir]]:  #647 (line in Coconut source)
+    """createTempDir :: MonadIO m => Path b Dir -> String -> m (Path Abs Dir)"""  #648 (line in Coconut source)
+    return _coconut_tail_call_of(makeAbsolute(directory).__bind__)(  #649 (line in Coconut source)
+        lambda here: _abs_dir_of(Temp.createTempDirectory(str(here), template)))  #650 (line in Coconut source)
 
 
 # Questions:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(createTempDir)  #635 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(createTempDir)  #647 (line in Coconut source)
 
 
-@_coconut_tco  #645 (line in Coconut source)
-def doesPathExist(path: Path[T.Any, T.Any]) -> IO[bool]:  #645 (line in Coconut source)
-    """doesPathExist :: MonadIO m => Path b t -> m Bool"""  #646 (line in Coconut source)
-    return _coconut_tail_call_of(D.doesPathExist)(_plain(path))  #647 (line in Coconut source)
+@_coconut_tco  #657 (line in Coconut source)
+def doesPathExist(path: Path[T.Any, T.Any]) -> IO[bool]:  #657 (line in Coconut source)
+    """doesPathExist :: MonadIO m => Path b t -> m Bool"""  #658 (line in Coconut source)
+    return _coconut_tail_call_of(D.doesPathExist)(_plain(path))  #659 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesPathExist)  #645 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesPathExist)  #657 (line in Coconut source)
 
 
-@_coconut_tco  #650 (line in Coconut source)
-def doesFileExist(path: Path[T.Any, File]) -> IO[bool]:  #650 (line in Coconut source)
-    """doesFileExist :: MonadIO m => Path b File -> m Bool"""  #651 (line in Coconut source)
-    return _coconut_tail_call_of(D.doesFileExist)(str(path))  #652 (line in Coconut source)
+@_coconut_tco  #662 (line in Coconut source)
+def doesFileExist(path: Path[T.Any, File]) -> IO[bool]:  #662 (line in Coconut source)
+    """doesFileExist :: MonadIO m => Path b File -> m Bool"""  #663 (line in Coconut source)
+    return _coconut_tail_call_of(D.doesFileExist)(str(path))  #664 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesFileExist)  #650 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesFileExist)  #662 (line in Coconut source)
 
 
-@_coconut_tco  #655 (line in Coconut source)
-def doesDirExist(path: Path[T.Any, Dir]) -> IO[bool]:  #655 (line in Coconut source)
-    """doesDirExist :: MonadIO m => Path b Dir -> m Bool"""  #656 (line in Coconut source)
-    return _coconut_tail_call_of(D.doesDirectoryExist)(_plain(path))  #657 (line in Coconut source)
+@_coconut_tco  #667 (line in Coconut source)
+def doesDirExist(path: Path[T.Any, Dir]) -> IO[bool]:  #667 (line in Coconut source)
+    """doesDirExist :: MonadIO m => Path b Dir -> m Bool"""  #668 (line in Coconut source)
+    return _coconut_tail_call_of(D.doesDirectoryExist)(_plain(path))  #669 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesDirExist)  #655 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesDirExist)  #667 (line in Coconut source)
 
 
-@_coconut_tco  #660 (line in Coconut source)
-def isLocationOccupied(path: Path[T.Any, T.Any]) -> IO[bool]:  #660 (line in Coconut source)
-    """isLocationOccupied :: MonadIO m => Path b t -> m Bool -- by a file or a directory, whichever the path is of"""  #661 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _os.path.exists(_plain(path)))  #662 (line in Coconut source)
+@_coconut_tco  #672 (line in Coconut source)
+def isLocationOccupied(path: Path[T.Any, T.Any]) -> IO[bool]:  #672 (line in Coconut source)
+    """isLocationOccupied :: MonadIO m => Path b t -> m Bool -- by a file or a directory, whichever the path is of"""  #673 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _os.path.exists(_plain(path)))  #674 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isLocationOccupied)  #660 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isLocationOccupied)  #672 (line in Coconut source)
 
 
-@_coconut_tco  #665 (line in Coconut source)
-def forgivingAbsence(action: T.Any) -> T.Any:  #665 (line in Coconut source)
-    """forgivingAbsence :: (MonadIO m, MonadCatch m) => m a -> m (Maybe a) -- Nothing if something doesn't exist"""  #666 (line in Coconut source)
-    return _coconut_tail_call_of(catchJust)(  #667 (line in Coconut source)
-        lambda err: Just(()) if (isinstance)(err, FileNotFoundError) else nothing,  #668 (line in Coconut source)
-        (fmap)(Just, action),  #669 (line in Coconut source)
-        lambda _: pure(nothing))  #670 (line in Coconut source)
+@_coconut_tco  #677 (line in Coconut source)
+def forgivingAbsence(action: T.Any) -> T.Any:  #677 (line in Coconut source)
+    """forgivingAbsence :: (MonadIO m, MonadCatch m) => m a -> m (Maybe a) -- Nothing if something doesn't exist"""  #678 (line in Coconut source)
+    return _coconut_tail_call_of(catchJust)(  #679 (line in Coconut source)
+        lambda err: Just(()) if (isinstance)(err, FileNotFoundError) else nothing,  #680 (line in Coconut source)
+        (fmap)(Just, action),  #681 (line in Coconut source)
+        lambda _: pure(nothing))  #682 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forgivingAbsence)  #665 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forgivingAbsence)  #677 (line in Coconut source)
 
 
-@_coconut_tco  #674 (line in Coconut source)
-def ignoringAbsence(action: T.Any) -> T.Any:  #674 (line in Coconut source)
-    """ignoringAbsence :: (MonadIO m, MonadCatch m) => m a -> m ()"""  #675 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(const(()), forgivingAbsence(action))  #676 (line in Coconut source)
+@_coconut_tco  #686 (line in Coconut source)
+def ignoringAbsence(action: T.Any) -> T.Any:  #686 (line in Coconut source)
+    """ignoringAbsence :: (MonadIO m, MonadCatch m) => m a -> m ()"""  #687 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(const(()), forgivingAbsence(action))  #688 (line in Coconut source)
 
 
 # Permissions and times:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ignoringAbsence)  #674 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ignoringAbsence)  #686 (line in Coconut source)
 
 
-@_coconut_tco  #682 (line in Coconut source)
-def getPermissions(path: Path[T.Any, T.Any]) -> IO[D.Permissions]:  #682 (line in Coconut source)
-    """getPermissions :: MonadIO m => Path b t -> m Permissions"""  #683 (line in Coconut source)
-    return _coconut_tail_call_of(D.getPermissions)(_plain(path))  #684 (line in Coconut source)
+@_coconut_tco  #694 (line in Coconut source)
+def getPermissions(path: Path[T.Any, T.Any]) -> IO[D.Permissions]:  #694 (line in Coconut source)
+    """getPermissions :: MonadIO m => Path b t -> m Permissions"""  #695 (line in Coconut source)
+    return _coconut_tail_call_of(D.getPermissions)(_plain(path))  #696 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getPermissions)  #682 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getPermissions)  #694 (line in Coconut source)
 
 
-@_coconut_tco  #687 (line in Coconut source)
-def setPermissions(path: Path[T.Any, T.Any], permissions: D.Permissions) -> IO[Unit]:  #687 (line in Coconut source)
-    """setPermissions :: MonadIO m => Path b t -> Permissions -> m ()"""  #688 (line in Coconut source)
-    return _coconut_tail_call_of(D.setPermissions)(_plain(path), permissions)  #689 (line in Coconut source)
+@_coconut_tco  #699 (line in Coconut source)
+def setPermissions(path: Path[T.Any, T.Any], permissions: D.Permissions) -> IO[Unit]:  #699 (line in Coconut source)
+    """setPermissions :: MonadIO m => Path b t -> Permissions -> m ()"""  #700 (line in Coconut source)
+    return _coconut_tail_call_of(D.setPermissions)(_plain(path), permissions)  #701 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setPermissions)  #687 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setPermissions)  #699 (line in Coconut source)
 
 
-@_coconut_tco  #692 (line in Coconut source)
-def copyPermissions(source: Path[T.Any, T.Any], target: Path[T.Any, T.Any]) -> IO[Unit]:  #692 (line in Coconut source)
-    """copyPermissions :: MonadIO m => Path b0 t0 -> Path b1 t1 -> m ()"""  #693 (line in Coconut source)
-    return _coconut_tail_call_of(D.copyPermissions)(_plain(source), _plain(target))  #694 (line in Coconut source)
+@_coconut_tco  #704 (line in Coconut source)
+def copyPermissions(source: Path[T.Any, T.Any], target: Path[T.Any, T.Any]) -> IO[Unit]:  #704 (line in Coconut source)
+    """copyPermissions :: MonadIO m => Path b0 t0 -> Path b1 t1 -> m ()"""  #705 (line in Coconut source)
+    return _coconut_tail_call_of(D.copyPermissions)(_plain(source), _plain(target))  #706 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyPermissions)  #692 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyPermissions)  #704 (line in Coconut source)
 
 
-@_coconut_tco  #697 (line in Coconut source)
-def getAccessTime(path: Path[T.Any, T.Any]) -> IO[_datetime.datetime]:  #697 (line in Coconut source)
-    """getAccessTime :: MonadIO m => Path b t -> m UTCTime"""  #698 (line in Coconut source)
-    return _coconut_tail_call_of(D.getAccessTime)(_plain(path))  #699 (line in Coconut source)
+@_coconut_tco  #709 (line in Coconut source)
+def getAccessTime(path: Path[T.Any, T.Any]) -> IO[_datetime.datetime]:  #709 (line in Coconut source)
+    """getAccessTime :: MonadIO m => Path b t -> m UTCTime"""  #710 (line in Coconut source)
+    return _coconut_tail_call_of(D.getAccessTime)(_plain(path))  #711 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAccessTime)  #697 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAccessTime)  #709 (line in Coconut source)
 
 
-@_coconut_tco  #702 (line in Coconut source)
-def setAccessTime(path: Path[T.Any, T.Any], time: _datetime.datetime) -> IO[Unit]:  #702 (line in Coconut source)
-    """setAccessTime :: MonadIO m => Path b t -> UTCTime -> m ()"""  #703 (line in Coconut source)
-    return _coconut_tail_call_of(D.setAccessTime)(_plain(path), time)  #704 (line in Coconut source)
+@_coconut_tco  #714 (line in Coconut source)
+def setAccessTime(path: Path[T.Any, T.Any], time: _datetime.datetime) -> IO[Unit]:  #714 (line in Coconut source)
+    """setAccessTime :: MonadIO m => Path b t -> UTCTime -> m ()"""  #715 (line in Coconut source)
+    return _coconut_tail_call_of(D.setAccessTime)(_plain(path), time)  #716 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setAccessTime)  #702 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setAccessTime)  #714 (line in Coconut source)
 
 
-@_coconut_tco  #707 (line in Coconut source)
-def getModificationTime(path: Path[T.Any, T.Any]) -> IO[_datetime.datetime]:  #707 (line in Coconut source)
-    """getModificationTime :: MonadIO m => Path b t -> m UTCTime"""  #708 (line in Coconut source)
-    return _coconut_tail_call_of(D.getModificationTime)(_plain(path))  #709 (line in Coconut source)
+@_coconut_tco  #719 (line in Coconut source)
+def getModificationTime(path: Path[T.Any, T.Any]) -> IO[_datetime.datetime]:  #719 (line in Coconut source)
+    """getModificationTime :: MonadIO m => Path b t -> m UTCTime"""  #720 (line in Coconut source)
+    return _coconut_tail_call_of(D.getModificationTime)(_plain(path))  #721 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getModificationTime)  #707 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getModificationTime)  #719 (line in Coconut source)
 
 
-@_coconut_tco  #712 (line in Coconut source)
-def setModificationTime(path: Path[T.Any, T.Any], time: _datetime.datetime) -> IO[Unit]:  #712 (line in Coconut source)
-    """setModificationTime :: MonadIO m => Path b t -> UTCTime -> m ()"""  #713 (line in Coconut source)
-    return _coconut_tail_call_of(D.setModificationTime)(_plain(path), time)  #714 (line in Coconut source)
+@_coconut_tco  #724 (line in Coconut source)
+def setModificationTime(path: Path[T.Any, T.Any], time: _datetime.datetime) -> IO[Unit]:  #724 (line in Coconut source)
+    """setModificationTime :: MonadIO m => Path b t -> UTCTime -> m ()"""  #725 (line in Coconut source)
+    return _coconut_tail_call_of(D.setModificationTime)(_plain(path), time)  #726 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setModificationTime)  #712 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setModificationTime)  #724 (line in Coconut source)
 
 
-__all__ = [  #717 (line in Coconut source)
-    "createDir",  #718 (line in Coconut source)
-    "createDirIfMissing",  #719 (line in Coconut source)
-    "ensureDir",  #720 (line in Coconut source)
-    "removeDir",  #721 (line in Coconut source)
-    "removeDirRecur",  #722 (line in Coconut source)
-    "removePathForcibly",  #723 (line in Coconut source)
-    "renameDir",  #724 (line in Coconut source)
-    "renamePath",  #725 (line in Coconut source)
-    "listDirRel",  #726 (line in Coconut source)
-    "listDir",  #727 (line in Coconut source)
-    "WalkAction",  #728 (line in Coconut source)
-    "walkDir",  #729 (line in Coconut source)
-    "walkDirRel",  #730 (line in Coconut source)
-    "walkDirAccum",  #731 (line in Coconut source)
-    "walkDirAccumRel",  #732 (line in Coconut source)
-    "listDirRecur",  #733 (line in Coconut source)
-    "listDirRecurRel",  #734 (line in Coconut source)
-    "copyDirRecur",  #735 (line in Coconut source)
-    "copyDirRecur_",  #736 (line in Coconut source)
-    "getCurrentDir",  #737 (line in Coconut source)
-    "setCurrentDir",  #738 (line in Coconut source)
-    "withCurrentDir",  #739 (line in Coconut source)
-    "getHomeDir",  #740 (line in Coconut source)
-    "getUserDocsDir",  #741 (line in Coconut source)
-    "getTempDir",  #742 (line in Coconut source)
-    "getAppUserDataDir",  #743 (line in Coconut source)
-    "getXdgDir",  #744 (line in Coconut source)
-    "getXdgDirList",  #745 (line in Coconut source)
-    "canonicalizePath",  #746 (line in Coconut source)
-    "makeAbsolute",  #747 (line in Coconut source)
-    "makeRelative",  #748 (line in Coconut source)
-    "makeRelativeToCurrentDir",  #749 (line in Coconut source)
-    "resolveFile",  #750 (line in Coconut source)
-    "resolveFile_",  #751 (line in Coconut source)
-    "resolveDir",  #752 (line in Coconut source)
-    "resolveDir_",  #753 (line in Coconut source)
-    "removeFile",  #754 (line in Coconut source)
-    "renameFile",  #755 (line in Coconut source)
-    "copyFile",  #756 (line in Coconut source)
-    "getFileSize",  #757 (line in Coconut source)
-    "findExecutable",  #758 (line in Coconut source)
-    "findFilesWith",  #759 (line in Coconut source)
-    "findFiles",  #760 (line in Coconut source)
-    "findFile",  #761 (line in Coconut source)
-    "createFileLink",  #762 (line in Coconut source)
-    "createDirLink",  #763 (line in Coconut source)
-    "removeDirLink",  #764 (line in Coconut source)
-    "getSymlinkTarget",  #765 (line in Coconut source)
-    "isSymlink",  #766 (line in Coconut source)
-    "withTempFile",  #767 (line in Coconut source)
-    "withTempDir",  #768 (line in Coconut source)
-    "withSystemTempFile",  #769 (line in Coconut source)
-    "withSystemTempDir",  #770 (line in Coconut source)
-    "openTempFile",  #771 (line in Coconut source)
-    "openBinaryTempFile",  #772 (line in Coconut source)
-    "createTempDir",  #773 (line in Coconut source)
-    "doesPathExist",  #774 (line in Coconut source)
-    "doesFileExist",  #775 (line in Coconut source)
-    "doesDirExist",  #776 (line in Coconut source)
-    "isLocationOccupied",  #777 (line in Coconut source)
-    "forgivingAbsence",  #778 (line in Coconut source)
-    "ignoringAbsence",  #779 (line in Coconut source)
-    "getPermissions",  #780 (line in Coconut source)
-    "setPermissions",  #781 (line in Coconut source)
-    "copyPermissions",  #782 (line in Coconut source)
-    "getAccessTime",  #783 (line in Coconut source)
-    "setAccessTime",  #784 (line in Coconut source)
-    "getModificationTime",  #785 (line in Coconut source)
-    "setModificationTime",  #786 (line in Coconut source)
-    "WalkFinish",  #787 (line in Coconut source)
-    "WalkExclude"]  #788 (line in Coconut source)
+__all__ = [  #729 (line in Coconut source)
+    "createDir",  #730 (line in Coconut source)
+    "createDirIfMissing",  #731 (line in Coconut source)
+    "ensureDir",  #732 (line in Coconut source)
+    "removeDir",  #733 (line in Coconut source)
+    "removeDirRecur",  #734 (line in Coconut source)
+    "removePathForcibly",  #735 (line in Coconut source)
+    "renameDir",  #736 (line in Coconut source)
+    "renamePath",  #737 (line in Coconut source)
+    "listDirRel",  #738 (line in Coconut source)
+    "listDir",  #739 (line in Coconut source)
+    "WalkAction",  #740 (line in Coconut source)
+    "walkDir",  #741 (line in Coconut source)
+    "walkDirRel",  #742 (line in Coconut source)
+    "walkDirAccum",  #743 (line in Coconut source)
+    "walkDirAccumRel",  #744 (line in Coconut source)
+    "listDirRecur",  #745 (line in Coconut source)
+    "listDirRecurRel",  #746 (line in Coconut source)
+    "copyDirRecur",  #747 (line in Coconut source)
+    "copyDirRecur_",  #748 (line in Coconut source)
+    "getCurrentDir",  #749 (line in Coconut source)
+    "setCurrentDir",  #750 (line in Coconut source)
+    "withCurrentDir",  #751 (line in Coconut source)
+    "getHomeDir",  #752 (line in Coconut source)
+    "getUserDocsDir",  #753 (line in Coconut source)
+    "getTempDir",  #754 (line in Coconut source)
+    "getAppUserDataDir",  #755 (line in Coconut source)
+    "getXdgDir",  #756 (line in Coconut source)
+    "getXdgDirList",  #757 (line in Coconut source)
+    "canonicalizePath",  #758 (line in Coconut source)
+    "makeAbsolute",  #759 (line in Coconut source)
+    "makeRelative",  #760 (line in Coconut source)
+    "makeRelativeToCurrentDir",  #761 (line in Coconut source)
+    "resolveFile",  #762 (line in Coconut source)
+    "resolveFile_",  #763 (line in Coconut source)
+    "resolveDir",  #764 (line in Coconut source)
+    "resolveDir_",  #765 (line in Coconut source)
+    "removeFile",  #766 (line in Coconut source)
+    "renameFile",  #767 (line in Coconut source)
+    "copyFile",  #768 (line in Coconut source)
+    "getFileSize",  #769 (line in Coconut source)
+    "findExecutable",  #770 (line in Coconut source)
+    "findFilesWith",  #771 (line in Coconut source)
+    "findFiles",  #772 (line in Coconut source)
+    "findFile",  #773 (line in Coconut source)
+    "createFileLink",  #774 (line in Coconut source)
+    "createDirLink",  #775 (line in Coconut source)
+    "removeDirLink",  #776 (line in Coconut source)
+    "getSymlinkTarget",  #777 (line in Coconut source)
+    "isSymlink",  #778 (line in Coconut source)
+    "withTempFile",  #779 (line in Coconut source)
+    "withTempDir",  #780 (line in Coconut source)
+    "withSystemTempFile",  #781 (line in Coconut source)
+    "withSystemTempDir",  #782 (line in Coconut source)
+    "openTempFile",  #783 (line in Coconut source)
+    "openBinaryTempFile",  #784 (line in Coconut source)
+    "createTempDir",  #785 (line in Coconut source)
+    "doesPathExist",  #786 (line in Coconut source)
+    "doesFileExist",  #787 (line in Coconut source)
+    "doesDirExist",  #788 (line in Coconut source)
+    "isLocationOccupied",  #789 (line in Coconut source)
+    "forgivingAbsence",  #790 (line in Coconut source)
+    "ignoringAbsence",  #791 (line in Coconut source)
+    "getPermissions",  #792 (line in Coconut source)
+    "setPermissions",  #793 (line in Coconut source)
+    "copyPermissions",  #794 (line in Coconut source)
+    "getAccessTime",  #795 (line in Coconut source)
+    "setAccessTime",  #796 (line in Coconut source)
+    "getModificationTime",  #797 (line in Coconut source)
+    "setModificationTime",  #798 (line in Coconut source)
+    "WalkFinish",  #799 (line in Coconut source)
+    "WalkExclude"]  #800 (line in Coconut source)

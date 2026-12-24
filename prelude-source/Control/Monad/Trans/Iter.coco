@@ -183,7 +183,10 @@ def race(ms: T.Any$[]) -> FreeT =
 
 
 def _raced(steps: T.Any$[]) -> Either[T.Any, T.Any] =
-    next((s for s in results if s `isinstance` Left), Right(_later(race)([s.x for s in results]))) where:
+    next(
+        (s for s in results if s `isinstance` Left),
+        Right(_later(race)([s.x for s in results])),
+    ) where:
         results = list(steps)
 
 

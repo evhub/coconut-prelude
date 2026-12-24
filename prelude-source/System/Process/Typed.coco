@@ -77,7 +77,10 @@ data StreamSpec[A](
     --  when the process is done with
     """
     def __fmap__[B](self, func: A -> B) -> StreamSpec[B] = StreamSpec(
-        self.ssStream, (pc, h) => self.ssCreate(pc, h).__fmap__(def ((x, cleanup)) => (func(x), cleanup))
+        self.ssStream,
+        (pc, h) => self.ssCreate(pc, h).__fmap__(
+            def ((x, cleanup)) => (func(x), cleanup)
+        ),
     )
 
     def __repr__(self) -> str = f"<StreamSpec {self.ssStream}>"
@@ -473,7 +476,9 @@ def startProcess[I, O, E](pc: ProcessConfig[I, O, E] | str) -> IO[Process[I, O, 
     --  withProcessTerm do that by themselves
     """
     mask_(createProcess(config.pcProcess._replace(
-        std_in=config.pcStdin.ssStream, std_out=config.pcStdout.ssStream, std_err=config.pcStderr.ssStream,
+        std_in=config.pcStdin.ssStream,
+        std_out=config.pcStdout.ssStream,
+        std_err=config.pcStderr.ssStream,
     )) `bind` (def ((h_in, h_out, h_err, ph)) => _set_up(config, (h_in, h_out, h_err), ph))) where:
         config = _config(pc)
 
@@ -486,12 +491,24 @@ def _set_up(
     newEmptyTMVarIO `bind` (code => (
         # (this thread waits even for a process that's been terminated)
         forkIO(waitForProcess(ph) `bind` (result => atomically(putTMVar(code, result))))
-        `seqM` _connected(list(zip([config.pcStdin, config.pcStdout, config.pcStderr], pipes)), config, _stopped(code, ph))
-        |> fmap$(def ((streams, cleanup)) => Process(config, streams[0], streams[1], streams[2], ph, code, cleanup))
+        `seqM` _connected(
+            list(zip([config.pcStdin, config.pcStdout, config.pcStderr], pipes)),
+            config,
+            _stopped(code, ph),
+        )
+        |> fmap$(
+            def ((streams, cleanup)) => Process(
+                config, streams[0], streams[1], streams[2], ph, code, cleanup
+            )
+        )
     ))
 
 
-def _connected(specs: T.List[T.Any], config: T.Any, stop: IO[T.Any]) -> IO[(T.List[T.Any]; IO[T.Any])] =
+def _connected(
+    specs: T.List[T.Any],
+    config: T.Any,
+    stop: IO[T.Any],
+) -> IO[(T.List[T.Any]; IO[T.Any])] =
     """What each of specs gives, and what undoes them all, which happens if one fails."""
     foldM(
         (def ((done, cleanup), (spec, pipe)) => (
@@ -666,7 +683,11 @@ def checkExitCode(p: Process[T.Any, T.Any, T.Any]) -> IO[Unit] =
     atomically(checkExitCodeSTM(p))
 
 
-def _checked(p: Process[T.Any, T.Any, T.Any], stdout: STM[bytes], stderr: STM[bytes]) -> STM[(bytes; bytes)] =
+def _checked(
+    p: Process[T.Any, T.Any, T.Any],
+    stdout: STM[bytes],
+    stderr: STM[bytes],
+) -> STM[(bytes; bytes)] =
     """The output of a process, unless it fails."""
     _all_of(waitExitCodeSTM(p), stdout, stderr) `bind` (def ((code, out, err)) => (
         STM.__pure__((out, err)) if code `isinstance` ExitSuccess
@@ -695,7 +716,9 @@ def runProcess_(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[Unit] =
     withProcessTerm(pc, checkExitCode)
 
 
-def readProcess(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[(ExitCode; bytes; bytes)] =
+def readProcess(
+    pc: ProcessConfig[T.Any, T.Any, T.Any] | str,
+) -> IO[(ExitCode; bytes; bytes)] =
     """
     readProcess :: MonadIO m => ProcessConfig stdin stdoutIgnored stderrIgnored -> m (ExitCode, ByteString, ByteString)
     """
@@ -722,7 +745,9 @@ def _reading_both(pc: T.Any) -> ProcessConfig[T.Any, STM[bytes], STM[bytes]] =
     )
 
 
-def readProcessStdout(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[(ExitCode; bytes)] =
+def readProcessStdout(
+    pc: ProcessConfig[T.Any, T.Any, T.Any] | str,
+) -> IO[(ExitCode; bytes)] =
     """
     readProcessStdout :: MonadIO m => ProcessConfig stdin stdoutIgnored stderr -> m (ExitCode, ByteString)
     """
@@ -738,11 +763,15 @@ def readProcessStdout_(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[bytes
     """
     withProcessTerm(
         setStdout(byteStringOutput, pc),
-        p => atomically(_checked(p, getStdout(p), STM.__pure__(b"")) |> fmap$(def ((out, _)) => out)),
+        p => atomically(
+            _checked(p, getStdout(p), STM.__pure__(b"")) |> fmap$(def ((out, _)) => out)
+        ),
     )
 
 
-def readProcessStderr(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[(ExitCode; bytes)] =
+def readProcessStderr(
+    pc: ProcessConfig[T.Any, T.Any, T.Any] | str,
+) -> IO[(ExitCode; bytes)] =
     """
     readProcessStderr :: MonadIO m => ProcessConfig stdin stdout stderrIgnored -> m (ExitCode, ByteString)
     """
@@ -758,7 +787,9 @@ def readProcessStderr_(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[bytes
     """
     withProcessTerm(
         setStderr(byteStringOutput, pc),
-        p => atomically(_checked(p, STM.__pure__(b""), getStderr(p)) |> fmap$(def ((_, err)) => err)),
+        p => atomically(
+            _checked(p, STM.__pure__(b""), getStderr(p)) |> fmap$(def ((_, err)) => err)
+        ),
     )
 
 
@@ -767,7 +798,9 @@ def _interleaved(pc: T.Any) -> ProcessConfig[T.Any, STM[bytes], T.Any] =
     pc |> setStderr$(useHandleOpen(_subprocess.STDOUT))
 
 
-def readProcessInterleaved(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[(ExitCode; bytes)] =
+def readProcessInterleaved(
+    pc: ProcessConfig[T.Any, T.Any, T.Any] | str,
+) -> IO[(ExitCode; bytes)] =
     """
     readProcessInterleaved :: MonadIO m => ProcessConfig stdin stdoutIgnored stderrIgnored -> m (ExitCode, ByteString)
     -- the output and errors together, in the order they were written

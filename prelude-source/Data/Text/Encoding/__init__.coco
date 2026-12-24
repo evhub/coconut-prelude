@@ -158,7 +158,9 @@ def decodeASCIIPrefix(bs: bytes) -> (str; Maybe[(int; bytes)]) =
     -- decodes up to the first byte that isn't ASCII, and returns it and what
     --  comes after it
     """
-    (bs[:n].decode("ascii"), Just((bs[n], bs[n + 1 :])) if n < len(bs) else nothing) where:
+    (
+        bs[:n].decode("ascii"), Just((bs[n], bs[n + 1 :])) if n < len(bs) else nothing
+    ) where:
         n = next((i for i, b in enumerate(bs) if b >= 0x80), len(bs))
 
 
@@ -199,7 +201,11 @@ def streamDecodeUtf8With(on_error: OnDecodeError, bs: bytes) -> Decoding =
     """
     streamDecodeUtf8With :: OnDecodeError -> ByteString -> Decoding
     """
-    Some(decodeUtf8With(on_error, bs[:n]), bs[n:], more => streamDecodeUtf8With(on_error, bs[n:] + more)) where:
+    Some(
+        decodeUtf8With(on_error, bs[:n]),
+        bs[n:],
+        more => streamDecodeUtf8With(on_error, bs[n:] + more),
+    ) where:
         n = len(bs) - _incomplete(bs)
 
 
@@ -266,13 +272,20 @@ def validateUtf8Chunk(bs: bytes) -> (int; Maybe[Utf8State]) =
     validateUtf8More(startUtf8State, bs)
 
 
-def decodeUtf8More(state: Utf8State, bs: bytes) -> (StrictBuilder; bytes; Maybe[Utf8State]) =
+def decodeUtf8More(
+    state: Utf8State,
+    bs: bytes,
+) -> (StrictBuilder; bytes; Maybe[Utf8State]) =
     """
     decodeUtf8More :: Utf8State -> ByteString -> (StrictBuilder, ByteString, Maybe Utf8State)
     -- the text decoded, what's left of bs, and the state to go on from,
     --  unless what's left is invalid
     """
-    (textToStrictBuilder(whole[:n].decode("utf-8")), whole[max(n, len(state.undecoded)) :] if n else bs, new_state) where:
+    (
+        textToStrictBuilder(whole[:n].decode("utf-8")),
+        whole[max(n, len(state.undecoded)) :] if n else bs,
+        new_state,
+    ) where:
         whole = state.undecoded + bs
         n = _valid_length(whole)
         new_state = validateUtf8More(state, bs)[1]

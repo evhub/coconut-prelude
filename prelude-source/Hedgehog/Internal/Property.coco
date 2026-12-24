@@ -554,7 +554,12 @@ def journalCoverage(logs: Log$[]) -> Coverage[int] =
     -- 1 for each label that a test is in, and 0 for the others
     """
     collectby(.labelName, [log.label for log in logs if log `isinstance` Labelled]) |> .items() |> map$(
-        def ((name, labels)) => (name, labels[-1]._replace(labelAnnotation=int(any(l.labelAnnotation for l in labels))))
+        def ((name, labels)) => (
+            name,
+            labels[-1]._replace(
+                labelAnnotation=int(any(l.labelAnnotation for l in labels))
+            ),
+        )
     ) |> dict
 
 
@@ -695,7 +700,9 @@ def skipDecompress(text: str) -> Maybe[Skip] =
     """
     Just(SkipNothing()) if not text else nothing if found is None else Just(
         SkipToTest(int(found[1]), int(found[2] or 0)) if found[3] is None
-        else SkipToShrink(int(found[1]), int(found[2] or 0), shrinkPathDecompress(found[3]))
+        else SkipToShrink(
+            int(found[1]), int(found[2] or 0), shrinkPathDecompress(found[3])
+        )
     ) where:
         found = _skip.fullmatch(text)
 

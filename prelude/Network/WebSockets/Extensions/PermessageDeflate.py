@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbb6ff56d
+# __coconut_hash__ = 0xad04e7b3
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Network/WebSockets/Extensions/PermessageDeflate.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -52,7 +52,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -196,7 +196,7 @@ if TYPE_CHECKING:  #75 (line in Coconut source)
 
 else:  #75 (line in Coconut source)
     @_coconut_tco  #75 (line in Coconut source)
-    @_coconut_match_params('2 ours, offers', {"ours": 'Maybe[PermessageDeflate]', "offers": 'ExtensionDescriptions', "return": 'Either[str, _Chosen]'})  #76 (line in Coconut source)
+    @_coconut_match_params('2 ours, offers', {"ours": 'Maybe[PermessageDeflate]', "offers": 'ExtensionDescriptions', "return": 'Either[str, _Chosen]'})  #75 (line in Coconut source)
     def _choose(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #75 (line in Coconut source)
 
         _coconut_match_check_0 = False  # type: _coconut.bool  #75 (line in Coconut source)
@@ -222,7 +222,7 @@ else:  #75 (line in Coconut source)
                 offer = _coconut_match_set_name_offer  #80 (line in Coconut source)
                 rest = _coconut_match_set_name_rest  #80 (line in Coconut source)
                 if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_args[1], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[1], _coconut.list)) and (not _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_args[1], _coconut.str_like_types))):  #80 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _choose:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #80 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _choose\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #80 (line in Coconut source)
 
                 if offer.extName == b"x-webkit-deflate-frame":  #81 (line in Coconut source)
                     return _coconut_tail_call_of(Right)(([b"x-webkit-deflate-frame",], Just(ours)))  #82 (line in Coconut source)
@@ -243,7 +243,7 @@ else:  #75 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #75 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _choose:', _coconut_match_args, _coconut_match_kwargs)  #75 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _choose', _coconut_match_args, _coconut_match_kwargs)  #75 (line in Coconut source)
 
 
 
@@ -285,7 +285,7 @@ if TYPE_CHECKING:  #91 (line in Coconut source)
 
 else:  #91 (line in Coconut source)
     @_coconut_tco  #91 (line in Coconut source)
-    @_coconut_match_params('2 deflate, param', {"deflate": 'PermessageDeflate', "param": 'ExtensionParam', "return": 'Either[str, PermessageDeflate]'})  #92 (line in Coconut source)
+    @_coconut_match_params('2 deflate, param', {"deflate": 'PermessageDeflate', "param": 'ExtensionParam', "return": 'Either[str, PermessageDeflate]'})  #91 (line in Coconut source)
     def _with_param(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #91 (line in Coconut source)
 
         _coconut_match_check_1 = False  # type: _coconut.bool  #91 (line in Coconut source)
@@ -302,7 +302,7 @@ else:  #91 (line in Coconut source)
             if _coconut_match_check_1:  #96 (line in Coconut source)
                 deflate = _coconut_match_set_name_deflate  #96 (line in Coconut source)
                 if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #96 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _with_param:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #96 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _with_param\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #96 (line in Coconut source)
 
                 return _coconut_tail_call_of(Right)(  #96 (line in Coconut source)
                     deflate._replace(serverNoContextTakeover=True))  #97 (line in Coconut source)
@@ -320,7 +320,7 @@ else:  #91 (line in Coconut source)
                 if _coconut_match_check_1:  #99 (line in Coconut source)
                     deflate = _coconut_match_set_name_deflate  #99 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #99 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _with_param:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #99 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _with_param\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #99 (line in Coconut source)
 
                     return _coconut_tail_call_of(Right)(  #99 (line in Coconut source)
                         deflate._replace(clientNoContextTakeover=True))  #100 (line in Coconut source)
@@ -338,7 +338,7 @@ else:  #91 (line in Coconut source)
                     deflate = _coconut_match_set_name_deflate  #102 (line in Coconut source)
                     bits = _coconut_match_set_name_bits  #102 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #102 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _with_param:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #102 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _with_param\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #102 (line in Coconut source)
 
                     return _coconut_tail_call_of(fmap)(lambda n: deflate._replace(serverMaxWindowBits=n), _parse_window(bits))  #103 (line in Coconut source)
 
@@ -355,7 +355,7 @@ else:  #91 (line in Coconut source)
                     deflate = _coconut_match_set_name_deflate  #104 (line in Coconut source)
                     bits = _coconut_match_set_name_bits  #104 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #104 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _with_param:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #104 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _with_param\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #104 (line in Coconut source)
 
                     return _coconut_tail_call_of(fmap)(lambda n: deflate._replace(clientMaxWindowBits=n), _parse_window(bits))  #105 (line in Coconut source)
 
@@ -372,7 +372,7 @@ else:  #91 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #91 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _with_param:', _coconut_match_args, _coconut_match_kwargs)  #91 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _with_param', _coconut_match_args, _coconut_match_kwargs)  #91 (line in Coconut source)
 
 
 
@@ -404,7 +404,7 @@ if TYPE_CHECKING:  #109 (line in Coconut source)
         raise _coconut.NotImplementedError  #109 (line in Coconut source)
 else:  #109 (line in Coconut source)
     @_coconut_tco  #109 (line in Coconut source)
-    @_coconut_match_params('1 bits', {"bits": 'Maybe[bytes]', "return": 'Either[str, int]'})  #110 (line in Coconut source)
+    @_coconut_match_params('1 bits', {"bits": 'Maybe[bytes]', "return": 'Either[str, int]'})  #109 (line in Coconut source)
     def _parse_window(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #109 (line in Coconut source)
 
         _coconut_match_check_2 = False  # type: _coconut.bool  #109 (line in Coconut source)
@@ -444,7 +444,7 @@ else:  #109 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #109 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _parse_window:', _coconut_match_args, _coconut_match_kwargs)  #109 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _parse_window', _coconut_match_args, _coconut_match_kwargs)  #109 (line in Coconut source)
 
 
 
@@ -473,7 +473,7 @@ if TYPE_CHECKING:  #122 (line in Coconut source)
         raise _coconut.NotImplementedError  #122 (line in Coconut source)
 else:  #122 (line in Coconut source)
     @_coconut_tco  #122 (line in Coconut source)
-    @_coconut_match_params('2 limit, chosen', {"limit": 'SizeLimit', "chosen": '_Chosen', "return": 'Extension'})  #123 (line in Coconut source)
+    @_coconut_match_params('2 limit, chosen', {"limit": 'SizeLimit', "chosen": '_Chosen', "return": 'Extension'})  #122 (line in Coconut source)
     def _extension(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #122 (line in Coconut source)
 
         _coconut_match_check_3 = False  # type: _coconut.bool  #122 (line in Coconut source)
@@ -494,7 +494,7 @@ else:  #122 (line in Coconut source)
                 headers = _coconut_match_set_name_headers  #124 (line in Coconut source)
                 deflate = _coconut_match_set_name_deflate  #124 (line in Coconut source)
                 if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_12, _coconut.str_like_types)):  #124 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _extension:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #124 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _extension\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #124 (line in Coconut source)
 
                 return _coconut_tail_call_of(Extension)(  #124 (line in Coconut source)
                     [(mk(b"Sec-WebSocket-Extensions"), header) for header in headers],  #125 (line in Coconut source)
@@ -507,7 +507,7 @@ else:  #122 (line in Coconut source)
 
 
         if _coconut_match_check_3 is False:  #122 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _extension:', _coconut_match_args, _coconut_match_kwargs)  #122 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _extension', _coconut_match_args, _coconut_match_kwargs)  #122 (line in Coconut source)
 
 
 
@@ -582,7 +582,7 @@ else:  #145 (line in Coconut source)
 
 
         if _coconut_match_check_4 is False:  #145 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _reject:', _coconut_match_args, _coconut_match_kwargs)  #145 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _reject', _coconut_match_args, _coconut_match_kwargs)  #145 (line in Coconut source)
 
 
 
@@ -607,7 +607,7 @@ if TYPE_CHECKING:  #153 (line in Coconut source)
         raise _coconut.NotImplementedError  #153 (line in Coconut source)
 else:  #153 (line in Coconut source)
     @_coconut_tco  #153 (line in Coconut source)
-    @_coconut_match_params('1 message, payload', {"message": 'DataMessage', "payload": 'bytes', "return": 'DataMessage'})  #154 (line in Coconut source)
+    @_coconut_match_params('1 message, payload', {"message": 'DataMessage', "payload": 'bytes', "return": 'DataMessage'})  #153 (line in Coconut source)
     def _with_payload(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #153 (line in Coconut source)
 
         _coconut_match_check_5 = False  # type: _coconut.bool  #153 (line in Coconut source)
@@ -650,14 +650,14 @@ else:  #153 (line in Coconut source)
 
 
         if _coconut_match_check_5 is False:  #153 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _with_payload:', _coconut_match_args, _coconut_match_kwargs)  #153 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _with_payload', _coconut_match_args, _coconut_match_kwargs)  #153 (line in Coconut source)
 
 
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #159 (line in Coconut source)
 
-@_coconut_tco  #159 (line in Coconut source)
+@_coconut_tco  #160 (line in Coconut source)
 def _keeping(start: _coconut.typing.Callable[[], _coconut_typevar_A_0], takeover: bool) -> IO[IO[_coconut_typevar_A_0]]:  #159 (line in Coconut source)
     """What gives the state to go on with for each message: the same one, or a new one."""  #160 (line in Coconut source)
     if takeover:  #163 (line in Coconut source)
@@ -688,20 +688,22 @@ if TYPE_CHECKING:  #168 (line in Coconut source)
             return IO.__pure__(lambda message: IO(lambda: _reject(message)))  #174 (line in Coconut source)
         if _coconut.isinstance(deflate, Just):  #175 (line in Coconut source)
             _coconut_case_deflate_0 = _coconut.fields_of(Just)(deflate)[0]  #175 (line in Coconut source)
-            _coconut_where_start_0 = lambda: _zlib.compressobj(  #180 (line in Coconut source)
-                _coconut_case_deflate_0.pdCompressionLevel,  #181 (line in Coconut source)
-                _zlib.DEFLATED,  #182 (line in Coconut source)
-                _window(_coconut_case_deflate_0.serverMaxWindowBits))  #183 (line in Coconut source)
+            _coconut_where_start_0 = lambda: _zlib.compressobj(  #184 (line in Coconut source)
+                _coconut_case_deflate_0.pdCompressionLevel,  #185 (line in Coconut source)
+                _zlib.DEFLATED,  #186 (line in Coconut source)
+                _window(_coconut_case_deflate_0.serverMaxWindowBits))  #187 (line in Coconut source)
 
 
             return fmap(  #176 (line in Coconut source)
-                lambda compressor: (lambda message: (bind)(compressor, (lambda state: IO(lambda: _deflated(state, message))))),  #177 (line in Coconut source)
-                _keeping(_coconut_where_start_0, not _coconut_case_deflate_0.serverNoContextTakeover))  #178 (line in Coconut source)
+                lambda compressor:  #177 (line in Coconut source)
+                    (lambda message: (bind)(compressor,  #178 (line in Coconut source)
+                        (lambda state: IO(lambda: _deflated(state, message))))),  #179 (line in Coconut source)
+                _keeping(_coconut_where_start_0, not _coconut_case_deflate_0.serverNoContextTakeover))  #182 (line in Coconut source)
 
         raise _coconut.NotImplementedError  #168 (line in Coconut source)
 else:  #168 (line in Coconut source)
     @_coconut_tco  #168 (line in Coconut source)
-    @_coconut_match_params('1 deflate', {"deflate": 'Maybe[PermessageDeflate]', "return": 'IO[_coconut.typing.Callable[[Message], IO[Message]]]'})  #172 (line in Coconut source)
+    @_coconut_match_params('1 deflate', {"deflate": 'Maybe[PermessageDeflate]', "return": 'IO[_coconut.typing.Callable[[Message], IO[Message]]]'})  #168 (line in Coconut source)
     def makeMessageDeflater(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #168 (line in Coconut source)
         """
     makeMessageDeflater :: Maybe PermessageDeflate -> IO (Message -> IO Message)
@@ -736,273 +738,277 @@ else:  #168 (line in Coconut source)
             if _coconut_match_check_6:  #175 (line in Coconut source)
                 deflate = _coconut_match_set_name_deflate  #175 (line in Coconut source)
 
-                _coconut_where_start_0 = lambda: _zlib.compressobj(  #180 (line in Coconut source)
-                    deflate.pdCompressionLevel,  #181 (line in Coconut source)
-                    _zlib.DEFLATED,  #182 (line in Coconut source)
-                    _window(deflate.serverMaxWindowBits))  #183 (line in Coconut source)
+                _coconut_where_start_0 = lambda: _zlib.compressobj(  #184 (line in Coconut source)
+                    deflate.pdCompressionLevel,  #185 (line in Coconut source)
+                    _zlib.DEFLATED,  #186 (line in Coconut source)
+                    _window(deflate.serverMaxWindowBits))  #187 (line in Coconut source)
 
 
                 return _coconut_tail_call_of(fmap)(  #176 (line in Coconut source)
-                    lambda compressor: (lambda message: (bind)(compressor, (lambda state: IO(lambda: _deflated(state, message))))),  #177 (line in Coconut source)
-                    _keeping(_coconut_where_start_0, not deflate.serverNoContextTakeover))  #178 (line in Coconut source)
+                    lambda compressor:  #177 (line in Coconut source)
+                        (lambda message: (bind)(compressor,  #178 (line in Coconut source)
+                            (lambda state: IO(lambda: _deflated(state, message))))),  #179 (line in Coconut source)
+                    _keeping(_coconut_where_start_0, not deflate.serverNoContextTakeover))  #182 (line in Coconut source)
 
 
         if _coconut_match_check_6 is False:  #168 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def makeMessageDeflater:', _coconut_match_args, _coconut_match_kwargs)  #168 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def makeMessageDeflater', _coconut_match_args, _coconut_match_kwargs)  #168 (line in Coconut source)
 
 
 
 
-if TYPE_CHECKING:  #187 (line in Coconut source)
-    @_coconut_tco  #187 (line in Coconut source)
-    def _deflated(state: T.Any, message: Message) -> Message:  #187 (line in Coconut source)
+if TYPE_CHECKING:  #191 (line in Coconut source)
+    @_coconut_tco  #191 (line in Coconut source)
+    def _deflated(state: T.Any, message: Message) -> Message:  #191 (line in Coconut source)
 
-        _coconut_case_fields_8 = _coconut_match_fields(None, Data, 'Data', 4)  # type: _coconut_matched_fields  #189 (line in Coconut source)
-        if _coconut.isinstance(message, Data) and _coconut.bool():  #189 (line in Coconut source)
-            _coconut_case_item_9 = _coconut.fields_of(Data)(message)[1]  #189 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_9, _coconut.bool) and _coconut_case_item_9 is False  #189 (line in Coconut source)
-            _coconut_case_item_10 = _coconut.fields_of(Data)(message)[2]  #189 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_10, _coconut.bool) and _coconut_case_item_10 is False  #189 (line in Coconut source)
-            _coconut_case_item_11 = _coconut.fields_of(Data)(message)[3]  #189 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_11, _coconut.bool) and _coconut_case_item_11 is False  #189 (line in Coconut source)
-            _coconut_case_message_0 = _coconut.fields_of(Data)(message)[0]  #189 (line in Coconut source)
-            _coconut_where_squeezed_0 = state.compress(_coconut_case_message_0.payload) + state.flush(_zlib.Z_SYNC_FLUSH)  #191 (line in Coconut source)
-            return Data(_with_payload(_coconut_case_message_0, _coconut_where_squeezed_0.removesuffix(_TAIL)), True, False, False)  #190 (line in Coconut source)
+        _coconut_case_fields_8 = _coconut_match_fields(None, Data, 'Data', 4)  # type: _coconut_matched_fields  #193 (line in Coconut source)
+        if _coconut.isinstance(message, Data) and _coconut.bool():  #193 (line in Coconut source)
+            _coconut_case_item_9 = _coconut.fields_of(Data)(message)[1]  #193 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_9, _coconut.bool) and _coconut_case_item_9 is False  #193 (line in Coconut source)
+            _coconut_case_item_10 = _coconut.fields_of(Data)(message)[2]  #193 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_10, _coconut.bool) and _coconut_case_item_10 is False  #193 (line in Coconut source)
+            _coconut_case_item_11 = _coconut.fields_of(Data)(message)[3]  #193 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_11, _coconut.bool) and _coconut_case_item_11 is False  #193 (line in Coconut source)
+            _coconut_case_message_0 = _coconut.fields_of(Data)(message)[0]  #193 (line in Coconut source)
+            _coconut_where_squeezed_0 = state.compress(_coconut_case_message_0.payload) + state.flush(_zlib.Z_SYNC_FLUSH)  #197 (line in Coconut source)
+            return Data(  #194 (line in Coconut source)
+                _with_payload(_coconut_case_message_0, _coconut_where_squeezed_0.removesuffix(_TAIL)), True, False, False)  #195 (line in Coconut source)
 
-        return message  #192 (line in Coconut source)
-
-
-else:  #187 (line in Coconut source)
-    @_coconut_tco  #187 (line in Coconut source)
-    @_coconut_match_params('0 state, message', {"state": 'T.Any', "message": 'Message', "return": 'Message'})  #188 (line in Coconut source)
-    def _deflated(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #187 (line in Coconut source)
-
-        _coconut_match_check_7 = False  # type: _coconut.bool  #187 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #187 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #187 (line in Coconut source)
-        if not _coconut_match_check_7:  #189 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("state" not in _coconut_match_kwargs):  #189 (line in Coconut source)
-                _coconut_match_set_name_state = _coconut_match_args[0]  #189 (line in Coconut source)
-                _coconut_match_temp_26 = _coconut_match_args[1]  #189 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_26, Data):  #189 (line in Coconut source)
-                    _coconut_match_temp_27 = _coconut_match_fields(_coconut_match_temp_26, Data, 'Data', 4)  # type: _coconut_matched_fields  #189 (line in Coconut source)
-                    if (_coconut_match_temp_27 is not None) and (_coconut_match_temp_27[1] is False) and (_coconut_match_temp_27[2] is False) and (_coconut_match_temp_27[3] is False):  #189 (line in Coconut source)
-                        _coconut_match_set_name_message = _coconut_match_temp_27[0]  #189 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #189 (line in Coconut source)
-                            _coconut_match_check_7 = True  #189 (line in Coconut source)
-            if _coconut_match_check_7:  #189 (line in Coconut source)
-                state = _coconut_match_set_name_state  #189 (line in Coconut source)
-                message = _coconut_match_set_name_message  #189 (line in Coconut source)
-
-                _coconut_where_squeezed_0 = state.compress(message.payload) + state.flush(_zlib.Z_SYNC_FLUSH)  #191 (line in Coconut source)
-                return _coconut_tail_call_of(Data)(_with_payload(message, _coconut_where_squeezed_0.removesuffix(_TAIL)), True, False, False)  #190 (line in Coconut source)
+        return message  #198 (line in Coconut source)
 
 
-        if not _coconut_match_check_7:  #192 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("message" in _coconut_match_kwargs)):  #192 (line in Coconut source)
-                _coconut_match_temp_28 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("message")  #192 (line in Coconut source)
-                _coconut_match_set_name_message = _coconut_match_temp_28  #192 (line in Coconut source)
-                if not _coconut_match_kwargs:  #192 (line in Coconut source)
-                    _coconut_match_check_7 = True  #192 (line in Coconut source)
-            if _coconut_match_check_7:  #192 (line in Coconut source)
-                message = _coconut_match_set_name_message  #192 (line in Coconut source)
+else:  #191 (line in Coconut source)
+    @_coconut_tco  #191 (line in Coconut source)
+    @_coconut_match_params('0 state, message', {"state": 'T.Any', "message": 'Message', "return": 'Message'})  #191 (line in Coconut source)
+    def _deflated(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #191 (line in Coconut source)
 
-                return message  #192 (line in Coconut source)
+        _coconut_match_check_7 = False  # type: _coconut.bool  #191 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #191 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #191 (line in Coconut source)
+        if not _coconut_match_check_7:  #193 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("state" not in _coconut_match_kwargs):  #193 (line in Coconut source)
+                _coconut_match_set_name_state = _coconut_match_args[0]  #193 (line in Coconut source)
+                _coconut_match_temp_26 = _coconut_match_args[1]  #193 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_26, Data):  #193 (line in Coconut source)
+                    _coconut_match_temp_27 = _coconut_match_fields(_coconut_match_temp_26, Data, 'Data', 4)  # type: _coconut_matched_fields  #193 (line in Coconut source)
+                    if (_coconut_match_temp_27 is not None) and (_coconut_match_temp_27[1] is False) and (_coconut_match_temp_27[2] is False) and (_coconut_match_temp_27[3] is False):  #193 (line in Coconut source)
+                        _coconut_match_set_name_message = _coconut_match_temp_27[0]  #193 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #193 (line in Coconut source)
+                            _coconut_match_check_7 = True  #193 (line in Coconut source)
+            if _coconut_match_check_7:  #193 (line in Coconut source)
+                state = _coconut_match_set_name_state  #193 (line in Coconut source)
+                message = _coconut_match_set_name_message  #193 (line in Coconut source)
+
+                _coconut_where_squeezed_0 = state.compress(message.payload) + state.flush(_zlib.Z_SYNC_FLUSH)  #197 (line in Coconut source)
+                return _coconut_tail_call_of(Data)(  #194 (line in Coconut source)
+                    _with_payload(message, _coconut_where_squeezed_0.removesuffix(_TAIL)), True, False, False)  #195 (line in Coconut source)
 
 
+        if not _coconut_match_check_7:  #198 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("message" in _coconut_match_kwargs)):  #198 (line in Coconut source)
+                _coconut_match_temp_28 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("message")  #198 (line in Coconut source)
+                _coconut_match_set_name_message = _coconut_match_temp_28  #198 (line in Coconut source)
+                if not _coconut_match_kwargs:  #198 (line in Coconut source)
+                    _coconut_match_check_7 = True  #198 (line in Coconut source)
+            if _coconut_match_check_7:  #198 (line in Coconut source)
+                message = _coconut_match_set_name_message  #198 (line in Coconut source)
 
-        if _coconut_match_check_7 is False:  #187 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _deflated:', _coconut_match_args, _coconut_match_kwargs)  #187 (line in Coconut source)
+                return message  #198 (line in Coconut source)
 
 
 
+        if _coconut_match_check_7 is False:  #191 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _deflated', _coconut_match_args, _coconut_match_kwargs)  #191 (line in Coconut source)
 
-if TYPE_CHECKING:  #195 (line in Coconut source)
-    @_coconut_tco  #195 (line in Coconut source)
-    def makeMessageInflater(limit: SizeLimit, deflate: Maybe[PermessageDeflate]) -> IO[_coconut.typing.Callable[[Message], IO[Message]]]:  #195 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #201 (line in Coconut source)
+    @_coconut_tco  #201 (line in Coconut source)
+    def makeMessageInflater(limit: SizeLimit, deflate: Maybe[PermessageDeflate]) -> IO[_coconut.typing.Callable[[Message], IO[Message]]]:  #201 (line in Coconut source)
         """
     makeMessageInflater :: SizeLimit -> Maybe PermessageDeflate -> IO (Message -> IO Message)
     -- the inverse, which stops at a message that's too large when it's decompressed
-    """  #195 (line in Coconut source)
+    """  #201 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #195 (line in Coconut source)
-            if _coconut.isinstance(deflate, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(deflate, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #195 (line in Coconut source)
-                pass  #195 (line in Coconut source)
-            else:  #195 (line in Coconut source)
-                _coconut.match_must_be_total(deflate)  #195 (line in Coconut source)
-        _coconut_case_fields_9 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #204 (line in Coconut source)
-        _coconut_case_fields_10 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #205 (line in Coconut source)
-        _coconut_case_instance_2 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #204 (line in Coconut source)
-        if _coconut.is_instance(deflate, _coconut_case_instance_2):  #204 (line in Coconut source)
-            return IO.__pure__(lambda message: IO(lambda: _reject(message)))  #204 (line in Coconut source)
-        if _coconut.isinstance(deflate, Just):  #205 (line in Coconut source)
-            _coconut_case_deflate_1 = _coconut.fields_of(Just)(deflate)[0]  #205 (line in Coconut source)
-            return fmap(  #206 (line in Coconut source)
-                lambda decompressor:  #207 (line in Coconut source)
-                    (lambda message: (bind)(decompressor,  #208 (line in Coconut source)
-                        (lambda state: IO(lambda: _inflated(limit, state, message))))),  #209 (line in Coconut source)
-                _keeping(  #212 (line in Coconut source)
-                    lambda: _zlib.decompressobj(_window(_coconut_case_deflate_1.clientMaxWindowBits)),  #213 (line in Coconut source)
-                    not _coconut_case_deflate_1.clientNoContextTakeover))  #214 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #201 (line in Coconut source)
+            if _coconut.isinstance(deflate, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(deflate, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #201 (line in Coconut source)
+                pass  #201 (line in Coconut source)
+            else:  #201 (line in Coconut source)
+                _coconut.match_must_be_total(deflate)  #201 (line in Coconut source)
+        _coconut_case_fields_9 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #210 (line in Coconut source)
+        _coconut_case_fields_10 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #211 (line in Coconut source)
+        _coconut_case_instance_2 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #210 (line in Coconut source)
+        if _coconut.is_instance(deflate, _coconut_case_instance_2):  #210 (line in Coconut source)
+            return IO.__pure__(lambda message: IO(lambda: _reject(message)))  #210 (line in Coconut source)
+        if _coconut.isinstance(deflate, Just):  #211 (line in Coconut source)
+            _coconut_case_deflate_1 = _coconut.fields_of(Just)(deflate)[0]  #211 (line in Coconut source)
+            return fmap(  #212 (line in Coconut source)
+                lambda decompressor:  #213 (line in Coconut source)
+                    (lambda message: (bind)(decompressor,  #214 (line in Coconut source)
+                        (lambda state: IO(lambda: _inflated(limit, state, message))))),  #215 (line in Coconut source)
+                _keeping(  #218 (line in Coconut source)
+                    lambda: _zlib.decompressobj(_window(_coconut_case_deflate_1.clientMaxWindowBits)),  #219 (line in Coconut source)
+                    not _coconut_case_deflate_1.clientNoContextTakeover))  #220 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #195 (line in Coconut source)
-else:  #195 (line in Coconut source)
-    @_coconut_tco  #195 (line in Coconut source)
-    @_coconut_match_params('2 limit, deflate', {"limit": 'SizeLimit', "deflate": 'Maybe[PermessageDeflate]', "return": 'IO[_coconut.typing.Callable[[Message], IO[Message]]]'})  #199 (line in Coconut source)
-    def makeMessageInflater(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #195 (line in Coconut source)
+        raise _coconut.NotImplementedError  #201 (line in Coconut source)
+else:  #201 (line in Coconut source)
+    @_coconut_tco  #201 (line in Coconut source)
+    @_coconut_match_params('2 limit, deflate', {"limit": 'SizeLimit', "deflate": 'Maybe[PermessageDeflate]', "return": 'IO[_coconut.typing.Callable[[Message], IO[Message]]]'})  #201 (line in Coconut source)
+    def makeMessageInflater(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #201 (line in Coconut source)
         """
     makeMessageInflater :: SizeLimit -> Maybe PermessageDeflate -> IO (Message -> IO Message)
     -- the inverse, which stops at a message that's too large when it's decompressed
-    """  #195 (line in Coconut source)
+    """  #201 (line in Coconut source)
 
-        _coconut_match_check_8 = False  # type: _coconut.bool  #195 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #195 (line in Coconut source)
+        _coconut_match_check_8 = False  # type: _coconut.bool  #201 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #201 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #195 (line in Coconut source)
-        if not _coconut_match_check_8:  #204 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #204 (line in Coconut source)
-                _coconut_match_temp_29 = _coconut_match_args[1]  #204 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_29, Nothing):  #204 (line in Coconut source)
-                    _coconut_match_temp_30 = _coconut_match_fields(_coconut_match_temp_29, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #204 (line in Coconut source)
-                    if _coconut_match_temp_30 is not None:  #204 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #204 (line in Coconut source)
-                            _coconut_match_check_8 = True  #204 (line in Coconut source)
-            if _coconut_match_check_8:  #204 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #201 (line in Coconut source)
+        if not _coconut_match_check_8:  #210 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #210 (line in Coconut source)
+                _coconut_match_temp_29 = _coconut_match_args[1]  #210 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_29, Nothing):  #210 (line in Coconut source)
+                    _coconut_match_temp_30 = _coconut_match_fields(_coconut_match_temp_29, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #210 (line in Coconut source)
+                    if _coconut_match_temp_30 is not None:  #210 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #210 (line in Coconut source)
+                            _coconut_match_check_8 = True  #210 (line in Coconut source)
+            if _coconut_match_check_8:  #210 (line in Coconut source)
 
-                return _coconut_tail_call_of(IO.__pure__)(lambda message: IO(lambda: _reject(message)))  #204 (line in Coconut source)
+                return _coconut_tail_call_of(IO.__pure__)(lambda message: IO(lambda: _reject(message)))  #210 (line in Coconut source)
 
-        if not _coconut_match_check_8:  #205 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("limit" not in _coconut_match_kwargs):  #205 (line in Coconut source)
-                _coconut_match_set_name_limit = _coconut_match_args[0]  #205 (line in Coconut source)
-                _coconut_match_temp_31 = _coconut_match_args[1]  #205 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_31, Just):  #205 (line in Coconut source)
-                    _coconut_match_temp_32 = _coconut_match_fields(_coconut_match_temp_31, Just, 'Just', 1)  # type: _coconut_matched_fields  #205 (line in Coconut source)
-                    if _coconut_match_temp_32 is not None:  #205 (line in Coconut source)
-                        _coconut_match_set_name_deflate = _coconut_match_temp_32[0]  #205 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #205 (line in Coconut source)
-                            _coconut_match_check_8 = True  #205 (line in Coconut source)
-            if _coconut_match_check_8:  #205 (line in Coconut source)
-                limit = _coconut_match_set_name_limit  #205 (line in Coconut source)
-                deflate = _coconut_match_set_name_deflate  #205 (line in Coconut source)
+        if not _coconut_match_check_8:  #211 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("limit" not in _coconut_match_kwargs):  #211 (line in Coconut source)
+                _coconut_match_set_name_limit = _coconut_match_args[0]  #211 (line in Coconut source)
+                _coconut_match_temp_31 = _coconut_match_args[1]  #211 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_31, Just):  #211 (line in Coconut source)
+                    _coconut_match_temp_32 = _coconut_match_fields(_coconut_match_temp_31, Just, 'Just', 1)  # type: _coconut_matched_fields  #211 (line in Coconut source)
+                    if _coconut_match_temp_32 is not None:  #211 (line in Coconut source)
+                        _coconut_match_set_name_deflate = _coconut_match_temp_32[0]  #211 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #211 (line in Coconut source)
+                            _coconut_match_check_8 = True  #211 (line in Coconut source)
+            if _coconut_match_check_8:  #211 (line in Coconut source)
+                limit = _coconut_match_set_name_limit  #211 (line in Coconut source)
+                deflate = _coconut_match_set_name_deflate  #211 (line in Coconut source)
 
-                return _coconut_tail_call_of(fmap)(  #206 (line in Coconut source)
-                    lambda decompressor:  #207 (line in Coconut source)
-                        (lambda message: (bind)(decompressor,  #208 (line in Coconut source)
-                            (lambda state: IO(lambda: _inflated(limit, state, message))))),  #209 (line in Coconut source)
-                    _keeping(  #212 (line in Coconut source)
-                        lambda: _zlib.decompressobj(_window(deflate.clientMaxWindowBits)),  #213 (line in Coconut source)
-                        not deflate.clientNoContextTakeover))  #214 (line in Coconut source)
-
-
-
-        if _coconut_match_check_8 is False:  #195 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def makeMessageInflater:', _coconut_match_args, _coconut_match_kwargs)  #195 (line in Coconut source)
+                return _coconut_tail_call_of(fmap)(  #212 (line in Coconut source)
+                    lambda decompressor:  #213 (line in Coconut source)
+                        (lambda message: (bind)(decompressor,  #214 (line in Coconut source)
+                            (lambda state: IO(lambda: _inflated(limit, state, message))))),  #215 (line in Coconut source)
+                    _keeping(  #218 (line in Coconut source)
+                        lambda: _zlib.decompressobj(_window(deflate.clientMaxWindowBits)),  #219 (line in Coconut source)
+                        not deflate.clientNoContextTakeover))  #220 (line in Coconut source)
 
 
 
-
-if TYPE_CHECKING:  #219 (line in Coconut source)
-    @_coconut_tco  #219 (line in Coconut source)
-    def _inflated(limit: SizeLimit, state: T.Any, message: Message) -> Message:  #219 (line in Coconut source)
-
-        _coconut_case_fields_11 = _coconut_match_fields(None, Data, 'Data', 4)  # type: _coconut_matched_fields  #221 (line in Coconut source)
-        if _coconut.isinstance(message, Data) and _coconut.bool():  #221 (line in Coconut source)
-            _coconut_case_item_12 = _coconut.fields_of(Data)(message)[1]  #221 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_12, _coconut.bool) and _coconut_case_item_12 is True  #221 (line in Coconut source)
-            _coconut_case_message_1 = _coconut.fields_of(Data)(message)[0]  #221 (line in Coconut source)
-            rsv2 = _coconut.fields_of(Data)(message)[2]  #221 (line in Coconut source)
-            rsv3 = _coconut.fields_of(Data)(message)[3]  #221 (line in Coconut source)
-            return Data(  #222 (line in Coconut source)
-                _with_payload(_coconut_case_message_1, _inflate(limit, state, _coconut_case_message_1.payload + _TAIL)),  #223 (line in Coconut source)
-                False,  #224 (line in Coconut source)
-                rsv2,  #225 (line in Coconut source)
-                rsv3)  #226 (line in Coconut source)
-        return message  #228 (line in Coconut source)
-
-
-else:  #219 (line in Coconut source)
-    @_coconut_tco  #219 (line in Coconut source)
-    @_coconut_match_params('0 limit, state, message', {"limit": 'SizeLimit', "state": 'T.Any', "message": 'Message', "return": 'Message'})  #220 (line in Coconut source)
-    def _inflated(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #219 (line in Coconut source)
-
-        _coconut_match_check_9 = False  # type: _coconut.bool  #219 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #219 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #219 (line in Coconut source)
-        if not _coconut_match_check_9:  #221 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("limit" not in _coconut_match_kwargs) and ("state" not in _coconut_match_kwargs):  #221 (line in Coconut source)
-                _coconut_match_set_name_limit = _coconut_match_args[0]  #221 (line in Coconut source)
-                _coconut_match_set_name_state = _coconut_match_args[1]  #221 (line in Coconut source)
-                _coconut_match_temp_33 = _coconut_match_args[2]  #221 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_33, Data):  #221 (line in Coconut source)
-                    _coconut_match_temp_34 = _coconut_match_fields(_coconut_match_temp_33, Data, 'Data', 4)  # type: _coconut_matched_fields  #221 (line in Coconut source)
-                    if (_coconut_match_temp_34 is not None) and (_coconut_match_temp_34[1] is True):  #221 (line in Coconut source)
-                        _coconut_match_set_name_message = _coconut_match_temp_34[0]  #221 (line in Coconut source)
-                        _coconut_match_set_name_rsv2 = _coconut_match_temp_34[2]  #221 (line in Coconut source)
-                        _coconut_match_set_name_rsv3 = _coconut_match_temp_34[3]  #221 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #221 (line in Coconut source)
-                            _coconut_match_check_9 = True  #221 (line in Coconut source)
-            if _coconut_match_check_9:  #221 (line in Coconut source)
-                limit = _coconut_match_set_name_limit  #221 (line in Coconut source)
-                state = _coconut_match_set_name_state  #221 (line in Coconut source)
-                message = _coconut_match_set_name_message  #221 (line in Coconut source)
-                rsv2 = _coconut_match_set_name_rsv2  #221 (line in Coconut source)
-                rsv3 = _coconut_match_set_name_rsv3  #221 (line in Coconut source)
-
-                return _coconut_tail_call_of(Data)(  #222 (line in Coconut source)
-                    _with_payload(message, _inflate(limit, state, message.payload + _TAIL)),  #223 (line in Coconut source)
-                    False,  #224 (line in Coconut source)
-                    rsv2,  #225 (line in Coconut source)
-                    rsv3)  #226 (line in Coconut source)
-
-        if not _coconut_match_check_9:  #228 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("message" in _coconut_match_kwargs)):  #228 (line in Coconut source)
-                _coconut_match_temp_35 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("message")  #228 (line in Coconut source)
-                _coconut_match_set_name_message = _coconut_match_temp_35  #228 (line in Coconut source)
-                if not _coconut_match_kwargs:  #228 (line in Coconut source)
-                    _coconut_match_check_9 = True  #228 (line in Coconut source)
-            if _coconut_match_check_9:  #228 (line in Coconut source)
-                message = _coconut_match_set_name_message  #228 (line in Coconut source)
-
-                return message  #228 (line in Coconut source)
-
-
-
-        if _coconut_match_check_9 is False:  #219 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _inflated:', _coconut_match_args, _coconut_match_kwargs)  #219 (line in Coconut source)
+        if _coconut_match_check_8 is False:  #201 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def makeMessageInflater', _coconut_match_args, _coconut_match_kwargs)  #201 (line in Coconut source)
 
 
 
 
-def _inflate(limit: SizeLimit, state: T.Any, data: bytes) -> bytes:  #231 (line in Coconut source)
-    def step(at: _coconut.typing.Optional[(_coconut.typing.Tuple[bytes, int])]) -> _coconut.typing.Optional[(_coconut.typing.Tuple[bytes, _coconut.typing.Optional[(_coconut.typing.Tuple[bytes, int])]])]:  #232 (line in Coconut source)
-        if at is None:  #233 (line in Coconut source)
-            return None  #234 (line in Coconut source)
-        left, before = at  #235 (line in Coconut source)
-        piece = state.decompress(left, 65536)  #236 (line in Coconut source)
-        size = before + len(piece)  #237 (line in Coconut source)
-        if not atMostSizeLimit(size, limit):  #238 (line in Coconut source)
-            raise ParseException(f"Message of size {size} exceeded limit")  #239 (line in Coconut source)
+if TYPE_CHECKING:  #225 (line in Coconut source)
+    @_coconut_tco  #225 (line in Coconut source)
+    def _inflated(limit: SizeLimit, state: T.Any, message: Message) -> Message:  #225 (line in Coconut source)
+
+        _coconut_case_fields_11 = _coconut_match_fields(None, Data, 'Data', 4)  # type: _coconut_matched_fields  #227 (line in Coconut source)
+        if _coconut.isinstance(message, Data) and _coconut.bool():  #227 (line in Coconut source)
+            _coconut_case_item_12 = _coconut.fields_of(Data)(message)[1]  #227 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_12, _coconut.bool) and _coconut_case_item_12 is True  #227 (line in Coconut source)
+            _coconut_case_message_1 = _coconut.fields_of(Data)(message)[0]  #227 (line in Coconut source)
+            rsv2 = _coconut.fields_of(Data)(message)[2]  #227 (line in Coconut source)
+            rsv3 = _coconut.fields_of(Data)(message)[3]  #227 (line in Coconut source)
+            return Data(  #228 (line in Coconut source)
+                _with_payload(_coconut_case_message_1, _inflate(limit, state, _coconut_case_message_1.payload + _TAIL)),  #229 (line in Coconut source)
+                False,  #230 (line in Coconut source)
+                rsv2,  #231 (line in Coconut source)
+                rsv3)  #232 (line in Coconut source)
+        return message  #234 (line in Coconut source)
+
+
+else:  #225 (line in Coconut source)
+    @_coconut_tco  #225 (line in Coconut source)
+    @_coconut_match_params('0 limit, state, message', {"limit": 'SizeLimit', "state": 'T.Any', "message": 'Message', "return": 'Message'})  #225 (line in Coconut source)
+    def _inflated(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #225 (line in Coconut source)
+
+        _coconut_match_check_9 = False  # type: _coconut.bool  #225 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #225 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #225 (line in Coconut source)
+        if not _coconut_match_check_9:  #227 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("limit" not in _coconut_match_kwargs) and ("state" not in _coconut_match_kwargs):  #227 (line in Coconut source)
+                _coconut_match_set_name_limit = _coconut_match_args[0]  #227 (line in Coconut source)
+                _coconut_match_set_name_state = _coconut_match_args[1]  #227 (line in Coconut source)
+                _coconut_match_temp_33 = _coconut_match_args[2]  #227 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_33, Data):  #227 (line in Coconut source)
+                    _coconut_match_temp_34 = _coconut_match_fields(_coconut_match_temp_33, Data, 'Data', 4)  # type: _coconut_matched_fields  #227 (line in Coconut source)
+                    if (_coconut_match_temp_34 is not None) and (_coconut_match_temp_34[1] is True):  #227 (line in Coconut source)
+                        _coconut_match_set_name_message = _coconut_match_temp_34[0]  #227 (line in Coconut source)
+                        _coconut_match_set_name_rsv2 = _coconut_match_temp_34[2]  #227 (line in Coconut source)
+                        _coconut_match_set_name_rsv3 = _coconut_match_temp_34[3]  #227 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #227 (line in Coconut source)
+                            _coconut_match_check_9 = True  #227 (line in Coconut source)
+            if _coconut_match_check_9:  #227 (line in Coconut source)
+                limit = _coconut_match_set_name_limit  #227 (line in Coconut source)
+                state = _coconut_match_set_name_state  #227 (line in Coconut source)
+                message = _coconut_match_set_name_message  #227 (line in Coconut source)
+                rsv2 = _coconut_match_set_name_rsv2  #227 (line in Coconut source)
+                rsv3 = _coconut_match_set_name_rsv3  #227 (line in Coconut source)
+
+                return _coconut_tail_call_of(Data)(  #228 (line in Coconut source)
+                    _with_payload(message, _inflate(limit, state, message.payload + _TAIL)),  #229 (line in Coconut source)
+                    False,  #230 (line in Coconut source)
+                    rsv2,  #231 (line in Coconut source)
+                    rsv3)  #232 (line in Coconut source)
+
+        if not _coconut_match_check_9:  #234 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("message" in _coconut_match_kwargs)):  #234 (line in Coconut source)
+                _coconut_match_temp_35 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("message")  #234 (line in Coconut source)
+                _coconut_match_set_name_message = _coconut_match_temp_35  #234 (line in Coconut source)
+                if not _coconut_match_kwargs:  #234 (line in Coconut source)
+                    _coconut_match_check_9 = True  #234 (line in Coconut source)
+            if _coconut_match_check_9:  #234 (line in Coconut source)
+                message = _coconut_match_set_name_message  #234 (line in Coconut source)
+
+                return message  #234 (line in Coconut source)
+
+
+
+        if _coconut_match_check_9 is False:  #225 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _inflated', _coconut_match_args, _coconut_match_kwargs)  #225 (line in Coconut source)
+
+
+
+
+def _inflate(limit: SizeLimit, state: T.Any, data: bytes) -> bytes:  #237 (line in Coconut source)
+    def step(at: _coconut.typing.Optional[(_coconut.typing.Tuple[bytes, int])]) -> _coconut.typing.Optional[(_coconut.typing.Tuple[bytes, _coconut.typing.Optional[(_coconut.typing.Tuple[bytes, int])]])]:  #238 (line in Coconut source)
+        if at is None:  #239 (line in Coconut source)
+            return None  #240 (line in Coconut source)
+        left, before = at  #241 (line in Coconut source)
+        piece = state.decompress(left, 65536)  #242 (line in Coconut source)
+        size = before + len(piece)  #243 (line in Coconut source)
+        if not atMostSizeLimit(size, limit):  #244 (line in Coconut source)
+            raise ParseException(f"Message of size {size} exceeded limit")  #245 (line in Coconut source)
 # (there can be more to come even when there's none of the input left)
-        return (piece, (state.unconsumed_tail, size) if piece else None)  #241 (line in Coconut source)
+        return (piece, (state.unconsumed_tail, size) if piece else None)  #247 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"_coconut": lambda: _coconut, "bytes": lambda: bytes, "int": lambda: int})  #232 (line in Coconut source)
-
-
-    try:  #243 (line in Coconut source)
-        return b"".join(unfold(step, (data, 0)))  #244 (line in Coconut source)
-    except _zlib.error as err:  #245 (line in Coconut source)
-        raise CloseRequest(1002, str(err).encode()) from None  #246 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"_coconut": lambda: _coconut, "bytes": lambda: bytes, "int": lambda: int})  #238 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inflate)  #231 (line in Coconut source)
+    try:  #249 (line in Coconut source)
+        return b"".join(unfold(step, (data, 0)))  #250 (line in Coconut source)
+    except _zlib.error as err:  #251 (line in Coconut source)
+        raise CloseRequest(1002, str(err).encode()) from None  #252 (line in Coconut source)
 
 
-__all__ = [  #249 (line in Coconut source)
-    "PermessageDeflate",  #250 (line in Coconut source)
-    "defaultPermessageDeflate",  #251 (line in Coconut source)
-    "negotiateDeflate",  #252 (line in Coconut source)
-    "makeMessageDeflater",  #253 (line in Coconut source)
-    "makeMessageInflater"]  #254 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inflate)  #237 (line in Coconut source)
+
+
+__all__ = [  #255 (line in Coconut source)
+    "PermessageDeflate",  #256 (line in Coconut source)
+    "defaultPermessageDeflate",  #257 (line in Coconut source)
+    "negotiateDeflate",  #258 (line in Coconut source)
+    "makeMessageDeflater",  #259 (line in Coconut source)
+    "makeMessageInflater"]  #260 (line in Coconut source)

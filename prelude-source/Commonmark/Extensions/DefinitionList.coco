@@ -58,7 +58,11 @@ from prelude.Text.Parsec import (
 
 
 @overloaded
-def definitionList(tp: T.Any, spacing: ListSpacing, items: T.List[(T.Any; T.List[T.Any])]) -> T.Any =
+def definitionList(
+    tp: T.Any,
+    spacing: ListSpacing,
+    items: T.List[(T.Any; T.List[T.Any])],
+) -> T.Any =
     """
     definitionList :: HasDefinitionList il bl => ListSpacing -> [(il, [bl])] -> bl
     -- first, it's given the type of the result, which implements this with a
@@ -80,7 +84,10 @@ def _item(spacing: ListSpacing, term: Html, definitions: T.List[Html]) -> Html =
 @instance(Html)
 class _HtmlDefinitionList:
     @staticmethod
-    def __definitionList__(spacing: ListSpacing, items: T.List[(Html; T.List[Html])]) -> Html =
+    def __definitionList__(
+        spacing: ListSpacing,
+        items: T.List[(Html; T.List[Html])],
+    ) -> Html =
         htmlBlock(
             "dl", mconcat([htmlRaw("\n"), *(_item(spacing, *item) for item in items)])
         )
@@ -101,7 +108,9 @@ async def _render_list(node: BlockNode) -> BlockParser[T.Any]:
 
 
 def _list_end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode] =
-    defaultFinalizer(_with_data(node, blockData=LooseList() if loose else TightList()), parent) where:
+    defaultFinalizer(
+        _with_data(node, blockData=LooseList() if loose else TightList()), parent
+    ) where:
         loose = any(item.rootLabel.blockData == LooseList() for item in node.subForest)
 
 

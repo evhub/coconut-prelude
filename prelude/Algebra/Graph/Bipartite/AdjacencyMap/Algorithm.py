@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xca137173
+# __coconut_hash__ = 0x301b410d
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../../prelude-source/Algebra/Graph/Bipartite/AdjacencyMap/Algorithm.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -60,7 +60,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -129,7 +129,7 @@ else:  #32 (line in Coconut source)
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #35 (line in Coconut source)
 
-@_coconut_tco  #35 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
 def detectParts(g: _AM.AdjacencyMap[_coconut_typevar_A_1]) -> Either[T.List[_coconut_typevar_A_1], AdjacencyMap[_coconut_typevar_A_1, _coconut_typevar_A_1]]:  #35 (line in Coconut source)
     """
     detectParts :: Ord a => AM.AdjacencyMap a -> Either (OddCycle a) (AdjacencyMap a a)
@@ -240,7 +240,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(matching)  #81 (line in Coconut
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #86 (line in Coconut source)
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #86 (line in Coconut source)
 
-@_coconut_tco  #86 (line in Coconut source)
+@_coconut_tco  #87 (line in Coconut source)
 def _with_pair(m: Matching[_coconut_typevar_A_4, _coconut_typevar_B_2], pair: (_coconut.typing.Tuple[_coconut_typevar_A_4, _coconut_typevar_B_2])) -> Matching[_coconut_typevar_A_4, _coconut_typevar_B_2]:  #86 (line in Coconut source)
     x, y = pair  #87 (line in Coconut source)
     lefts = {a: b for a, b in m.pairOfLeft.items() if a != x and b != y} | {x: y}  #88 (line in Coconut source)
@@ -272,7 +272,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(matchingSize)  #97 (line in Coc
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #102 (line in Coconut source)
 _coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #102 (line in Coconut source)
 
-@_coconut_tco  #102 (line in Coconut source)
+@_coconut_tco  #103 (line in Coconut source)
 def maxMatching(g: AdjacencyMap[_coconut_typevar_A_6, _coconut_typevar_B_4]) -> Matching[_coconut_typevar_A_6, _coconut_typevar_B_4]:  #102 (line in Coconut source)
     """maxMatching :: (Ord a, Ord b) => AdjacencyMap a b -> Matching a b -- one of the largest"""  #103 (line in Coconut source)
     return _coconut_tail_call_of(_improved)(g, Matching(_coconut_frozendict(), _coconut_frozendict()))  #104 (line in Coconut source)
@@ -284,7 +284,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxMatching)  #102 (line in Coc
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #107 (line in Coconut source)
 _coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #107 (line in Coconut source)
 
-@_coconut_tco  #107 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
 def _improved(g: AdjacencyMap[_coconut_typevar_A_7, _coconut_typevar_B_5], m: Matching[_coconut_typevar_A_7, _coconut_typevar_B_5]) -> Matching[_coconut_typevar_A_7, _coconut_typevar_B_5]:  #107 (line in Coconut source)
     """Adds pairs to a matching until it's as large as it can be."""  #108 (line in Coconut source)
 # which left vertex each right one was reached from, and which unmatched one each left one was
@@ -356,149 +356,156 @@ else:  #150 (line in Coconut source)
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #153 (line in Coconut source)
 _coconut_typevar_B_8 = _coconut.typing.TypeVar("_coconut_typevar_B_8", infer_variance=True)  #153 (line in Coconut source)
 
-def isVertexCoverOf(cover: (_coconut.typing.Tuple[T.AbstractSet[_coconut_typevar_A_10], T.AbstractSet[_coconut_typevar_B_8]]), g: AdjacencyMap[_coconut_typevar_A_10, _coconut_typevar_B_8]) -> bool:  #153 (line in Coconut source)
-    """isVertexCoverOf :: (Ord a, Ord b) => (Set a, Set b) -> AdjacencyMap a b -> Bool -- whether every edge is at one of these"""  #154 (line in Coconut source)
-    xs, ys = cover  #155 (line in Coconut source)
-    return (  #156 (line in Coconut source)
-        xs <= leftVertexSet(g)  #157 (line in Coconut source)
-        and ys <= rightVertexSet(g)  #158 (line in Coconut source)
-        and all((x in xs or y in ys for x, y in edgeList(g))))  #159 (line in Coconut source)
+def isVertexCoverOf(  #153 (line in Coconut source)
+    cover: (_coconut.typing.Tuple[T.AbstractSet[_coconut_typevar_A_10], T.AbstractSet[_coconut_typevar_B_8]]),  #154 (line in Coconut source)
+    g: AdjacencyMap[_coconut_typevar_A_10, _coconut_typevar_B_8]  #155 (line in Coconut source)
+    ) -> bool:  #156 (line in Coconut source)
+    """isVertexCoverOf :: (Ord a, Ord b) => (Set a, Set b) -> AdjacencyMap a b -> Bool -- whether every edge is at one of these"""  #157 (line in Coconut source)
+    xs, ys = cover  #158 (line in Coconut source)
+    return (  #159 (line in Coconut source)
+        xs <= leftVertexSet(g)  #160 (line in Coconut source)
+        and ys <= rightVertexSet(g)  #161 (line in Coconut source)
+        and all((x in xs or y in ys for x, y in edgeList(g))))  #162 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isVertexCoverOf)  #153 (line in Coconut source)
 
 
-def vertexCoverSize(cover: (_coconut.typing.Tuple[T.AbstractSet[T.Any], T.AbstractSet[T.Any]])) -> int:  #163 (line in Coconut source)
-    """vertexCoverSize :: VertexCover a b -> Int"""  #164 (line in Coconut source)
-    return sum(map(len, cover))  #165 (line in Coconut source)
+def vertexCoverSize(cover: (_coconut.typing.Tuple[T.AbstractSet[T.Any], T.AbstractSet[T.Any]])) -> int:  #166 (line in Coconut source)
+    """vertexCoverSize :: VertexCover a b -> Int"""  #167 (line in Coconut source)
+    return sum(map(len, cover))  #168 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertexCoverSize)  #163 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertexCoverSize)  #166 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #168 (line in Coconut source)
-_coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #168 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #171 (line in Coconut source)
+_coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #171 (line in Coconut source)
 
-def minVertexCover(g: AdjacencyMap[_coconut_typevar_A_11, _coconut_typevar_B_9]) -> (_coconut.typing.Tuple[T.FrozenSet[_coconut_typevar_A_11], T.FrozenSet[_coconut_typevar_B_9]]):  #168 (line in Coconut source)
-    """minVertexCover :: (Ord a, Ord b) => AdjacencyMap a b -> VertexCover a b -- as large as maxMatching"""  #169 (line in Coconut source)
-    return augmentingPath(maxMatching(g), g).x  # type: ignore  #170 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minVertexCover)  #168 (line in Coconut source)
+def minVertexCover(g: AdjacencyMap[_coconut_typevar_A_11, _coconut_typevar_B_9]) -> (_coconut.typing.Tuple[T.FrozenSet[_coconut_typevar_A_11], T.FrozenSet[_coconut_typevar_B_9]]):  #171 (line in Coconut source)
+    """minVertexCover :: (Ord a, Ord b) => AdjacencyMap a b -> VertexCover a b -- as large as maxMatching"""  #172 (line in Coconut source)
+    return augmentingPath(maxMatching(g), g).x  # type: ignore  #173 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #173 (line in Coconut source)
-_coconut_typevar_B_10 = _coconut.typing.TypeVar("_coconut_typevar_B_10", infer_variance=True)  #173 (line in Coconut source)
-
-def isIndependentSetOf(chosen: (_coconut.typing.Tuple[T.AbstractSet[_coconut_typevar_A_12], T.AbstractSet[_coconut_typevar_B_10]]), g: AdjacencyMap[_coconut_typevar_A_12, _coconut_typevar_B_10]) -> bool:  #173 (line in Coconut source)
-    """isIndependentSetOf :: (Ord a, Ord b) => (Set a, Set b) -> AdjacencyMap a b -> Bool -- whether there's no edge between these"""  #174 (line in Coconut source)
-    xs, ys = chosen  #175 (line in Coconut source)
-    return (  #176 (line in Coconut source)
-        xs <= leftVertexSet(g)  #177 (line in Coconut source)
-        and ys <= rightVertexSet(g)  #178 (line in Coconut source)
-        and not any((x in xs and y in ys for x, y in edgeList(g))))  #179 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minVertexCover)  #171 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isIndependentSetOf)  #173 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #176 (line in Coconut source)
+_coconut_typevar_B_10 = _coconut.typing.TypeVar("_coconut_typevar_B_10", infer_variance=True)  #176 (line in Coconut source)
+
+def isIndependentSetOf(  #176 (line in Coconut source)
+    chosen: (_coconut.typing.Tuple[T.AbstractSet[_coconut_typevar_A_12], T.AbstractSet[_coconut_typevar_B_10]]),  #177 (line in Coconut source)
+    g: AdjacencyMap[_coconut_typevar_A_12, _coconut_typevar_B_10]  #178 (line in Coconut source)
+    ) -> bool:  #179 (line in Coconut source)
+    """isIndependentSetOf :: (Ord a, Ord b) => (Set a, Set b) -> AdjacencyMap a b -> Bool -- whether there's no edge between these"""  #180 (line in Coconut source)
+    xs, ys = chosen  #181 (line in Coconut source)
+    return (  #182 (line in Coconut source)
+        xs <= leftVertexSet(g)  #183 (line in Coconut source)
+        and ys <= rightVertexSet(g)  #184 (line in Coconut source)
+        and not any((x in xs and y in ys for x, y in edgeList(g))))  #185 (line in Coconut source)
 
 
-def independentSetSize(chosen: (_coconut.typing.Tuple[T.AbstractSet[T.Any], T.AbstractSet[T.Any]])) -> int:  #183 (line in Coconut source)
-    """independentSetSize :: IndependentSet a b -> Int"""  #184 (line in Coconut source)
-    return sum(map(len, chosen))  #185 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isIndependentSetOf)  #176 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(independentSetSize)  #183 (line in Coconut source)
+def independentSetSize(chosen: (_coconut.typing.Tuple[T.AbstractSet[T.Any], T.AbstractSet[T.Any]])) -> int:  #189 (line in Coconut source)
+    """independentSetSize :: IndependentSet a b -> Int"""  #190 (line in Coconut source)
+    return sum(map(len, chosen))  #191 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #188 (line in Coconut source)
-_coconut_typevar_B_11 = _coconut.typing.TypeVar("_coconut_typevar_B_11", infer_variance=True)  #188 (line in Coconut source)
-
-def maxIndependentSet(g: AdjacencyMap[_coconut_typevar_A_13, _coconut_typevar_B_11]) -> (_coconut.typing.Tuple[T.FrozenSet[_coconut_typevar_A_13], T.FrozenSet[_coconut_typevar_B_11]]):  #188 (line in Coconut source)
-    """maxIndependentSet :: (Ord a, Ord b) => AdjacencyMap a b -> IndependentSet a b"""  #189 (line in Coconut source)
-    xs, ys = minVertexCover(g)  #190 (line in Coconut source)
-    return (leftVertexSet(g) - xs, rightVertexSet(g) - ys)  #191 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(independentSetSize)  #189 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxIndependentSet)  #188 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #194 (line in Coconut source)
+_coconut_typevar_B_11 = _coconut.typing.TypeVar("_coconut_typevar_B_11", infer_variance=True)  #194 (line in Coconut source)
+
+def maxIndependentSet(g: AdjacencyMap[_coconut_typevar_A_13, _coconut_typevar_B_11]) -> (_coconut.typing.Tuple[T.FrozenSet[_coconut_typevar_A_13], T.FrozenSet[_coconut_typevar_B_11]]):  #194 (line in Coconut source)
+    """maxIndependentSet :: (Ord a, Ord b) => AdjacencyMap a b -> IndependentSet a b"""  #195 (line in Coconut source)
+    xs, ys = minVertexCover(g)  #196 (line in Coconut source)
+    return (leftVertexSet(g) - xs, rightVertexSet(g) - ys)  #197 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #194 (line in Coconut source)
-_coconut_typevar_B_12 = _coconut.typing.TypeVar("_coconut_typevar_B_12", infer_variance=True)  #194 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxIndependentSet)  #194 (line in Coconut source)
 
-@_coconut_tco  #194 (line in Coconut source)
-def augmentingPath(  #194 (line in Coconut source)
-    m: Matching[_coconut_typevar_A_14, _coconut_typevar_B_12], g: AdjacencyMap[_coconut_typevar_A_14, _coconut_typevar_B_12]  #195 (line in Coconut source)
-    ) -> Either[(_coconut.typing.Tuple[T.FrozenSet[_coconut_typevar_A_14], T.FrozenSet[_coconut_typevar_B_12]]), T.List[_coconut.typing.Union[_coconut_typevar_A_14, _coconut_typevar_B_12]]]:  #196 (line in Coconut source)
+
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #200 (line in Coconut source)
+_coconut_typevar_B_12 = _coconut.typing.TypeVar("_coconut_typevar_B_12", infer_variance=True)  #200 (line in Coconut source)
+
+@_coconut_tco  #209 (line in Coconut source)
+def augmentingPath(  #200 (line in Coconut source)
+    m: Matching[_coconut_typevar_A_14, _coconut_typevar_B_12],  #201 (line in Coconut source)
+    g: AdjacencyMap[_coconut_typevar_A_14, _coconut_typevar_B_12]  #202 (line in Coconut source)
+    ) -> Either[(_coconut.typing.Tuple[T.FrozenSet[_coconut_typevar_A_14], T.FrozenSet[_coconut_typevar_B_12]]), T.List[_coconut.typing.Union[_coconut_typevar_A_14, _coconut_typevar_B_12]]]:  #203 (line in Coconut source)
     """
     augmentingPath :: (Ord a, Ord b) => Matching a b -> AdjacencyMap a b -> Either (VertexCover a b) (List a b)
     -- a path from an unmatched vertex to another, of edges that are and
     --  aren't in the matching by turns, so there's a larger one; or, if
     --  there's none, a vertex cover of the same size, which proves it
-    """  #202 (line in Coconut source)
-    seen_left: T.Set[_coconut_typevar_A_14] = set()  #203 (line in Coconut source)
-    seen_right: T.Set[_coconut_typevar_B_12] = set()  #204 (line in Coconut source)
+    """  #209 (line in Coconut source)
+    seen_left: T.Set[_coconut_typevar_A_14] = set()  #210 (line in Coconut source)
+    seen_right: T.Set[_coconut_typevar_B_12] = set()  #211 (line in Coconut source)
 
-    def visit(x: _coconut_typevar_A_14, way: T.Any, rest: T.Any) -> T.Any:  #206 (line in Coconut source)
-        """Goes on to everything next to a left vertex."""  #207 (line in Coconut source)
-        if not _is_new(seen_left, x):  #208 (line in Coconut source)
-            return rest  #209 (line in Coconut source)
-        return reduce(lambda below, y: ((y, (y, (x, way))), below), reversed(sorted(g.leftAdjacencyMap[x])), rest)  # type: ignore  #210 (line in Coconut source)
+    def visit(x: _coconut_typevar_A_14, way: T.Any, rest: T.Any) -> T.Any:  #213 (line in Coconut source)
+        """Goes on to everything next to a left vertex."""  #214 (line in Coconut source)
+        if not _is_new(seen_left, x):  #215 (line in Coconut source)
+            return rest  #216 (line in Coconut source)
+        return reduce(lambda below, y: ((y, (y, (x, way))), below), reversed(sorted(g.leftAdjacencyMap[x])), rest)  # type: ignore  #217 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(visit, None, lambda: {"_coconut_typevar_A_14": lambda: _coconut_typevar_A_14, "T": lambda: T})  #206 (line in Coconut source)
-
-
-    def step(stack: T.Any) -> _coconut.typing.Optional[(_coconut.typing.Tuple[T.Any, T.Any])]:  #214 (line in Coconut source)
-        if not stack:  #215 (line in Coconut source)
-            return None  #216 (line in Coconut source)
-        (y, way), rest = stack  #217 (line in Coconut source)
-        _is_new(seen_right, y)  #218 (line in Coconut source)
-        if y not in m.pairOfRight:  #219 (line in Coconut source)
-            return (way, rest)  #220 (line in Coconut source)
-        return ((), visit(m.pairOfRight[y], way, rest))  #221 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut})  #214 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(visit, None, lambda: {"_coconut_typevar_A_14": lambda: _coconut_typevar_A_14, "T": lambda: T})  #213 (line in Coconut source)
 
 
-    def search(x: _coconut_typevar_A_14) -> T.Any:  #223 (line in Coconut source)
-        return next(filter(None, unfold(step, visit(x, (), ()))), ())  #223 (line in Coconut source)
+    def step(stack: T.Any) -> _coconut.typing.Optional[(_coconut.typing.Tuple[T.Any, T.Any])]:  #221 (line in Coconut source)
+        if not stack:  #222 (line in Coconut source)
+            return None  #223 (line in Coconut source)
+        (y, way), rest = stack  #224 (line in Coconut source)
+        _is_new(seen_right, y)  #225 (line in Coconut source)
+        if y not in m.pairOfRight:  #226 (line in Coconut source)
+            return (way, rest)  #227 (line in Coconut source)
+        return ((), visit(m.pairOfRight[y], way, rest))  #228 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(search, None, lambda: {"_coconut_typevar_A_14": lambda: _coconut_typevar_A_14, "T": lambda: T})  #223 (line in Coconut source)
-
-
-    found = next(  #225 (line in Coconut source)
-        filter(  #226 (line in Coconut source)
-            None, map(search, (x for x in leftVertexList(g) if x not in m.pairOfLeft))), ())  #227 (line in Coconut source)
-    if found:  #233 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(_unlinked(found))  #232 (line in Coconut source)
-    return _coconut_tail_call_of(Left)((leftVertexSet(g) - seen_left, frozenset(seen_right)))  #234 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut})  #221 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(augmentingPath)  #194 (line in Coconut source)
+    def search(x: _coconut_typevar_A_14) -> T.Any:  #230 (line in Coconut source)
+        return next(filter(None, unfold(step, visit(x, (), ()))), ())  #230 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(search, None, lambda: {"_coconut_typevar_A_14": lambda: _coconut_typevar_A_14, "T": lambda: T})  #230 (line in Coconut source)
 
 
-def consistentMatching(m: Matching[T.Any, T.Any]) -> bool:  #238 (line in Coconut source)
-    """consistentMatching :: (Ord a, Ord b) => Matching a b -> Bool -- whether both maps have the same pairs"""  #239 (line in Coconut source)
-    return m.pairOfLeft == {x: y for y, x in m.pairOfRight.items()}  #240 (line in Coconut source)
+    found = next(  #232 (line in Coconut source)
+        filter(  #233 (line in Coconut source)
+            None, map(search, (x for x in leftVertexList(g) if x not in m.pairOfLeft))), ())  #234 (line in Coconut source)
+    if found:  #240 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(_unlinked(found))  #239 (line in Coconut source)
+    return _coconut_tail_call_of(Left)((leftVertexSet(g) - seen_left, frozenset(seen_right)))  #241 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(consistentMatching)  #238 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(augmentingPath)  #200 (line in Coconut source)
 
 
-__all__ = [  #243 (line in Coconut source)
-    "detectParts",  #244 (line in Coconut source)
-    "Matching",  #245 (line in Coconut source)
-    "matching",  #246 (line in Coconut source)
-    "isMatchingOf",  #247 (line in Coconut source)
-    "matchingSize",  #248 (line in Coconut source)
-    "maxMatching",  #249 (line in Coconut source)
-    "isVertexCoverOf",  #250 (line in Coconut source)
-    "vertexCoverSize",  #251 (line in Coconut source)
-    "minVertexCover",  #252 (line in Coconut source)
-    "isIndependentSetOf",  #253 (line in Coconut source)
-    "independentSetSize",  #254 (line in Coconut source)
-    "maxIndependentSet",  #255 (line in Coconut source)
-    "augmentingPath",  #256 (line in Coconut source)
-    "consistentMatching",  #257 (line in Coconut source)
-    "OddCycle",  #258 (line in Coconut source)
-    "VertexCover",  #259 (line in Coconut source)
-    "IndependentSet"]  #260 (line in Coconut source)
+def consistentMatching(m: Matching[T.Any, T.Any]) -> bool:  #245 (line in Coconut source)
+    """consistentMatching :: (Ord a, Ord b) => Matching a b -> Bool -- whether both maps have the same pairs"""  #246 (line in Coconut source)
+    return m.pairOfLeft == {x: y for y, x in m.pairOfRight.items()}  #247 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(consistentMatching)  #245 (line in Coconut source)
+
+
+__all__ = [  #250 (line in Coconut source)
+    "detectParts",  #251 (line in Coconut source)
+    "Matching",  #252 (line in Coconut source)
+    "matching",  #253 (line in Coconut source)
+    "isMatchingOf",  #254 (line in Coconut source)
+    "matchingSize",  #255 (line in Coconut source)
+    "maxMatching",  #256 (line in Coconut source)
+    "isVertexCoverOf",  #257 (line in Coconut source)
+    "vertexCoverSize",  #258 (line in Coconut source)
+    "minVertexCover",  #259 (line in Coconut source)
+    "isIndependentSetOf",  #260 (line in Coconut source)
+    "independentSetSize",  #261 (line in Coconut source)
+    "maxIndependentSet",  #262 (line in Coconut source)
+    "augmentingPath",  #263 (line in Coconut source)
+    "consistentMatching",  #264 (line in Coconut source)
+    "OddCycle",  #265 (line in Coconut source)
+    "VertexCover",  #266 (line in Coconut source)
+    "IndependentSet"]  #267 (line in Coconut source)

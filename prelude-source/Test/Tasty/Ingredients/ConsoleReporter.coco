@@ -317,10 +317,16 @@ def buildTestOutput(colors: bool, options: OptionSet, tree: TestTree) -> TestOut
     """
     foldTestTree0(level => Skip(), trivialFold._replace(
         foldSingle=(_options, name, _test) => _test_output$(
-            colors, tricks, lookupOption(MinDurationToReport, options).minDurationMicros, width, name
+            colors,
+            tricks,
+            lookupOption(MinDurationToReport, options).minDurationMicros,
+            width,
+            name,
         ),
         foldGroup=(_options, name, outputs) => level => PrintHeading(
-            name, _write(f"{_indent(level)}{name}\n"), reduce(mappend, [f(level + 1) for f in outputs], Skip())
+            name,
+            _write(f"{_indent(level)}{name}\n"),
+            reduce(mappend, [f(level + 1) for f in outputs], Skip()),
         ),
     ), options, tree)(0) where:
         tricks = lookupOption(AnsiTricks, options).getAnsiTricks
@@ -446,7 +452,9 @@ data _Printing(run: IO[T.Any], hasTests: bool = True):
 def _console_output(output: TestOutput, statuses: StatusMap) -> IO[T.Any] =
     foldTestOutput(
         (_, start, result, end) => _Printing(start `seqM` result `bind` end),
-        (_, heading, body) => _Printing(heading `seqM` body.run, True) if body.hasTests else nothing_printed,
+        (_, heading, body) => _Printing(
+            heading `seqM` body.run, True
+        ) if body.hasTests else nothing_printed,
         nothing_printed, output, statuses,
     ).run where:
         nothing_printed = _Printing(IO.__pure__(()), False)
@@ -638,7 +646,9 @@ def _with_pattern(
 ) -> Result =
     """A failure, with a pattern that selects only that test (if there are others)."""
     result if resultSuccessful(result) or len(tests) == 1 else result._replace(
-        resultDescription=f"{result.resultDescription}\nUse -p '{quoted}' to rerun this test only.".lstrip("\n")
+        resultDescription=f"{result.resultDescription}\nUse -p '{quoted}' to rerun this test only.".lstrip(
+            "\n"
+        )
     ) where:
         only = _narrowed(
             [test for test in tests if names[0] in test], names[0], names[1:]

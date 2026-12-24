@@ -245,7 +245,9 @@ def det44(m: M44[T.Any]) -> T.Any =
     """
     det44 :: Num a => M44 a -> a
     """
-    s[0] * c[5] - s[1] * c[4] + s[2] * c[3] + s[3] * c[2] - s[4] * c[1] + s[5] * c[0] where:
+    (
+        s[0] * c[5] - s[1] * c[4] + s[2] * c[3] + s[3] * c[2] - s[4] * c[1] + s[5] * c[0]
+    ) where:
         s, c = _minors(m.x, m.y), _minors(m.z, m.w)
 
 
@@ -402,7 +404,11 @@ def backwardSub(m: T.Any, v: T.Any) -> T.Any =
 
 def _backward(rows: _Rows, v: T.List[T.Any]) -> T.List[T.Any] =
     reduce(
-        (def (xs, (i, y)) => [(y - sum(map((*), rows[i][i + 1 :], xs))) / rows[i][i], *xs]),
+        (
+            def (xs, (i, y)) => [
+                (y - sum(map((*), rows[i][i + 1 :], xs))) / rows[i][i], *xs
+            ]
+        ),
         reversed(list(enumerate(v))),
         [],
     )
@@ -437,7 +443,9 @@ def luDet(m: T.Any) -> T.Any =
     luDet :: (Num a, Fractional a, ...) => m (m a) -> a
     -- the determinant
     """
-    reduce((*), [l[i] for l, i in zip(parts.lower, parts.order)], _sign(parts.order)) where:
+    reduce(
+        (*), [l[i] for l, i in zip(parts.lower, parts.order)], _sign(parts.order)
+    ) where:
         parts = _decompose(_rows(m), pivoting=True)
 
 

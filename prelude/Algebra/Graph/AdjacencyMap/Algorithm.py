@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5be102f2
+# __coconut_hash__ = 0xad68e2ea
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Algebra/Graph/AdjacencyMap/Algorithm.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -59,7 +59,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -331,7 +331,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unlinked)  #88 (line in Coconu
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #92 (line in Coconut source)
 
-@_coconut_tco  #92 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
 def bfsForest(g: AdjacencyMap[_coconut_typevar_A_1], xs: _coconut.typing.Iterable[_coconut_typevar_A_1]) -> T.List[Node[_coconut_typevar_A_1]]:  #92 (line in Coconut source)
     """bfsForest :: Ord a => AdjacencyMap a -> [a] -> Forest a -- of what's reached, by the shortest ways there"""  #93 (line in Coconut source)
     return _coconut_tail_call_of(_planted)(_levels(g, xs))  #94 (line in Coconut source)
@@ -350,218 +350,221 @@ def _planted(levels: T.List[T.List[(_coconut.typing.Tuple[T.Any, T.List[T.Any]])
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_planted)  #97 (line in Coconut source)
 
 
-def _levels(g: AdjacencyMap[T.Any], xs: _coconut.typing.Iterable[T.Any]) -> T.List[T.List[(_coconut.typing.Tuple[T.Any, T.List[T.Any]])]]:  #106 (line in Coconut source)
-    """The vertices at each distance, with those that are found from each."""  #107 (line in Coconut source)
-    seen: T.Set[T.Any] = set()  #108 (line in Coconut source)
-    next_to = _next_to(g)  #109 (line in Coconut source)
+def _levels(  #106 (line in Coconut source)
+    g: AdjacencyMap[T.Any],  #107 (line in Coconut source)
+    xs: _coconut.typing.Iterable[T.Any]  #108 (line in Coconut source)
+    ) -> T.List[T.List[(_coconut.typing.Tuple[T.Any, T.List[T.Any]])]]:  #109 (line in Coconut source)
+    """The vertices at each distance, with those that are found from each."""  #110 (line in Coconut source)
+    seen: T.Set[T.Any] = set()  #111 (line in Coconut source)
+    next_to = _next_to(g)  #112 (line in Coconut source)
 
-    def found(ys: _coconut.typing.Iterable[T.Any]) -> T.List[T.Any]:  #111 (line in Coconut source)
-        return [y for y in ys if _is_new(seen, y)]  #111 (line in Coconut source)
+    def found(ys: _coconut.typing.Iterable[T.Any]) -> T.List[T.Any]:  #114 (line in Coconut source)
+        return [y for y in ys if _is_new(seen, y)]  #114 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(found, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T})  #111 (line in Coconut source)
-
-
-    def spread(ys: _coconut.typing.Iterable[T.Any]) -> T.List[(_coconut.typing.Tuple[T.Any, T.List[T.Any]])]:  #113 (line in Coconut source)
-        return [(y, found(next_to(y))) for y in ys]  #113 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(spread, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T})  #113 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(found, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T})  #114 (line in Coconut source)
 
 
-    return list(  #115 (line in Coconut source)
-        takewhile(  #116 (line in Coconut source)
-            bool,  #117 (line in Coconut source)
-            iterate(  #118 (line in Coconut source)
-                lambda level: spread(flatten((ys for _, ys in level))),  #119 (line in Coconut source)
-                spread(found(_in(g, xs))))))  #120 (line in Coconut source)
+    def spread(ys: _coconut.typing.Iterable[T.Any]) -> T.List[(_coconut.typing.Tuple[T.Any, T.List[T.Any]])]:  #116 (line in Coconut source)
+        return [(y, found(next_to(y))) for y in ys]  #117 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(spread, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T})  #116 (line in Coconut source)
+
+
+    return list(  #120 (line in Coconut source)
+        takewhile(  #121 (line in Coconut source)
+            bool,  #122 (line in Coconut source)
+            iterate(  #123 (line in Coconut source)
+                lambda level: spread(flatten((ys for _, ys in level))),  #124 (line in Coconut source)
+                spread(found(_in(g, xs))))))  #125 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_levels)  #106 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #126 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #131 (line in Coconut source)
 
-def bfs(g: AdjacencyMap[_coconut_typevar_A_2], xs: _coconut.typing.Iterable[_coconut_typevar_A_2]) -> T.List[T.List[_coconut_typevar_A_2]]:  #126 (line in Coconut source)
-    """bfs :: Ord a => AdjacencyMap a -> [a] -> [[a]] -- what's at each distance from these vertices"""  #127 (line in Coconut source)
-    return [[x for x, _ in level] for level in _levels(g, xs)]  #128 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bfs)  #126 (line in Coconut source)
+def bfs(g: AdjacencyMap[_coconut_typevar_A_2], xs: _coconut.typing.Iterable[_coconut_typevar_A_2]) -> T.List[T.List[_coconut_typevar_A_2]]:  #131 (line in Coconut source)
+    """bfs :: Ord a => AdjacencyMap a -> [a] -> [[a]] -- what's at each distance from these vertices"""  #132 (line in Coconut source)
+    return [[x for x, _ in level] for level in _levels(g, xs)]  #133 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #131 (line in Coconut source)
-
-@_coconut_tco  #131 (line in Coconut source)
-def dfsForest(g: AdjacencyMap[_coconut_typevar_A_3]) -> T.List[Node[_coconut_typevar_A_3]]:  #131 (line in Coconut source)
-    """dfsForest :: Ord a => AdjacencyMap a -> Forest a"""  #132 (line in Coconut source)
-    return _coconut_tail_call_of(dfsForestFrom)(g, vertexList(g))  #133 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bfs)  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfsForest)  #131 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #136 (line in Coconut source)
+
+@_coconut_tco  #137 (line in Coconut source)
+def dfsForest(g: AdjacencyMap[_coconut_typevar_A_3]) -> T.List[Node[_coconut_typevar_A_3]]:  #136 (line in Coconut source)
+    """dfsForest :: Ord a => AdjacencyMap a -> Forest a"""  #137 (line in Coconut source)
+    return _coconut_tail_call_of(dfsForestFrom)(g, vertexList(g))  #138 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #136 (line in Coconut source)
-
-@_coconut_tco  #136 (line in Coconut source)
-def dfsForestFrom(g: AdjacencyMap[_coconut_typevar_A_4], xs: _coconut.typing.Iterable[_coconut_typevar_A_4]) -> T.List[Node[_coconut_typevar_A_4]]:  #136 (line in Coconut source)
-    """dfsForestFrom :: Ord a => AdjacencyMap a -> [a] -> Forest a"""  #137 (line in Coconut source)
-    return _coconut_tail_call_of(_unlinked)(reduce(_grown, _search(_next_to(g), _in(g, xs)), ((), ()))[0])  #138 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfsForest)  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfsForestFrom)  #136 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #141 (line in Coconut source)
+
+@_coconut_tco  #142 (line in Coconut source)
+def dfsForestFrom(g: AdjacencyMap[_coconut_typevar_A_4], xs: _coconut.typing.Iterable[_coconut_typevar_A_4]) -> T.List[Node[_coconut_typevar_A_4]]:  #141 (line in Coconut source)
+    """dfsForestFrom :: Ord a => AdjacencyMap a -> [a] -> Forest a"""  #142 (line in Coconut source)
+    return _coconut_tail_call_of(_unlinked)(reduce(_grown, _search(_next_to(g), _in(g, xs)), ((), ()))[0])  #143 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #141 (line in Coconut source)
-
-def dfs(g: AdjacencyMap[_coconut_typevar_A_5], xs: _coconut.typing.Iterable[_coconut_typevar_A_5]) -> T.List[_coconut_typevar_A_5]:  #141 (line in Coconut source)
-    """dfs :: Ord a => AdjacencyMap a -> [a] -> [a] -- what can be reached from these vertices"""  #142 (line in Coconut source)
-    return [step.x for step in _search(_next_to(g), _in(g, xs)) if (isinstance)(step, _Enter)]  #143 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfsForestFrom)  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfs)  #141 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #146 (line in Coconut source)
+
+def dfs(g: AdjacencyMap[_coconut_typevar_A_5], xs: _coconut.typing.Iterable[_coconut_typevar_A_5]) -> T.List[_coconut_typevar_A_5]:  #146 (line in Coconut source)
+    """dfs :: Ord a => AdjacencyMap a -> [a] -> [a] -- what can be reached from these vertices"""  #147 (line in Coconut source)
+    return [step.x for step in _search(_next_to(g), _in(g, xs)) if (isinstance)(step, _Enter)]  #148 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #146 (line in Coconut source)
-
-@_coconut_tco  #146 (line in Coconut source)
-def reachable(g: AdjacencyMap[_coconut_typevar_A_6], x: _coconut_typevar_A_6) -> T.List[_coconut_typevar_A_6]:  #146 (line in Coconut source)
-    """reachable :: Ord a => AdjacencyMap a -> a -> [a]"""  #147 (line in Coconut source)
-    return _coconut_tail_call_of(dfs)(g, [x,])  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dfs)  #146 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reachable)  #146 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #151 (line in Coconut source)
+
+@_coconut_tco  #152 (line in Coconut source)
+def reachable(g: AdjacencyMap[_coconut_typevar_A_6], x: _coconut_typevar_A_6) -> T.List[_coconut_typevar_A_6]:  #151 (line in Coconut source)
+    """reachable :: Ord a => AdjacencyMap a -> a -> [a]"""  #152 (line in Coconut source)
+    return _coconut_tail_call_of(dfs)(g, [x,])  #153 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reachable)  #151 (line in Coconut source)
 
-@_coconut_tco  #151 (line in Coconut source)
-def topSort(g: AdjacencyMap[_coconut_typevar_A_7]) -> Either[NonEmpty[_coconut_typevar_A_7], T.List[_coconut_typevar_A_7]]:  #151 (line in Coconut source)
+
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #156 (line in Coconut source)
+
+@_coconut_tco  #161 (line in Coconut source)
+def topSort(g: AdjacencyMap[_coconut_typevar_A_7]) -> Either[NonEmpty[_coconut_typevar_A_7], T.List[_coconut_typevar_A_7]]:  #156 (line in Coconut source)
     """
     topSort :: Ord a => AdjacencyMap a -> Either (Cycle a) [a]
     -- the vertices, each before those that it has edges to, and the smallest
     --  first of all such orders; or, if there's no such order, a cycle
-    """  #156 (line in Coconut source)
-    steps = list(_search(lambda x: reversed(_next_to(g)(x)), reversed(vertexList(g))))  #157 (line in Coconut source)
-    left_at = {step.x: i for i, step in enumerate(steps) if (isinstance)(step, _Exit)}  #158 (line in Coconut source)
+    """  #161 (line in Coconut source)
+    steps = list(_search(lambda x: reversed(_next_to(g)(x)), reversed(vertexList(g))))  #162 (line in Coconut source)
+    left_at = {step.x: i for i, step in enumerate(steps) if (isinstance)(step, _Exit)}  #163 (line in Coconut source)
 # an edge to a vertex that hasn't been left yet goes back to it
-    back = next((  #160 (line in Coconut source)
-            i  #162 (line in Coconut source)
-            for i, step in enumerate(steps)  #163 (line in Coconut source)
-            if (isinstance)(step, _Again) and left_at[step.x] > i),  #164 (line in Coconut source)
-        None)  #166 (line in Coconut source)
-    if back is None:  #168 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(list(left_at)[::-1])  #169 (line in Coconut source)
-    way = [  #170 (line in Coconut source)
-        step.x  #171 (line in Coconut source)
-        for step in _coconut_iter_getitem(steps, _coconut.slice(None, back)) if  #172 (line in Coconut source)
-        (isinstance)(step, _Enter) and left_at[step.x] > back]  #173 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(_nonempty(_coconut_iter_getitem(way, _coconut.slice(way.index(steps[back].x), None))))  #175 (line in Coconut source)
+    back = next((  #165 (line in Coconut source)
+            i  #167 (line in Coconut source)
+            for i, step in enumerate(steps)  #168 (line in Coconut source)
+            if (isinstance)(step, _Again) and left_at[step.x] > i),  #169 (line in Coconut source)
+        None)  #171 (line in Coconut source)
+    if back is None:  #173 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(list(left_at)[::-1])  #174 (line in Coconut source)
+    way = [  #175 (line in Coconut source)
+        step.x  #176 (line in Coconut source)
+        for step in _coconut_iter_getitem(steps, _coconut.slice(None, back)) if  #177 (line in Coconut source)
+        (isinstance)(step, _Enter) and left_at[step.x] > back]  #178 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(_nonempty(_coconut_iter_getitem(way, _coconut.slice(way.index(steps[back].x), None))))  #180 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(topSort)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(topSort)  #156 (line in Coconut source)
 
 
-def isAcyclic(g: AdjacencyMap[T.Any]) -> bool:  #178 (line in Coconut source)
-    """isAcyclic :: Ord a => AdjacencyMap a -> Bool"""  #179 (line in Coconut source)
-    return (isinstance)(topSort(g), Right)  #180 (line in Coconut source)
+def isAcyclic(g: AdjacencyMap[T.Any]) -> bool:  #183 (line in Coconut source)
+    """isAcyclic :: Ord a => AdjacencyMap a -> Bool"""  #184 (line in Coconut source)
+    return (isinstance)(topSort(g), Right)  #185 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAcyclic)  #178 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAcyclic)  #183 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #183 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #188 (line in Coconut source)
 
-@_coconut_tco  #183 (line in Coconut source)
-def scc(g: AdjacencyMap[_coconut_typevar_A_8]) -> AdjacencyMap[_NonEmptyMap[_coconut_typevar_A_8]]:  #183 (line in Coconut source)
+@_coconut_tco  #193 (line in Coconut source)
+def scc(g: AdjacencyMap[_coconut_typevar_A_8]) -> AdjacencyMap[_NonEmptyMap[_coconut_typevar_A_8]]:  #188 (line in Coconut source)
     """
     scc :: Ord a => AdjacencyMap a -> AdjacencyMap (NonEmpty.AdjacencyMap a)
     -- the graph of its strongly connected components, each the graph of the
     --  vertices that can reach each other
-    """  #188 (line in Coconut source)
+    """  #193 (line in Coconut source)
 # (Kosaraju's algorithm)
-    left = [  #190 (line in Coconut source)
-        step.x for step in _search(_next_to(g), vertexList(g)) if (isinstance)(step, _Exit)]  #191 (line in Coconut source)
-    components = [  #193 (line in Coconut source)
-        _coconut.frozenset([*_tree_values(t)]) for t in dfsForestFrom(transpose(g), reversed(left))]  #194 (line in Coconut source)
-    index = {x: i for i, xs in enumerate(components) for x in xs}  #196 (line in Coconut source)
-    graphs = [  #197 (line in Coconut source)
-        _NonEmptyMap(frozendict({x: g.adjacencyMap[x] & xs for x in xs}))  #198 (line in Coconut source)
-        for xs in components]  #199 (line in Coconut source)
-    joined = gmap(_coconut_partial(_coconut.operator.getitem, index), g).adjacencyMap  #201 (line in Coconut source)
-    return _coconut_tail_call_of(gmap)(  #202 (line in Coconut source)
-        _coconut_partial(_coconut.operator.getitem, graphs), AdjacencyMap(frozendict({i: js - _coconut.frozenset([i]) for i, js in joined.items()})))  #203 (line in Coconut source)
+    left = [  #195 (line in Coconut source)
+        step.x for step in _search(_next_to(g), vertexList(g)) if (isinstance)(step, _Exit)]  #196 (line in Coconut source)
+    components = [  #198 (line in Coconut source)
+        _coconut.frozenset([*_tree_values(t)]) for t in dfsForestFrom(transpose(g), reversed(left))]  #199 (line in Coconut source)
+    index = {x: i for i, xs in enumerate(components) for x in xs}  #201 (line in Coconut source)
+    graphs = [  #202 (line in Coconut source)
+        _NonEmptyMap(frozendict({x: g.adjacencyMap[x] & xs for x in xs}))  #203 (line in Coconut source)
+        for xs in components]  #204 (line in Coconut source)
+    joined = gmap(_coconut_partial(_coconut.operator.getitem, index), g).adjacencyMap  #206 (line in Coconut source)
+    return _coconut_tail_call_of(gmap)(  #207 (line in Coconut source)
+        _coconut_partial(_coconut.operator.getitem, graphs), AdjacencyMap(frozendict({i: js - _coconut.frozenset([i]) for i, js in joined.items()})))  #208 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scc)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scc)  #188 (line in Coconut source)
 
 
-def _tree_values(t: Node[T.Any]) -> _coconut.typing.Iterable[T.Any]:  #207 (line in Coconut source)
-    return (map)(  #208 (line in Coconut source)
-        ((lambda _coconut_obj: _coconut_obj.rootLabel) if TYPE_CHECKING else _coconut.operator.attrgetter("rootLabel")),  #209 (line in Coconut source)
-        flatten(takewhile(bool, iterate(lambda level: [below for above in level for below in above.subForest], [t,]))))  #208 (line in Coconut source)
+def _tree_values(t: Node[T.Any]) -> _coconut.typing.Iterable[T.Any]:  #212 (line in Coconut source)
+    return (map)(  #213 (line in Coconut source)
+        ((lambda _coconut_obj: _coconut_obj.rootLabel) if TYPE_CHECKING else _coconut.operator.attrgetter("rootLabel")),  #214 (line in Coconut source)
+        flatten(takewhile(bool, iterate(lambda level: [below for above in level for below in above.subForest], [t,]))))  #213 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tree_values)  #207 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tree_values)  #212 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #213 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #218 (line in Coconut source)
 
-def isDfsForestOf(trees: T.List[Node[_coconut_typevar_A_9]], g: AdjacencyMap[_coconut_typevar_A_9]) -> bool:  #213 (line in Coconut source)
+def isDfsForestOf(trees: T.List[Node[_coconut_typevar_A_9]], g: AdjacencyMap[_coconut_typevar_A_9]) -> bool:  #218 (line in Coconut source)
     """
     isDfsForestOf :: Ord a => Forest a -> AdjacencyMap a -> Bool
     -- whether some depth-first search of the graph would give this forest
-    """  #217 (line in Coconut source)
+    """  #222 (line in Coconut source)
 
-    def step(stack: T.Any) -> _coconut.typing.Optional[(_coconut.typing.Tuple[(_coconut.typing.Tuple[bool, Node[_coconut_typevar_A_9]]), T.Any])]:  #219 (line in Coconut source)
-        if not stack:  #220 (line in Coconut source)
-            return None  #221 (line in Coconut source)
-        (entering, t), rest = stack  #222 (line in Coconut source)
-        return (  #223 (line in Coconut source)
-            stack[0],  #224 (line in Coconut source)
-            reduce(  #225 (line in Coconut source)
-                lambda below, sub: ((True, sub), below),  #226 (line in Coconut source)
-                reversed(t.subForest),  #227 (line in Coconut source)
-                ((False, t), rest)  #228 (line in Coconut source)
-            ) if entering else rest)  #229 (line in Coconut source)
+    def step(stack: T.Any) -> _coconut.typing.Optional[(_coconut.typing.Tuple[(_coconut.typing.Tuple[bool, Node[_coconut_typevar_A_9]]), T.Any])]:  #224 (line in Coconut source)
+        if not stack:  #225 (line in Coconut source)
+            return None  #226 (line in Coconut source)
+        (entering, t), rest = stack  #227 (line in Coconut source)
+        return (  #228 (line in Coconut source)
+            stack[0],  #229 (line in Coconut source)
+            reduce(  #230 (line in Coconut source)
+                lambda below, sub: ((True, sub), below),  #231 (line in Coconut source)
+                reversed(t.subForest),  #232 (line in Coconut source)
+                ((False, t), rest)  #233 (line in Coconut source)
+            ) if entering else rest)  #234 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut, "bool": lambda: bool, "Node": lambda: Node, "_coconut_typevar_A_9": lambda: _coconut_typevar_A_9})  #219 (line in Coconut source)
-
-
-    steps = list(  #232 (line in Coconut source)
-        unfold(step, reduce(lambda below, t: ((True, t), below), reversed(trees), ())))  #233 (line in Coconut source)
-    entered = [t.rootLabel for entering, t in steps if entering]  #235 (line in Coconut source)
-    when_entered = {t.rootLabel: i for i, (entering, t) in enumerate(steps) if entering}  #236 (line in Coconut source)
-    return len(when_entered) == len(entered) and _coconut.frozenset([*entered]) == vertexSet(g) and all(  #237 (line in Coconut source)
-        (all((hasEdge(t.rootLabel, sub.rootLabel, g) for sub in t.subForest))  #238 (line in Coconut source)
-        and all((when_entered[y] < i for y in postSet(t.rootLabel, g)))  #239 (line in Coconut source)
-        for i, (entering, t) in enumerate(steps) if not entering))  #240 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"T": lambda: T, "_coconut": lambda: _coconut, "bool": lambda: bool, "Node": lambda: Node, "_coconut_typevar_A_9": lambda: _coconut_typevar_A_9})  #224 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isDfsForestOf)  #213 (line in Coconut source)
+    steps = list(  #237 (line in Coconut source)
+        unfold(step, reduce(lambda below, t: ((True, t), below), reversed(trees), ())))  #238 (line in Coconut source)
+    entered = [t.rootLabel for entering, t in steps if entering]  #240 (line in Coconut source)
+    when_entered = {t.rootLabel: i for i, (entering, t) in enumerate(steps) if entering}  #241 (line in Coconut source)
+    return len(when_entered) == len(entered) and _coconut.frozenset([*entered]) == vertexSet(g) and all(  #242 (line in Coconut source)
+        (all((hasEdge(t.rootLabel, sub.rootLabel, g) for sub in t.subForest))  #243 (line in Coconut source)
+        and all((when_entered[y] < i for y in postSet(t.rootLabel, g)))  #244 (line in Coconut source)
+        for i, (entering, t) in enumerate(steps) if not entering))  #245 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #244 (line in Coconut source)
-
-def isTopSortOf(xs: _coconut.typing.Sequence[_coconut_typevar_A_10], g: AdjacencyMap[_coconut_typevar_A_10]) -> bool:  #244 (line in Coconut source)
-    """isTopSortOf :: Ord a => [a] -> AdjacencyMap a -> Bool"""  #245 (line in Coconut source)
-    last = {x: i for i, x in enumerate(xs)}  #246 (line in Coconut source)
-    first = {x: i for i, x in reversed(list(enumerate(xs)))}  #247 (line in Coconut source)
-    return _coconut.frozenset([*xs]) == vertexSet(g) and all(  #248 (line in Coconut source)
-        (last[x] < first[y] for x, ys in g.adjacencyMap.items() for y in ys))  #249 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isDfsForestOf)  #218 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isTopSortOf)  #244 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #249 (line in Coconut source)
+
+def isTopSortOf(xs: _coconut.typing.Sequence[_coconut_typevar_A_10], g: AdjacencyMap[_coconut_typevar_A_10]) -> bool:  #249 (line in Coconut source)
+    """isTopSortOf :: Ord a => [a] -> AdjacencyMap a -> Bool"""  #250 (line in Coconut source)
+    last = {x: i for i, x in enumerate(xs)}  #251 (line in Coconut source)
+    first = {x: i for i, x in reversed(list(enumerate(xs)))}  #252 (line in Coconut source)
+    return _coconut.frozenset([*xs]) == vertexSet(g) and all(  #253 (line in Coconut source)
+        (last[x] < first[y] for x, ys in g.adjacencyMap.items() for y in ys))  #254 (line in Coconut source)
 
 
-__all__ = [  #253 (line in Coconut source)
-    "bfsForest",  #254 (line in Coconut source)
-    "bfs",  #255 (line in Coconut source)
-    "dfsForest",  #256 (line in Coconut source)
-    "dfsForestFrom",  #257 (line in Coconut source)
-    "dfs",  #258 (line in Coconut source)
-    "reachable",  #259 (line in Coconut source)
-    "topSort",  #260 (line in Coconut source)
-    "isAcyclic",  #261 (line in Coconut source)
-    "scc",  #262 (line in Coconut source)
-    "isDfsForestOf",  #263 (line in Coconut source)
-    "isTopSortOf",  #264 (line in Coconut source)
-    "Cycle"]  #265 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isTopSortOf)  #249 (line in Coconut source)
+
+
+__all__ = [  #258 (line in Coconut source)
+    "bfsForest",  #259 (line in Coconut source)
+    "bfs",  #260 (line in Coconut source)
+    "dfsForest",  #261 (line in Coconut source)
+    "dfsForestFrom",  #262 (line in Coconut source)
+    "dfs",  #263 (line in Coconut source)
+    "reachable",  #264 (line in Coconut source)
+    "topSort",  #265 (line in Coconut source)
+    "isAcyclic",  #266 (line in Coconut source)
+    "scc",  #267 (line in Coconut source)
+    "isDfsForestOf",  #268 (line in Coconut source)
+    "isTopSortOf",  #269 (line in Coconut source)
+    "Cycle"]  #270 (line in Coconut source)

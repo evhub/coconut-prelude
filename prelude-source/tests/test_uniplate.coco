@@ -159,7 +159,9 @@ def test_effects() -> None:
 
     def visit(x: T.Any) -> IO[T.Any] = modifyIORef(ref, (. + (x,))) |> fmap$(_ => x)
 
-    def seen(action: IO[T.Any]) -> T.Any = unIO(action `bind` (_ => readIORef(ref)) `bind` (xs => (
+    def seen(
+        action: IO[T.Any],
+    ) -> T.Any = unIO(action `bind` (_ => readIORef(ref)) `bind` (xs => (
         modifyIORef(ref, const(())) |> fmap$(_ => list(xs))
     )))
 

@@ -115,7 +115,9 @@ def (cond: T.Any) @? (msg: str) -> Assertion =
     """
     (@?) :: (AssertionPredicable t, HasCallStack) => t -> String -> Assertion
     """
-    assertionPredicate(cond) `bind` (holds => IO.__pure__(()) if holds else failure) where:
+    assertionPredicate(cond) `bind` (
+        holds => IO.__pure__(()) if holds else failure
+    ) where:
         failure = _failure(msg, _call_site())
 
 

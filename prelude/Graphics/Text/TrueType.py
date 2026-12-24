@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf7548a20
+# __coconut_hash__ = 0xac671aa2
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Graphics/Text/TrueType.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -65,7 +65,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -578,7 +578,7 @@ else:  #204 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #204 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _character_map:', _coconut_match_args, _coconut_match_kwargs)  #204 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _character_map', _coconut_match_args, _coconut_match_kwargs)  #204 (line in Coconut source)
 
 
 
@@ -669,7 +669,7 @@ else:  #227 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #227 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _coded:', _coconut_match_args, _coconut_match_kwargs)  #227 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _coded', _coconut_match_args, _coconut_match_kwargs)  #227 (line in Coconut source)
 
 
 
@@ -701,7 +701,7 @@ if TYPE_CHECKING:  #243 (line in Coconut source)
 
 else:  #243 (line in Coconut source)
     @_coconut_tco  #243 (line in Coconut source)
-    @_coconut_match_params('0 table', {"table": 'bytes', "return": '_coconut.typing.Union[(_coconut.typing.Callable[[int], int]), None]'})  #244 (line in Coconut source)
+    @_coconut_match_params('0 table', {"table": 'bytes', "return": '_coconut.typing.Union[(_coconut.typing.Callable[[int], int]), None]'})  #243 (line in Coconut source)
     def _subtable(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #243 (line in Coconut source)
         """One of the tables of characters, if it's in a format that's known."""  #243 (line in Coconut source)
 
@@ -791,7 +791,7 @@ else:  #243 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #243 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _subtable:', _coconut_match_args, _coconut_match_kwargs)  #243 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _subtable', _coconut_match_args, _coconut_match_kwargs)  #243 (line in Coconut source)
 
 
 
@@ -910,543 +910,560 @@ def _flags(raw: bytes, total: int, at: int) -> (_coconut.typing.Tuple[_coconut.t
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_flags)  #348 (line in Coconut source)
 
 
-def _coordinates(raw: bytes, flags: _coconut.typing.Sequence[int], at: int, short: int, same: int) -> (_coconut.typing.Tuple[_coconut.typing.Sequence[int], int]):  #372 (line in Coconut source)
-    """The xs or ys of points, each of which is written as a difference from the last, and where they end."""  #373 (line in Coconut source)
-    sizes = [1 if flag & short else 0 if flag & same else 2 for flag in flags]  #374 (line in Coconut source)
-    places = (list)(scan((_coconut.operator.add), sizes, at))  #375 (line in Coconut source)
-    moves = (  #376 (line in Coconut source)
-        (raw[place] if flag & same else -raw[place]) if size == 1 else unpack_from(  #377 (line in Coconut source)
-            ">h", raw, place  #378 (line in Coconut source)
-        )[0] if size else 0  #379 (line in Coconut source)
-        for flag, size, place in zip(flags, sizes, places))  #380 (line in Coconut source)
-    return (list(scan((_coconut.operator.add), moves)), places[-1])  #382 (line in Coconut source)
+def _coordinates(  #372 (line in Coconut source)
+    raw: bytes,  #373 (line in Coconut source)
+    flags: _coconut.typing.Sequence[int],  #374 (line in Coconut source)
+    at: int,  #375 (line in Coconut source)
+    short: int,  #376 (line in Coconut source)
+    same: int) -> (  #377 (line in Coconut source)
+    _coconut.typing.Tuple[_coconut.typing.Sequence[int], int]):  #378 (line in Coconut source)
+    """The xs or ys of points, each of which is written as a difference from the last, and where they end."""  #379 (line in Coconut source)
+    sizes = [1 if flag & short else 0 if flag & same else 2 for flag in flags]  #380 (line in Coconut source)
+    places = (list)(scan((_coconut.operator.add), sizes, at))  #381 (line in Coconut source)
+    moves = (  #382 (line in Coconut source)
+        (raw[place] if flag & same else -raw[place]) if size == 1 else unpack_from(  #383 (line in Coconut source)
+            ">h", raw, place  #384 (line in Coconut source)
+        )[0] if size else 0  #385 (line in Coconut source)
+        for flag, size, place in zip(flags, sizes, places))  #386 (line in Coconut source)
+    return (list(scan((_coconut.operator.add), moves)), places[-1])  #388 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coordinates)  #372 (line in Coconut source)
 
 
-def _parts(raw: bytes, at: int) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[int, CompositeScaling, bool, int, int])]:  #385 (line in Coconut source)
-    """The glyphs that one is made of: which they are, how to scale them, whether their arguments are offsets, and those."""  #386 (line in Coconut source)
-    flags, index = unpack_from(">HH", raw, at)  #387 (line in Coconut source)
-    form = ">hh" if flags & 1 else ">bb"  #388 (line in Coconut source)
-    first, second = unpack_from(form, raw, at + 4)  #389 (line in Coconut source)
-    scale_at = at + 4 + calcsize(form)  #390 (line in Coconut source)
-    amount = 1 if flags & 0x08 else 2 if flags & 0x40 else 4 if flags & 0x80 else 0  #391 (line in Coconut source)
-    scales = [x / 0x4000 for x in unpack_from(f">{amount}h", raw, scale_at)]  #392 (line in Coconut source)
-    part = (index, _scaling(scales), flags & 2 == 2, first, second)  #393 (line in Coconut source)
-    return _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: [part,], lambda: (_parts(raw, scale_at + 2 * amount) if flags & 0x20 else []))))  #394 (line in Coconut source)
+def _parts(raw: bytes, at: int) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[int, CompositeScaling, bool, int, int])]:  #391 (line in Coconut source)
+    """The glyphs that one is made of: which they are, how to scale them, whether their arguments are offsets, and those."""  #392 (line in Coconut source)
+    flags, index = unpack_from(">HH", raw, at)  #393 (line in Coconut source)
+    form = ">hh" if flags & 1 else ">bb"  #394 (line in Coconut source)
+    first, second = unpack_from(form, raw, at + 4)  #395 (line in Coconut source)
+    scale_at = at + 4 + calcsize(form)  #396 (line in Coconut source)
+    amount = 1 if flags & 0x08 else 2 if flags & 0x40 else 4 if flags & 0x80 else 0  #397 (line in Coconut source)
+    scales = [x / 0x4000 for x in unpack_from(f">{amount}h", raw, scale_at)]  #398 (line in Coconut source)
+    part = (index, _scaling(scales), flags & 2 == 2, first, second)  #399 (line in Coconut source)
+    return _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: [part,], lambda: (_parts(raw, scale_at + 2 * amount) if flags & 0x20 else []))))  #400 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parts)  #385 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parts)  #391 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #397 (line in Coconut source)
-    def _scaling(scales: _coconut.typing.Sequence[float]) -> CompositeScaling:  #397 (line in Coconut source)
+if TYPE_CHECKING:  #403 (line in Coconut source)
+    def _scaling(scales: _coconut.typing.Sequence[float]) -> CompositeScaling:  #403 (line in Coconut source)
 
-        if _coconut.isinstance(scales, _coconut.abc.Sequence) and not _coconut.isinstance(scales, (_coconut.str, _coconut.bytes)) and _coconut.len(scales) == 0:  #399 (line in Coconut source)
-            return CompositeScaling(1, 0, 0, 1)  #399 (line in Coconut source)
-        if _coconut.isinstance(scales, _coconut.abc.Sequence) and not _coconut.isinstance(scales, (_coconut.str, _coconut.bytes)) and _coconut.len(scales) == 1:  #400 (line in Coconut source)
-            _coconut_case_x_0 = scales[0]  # pyright: ignore[reportGeneralTypeIssues]  #400 (line in Coconut source)
-            return CompositeScaling(_coconut_case_x_0, 0, 0, _coconut_case_x_0)  #400 (line in Coconut source)
-        if _coconut.isinstance(scales, _coconut.abc.Sequence) and not _coconut.isinstance(scales, (_coconut.str, _coconut.bytes)) and _coconut.len(scales) == 2:  #401 (line in Coconut source)
-            _coconut_case_x_1 = scales[0]  # pyright: ignore[reportGeneralTypeIssues]  #401 (line in Coconut source)
-            y = scales[1]  # pyright: ignore[reportGeneralTypeIssues]  #401 (line in Coconut source)
-            return CompositeScaling(_coconut_case_x_1, 0, 0, y)  #401 (line in Coconut source)
-        return CompositeScaling(*scales)  #402 (line in Coconut source)
-
-
-else:  #397 (line in Coconut source)
-    @_coconut_match_params('0 scales', {"scales": '_coconut.typing.Sequence[float]', "return": 'CompositeScaling'})  #397 (line in Coconut source)
-    def _scaling(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #397 (line in Coconut source)
-
-        _coconut_match_check_3 = False  # type: _coconut.bool  #397 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #397 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #397 (line in Coconut source)
-        if not _coconut_match_check_3:  #399 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #399 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0]  #399 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_8) == 0):  #399 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #399 (line in Coconut source)
-                        _coconut_match_check_3 = True  #399 (line in Coconut source)
-            if _coconut_match_check_3:  #399 (line in Coconut source)
-                if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_8, _coconut.str_like_types)):  #399 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _scaling:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #399 (line in Coconut source)
-
-                return CompositeScaling(1, 0, 0, 1)  #399 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #400 (line in Coconut source)
-            if not TYPE_CHECKING:  #400 (line in Coconut source)
-                _coconut_case_fact_0 = (_coconut.len(_coconut_match_args[0]) if (_coconut.isinstance(_coconut_match_args[0], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[0], _coconut.list) or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence)) else -1) if _coconut_match_args_len == 1 else -1  #400 (line in Coconut source)
-            if TYPE_CHECKING or _coconut_case_fact_0 == 1:  #400 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #400 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_args[0]  #400 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_9) == 1):  #400 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_9[0]  #400 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #400 (line in Coconut source)
-                            _coconut_match_check_3 = True  #400 (line in Coconut source)
-                if _coconut_match_check_3:  #400 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #400 (line in Coconut source)
-                    if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_9, _coconut.str_like_types)):  #400 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _scaling:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #400 (line in Coconut source)
-
-                    return CompositeScaling(x, 0, 0, x)  #400 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #401 (line in Coconut source)
-            if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #401 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #401 (line in Coconut source)
-                    _coconut_match_temp_10 = _coconut_match_args[0]  #401 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list) or _coconut.isinstance(_coconut_match_temp_10, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_10) == 2):  #401 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_10[0]  #401 (line in Coconut source)
-                        _coconut_match_set_name_y = _coconut_match_temp_10[1]  #401 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #401 (line in Coconut source)
-                            _coconut_match_check_3 = True  #401 (line in Coconut source)
-                if _coconut_match_check_3:  #401 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #401 (line in Coconut source)
-                    y = _coconut_match_set_name_y  #401 (line in Coconut source)
-                    if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_10, _coconut.str_like_types)):  #401 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _scaling:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #401 (line in Coconut source)
-
-                    return CompositeScaling(x, 0, 0, y)  #401 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #402 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("scales" in _coconut_match_kwargs)):  #402 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("scales")  #402 (line in Coconut source)
-                _coconut_match_set_name_scales = _coconut_match_temp_11  #402 (line in Coconut source)
-                if not _coconut_match_kwargs:  #402 (line in Coconut source)
-                    _coconut_match_check_3 = True  #402 (line in Coconut source)
-            if _coconut_match_check_3:  #402 (line in Coconut source)
-                scales = _coconut_match_set_name_scales  #402 (line in Coconut source)
-
-                return CompositeScaling(*scales)  #402 (line in Coconut source)
+        if _coconut.isinstance(scales, _coconut.abc.Sequence) and not _coconut.isinstance(scales, (_coconut.str, _coconut.bytes)) and _coconut.len(scales) == 0:  #405 (line in Coconut source)
+            return CompositeScaling(1, 0, 0, 1)  #405 (line in Coconut source)
+        if _coconut.isinstance(scales, _coconut.abc.Sequence) and not _coconut.isinstance(scales, (_coconut.str, _coconut.bytes)) and _coconut.len(scales) == 1:  #406 (line in Coconut source)
+            _coconut_case_x_0 = scales[0]  # pyright: ignore[reportGeneralTypeIssues]  #406 (line in Coconut source)
+            return CompositeScaling(_coconut_case_x_0, 0, 0, _coconut_case_x_0)  #406 (line in Coconut source)
+        if _coconut.isinstance(scales, _coconut.abc.Sequence) and not _coconut.isinstance(scales, (_coconut.str, _coconut.bytes)) and _coconut.len(scales) == 2:  #407 (line in Coconut source)
+            _coconut_case_x_1 = scales[0]  # pyright: ignore[reportGeneralTypeIssues]  #407 (line in Coconut source)
+            y = scales[1]  # pyright: ignore[reportGeneralTypeIssues]  #407 (line in Coconut source)
+            return CompositeScaling(_coconut_case_x_1, 0, 0, y)  #407 (line in Coconut source)
+        return CompositeScaling(*scales)  #408 (line in Coconut source)
 
 
+else:  #403 (line in Coconut source)
+    @_coconut_match_params('0 scales', {"scales": '_coconut.typing.Sequence[float]', "return": 'CompositeScaling'})  #403 (line in Coconut source)
+    def _scaling(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #403 (line in Coconut source)
 
-        if _coconut_match_check_3 is False:  #397 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _scaling:', _coconut_match_args, _coconut_match_kwargs)  #397 (line in Coconut source)
+        _coconut_match_check_3 = False  # type: _coconut.bool  #403 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #403 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #403 (line in Coconut source)
+        if not _coconut_match_check_3:  #405 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #405 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0]  #405 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_8) == 0):  #405 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #405 (line in Coconut source)
+                        _coconut_match_check_3 = True  #405 (line in Coconut source)
+            if _coconut_match_check_3:  #405 (line in Coconut source)
+                if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_8, _coconut.str_like_types)):  #405 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _scaling\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #405 (line in Coconut source)
+
+                return CompositeScaling(1, 0, 0, 1)  #405 (line in Coconut source)
+
+        if not _coconut_match_check_3:  #406 (line in Coconut source)
+            if not TYPE_CHECKING:  #406 (line in Coconut source)
+                _coconut_case_fact_0 = (_coconut.len(_coconut_match_args[0]) if (_coconut.isinstance(_coconut_match_args[0], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[0], _coconut.list) or _coconut.isinstance(_coconut_match_args[0], _coconut.abc.Sequence)) else -1) if _coconut_match_args_len == 1 else -1  #406 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0 == 1:  #406 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #406 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_args[0]  #406 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_9) == 1):  #406 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_9[0]  #406 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #406 (line in Coconut source)
+                            _coconut_match_check_3 = True  #406 (line in Coconut source)
+                if _coconut_match_check_3:  #406 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #406 (line in Coconut source)
+                    if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_9, _coconut.str_like_types)):  #406 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _scaling\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #406 (line in Coconut source)
+
+                    return CompositeScaling(x, 0, 0, x)  #406 (line in Coconut source)
+
+        if not _coconut_match_check_3:  #407 (line in Coconut source)
+            if TYPE_CHECKING or _coconut_case_fact_0 == 2:  #407 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #407 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_args[0]  #407 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list) or _coconut.isinstance(_coconut_match_temp_10, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_10) == 2):  #407 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_10[0]  #407 (line in Coconut source)
+                        _coconut_match_set_name_y = _coconut_match_temp_10[1]  #407 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #407 (line in Coconut source)
+                            _coconut_match_check_3 = True  #407 (line in Coconut source)
+                if _coconut_match_check_3:  #407 (line in Coconut source)
+                    x = _coconut_match_set_name_x  #407 (line in Coconut source)
+                    y = _coconut_match_set_name_y  #407 (line in Coconut source)
+                    if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_10, _coconut.str_like_types)):  #407 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _scaling\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #407 (line in Coconut source)
+
+                    return CompositeScaling(x, 0, 0, y)  #407 (line in Coconut source)
+
+        if not _coconut_match_check_3:  #408 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("scales" in _coconut_match_kwargs)):  #408 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("scales")  #408 (line in Coconut source)
+                _coconut_match_set_name_scales = _coconut_match_temp_11  #408 (line in Coconut source)
+                if not _coconut_match_kwargs:  #408 (line in Coconut source)
+                    _coconut_match_check_3 = True  #408 (line in Coconut source)
+            if _coconut_match_check_3:  #408 (line in Coconut source)
+                scales = _coconut_match_set_name_scales  #408 (line in Coconut source)
+
+                return CompositeScaling(*scales)  #408 (line in Coconut source)
 
 
 
+        if _coconut_match_check_3 is False:  #403 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _scaling', _coconut_match_args, _coconut_match_kwargs)  #403 (line in Coconut source)
 
-def _flat(points: _coconut.typing.Sequence[(_coconut.typing.Tuple[bool, int, int])]) -> Contour:  #405 (line in Coconut source)
+
+
+
+def _flat(points: _coconut.typing.Sequence[(_coconut.typing.Tuple[bool, int, int])]) -> Contour:  #411 (line in Coconut source)
     """
     A contour whose points are on it and beside it by turns, from one with flags:
     there's a point in the middle of any two that are next to each other and the same.
-    """  #409 (line in Coconut source)
-    middle = lambda one, other: ((one[1] + other[1]) / 2, (one[2] + other[2]) / 2)  #410 (line in Coconut source)
-    pairs = zip(points, [*points[1:], points[0]])  #411 (line in Coconut source)
-    filled = [  #412 (line in Coconut source)
-        place  #413 (line in Coconut source)
-        for one, other in pairs  #414 (line in Coconut source)
-        for place in ([one[1:], middle(one, other)] if one[0] == other[0] else [one[1:],])]  #415 (line in Coconut source)
-    turned = filled if points[0][0] else [filled[-1], *filled[:-1]]  #417 (line in Coconut source)
-    return [*turned, turned[0]]  #418 (line in Coconut source)
+    """  #415 (line in Coconut source)
+    middle = lambda one, other: ((one[1] + other[1]) / 2, (one[2] + other[2]) / 2)  #416 (line in Coconut source)
+    pairs = zip(points, [*points[1:], points[0]])  #417 (line in Coconut source)
+    filled = [  #418 (line in Coconut source)
+        place  #419 (line in Coconut source)
+        for one, other in pairs  #420 (line in Coconut source)
+        for place in ([one[1:], middle(one, other)] if one[0] == other[0] else [one[1:],])]  #421 (line in Coconut source)
+    turned = filled if points[0][0] else [filled[-1], *filled[:-1]]  #423 (line in Coconut source)
+    return [*turned, turned[0]]  #424 (line in Coconut source)
 
 
 # Fonts:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_flat)  #405 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_flat)  #411 (line in Coconut source)
 
 
-@_coconut_tco  #424 (line in Coconut source)
-def decodeFont(raw: bytes) -> Either[str, Font]:  #424 (line in Coconut source)
+@_coconut_tco  #430 (line in Coconut source)
+def decodeFont(raw: bytes) -> Either[str, Font]:  #430 (line in Coconut source)
     """
     decodeFont :: ByteString -> Either String Font
-    """  #427 (line in Coconut source)
-    try:  #428 (line in Coconut source)
-        font = Font(_read_tables(raw))  #429 (line in Coconut source)
+    """  #433 (line in Coconut source)
+    try:  #434 (line in Coconut source)
+        font = Font(_read_tables(raw))  #435 (line in Coconut source)
 # (so that a font that's missing anything is an error here)
-        _ = (  #431 (line in Coconut source)
-            font._head,  #432 (line in Coconut source)
-            font._places,  #433 (line in Coconut source)
-            font._metrics,  #434 (line in Coconut source)
-            font._characters,  #435 (line in Coconut source)
-            font._table("glyf"))  #436 (line in Coconut source)
-    except FontError as err:  #438 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(str(err))  #439 (line in Coconut source)
-    except (StructError, IndexError) as err:  #440 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(f"The font is damaged: {err}")  #441 (line in Coconut source)
-    return _coconut_tail_call_of(Right)(font)  #442 (line in Coconut source)
+        _ = (  #437 (line in Coconut source)
+            font._head,  #438 (line in Coconut source)
+            font._places,  #439 (line in Coconut source)
+            font._metrics,  #440 (line in Coconut source)
+            font._characters,  #441 (line in Coconut source)
+            font._table("glyf"))  #442 (line in Coconut source)
+    except FontError as err:  #444 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(str(err))  #445 (line in Coconut source)
+    except (StructError, IndexError) as err:  #446 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"The font is damaged: {err}")  #447 (line in Coconut source)
+    return _coconut_tail_call_of(Right)(font)  #448 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFont)  #424 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeFont)  #430 (line in Coconut source)
 
 
-@_coconut_tco  #445 (line in Coconut source)
-def loadFontFile(path: str) -> IO[Either[str, Font]]:  #445 (line in Coconut source)
+@_coconut_tco  #451 (line in Coconut source)
+def loadFontFile(path: str) -> IO[Either[str, Font]]:  #451 (line in Coconut source)
     """
     loadFontFile :: FilePath -> IO (Either String Font)
-    """  #448 (line in Coconut source)
+    """  #454 (line in Coconut source)
 
-    def load() -> Either[str, Font]:  #450 (line in Coconut source)
-        with open(path, "rb") as file:  #451 (line in Coconut source)
-            return decodeFont(file.read())  #452 (line in Coconut source)
+    def load() -> Either[str, Font]:  #456 (line in Coconut source)
+        with open(path, "rb") as file:  #457 (line in Coconut source)
+            return decodeFont(file.read())  #458 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(load, None, lambda: {"Either": lambda: Either, "str": lambda: str, "Font": lambda: Font})  #450 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(IO)(load)  #454 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(load, None, lambda: {"Either": lambda: Either, "str": lambda: str, "Font": lambda: Font})  #456 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(loadFontFile)  #445 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(load)  #460 (line in Coconut source)
 
 
-def unitsPerEm(font: Font) -> int:  #457 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(loadFontFile)  #451 (line in Coconut source)
+
+
+def unitsPerEm(font: Font) -> int:  #463 (line in Coconut source)
     """
     unitsPerEm :: Font -> Word16
     -- how many units, which a RawGlyph's points are in, there are in the
     --  size of the font
-    """  #462 (line in Coconut source)
-    return font._head[0]  #463 (line in Coconut source)
+    """  #468 (line in Coconut source)
+    return font._head[0]  #469 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unitsPerEm)  #457 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unitsPerEm)  #463 (line in Coconut source)
 
 
-def isPlaceholder(font: Font, char: str) -> bool:  #466 (line in Coconut source)
+def isPlaceholder(font: Font, char: str) -> bool:  #472 (line in Coconut source)
     """
     isPlaceholder :: Font -> Char -> Bool
     -- whether the font doesn't have a character
-    """  #470 (line in Coconut source)
-    return font._index(char) == 0  #471 (line in Coconut source)
+    """  #476 (line in Coconut source)
+    return font._index(char) == 0  #477 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPlaceholder)  #466 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPlaceholder)  #472 (line in Coconut source)
 
 
-def pointInPixelAtDpi(size: PointSize, dpi: Dpi) -> float:  #474 (line in Coconut source)
+def pointInPixelAtDpi(size: PointSize, dpi: Dpi) -> float:  #480 (line in Coconut source)
     """
     pointInPixelAtDpi :: PointSize -> Dpi -> Float
     -- a size in pixels
-    """  #478 (line in Coconut source)
-    return size.getPointSize * dpi / 72  #479 (line in Coconut source)
+    """  #484 (line in Coconut source)
+    return size.getPointSize * dpi / 72  #485 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pointInPixelAtDpi)  #474 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pointInPixelAtDpi)  #480 (line in Coconut source)
 
 
-@_coconut_tco  #482 (line in Coconut source)
-def pixelSizeInPointAtDpi(pixels: float, dpi: Dpi) -> PointSize:  #482 (line in Coconut source)
+@_coconut_tco  #488 (line in Coconut source)
+def pixelSizeInPointAtDpi(pixels: float, dpi: Dpi) -> PointSize:  #488 (line in Coconut source)
     """
     pixelSizeInPointAtDpi :: Float -> Dpi -> PointSize
-    """  #485 (line in Coconut source)
-    return _coconut_tail_call_of(PointSize)(pixels * 72 / dpi)  #486 (line in Coconut source)
+    """  #491 (line in Coconut source)
+    return _coconut_tail_call_of(PointSize)(pixels * 72 / dpi)  #492 (line in Coconut source)
 
 
 # Letters:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pixelSizeInPointAtDpi)  #482 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pixelSizeInPointAtDpi)  #488 (line in Coconut source)
 
 
-def getCharacterGlyphsAndMetrics(font: Font, char: str) -> (_coconut.typing.Tuple[float, T.List[RawGlyph]]):  #492 (line in Coconut source)
+def getCharacterGlyphsAndMetrics(font: Font, char: str) -> (_coconut.typing.Tuple[float, T.List[RawGlyph]]):  #498 (line in Coconut source)
     """
     getCharacterGlyphsAndMetrics :: Font -> Char -> (Float, Vector RawGlyph)
     -- how far to move after a letter, and its parts
-    """  #496 (line in Coconut source)
-    index = font._index(char)  #497 (line in Coconut source)
-    return (float(font._advance(index)[0]), _raw(font, index, ()))  #498 (line in Coconut source)
+    """  #502 (line in Coconut source)
+    index = font._index(char)  #503 (line in Coconut source)
+    return (float(font._advance(index)[0]), _raw(font, index, ()))  #504 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getCharacterGlyphsAndMetrics)  #492 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getCharacterGlyphsAndMetrics)  #498 (line in Coconut source)
 
 
-def _raw(  #501 (line in Coconut source)
-    font: Font,  #502 (line in Coconut source)
-    index: int,  #503 (line in Coconut source)
-    scales: T.Tuple[CompositeScaling, ...]  #504 (line in Coconut source)
-    ) -> T.List[RawGlyph]:  #505 (line in Coconut source)
-    contours, parts = font._glyph(index).content  #506 (line in Coconut source)
-    simple = [RawGlyph(scales, index, contours),] if contours else []  #507 (line in Coconut source)
-    return simple + [  #508 (line in Coconut source)
-        raw for part, scale, *_ in parts for raw in _raw(font, part, (*scales, scale))]  #509 (line in Coconut source)
+def _raw(  #507 (line in Coconut source)
+    font: Font,  #508 (line in Coconut source)
+    index: int,  #509 (line in Coconut source)
+    scales: T.Tuple[CompositeScaling, ...]  #510 (line in Coconut source)
+    ) -> T.List[RawGlyph]:  #511 (line in Coconut source)
+    contours, parts = font._glyph(index).content  #512 (line in Coconut source)
+    simple = [RawGlyph(scales, index, contours),] if contours else []  #513 (line in Coconut source)
+    return simple + [  #514 (line in Coconut source)
+        raw for part, scale, *_ in parts for raw in _raw(font, part, (*scales, scale))]  #515 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raw)  #501 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_raw)  #507 (line in Coconut source)
 
 
-def _contours(font: Font, index: int) -> T.List[Contour]:  #513 (line in Coconut source)
-    """The contours of a glyph, in the font's units, with its parts where they belong."""  #514 (line in Coconut source)
-    contours, parts = font._glyph(index).content  #515 (line in Coconut source)
-    return reduce(lambda done, part: done + _placed(font, done, part), parts, contours)  #516 (line in Coconut source)
+def _contours(font: Font, index: int) -> T.List[Contour]:  #519 (line in Coconut source)
+    """The contours of a glyph, in the font's units, with its parts where they belong."""  #520 (line in Coconut source)
+    contours, parts = font._glyph(index).content  #521 (line in Coconut source)
+    return reduce(lambda done, part: done + _placed(font, done, part), parts, contours)  #522 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_contours)  #513 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_contours)  #519 (line in Coconut source)
 
 
-def _placed(font: Font, before: T.List[Contour], part: (_coconut.typing.Tuple[int, CompositeScaling, bool, int, int])) -> T.List[Contour]:  #519 (line in Coconut source)
+def _placed(  #525 (line in Coconut source)
+    font: Font,  #526 (line in Coconut source)
+    before: T.List[Contour],  #527 (line in Coconut source)
+    part: (_coconut.typing.Tuple[int, CompositeScaling, bool, int, int])  #528 (line in Coconut source)
+    ) -> T.List[Contour]:  #529 (line in Coconut source)
     """
     A part of a glyph, which is moved by an offset, or so that one of its
     points is where one of the points before it is.
-    """  #523 (line in Coconut source)
-    index, scale, is_offset, first, second = part  #524 (line in Coconut source)
-    a, b, c, d = scale  #525 (line in Coconut source)
-    scaled = [  #526 (line in Coconut source)
-        [(a * x + c * y, b * x + d * y) for x, y in contour]  #527 (line in Coconut source)
-        for contour in _contours(font, index)]  #528 (line in Coconut source)
-    (x1, y1), (x0, y0) = (  #530 (line in Coconut source)
-        ((first, second), (0, 0))  #531 (line in Coconut source)
-        if is_offset  #532 (line in Coconut source)
-        else (((list)(flatten(before)))[first], ((list)(flatten(scaled)))[second]))  #533 (line in Coconut source)
-    return [[(x + x1 - x0, y + y1 - y0) for x, y in contour] for contour in scaled]  #535 (line in Coconut source)
+    """  #533 (line in Coconut source)
+    index, scale, is_offset, first, second = part  #534 (line in Coconut source)
+    a, b, c, d = scale  #535 (line in Coconut source)
+    scaled = [  #536 (line in Coconut source)
+        [(a * x + c * y, b * x + d * y) for x, y in contour]  #537 (line in Coconut source)
+        for contour in _contours(font, index)]  #538 (line in Coconut source)
+    (x1, y1), (x0, y0) = (  #540 (line in Coconut source)
+        ((first, second), (0, 0))  #541 (line in Coconut source)
+        if is_offset  #542 (line in Coconut source)
+        else (((list)(flatten(before)))[first], ((list)(flatten(scaled)))[second]))  #543 (line in Coconut source)
+    return [[(x + x1 - x0, y + y1 - y0) for x, y in contour] for contour in scaled]  #545 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_placed)  #519 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_placed)  #525 (line in Coconut source)
 
 
-def getStringCurveAtPoint(dpi: Dpi, start: (_coconut.typing.Tuple[float, float]), texts: _coconut.typing.Sequence[(_coconut.typing.Tuple[Font, PointSize, str])]) -> T.List[T.List[Contour]]:  #538 (line in Coconut source)
+def getStringCurveAtPoint(  #548 (line in Coconut source)
+    dpi: Dpi,  #549 (line in Coconut source)
+    start: (_coconut.typing.Tuple[float, float]),  #550 (line in Coconut source)
+    texts: _coconut.typing.Sequence[(_coconut.typing.Tuple[Font, PointSize, str])]  #551 (line in Coconut source)
+    ) -> T.List[T.List[Contour]]:  #552 (line in Coconut source)
     """
     getStringCurveAtPoint
         :: Dpi -> (Float, Float) -> [(Font, PointSize, String)] -> [[Vector (Float, Float)]]
     -- the contours of each letter of some texts, one after another, in
     --  pixels, with the start of the baseline at a point
-    """  #544 (line in Coconut source)
-    letters = [  #545 (line in Coconut source)
-        (font, pointInPixelAtDpi(size, dpi) / unitsPerEm(font), font._index(char))  #546 (line in Coconut source)
-        for font, size, text in texts for char in text]  #547 (line in Coconut source)
-    xs = scan(  #549 (line in Coconut source)
-        (_coconut.operator.add),  #550 (line in Coconut source)
-        (font._advance(index)[0] * scale for font, scale, index in letters),  #551 (line in Coconut source)
-        start[0])  #552 (line in Coconut source)
-    return [  #554 (line in Coconut source)
-        _letter(font, scale, index, x, start[1])  #555 (line in Coconut source)
-        for (font, scale, index), x in zip(letters, xs)]  #556 (line in Coconut source)
+    """  #558 (line in Coconut source)
+    letters = [  #559 (line in Coconut source)
+        (font, pointInPixelAtDpi(size, dpi) / unitsPerEm(font), font._index(char))  #560 (line in Coconut source)
+        for font, size, text in texts for char in text]  #561 (line in Coconut source)
+    xs = scan(  #563 (line in Coconut source)
+        (_coconut.operator.add),  #564 (line in Coconut source)
+        (font._advance(index)[0] * scale for font, scale, index in letters),  #565 (line in Coconut source)
+        start[0])  #566 (line in Coconut source)
+    return [  #568 (line in Coconut source)
+        _letter(font, scale, index, x, start[1])  #569 (line in Coconut source)
+        for (font, scale, index), x in zip(letters, xs)]  #570 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getStringCurveAtPoint)  #538 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getStringCurveAtPoint)  #548 (line in Coconut source)
 
 
-def _letter(font: Font, scale: float, index: int, x: float, y: float) -> T.List[Contour]:  #560 (line in Coconut source)
+def _letter(font: Font, scale: float, index: int, x: float, y: float) -> T.List[Contour]:  #574 (line in Coconut source)
 # (an outline is moved so that its left is where the metrics say, which nearly always is where it was)
-    shift = font._advance(index)[1] - font._glyph(index).box[0]  #562 (line in Coconut source)
-    return [  #563 (line in Coconut source)
-        [(x + (px + shift) * scale, y - py * scale) for px, py in contour]  #564 (line in Coconut source)
-        for contour in _contours(font, index)]  #565 (line in Coconut source)
+    shift = font._advance(index)[1] - font._glyph(index).box[0]  #576 (line in Coconut source)
+    return [  #577 (line in Coconut source)
+        [(x + (px + shift) * scale, y - py * scale) for px, py in contour]  #578 (line in Coconut source)
+        for contour in _contours(font, index)]  #579 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_letter)  #560 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_letter)  #574 (line in Coconut source)
 
 
-def getGlyphForStrings(dpi: Dpi, texts: _coconut.typing.Sequence[(_coconut.typing.Tuple[Font, PointSize, str])]) -> T.List[T.List[Contour]]:  #569 (line in Coconut source)
+def getGlyphForStrings(  #583 (line in Coconut source)
+    dpi: Dpi,  #584 (line in Coconut source)
+    texts: _coconut.typing.Sequence[(_coconut.typing.Tuple[Font, PointSize, str])]  #585 (line in Coconut source)
+    ) -> T.List[T.List[Contour]]:  #586 (line in Coconut source)
     """
     getGlyphForStrings :: Dpi -> [(Font, PointSize, String)] -> [[Vector (Float, Float)]]
     -- the contours of each letter, all of them at the origin
-    """  #573 (line in Coconut source)
-    return [  #574 (line in Coconut source)
-        _letter(  #575 (line in Coconut source)
-            font,  #576 (line in Coconut source)
-            pointInPixelAtDpi(size, dpi) / unitsPerEm(font),  #577 (line in Coconut source)
-            font._index(char),  #578 (line in Coconut source)
-            0,  #579 (line in Coconut source)
-            0)  #580 (line in Coconut source)
-        for font, size, text in texts for char in text]  #582 (line in Coconut source)
+    """  #590 (line in Coconut source)
+    return [  #591 (line in Coconut source)
+        _letter(  #592 (line in Coconut source)
+            font,  #593 (line in Coconut source)
+            pointInPixelAtDpi(size, dpi) / unitsPerEm(font),  #594 (line in Coconut source)
+            font._index(char),  #595 (line in Coconut source)
+            0,  #596 (line in Coconut source)
+            0)  #597 (line in Coconut source)
+        for font, size, text in texts for char in text]  #599 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getGlyphForStrings)  #569 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getGlyphForStrings)  #583 (line in Coconut source)
 
 
-def stringBoundingBox(font: Font, dpi: Dpi, size: PointSize, text: str) -> BoundingBox:  #586 (line in Coconut source)
+def stringBoundingBox(font: Font, dpi: Dpi, size: PointSize, text: str) -> BoundingBox:  #603 (line in Coconut source)
     """
     stringBoundingBox :: Font -> Dpi -> PointSize -> String -> BoundingBox
     -- its xMax is where the next letter would start
-    """  #590 (line in Coconut source)
-    scale = pointInPixelAtDpi(size, dpi) / unitsPerEm(font)  #591 (line in Coconut source)
-    indices = [font._index(char) for char in text]  #592 (line in Coconut source)
-    boxes = [font._glyph(index).box for index in indices]  #593 (line in Coconut source)
-    return BoundingBox(  #594 (line in Coconut source)
-        boxes[0][0] * scale if boxes else 0.0,  #595 (line in Coconut source)
-        (min)(0.0, min((box[1] for box in boxes), default=0) * scale),  #596 (line in Coconut source)
-        sum((font._advance(index)[0] for index in indices)) * scale,  #597 (line in Coconut source)
-        (max)(0.0, max((box[3] for box in boxes), default=0) * scale))  #598 (line in Coconut source)
+    """  #607 (line in Coconut source)
+    scale = pointInPixelAtDpi(size, dpi) / unitsPerEm(font)  #608 (line in Coconut source)
+    indices = [font._index(char) for char in text]  #609 (line in Coconut source)
+    boxes = [font._glyph(index).box for index in indices]  #610 (line in Coconut source)
+    return BoundingBox(  #611 (line in Coconut source)
+        boxes[0][0] * scale if boxes else 0.0,  #612 (line in Coconut source)
+        (min)(0.0, min((box[1] for box in boxes), default=0) * scale),  #613 (line in Coconut source)
+        sum((font._advance(index)[0] for index in indices)) * scale,  #614 (line in Coconut source)
+        (max)(0.0, max((box[3] for box in boxes), default=0) * scale))  #615 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stringBoundingBox)  #586 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stringBoundingBox)  #603 (line in Coconut source)
 
 
-def fontHeightAtDpi(font: Font, dpi: Dpi, size: PointSize) -> (_coconut.typing.Tuple[float, float]):  #602 (line in Coconut source)
+def fontHeightAtDpi(font: Font, dpi: Dpi, size: PointSize) -> (_coconut.typing.Tuple[float, float]):  #619 (line in Coconut source)
     """
     -- how far any of a font's letters go above the baseline, and below it
-    """  #605 (line in Coconut source)
-    scale = pointInPixelAtDpi(size, dpi) / unitsPerEm(font)  #606 (line in Coconut source)
-    return (font._height[0] * scale, font._height[1] * scale)  #607 (line in Coconut source)
+    """  #622 (line in Coconut source)
+    scale = pointInPixelAtDpi(size, dpi) / unitsPerEm(font)  #623 (line in Coconut source)
+    return (font._height[0] * scale, font._height[1] * scale)  #624 (line in Coconut source)
 
 
 # Finding fonts:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontHeightAtDpi)  #602 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fontHeightAtDpi)  #619 (line in Coconut source)
 
 
-def _font_folders() -> T.List[str]:  #613 (line in Coconut source)
-    """Where fonts usually are, on every system."""  #614 (line in Coconut source)
-    conf = "/etc/fonts/fonts.conf"  #615 (line in Coconut source)
-    home = os.path.expanduser("~")  #616 (line in Coconut source)
-    return [*(  #617 (line in Coconut source)
-            _dirs_in(conf)  #619 (line in Coconut source)
-            if os.path.isfile(conf)  #620 (line in Coconut source)
-            else ["/usr/share/fonts", "/usr/local/share/fonts"]),  #621 (line in Coconut source)
-        os.path.join(home, ".fonts"),  #623 (line in Coconut source)
-        os.path.join(home, ".local", "share", "fonts"), *(  #624 (line in Coconut source)
-            [os.path.join(os.environ["WINDIR"], "Fonts"),]  #626 (line in Coconut source)
-            if "WINDIR" in os.environ  #627 (line in Coconut source)
-            else []),  #628 (line in Coconut source)
-        os.path.join(home, "Library", "Fonts"),  #630 (line in Coconut source)
-        "/Library/Fonts",  #631 (line in Coconut source)
-        "/System/Library/Fonts"]  #632 (line in Coconut source)
+def _font_folders() -> T.List[str]:  #630 (line in Coconut source)
+    """Where fonts usually are, on every system."""  #631 (line in Coconut source)
+    conf = "/etc/fonts/fonts.conf"  #632 (line in Coconut source)
+    home = os.path.expanduser("~")  #633 (line in Coconut source)
+    return [*(  #634 (line in Coconut source)
+            _dirs_in(conf)  #636 (line in Coconut source)
+            if os.path.isfile(conf)  #637 (line in Coconut source)
+            else ["/usr/share/fonts", "/usr/local/share/fonts"]),  #638 (line in Coconut source)
+        os.path.join(home, ".fonts"),  #640 (line in Coconut source)
+        os.path.join(home, ".local", "share", "fonts"), *(  #641 (line in Coconut source)
+            [os.path.join(os.environ["WINDIR"], "Fonts"),]  #643 (line in Coconut source)
+            if "WINDIR" in os.environ  #644 (line in Coconut source)
+            else []),  #645 (line in Coconut source)
+        os.path.join(home, "Library", "Fonts"),  #647 (line in Coconut source)
+        "/Library/Fonts",  #648 (line in Coconut source)
+        "/System/Library/Fonts"]  #649 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_font_folders)  #613 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_font_folders)  #630 (line in Coconut source)
 
 
-def _dirs_in(conf: str) -> T.List[str]:  #636 (line in Coconut source)
-    with open(conf, encoding="utf-8") as file:  #637 (line in Coconut source)
-        return [  #638 (line in Coconut source)
-            os.path.expanduser(folder)  #639 (line in Coconut source)
-            for folder in re.findall(r"<dir>([^<]*)</dir>", file.read())]  #640 (line in Coconut source)
+def _dirs_in(conf: str) -> T.List[str]:  #653 (line in Coconut source)
+    with open(conf, encoding="utf-8") as file:  #654 (line in Coconut source)
+        return [  #655 (line in Coconut source)
+            os.path.expanduser(folder)  #656 (line in Coconut source)
+            for folder in re.findall(r"<dir>([^<]*)</dir>", file.read())]  #657 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dirs_in)  #636 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dirs_in)  #653 (line in Coconut source)
 
 
-def _font_files() -> _coconut.typing.Iterable[str]:  #644 (line in Coconut source)
-    return (  #645 (line in Coconut source)
-        os.path.join(folder, name)  #646 (line in Coconut source)
-        for top in dict.fromkeys(_font_folders())  #647 (line in Coconut source)
-        for folder, _, names in os.walk(top)  #648 (line in Coconut source)
-        for name in sorted(names)  #649 (line in Coconut source)
-        if name.lower().endswith((".ttf", ".ttc")))  #650 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_font_files)  #644 (line in Coconut source)
-
-
-def _described(path: str) -> _coconut.typing.Union[(_coconut.typing.Tuple[FontDescriptor, str]), None]:  #654 (line in Coconut source)
-    """The font that's in a file, if it's one that can be read."""  #655 (line in Coconut source)
-    try:  #656 (line in Coconut source)
-        with open(path, "rb") as file:  #657 (line in Coconut source)
-            tables = _read_tables(file.read())  #658 (line in Coconut source)
-        descriptor = _descriptor(Font(tables))  #659 (line in Coconut source)
-    except (OSError, FontError, StructError, IndexError):  #660 (line in Coconut source)
-        return None  #661 (line in Coconut source)
+def _font_files() -> _coconut.typing.Iterable[str]:  #661 (line in Coconut source)
     return (  #662 (line in Coconut source)
-        (descriptor, path)  #663 (line in Coconut source)
-        if b"glyf" in tables and descriptor.descriptorFamilyName  #664 (line in Coconut source)
-        else None)  #665 (line in Coconut source)
+        os.path.join(folder, name)  #663 (line in Coconut source)
+        for top in dict.fromkeys(_font_folders())  #664 (line in Coconut source)
+        for folder, _, names in os.walk(top)  #665 (line in Coconut source)
+        for name in sorted(names)  #666 (line in Coconut source)
+        if name.lower().endswith((".ttf", ".ttc")))  #667 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_described)  #654 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_font_files)  #661 (line in Coconut source)
 
 
-def _all_fonts() -> _coconut.typing.Iterable[(_coconut.typing.Tuple[FontDescriptor, str])]:  #669 (line in Coconut source)
-    return (font for font in map(_described, _font_files()) if font is not None)  #670 (line in Coconut source)
+def _described(path: str) -> _coconut.typing.Union[(_coconut.typing.Tuple[FontDescriptor, str]), None]:  #671 (line in Coconut source)
+    """The font that's in a file, if it's one that can be read."""  #672 (line in Coconut source)
+    try:  #673 (line in Coconut source)
+        with open(path, "rb") as file:  #674 (line in Coconut source)
+            tables = _read_tables(file.read())  #675 (line in Coconut source)
+        descriptor = _descriptor(Font(tables))  #676 (line in Coconut source)
+    except (OSError, FontError, StructError, IndexError):  #677 (line in Coconut source)
+        return None  #678 (line in Coconut source)
+    return (  #679 (line in Coconut source)
+        (descriptor, path)  #680 (line in Coconut source)
+        if b"glyf" in tables and descriptor.descriptorFamilyName  #681 (line in Coconut source)
+        else None)  #682 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_fonts)  #669 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_described)  #671 (line in Coconut source)
 
 
-@_coconut_tco  #673 (line in Coconut source)
-def _descriptor(font: Font) -> FontDescriptor:  #673 (line in Coconut source)
-    style = font._head[1]  #674 (line in Coconut source)
-    return _coconut_tail_call_of(FontDescriptor)(font._family, FontStyle(style & 1 == 1, style & 2 == 2))  #675 (line in Coconut source)
+def _all_fonts() -> _coconut.typing.Iterable[(_coconut.typing.Tuple[FontDescriptor, str])]:  #686 (line in Coconut source)
+    return (font for font in map(_described, _font_files()) if font is not None)  #687 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_descriptor)  #673 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_fonts)  #686 (line in Coconut source)
 
 
-@_coconut_tco  #678 (line in Coconut source)
-def descriptorOf(font: Font) -> Maybe[FontDescriptor]:  #678 (line in Coconut source)
+@_coconut_tco  #690 (line in Coconut source)
+def _descriptor(font: Font) -> FontDescriptor:  #690 (line in Coconut source)
+    style = font._head[1]  #691 (line in Coconut source)
+    return _coconut_tail_call_of(FontDescriptor)(font._family, FontStyle(style & 1 == 1, style & 2 == 2))  #692 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_descriptor)  #690 (line in Coconut source)
+
+
+@_coconut_tco  #695 (line in Coconut source)
+def descriptorOf(font: Font) -> Maybe[FontDescriptor]:  #695 (line in Coconut source)
     """
     descriptorOf :: Font -> Maybe FontDescriptor
-    """  #681 (line in Coconut source)
-    return _coconut_tail_call_of(Just)(_descriptor(font))  #682 (line in Coconut source)
+    """  #698 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(_descriptor(font))  #699 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(descriptorOf)  #678 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(descriptorOf)  #695 (line in Coconut source)
 
 
-emptyFontCache: FontCache = FontCache(frozendict({}))  #685 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #685 (line in Coconut source)
+emptyFontCache: FontCache = FontCache(frozendict({}))  #702 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #702 (line in Coconut source)
 """
 emptyFontCache :: FontCache
-"""  #688 (line in Coconut source)
+"""  #705 (line in Coconut source)
 
 
-buildCache: IO[FontCache] = IO(lambda: (  #691 (line in Coconut source)
-    FontCache(frozendict(reversed((list)(_all_fonts()))))))  #693 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #691 (line in Coconut source)
+buildCache: IO[FontCache] = IO(lambda: (  #708 (line in Coconut source)
+    FontCache(frozendict(reversed((list)(_all_fonts()))))))  #710 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #708 (line in Coconut source)
 """
 buildCache :: IO FontCache
 -- all of the fonts that there are, which can take a few seconds
-"""  #698 (line in Coconut source)
+"""  #715 (line in Coconut source)
 
 
-def enumerateFonts(cache: FontCache) -> T.List[FontDescriptor]:  #701 (line in Coconut source)
+def enumerateFonts(cache: FontCache) -> T.List[FontDescriptor]:  #718 (line in Coconut source)
     """
     enumerateFonts :: FontCache -> [FontDescriptor]
-    """  #704 (line in Coconut source)
-    return sorted(cache.fonts)  #705 (line in Coconut source)
+    """  #721 (line in Coconut source)
+    return sorted(cache.fonts)  #722 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumerateFonts)  #701 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(enumerateFonts)  #718 (line in Coconut source)
 
 
-@_coconut_tco  #708 (line in Coconut source)
-def findFontInCache(cache: FontCache, descriptor: FontDescriptor) -> Maybe[str]:  #708 (line in Coconut source)
+@_coconut_tco  #725 (line in Coconut source)
+def findFontInCache(cache: FontCache, descriptor: FontDescriptor) -> Maybe[str]:  #725 (line in Coconut source)
     """
     findFontInCache :: FontCache -> FontDescriptor -> Maybe FilePath
-    """  #711 (line in Coconut source)
-    if descriptor in cache.fonts:  #712 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(cache.fonts[descriptor])  #712 (line in Coconut source)
-    return nothing  #712 (line in Coconut source)
+    """  #728 (line in Coconut source)
+    if descriptor in cache.fonts:  #729 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(cache.fonts[descriptor])  #729 (line in Coconut source)
+    return nothing  #729 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFontInCache)  #708 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFontInCache)  #725 (line in Coconut source)
 
 
-@_coconut_tco  #715 (line in Coconut source)
-def findFontOfFamily(family: str, style: FontStyle=FontStyle()) -> IO[Maybe[str]]:  #715 (line in Coconut source)
+@_coconut_tco  #732 (line in Coconut source)
+def findFontOfFamily(family: str, style: FontStyle=FontStyle()) -> IO[Maybe[str]]:  #732 (line in Coconut source)
     """
     findFontOfFamily :: String -> FontStyle -> IO (Maybe FilePath)
     -- where a font's file is, without looking further than it has to
-    """  #719 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(  #720 (line in Coconut source)
-        lambda: ((next)((  #726 (line in Coconut source)
-            Just(path)  #722 (line in Coconut source)
-            for descriptor, path in _all_fonts()  #723 (line in Coconut source)
-            if descriptor == FontDescriptor(family, style))  #724 (line in Coconut source)
-        , nothing)))  #726 (line in Coconut source)
+    """  #736 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(  #737 (line in Coconut source)
+        lambda: ((next)((  #743 (line in Coconut source)
+            Just(path)  #739 (line in Coconut source)
+            for descriptor, path in _all_fonts()  #740 (line in Coconut source)
+            if descriptor == FontDescriptor(family, style))  #741 (line in Coconut source)
+        , nothing)))  #743 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFontOfFamily)  #715 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFontOfFamily)  #732 (line in Coconut source)
 
 
-__all__ = [  #730 (line in Coconut source)
-    "Contour",  #731 (line in Coconut source)
-    "Dpi",  #732 (line in Coconut source)
-    "PointSize",  #733 (line in Coconut source)
-    "FontStyle",  #734 (line in Coconut source)
-    "CompositeScaling",  #735 (line in Coconut source)
-    "RawGlyph",  #736 (line in Coconut source)
-    "BoundingBox",  #737 (line in Coconut source)
-    "FontDescriptor",  #738 (line in Coconut source)
-    "FontCache",  #739 (line in Coconut source)
-    "FontError",  #740 (line in Coconut source)
-    "Font",  #741 (line in Coconut source)
-    "decodeFont",  #742 (line in Coconut source)
-    "loadFontFile",  #743 (line in Coconut source)
-    "unitsPerEm",  #744 (line in Coconut source)
-    "isPlaceholder",  #745 (line in Coconut source)
-    "pointInPixelAtDpi",  #746 (line in Coconut source)
-    "pixelSizeInPointAtDpi",  #747 (line in Coconut source)
-    "getCharacterGlyphsAndMetrics",  #748 (line in Coconut source)
-    "getStringCurveAtPoint",  #749 (line in Coconut source)
-    "getGlyphForStrings",  #750 (line in Coconut source)
-    "stringBoundingBox",  #751 (line in Coconut source)
-    "fontHeightAtDpi",  #752 (line in Coconut source)
-    "descriptorOf",  #753 (line in Coconut source)
-    "emptyFontCache",  #754 (line in Coconut source)
-    "buildCache",  #755 (line in Coconut source)
-    "enumerateFonts",  #756 (line in Coconut source)
-    "findFontInCache",  #757 (line in Coconut source)
-    "findFontOfFamily"]  #758 (line in Coconut source)
+__all__ = [  #747 (line in Coconut source)
+    "Contour",  #748 (line in Coconut source)
+    "Dpi",  #749 (line in Coconut source)
+    "PointSize",  #750 (line in Coconut source)
+    "FontStyle",  #751 (line in Coconut source)
+    "CompositeScaling",  #752 (line in Coconut source)
+    "RawGlyph",  #753 (line in Coconut source)
+    "BoundingBox",  #754 (line in Coconut source)
+    "FontDescriptor",  #755 (line in Coconut source)
+    "FontCache",  #756 (line in Coconut source)
+    "FontError",  #757 (line in Coconut source)
+    "Font",  #758 (line in Coconut source)
+    "decodeFont",  #759 (line in Coconut source)
+    "loadFontFile",  #760 (line in Coconut source)
+    "unitsPerEm",  #761 (line in Coconut source)
+    "isPlaceholder",  #762 (line in Coconut source)
+    "pointInPixelAtDpi",  #763 (line in Coconut source)
+    "pixelSizeInPointAtDpi",  #764 (line in Coconut source)
+    "getCharacterGlyphsAndMetrics",  #765 (line in Coconut source)
+    "getStringCurveAtPoint",  #766 (line in Coconut source)
+    "getGlyphForStrings",  #767 (line in Coconut source)
+    "stringBoundingBox",  #768 (line in Coconut source)
+    "fontHeightAtDpi",  #769 (line in Coconut source)
+    "descriptorOf",  #770 (line in Coconut source)
+    "emptyFontCache",  #771 (line in Coconut source)
+    "buildCache",  #772 (line in Coconut source)
+    "enumerateFonts",  #773 (line in Coconut source)
+    "findFontInCache",  #774 (line in Coconut source)
+    "findFontOfFamily"]  #775 (line in Coconut source)

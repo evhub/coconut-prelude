@@ -60,7 +60,12 @@ from prelude.System.FSNotify.Types import (
 type _Queue = Chan[(Action; Event)]
 
 
-data WatchManager(config: WatchConfig, listen: _Listen, shared: (_Queue; Async[T.Any])?, stops: MVar[T.List[StopListening]]):
+data WatchManager(
+    config: WatchConfig,
+    listen: _Listen,
+    shared: (_Queue; Async[T.Any])?,
+    stops: MVar[T.List[StopListening]],
+):
     """
     data WatchManager
     -- what's needed to watch directories. (It also holds how to watch one, the

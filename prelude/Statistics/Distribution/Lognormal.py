@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x17ab47c7
+# __coconut_hash__ = 0x6db9d0f0
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/Lognormal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -177,86 +177,89 @@ class LognormalDistribution(_coconut.typing.NamedTuple("LognormalDistribution", 
 
 
     def __variance__(self) -> float:  #60 (line in Coconut source)
-        _coconut_where_v_0 = variance(self.logarithm)  #61 (line in Coconut source)
+        _coconut_where_v_0 = variance(self.logarithm)  #63 (line in Coconut source)
 
-        return expm1(_coconut_where_v_0) * _math.exp(2 * mean(self.logarithm) + _coconut_where_v_0)  #60 (line in Coconut source)
-
-
-    def __entropy__(self) -> float:  #63 (line in Coconut source)
-        return entropy(self.logarithm) + mean(self.logarithm)  #63 (line in Coconut source)
+        return expm1(_coconut_where_v_0) * _math.exp(  #60 (line in Coconut source)
+            2 * mean(self.logarithm) + _coconut_where_v_0)  #61 (line in Coconut source)
 
 
-    @staticmethod  #65 (line in Coconut source)
-    def __fromSample__(xs: _coconut.typing.Sequence[float]) -> Maybe[LognormalDistribution]:  #66 (line in Coconut source)
-        return (  #67 (line in Coconut source)
-            nothing if any((x <= 0 for x in xs)) else  #68 (line in Coconut source)
-            (fmap)(  #69 (line in Coconut source)
-                LognormalDistribution,  #70 (line in Coconut source)
-            NormalDistribution.__fromSample__(list(map(_math.log, xs)))))  #69 (line in Coconut source)
+    def __entropy__(self) -> float:  #65 (line in Coconut source)
+        return entropy(self.logarithm) + mean(self.logarithm)  #65 (line in Coconut source)
 
 
-    @_coconut_tco  #74 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #74 (line in Coconut source)
-        return _coconut_tail_call_of(shown("lognormalDistr", *self.logarithm))(  #74 (line in Coconut source)
-            d)  #75 (line in Coconut source)
+    @staticmethod  #67 (line in Coconut source)
+    def __fromSample__(xs: _coconut.typing.Sequence[float]) -> Maybe[LognormalDistribution]:  #68 (line in Coconut source)
+        return (  #69 (line in Coconut source)
+            nothing if any((x <= 0 for x in xs)) else  #70 (line in Coconut source)
+            (fmap)(  #71 (line in Coconut source)
+                LognormalDistribution,  #72 (line in Coconut source)
+            NormalDistribution.__fromSample__(list(map(_math.log, xs)))))  #71 (line in Coconut source)
+
+
+    @_coconut_tco  #76 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #76 (line in Coconut source)
+        return _coconut_tail_call_of(shown("lognormalDistr", *self.logarithm))(  #76 (line in Coconut source)
+            d)  #77 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('logarithm',))  #74 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('logarithm',))  #76 (line in Coconut source)
 
-@_coconut_tco  #79 (line in Coconut source)
-def lognormalDistr(mu: float, sigma: float) -> LognormalDistribution:  #79 (line in Coconut source)
+@_coconut_tco  #81 (line in Coconut source)
+def lognormalDistr(mu: float, sigma: float) -> LognormalDistribution:  #81 (line in Coconut source)
     """
     lognormalDistr :: Double -> Double -> LognormalDistribution
     -- the mean and standard deviation of its logarithm
-    """  #83 (line in Coconut source)
-    return _coconut_tail_call_of(either)(error, ident, lognormalDistrErr(mu, sigma))  #84 (line in Coconut source)
+    """  #85 (line in Coconut source)
+    return _coconut_tail_call_of(either)(error, ident, lognormalDistrErr(mu, sigma))  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lognormalDistr)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lognormalDistr)  #81 (line in Coconut source)
 
 
-@_coconut_tco  #87 (line in Coconut source)
-def lognormalDistrErr(mu: float, sigma: float) -> Either[str, LognormalDistribution]:  #87 (line in Coconut source)
+@_coconut_tco  #89 (line in Coconut source)
+def lognormalDistrErr(mu: float, sigma: float) -> Either[str, LognormalDistribution]:  #89 (line in Coconut source)
     """
     lognormalDistrErr :: Double -> Double -> Either String LognormalDistribution
-    """  #90 (line in Coconut source)
-    _coconut_where_limit_0 = _math.sqrt(max(0.0, m_max_log - 2 * mu))  #95 (line in Coconut source)
+    """  #92 (line in Coconut source)
+    _coconut_where_limit_0 = _math.sqrt(max(0.0, m_max_log - 2 * mu))  #98 (line in Coconut source)
 
 
-    if sigma >= _coconut_where_limit_0:  #92 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(f"lognormalDistr: sigma must be > 0 && < {_coconut_where_limit_0}. Got {sigma}")  #92 (line in Coconut source)
-    return (fmap)(LognormalDistribution, normalDistrErr(mu, sigma))  #93 (line in Coconut source)
+    if sigma >= _coconut_where_limit_0:  #95 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"lognormalDistr: sigma must be > 0 && < {_coconut_where_limit_0}. Got {sigma}")  #94 (line in Coconut source)
+    return (fmap)(LognormalDistribution, normalDistrErr(mu, sigma))  #96 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lognormalDistrErr)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lognormalDistrErr)  #89 (line in Coconut source)
 
 
-def lognormalDistrMeanStddevErr(  #98 (line in Coconut source)
-    m: float,  #99 (line in Coconut source)
-    s: float  #100 (line in Coconut source)
-    ) -> Either[str, LognormalDistribution]:  #101 (line in Coconut source)
+def lognormalDistrMeanStddevErr(  #101 (line in Coconut source)
+    m: float,  #102 (line in Coconut source)
+    s: float  #103 (line in Coconut source)
+    ) -> Either[str, LognormalDistribution]:  #104 (line in Coconut source)
     """
     lognormalDistrMeanStddevErr :: Double -> Double -> Either String LognormalDistribution
     -- given its own mean and standard deviation
-    """  #105 (line in Coconut source)
-    _coconut_where_v_1 = log1p((s / m)**2)  #107 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    _coconut_where_v_1 = log1p((s / m)**2)  #112 (line in Coconut source)
 
 
-    return (fmap)(LognormalDistribution, normalDistrErr(_math.log(m) - _coconut_where_v_1 / 2, _math.sqrt(_coconut_where_v_1)))  #106 (line in Coconut source)
+    return (fmap)(  #109 (line in Coconut source)
+        LognormalDistribution,  #110 (line in Coconut source)
+        normalDistrErr(_math.log(m) - _coconut_where_v_1 / 2, _math.sqrt(_coconut_where_v_1)))  #109 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lognormalDistrMeanStddevErr)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lognormalDistrMeanStddevErr)  #101 (line in Coconut source)
 
 
-readable_function(lognormalDistr, 2)  #110 (line in Coconut source)
+readable_function(lognormalDistr, 2)  #115 (line in Coconut source)
 
 
 #: lognormalStandard :: LognormalDistribution
-lognormalStandard = LognormalDistribution(standard)  #114 (line in Coconut source)
+lognormalStandard = LognormalDistribution(standard)  #119 (line in Coconut source)
 
 
-__all__ = [  #117 (line in Coconut source)
-    "LognormalDistribution",  #118 (line in Coconut source)
-    "lognormalDistr",  #119 (line in Coconut source)
-    "lognormalDistrErr",  #120 (line in Coconut source)
-    "lognormalDistrMeanStddevErr",  #121 (line in Coconut source)
-    "lognormalStandard"]  #122 (line in Coconut source)
+__all__ = [  #122 (line in Coconut source)
+    "LognormalDistribution",  #123 (line in Coconut source)
+    "lognormalDistr",  #124 (line in Coconut source)
+    "lognormalDistrErr",  #125 (line in Coconut source)
+    "lognormalDistrMeanStddevErr",  #126 (line in Coconut source)
+    "lognormalStandard"]  #127 (line in Coconut source)

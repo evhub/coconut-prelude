@@ -126,11 +126,15 @@ class Combinator[S, C]:
     def __truediv__(self, other: str | Combinator[_None, _None]) -> Combinator[S, C]: ...
 
     @T.overload
-    def __truediv__[*Ss, A](self: Combinator[T.Tuple[*Ss], C], other: Combinator[(A;), _None]) -> Combinator[T.Tuple[*Ss, A], C]: ...
+    def __truediv__[*Ss, A](
+        self: Combinator[T.Tuple[*Ss], C],
+        other: Combinator[(A;), _None],
+    ) -> Combinator[T.Tuple[*Ss, A], C]: ...
 
     @T.overload
     def __truediv__[*Ss, *Cs, A, B](
-        self: Combinator[T.Tuple[*Ss], T.Tuple[*Cs]], other: Combinator[(A;), (B;)]
+        self: Combinator[T.Tuple[*Ss], T.Tuple[*Cs]],
+        other: Combinator[(A;), (B;)],
     ) -> Combinator[T.Tuple[*Ss, A], T.Tuple[*Cs, B]]: ...
 
     def __truediv__(self, other: T.Any) -> T.Any =
@@ -176,7 +180,11 @@ def Capture[A](name: str, tp: TypeForm[A]) -> CaptureOf[(A;), (A;)] =
 @T.overload
 def Capture_[A](mods: (T.Type[Strict] | T.Type[Required] | Description)[], name: str, tp: TypeForm[A]) -> CaptureOf[(A;), (A;)]: ...  # pyright: ignore[reportOverlappingOverload]
 @T.overload
-def Capture_[A](mods: (T.Type[Lenient] | T.Type[Required] | Description)[], name: str, tp: TypeForm[A]) -> CaptureOf[(Either[str, A];), (A;)]: ...
+def Capture_[A](
+    mods: (T.Type[Lenient] | T.Type[Required] | Description)[],
+    name: str,
+    tp: TypeForm[A],
+) -> CaptureOf[(Either[str, A];), (A;)]: ...
 
 
 def Capture_(mods: Modifiers, name: str, tp: T.Any) -> T.Any =
@@ -222,11 +230,23 @@ def QueryParam[A](name: str, tp: TypeForm[A]) -> QueryParamOf[(Maybe[A];), (Mayb
 @T.overload
 def QueryParam_[A](mods: (T.Type[Optional] | T.Type[Strict] | Description)[], name: str, tp: TypeForm[A]) -> QueryParamOf[(Maybe[A];), (Maybe[A];)]: ...  # pyright: ignore[reportOverlappingOverload]
 @T.overload
-def QueryParam_[A](mods: (T.Type[Required] | T.Type[Strict] | Description)[], name: str, tp: TypeForm[A]) -> QueryParamOf[(A;), (A;)]: ...
+def QueryParam_[A](
+    mods: (T.Type[Required] | T.Type[Strict] | Description)[],
+    name: str,
+    tp: TypeForm[A],
+) -> QueryParamOf[(A;), (A;)]: ...
 @T.overload
-def QueryParam_[A](mods: (T.Type[Optional] | T.Type[Strict] | T.Type[Lenient] | Description)[], name: str, tp: TypeForm[A]) -> QueryParamOf[(Maybe[Either[str, A]];), (Maybe[A];)]: ...
+def QueryParam_[A](
+    mods: (T.Type[Optional] | T.Type[Strict] | T.Type[Lenient] | Description)[],
+    name: str,
+    tp: TypeForm[A],
+) -> QueryParamOf[(Maybe[Either[str, A]];), (Maybe[A];)]: ...
 @T.overload
-def QueryParam_[A](mods: (T.Type[Required] | T.Type[Strict] | T.Type[Lenient] | Description)[], name: str, tp: TypeForm[A]) -> QueryParamOf[(Either[str, A];), (A;)]: ...
+def QueryParam_[A](
+    mods: (T.Type[Required] | T.Type[Strict] | T.Type[Lenient] | Description)[],
+    name: str,
+    tp: TypeForm[A],
+) -> QueryParamOf[(Either[str, A];), (A;)]: ...
 
 
 def QueryParam_(mods: T.Any, name: str, tp: T.Any) -> T.Any =
@@ -285,11 +305,23 @@ def Header[A](name: str, tp: TypeForm[A]) -> HeaderOf[(Maybe[A];), (Maybe[A];)] 
 @T.overload
 def Header_[A](mods: (T.Type[Optional] | T.Type[Strict] | Description)[], name: str, tp: TypeForm[A]) -> HeaderOf[(Maybe[A];), (Maybe[A];)]: ...  # pyright: ignore[reportOverlappingOverload]
 @T.overload
-def Header_[A](mods: (T.Type[Required] | T.Type[Strict] | Description)[], name: str, tp: TypeForm[A]) -> HeaderOf[(A;), (A;)]: ...
+def Header_[A](
+    mods: (T.Type[Required] | T.Type[Strict] | Description)[],
+    name: str,
+    tp: TypeForm[A],
+) -> HeaderOf[(A;), (A;)]: ...
 @T.overload
-def Header_[A](mods: (T.Type[Optional] | T.Type[Strict] | T.Type[Lenient] | Description)[], name: str, tp: TypeForm[A]) -> HeaderOf[(Maybe[Either[str, A]];), (Maybe[A];)]: ...
+def Header_[A](
+    mods: (T.Type[Optional] | T.Type[Strict] | T.Type[Lenient] | Description)[],
+    name: str,
+    tp: TypeForm[A],
+) -> HeaderOf[(Maybe[Either[str, A]];), (Maybe[A];)]: ...
 @T.overload
-def Header_[A](mods: (T.Type[Required] | T.Type[Strict] | T.Type[Lenient] | Description)[], name: str, tp: TypeForm[A]) -> HeaderOf[(Either[str, A];), (A;)]: ...
+def Header_[A](
+    mods: (T.Type[Required] | T.Type[Strict] | T.Type[Lenient] | Description)[],
+    name: str,
+    tp: TypeForm[A],
+) -> HeaderOf[(Either[str, A];), (A;)]: ...
 
 
 def Header_(mods: T.Any, name: str, tp: T.Any) -> T.Any =
@@ -331,7 +363,11 @@ case def ReqBody[A]:
 @T.overload
 def ReqBody_[A](mods: (T.Type[Strict] | T.Type[Required] | Description)[], ctypes: ContentTypes, tp: TypeForm[A]) -> ReqBodyOf[(A;), (A;)]: ...  # pyright: ignore[reportOverlappingOverload]
 @T.overload
-def ReqBody_[A](mods: (T.Type[Lenient] | T.Type[Required] | Description)[], ctypes: ContentTypes, tp: TypeForm[A]) -> ReqBodyOf[(Either[str, A];), (A;)]: ...
+def ReqBody_[A](
+    mods: (T.Type[Lenient] | T.Type[Required] | Description)[],
+    ctypes: ContentTypes,
+    tp: TypeForm[A],
+) -> ReqBodyOf[(Either[str, A];), (A;)]: ...
 
 
 def ReqBody_(mods: Modifiers, ctypes: ContentTypes, tp: T.Any) -> T.Any =
@@ -677,7 +713,11 @@ def StreamPost[A](
     StreamOf(POST(), 200, framing, contentType, tp)
 
 
-data StreamBody[A](framing: T.Any, contentType: T.Type[Accept], bodyType: T.Type[A]) from Combinator[
+data StreamBody[A](
+    framing: T.Any,
+    contentType: T.Type[Accept],
+    bodyType: T.Type[A],
+) from Combinator[
     T.Tuple[ConduitT[T.Any, A, T.Any]], T.Tuple[ConduitT[T.Any, A, T.Any]]
 ]:
     """
@@ -768,7 +808,14 @@ case def eachRoute:
     ) -> T.Any
     case(Several(apis), state, kind, always, supply, finish) =
         tuple(eachRoute(api, state, kind, always, supply, finish) for api in apis)
-    case(api `isinstance` NamedRoutes, state, kind, always, supply, finish) = _types.SimpleNamespace(**{
+    case(
+        api `isinstance` NamedRoutes,
+        state,
+        kind,
+        always,
+        supply,
+        finish,
+    ) = _types.SimpleNamespace(**{
         name: eachRoute(inner, state, kind, always, supply, finish)
         for name, inner in api.named().items()
     })

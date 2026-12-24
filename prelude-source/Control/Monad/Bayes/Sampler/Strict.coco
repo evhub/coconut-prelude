@@ -43,7 +43,10 @@ class _Fast:
 
     def __genWord64__(self) -> (int; _Fast) = (self.source.getrandbits(64), self)
 
-    def __modifyGen__(self, func: T.Any -> (T.Any; T.Any)) -> IO[T.Any] = IO(() => func(self)[0])
+    def __modifyGen__(
+        self,
+        func: T.Any -> (T.Any; T.Any),
+    ) -> IO[T.Any] = IO(() => func(self)[0])
 
     def random01(self) -> float = self.source.random()
 
@@ -60,7 +63,10 @@ class _Local:
         self.g = g  # NOQA (it's changed only by the run that made it)
         return x
 
-    def __modifyGen__(self, func: T.Any -> (T.Any; T.Any)) -> IO[T.Any] = IO(() => self.step(func))
+    def __modifyGen__(
+        self,
+        func: T.Any -> (T.Any; T.Any),
+    ) -> IO[T.Any] = IO(() => self.step(func))
 
     def random01(self) -> float = unIO(uniformDouble01M(self))
 

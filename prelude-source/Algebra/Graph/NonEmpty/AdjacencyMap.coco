@@ -29,7 +29,10 @@ class AdjacencyMap[A](_AM.AdjacencyMap[A]):
     """
     __slots__ = ()
 
-    def __showsPrec__(self, d: int) -> (str -> str) = showGraph(d, ("vertex", "vertices1", "edge", "edges1"), (
+    def __showsPrec__(
+        self,
+        d: int,
+    ) -> (str -> str) = showGraph(d, ("vertex", "vertices1", "edge", "edges1"), (
         _AM.vertexList(self), _AM.edgeList(self), _AM._in_edges(self),
     ))
 

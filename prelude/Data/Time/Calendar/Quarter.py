@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa26b08d9
+# __coconut_hash__ = 0x2663ea91
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/Quarter.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -52,7 +52,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -238,132 +238,132 @@ class Quarter(_coconut.typing.NamedTuple("Quarter", [("quarters", 'int')])):  #2
         __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
 
     def __show__(self) -> str:  #33 (line in Coconut source)
-        _coconut_where_year_0, _coconut_where_quarter_0 = toYearQuarter(self)  #34 (line in Coconut source)
+        _coconut_where_year_0, _coconut_where_quarter_0 = toYearQuarter(self)  #36 (line in Coconut source)
 
-        return f"{_show_year(_coconut_where_year_0)}-Q{_quarters.index(_coconut_where_quarter_0) + 1}"  #33 (line in Coconut source)
-
-
-    def __fromEnum__(self) -> int:  #36 (line in Coconut source)
-        return self.quarters  #36 (line in Coconut source)
+        return (f"{_show_year(_coconut_where_year_0)}-Q{_quarters.index(_coconut_where_quarter_0) + 1}")  #34 (line in Coconut source)
 
 
-    @staticmethod  #38 (line in Coconut source)
-    def __toEnum__(n: int) -> Quarter:  #39 (line in Coconut source)
-        return Quarter(n)  #39 (line in Coconut source)
+    def __fromEnum__(self) -> int:  #38 (line in Coconut source)
+        return self.quarters  #38 (line in Coconut source)
 
 
-    @_coconut_tco  #41 (line in Coconut source)
-    def __periodFirstDay__(self) -> Day:  #41 (line in Coconut source)
-        return _coconut_tail_call_of(Month(self.quarters * 3).__periodFirstDay__)()  #41 (line in Coconut source)
+    @staticmethod  #40 (line in Coconut source)
+    def __toEnum__(n: int) -> Quarter:  #41 (line in Coconut source)
+        return Quarter(n)  #41 (line in Coconut source)
 
 
     @_coconut_tco  #43 (line in Coconut source)
-    def __periodLastDay__(self) -> Day:  #43 (line in Coconut source)
-        return _coconut_tail_call_of(Month(self.quarters * 3 + 2).__periodLastDay__)()  #43 (line in Coconut source)
+    def __periodFirstDay__(self) -> Day:  #43 (line in Coconut source)
+        return _coconut_tail_call_of(Month(self.quarters * 3).__periodFirstDay__)()  #43 (line in Coconut source)
 
 
-    @staticmethod  #45 (line in Coconut source)
-    @_coconut_tco  #46 (line in Coconut source)
-    def __dayPeriod__(day: Day) -> Quarter:  #46 (line in Coconut source)
-        return _coconut_tail_call_of(dayQuarter)(day)  #46 (line in Coconut source)
+    @_coconut_tco  #45 (line in Coconut source)
+    def __periodLastDay__(self) -> Day:  #45 (line in Coconut source)
+        return _coconut_tail_call_of(Month(self.quarters * 3 + 2).__periodLastDay__)()  #45 (line in Coconut source)
+
+
+    @staticmethod  #47 (line in Coconut source)
+    @_coconut_tco  #48 (line in Coconut source)
+    def __dayPeriod__(day: Day) -> Quarter:  #48 (line in Coconut source)
+        return _coconut_tail_call_of(dayQuarter)(day)  #48 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('quarters',))  #46 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('quarters',))  #48 (line in Coconut source)
 
-MkQuarter = Quarter  #49 (line in Coconut source)
+MkQuarter = Quarter  #51 (line in Coconut source)
 
 
-def fromYearQuarter(year: int, quarter: QuarterOfYear) -> Quarter:  #52 (line in Coconut source)
+def fromYearQuarter(year: int, quarter: QuarterOfYear) -> Quarter:  #54 (line in Coconut source)
     """
     pattern YearQuarter :: Year -> QuarterOfYear -> Quarter
-    """  #55 (line in Coconut source)
-    return Quarter(year * 4 + _quarters.index(quarter))  #56 (line in Coconut source)
+    """  #57 (line in Coconut source)
+    return Quarter(year * 4 + _quarters.index(quarter))  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromYearQuarter)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromYearQuarter)  #54 (line in Coconut source)
 
 
-YearQuarter = fromYearQuarter  #59 (line in Coconut source)
+YearQuarter = fromYearQuarter  #61 (line in Coconut source)
 
 
-def toYearQuarter(q: Quarter) -> (_coconut.typing.Tuple[int, QuarterOfYear]):  #62 (line in Coconut source)
+def toYearQuarter(q: Quarter) -> (_coconut.typing.Tuple[int, QuarterOfYear]):  #64 (line in Coconut source)
     """
     pattern YearQuarter :: Year -> QuarterOfYear -> Quarter
     -- the year and quarter that YearQuarter would match
-    """  #66 (line in Coconut source)
-    _coconut_where_year_1, _coconut_where_n_0 = divmod(q.quarters, 4)  #68 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    _coconut_where_year_1, _coconut_where_n_0 = divmod(q.quarters, 4)  #70 (line in Coconut source)
 
 
-    return (_coconut_where_year_1, _quarters[_coconut_where_n_0])  #67 (line in Coconut source)
+    return (_coconut_where_year_1, _quarters[_coconut_where_n_0])  #69 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toYearQuarter)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toYearQuarter)  #64 (line in Coconut source)
 
 
-def addQuarters(n: int, q: Quarter) -> Quarter:  #71 (line in Coconut source)
+def addQuarters(n: int, q: Quarter) -> Quarter:  #73 (line in Coconut source)
     """
     addQuarters :: Integer -> Quarter -> Quarter
-    """  #74 (line in Coconut source)
-    return Quarter(q.quarters + n)  #75 (line in Coconut source)
+    """  #76 (line in Coconut source)
+    return Quarter(q.quarters + n)  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addQuarters)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addQuarters)  #73 (line in Coconut source)
 
 
-def diffQuarters(a: Quarter, b: Quarter) -> int:  #78 (line in Coconut source)
+def diffQuarters(a: Quarter, b: Quarter) -> int:  #80 (line in Coconut source)
     """
     diffQuarters :: Quarter -> Quarter -> Integer
-    """  #81 (line in Coconut source)
-    return a.quarters - b.quarters  #82 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    return a.quarters - b.quarters  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(diffQuarters)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(diffQuarters)  #80 (line in Coconut source)
 
 
-def monthOfYearQuarter(month: int) -> QuarterOfYear:  #85 (line in Coconut source)
+def monthOfYearQuarter(month: int) -> QuarterOfYear:  #87 (line in Coconut source)
     """
     monthOfYearQuarter :: MonthOfYear -> QuarterOfYear
-    """  #88 (line in Coconut source)
-    return toYearQuarter(monthQuarter(fromYearMonth(0, month)))[1]  #89 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return toYearQuarter(monthQuarter(fromYearMonth(0, month)))[1]  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(monthOfYearQuarter)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(monthOfYearQuarter)  #87 (line in Coconut source)
 
 
-def monthQuarter(m: Month) -> Quarter:  #92 (line in Coconut source)
+def monthQuarter(m: Month) -> Quarter:  #94 (line in Coconut source)
     """
     monthQuarter :: Month -> Quarter
-    """  #95 (line in Coconut source)
-    return Quarter(m.months // 3)  #96 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    return Quarter(m.months // 3)  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(monthQuarter)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(monthQuarter)  #94 (line in Coconut source)
 
 
-@_coconut_tco  #99 (line in Coconut source)
-def dayQuarter(day: Day) -> Quarter:  #99 (line in Coconut source)
+@_coconut_tco  #101 (line in Coconut source)
+def dayQuarter(day: Day) -> Quarter:  #101 (line in Coconut source)
     """
     dayQuarter :: Day -> Quarter
-    """  #102 (line in Coconut source)
-    return _coconut_tail_call_of(monthQuarter)(toMonthDay(day)[0])  #103 (line in Coconut source)
+    """  #104 (line in Coconut source)
+    return _coconut_tail_call_of(monthQuarter)(toMonthDay(day)[0])  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dayQuarter)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dayQuarter)  #101 (line in Coconut source)
 
 
-__all__ = [  #106 (line in Coconut source)
-    "QuarterOfYear",  #107 (line in Coconut source)
-    "Q1",  #108 (line in Coconut source)
-    "Q2",  #109 (line in Coconut source)
-    "Q3",  #110 (line in Coconut source)
-    "Q4",  #111 (line in Coconut source)
-    "Quarter",  #112 (line in Coconut source)
-    "MkQuarter",  #113 (line in Coconut source)
-    "YearQuarter",  #114 (line in Coconut source)
-    "fromYearQuarter",  #115 (line in Coconut source)
-    "toYearQuarter",  #116 (line in Coconut source)
-    "addQuarters",  #117 (line in Coconut source)
-    "diffQuarters",  #118 (line in Coconut source)
-    "monthOfYearQuarter",  #119 (line in Coconut source)
-    "monthQuarter",  #120 (line in Coconut source)
-    "dayQuarter"]  #121 (line in Coconut source)
+__all__ = [  #108 (line in Coconut source)
+    "QuarterOfYear",  #109 (line in Coconut source)
+    "Q1",  #110 (line in Coconut source)
+    "Q2",  #111 (line in Coconut source)
+    "Q3",  #112 (line in Coconut source)
+    "Q4",  #113 (line in Coconut source)
+    "Quarter",  #114 (line in Coconut source)
+    "MkQuarter",  #115 (line in Coconut source)
+    "YearQuarter",  #116 (line in Coconut source)
+    "fromYearQuarter",  #117 (line in Coconut source)
+    "toYearQuarter",  #118 (line in Coconut source)
+    "addQuarters",  #119 (line in Coconut source)
+    "diffQuarters",  #120 (line in Coconut source)
+    "monthOfYearQuarter",  #121 (line in Coconut source)
+    "monthQuarter",  #122 (line in Coconut source)
+    "dayQuarter"]  #123 (line in Coconut source)

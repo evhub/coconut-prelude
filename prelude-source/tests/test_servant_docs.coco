@@ -385,8 +385,14 @@ def test_ones_own_parts() -> None:
         serverArgs = 0
         clientArgs = 0
 
-        def __docsFor__(self, endpoint: D.Endpoint, action: D.Action, _: D.DocOptions) -> (D.Endpoint; D.Action) = (
-            endpoint._replace(path=("v1", *endpoint.path)), action._replace(notes=[DocNote("Versioned", [])])
+        def __docsFor__(
+            self,
+            endpoint: D.Endpoint,
+            action: D.Action,
+            _: D.DocOptions,
+        ) -> (D.Endpoint; D.Action) = (
+            endpoint._replace(path=("v1", *endpoint.path)),
+            action._replace(notes=[DocNote("Versioned", [])]),
         )
 
     shown = markdown(docs(Versioned() / "a" / GetNoContent))

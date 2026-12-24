@@ -57,7 +57,9 @@ def writeTempFile(directory: str, template: str, contents: str) -> IO[str]:
             handle.write(contents)
         return path
 
-    return openTempFile(directory, template) |> fmap$(def ((path, handle)) => write(path, handle))
+    return openTempFile(directory, template) |> fmap$(
+        def ((path, handle)) => write(path, handle)
+    )
 
 
 def writeSystemTempFile(template: str, contents: str) -> IO[str] =
@@ -94,7 +96,11 @@ def withTempFile(directory: str, template: str, use: (str, T.Any) -> T.Any) -> T
     """
     bracket(
         liftIO(openTempFile(directory, template)),
-        (def ((path, handle)) => liftIO(hClose(handle)) `bind` (_ => _ignoring_errors(removeFile(path)))),
+        (
+            def ((path, handle)) => liftIO(hClose(handle)) `bind` (
+                _ => _ignoring_errors(removeFile(path))
+            )
+        ),
         (def ((path, handle)) => use(path, handle)),
     )
 

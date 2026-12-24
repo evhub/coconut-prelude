@@ -244,7 +244,12 @@ def test_cofree_streams() -> None:
     assert stream_take(4, nats()) == [0, 1, 2, 3]
     assert stream_take(4, fmap((.**2), nats())) == [0, 1, 4, 9]
     assert stream_take(3, nats() =>> (w => sum(stream_take(3, w)))) == [3, 6, 9]
-    assert stream_take(3, cofree_unfold((def ((a, b)) => (a, Identity((b, a + b)))), (0, 1))) == [0, 1, 1]
+    assert (
+        stream_take(
+            3, cofree_unfold((def ((a, b)) => (a, Identity((b, a + b)))), (0, 1))
+        )
+        == [0, 1, 1]
+    )
     assert repr(nats()) == "Cofree(0, ...)"
 
 
@@ -393,7 +398,11 @@ def test_elgot() -> None:
         [2, 0, None],
     ) == 0
     assert R.coelgot(
-        (def ((seed, layer)) => [seed] + (layer.tail if layer `isinstance` R.Cons else [])),
+        (
+            def ((seed, layer)) => [seed] + (
+                layer.tail if layer `isinstance` R.Cons else []
+            )
+        ),
         (n => R.Cons(n, n - 1) if n else R.Nil()),
         3,
     ) == [3, 2, 1, 0]

@@ -81,7 +81,11 @@ def fromList[A](xs: A$[]) -> NonEmpty[A] =
     fromList :: [a] -> NonEmpty a
     -- raises ErrorCall on an empty list
     """
-    NonEmpty(items[0], items[1:]) if items else error("NonEmpty.fromList: empty list") where:
+    (
+        NonEmpty(items[0], items[1:])
+        if items
+        else error("NonEmpty.fromList: empty list")
+    ) where:
         items = _elements(xs)
 
 

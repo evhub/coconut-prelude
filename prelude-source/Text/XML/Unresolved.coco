@@ -204,7 +204,8 @@ case def _misc_of:
 
 
 def _read_misc(
-    events: T.Iterator[EventPos], found: T.Tuple[Miscellaneous, ...]
+    events: T.Iterator[EventPos],
+    found: T.Tuple[Miscellaneous, ...],
 ) -> (T.Tuple[Miscellaneous, ...]; EventPos?):
     """What's there before something else, and that."""
     positioned = next(events, None)
@@ -213,7 +214,10 @@ def _read_misc(
 
 
 case def _read_doctype:
-    type(events: T.Iterator[EventPos], following: EventPos?) -> (Maybe[Doctype]; T.Tuple[Miscellaneous, ...]; EventPos?)
+    type(
+        events: T.Iterator[EventPos],
+        following: EventPos?,
+    ) -> (Maybe[Doctype]; T.Tuple[Miscellaneous, ...]; EventPos?)
     case(events, (_, EventBeginDoctype(name, external))):
         end = next(events, None)
         if end is None:
@@ -345,7 +349,12 @@ def toEvents(document: Document) -> T.List[Event] =
         EventBeginDocument(),
         *map(_misc_event, prologue.prologueBefore),
         *maybe(
-            [], doctype => [EventBeginDoctype(doctype.doctypeName, doctype.doctypeID), EventEndDoctype()], prologue.prologueDoctype
+            [],
+            doctype => [
+                EventBeginDoctype(doctype.doctypeName, doctype.doctypeID),
+                EventEndDoctype(),
+            ],
+            prologue.prologueDoctype,
         ),
         *map(_misc_event, prologue.prologueAfter),
         *elementToEvents(document.documentRoot),
@@ -448,7 +457,10 @@ def sinkTextDoc(settings: ParseSettings) -> ConduitT[str, T.Any, Document] =
 # Writing:
 
 
-def _render_document(settings: RenderSettings, document: Document) -> str = _render_events(
+def _render_document(
+    settings: RenderSettings,
+    document: Document,
+) -> str = _render_events(
     settings, toEvents(document)
 )
 

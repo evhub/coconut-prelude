@@ -74,7 +74,11 @@ data Context[A](unContext: (str, str[], Item[A]) -> Compiler[ContextField]):
             other.__contramap__(def (x: C) => func(x)[1])
         )
 
-    def __choose__[B, C](self, func: C -> Either[A, B], other: Context[B]) -> Context[C] = Context(
+    def __choose__[B, C](
+        self,
+        func: C -> Either[A, B],
+        other: Context[B],
+    ) -> Context[C] = Context(
         (key, args, item) => func(item.itemBody) |> either$(
             body => self.unContext(key, args, Item(item.itemIdentifier, body)),
             body => other.unContext(key, args, Item(item.itemIdentifier, body)),
@@ -84,7 +88,10 @@ data Context[A](unContext: (str, str[], Item[A]) -> Compiler[ContextField]):
     def __repr__(self) -> str = "<Context>"
 
 
-def _field[A](key: str, value: Item[A] -> Compiler[ContextField]) -> Context[A] = Context(
+def _field[A](
+    key: str,
+    value: Item[A] -> Compiler[ContextField],
+) -> Context[A] = Context(
     (name, _, item) => value(item) if name == key else noResult(f"Tried field {key}")
 )
 

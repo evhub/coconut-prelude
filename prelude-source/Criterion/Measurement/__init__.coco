@@ -192,7 +192,10 @@ def runBenchmarkable_(bm: Benchmarkable, iters: int) -> IO[Unit] =
 
 
 @do
-async def runBenchmark(bm: Benchmarkable, time_limit: float) -> IO[(Vector[Measured]; float)]:
+async def runBenchmark(
+    bm: Benchmarkable,
+    time_limit: float,
+) -> IO[(Vector[Measured]; float)]:
     """
     runBenchmark :: Benchmarkable -> Double -> IO (Vector Measured, Double)
     -- does something once, twice, and so on, more and more times, until there
@@ -203,7 +206,11 @@ async def runBenchmark(bm: Benchmarkable, time_limit: float) -> IO[(Vector[Measu
     start = await getTime
 
     @do
-    async def loop(size: float, over: float, so_far: Measured[]) -> IO[(Vector[Measured]; float)]:
+    async def loop(
+        size: float,
+        over: float,
+        so_far: Measured[],
+    ) -> IO[(Vector[Measured]; float)]:
         m, end = await measure(bm, int(size))
         now_over = over + max(0.0, m.measTime - threshold)
         if end - start >= time_limit and now_over > threshold * 10 and len(so_far) >= 4:

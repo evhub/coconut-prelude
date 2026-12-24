@@ -345,7 +345,13 @@ def decodeJpegWithMetadata(contents: bytes) -> Either[str, (Image[T.Any]; Metada
 # Writing:
 
 
-data _Written(name: int, detail: int, table: T.List[int], codes: (CodeSpec; CodeSpec), number: int):
+data _Written(
+    name: int,
+    detail: int,
+    table: T.List[int],
+    codes: (CodeSpec; CodeSpec),
+    number: int,
+):
     """How a component is written: in detail by detail blocks for each group, with the tables that have this number."""
 
 

@@ -17,7 +17,9 @@ Key = int
 
 
 def updateLookupWithKey[A](
-    func: (int, A) -> Maybe[A], k: int, m: T.Mapping[int, A]
+    func: (int, A) -> Maybe[A],
+    k: int,
+    m: T.Mapping[int, A],
 ) -> (Maybe[A]; T.Mapping[int, A]) =
     """
     updateLookupWithKey :: (Key -> a -> Maybe a) -> Key -> IntMap a -> (Maybe a, IntMap a)

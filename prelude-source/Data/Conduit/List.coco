@@ -84,7 +84,10 @@ mapFoldableM = concatMapM
 isolate = _C.\take
 
 
-def unfoldEither(func: T.Any -> Either[T.Any, (T.Any; T.Any)], state: T.Any) -> ConduitT[T.Any, T.Any, T.Any] =
+def unfoldEither(
+    func: T.Any -> Either[T.Any, (T.Any; T.Any)],
+    state: T.Any,
+) -> ConduitT[T.Any, T.Any, T.Any] =
     """
     unfoldEither :: Monad m => (b -> Either r (a, b)) -> b -> ConduitT i a m r
     -- unfold, with a result at the end
@@ -100,7 +103,10 @@ def unfoldEitherM(func: T.Any -> T.Any, state: T.Any) -> ConduitT[T.Any, T.Any, 
 
 
 case def _unfolding:
-    type(go_on: T.Any -> T.Any, result: Either[T.Any, (T.Any; T.Any)]) -> ConduitT[T.Any, T.Any, T.Any]
+    type(
+        go_on: T.Any -> T.Any,
+        result: Either[T.Any, (T.Any; T.Any)],
+    ) -> ConduitT[T.Any, T.Any, T.Any]
     case(go_on, Right((x, state))) = _then(_Yield(x), () => go_on(state))
     case(_, Left(x)) = _Return(x)
 
@@ -109,10 +115,17 @@ def unfoldM(func: T.Any -> T.Any, state: T.Any) -> Source[T.Any] =
     """
     unfoldM :: Monad m => (b -> m (Maybe (a, b))) -> b -> ConduitT i a m ()
     """
-    _run(func(state), _maybe_do$(def ((x, new_state)) => _then(_Yield(x), () => unfoldM(func, new_state))))
+    _run(
+        func(state),
+        _maybe_do$(
+            def ((x, new_state)) => _then(_Yield(x), () => unfoldM(func, new_state))
+        ),
+    )
 
 
-def uncons(source: SealedConduitT[T.Any, T.Any, Unit]) -> Maybe[(T.Any; SealedConduitT[T.Any, T.Any, Unit])] =
+def uncons(
+    source: SealedConduitT[T.Any, T.Any, Unit],
+) -> Maybe[(T.Any; SealedConduitT[T.Any, T.Any, Unit])] =
     """
     uncons :: SealedConduitT () o Identity () -> Maybe (o, SealedConduitT () o Identity ())
     -- the first output of a source that has no effects, and the rest of it
@@ -122,12 +135,18 @@ def uncons(source: SealedConduitT[T.Any, T.Any, Unit]) -> Maybe[(T.Any; SealedCo
         case Left(_) = nothing
 
 
-def unconsEither(source: SealedConduitT[T.Any, T.Any, T.Any]) -> Either[T.Any, (T.Any; SealedConduitT[T.Any, T.Any, T.Any])] =
+def unconsEither(
+    source: SealedConduitT[T.Any, T.Any, T.Any],
+) -> Either[T.Any, (T.Any; SealedConduitT[T.Any, T.Any, T.Any])] =
     """
     unconsEither :: SealedConduitT () o Identity r -> Either r (o, SealedConduitT () o Identity r)
     -- uncons, with the source's result if it has ended
     """
-    runConduitPure(_next_output(source.conduit).__fmap__(.__fmap__(def ((x, rest)) => (x, SealedConduitT(rest)))))
+    runConduitPure(
+        _next_output(source.conduit).__fmap__(
+            .__fmap__(def ((x, rest)) => (x, SealedConduitT(rest)))
+        )
+    )
 
 
 def \take(n: int) -> Sink[T.Any, T.List[T.Any]] =
@@ -165,7 +184,9 @@ def mapAccum[A, B, S](func: (A, S) -> (S; B), state: S) -> ConduitT[A, B, S] =
     _await_with(go_on) where:
         case def go_on:
             type(x: Maybe[T.Any]) -> ConduitT[T.Any, T.Any, T.Any]
-            case(Just(x)) = func(x, state) |> (def ((new_state, y)) => _then(_Yield(y), () => mapAccum(func, new_state)))
+            case(Just(x)) = func(x, state) |> (
+                def ((new_state, y)) => _then(_Yield(y), () => mapAccum(func, new_state))
+            )
             case(_) = _Return(state)
 
 

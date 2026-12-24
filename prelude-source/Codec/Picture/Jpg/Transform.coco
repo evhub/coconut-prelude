@@ -6,7 +6,14 @@ import typing as T
 
 
 def _forward_line(
-    a: int, b: int, c: int, d: int, e: int, f: int, g: int, h: int
+    a: int,
+    b: int,
+    c: int,
+    d: int,
+    e: int,
+    f: int,
+    g: int,
+    h: int,
 ) -> (int; int; int; int; int; int; int; int):
     s0, s1, s2, s3 = a + h, b + g, c + f, d + e
     d0, d1, d2, d3 = a - h, b - g, c - f, d - e
@@ -27,7 +34,14 @@ def _forward_line(
 
 
 def _inverse_line(
-    a: int, b: int, c: int, d: int, e: int, f: int, g: int, h: int
+    a: int,
+    b: int,
+    c: int,
+    d: int,
+    e: int,
+    f: int,
+    g: int,
+    h: int,
 ) -> (int; int; int; int; int; int; int; int):
     even = (c + g) * 4433
     e2, e3 = even - g * 15137, even + c * 6270

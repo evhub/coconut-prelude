@@ -105,7 +105,10 @@ def resampleST(gen: T.Any, ests: Estimator[], n: int, xs: float[]) -> T.Any =
 
 
 def resample(
-    gen: Gen, ests: Estimator[], n: int, xs: float[]
+    gen: Gen,
+    ests: Estimator[],
+    n: int,
+    xs: float[],
 ) -> IO[T.List[(Estimator; Bootstrap[Vector[float], float])]] =
     """
     resample :: GenIO -> [Estimator] -> Int -> Vector Double -> IO [(Estimator, Bootstrap Vector Double)]
@@ -116,7 +119,8 @@ def resample(
         getNumCapabilities
         `bind` (k => splitGen(k, gen))
         `bind` (gens => forConcurrently(
-            list(zip(gens, _balance(len(gens), n))), (def ((g, m)) => _estimates(g, ests, m, xs))
+            list(zip(gens, _balance(len(gens), n))),
+            (def ((g, m)) => _estimates(g, ests, m, xs)),
         ))
         |> fmap$(rows => list(zip(ests, _bootstraps(ests, xs, rows |> flatten |> list))))
     )
@@ -157,7 +161,10 @@ case def jackknife:
 
 def _sums_without(xs: float[]) -> T.List[float] =
     """The sum of xs without each of its elements."""
-    [kbn(add(add(left, right.total), right.lost)) for left, right in zip(before, after)] where:
+    [
+        kbn(add(add(left, right.total), right.lost))
+        for left, right in zip(before, after)
+    ] where:
         before = scan(add, xs, KBNSum())
         after = [*scan(add, xs[::-1], KBNSum())][-2::-1]
 

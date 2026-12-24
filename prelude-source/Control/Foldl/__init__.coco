@@ -98,7 +98,11 @@ data FoldM[A, B](
     def __ap__(self, other: FoldM[A, T.Any]) -> FoldM[A, T.Any] = FoldM(
         (def ((x, y), a) => liftA2((,), self.step(x, a), other.step(y, a))),
         liftA2((,), self.begin, other.begin),
-        (def ((x, y)) => liftA2((def (f: T.Any, z) => f(z)), self.done(x), other.done(y))),
+        (
+            def ((x, y)) => liftA2(
+                (def (f: T.Any, z) => f(z)), self.done(x), other.done(y)
+            )
+        ),
     )
 
     def __mappend__(self, other: FoldM[A, B]) -> FoldM[A, B] = liftA2(
@@ -250,7 +254,9 @@ mean: Fold[T.Any, T.Any] = Fold(_next_mean, (0, 0, 0), .[1])
 
 #: variance :: Fractional a => Fold a a
 #: -- the population variance
-variance: Fold[T.Any, T.Any] = Fold(_next_mean, (0, 0, 0), (def ((n, _, s)) => s / n if n else 0))
+variance: Fold[T.Any, T.Any] = Fold(
+    _next_mean, (0, 0, 0), (def ((n, _, s)) => s / n if n else 0)
+)
 
 #: std :: Floating a => Fold a a
 #: -- the population standard deviation
@@ -311,7 +317,15 @@ def findIndex(pred: T.Any -> bool) -> Fold[T.Any, Maybe[int]] =
     """
     findIndex :: (a -> Bool) -> Fold a (Maybe Int)
     """
-    Fold((def ((i, m), x) => (i + 1, Just(i) if not m `isinstance` Just and pred(x) else m)), (0, nothing), .[1])
+    Fold(
+        (
+            def ((i, m), x) => (
+                i + 1, Just(i) if not m `isinstance` Just and pred(x) else m
+            )
+        ),
+        (0, nothing),
+        .[1],
+    )
 
 
 def elemIndex(x: T.Any) -> Fold[T.Any, Maybe[int]] =
@@ -406,7 +420,11 @@ def sink(func: T.Any -> T.Any) -> FoldM[T.Any, T.Any] =
 #: random :: FoldM IO a (Maybe a)
 #: -- a random element, each being equally likely
 random: FoldM[T.Any, Maybe[T.Any]] = FoldM(
-    (def ((n, m), x) => randomRIO((0, n)) |> fmap$(i => (n + 1, Just(x) if i == 0 else m))),
+    (
+        def ((n, m), x) => randomRIO((0, n)) |> fmap$(
+            i => (n + 1, Just(x) if i == 0 else m)
+        )
+    ),
     pure((0, nothing)),
     (def ((_, m)) => IO.__pure__(m)),
 )
@@ -417,10 +435,20 @@ def randomN(n: int) -> FoldM[T.Any, Maybe[T.List[T.Any]]] =
     randomN :: Vector v a => Int -> FoldM IO a (Maybe (v a))
     -- n random elements (reservoir sampling), if there are that many
     """
-    FoldM(step, pure((0, ())), (def ((_, chosen)) => IO.__pure__(Just(_list(chosen)) if len(chosen) == n else nothing))) where:
+    FoldM(
+        step,
+        pure((0, ())),
+        (
+            def ((_, chosen)) => IO.__pure__(
+                Just(_list(chosen)) if len(chosen) == n else nothing
+            )
+        ),
+    ) where:
         def step((seen, kept), x) = (
             pure((seen + 1, (*kept, x))) if seen < n
-            else randomRIO((0, seen)) |> fmap$(i => (seen + 1, (*kept[:i], x, *kept[i + 1 :]) if i < n else kept))
+            else randomRIO((0, seen)) |> fmap$(
+                i => (seen + 1, (*kept[:i], x, *kept[i + 1 :]) if i < n else kept)
+            )
         )
 
 
@@ -542,7 +570,9 @@ def predropWhile[A, R](pred: A -> bool, f: Fold[A, R]) -> Fold[A, R] =
     -- ignores elements until one doesn't satisfy pred
     """
     Fold(step, (True, f.begin), (def ((_, acc)) => f.done(acc))) where:
-        def step((dropping, acc), x) = (True, acc) if dropping and pred(x) else (False, f.step(acc, x))
+        def step((dropping, acc), x) = (
+            (True, acc) if dropping and pred(x) else (False, f.step(acc, x))
+        )
 
 
 def drop[A, R](n: int, f: Fold[A, R]) -> Fold[A, R] =
@@ -558,7 +588,9 @@ def dropM(n: int, f: FoldM[T.Any, T.Any]) -> FoldM[T.Any, T.Any] =
     """
     dropM :: Monad m => Natural -> FoldM m a b -> FoldM m a b
     """
-    FoldM(step, f.begin |> fmap$(acc => (n, acc)), (def ((_, acc)) => f.done(acc))) where:
+    FoldM(
+        step, f.begin |> fmap$(acc => (n, acc)), (def ((_, acc)) => f.done(acc))
+    ) where:
         def step((left, acc), x) =
             (
                 pure((left - 1, acc))
@@ -567,20 +599,32 @@ def dropM(n: int, f: FoldM[T.Any, T.Any]) -> FoldM[T.Any, T.Any] =
             )
 
 
-def either(f: Fold[T.Any, T.Any], g: Fold[T.Any, T.Any]) -> Fold[Either[T.Any, T.Any], (T.Any; T.Any)] =
+def either(
+    f: Fold[T.Any, T.Any],
+    g: Fold[T.Any, T.Any],
+) -> Fold[Either[T.Any, T.Any], (T.Any; T.Any)] =
     """
     either :: Fold a1 b1 -> Fold a2 b2 -> Fold (Either a1 a2) (b1, b2)
     -- f for what's in the Lefts, and g for what's in the Rights
     """
     Fold(step, (f.begin, g.begin), (def ((x, y)) => (f.done(x), g.done(y)))) where:
-        def step((x, y), e) = (f.step(x, e.x), y) if e `isinstance` Left else (x, g.step(y, e.x))
+        def step((x, y), e) = (
+            (f.step(x, e.x), y) if e `isinstance` Left else (x, g.step(y, e.x))
+        )
 
 
-def eitherM(f: FoldM[T.Any, T.Any], g: FoldM[T.Any, T.Any]) -> FoldM[Either[T.Any, T.Any], (T.Any; T.Any)] =
+def eitherM(
+    f: FoldM[T.Any, T.Any],
+    g: FoldM[T.Any, T.Any],
+) -> FoldM[Either[T.Any, T.Any], (T.Any; T.Any)] =
     """
     eitherM :: Monad m => FoldM m a1 b1 -> FoldM m a2 b2 -> FoldM m (Either a1 a2) (b1, b2)
     """
-    FoldM(step, liftA2((,), f.begin, g.begin), (def ((x, y)) => liftA2((,), f.done(x), g.done(y)))) where:
+    FoldM(
+        step,
+        liftA2((,), f.begin, g.begin),
+        (def ((x, y)) => liftA2((,), f.done(x), g.done(y))),
+    ) where:
         def step((x, y), e) = (
             f.step(x, e.x) |> fmap$(new => (new, y)) if e `isinstance` Left
             else g.step(y, e.x) |> fmap$(new => (x, new))

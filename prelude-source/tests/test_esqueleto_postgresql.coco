@@ -139,7 +139,10 @@ def of_all(run: T.Any, func: T.Any -> T.Any) -> T.Any =
     results[0]
 
 
-def sql_of(run: T.Any, query: SqlQuery[T.Any]) -> str = run(renderQuerySelect(query))[0].replace(
+def sql_of(
+    run: T.Any,
+    query: SqlQuery[T.Any],
+) -> str = run(renderQuerySelect(query))[0].replace(
     '"', ""
 )
 

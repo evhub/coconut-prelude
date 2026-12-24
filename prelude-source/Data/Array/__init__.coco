@@ -101,7 +101,12 @@ def listArray(bnds: (T.Any; T.Any), xs: E$[]) -> Array[E] =
         items = xs$[:size] |> tuple
 
 
-def accumArray[A](func: (E, A) -> E, init: E, bnds: (T.Any; T.Any), assocs_: (T.Any; A)$[]) -> Array[E] =
+def accumArray[A](
+    func: (E, A) -> E,
+    init: E,
+    bnds: (T.Any; T.Any),
+    assocs_: (T.Any; A)$[],
+) -> Array[E] =
     """
     accumArray :: Ix i => (e -> a -> e) -> e -> (i, i) -> [(i, a)] -> Array i e
     -- each element is init combined, from the left, with the values given
@@ -178,7 +183,10 @@ def accum[A](func: (E, A) -> E, arr: Array[E], assocs_: (T.Any; A)$[]) -> Array[
     accum :: Ix i => (e -> a -> e) -> Array i e -> [(i, a)] -> Array i e
     -- combines each element with the values given for its index
     """
-    Array(arr.arrBounds, tuple(reduce(func, groups.get(n, ()), x) for n, x in enumerate(arr.arrElems))) where:
+    Array(
+        arr.arrBounds,
+        tuple(reduce(func, groups.get(n, ()), x) for n, x in enumerate(arr.arrElems)),
+    ) where:
         groups = collectby(.[0], _positions(arr.arrBounds, assocs_), value_func=.[1])
 
 

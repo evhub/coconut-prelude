@@ -36,7 +36,8 @@ def _methodOverridePost(
     respond: Response -> IO[ResponseReceived],
 ) -> IO[ResponseReceived] =
     app(req, respond) if not is_form else (
-        consumeRequestBodyStrict(req) `bind` (body => app(_overridden(req, body), respond))
+        consumeRequestBodyStrict(req)
+        `bind` (body => app(_overridden(req, body), respond))
     ) where:
         content_type = lookup(hContentType, req.requestHeaders)
         is_form = req.requestMethod == b"POST" and content_type == Just(

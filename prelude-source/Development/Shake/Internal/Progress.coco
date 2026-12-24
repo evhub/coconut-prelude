@@ -75,7 +75,9 @@ _built: Mealy[_Input, float] = _of(def ((_, progress)) => progress.timeBuilt)
 
 # (seconds of rules done per second, which only changes when something has finished)
 _rate: Mealy[_Input, float] = _scanned(
-    (def (old, ((before, now), new)) => old if old is not None and before == now else new),
+    (
+        def (old, ((before, now), new)) => old if old is not None and before == now else new
+    ),
     None,
     liftA2((x, y) => (x, y), _with_last(0.0, _built), _decay(1.2, _built, _seconds)),
 ) |> liftA2$((done, rate) => rate if done else 1.0, _built)
@@ -155,7 +157,10 @@ def _display_all(
 
 
 def _display_one(
-    display: str -> IO[Unit], now: Progress, seconds: float, prediction: ((float; float); T.Any)
+    display: str -> IO[Unit],
+    now: Progress,
+    seconds: float,
+    prediction: ((float; float); T.Any),
 ) -> IO[T.Any] =
     display(
         f"Running for {_minutes(int(seconds))} [{done}/{total}], predicted {formatMessage(*prediction[0])}"

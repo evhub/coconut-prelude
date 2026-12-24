@@ -238,7 +238,9 @@ def _argument(
     name: str,
 ) -> RouteResult[T.Any] =
     """A query parameter or header, as its modifiers would have it."""
-    either(problem ..> make ..> FailFatal, Matched, unfoldRequestArgument(mods, found)) where:
+    either(
+        problem ..> make ..> FailFatal, Matched, unfoldRequestArgument(mods, found)
+    ) where:
         problem = message => (
             f"{what[0].upper()}{what[1:]} {name} is required" if message is None
             else f"Error parsing {what} {name} failed: {message}"
@@ -250,7 +252,11 @@ def _captured(
     asked: Asked,
     context: Context,
 ) -> RouteResult[T.Any] =
-    Matched(parsed) if isLenient(part.mods) else either(fail ..> Fail, Matched, parsed) where:
+    (
+        Matched(parsed)
+        if isLenient(part.mods)
+        else either(fail ..> Fail, Matched, parsed)
+    ) where:
         parsed = parseUrlPiece(part.captureType, asked.captured)
         fail = _formatters(context).urlParseErrorFormatter$(part, asked.request)
 
@@ -303,7 +309,12 @@ def _body(
     req: Request,
     context: Context,
 ) -> IO[RouteResult[T.Any]] =
-    \fmap(body => result(maybe(Left("no content type"), call$(?, body), _reader(part, req))), lazyRequestBody(req)) where:
+    \fmap(
+        body => result(
+            maybe(Left("no content type"), call$(?, body), _reader(part, req))
+        ),
+        lazyRequestBody(req),
+    ) where:
         fail = _formatters(context).bodyParserErrorFormatter$(part, req)
         result = parsed => Matched(parsed) if isLenient(part.mods) else either(
             fail ..> FailFatal, Matched, parsed
@@ -355,7 +366,11 @@ def runBasicAuth(
     """
     runBasicAuth :: Request -> ByteString -> BasicAuthCheck usr -> DelayedIO usr
     """
-    maybe(IO.__pure__(ask), \fmap$(_auth_result$(ask)) <.. check.unBasicAuthCheck, decodeBAHdr(req)) where:
+    maybe(
+        IO.__pure__(ask),
+        \fmap$(_auth_result$(ask)) <.. check.unBasicAuthCheck,
+        decodeBAHdr(req),
+    ) where:
         ask = FailFatal(
             ServerError(
                 401,
@@ -387,11 +402,17 @@ case def checksOf:
     case(part `isinstance` _A.CaptureOf, context) = _check(
         CaptureStage, _captured$(part, ?, context)
     )
-    case(part `isinstance` _A.CaptureAll, context) = _check(CaptureStage, asked => either(
+    case(
+        part `isinstance` _A.CaptureAll,
+        context,
+    ) = _check(CaptureStage, asked => either(
         _formatters(context).urlParseErrorFormatter$(part, asked.request) ..> Fail,
         Matched, parseUrlPieces(part.captureType, asked.captured)
     ))
-    case(part `isinstance` _A.QueryParamOf, context) = _check(ParamStage, asked => _argument(
+    case(
+        part `isinstance` _A.QueryParamOf,
+        context,
+    ) = _check(ParamStage, asked => _argument(
         part,
         part.mods,
         \fmap(
@@ -411,7 +432,10 @@ case def checksOf:
     case(_A.QueryString(), _) = _check(
         ParamStage, asked => Matched(asked.request.queryString)
     )
-    case(part `isinstance` _A.HeaderOf, context) = _check(HeaderStage, asked => _argument(
+    case(
+        part `isinstance` _A.HeaderOf,
+        context,
+    ) = _check(HeaderStage, asked => _argument(
         part,
         part.mods,
         \fmap(
@@ -449,7 +473,10 @@ case def checksOf:
         ParamStage, asked => Matched(asked.request.httpVersion)
     )
     case(_A.Vault(), _) = _check(ParamStage, asked => Matched(asked.request.vault))
-    case(_A.WithResource(tp), context) = [Check(ParamStage, _in_resource$(getContextEntry(
+    case(
+        _A.WithResource(tp),
+        context,
+    ) = [Check(ParamStage, _in_resource$(getContextEntry(
         context,
         x => x `isinstance` Resource and x.resourceType == tp,
         f"a Resource for {tp}",
@@ -488,7 +515,12 @@ case def checksOf:
 
 case def _run_checks:
     """Does some checks, each with the part of the path it's for, and gathers their results by position."""
-    type(checks: T.Tuple[T.Any, ...], asked: Asked, env: T.Tuple[T.Any, ...], got: T.Tuple[T.Any, ...]) -> IO[
+    type(
+        checks: T.Tuple[T.Any, ...],
+        asked: Asked,
+        env: T.Tuple[T.Any, ...],
+        got: T.Tuple[T.Any, ...],
+    ) -> IO[
         RouteResult[T.Any]
     ]
     case((), _, _, got) = IO.__pure__(Matched(got))
@@ -571,10 +603,16 @@ def _rendered(
     req: Request,
     output: T.Any,
 ) -> RouteResult[Response] =
-    maybe(FailFatal(ServerError(406, "Not Acceptable")), Matched <.. respond, handleAcceptH(ctypes, _accepted(req), x)) where:
+    maybe(
+        FailFatal(ServerError(406, "Not Acceptable")),
+        Matched <.. respond,
+        handleAcceptH(ctypes, _accepted(req), x),
+    ) where:
         headers, x, _ = splitHeaders(tp, output)
         respond = def ((ctype, body)) => responseLBS(
-            toEnum(code, Status), [(hContentType, ctype), *headers], b"" if _is_head(verb, req) else body
+            toEnum(code, Status),
+            [(hContentType, ctype), *headers],
+            b"" if _is_head(verb, req) else body,
         )
 
 
@@ -648,7 +686,13 @@ def _contexts(parts: T.Tuple[T.Any, ...], context: Context) -> T.List[Context] =
 
 case def _finish:
     """Runs the handler, if all of the checks have been passed."""
-    type(route: Route, server: T.Any, req: Request, respond: Respond, results: RouteResult[T.Any]) -> IO[
+    type(
+        route: Route,
+        server: T.Any,
+        req: Request,
+        respond: Respond,
+        results: RouteResult[T.Any],
+    ) -> IO[
         ResponseReceived
     ]
     case(route, server, req, respond, Matched(got)) =
@@ -731,7 +775,11 @@ def makeRouter(api: Api[T.Any, T.Any], context: Context, server: T.Any) -> Route
     """
     route :: HasServer api context => Proxy api -> Context context -> Delayed env (Server api) -> Router env
     """
-    reduce((r1, r2) => choice(r2, r1), reversed(routers)) if routers else StaticRouter({}, ()) where:
+    (
+        reduce((r1, r2) => choice(r2, r1), reversed(routers))
+        if routers
+        else StaticRouter({}, ())
+    ) where:
         routers = [
             _router(
                 route.parts,

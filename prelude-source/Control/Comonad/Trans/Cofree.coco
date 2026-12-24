@@ -62,7 +62,10 @@ data CofreeT[A](runCofreeT: T.Any) from Monadic[A]:
     def __fmap__[B](self, func: A -> B) -> CofreeT[B] =
         CofreeT(\fmap(w => w.__bimap__(func, \fmap$(func)), self.runCofreeT))
 
-    def __bind__[B](self, func: A -> CofreeT[B]) -> CofreeT[B] = CofreeT(self.runCofreeT `bind` (
+    def __bind__[B](
+        self,
+        func: A -> CofreeT[B],
+    ) -> CofreeT[B] = CofreeT(self.runCofreeT `bind` (
         w => func(w.head).runCofreeT `bind` (
             v => pure(
                 CofreeF.lazy(

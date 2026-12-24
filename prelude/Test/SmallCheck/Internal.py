@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5021e74f
+# __coconut_hash__ = 0x7e379e1a
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Test/SmallCheck/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -523,7 +523,7 @@ if TYPE_CHECKING:  #112 (line in Coconut source)
         raise _coconut.NotImplementedError  #112 (line in Coconut source)
 else:  #112 (line in Coconut source)
     @_coconut_tco  #112 (line in Coconut source)
-    @_coconut_match_params('1 result', {"result": '_coconut.typing.Union[PropertySuccess, PropertyFailure]', "return": 'Doc'})  #113 (line in Coconut source)
+    @_coconut_match_params('1 result', {"result": '_coconut.typing.Union[PropertySuccess, PropertyFailure]', "return": 'Doc'})  #112 (line in Coconut source)
     def _pretty(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #112 (line in Coconut source)
 
         _coconut_match_check_0 = False  # type: _coconut.bool  #112 (line in Coconut source)
@@ -563,7 +563,6 @@ else:  #112 (line in Coconut source)
                                     _coconut_match_check_0 = True  #114 (line in Coconut source)
                     if _coconut_match_check_0:  #114 (line in Coconut source)
                         reason = _coconut_match_set_name_reason  #114 (line in Coconut source)
-
 
             if _coconut_match_check_0:  #114 (line in Coconut source)
 
@@ -622,7 +621,6 @@ else:  #112 (line in Coconut source)
                     if _coconut_match_check_0:  #117 (line in Coconut source)
                         args = _coconut_match_set_name_args  #117 (line in Coconut source)
                         because = _coconut_match_set_name_because  #117 (line in Coconut source)
-
 
             if _coconut_match_check_0:  #117 (line in Coconut source)
 
@@ -697,7 +695,7 @@ else:  #112 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #112 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _pretty:', _coconut_match_args, _coconut_match_kwargs)  #112 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _pretty', _coconut_match_args, _coconut_match_kwargs)  #112 (line in Coconut source)
 
 
 
@@ -966,7 +964,8 @@ def _later(thunk: _coconut.typing.Callable[[], Property]) -> Property:  #218 (li
 
 
 
-        return _coconut_lambda_0  #224 (line in Coconut source)
+
+        return _coconut_lambda_0  #220 (line in Coconut source)
     return Property(lambda env: _PropertySeries(*(  #220 (line in Coconut source)
         Series(_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: env, lambda: find, ))))  #221 (line in Coconut source)
         for find in (((lambda _coconut_obj: _coconut_obj.examples) if TYPE_CHECKING else _coconut.operator.attrgetter("examples")), ((lambda _coconut_obj: _coconut_obj.counterExamples) if TYPE_CHECKING else _coconut.operator.attrgetter("counterExamples")), ((lambda _coconut_obj: _coconut_obj.closest) if TYPE_CHECKING else _coconut.operator.attrgetter("closest"))))))  #222 (line in Coconut source)
@@ -996,10 +995,10 @@ if TYPE_CHECKING:  #226 (line in Coconut source)
         if _coconut_case_prop_1 is None or (isinstance)(_coconut_case_prop_1, bool):  #237 (line in Coconut source)
             return _decided(_coconut_case_prop_1 is not False)  #237 (line in Coconut source)
         if _coconut.isinstance(prop, Left):  #238 (line in Coconut source)
-            _coconut_case_reason_0 = _coconut.fields_of(Left)(prop)[0]  #238 (line in Coconut source)
+            _coconut_case_reason_0 = _coconut_sentinel  #238 (line in Coconut source)
             return _decided(False, Just(_coconut_case_reason_0))  #238 (line in Coconut source)
         if _coconut.isinstance(prop, Right):  #239 (line in Coconut source)
-            _coconut_case_reason_1 = _coconut.fields_of(Right)(prop)[0]  #239 (line in Coconut source)
+            _coconut_case_reason_1 = _coconut_sentinel  #239 (line in Coconut source)
             return _decided(True, Just(_coconut_case_reason_1))  #239 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(IO, _coconut.typing.cast(IO, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #240 (line in Coconut source)
         if _coconut.is_instance(prop, _coconut_case_instance_0):  #240 (line in Coconut source)
@@ -1013,7 +1012,7 @@ if TYPE_CHECKING:  #226 (line in Coconut source)
 
 else:  #226 (line in Coconut source)
     @_coconut_tco  #226 (line in Coconut source)
-    @_coconut_match_params('0 prop', {"prop": 'T.Any', "return": 'Property'})  #234 (line in Coconut source)
+    @_coconut_match_params('0 prop', {"prop": 'T.Any', "return": 'Property'})  #226 (line in Coconut source)
     def test(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #226 (line in Coconut source)
         """
     test :: Testable m a => a -> Property m
@@ -1130,7 +1129,7 @@ else:  #226 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #226 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def test:', _coconut_match_args, _coconut_match_kwargs)  #226 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def test', _coconut_match_args, _coconut_match_kwargs)  #226 (line in Coconut source)
 
 
 
@@ -1152,7 +1151,7 @@ if TYPE_CHECKING:  #246 (line in Coconut source)
         raise _coconut.NotImplementedError  #246 (line in Coconut source)
 else:  #246 (line in Coconut source)
     @_coconut_tco  #246 (line in Coconut source)
-    @_coconut_match_params('2 func, types, args', {"func": '_coconut.typing.Callable[..., T.Any]', "types": 'T.List[T.Any]', "args": 'T.Tuple[T.Any, ...]', "return": 'Property'})  #247 (line in Coconut source)
+    @_coconut_match_params('2 func, types, args', {"func": '_coconut.typing.Callable[..., T.Any]', "types": 'T.List[T.Any]', "args": 'T.Tuple[T.Any, ...]', "return": 'Property'})  #246 (line in Coconut source)
     def _of_function(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #246 (line in Coconut source)
         """A function as a property, given the types of its parameters after args."""  #246 (line in Coconut source)
 
@@ -1175,7 +1174,7 @@ else:  #246 (line in Coconut source)
                 func = _coconut_match_set_name_func  #253 (line in Coconut source)
                 args = _coconut_match_set_name_args  #253 (line in Coconut source)
                 if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_33, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_33, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_33, _coconut.str_like_types)):  #253 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _of_function:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #253 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _of_function\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #253 (line in Coconut source)
 
                 return _coconut_tail_call_of(_later)(lambda: _called(func, *args))  #253 (line in Coconut source)
 
@@ -1198,7 +1197,7 @@ else:  #246 (line in Coconut source)
                 rest = _coconut_match_set_name_rest  #254 (line in Coconut source)
                 args = _coconut_match_set_name_args  #254 (line in Coconut source)
                 if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_35, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_35, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_35, _coconut.str_like_types)):  #254 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _of_function:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #254 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _of_function\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #254 (line in Coconut source)
 
                 return _coconut_tail_call_of(over)(  #254 (line in Coconut source)
                     series(tp), lambda x: _of_function(func, rest, (*args, x)))  #255 (line in Coconut source)
@@ -1206,7 +1205,7 @@ else:  #246 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #246 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _of_function:', _coconut_match_args, _coconut_match_kwargs)  #246 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _of_function', _coconut_match_args, _coconut_match_kwargs)  #246 (line in Coconut source)
 
 
 
@@ -1238,816 +1237,824 @@ else:  #272 (line in Coconut source)
 def _closest(s: Series, tested: _Tested) -> Series:  #275 (line in Coconut source)
     def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #276 (line in Coconut source)
         if TYPE_CHECKING:  #276 (line in Coconut source)
-            x = _coconut.typing.cast(_coconut.typing.Any, None)  #276 (line in Coconut source)
+            x = _coconut.typing.cast(_coconut.typing.Any, None)  #277 (line in Coconut source)
         else:  #276 (line in Coconut source)
             try: x = _coconut_lambda_locals_1['x'] if 'x' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #276 (line in Coconut source)
             except _coconut.NameError: pass  #276 (line in Coconut source)
         if TYPE_CHECKING:  #276 (line in Coconut source)
-            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((prop, [show(x), *args])) for [prop, args] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #276 (line in Coconut source)
+            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((prop, [show(x), *args])) for [prop, args] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #277 (line in Coconut source)
         else:  #276 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #276 (line in Coconut source)
             def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #276 (line in Coconut source)
-                _coconut_match_check_3 = False  #276 (line in Coconut source)
                 if TYPE_CHECKING:  #276 (line in Coconut source)
                     _coconut_match_set_name_prop = _coconut_sentinel  #276 (line in Coconut source)
                     _coconut_match_set_name_args = _coconut_sentinel  #276 (line in Coconut source)
                     prop = _coconut_sentinel  #276 (line in Coconut source)
                     args = _coconut_sentinel  #276 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #276 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #277 (line in Coconut source)
 
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #276 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #276 (line in Coconut source)
-                    _coconut_match_temp_38 = _coconut_match_args[0]  #276 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_38, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_38, _coconut.list) or _coconut.isinstance(_coconut_match_temp_38, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_38) == 2):  #276 (line in Coconut source)
-                        _coconut_match_set_name_prop = _coconut_match_temp_38[0]  #276 (line in Coconut source)
-                        _coconut_match_set_name_args = _coconut_match_temp_38[1]  #276 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #276 (line in Coconut source)
-                            _coconut_match_check_3 = True  #276 (line in Coconut source)
-                if _coconut_match_check_3:  #276 (line in Coconut source)
-                    prop = _coconut_match_set_name_prop  #276 (line in Coconut source)
-                    args = _coconut_match_set_name_args  #276 (line in Coconut source)
-                if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_38, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_38, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_38, _coconut.str_like_types)):  #276 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'s `bind` (x => tested(x).closest |> fmap$(def ((prop, args)) => (prop, [show(x), *args])))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #276 (line in Coconut source)
-                if _coconut_match_check_3 is False:  #276 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('s `bind` (x => tested(x).closest |> fmap$(def ((prop, args)) => (prop, [show(x), *args])))', _coconut_match_args, _coconut_match_kwargs)  #276 (line in Coconut source)
-                return (prop, [show(x), *args])  #276 (line in Coconut source)
+                if not (_coconut_match_args_len == 1):  #276 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((prop, args))', _coconut_match_args, _coconut_match_kwargs)  #276 (line in Coconut source)
+                _coconut_match_temp_38 = _coconut_match_args[0]  #276 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_38, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_38, _coconut.list) or _coconut.isinstance(_coconut_match_temp_38, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_38) == 2)):  #276 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((prop, args))', _coconut_match_args, _coconut_match_kwargs)  #276 (line in Coconut source)
+                _coconut_match_set_name_prop = _coconut_match_temp_38[0]  #276 (line in Coconut source)
+                _coconut_match_set_name_args = _coconut_match_temp_38[1]  #276 (line in Coconut source)
+                if _coconut_match_kwargs:  #276 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((prop, args))', _coconut_match_args, _coconut_match_kwargs)  #276 (line in Coconut source)
+                prop = _coconut_match_set_name_prop  #276 (line in Coconut source)
+                args = _coconut_match_set_name_args  #276 (line in Coconut source)
+                if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_38, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_38, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_38, _coconut.str_like_types)):  #276 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((prop, args))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #276 (line in Coconut source)
+                return (prop, [show(x), *args])  #277 (line in Coconut source)
 
         return _coconut_lambda_1  #276 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(s, (lambda x: (fmap)(((lambda _coconut_lambda_arg_0: ([((prop, [show(x), *args])) for [prop, args] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: x, )))), tested(x).closest)))  #276 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(s,  #276 (line in Coconut source)
+        (lambda x: (fmap)(((lambda _coconut_lambda_arg_0: ([((prop, [show(x), *args])) for [prop, args] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: x, )))), tested(x).closest)))  #277 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_closest)  #275 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #279 (line in Coconut source)
-    def _quantified(quantifier: _Quantifier, env: _Env, s: Series, tested: _Tested) -> _PropertySeries:  #279 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #279 (line in Coconut source)
-            if _coconut.isinstance(quantifier, _ForAll) or _coconut.isinstance(quantifier, _Exists) or _coconut.isinstance(quantifier, _ExistsUnique):  #279 (line in Coconut source)
-                pass  #279 (line in Coconut source)
-            else:  #279 (line in Coconut source)
-                _coconut.match_must_be_total(quantifier)  #279 (line in Coconut source)
-        if _coconut.isinstance(quantifier, _ForAll):  #286 (line in Coconut source)
-            _coconut_where_failure_0 = (bind)(s,  #289 (line in Coconut source)
-                (lambda x: (fmap)(_coconut_partial(_with_counterexample, show(x)), tested(x).counterExamples)))  #290 (line in Coconut source)
-            return _PropertySeries(  #286 (line in Coconut source)
-                (fmap)(lambda _: PropertyTrue(nothing), lnot(_coconut_where_failure_0)), _coconut_where_failure_0, _closest(s, tested))  #287 (line in Coconut source)
-
-        if _coconut.isinstance(quantifier, _Exists):  #292 (line in Coconut source)
-            _coconut_where_success_0 = (bind)(s, (lambda x: (fmap)(_coconut_partial(_with_example, show(x)), tested(x).examples)))  #295 (line in Coconut source)
-            return _PropertySeries(  #292 (line in Coconut source)
-                _coconut_where_success_0, (fmap)(lambda _: NotExist(), lnot(_coconut_where_success_0)), _closest(s, tested))  #293 (line in Coconut source)
-
-        if _coconut.isinstance(quantifier, _ExistsUnique):  #296 (line in Coconut source)
-            _coconut_where_closest_0 = _closest(s, tested)  #299 (line in Coconut source)
-            @_coconut_tco  #300 (line in Coconut source)
-            @_coconut_match_params('1 _coconut_match_arg_0')  #300 (line in Coconut source)
-            def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #300 (line in Coconut source)
-                _coconut_match_check_4 = False  #300 (line in Coconut source)
-                if TYPE_CHECKING:  #300 (line in Coconut source)
-                    _coconut_match_set_name_prop = _coconut_sentinel  #300 (line in Coconut source)
-                    _coconut_match_set_name_args = _coconut_sentinel  #300 (line in Coconut source)
-                    prop = _coconut_sentinel  #300 (line in Coconut source)
-                    args = _coconut_sentinel  #300 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #301 (line in Coconut source)
-
-                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #300 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #300 (line in Coconut source)
-                    _coconut_match_temp_39 = _coconut_match_args[0]  #300 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_39, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_39, _coconut.list) or _coconut.isinstance(_coconut_match_temp_39, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_39) == 2):  #300 (line in Coconut source)
-                        _coconut_match_set_name_prop = _coconut_match_temp_39[0]  #300 (line in Coconut source)
-                        _coconut_match_set_name_args = _coconut_match_temp_39[1]  #300 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #300 (line in Coconut source)
-                            _coconut_match_check_4 = True  #300 (line in Coconut source)
-                if _coconut_match_check_4:  #300 (line in Coconut source)
-                    prop = _coconut_match_set_name_prop  #300 (line in Coconut source)
-                    args = _coconut_match_set_name_args  #300 (line in Coconut source)
-                if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_39, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_39, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_39, _coconut.str_like_types)):  #300 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((prop, args)) => once(prop.run(env).examples) |> fmap$(because => (args, because))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #300 (line in Coconut source)
-                if _coconut_match_check_4 is False:  #300 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('def ((prop, args)) => once(prop.run(env).examples) |> fmap$(because => (args, because))', _coconut_match_args, _coconut_match_kwargs)  #300 (line in Coconut source)
-                return _coconut_tail_call_of((fmap))(lambda because: (args, because), once(prop.run(env).examples))  #301 (line in Coconut source)
-
-            _coconut_where_search_0 = _at_most(2, (bind)(_coconut_where_closest_0, (_coconut_lambda_2)))  #300 (line in Coconut source)
-
-
-            return _PropertySeries(  #296 (line in Coconut source)
-                (bind)(_coconut_where_search_0, _only_one), (bind)(_coconut_where_search_0, _not_one), _coconut_where_closest_0)  #297 (line in Coconut source)
-
-        raise _coconut.NotImplementedError  #279 (line in Coconut source)
-else:  #279 (line in Coconut source)
-    @_coconut_match_params('1 quantifier, env, s, tested', {"quantifier": '_Quantifier', "env": '_Env', "s": 'Series', "tested": '_Tested', "return": '_PropertySeries'})  #279 (line in Coconut source)
-    def _quantified(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #279 (line in Coconut source)
-
-        _coconut_match_check_5 = False  # type: _coconut.bool  #279 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #279 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #279 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #279 (line in Coconut source)
-        if not _coconut_match_check_5:  #286 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #286 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 4) and ((_coconut_match_args_len > 2) != ("s" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("tested" in _coconut_match_kwargs)):  #286 (line in Coconut source)
-                _coconut_match_temp_40 = _coconut_match_args[0]  #286 (line in Coconut source)
-                _coconut_match_temp_41 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("s")  #286 (line in Coconut source)
-                _coconut_match_temp_42 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("tested")  #286 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_40, _ForAll):  #286 (line in Coconut source)
-                    _coconut_match_temp_43 = _coconut_match_temp_40 if _coconut_type(_coconut_match_temp_40) is _ForAll and _coconut.len(_coconut_match_temp_40) == 0 else _coconut_match_data_fields(_coconut_match_temp_40, _ForAll, '_ForAll', 0)  #286 (line in Coconut source)
-                    _coconut_match_set_name_s = _coconut_match_temp_41  #286 (line in Coconut source)
-                    _coconut_match_set_name_tested = _coconut_match_temp_42  #286 (line in Coconut source)
-                    if _coconut_match_temp_43 is not None:  #286 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #286 (line in Coconut source)
-                            _coconut_match_check_5 = True  #286 (line in Coconut source)
-            if _coconut_match_check_5:  #286 (line in Coconut source)
-                s = _coconut_match_set_name_s  #286 (line in Coconut source)
-                tested = _coconut_match_set_name_tested  #286 (line in Coconut source)
-
-                _coconut_where_failure_0 = (bind)(s,  #289 (line in Coconut source)
-                    (lambda x: (fmap)(_coconut_partial(_with_counterexample, show(x)), tested(x).counterExamples)))  #290 (line in Coconut source)
-                return _PropertySeries(  #286 (line in Coconut source)
-                    (fmap)(lambda _: PropertyTrue(nothing), lnot(_coconut_where_failure_0)), _coconut_where_failure_0, _closest(s, tested))  #287 (line in Coconut source)
-
-
-        if not _coconut_match_check_5:  #292 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #292 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 4) and ((_coconut_match_args_len > 2) != ("s" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("tested" in _coconut_match_kwargs)):  #292 (line in Coconut source)
-                _coconut_match_temp_44 = _coconut_match_args[0]  #292 (line in Coconut source)
-                _coconut_match_temp_45 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("s")  #292 (line in Coconut source)
-                _coconut_match_temp_46 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("tested")  #292 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_44, _Exists):  #292 (line in Coconut source)
-                    _coconut_match_temp_47 = _coconut_match_temp_44 if _coconut_type(_coconut_match_temp_44) is _Exists and _coconut.len(_coconut_match_temp_44) == 0 else _coconut_match_data_fields(_coconut_match_temp_44, _Exists, '_Exists', 0)  #292 (line in Coconut source)
-                    _coconut_match_set_name_s = _coconut_match_temp_45  #292 (line in Coconut source)
-                    _coconut_match_set_name_tested = _coconut_match_temp_46  #292 (line in Coconut source)
-                    if _coconut_match_temp_47 is not None:  #292 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #292 (line in Coconut source)
-                            _coconut_match_check_5 = True  #292 (line in Coconut source)
-            if _coconut_match_check_5:  #292 (line in Coconut source)
-                s = _coconut_match_set_name_s  #292 (line in Coconut source)
-                tested = _coconut_match_set_name_tested  #292 (line in Coconut source)
-
-                _coconut_where_success_0 = (bind)(s, (lambda x: (fmap)(_coconut_partial(_with_example, show(x)), tested(x).examples)))  #295 (line in Coconut source)
-                return _PropertySeries(  #292 (line in Coconut source)
-                    _coconut_where_success_0, (fmap)(lambda _: NotExist(), lnot(_coconut_where_success_0)), _closest(s, tested))  #293 (line in Coconut source)
-
-
-        if not _coconut_match_check_5:  #296 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #296 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 4) and ((_coconut_match_args_len > 1) != ("env" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("s" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("tested" in _coconut_match_kwargs)):  #296 (line in Coconut source)
-                _coconut_match_temp_48 = _coconut_match_args[0]  #296 (line in Coconut source)
-                _coconut_match_temp_49 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("env")  #296 (line in Coconut source)
-                _coconut_match_temp_50 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("s")  #296 (line in Coconut source)
-                _coconut_match_temp_51 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("tested")  #296 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_48, _ExistsUnique):  #296 (line in Coconut source)
-                    _coconut_match_temp_52 = _coconut_match_temp_48 if _coconut_type(_coconut_match_temp_48) is _ExistsUnique and _coconut.len(_coconut_match_temp_48) == 0 else _coconut_match_data_fields(_coconut_match_temp_48, _ExistsUnique, '_ExistsUnique', 0)  #296 (line in Coconut source)
-                    _coconut_match_set_name_env = _coconut_match_temp_49  #296 (line in Coconut source)
-                    _coconut_match_set_name_s = _coconut_match_temp_50  #296 (line in Coconut source)
-                    _coconut_match_set_name_tested = _coconut_match_temp_51  #296 (line in Coconut source)
-                    if _coconut_match_temp_52 is not None:  #296 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #296 (line in Coconut source)
-                            _coconut_match_check_5 = True  #296 (line in Coconut source)
-            if _coconut_match_check_5:  #296 (line in Coconut source)
-                env = _coconut_match_set_name_env  #296 (line in Coconut source)
-                s = _coconut_match_set_name_s  #296 (line in Coconut source)
-                tested = _coconut_match_set_name_tested  #296 (line in Coconut source)
-
-                _coconut_where_closest_0 = _closest(s, tested)  #299 (line in Coconut source)
-                @_coconut_tco  #300 (line in Coconut source)
-                @_coconut_match_params('1 _coconut_match_arg_0')  #300 (line in Coconut source)
-                def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #300 (line in Coconut source)
-                    _coconut_match_check_4 = False  #300 (line in Coconut source)
-                    if TYPE_CHECKING:  #300 (line in Coconut source)
-                        _coconut_match_set_name_prop = _coconut_sentinel  #300 (line in Coconut source)
-                        _coconut_match_set_name_args = _coconut_sentinel  #300 (line in Coconut source)
-                        prop = _coconut_sentinel  #300 (line in Coconut source)
-                        args = _coconut_sentinel  #300 (line in Coconut source)
-                    _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #301 (line in Coconut source)
-
-                    _coconut_match_args_len = _coconut.len(_coconut_match_args)  #300 (line in Coconut source)
-                    if _coconut_match_args_len == 1:  #300 (line in Coconut source)
-                        _coconut_match_temp_39 = _coconut_match_args[0]  #300 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_39, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_39, _coconut.list) or _coconut.isinstance(_coconut_match_temp_39, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_39) == 2):  #300 (line in Coconut source)
-                            _coconut_match_set_name_prop = _coconut_match_temp_39[0]  #300 (line in Coconut source)
-                            _coconut_match_set_name_args = _coconut_match_temp_39[1]  #300 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #300 (line in Coconut source)
-                                _coconut_match_check_4 = True  #300 (line in Coconut source)
-                    if _coconut_match_check_4:  #300 (line in Coconut source)
-                        prop = _coconut_match_set_name_prop  #300 (line in Coconut source)
-                        args = _coconut_match_set_name_args  #300 (line in Coconut source)
-                    if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_39, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_39, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_39, _coconut.str_like_types)):  #300 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((prop, args)) => once(prop.run(env).examples) |> fmap$(because => (args, because))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #300 (line in Coconut source)
-                    if _coconut_match_check_4 is False:  #300 (line in Coconut source)
-                        raise _coconut_FunctionMatchError('def ((prop, args)) => once(prop.run(env).examples) |> fmap$(because => (args, because))', _coconut_match_args, _coconut_match_kwargs)  #300 (line in Coconut source)
-                    return _coconut_tail_call_of((fmap))(lambda because: (args, because), once(prop.run(env).examples))  #301 (line in Coconut source)
-
-                _coconut_where_search_0 = _at_most(2, (bind)(_coconut_where_closest_0, (_coconut_lambda_2)))  #300 (line in Coconut source)
-
-
-                return _PropertySeries(  #296 (line in Coconut source)
-                    (bind)(_coconut_where_search_0, _only_one), (bind)(_coconut_where_search_0, _not_one), _coconut_where_closest_0)  #297 (line in Coconut source)
-
-
-        if _coconut_match_check_5 is False:  #279 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _quantified:', _coconut_match_args, _coconut_match_kwargs)  #279 (line in Coconut source)
-
-
-
-
-if TYPE_CHECKING:  #305 (line in Coconut source)
-    def _with_counterexample(arg: Argument, failure: PropertyFailure) -> PropertyFailure:  #305 (line in Coconut source)
-
-        if _coconut.isinstance(failure, CounterExample):  #307 (line in Coconut source)
-            args = failure.arguments  #307 (line in Coconut source)
-            because = failure.because  #307 (line in Coconut source)
-            return CounterExample([arg, *args], because)  #307 (line in Coconut source)
-        return CounterExample([arg,], failure)  #308 (line in Coconut source)
-
-
-else:  #305 (line in Coconut source)
-    @_coconut_match_params('0 arg, failure', {"arg": 'Argument', "failure": 'PropertyFailure', "return": 'PropertyFailure'})  #305 (line in Coconut source)
-    def _with_counterexample(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #305 (line in Coconut source)
-
-        _coconut_match_check_6 = False  # type: _coconut.bool  #305 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #305 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #305 (line in Coconut source)
-        if not _coconut_match_check_6:  #307 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("arg" not in _coconut_match_kwargs):  #307 (line in Coconut source)
-                _coconut_match_set_name_arg = _coconut_match_args[0]  #307 (line in Coconut source)
-                _coconut_match_temp_53 = _coconut_match_args[1]  #307 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_53, CounterExample):  #307 (line in Coconut source)
-                    _coconut_match_temp_54 = _coconut_match_temp_53 if _coconut_type(_coconut_match_temp_53) is CounterExample and _coconut.len(_coconut_match_temp_53) == 2 else _coconut_match_data_fields(_coconut_match_temp_53, CounterExample, 'CounterExample', 2)  #307 (line in Coconut source)
-                    if _coconut_match_temp_54 is not None:  #307 (line in Coconut source)
-                        _coconut_match_set_name_args = _coconut_match_temp_54[0]  #307 (line in Coconut source)
-                        _coconut_match_set_name_because = _coconut_match_temp_54[1]  #307 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #307 (line in Coconut source)
-                            _coconut_match_check_6 = True  #307 (line in Coconut source)
-            if _coconut_match_check_6:  #307 (line in Coconut source)
-                arg = _coconut_match_set_name_arg  #307 (line in Coconut source)
-                args = _coconut_match_set_name_args  #307 (line in Coconut source)
-                because = _coconut_match_set_name_because  #307 (line in Coconut source)
-
-                return CounterExample([arg, *args], because)  #307 (line in Coconut source)
-
-        if not _coconut_match_check_6:  #308 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("arg" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("failure" in _coconut_match_kwargs)):  #308 (line in Coconut source)
-                _coconut_match_temp_55 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("arg")  #308 (line in Coconut source)
-                _coconut_match_temp_56 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("failure")  #308 (line in Coconut source)
-                _coconut_match_set_name_arg = _coconut_match_temp_55  #308 (line in Coconut source)
-                _coconut_match_set_name_failure = _coconut_match_temp_56  #308 (line in Coconut source)
-                if not _coconut_match_kwargs:  #308 (line in Coconut source)
-                    _coconut_match_check_6 = True  #308 (line in Coconut source)
-            if _coconut_match_check_6:  #308 (line in Coconut source)
-                arg = _coconut_match_set_name_arg  #308 (line in Coconut source)
-                failure = _coconut_match_set_name_failure  #308 (line in Coconut source)
-
-                return CounterExample([arg,], failure)  #308 (line in Coconut source)
-
-
-
-        if _coconut_match_check_6 is False:  #305 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _with_counterexample:', _coconut_match_args, _coconut_match_kwargs)  #305 (line in Coconut source)
-
-
-
-
-if TYPE_CHECKING:  #311 (line in Coconut source)
-    def _with_example(arg: Argument, success: PropertySuccess) -> PropertySuccess:  #311 (line in Coconut source)
-
-        if _coconut.isinstance(success, Exist):  #313 (line in Coconut source)
-            args = success.arguments  #313 (line in Coconut source)
-            because = success.because  #313 (line in Coconut source)
-            return Exist([arg, *args], because)  #313 (line in Coconut source)
-        return Exist([arg,], success)  #314 (line in Coconut source)
-
-
-else:  #311 (line in Coconut source)
-    @_coconut_match_params('0 arg, success', {"arg": 'Argument', "success": 'PropertySuccess', "return": 'PropertySuccess'})  #311 (line in Coconut source)
-    def _with_example(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #311 (line in Coconut source)
-
-        _coconut_match_check_7 = False  # type: _coconut.bool  #311 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #311 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #311 (line in Coconut source)
-        if not _coconut_match_check_7:  #313 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("arg" not in _coconut_match_kwargs):  #313 (line in Coconut source)
-                _coconut_match_set_name_arg = _coconut_match_args[0]  #313 (line in Coconut source)
-                _coconut_match_temp_57 = _coconut_match_args[1]  #313 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_57, Exist):  #313 (line in Coconut source)
-                    _coconut_match_temp_58 = _coconut_match_temp_57 if _coconut_type(_coconut_match_temp_57) is Exist and _coconut.len(_coconut_match_temp_57) == 2 else _coconut_match_data_fields(_coconut_match_temp_57, Exist, 'Exist', 2)  #313 (line in Coconut source)
-                    if _coconut_match_temp_58 is not None:  #313 (line in Coconut source)
-                        _coconut_match_set_name_args = _coconut_match_temp_58[0]  #313 (line in Coconut source)
-                        _coconut_match_set_name_because = _coconut_match_temp_58[1]  #313 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #313 (line in Coconut source)
-                            _coconut_match_check_7 = True  #313 (line in Coconut source)
-            if _coconut_match_check_7:  #313 (line in Coconut source)
-                arg = _coconut_match_set_name_arg  #313 (line in Coconut source)
-                args = _coconut_match_set_name_args  #313 (line in Coconut source)
-                because = _coconut_match_set_name_because  #313 (line in Coconut source)
-
-                return Exist([arg, *args], because)  #313 (line in Coconut source)
-
-        if not _coconut_match_check_7:  #314 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("arg" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("success" in _coconut_match_kwargs)):  #314 (line in Coconut source)
-                _coconut_match_temp_59 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("arg")  #314 (line in Coconut source)
-                _coconut_match_temp_60 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("success")  #314 (line in Coconut source)
-                _coconut_match_set_name_arg = _coconut_match_temp_59  #314 (line in Coconut source)
-                _coconut_match_set_name_success = _coconut_match_temp_60  #314 (line in Coconut source)
-                if not _coconut_match_kwargs:  #314 (line in Coconut source)
-                    _coconut_match_check_7 = True  #314 (line in Coconut source)
-            if _coconut_match_check_7:  #314 (line in Coconut source)
-                arg = _coconut_match_set_name_arg  #314 (line in Coconut source)
-                success = _coconut_match_set_name_success  #314 (line in Coconut source)
-
-                return Exist([arg,], success)  #314 (line in Coconut source)
-
-
-
-        if _coconut_match_check_7 is False:  #311 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _with_example:', _coconut_match_args, _coconut_match_kwargs)  #311 (line in Coconut source)
-
-
-
-
-if TYPE_CHECKING:  #317 (line in Coconut source)
-    _Example = _coconut.TypeAliasType("_Example", '(_coconut.typing.Tuple[T.List[Argument], PropertySuccess])')  # type: _coconut.typing.TypeAlias  #317 (line in Coconut source)
-else:  #317 (line in Coconut source)
-    _Example = _coconut_type_alias('_Example', '(_coconut.typing.Tuple[T.List[Argument], PropertySuccess])', _coconut.globals())  #317 (line in Coconut source)
-
-
-
-if TYPE_CHECKING:  #320 (line in Coconut source)
-    @_coconut_tco  #320 (line in Coconut source)
-    def _only_one(found: T.List[_Example]) -> Series[PropertySuccess]:  #320 (line in Coconut source)
-
-        if _coconut.isinstance(found, _coconut.abc.Sequence) and _coconut.len(found) == 1 and _coconut.bool():  #322 (line in Coconut source)
-            _coconut_case_item_0 = found[0]  # pyright: ignore[reportGeneralTypeIssues]  #322 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_0, (_coconut.str, _coconut.bytes))  #322 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_0) == 2  #322 (line in Coconut source)
-            args = _coconut_case_item_0[0]  # pyright: ignore[reportGeneralTypeIssues]  #322 (line in Coconut source)
-            because = _coconut_case_item_0[1]  # pyright: ignore[reportGeneralTypeIssues]  #322 (line in Coconut source)
-            return pure_(ExistUnique(args, because))  #322 (line in Coconut source)
-        return _nothing_found  #323 (line in Coconut source)
-
-
-else:  #320 (line in Coconut source)
-    @_coconut_tco  #320 (line in Coconut source)
-    @_coconut_match_params('1 found', {"found": 'T.List[_Example]', "return": 'Series[PropertySuccess]'})  #321 (line in Coconut source)
-    def _only_one(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #320 (line in Coconut source)
-
-        _coconut_match_check_8 = False  # type: _coconut.bool  #320 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #320 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #320 (line in Coconut source)
-        if not _coconut_match_check_8:  #322 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #322 (line in Coconut source)
-                _coconut_match_temp_61 = _coconut_match_args[0]  #322 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_61, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_61, _coconut.list) or _coconut.isinstance(_coconut_match_temp_61, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_61) == 1):  #322 (line in Coconut source)
-                    _coconut_match_temp_62 = _coconut_match_temp_61[0]  #322 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_62, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_62, _coconut.list) or _coconut.isinstance(_coconut_match_temp_62, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_62) == 2):  #322 (line in Coconut source)
-                        _coconut_match_set_name_args = _coconut_match_temp_62[0]  #322 (line in Coconut source)
-                        _coconut_match_set_name_because = _coconut_match_temp_62[1]  #322 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #322 (line in Coconut source)
-                            _coconut_match_check_8 = True  #322 (line in Coconut source)
-            if _coconut_match_check_8:  #322 (line in Coconut source)
-                args = _coconut_match_set_name_args  #322 (line in Coconut source)
-                because = _coconut_match_set_name_because  #322 (line in Coconut source)
-                if _coconut_match_check_8 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_61, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_61, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_61, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_62, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_62, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_62, _coconut.str_like_types)):  #322 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _only_one:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #322 (line in Coconut source)
-
-                return _coconut_tail_call_of(pure_)(ExistUnique(args, because))  #322 (line in Coconut source)
-
-        if not _coconut_match_check_8:  #323 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #323 (line in Coconut source)
-                if not _coconut_match_kwargs:  #323 (line in Coconut source)
-                    _coconut_match_check_8 = True  #323 (line in Coconut source)
-            if _coconut_match_check_8:  #323 (line in Coconut source)
-
-                return _nothing_found  #323 (line in Coconut source)
-
-
-
-        if _coconut_match_check_8 is False:  #320 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _only_one:', _coconut_match_args, _coconut_match_kwargs)  #320 (line in Coconut source)
-
-
-
-
-if TYPE_CHECKING:  #326 (line in Coconut source)
-    @_coconut_tco  #326 (line in Coconut source)
-    def _not_one(found: T.List[_Example]) -> Series[PropertyFailure]:  #326 (line in Coconut source)
-
-        if _coconut.isinstance(found, _coconut.abc.Sequence) and _coconut.len(found) == 0:  #328 (line in Coconut source)
-            return pure_(NotExist())  #328 (line in Coconut source)
-        if _coconut.isinstance(found, _coconut.abc.Sequence) and _coconut.len(found) == 2 and _coconut.bool():  #329 (line in Coconut source)
-            _coconut_case_item_1 = found[0]  # pyright: ignore[reportGeneralTypeIssues]  #329 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_1, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_1, (_coconut.str, _coconut.bytes))  #329 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_1) == 2  #329 (line in Coconut source)
-            _coconut_case_item_2 = found[1]  # pyright: ignore[reportGeneralTypeIssues]  #329 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_2, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_2, (_coconut.str, _coconut.bytes))  #329 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_2) == 2  #329 (line in Coconut source)
-            args1 = _coconut_case_item_1[0]  # pyright: ignore[reportGeneralTypeIssues]  #329 (line in Coconut source)
-            because1 = _coconut_case_item_1[1]  # pyright: ignore[reportGeneralTypeIssues]  #329 (line in Coconut source)
-            args2 = _coconut_case_item_2[0]  # pyright: ignore[reportGeneralTypeIssues]  #329 (line in Coconut source)
-            because2 = _coconut_case_item_2[1]  # pyright: ignore[reportGeneralTypeIssues]  #329 (line in Coconut source)
-            return pure_(  #329 (line in Coconut source)
-                AtLeastTwo(args1, because1, args2, because2))  #330 (line in Coconut source)
-        return _nothing_found  #332 (line in Coconut source)
-
-
-else:  #326 (line in Coconut source)
-    @_coconut_tco  #326 (line in Coconut source)
-    @_coconut_match_params('1 found', {"found": 'T.List[_Example]', "return": 'Series[PropertyFailure]'})  #327 (line in Coconut source)
-    def _not_one(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #326 (line in Coconut source)
-
-        _coconut_match_check_9 = False  # type: _coconut.bool  #326 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #326 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #326 (line in Coconut source)
-        if not _coconut_match_check_9:  #328 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #328 (line in Coconut source)
-                _coconut_match_temp_63 = _coconut_match_args[0]  #328 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_63, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_63, _coconut.list) or _coconut.isinstance(_coconut_match_temp_63, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_63) == 0):  #328 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #328 (line in Coconut source)
-                        _coconut_match_check_9 = True  #328 (line in Coconut source)
-            if _coconut_match_check_9:  #328 (line in Coconut source)
-                if _coconut_match_check_9 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_63, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_63, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_63, _coconut.str_like_types)):  #328 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _not_one:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #328 (line in Coconut source)
-
-                return _coconut_tail_call_of(pure_)(NotExist())  #328 (line in Coconut source)
-
-        if not _coconut_match_check_9:  #329 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #329 (line in Coconut source)
-                _coconut_match_temp_64 = _coconut_match_args[0]  #329 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_64, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_64, _coconut.list) or _coconut.isinstance(_coconut_match_temp_64, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_64) == 2):  #329 (line in Coconut source)
-                    _coconut_match_temp_65 = _coconut_match_temp_64[0]  #329 (line in Coconut source)
-                    _coconut_match_temp_66 = _coconut_match_temp_64[1]  #329 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_65, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_65, _coconut.list) or _coconut.isinstance(_coconut_match_temp_65, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_65) == 2) and ((_coconut.isinstance(_coconut_match_temp_66, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_66, _coconut.list) or _coconut.isinstance(_coconut_match_temp_66, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_66) == 2):  #329 (line in Coconut source)
-                        _coconut_match_set_name_args1 = _coconut_match_temp_65[0]  #329 (line in Coconut source)
-                        _coconut_match_set_name_because1 = _coconut_match_temp_65[1]  #329 (line in Coconut source)
-                        _coconut_match_set_name_args2 = _coconut_match_temp_66[0]  #329 (line in Coconut source)
-                        _coconut_match_set_name_because2 = _coconut_match_temp_66[1]  #329 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #329 (line in Coconut source)
-                            _coconut_match_check_9 = True  #329 (line in Coconut source)
-            if _coconut_match_check_9:  #329 (line in Coconut source)
-                args1 = _coconut_match_set_name_args1  #329 (line in Coconut source)
-                because1 = _coconut_match_set_name_because1  #329 (line in Coconut source)
-                args2 = _coconut_match_set_name_args2  #329 (line in Coconut source)
-                because2 = _coconut_match_set_name_because2  #329 (line in Coconut source)
-                if _coconut_match_check_9 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_64, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_64, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_64, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_65, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_65, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_65, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_66, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_66, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_66, _coconut.str_like_types)):  #329 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _not_one:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #329 (line in Coconut source)
-
-                return _coconut_tail_call_of(pure_)(  #329 (line in Coconut source)
-                    AtLeastTwo(args1, because1, args2, because2))  #330 (line in Coconut source)
-
-        if not _coconut_match_check_9:  #332 (line in Coconut source)
+if TYPE_CHECKING:  #281 (line in Coconut source)
+    def _quantified(quantifier: _Quantifier, env: _Env, s: Series, tested: _Tested) -> _PropertySeries:  #281 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #281 (line in Coconut source)
+            if _coconut.isinstance(quantifier, _ForAll) or _coconut.isinstance(quantifier, _Exists) or _coconut.isinstance(quantifier, _ExistsUnique):  #281 (line in Coconut source)
+                pass  #281 (line in Coconut source)
+            else:  #281 (line in Coconut source)
+                _coconut.match_must_be_total(quantifier)  #281 (line in Coconut source)
+        if _coconut.isinstance(quantifier, _ForAll):  #288 (line in Coconut source)
+            _coconut_where_failure_0 = (bind)(s,  #291 (line in Coconut source)
+                (lambda x: (fmap)(_coconut_partial(_with_counterexample, show(x)), tested(x).counterExamples)))  #292 (line in Coconut source)
+            return _PropertySeries(  #288 (line in Coconut source)
+                (fmap)(lambda _: PropertyTrue(nothing), lnot(_coconut_where_failure_0)), _coconut_where_failure_0, _closest(s, tested))  #289 (line in Coconut source)
+
+        if _coconut.isinstance(quantifier, _Exists):  #294 (line in Coconut source)
+            _coconut_where_success_0 = (bind)(s, (lambda x: (fmap)(_coconut_partial(_with_example, show(x)), tested(x).examples)))  #297 (line in Coconut source)
+            return _PropertySeries(  #294 (line in Coconut source)
+                _coconut_where_success_0, (fmap)(lambda _: NotExist(), lnot(_coconut_where_success_0)), _closest(s, tested))  #295 (line in Coconut source)
+
+        if _coconut.isinstance(quantifier, _ExistsUnique):  #298 (line in Coconut source)
+            _coconut_where_closest_0 = _closest(s, tested)  #301 (line in Coconut source)
+            @_coconut_tco  #302 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #302 (line in Coconut source)
+            def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #302 (line in Coconut source)
+                if TYPE_CHECKING:  #302 (line in Coconut source)
+                    _coconut_match_set_name_prop = _coconut_sentinel  #302 (line in Coconut source)
+                    _coconut_match_set_name_args = _coconut_sentinel  #302 (line in Coconut source)
+                    prop = _coconut_sentinel  #302 (line in Coconut source)
+                    args = _coconut_sentinel  #302 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #303 (line in Coconut source)
+
+                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #302 (line in Coconut source)
+                if not (_coconut_match_args_len == 1):  #302 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((prop, args))', _coconut_match_args, _coconut_match_kwargs)  #302 (line in Coconut source)
+                _coconut_match_temp_39 = _coconut_match_args[0]  #302 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_39, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_39, _coconut.list) or _coconut.isinstance(_coconut_match_temp_39, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_39) == 2)):  #302 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((prop, args))', _coconut_match_args, _coconut_match_kwargs)  #302 (line in Coconut source)
+                _coconut_match_set_name_prop = _coconut_match_temp_39[0]  #302 (line in Coconut source)
+                _coconut_match_set_name_args = _coconut_match_temp_39[1]  #302 (line in Coconut source)
+                if _coconut_match_kwargs:  #302 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((prop, args))', _coconut_match_args, _coconut_match_kwargs)  #302 (line in Coconut source)
+                prop = _coconut_match_set_name_prop  #302 (line in Coconut source)
+                args = _coconut_match_set_name_args  #302 (line in Coconut source)
+                if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_39, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_39, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_39, _coconut.str_like_types)):  #302 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((prop, args))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #302 (line in Coconut source)
+                return _coconut_tail_call_of((fmap))(  #303 (line in Coconut source)
+                        lambda because: (args, because),  #304 (line in Coconut source)
+                    once(prop.run(env).examples))  #303 (line in Coconut source)
+
+            _coconut_where_search_0 = _at_most(2, (bind)(_coconut_where_closest_0, (_coconut_lambda_2)))  #302 (line in Coconut source)
+
+
+            return _PropertySeries(  #298 (line in Coconut source)
+                (bind)(_coconut_where_search_0, _only_one), (bind)(_coconut_where_search_0, _not_one), _coconut_where_closest_0)  #299 (line in Coconut source)
+
+        raise _coconut.NotImplementedError  #281 (line in Coconut source)
+else:  #281 (line in Coconut source)
+    @_coconut_match_params('1 quantifier, env, s, tested', {"quantifier": '_Quantifier', "env": '_Env', "s": 'Series', "tested": '_Tested', "return": '_PropertySeries'})  #281 (line in Coconut source)
+    def _quantified(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #281 (line in Coconut source)
+
+        _coconut_match_check_3 = False  # type: _coconut.bool  #281 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #281 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #281 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #281 (line in Coconut source)
+        if not _coconut_match_check_3:  #288 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #288 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 4) and ((_coconut_match_args_len > 2) != ("s" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("tested" in _coconut_match_kwargs)):  #288 (line in Coconut source)
+                _coconut_match_temp_40 = _coconut_match_args[0]  #288 (line in Coconut source)
+                _coconut_match_temp_41 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("s")  #288 (line in Coconut source)
+                _coconut_match_temp_42 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("tested")  #288 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_40, _ForAll):  #288 (line in Coconut source)
+                    _coconut_match_temp_43 = _coconut_match_temp_40 if _coconut_type(_coconut_match_temp_40) is _ForAll and _coconut.len(_coconut_match_temp_40) == 0 else _coconut_match_data_fields(_coconut_match_temp_40, _ForAll, '_ForAll', 0)  #288 (line in Coconut source)
+                    _coconut_match_set_name_s = _coconut_match_temp_41  #288 (line in Coconut source)
+                    _coconut_match_set_name_tested = _coconut_match_temp_42  #288 (line in Coconut source)
+                    if _coconut_match_temp_43 is not None:  #288 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #288 (line in Coconut source)
+                            _coconut_match_check_3 = True  #288 (line in Coconut source)
+            if _coconut_match_check_3:  #288 (line in Coconut source)
+                s = _coconut_match_set_name_s  #288 (line in Coconut source)
+                tested = _coconut_match_set_name_tested  #288 (line in Coconut source)
+
+                _coconut_where_failure_0 = (bind)(s,  #291 (line in Coconut source)
+                    (lambda x: (fmap)(_coconut_partial(_with_counterexample, show(x)), tested(x).counterExamples)))  #292 (line in Coconut source)
+                return _PropertySeries(  #288 (line in Coconut source)
+                    (fmap)(lambda _: PropertyTrue(nothing), lnot(_coconut_where_failure_0)), _coconut_where_failure_0, _closest(s, tested))  #289 (line in Coconut source)
+
+
+        if not _coconut_match_check_3:  #294 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #294 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 4) and ((_coconut_match_args_len > 2) != ("s" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("tested" in _coconut_match_kwargs)):  #294 (line in Coconut source)
+                _coconut_match_temp_44 = _coconut_match_args[0]  #294 (line in Coconut source)
+                _coconut_match_temp_45 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("s")  #294 (line in Coconut source)
+                _coconut_match_temp_46 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("tested")  #294 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_44, _Exists):  #294 (line in Coconut source)
+                    _coconut_match_temp_47 = _coconut_match_temp_44 if _coconut_type(_coconut_match_temp_44) is _Exists and _coconut.len(_coconut_match_temp_44) == 0 else _coconut_match_data_fields(_coconut_match_temp_44, _Exists, '_Exists', 0)  #294 (line in Coconut source)
+                    _coconut_match_set_name_s = _coconut_match_temp_45  #294 (line in Coconut source)
+                    _coconut_match_set_name_tested = _coconut_match_temp_46  #294 (line in Coconut source)
+                    if _coconut_match_temp_47 is not None:  #294 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #294 (line in Coconut source)
+                            _coconut_match_check_3 = True  #294 (line in Coconut source)
+            if _coconut_match_check_3:  #294 (line in Coconut source)
+                s = _coconut_match_set_name_s  #294 (line in Coconut source)
+                tested = _coconut_match_set_name_tested  #294 (line in Coconut source)
+
+                _coconut_where_success_0 = (bind)(s, (lambda x: (fmap)(_coconut_partial(_with_example, show(x)), tested(x).examples)))  #297 (line in Coconut source)
+                return _PropertySeries(  #294 (line in Coconut source)
+                    _coconut_where_success_0, (fmap)(lambda _: NotExist(), lnot(_coconut_where_success_0)), _closest(s, tested))  #295 (line in Coconut source)
+
+
+        if not _coconut_match_check_3:  #298 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #298 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 4) and ((_coconut_match_args_len > 1) != ("env" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("s" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("tested" in _coconut_match_kwargs)):  #298 (line in Coconut source)
+                _coconut_match_temp_48 = _coconut_match_args[0]  #298 (line in Coconut source)
+                _coconut_match_temp_49 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("env")  #298 (line in Coconut source)
+                _coconut_match_temp_50 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("s")  #298 (line in Coconut source)
+                _coconut_match_temp_51 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("tested")  #298 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_48, _ExistsUnique):  #298 (line in Coconut source)
+                    _coconut_match_temp_52 = _coconut_match_temp_48 if _coconut_type(_coconut_match_temp_48) is _ExistsUnique and _coconut.len(_coconut_match_temp_48) == 0 else _coconut_match_data_fields(_coconut_match_temp_48, _ExistsUnique, '_ExistsUnique', 0)  #298 (line in Coconut source)
+                    _coconut_match_set_name_env = _coconut_match_temp_49  #298 (line in Coconut source)
+                    _coconut_match_set_name_s = _coconut_match_temp_50  #298 (line in Coconut source)
+                    _coconut_match_set_name_tested = _coconut_match_temp_51  #298 (line in Coconut source)
+                    if _coconut_match_temp_52 is not None:  #298 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #298 (line in Coconut source)
+                            _coconut_match_check_3 = True  #298 (line in Coconut source)
+            if _coconut_match_check_3:  #298 (line in Coconut source)
+                env = _coconut_match_set_name_env  #298 (line in Coconut source)
+                s = _coconut_match_set_name_s  #298 (line in Coconut source)
+                tested = _coconut_match_set_name_tested  #298 (line in Coconut source)
+
+                _coconut_where_closest_0 = _closest(s, tested)  #301 (line in Coconut source)
+                @_coconut_tco  #302 (line in Coconut source)
+                @_coconut_match_params('1 _coconut_match_arg_0')  #302 (line in Coconut source)
+                def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #302 (line in Coconut source)
+                    if TYPE_CHECKING:  #302 (line in Coconut source)
+                        _coconut_match_set_name_prop = _coconut_sentinel  #302 (line in Coconut source)
+                        _coconut_match_set_name_args = _coconut_sentinel  #302 (line in Coconut source)
+                        prop = _coconut_sentinel  #302 (line in Coconut source)
+                        args = _coconut_sentinel  #302 (line in Coconut source)
+                    _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #303 (line in Coconut source)
+
+                    _coconut_match_args_len = _coconut.len(_coconut_match_args)  #302 (line in Coconut source)
+                    if not (_coconut_match_args_len == 1):  #302 (line in Coconut source)
+                        raise _coconut_FunctionMatchError('def ((prop, args))', _coconut_match_args, _coconut_match_kwargs)  #302 (line in Coconut source)
+                    _coconut_match_temp_39 = _coconut_match_args[0]  #302 (line in Coconut source)
+                    if not (((_coconut.isinstance(_coconut_match_temp_39, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_39, _coconut.list) or _coconut.isinstance(_coconut_match_temp_39, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_39) == 2)):  #302 (line in Coconut source)
+                        raise _coconut_FunctionMatchError('def ((prop, args))', _coconut_match_args, _coconut_match_kwargs)  #302 (line in Coconut source)
+                    _coconut_match_set_name_prop = _coconut_match_temp_39[0]  #302 (line in Coconut source)
+                    _coconut_match_set_name_args = _coconut_match_temp_39[1]  #302 (line in Coconut source)
+                    if _coconut_match_kwargs:  #302 (line in Coconut source)
+                        raise _coconut_FunctionMatchError('def ((prop, args))', _coconut_match_args, _coconut_match_kwargs)  #302 (line in Coconut source)
+                    prop = _coconut_match_set_name_prop  #302 (line in Coconut source)
+                    args = _coconut_match_set_name_args  #302 (line in Coconut source)
+                    if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_39, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_39, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_39, _coconut.str_like_types)):  #302 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((prop, args))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #302 (line in Coconut source)
+                    return _coconut_tail_call_of((fmap))(  #303 (line in Coconut source)
+                            lambda because: (args, because),  #304 (line in Coconut source)
+                        once(prop.run(env).examples))  #303 (line in Coconut source)
+
+                _coconut_where_search_0 = _at_most(2, (bind)(_coconut_where_closest_0, (_coconut_lambda_2)))  #302 (line in Coconut source)
+
+
+                return _PropertySeries(  #298 (line in Coconut source)
+                    (bind)(_coconut_where_search_0, _only_one), (bind)(_coconut_where_search_0, _not_one), _coconut_where_closest_0)  #299 (line in Coconut source)
+
+
+        if _coconut_match_check_3 is False:  #281 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _quantified', _coconut_match_args, _coconut_match_kwargs)  #281 (line in Coconut source)
+
+
+
+
+if TYPE_CHECKING:  #309 (line in Coconut source)
+    def _with_counterexample(arg: Argument, failure: PropertyFailure) -> PropertyFailure:  #309 (line in Coconut source)
+
+        if _coconut.isinstance(failure, CounterExample):  #311 (line in Coconut source)
+            args = failure.arguments  #311 (line in Coconut source)
+            because = failure.because  #311 (line in Coconut source)
+            return CounterExample([arg, *args], because)  #311 (line in Coconut source)
+        return CounterExample([arg,], failure)  #312 (line in Coconut source)
+
+
+else:  #309 (line in Coconut source)
+    @_coconut_match_params('0 arg, failure', {"arg": 'Argument', "failure": 'PropertyFailure', "return": 'PropertyFailure'})  #309 (line in Coconut source)
+    def _with_counterexample(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #309 (line in Coconut source)
+
+        _coconut_match_check_4 = False  # type: _coconut.bool  #309 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #309 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #309 (line in Coconut source)
+        if not _coconut_match_check_4:  #311 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("arg" not in _coconut_match_kwargs):  #311 (line in Coconut source)
+                _coconut_match_set_name_arg = _coconut_match_args[0]  #311 (line in Coconut source)
+                _coconut_match_temp_53 = _coconut_match_args[1]  #311 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_53, CounterExample):  #311 (line in Coconut source)
+                    _coconut_match_temp_54 = _coconut_match_temp_53 if _coconut_type(_coconut_match_temp_53) is CounterExample and _coconut.len(_coconut_match_temp_53) == 2 else _coconut_match_data_fields(_coconut_match_temp_53, CounterExample, 'CounterExample', 2)  #311 (line in Coconut source)
+                    if _coconut_match_temp_54 is not None:  #311 (line in Coconut source)
+                        _coconut_match_set_name_args = _coconut_match_temp_54[0]  #311 (line in Coconut source)
+                        _coconut_match_set_name_because = _coconut_match_temp_54[1]  #311 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #311 (line in Coconut source)
+                            _coconut_match_check_4 = True  #311 (line in Coconut source)
+            if _coconut_match_check_4:  #311 (line in Coconut source)
+                arg = _coconut_match_set_name_arg  #311 (line in Coconut source)
+                args = _coconut_match_set_name_args  #311 (line in Coconut source)
+                because = _coconut_match_set_name_because  #311 (line in Coconut source)
+
+                return CounterExample([arg, *args], because)  #311 (line in Coconut source)
+
+        if not _coconut_match_check_4:  #312 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("arg" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("failure" in _coconut_match_kwargs)):  #312 (line in Coconut source)
+                _coconut_match_temp_55 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("arg")  #312 (line in Coconut source)
+                _coconut_match_temp_56 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("failure")  #312 (line in Coconut source)
+                _coconut_match_set_name_arg = _coconut_match_temp_55  #312 (line in Coconut source)
+                _coconut_match_set_name_failure = _coconut_match_temp_56  #312 (line in Coconut source)
+                if not _coconut_match_kwargs:  #312 (line in Coconut source)
+                    _coconut_match_check_4 = True  #312 (line in Coconut source)
+            if _coconut_match_check_4:  #312 (line in Coconut source)
+                arg = _coconut_match_set_name_arg  #312 (line in Coconut source)
+                failure = _coconut_match_set_name_failure  #312 (line in Coconut source)
+
+                return CounterExample([arg,], failure)  #312 (line in Coconut source)
+
+
+
+        if _coconut_match_check_4 is False:  #309 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _with_counterexample', _coconut_match_args, _coconut_match_kwargs)  #309 (line in Coconut source)
+
+
+
+
+if TYPE_CHECKING:  #315 (line in Coconut source)
+    def _with_example(arg: Argument, success: PropertySuccess) -> PropertySuccess:  #315 (line in Coconut source)
+
+        if _coconut.isinstance(success, Exist):  #317 (line in Coconut source)
+            args = success.arguments  #317 (line in Coconut source)
+            because = success.because  #317 (line in Coconut source)
+            return Exist([arg, *args], because)  #317 (line in Coconut source)
+        return Exist([arg,], success)  #318 (line in Coconut source)
+
+
+else:  #315 (line in Coconut source)
+    @_coconut_match_params('0 arg, success', {"arg": 'Argument', "success": 'PropertySuccess', "return": 'PropertySuccess'})  #315 (line in Coconut source)
+    def _with_example(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #315 (line in Coconut source)
+
+        _coconut_match_check_5 = False  # type: _coconut.bool  #315 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #315 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #315 (line in Coconut source)
+        if not _coconut_match_check_5:  #317 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("arg" not in _coconut_match_kwargs):  #317 (line in Coconut source)
+                _coconut_match_set_name_arg = _coconut_match_args[0]  #317 (line in Coconut source)
+                _coconut_match_temp_57 = _coconut_match_args[1]  #317 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_57, Exist):  #317 (line in Coconut source)
+                    _coconut_match_temp_58 = _coconut_match_temp_57 if _coconut_type(_coconut_match_temp_57) is Exist and _coconut.len(_coconut_match_temp_57) == 2 else _coconut_match_data_fields(_coconut_match_temp_57, Exist, 'Exist', 2)  #317 (line in Coconut source)
+                    if _coconut_match_temp_58 is not None:  #317 (line in Coconut source)
+                        _coconut_match_set_name_args = _coconut_match_temp_58[0]  #317 (line in Coconut source)
+                        _coconut_match_set_name_because = _coconut_match_temp_58[1]  #317 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #317 (line in Coconut source)
+                            _coconut_match_check_5 = True  #317 (line in Coconut source)
+            if _coconut_match_check_5:  #317 (line in Coconut source)
+                arg = _coconut_match_set_name_arg  #317 (line in Coconut source)
+                args = _coconut_match_set_name_args  #317 (line in Coconut source)
+                because = _coconut_match_set_name_because  #317 (line in Coconut source)
+
+                return Exist([arg, *args], because)  #317 (line in Coconut source)
+
+        if not _coconut_match_check_5:  #318 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("arg" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("success" in _coconut_match_kwargs)):  #318 (line in Coconut source)
+                _coconut_match_temp_59 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("arg")  #318 (line in Coconut source)
+                _coconut_match_temp_60 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("success")  #318 (line in Coconut source)
+                _coconut_match_set_name_arg = _coconut_match_temp_59  #318 (line in Coconut source)
+                _coconut_match_set_name_success = _coconut_match_temp_60  #318 (line in Coconut source)
+                if not _coconut_match_kwargs:  #318 (line in Coconut source)
+                    _coconut_match_check_5 = True  #318 (line in Coconut source)
+            if _coconut_match_check_5:  #318 (line in Coconut source)
+                arg = _coconut_match_set_name_arg  #318 (line in Coconut source)
+                success = _coconut_match_set_name_success  #318 (line in Coconut source)
+
+                return Exist([arg,], success)  #318 (line in Coconut source)
+
+
+
+        if _coconut_match_check_5 is False:  #315 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _with_example', _coconut_match_args, _coconut_match_kwargs)  #315 (line in Coconut source)
+
+
+
+
+if TYPE_CHECKING:  #321 (line in Coconut source)
+    _Example = _coconut.TypeAliasType("_Example", '(_coconut.typing.Tuple[T.List[Argument], PropertySuccess])')  # type: _coconut.typing.TypeAlias  #321 (line in Coconut source)
+else:  #321 (line in Coconut source)
+    _Example = _coconut_type_alias('_Example', '(_coconut.typing.Tuple[T.List[Argument], PropertySuccess])', _coconut.globals())  #321 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #324 (line in Coconut source)
+    @_coconut_tco  #324 (line in Coconut source)
+    def _only_one(found: T.List[_Example]) -> Series[PropertySuccess]:  #324 (line in Coconut source)
+
+        if _coconut.isinstance(found, _coconut.abc.Sequence) and _coconut.len(found) == 1 and _coconut.bool():  #326 (line in Coconut source)
+            _coconut_case_item_0 = found[0]  # pyright: ignore[reportGeneralTypeIssues]  #326 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_0, (_coconut.str, _coconut.bytes))  #326 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_0) == 2  #326 (line in Coconut source)
+            args = _coconut_case_item_0[0]  # pyright: ignore[reportGeneralTypeIssues]  #326 (line in Coconut source)
+            because = _coconut_case_item_0[1]  # pyright: ignore[reportGeneralTypeIssues]  #326 (line in Coconut source)
+            return pure_(ExistUnique(args, because))  #326 (line in Coconut source)
+        return _nothing_found  #327 (line in Coconut source)
+
+
+else:  #324 (line in Coconut source)
+    @_coconut_tco  #324 (line in Coconut source)
+    @_coconut_match_params('1 found', {"found": 'T.List[_Example]', "return": 'Series[PropertySuccess]'})  #324 (line in Coconut source)
+    def _only_one(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #324 (line in Coconut source)
+
+        _coconut_match_check_6 = False  # type: _coconut.bool  #324 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #324 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #324 (line in Coconut source)
+        if not _coconut_match_check_6:  #326 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #326 (line in Coconut source)
+                _coconut_match_temp_61 = _coconut_match_args[0]  #326 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_61, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_61, _coconut.list) or _coconut.isinstance(_coconut_match_temp_61, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_61) == 1):  #326 (line in Coconut source)
+                    _coconut_match_temp_62 = _coconut_match_temp_61[0]  #326 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_62, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_62, _coconut.list) or _coconut.isinstance(_coconut_match_temp_62, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_62) == 2):  #326 (line in Coconut source)
+                        _coconut_match_set_name_args = _coconut_match_temp_62[0]  #326 (line in Coconut source)
+                        _coconut_match_set_name_because = _coconut_match_temp_62[1]  #326 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #326 (line in Coconut source)
+                            _coconut_match_check_6 = True  #326 (line in Coconut source)
+            if _coconut_match_check_6:  #326 (line in Coconut source)
+                args = _coconut_match_set_name_args  #326 (line in Coconut source)
+                because = _coconut_match_set_name_because  #326 (line in Coconut source)
+                if _coconut_match_check_6 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_61, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_61, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_61, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_62, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_62, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_62, _coconut.str_like_types)):  #326 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _only_one\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #326 (line in Coconut source)
+
+                return _coconut_tail_call_of(pure_)(ExistUnique(args, because))  #326 (line in Coconut source)
+
+        if not _coconut_match_check_6:  #327 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #327 (line in Coconut source)
+                if not _coconut_match_kwargs:  #327 (line in Coconut source)
+                    _coconut_match_check_6 = True  #327 (line in Coconut source)
+            if _coconut_match_check_6:  #327 (line in Coconut source)
+
+                return _nothing_found  #327 (line in Coconut source)
+
+
+
+        if _coconut_match_check_6 is False:  #324 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _only_one', _coconut_match_args, _coconut_match_kwargs)  #324 (line in Coconut source)
+
+
+
+
+if TYPE_CHECKING:  #330 (line in Coconut source)
+    @_coconut_tco  #330 (line in Coconut source)
+    def _not_one(found: T.List[_Example]) -> Series[PropertyFailure]:  #330 (line in Coconut source)
+
+        if _coconut.isinstance(found, _coconut.abc.Sequence) and _coconut.len(found) == 0:  #332 (line in Coconut source)
+            return pure_(NotExist())  #332 (line in Coconut source)
+        if _coconut.isinstance(found, _coconut.abc.Sequence) and _coconut.len(found) == 2 and _coconut.bool():  #333 (line in Coconut source)
+            _coconut_case_item_1 = found[0]  # pyright: ignore[reportGeneralTypeIssues]  #333 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_1, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_1, (_coconut.str, _coconut.bytes))  #333 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_1) == 2  #333 (line in Coconut source)
+            _coconut_case_item_2 = found[1]  # pyright: ignore[reportGeneralTypeIssues]  #333 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_2, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_2, (_coconut.str, _coconut.bytes))  #333 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_2) == 2  #333 (line in Coconut source)
+            args1 = _coconut_case_item_1[0]  # pyright: ignore[reportGeneralTypeIssues]  #333 (line in Coconut source)
+            because1 = _coconut_case_item_1[1]  # pyright: ignore[reportGeneralTypeIssues]  #333 (line in Coconut source)
+            args2 = _coconut_case_item_2[0]  # pyright: ignore[reportGeneralTypeIssues]  #333 (line in Coconut source)
+            because2 = _coconut_case_item_2[1]  # pyright: ignore[reportGeneralTypeIssues]  #333 (line in Coconut source)
+            return pure_(  #333 (line in Coconut source)
+                AtLeastTwo(args1, because1, args2, because2))  #334 (line in Coconut source)
+        return _nothing_found  #336 (line in Coconut source)
+
+
+else:  #330 (line in Coconut source)
+    @_coconut_tco  #330 (line in Coconut source)
+    @_coconut_match_params('1 found', {"found": 'T.List[_Example]', "return": 'Series[PropertyFailure]'})  #330 (line in Coconut source)
+    def _not_one(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #330 (line in Coconut source)
+
+        _coconut_match_check_7 = False  # type: _coconut.bool  #330 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #330 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #330 (line in Coconut source)
+        if not _coconut_match_check_7:  #332 (line in Coconut source)
             if _coconut_match_args_len == 1:  #332 (line in Coconut source)
-                if not _coconut_match_kwargs:  #332 (line in Coconut source)
-                    _coconut_match_check_9 = True  #332 (line in Coconut source)
-            if _coconut_match_check_9:  #332 (line in Coconut source)
+                _coconut_match_temp_63 = _coconut_match_args[0]  #332 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_63, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_63, _coconut.list) or _coconut.isinstance(_coconut_match_temp_63, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_63) == 0):  #332 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #332 (line in Coconut source)
+                        _coconut_match_check_7 = True  #332 (line in Coconut source)
+            if _coconut_match_check_7:  #332 (line in Coconut source)
+                if _coconut_match_check_7 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_63, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_63, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_63, _coconut.str_like_types)):  #332 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _not_one\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #332 (line in Coconut source)
 
-                return _nothing_found  #332 (line in Coconut source)
+                return _coconut_tail_call_of(pure_)(NotExist())  #332 (line in Coconut source)
 
+        if not _coconut_match_check_7:  #333 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #333 (line in Coconut source)
+                _coconut_match_temp_64 = _coconut_match_args[0]  #333 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_64, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_64, _coconut.list) or _coconut.isinstance(_coconut_match_temp_64, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_64) == 2):  #333 (line in Coconut source)
+                    _coconut_match_temp_65 = _coconut_match_temp_64[0]  #333 (line in Coconut source)
+                    _coconut_match_temp_66 = _coconut_match_temp_64[1]  #333 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_65, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_65, _coconut.list) or _coconut.isinstance(_coconut_match_temp_65, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_65) == 2) and ((_coconut.isinstance(_coconut_match_temp_66, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_66, _coconut.list) or _coconut.isinstance(_coconut_match_temp_66, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_66) == 2):  #333 (line in Coconut source)
+                        _coconut_match_set_name_args1 = _coconut_match_temp_65[0]  #333 (line in Coconut source)
+                        _coconut_match_set_name_because1 = _coconut_match_temp_65[1]  #333 (line in Coconut source)
+                        _coconut_match_set_name_args2 = _coconut_match_temp_66[0]  #333 (line in Coconut source)
+                        _coconut_match_set_name_because2 = _coconut_match_temp_66[1]  #333 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #333 (line in Coconut source)
+                            _coconut_match_check_7 = True  #333 (line in Coconut source)
+            if _coconut_match_check_7:  #333 (line in Coconut source)
+                args1 = _coconut_match_set_name_args1  #333 (line in Coconut source)
+                because1 = _coconut_match_set_name_because1  #333 (line in Coconut source)
+                args2 = _coconut_match_set_name_args2  #333 (line in Coconut source)
+                because2 = _coconut_match_set_name_because2  #333 (line in Coconut source)
+                if _coconut_match_check_7 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_64, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_64, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_64, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_65, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_65, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_65, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_66, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_66, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_66, _coconut.str_like_types)):  #333 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _not_one\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #333 (line in Coconut source)
 
+                return _coconut_tail_call_of(pure_)(  #333 (line in Coconut source)
+                    AtLeastTwo(args1, because1, args2, because2))  #334 (line in Coconut source)
 
-        if _coconut_match_check_9 is False:  #326 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _not_one:', _coconut_match_args, _coconut_match_kwargs)  #326 (line in Coconut source)
+        if not _coconut_match_check_7:  #336 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #336 (line in Coconut source)
+                if not _coconut_match_kwargs:  #336 (line in Coconut source)
+                    _coconut_match_check_7 = True  #336 (line in Coconut source)
+            if _coconut_match_check_7:  #336 (line in Coconut source)
 
-
-
-
-@_coconut_tco  #335 (line in Coconut source)
-def _at_most(n: int, s: Series) -> Series[T.List[T.Any]]:  #335 (line in Coconut source)
-    """The first n values, all at once."""  #336 (line in Coconut source)
-    if n <= 0:  #337 (line in Coconut source)
-        return _coconut_tail_call_of(pure_)([])  #337 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(msplit(s), _coconut_partial(_at_most_split, n))  #337 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at_most)  #335 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #340 (line in Coconut source)
-    @_coconut_tco  #340 (line in Coconut source)
-    def _at_most_split(n: int, split: T.Any) -> Series[T.List[T.Any]]:  #340 (line in Coconut source)
-
-        _coconut_case_split_0 = split  #342 (line in Coconut source)
-        if _coconut_case_split_0:  #342 (line in Coconut source)
-            return (fmap)(  #342 (line in Coconut source)
-                lambda xs: [_coconut_case_split_0.x[0], *xs],  #343 (line in Coconut source)
-                _at_most(n - 1, _coconut_case_split_0.x[1]))  #342 (line in Coconut source)
-        return pure_([])  #345 (line in Coconut source)
-
-
-else:  #340 (line in Coconut source)
-    @_coconut_tco  #340 (line in Coconut source)
-    @_coconut_match_params('0 n, split', {"n": 'int', "split": 'T.Any', "return": 'Series[T.List[T.Any]]'})  #341 (line in Coconut source)
-    def _at_most_split(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #340 (line in Coconut source)
-
-        _coconut_match_check_10 = False  # type: _coconut.bool  #340 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #340 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #340 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #340 (line in Coconut source)
-        if not _coconut_match_check_10:  #342 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #342 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("split" in _coconut_match_kwargs)):  #342 (line in Coconut source)
-                _coconut_match_temp_67 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #342 (line in Coconut source)
-                _coconut_match_temp_68 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("split")  #342 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_match_temp_67  #342 (line in Coconut source)
-                _coconut_match_set_name_split = _coconut_match_temp_68  #342 (line in Coconut source)
-                if not _coconut_match_kwargs:  #342 (line in Coconut source)
-                    _coconut_match_check_10 = True  #342 (line in Coconut source)
-            if _coconut_match_check_10:  #342 (line in Coconut source)
-                n = _coconut_match_set_name_n  #342 (line in Coconut source)
-                split = _coconut_match_set_name_split  #342 (line in Coconut source)
-                if split:  #342 (line in Coconut source)
-
-                    return _coconut_tail_call_of((fmap))(  #342 (line in Coconut source)
-                        lambda xs: [split.x[0], *xs],  #343 (line in Coconut source)
-                        _at_most(n - 1, split.x[1]))  #342 (line in Coconut source)
-                else:  #342 (line in Coconut source)
-                    _coconut_match_check_10 = False  #342 (line in Coconut source)
-
-        if not _coconut_match_check_10:  #345 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #345 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #345 (line in Coconut source)
-                if not _coconut_match_kwargs:  #345 (line in Coconut source)
-                    _coconut_match_check_10 = True  #345 (line in Coconut source)
-            if _coconut_match_check_10:  #345 (line in Coconut source)
-
-                return _coconut_tail_call_of(pure_)([])  #345 (line in Coconut source)
+                return _nothing_found  #336 (line in Coconut source)
 
 
 
-        if _coconut_match_check_10 is False:  #340 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _at_most_split:', _coconut_match_args, _coconut_match_kwargs)  #340 (line in Coconut source)
+        if _coconut_match_check_7 is False:  #330 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _not_one', _coconut_match_args, _coconut_match_kwargs)  #330 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #348 (line in Coconut source)
-def monadic(m: T.Any) -> Property:  #348 (line in Coconut source)
+@_coconut_tco  #339 (line in Coconut source)
+def _at_most(n: int, s: Series) -> Series[T.List[T.Any]]:  #339 (line in Coconut source)
+    """The first n values, all at once."""  #340 (line in Coconut source)
+    if n <= 0:  #341 (line in Coconut source)
+        return _coconut_tail_call_of(pure_)([])  #341 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(msplit(s), _coconut_partial(_at_most_split, n))  #341 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at_most)  #339 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #344 (line in Coconut source)
+    @_coconut_tco  #344 (line in Coconut source)
+    def _at_most_split(n: int, split: T.Any) -> Series[T.List[T.Any]]:  #344 (line in Coconut source)
+
+        _coconut_case_split_0 = split  #346 (line in Coconut source)
+        if _coconut_case_split_0:  #346 (line in Coconut source)
+            return (fmap)(  #346 (line in Coconut source)
+                lambda xs: [_coconut_case_split_0.x[0], *xs],  #347 (line in Coconut source)
+                _at_most(n - 1, _coconut_case_split_0.x[1]))  #346 (line in Coconut source)
+        return pure_([])  #349 (line in Coconut source)
+
+
+else:  #344 (line in Coconut source)
+    @_coconut_tco  #344 (line in Coconut source)
+    @_coconut_match_params('0 n, split', {"n": 'int', "split": 'T.Any', "return": 'Series[T.List[T.Any]]'})  #344 (line in Coconut source)
+    def _at_most_split(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #344 (line in Coconut source)
+
+        _coconut_match_check_8 = False  # type: _coconut.bool  #344 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #344 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #344 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #344 (line in Coconut source)
+        if not _coconut_match_check_8:  #346 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #346 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("split" in _coconut_match_kwargs)):  #346 (line in Coconut source)
+                _coconut_match_temp_67 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #346 (line in Coconut source)
+                _coconut_match_temp_68 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("split")  #346 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_match_temp_67  #346 (line in Coconut source)
+                _coconut_match_set_name_split = _coconut_match_temp_68  #346 (line in Coconut source)
+                if not _coconut_match_kwargs:  #346 (line in Coconut source)
+                    _coconut_match_check_8 = True  #346 (line in Coconut source)
+            if _coconut_match_check_8:  #346 (line in Coconut source)
+                n = _coconut_match_set_name_n  #346 (line in Coconut source)
+                split = _coconut_match_set_name_split  #346 (line in Coconut source)
+                if split:  #346 (line in Coconut source)
+
+                    return _coconut_tail_call_of((fmap))(  #346 (line in Coconut source)
+                        lambda xs: [split.x[0], *xs],  #347 (line in Coconut source)
+                        _at_most(n - 1, split.x[1]))  #346 (line in Coconut source)
+                else:  #346 (line in Coconut source)
+                    _coconut_match_check_8 = False  #346 (line in Coconut source)
+
+        if not _coconut_match_check_8:  #349 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #349 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #349 (line in Coconut source)
+                if not _coconut_match_kwargs:  #349 (line in Coconut source)
+                    _coconut_match_check_8 = True  #349 (line in Coconut source)
+            if _coconut_match_check_8:  #349 (line in Coconut source)
+
+                return _coconut_tail_call_of(pure_)([])  #349 (line in Coconut source)
+
+
+
+        if _coconut_match_check_8 is False:  #344 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _at_most_split', _coconut_match_args, _coconut_match_kwargs)  #344 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #352 (line in Coconut source)
+def monadic(m: T.Any) -> Property:  #352 (line in Coconut source)
     """
     monadic :: Testable m a => m a -> Property m
     -- the property that an action gives
-    """  #352 (line in Coconut source)
-    @_coconut_tco  #353 (line in Coconut source)
-    def _coconut_lambda_3(env: _Env):  #353 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(lambda x: forAll(x).run(env), Series.__lift__(m))  #353 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"_Env": lambda: _Env})  #354 (line in Coconut source)
+    """  #356 (line in Coconut source)
+    @_coconut_tco  #360 (line in Coconut source)
+    def _coconut_lambda_3(env: _Env):  #360 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(lambda x: forAll(x).run(env), Series.__lift__(m))  #360 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, lambda: {"_Env": lambda: _Env})  #360 (line in Coconut source)
 
 
 
-    _coconut_where_found_0 = _coconut_lambda_3  #354 (line in Coconut source)
+    _coconut_where_found_0 = _coconut_lambda_3  #360 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_always)(lambda env: (bind)(_coconut_where_found_0(env), ((lambda _coconut_obj: _coconut_obj.examples) if TYPE_CHECKING else _coconut.operator.attrgetter("examples"))), lambda env: (bind)(_coconut_where_found_0(env), ((lambda _coconut_obj: _coconut_obj.counterExamples) if TYPE_CHECKING else _coconut.operator.attrgetter("counterExamples"))))  #353 (line in Coconut source)
+    return _coconut_tail_call_of(_always)(  #357 (line in Coconut source)
+        lambda env: (bind)(_coconut_where_found_0(env), ((lambda _coconut_obj: _coconut_obj.examples) if TYPE_CHECKING else _coconut.operator.attrgetter("examples"))), lambda env: (bind)(_coconut_where_found_0(env), ((lambda _coconut_obj: _coconut_obj.counterExamples) if TYPE_CHECKING else _coconut.operator.attrgetter("counterExamples"))))  #358 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(monadic)  #348 (line in Coconut source)
-
-
-def _quantify(quantifier: _Quantifier, prop: T.Any) -> Property:  #357 (line in Coconut source)
-    return Property(lambda env: _atomic(*test(prop).run(env._replace(quantifier=quantifier))[:2]))  #358 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(monadic)  #352 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quantify)  #357 (line in Coconut source)
+def _quantify(quantifier: _Quantifier, prop: T.Any) -> Property:  #363 (line in Coconut source)
+    return Property(lambda env: _atomic(*test(prop).run(env._replace(quantifier=quantifier))[:2]))  #364 (line in Coconut source)
 
 
-@_coconut_tco  #361 (line in Coconut source)
-def forAll(prop: T.Any) -> Property:  #361 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quantify)  #363 (line in Coconut source)
+
+
+@_coconut_tco  #367 (line in Coconut source)
+def forAll(prop: T.Any) -> Property:  #367 (line in Coconut source)
     """
     forAll :: Testable m a => a -> Property m
     -- true for every value of prop's parameters, which is also what a
     --  function means by itself, unless it's inside of exists
-    """  #366 (line in Coconut source)
-    return _coconut_tail_call_of(_quantify)(_ForAll(), prop)  #367 (line in Coconut source)
+    """  #372 (line in Coconut source)
+    return _coconut_tail_call_of(_quantify)(_ForAll(), prop)  #373 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forAll)  #361 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forAll)  #367 (line in Coconut source)
 
 
-@_coconut_tco  #370 (line in Coconut source)
-def exists(prop: T.Any) -> Property:  #370 (line in Coconut source)
+@_coconut_tco  #376 (line in Coconut source)
+def exists(prop: T.Any) -> Property:  #376 (line in Coconut source)
     """
     exists :: Testable m a => a -> Property m
     -- true for some values of prop's parameters, up to the depth
-    """  #374 (line in Coconut source)
-    return _coconut_tail_call_of(_quantify)(_Exists(), prop)  #375 (line in Coconut source)
+    """  #380 (line in Coconut source)
+    return _coconut_tail_call_of(_quantify)(_Exists(), prop)  #381 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(exists)  #370 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(exists)  #376 (line in Coconut source)
 
 
-@_coconut_tco  #378 (line in Coconut source)
-def existsUnique(prop: T.Any) -> Property:  #378 (line in Coconut source)
+@_coconut_tco  #384 (line in Coconut source)
+def existsUnique(prop: T.Any) -> Property:  #384 (line in Coconut source)
     """
     existsUnique :: Testable m a => a -> Property m
     -- true for exactly one value (or one combination of them)
-    """  #382 (line in Coconut source)
-    return _coconut_tail_call_of(_quantify)(_ExistsUnique(), prop)  #383 (line in Coconut source)
+    """  #388 (line in Coconut source)
+    return _coconut_tail_call_of(_quantify)(_ExistsUnique(), prop)  #389 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(existsUnique)  #378 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(existsUnique)  #384 (line in Coconut source)
 
 
-@_coconut_tco  #386 (line in Coconut source)
-def implies(cond: T.Any, prop: T.Any) -> Property:  #386 (line in Coconut source)
+@_coconut_tco  #392 (line in Coconut source)
+def implies(cond: T.Any, prop: T.Any) -> Property:  #392 (line in Coconut source)
     """
     (==>) :: (Testable m c, Testable m a) => c -> a -> Property m
     -- true if cond is false, in which case it doesn't count as a test. If
     --  prop can only be worked out when cond is true, make it a function:
     --  (xs != []) ==> (() => min(xs) in xs)
-    """  #392 (line in Coconut source)
-    _coconut_where_then_0 = forAll(prop)  #397 (line in Coconut source)
-    @_coconut_tco  #398 (line in Coconut source)
-    def _coconut_lambda_4(env: _Env):  #398 (line in Coconut source)
-        return _coconut_tail_call_of(once)(  #398 (line in Coconut source)
-            forAll(cond).run(env._replace(hook=None)).counterExamples)  #399 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, lambda: {"_Env": lambda: _Env})  #398 (line in Coconut source)
+    """  #398 (line in Coconut source)
+    _coconut_where_then_0 = forAll(prop)  #411 (line in Coconut source)
+    @_coconut_tco  #412 (line in Coconut source)
+    def _coconut_lambda_4(env: _Env):  #412 (line in Coconut source)
+        return _coconut_tail_call_of(once)(  #412 (line in Coconut source)
+            forAll(cond).run(env._replace(hook=None)).counterExamples)  #413 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None, lambda: {"_Env": lambda: _Env})  #412 (line in Coconut source)
 
 
 
-    _coconut_where_against_0 = _coconut_lambda_4  #398 (line in Coconut source)
+    _coconut_where_against_0 = _coconut_lambda_4  #412 (line in Coconut source)
 
 
 
 
-    return _coconut_tail_call_of(_always)(  #393 (line in Coconut source)
-        lambda env: ifte(_coconut_where_against_0(env), lambda found: (fmap)(lambda _: Vacuously(found), env.tested(BadTest())), _coconut_where_then_0.run(env).examples),  #394 (line in Coconut source)
-        lambda env: ifte(_coconut_where_against_0(env), lambda _: (bind)(env.tested(BadTest()), (lambda _: _nothing_found)), _coconut_where_then_0.run(env).counterExamples))  #395 (line in Coconut source)
+    return _coconut_tail_call_of(_always)(  #399 (line in Coconut source)
+        lambda env: ifte(  #400 (line in Coconut source)
+            _coconut_where_against_0(env),  #401 (line in Coconut source)
+            lambda found: (fmap)(lambda _: Vacuously(found), env.tested(BadTest())),  #402 (line in Coconut source)
+            _coconut_where_then_0.run(env).examples),  #403 (line in Coconut source)
+        lambda env: ifte(  #405 (line in Coconut source)
+            _coconut_where_against_0(env),  #406 (line in Coconut source)
+            lambda _: (bind)(env.tested(BadTest()), (lambda _: _nothing_found)),  #407 (line in Coconut source)
+            _coconut_where_then_0.run(env).counterExamples))  #408 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(implies)  #386 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(implies)  #392 (line in Coconut source)
 
 
-@_coconut_tco  #406 (line in Coconut source)
-def _coconut_op_U3d_U3d_U3e(cond: T.Any, prop: T.Any) -> Property:  #406 (line in Coconut source)
+@_coconut_tco  #420 (line in Coconut source)
+def _coconut_op_U3d_U3d_U3e(cond: T.Any, prop: T.Any) -> Property:  #420 (line in Coconut source)
     """
     (==>) :: (Testable m c, Testable m a) => c -> a -> Property m
-    """  #409 (line in Coconut source)
-    return _coconut_tail_call_of(implies)(cond, prop)  #410 (line in Coconut source)
+    """  #423 (line in Coconut source)
+    return _coconut_tail_call_of(implies)(cond, prop)  #424 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3d_U3d_U3e)  #406 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3d_U3d_U3e)  #420 (line in Coconut source)
 
 
-def changeDepth(func: _coconut.typing.Callable[[Depth], Depth], prop: T.Any) -> Property:  #413 (line in Coconut source)
+def changeDepth(func: _coconut.typing.Callable[[Depth], Depth], prop: T.Any) -> Property:  #427 (line in Coconut source)
     """
     changeDepth :: Testable m a => (Depth -> Depth) -> a -> Property m
     -- prop, with its parameters' values up to another depth
-    """  #417 (line in Coconut source)
-    return Property(lambda env: _at_depth(func, test(prop).run(env)))  #418 (line in Coconut source)
+    """  #431 (line in Coconut source)
+    return Property(lambda env: _at_depth(func, test(prop).run(env)))  #432 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(changeDepth)  #413 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(changeDepth)  #427 (line in Coconut source)
 
 
-def _at_depth(func: _coconut.typing.Callable[[Depth], Depth], found: _PropertySeries) -> _PropertySeries:  #421 (line in Coconut source)
-    if TYPE_CHECKING:  #422 (line in Coconut source)
-        _coconut_lambda_5 = (lambda _coconut_lambda_arg_0: ([((changeDepth(func, prop), args)) for [prop, args] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #425 (line in Coconut source)
-    else:  #422 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #422 (line in Coconut source)
-        def _coconut_lambda_5(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #422 (line in Coconut source)
-            _coconut_match_check_11 = False  #422 (line in Coconut source)
-            if TYPE_CHECKING:  #422 (line in Coconut source)
-                _coconut_match_set_name_prop = _coconut_sentinel  #422 (line in Coconut source)
-                _coconut_match_set_name_args = _coconut_sentinel  #422 (line in Coconut source)
-                prop = _coconut_sentinel  #422 (line in Coconut source)
-                args = _coconut_sentinel  #422 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #425 (line in Coconut source)
+def _at_depth(func: _coconut.typing.Callable[[Depth], Depth], found: _PropertySeries) -> _PropertySeries:  #435 (line in Coconut source)
+    if TYPE_CHECKING:  #436 (line in Coconut source)
+        _coconut_lambda_5 = (lambda _coconut_lambda_arg_0: ([((changeDepth(func, prop), args)) for [prop, args] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #440 (line in Coconut source)
+    else:  #436 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #436 (line in Coconut source)
+        def _coconut_lambda_5(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #436 (line in Coconut source)
+            if TYPE_CHECKING:  #436 (line in Coconut source)
+                _coconut_match_set_name_prop = _coconut_sentinel  #436 (line in Coconut source)
+                _coconut_match_set_name_args = _coconut_sentinel  #436 (line in Coconut source)
+                prop = _coconut_sentinel  #436 (line in Coconut source)
+                args = _coconut_sentinel  #436 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #440 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #422 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #422 (line in Coconut source)
-                _coconut_match_temp_69 = _coconut_match_args[0]  #422 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_69, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_69, _coconut.list) or _coconut.isinstance(_coconut_match_temp_69, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_69) == 2):  #422 (line in Coconut source)
-                    _coconut_match_set_name_prop = _coconut_match_temp_69[0]  #422 (line in Coconut source)
-                    _coconut_match_set_name_args = _coconut_match_temp_69[1]  #422 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #422 (line in Coconut source)
-                        _coconut_match_check_11 = True  #422 (line in Coconut source)
-            if _coconut_match_check_11:  #422 (line in Coconut source)
-                prop = _coconut_match_set_name_prop  #422 (line in Coconut source)
-                args = _coconut_match_set_name_args  #422 (line in Coconut source)
-            if _coconut_match_check_11 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_69, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_69, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_69, _coconut.str_like_types)):  #422 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'localDepth(func, found.closest) |> fmap$(def ((prop, args)) => (changeDepth(func, prop), args)),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #422 (line in Coconut source)
-            if _coconut_match_check_11 is False:  #422 (line in Coconut source)
-                raise _coconut_FunctionMatchError('localDepth(func, found.closest) |> fmap$(def ((prop, args)) => (changeDepth(func, prop), args)),', _coconut_match_args, _coconut_match_kwargs)  #422 (line in Coconut source)
-            return (changeDepth(func, prop), args)  #425 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #436 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #436 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((prop, args))', _coconut_match_args, _coconut_match_kwargs)  #436 (line in Coconut source)
+            _coconut_match_temp_69 = _coconut_match_args[0]  #436 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_69, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_69, _coconut.list) or _coconut.isinstance(_coconut_match_temp_69, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_69) == 2)):  #436 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((prop, args))', _coconut_match_args, _coconut_match_kwargs)  #436 (line in Coconut source)
+            _coconut_match_set_name_prop = _coconut_match_temp_69[0]  #436 (line in Coconut source)
+            _coconut_match_set_name_args = _coconut_match_temp_69[1]  #436 (line in Coconut source)
+            if _coconut_match_kwargs:  #436 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((prop, args))', _coconut_match_args, _coconut_match_kwargs)  #436 (line in Coconut source)
+            prop = _coconut_match_set_name_prop  #436 (line in Coconut source)
+            args = _coconut_match_set_name_args  #436 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_69, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_69, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_69, _coconut.str_like_types)):  #436 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((prop, args))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #436 (line in Coconut source)
+            return (changeDepth(func, prop), args)  #440 (line in Coconut source)
 
-    return _PropertySeries(  #422 (line in Coconut source)
-        localDepth(func, found.examples),  #423 (line in Coconut source)
-        localDepth(func, found.counterExamples),  #424 (line in Coconut source)
-        (fmap)(((lambda _coconut_lambda_arg_0: ([((changeDepth(func, prop), args)) for [prop, args] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_5), localDepth(func, found.closest)))  #425 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at_depth)  #421 (line in Coconut source)
+    return _PropertySeries(  #436 (line in Coconut source)
+        localDepth(func, found.examples),  #437 (line in Coconut source)
+        localDepth(func, found.counterExamples),  #438 (line in Coconut source)
+        (fmap)(  #439 (line in Coconut source)
+            ((lambda _coconut_lambda_arg_0: ([((changeDepth(func, prop), args)) for [prop, args] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_5),  #440 (line in Coconut source)
+        localDepth(func, found.closest)))  #439 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #429 (line in Coconut source)
-    @_coconut_tco  #429 (line in Coconut source)
-    def changeDepth1(func: _coconut.typing.Callable[[Depth], Depth], prop: _coconut.typing.Callable[..., T.Any]) -> Property:  #429 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at_depth)  #435 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #445 (line in Coconut source)
+    @_coconut_tco  #445 (line in Coconut source)
+    def changeDepth1(func: _coconut.typing.Callable[[Depth], Depth], prop: _coconut.typing.Callable[..., T.Any]) -> Property:  #445 (line in Coconut source)
         """
     changeDepth1 :: (Show a, Serial m a, Testable m b) => (Depth -> Depth) -> (a -> b) -> Property m
     -- a function, with only its first parameter's values up to another depth
-    """  #429 (line in Coconut source)
+    """  #445 (line in Coconut source)
 
-        _coconut_match_to_0 = _param_types(prop)  #433 (line in Coconut source)
-        _coconut_match_check_12 = False  #433 (line in Coconut source)
-        if TYPE_CHECKING:  #433 (line in Coconut source)
-            _coconut_match_set_name_tp = _coconut_sentinel  #433 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_sentinel  #433 (line in Coconut source)
-            _coconut_where_tp_0 = _coconut_sentinel  #433 (line in Coconut source)
-            _coconut_where_rest_0 = _coconut_sentinel  #433 (line in Coconut source)
-        if ((_coconut.isinstance(_coconut_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_0) >= 1):  #433 (line in Coconut source)
-            _coconut_match_set_name_tp = _coconut_match_to_0[0]  #433 (line in Coconut source)
-            _coconut_match_temp_70 = _coconut.list(_coconut_match_to_0)[1:]  #433 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_match_temp_70  #433 (line in Coconut source)
-            _coconut_match_check_12 = True  #433 (line in Coconut source)
-        if _coconut_match_check_12:  #433 (line in Coconut source)
-            _coconut_where_tp_0 = _coconut_match_set_name_tp  #433 (line in Coconut source)
-            _coconut_where_rest_0 = _coconut_match_set_name_rest  #433 (line in Coconut source)
-        if _coconut_match_check_12 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_match_to_0, _coconut.str_like_types)):  #433 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'[tp] + rest = _param_types(prop)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #433 (line in Coconut source)
-        if _coconut_match_check_12 is False:  #433 (line in Coconut source)
-            raise _coconut_MatchError('[tp] + rest = _param_types(prop)', _coconut_match_to_0)  #433 (line in Coconut source)
+        _coconut_match_to_0 = _param_types(prop)  #449 (line in Coconut source)
+        _coconut_match_check_9 = False  #449 (line in Coconut source)
+        if TYPE_CHECKING:  #449 (line in Coconut source)
+            _coconut_match_set_name_tp = _coconut_sentinel  #449 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut_sentinel  #449 (line in Coconut source)
+            _coconut_where_tp_0 = _coconut_sentinel  #449 (line in Coconut source)
+            _coconut_where_rest_0 = _coconut_sentinel  #449 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_0) >= 1):  #449 (line in Coconut source)
+            _coconut_match_set_name_tp = _coconut_match_to_0[0]  #449 (line in Coconut source)
+            _coconut_match_temp_70 = _coconut.list(_coconut_match_to_0)[1:]  #449 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut_match_temp_70  #449 (line in Coconut source)
+            _coconut_match_check_9 = True  #449 (line in Coconut source)
+        if _coconut_match_check_9:  #449 (line in Coconut source)
+            _coconut_where_tp_0 = _coconut_match_set_name_tp  #449 (line in Coconut source)
+            _coconut_where_rest_0 = _coconut_match_set_name_rest  #449 (line in Coconut source)
+        if _coconut_match_check_9 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_match_to_0, _coconut.str_like_types)):  #449 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'[tp] + rest = _param_types(prop)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #449 (line in Coconut source)
+        if _coconut_match_check_9 is False:  #449 (line in Coconut source)
+            raise _coconut_MatchError('[tp] + rest = _param_types(prop)', _coconut_match_to_0)  #449 (line in Coconut source)
 
 
 
 # Running them:
 
 
-        return over(localDepth(func, series(_coconut_where_tp_0)), lambda x: _of_function(prop, _coconut_where_rest_0, (x,)))  #435 (line in Coconut source)
+        return over(  #451 (line in Coconut source)
+            localDepth(func, series(_coconut_where_tp_0)), lambda x: _of_function(prop, _coconut_where_rest_0, (x,)))  #452 (line in Coconut source)
 
-else:  #429 (line in Coconut source)
-    @_coconut_tco  #429 (line in Coconut source)
-    @_coconut_match_params('0 func, prop', {"func": '_coconut.typing.Callable[[Depth], Depth]', "prop": '_coconut.typing.Callable[..., T.Any]', "return": 'Property'})  #433 (line in Coconut source)
-    def changeDepth1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #429 (line in Coconut source)
+else:  #445 (line in Coconut source)
+    @_coconut_tco  #445 (line in Coconut source)
+    @_coconut_match_params('0 func, prop', {"func": '_coconut.typing.Callable[[Depth], Depth]', "prop": '_coconut.typing.Callable[..., T.Any]', "return": 'Property'})  #445 (line in Coconut source)
+    def changeDepth1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #445 (line in Coconut source)
         """
     changeDepth1 :: (Show a, Serial m a, Testable m b) => (Depth -> Depth) -> (a -> b) -> Property m
     -- a function, with only its first parameter's values up to another depth
-    """  #429 (line in Coconut source)
+    """  #445 (line in Coconut source)
 
-        _coconut_match_check_13 = False  # type: _coconut.bool  #429 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #429 (line in Coconut source)
+        _coconut_match_check_10 = False  # type: _coconut.bool  #445 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #445 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #429 (line in Coconut source)
-        if not _coconut_match_check_13:  #435 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("prop" in _coconut_match_kwargs)):  #435 (line in Coconut source)
-                _coconut_match_temp_71 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #435 (line in Coconut source)
-                _coconut_match_temp_72 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("prop")  #435 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_temp_71  #435 (line in Coconut source)
-                _coconut_match_set_name_prop = _coconut_match_temp_72  #435 (line in Coconut source)
-                if not _coconut_match_kwargs:  #435 (line in Coconut source)
-                    _coconut_match_check_13 = True  #435 (line in Coconut source)
-            if _coconut_match_check_13:  #435 (line in Coconut source)
-                func = _coconut_match_set_name_func  #435 (line in Coconut source)
-                prop = _coconut_match_set_name_prop  #435 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #445 (line in Coconut source)
+        if not _coconut_match_check_10:  #451 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("prop" in _coconut_match_kwargs)):  #451 (line in Coconut source)
+                _coconut_match_temp_71 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #451 (line in Coconut source)
+                _coconut_match_temp_72 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("prop")  #451 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_71  #451 (line in Coconut source)
+                _coconut_match_set_name_prop = _coconut_match_temp_72  #451 (line in Coconut source)
+                if not _coconut_match_kwargs:  #451 (line in Coconut source)
+                    _coconut_match_check_10 = True  #451 (line in Coconut source)
+            if _coconut_match_check_10:  #451 (line in Coconut source)
+                func = _coconut_match_set_name_func  #451 (line in Coconut source)
+                prop = _coconut_match_set_name_prop  #451 (line in Coconut source)
 
-                _coconut_match_to_0 = _param_types(prop)  #436 (line in Coconut source)
-                _coconut_match_check_12 = False  #436 (line in Coconut source)
-                if TYPE_CHECKING:  #436 (line in Coconut source)
-                    _coconut_match_set_name_tp = _coconut_sentinel  #436 (line in Coconut source)
-                    _coconut_match_set_name_rest = _coconut_sentinel  #436 (line in Coconut source)
-                    _coconut_where_tp_0 = _coconut_sentinel  #436 (line in Coconut source)
-                    _coconut_where_rest_0 = _coconut_sentinel  #436 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_0) >= 1):  #436 (line in Coconut source)
-                    _coconut_match_set_name_tp = _coconut_match_to_0[0]  #436 (line in Coconut source)
-                    _coconut_match_temp_70 = _coconut.list(_coconut_match_to_0)[1:]  #436 (line in Coconut source)
-                    _coconut_match_set_name_rest = _coconut_match_temp_70  #436 (line in Coconut source)
-                    _coconut_match_check_12 = True  #436 (line in Coconut source)
-                if _coconut_match_check_12:  #436 (line in Coconut source)
-                    _coconut_where_tp_0 = _coconut_match_set_name_tp  #436 (line in Coconut source)
-                    _coconut_where_rest_0 = _coconut_match_set_name_rest  #436 (line in Coconut source)
-                if _coconut_match_check_12 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_match_to_0, _coconut.str_like_types)):  #436 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'[tp] + rest = _param_types(prop)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #436 (line in Coconut source)
-                if _coconut_match_check_12 is False:  #436 (line in Coconut source)
-                    raise _coconut_MatchError('[tp] + rest = _param_types(prop)', _coconut_match_to_0)  #436 (line in Coconut source)
-
-
+                _coconut_match_to_0 = _param_types(prop)  #454 (line in Coconut source)
+                _coconut_match_check_9 = False  #454 (line in Coconut source)
+                if TYPE_CHECKING:  #454 (line in Coconut source)
+                    _coconut_match_set_name_tp = _coconut_sentinel  #454 (line in Coconut source)
+                    _coconut_match_set_name_rest = _coconut_sentinel  #454 (line in Coconut source)
+                    _coconut_where_tp_0 = _coconut_sentinel  #454 (line in Coconut source)
+                    _coconut_where_rest_0 = _coconut_sentinel  #454 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_to_0) >= 1):  #454 (line in Coconut source)
+                    _coconut_match_set_name_tp = _coconut_match_to_0[0]  #454 (line in Coconut source)
+                    _coconut_match_temp_70 = _coconut.list(_coconut_match_to_0)[1:]  #454 (line in Coconut source)
+                    _coconut_match_set_name_rest = _coconut_match_temp_70  #454 (line in Coconut source)
+                    _coconut_match_check_9 = True  #454 (line in Coconut source)
+                if _coconut_match_check_9:  #454 (line in Coconut source)
+                    _coconut_where_tp_0 = _coconut_match_set_name_tp  #454 (line in Coconut source)
+                    _coconut_where_rest_0 = _coconut_match_set_name_rest  #454 (line in Coconut source)
+                if _coconut_match_check_9 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_match_to_0, _coconut.str_like_types)):  #454 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'[tp] + rest = _param_types(prop)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #454 (line in Coconut source)
+                if _coconut_match_check_9 is False:  #454 (line in Coconut source)
+                    raise _coconut_MatchError('[tp] + rest = _param_types(prop)', _coconut_match_to_0)  #454 (line in Coconut source)
 
 
 
 
-                return _coconut_tail_call_of(over)(localDepth(func, series(_coconut_where_tp_0)), lambda x: _of_function(prop, _coconut_where_rest_0, (x,)))  #435 (line in Coconut source)
 
 
-        if _coconut_match_check_13 is False:  #429 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def changeDepth1:', _coconut_match_args, _coconut_match_kwargs)  #429 (line in Coconut source)
+                return _coconut_tail_call_of(over)(  #451 (line in Coconut source)
+                    localDepth(func, series(_coconut_where_tp_0)), lambda x: _of_function(prop, _coconut_where_rest_0, (x,)))  #452 (line in Coconut source)
+
+
+        if _coconut_match_check_10 is False:  #445 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def changeDepth1', _coconut_match_args, _coconut_match_kwargs)  #445 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #436 (line in Coconut source)
-def runProperty(depth: Depth, hook: _coconut.typing.Optional[(_coconut.typing.Callable[[TestQuality], T.Any])], prop: Property) -> T.Any:  #442 (line in Coconut source)
+@_coconut_tco  #460 (line in Coconut source)
+def runProperty(depth: Depth, hook: _coconut.typing.Optional[(_coconut.typing.Callable[[TestQuality], T.Any])], prop: Property) -> T.Any:  #460 (line in Coconut source)
     """
     runProperty :: Monad m => Depth -> (TestQuality -> m ()) -> Property m -> m (Maybe PropertyFailure)
-    """  #445 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(listToMaybe,  #446 (line in Coconut source)
-        observeManyT(  #447 (line in Coconut source)
-            1, runSeries(depth, prop.run(_Env(_ForAll(), hook)).counterExamples)))  #448 (line in Coconut source)
+    """  #463 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(listToMaybe,  #464 (line in Coconut source)
+        observeManyT(  #465 (line in Coconut source)
+            1, runSeries(depth, prop.run(_Env(_ForAll(), hook)).counterExamples)))  #466 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runProperty)  #442 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runProperty)  #460 (line in Coconut source)
 
 
-def assertProperty(depth: Depth, prop: T.Any) -> None:  #454 (line in Coconut source)
+def assertProperty(depth: Depth, prop: T.Any) -> None:  #472 (line in Coconut source)
     """
     assertProperty(depth, prop) raises an AssertionError with the
     counterexample if prop isn't true up to a depth, for tests that aren't
@@ -2055,71 +2062,71 @@ def assertProperty(depth: Depth, prop: T.Any) -> None:  #454 (line in Coconut so
 
         def test_reverse():
             assertProperty(4, def (xs: T.List[bool]) => xs[::-1][::-1] == xs)
-    """  #462 (line in Coconut source)
-    _coconut_case_match_to_0 = unIO(asIO(runProperty(depth, None, test(prop))))  #463 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #464 (line in Coconut source)
-    if TYPE_CHECKING:  #464 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #464 (line in Coconut source)
-        _coconut_match_set_name_failure = _coconut_sentinel  #464 (line in Coconut source)
-        failure = _coconut_sentinel  #464 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #464 (line in Coconut source)
-        _coconut_match_temp_73 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #464 (line in Coconut source)
-        if _coconut_match_temp_73 is not None:  #464 (line in Coconut source)
-            _coconut_match_set_name_failure = _coconut_match_temp_73[0]  #464 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #464 (line in Coconut source)
-    if _coconut_case_match_check_0:  #464 (line in Coconut source)
-        failure = _coconut_match_set_name_failure  #464 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #464 (line in Coconut source)
-        raise AssertionError(ppFailure(failure))  #465 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #466 (line in Coconut source)
-        if TYPE_CHECKING:  #466 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #466 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #466 (line in Coconut source)
-            _coconut_match_temp_74 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #466 (line in Coconut source)
-            if _coconut_match_temp_74 is not None:  #466 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #466 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #466 (line in Coconut source)
-            pass  #467 (line in Coconut source)
+    """  #480 (line in Coconut source)
+    _coconut_case_match_to_0 = unIO(asIO(runProperty(depth, None, test(prop))))  #481 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #482 (line in Coconut source)
+    if TYPE_CHECKING:  #482 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #482 (line in Coconut source)
+        _coconut_match_set_name_failure = _coconut_sentinel  #482 (line in Coconut source)
+        failure = _coconut_sentinel  #482 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #482 (line in Coconut source)
+        _coconut_match_temp_73 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #482 (line in Coconut source)
+        if _coconut_match_temp_73 is not None:  #482 (line in Coconut source)
+            _coconut_match_set_name_failure = _coconut_match_temp_73[0]  #482 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #482 (line in Coconut source)
+    if _coconut_case_match_check_0:  #482 (line in Coconut source)
+        failure = _coconut_match_set_name_failure  #482 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #482 (line in Coconut source)
+        raise AssertionError(ppFailure(failure))  #483 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #484 (line in Coconut source)
+        if TYPE_CHECKING:  #484 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #484 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #484 (line in Coconut source)
+            _coconut_match_temp_74 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #484 (line in Coconut source)
+            if _coconut_match_temp_74 is not None:  #484 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #484 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #484 (line in Coconut source)
+            pass  #485 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #463 (line in Coconut source)
-        if TYPE_CHECKING:  #463 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #463 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #463 (line in Coconut source)
-                _coconut.match_already_handled()  #463 (line in Coconut source)
-            else:  #463 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #463 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #463 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #481 (line in Coconut source)
+        if TYPE_CHECKING:  #481 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #481 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #481 (line in Coconut source)
+                _coconut.match_already_handled()  #481 (line in Coconut source)
+            else:  #481 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #481 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #481 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertProperty)  #454 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertProperty)  #472 (line in Coconut source)
 
 
-__all__ = [  #470 (line in Coconut source)
-    "TestQuality",  #471 (line in Coconut source)
-    "PropertySuccess",  #472 (line in Coconut source)
-    "PropertyFailure",  #473 (line in Coconut source)
-    "ppFailure",  #474 (line in Coconut source)
-    "Property",  #475 (line in Coconut source)
-    "test",  #476 (line in Coconut source)
-    "over",  #477 (line in Coconut source)
-    "monadic",  #478 (line in Coconut source)
-    "forAll",  #479 (line in Coconut source)
-    "exists",  #480 (line in Coconut source)
-    "existsUnique",  #481 (line in Coconut source)
-    "implies",  #482 (line in Coconut source)
-    "changeDepth",  #483 (line in Coconut source)
-    "changeDepth1",  #484 (line in Coconut source)
-    "runProperty",  #485 (line in Coconut source)
-    "assertProperty", "_coconut_op_U3d_U3d_U3e",  #486 (line in Coconut source)
-    "Argument",  #488 (line in Coconut source)
-    "Reason",  #489 (line in Coconut source)
-    "GoodTest",  #490 (line in Coconut source)
-    "BadTest",  #491 (line in Coconut source)
-    "Exist",  #492 (line in Coconut source)
-    "ExistUnique",  #493 (line in Coconut source)
-    "PropertyTrue",  #494 (line in Coconut source)
-    "Vacuously",  #495 (line in Coconut source)
-    "NotExist",  #496 (line in Coconut source)
-    "AtLeastTwo",  #497 (line in Coconut source)
-    "CounterExample",  #498 (line in Coconut source)
-    "PropertyFalse"]  #499 (line in Coconut source)
+__all__ = [  #488 (line in Coconut source)
+    "TestQuality",  #489 (line in Coconut source)
+    "PropertySuccess",  #490 (line in Coconut source)
+    "PropertyFailure",  #491 (line in Coconut source)
+    "ppFailure",  #492 (line in Coconut source)
+    "Property",  #493 (line in Coconut source)
+    "test",  #494 (line in Coconut source)
+    "over",  #495 (line in Coconut source)
+    "monadic",  #496 (line in Coconut source)
+    "forAll",  #497 (line in Coconut source)
+    "exists",  #498 (line in Coconut source)
+    "existsUnique",  #499 (line in Coconut source)
+    "implies",  #500 (line in Coconut source)
+    "changeDepth",  #501 (line in Coconut source)
+    "changeDepth1",  #502 (line in Coconut source)
+    "runProperty",  #503 (line in Coconut source)
+    "assertProperty", "_coconut_op_U3d_U3d_U3e",  #504 (line in Coconut source)
+    "Argument",  #506 (line in Coconut source)
+    "Reason",  #507 (line in Coconut source)
+    "GoodTest",  #508 (line in Coconut source)
+    "BadTest",  #509 (line in Coconut source)
+    "Exist",  #510 (line in Coconut source)
+    "ExistUnique",  #511 (line in Coconut source)
+    "PropertyTrue",  #512 (line in Coconut source)
+    "Vacuously",  #513 (line in Coconut source)
+    "NotExist",  #514 (line in Coconut source)
+    "AtLeastTwo",  #515 (line in Coconut source)
+    "CounterExample",  #516 (line in Coconut source)
+    "PropertyFalse"]  #517 (line in Coconut source)

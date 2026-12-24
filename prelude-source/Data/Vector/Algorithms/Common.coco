@@ -28,7 +28,12 @@ def _checked(name: str, mv: MVector[T.Any], bounds: (int; int)) -> (int; int) =
     )
 
 
-def _rearrange(name: str, func: T.List[T.Any] -> T.List[T.Any], mv: MVector[T.Any], bounds: (int; int)) -> None:
+def _rearrange(
+    name: str,
+    func: T.List[T.Any] -> T.List[T.Any],
+    mv: MVector[T.Any],
+    bounds: (int; int),
+) -> None:
     """Put func of a range of a vector in its place."""
     low, high = _checked(name, mv, bounds)
     start = mv._offset + low

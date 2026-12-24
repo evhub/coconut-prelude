@@ -135,11 +135,18 @@ def _maybe_pipe(pipe: T.Any) -> Maybe =
 
 
 def _create_process(cp: CreateProcess) -> (Maybe; Maybe; Maybe; ProcessHandle) =
-    (_maybe_pipe(p.stdin), _maybe_pipe(p.stdout), _maybe_pipe(p.stderr), ProcessHandle(p)) where:
+    (
+        _maybe_pipe(p.stdin),
+        _maybe_pipe(p.stdout),
+        _maybe_pipe(p.stderr),
+        ProcessHandle(p),
+    ) where:
         p = _popen(cp)
 
 
-def createProcess(cp: CreateProcess) -> IO[(Maybe[T.Any]; Maybe[T.Any]; Maybe[T.Any]; ProcessHandle)] =
+def createProcess(
+    cp: CreateProcess,
+) -> IO[(Maybe[T.Any]; Maybe[T.Any]; Maybe[T.Any]; ProcessHandle)] =
     """
     createProcess :: CreateProcess -> IO (Maybe Handle, Maybe Handle, Maybe Handle, ProcessHandle)
     -- starts the process; each Handle is Just for a stream that's a CreatePipe
@@ -177,7 +184,8 @@ def withCreateProcess[R](
 
 
 def createProcess_(
-    name: str, cp: CreateProcess
+    name: str,
+    cp: CreateProcess,
 ) -> IO[(Maybe[T.Any]; Maybe[T.Any]; Maybe[T.Any]; ProcessHandle)] =
     """
     createProcess_ :: String -> CreateProcess -> IO (Maybe Handle, Maybe Handle, Maybe Handle, ProcessHandle)
@@ -221,7 +229,10 @@ def _interactive(cp: CreateProcess) -> (T.Any; T.Any; T.Any; ProcessHandle) =
 
 
 def runInteractiveProcess(
-    executable: str, args: str$[], cwd: Maybe[str], env: Maybe[T.Any]
+    executable: str,
+    args: str$[],
+    cwd: Maybe[str],
+    env: Maybe[T.Any],
 ) -> IO[(T.Any; T.Any; T.Any; ProcessHandle)] =
     """
     runInteractiveProcess :: FilePath -> [String] -> Maybe FilePath -> Maybe [(String, String)] -> IO (Handle, Handle, Handle, ProcessHandle)
@@ -242,7 +253,9 @@ createPipeFd: IO[(int; int)] = IO(_os.pipe)
 
 #: createPipe :: IO (Handle, Handle)
 #: -- a new pipe's (read end, write end)
-createPipe: IO[(T.Any; T.Any)] = createPipeFd.__fmap__(def ((r, w)) => (open(r), open(w, "w")))
+createPipe: IO[(T.Any; T.Any)] = createPipeFd.__fmap__(
+    def ((r, w)) => (open(r), open(w, "w"))
+)
 
 
 def spawnProcess(executable: str, args: str$[]) -> IO[ProcessHandle] =
@@ -406,12 +419,18 @@ def _check(name: str, cp: CreateProcess, code: ExitCode) -> (;):
 
 
 def _read(cp: CreateProcess, stdin: str) -> str =
-    ident(out or "", side_effect=_ => _check("readCreateProcess", cp, _exit_code(p.returncode))) where:
+    ident(
+        out or "",
+        side_effect=_ => _check("readCreateProcess", cp, _exit_code(p.returncode)),
+    ) where:
         p = _popen(cp, stdin=_subprocess.PIPE, stdout=_subprocess.PIPE)
         out = p.communicate(stdin)[0]
 
 
-def readCreateProcessWithExitCode(cp: CreateProcess, stdin: str) -> IO[(ExitCode; str; str)] =
+def readCreateProcessWithExitCode(
+    cp: CreateProcess,
+    stdin: str,
+) -> IO[(ExitCode; str; str)] =
     """
     readCreateProcessWithExitCode :: CreateProcess -> String -> IO (ExitCode, String, String)
     -- runs the process with stdin as its input, returning its exit code,
@@ -420,7 +439,11 @@ def readCreateProcessWithExitCode(cp: CreateProcess, stdin: str) -> IO[(ExitCode
     IO(() => _run(cp, stdin))
 
 
-def readProcessWithExitCode(executable: str, args: str$[], stdin: str) -> IO[(ExitCode; str; str)] =
+def readProcessWithExitCode(
+    executable: str,
+    args: str$[],
+    stdin: str,
+) -> IO[(ExitCode; str; str)] =
     """
     readProcessWithExitCode :: FilePath -> [String] -> String -> IO (ExitCode, String, String)
     """

@@ -574,7 +574,10 @@ type _Frames = T.Tuple[T.Any, ...]
 
 
 def _resume(
-    e: Env, result: Result[T.Any], frame: T.Any, frames: _Frames
+    e: Env,
+    result: Result[T.Any],
+    frame: T.Any,
+    frames: _Frames,
 ) -> (Env; T.Any; _Frames):
     """What a frame makes of a result."""
     match frame:
@@ -599,7 +602,12 @@ case def _bound:
 
 case def _applied:
     """What to do with an argument, given how far its function got."""
-    type(e: Env, result: Result, argument: GenHaxl, frames: _Frames) -> (Env; T.Any; _Frames)
+    type(
+        e: Env,
+        result: Result,
+        argument: GenHaxl,
+        frames: _Frames,
+    ) -> (Env; T.Any; _Frames)
     case(e, Done(func), argument, frames) = (e, argument, (_Mapping(func), frames))
     case(e, Blocked(ivar, cont), argument, frames) = (
         e, argument, (_BlockedFunction(ivar, cont), frames)
@@ -808,7 +816,9 @@ case def _mappedWrites:
 
 
 def _moveWrites(func: T.Any -> T.Any, old: IORef[T.Any], new: IORef[T.Any]) -> Unit =
-    () if writes `isinstance` Mempty else modifyRef(new, (. `mappend` func(writes))) where:
+    (
+        () if writes `isinstance` Mempty else modifyRef(new, (. `mappend` func(writes)))
+    ) where:
         writes = readRef(old)
 
 

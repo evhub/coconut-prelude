@@ -58,7 +58,9 @@ def newAddHandler() -> IO[(AddHandler[T.Any]; Handler[T.Any])]:
     -- somewhere to register handlers, and the function that calls all of them
     """
 
-    def handling(handlers: IORef[T.Dict[T.Any, Handler[T.Any]]]) -> (AddHandler[T.Any]; Handler[T.Any]):
+    def handling(
+        handlers: IORef[T.Dict[T.Any, Handler[T.Any]]],
+    ) -> (AddHandler[T.Any]; Handler[T.Any]):
         def add(handler: Handler[T.Any]) -> IO[IO[Unit]]:
             key = object()
             removing = atomicModifyIORef(

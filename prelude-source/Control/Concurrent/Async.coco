@@ -285,7 +285,9 @@ def cancelMany(asyncs: Async[T.Any]$[]) -> IO[Unit] =
     cancelMany :: [Async a] -> IO ()
     -- cancels them all, and then waits for them all to finish
     """
-    mapM_(a => throwTo(a.asyncThreadId, AsyncCancelled()), xs) `seqM` mapM_(waitCatch, xs) where:
+    mapM_(a => throwTo(a.asyncThreadId, AsyncCancelled()), xs) `seqM` mapM_(
+        waitCatch, xs
+    ) where:
         xs = tuple(asyncs)
 
 
@@ -380,7 +382,9 @@ async def _run_masked(
     threads: T.List[Async] = await mapM(
         async_, [report(i, action) for i, action in enumerate(actions)]
     )
-    next_result = readChan(finished) `bind` (def ((i, result)) => either(throwIO, x => pure((i, x)), result))
+    next_result = readChan(finished) `bind` (
+        def ((i, result)) => either(throwIO, x => pure((i, x)), result)
+    )
     cancel_all = uninterruptibleMask_(cancelMany(threads))
     results = await (
         restore(replicateM(len(actions), next_result)) `onException` cancel_all
@@ -401,7 +405,12 @@ case def mapConcurrently:
     case(func, xs if xs `defines` "__traverse__") =
         # rebuild a general Traversable by traversing it with a supply of results
         from prelude.Control.Monad.State import evalState, state
-        fmap(evalState$(method(xs, "__traverse__")(_ => state(def ((r, *rs)) => (r, rs)))), _run_all(toList(xs) |> map$(func)))
+        fmap(
+            evalState$(
+                method(xs, "__traverse__")(_ => state(def ((r, *rs)) => (r, rs)))
+            ),
+            _run_all(toList(xs) |> map$(func)),
+        )
     case(func, xs) = _run_all(toList(xs) |> map$(func)) |> fmap$(rebuild$(xs))
 
 
@@ -487,14 +496,20 @@ data Concurrently(runConcurrently) from Wrapper:
     def __pure__(x: T.Any) -> Concurrently = Concurrently(IO(() => x))
 
     def __ap__(self, other: Concurrently) -> Concurrently =
-        Concurrently(concurrently(self.runConcurrently, other.runConcurrently) |> fmap$(def ((f, x)) => f(x)))
+        Concurrently(
+            concurrently(self.runConcurrently, other.runConcurrently)
+            |> fmap$(def ((f, x)) => f(x))
+        )
 
     def __alt__(self, other: Concurrently) -> Concurrently =
         Concurrently(race(self.runConcurrently, other.runConcurrently) |> fmap$(.x))
 
     def __mappend__(self, other: Concurrently) -> Concurrently =
         from prelude.base.classes import mappend
-        Concurrently(concurrently(self.runConcurrently, other.runConcurrently) |> fmap$(def ((x, y)) => mappend(x, y)))
+        Concurrently(
+            concurrently(self.runConcurrently, other.runConcurrently)
+            |> fmap$(def ((x, y)) => mappend(x, y))
+        )
 
 
 runConcurrently = .runConcurrently
@@ -512,14 +527,18 @@ def compareAsyncs(a: Async[T.Any], b: Async[T.Any]) -> Ordering =
     compare(a.asyncThreadId, b.asyncThreadId)
 
 
-def waitAnyCatchSTM[A](asyncs: Async[A]$[]) -> STM[(Async[A]; Either[BaseException, A])] =
+def waitAnyCatchSTM[A](
+    asyncs: Async[A]$[],
+) -> STM[(Async[A]; Either[BaseException, A])] =
     """
     waitAnyCatchSTM :: [Async a] -> STM (Async a, Either SomeException a)
     """
     reduce(orElse, [waitCatchSTM(a).__fmap__(x => (a, x)) for a in asyncs], retry)
 
 
-def waitAnyCatchCancel[A](asyncs: Async[A]$[]) -> IO[(Async[A]; Either[BaseException, A])] =
+def waitAnyCatchCancel[A](
+    asyncs: Async[A]$[],
+) -> IO[(Async[A]; Either[BaseException, A])] =
     """
     waitAnyCatchCancel :: [Async a] -> IO (Async a, Either SomeException a)
     -- waitAnyCatch, then cancels all of asyncs
@@ -653,7 +672,10 @@ def _right_or_raise[E, A](result: Either[E, A]) -> IO[A] =
     )
 
 
-def concurrentlyE[E, A, B](a: IO[Either[E, A]], b: IO[Either[E, B]]) -> IO[Either[E, (A; B)]] =
+def concurrentlyE[E, A, B](
+    a: IO[Either[E, A]],
+    b: IO[Either[E, B]],
+) -> IO[Either[E, (A; B)]] =
     """
     concurrentlyE :: IO (Either e a) -> IO (Either e b) -> IO (Either e (a, b))
     -- concurrently, stopping (and cancelling the other) as soon as either

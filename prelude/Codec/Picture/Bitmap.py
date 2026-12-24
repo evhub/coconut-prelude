@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7a3f0e6e
+# __coconut_hash__ = 0x39fc71c6
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Codec/Picture/Bitmap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -54,7 +54,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -256,7 +256,6 @@ def _pixel_data(  #118 (line in Coconut source)
             if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_1, _coconut.str_like_types)):  #135 (line in Coconut source)
                 _coconut_match_temp_1 = True  #135 (line in Coconut source)
 
-
     if _coconut_case_match_check_1 and not TYPE_CHECKING and (_coconut_match_temp_0 or _coconut_match_temp_1):  #135 (line in Coconut source)
         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case (8, ==_RLE8) or (4, ==_RLE4):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #135 (line in Coconut source)
     if _coconut_case_match_check_1 is True:  #135 (line in Coconut source)
@@ -290,7 +289,6 @@ def _pixel_data(  #118 (line in Coconut source)
             if not _coconut_case_match_check_1:  #145 (line in Coconut source)
                 if _coconut_match_temp_2 == 8:  #145 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #145 (line in Coconut source)
-
 
         if _coconut_case_match_check_1:  #145 (line in Coconut source)
             depth = _coconut_match_set_name_depth  #145 (line in Coconut source)
@@ -357,7 +355,6 @@ def _pixel_data(  #118 (line in Coconut source)
                     if _coconut_match_temp_3 == 32:  #162 (line in Coconut source)
                         _coconut_case_match_check_1 = True  #162 (line in Coconut source)
 
-
             if _coconut_case_match_check_1:  #162 (line in Coconut source)
                 depth = _coconut_match_set_name_depth  #162 (line in Coconut source)
             if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_1, _coconut.str_like_types)):  #162 (line in Coconut source)
@@ -415,7 +412,6 @@ def _runs(contents: bytes, width: int, halves: bool) -> _coconut.typing.Iterable
 
     @_coconut_match_params('1 _coconut_match_arg_0')  #202 (line in Coconut source)
     def next_run(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # pyright: ignore[reportRedeclaration]  #202 (line in Coconut source)
-        _coconut_match_check_0 = False  #202 (line in Coconut source)
         if TYPE_CHECKING:  #202 (line in Coconut source)
             _coconut_match_set_name_at = _coconut_sentinel  #202 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_sentinel  #202 (line in Coconut source)
@@ -426,22 +422,21 @@ def _runs(contents: bytes, width: int, halves: bool) -> _coconut.typing.Iterable
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #202 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #202 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #202 (line in Coconut source)
-            _coconut_match_temp_4 = _coconut_match_args[0]  #202 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 3):  #202 (line in Coconut source)
-                _coconut_match_set_name_at = _coconut_match_temp_4[0]  #202 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_4[1]  #202 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_match_temp_4[2]  #202 (line in Coconut source)
-                if not _coconut_match_kwargs:  #202 (line in Coconut source)
-                    _coconut_match_check_0 = True  #202 (line in Coconut source)
-        if _coconut_match_check_0:  #202 (line in Coconut source)
-            at = _coconut_match_set_name_at  #202 (line in Coconut source)
-            x = _coconut_match_set_name_x  #202 (line in Coconut source)
-            y = _coconut_match_set_name_y  #202 (line in Coconut source)
-        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #202 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def next_run((at, x, y)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #202 (line in Coconut source)
-        if _coconut_match_check_0 is False:  #202 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def next_run((at, x, y)):', _coconut_match_args, _coconut_match_kwargs)  #202 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #202 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def next_run((at, x, y))', _coconut_match_args, _coconut_match_kwargs)  #202 (line in Coconut source)
+        _coconut_match_temp_4 = _coconut_match_args[0]  #202 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 3)):  #202 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def next_run((at, x, y))', _coconut_match_args, _coconut_match_kwargs)  #202 (line in Coconut source)
+        _coconut_match_set_name_at = _coconut_match_temp_4[0]  #202 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut_match_temp_4[1]  #202 (line in Coconut source)
+        _coconut_match_set_name_y = _coconut_match_temp_4[2]  #202 (line in Coconut source)
+        if _coconut_match_kwargs:  #202 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def next_run((at, x, y))', _coconut_match_args, _coconut_match_kwargs)  #202 (line in Coconut source)
+        at = _coconut_match_set_name_at  #202 (line in Coconut source)
+        x = _coconut_match_set_name_x  #202 (line in Coconut source)
+        y = _coconut_match_set_name_y  #202 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #202 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def next_run((at, x, y))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #202 (line in Coconut source)
 
         _coconut_case_match_to_2 = tuple(contents[at:at + 2])  #203 (line in Coconut source)
         _coconut_case_match_check_2 = False  # type: _coconut.bool  #204 (line in Coconut source)
@@ -553,11 +548,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeBitmapWithMetadata)  #236
 
 
 @_coconut_tco  #245 (line in Coconut source)
-def decodeBitmapWithPaletteAndMetadata(contents: bytes) -> Either[str, (_coconut.typing.Tuple[PalettedImage, Metadatas])]:  #245 (line in Coconut source)
+def decodeBitmapWithPaletteAndMetadata(  #245 (line in Coconut source)
+    contents: bytes  #246 (line in Coconut source)
+    ) -> Either[str, (_coconut.typing.Tuple[PalettedImage, Metadatas])]:  #247 (line in Coconut source)
     """
     decodeBitmapWithPaletteAndMetadata :: ByteString -> Either String (PalettedImage, Metadatas)
-    """  #248 (line in Coconut source)
-    return _coconut_tail_call_of(decoding)(_decode, contents)  #249 (line in Coconut source)
+    """  #250 (line in Coconut source)
+    return _coconut_tail_call_of(decoding)(_decode, contents)  #251 (line in Coconut source)
 
 
 #: greyPalette :: Palette
@@ -565,141 +562,141 @@ def decodeBitmapWithPaletteAndMetadata(contents: bytes) -> Either[str, (_coconut
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeBitmapWithPaletteAndMetadata)  #245 (line in Coconut source)
 
 
-greyPalette: Image[PixelRGB8] = Image(256, 1, interleaved([range(256),] * 3), PixelRGB8)  #254 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #254 (line in Coconut source)
+greyPalette: Image[PixelRGB8] = Image(256, 1, interleaved([range(256),] * 3), PixelRGB8)  #256 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #256 (line in Coconut source)
 
 
-@_coconut_tco  #257 (line in Coconut source)
-def encodeBitmap(img: Image[T.Any]) -> bytes:  #257 (line in Coconut source)
+@_coconut_tco  #259 (line in Coconut source)
+def encodeBitmap(img: Image[T.Any]) -> bytes:  #259 (line in Coconut source)
     """
     encodeBitmap :: BmpEncodable pixel => Image pixel -> ByteString
     -- of Pixel8s, PixelRGB8s, or PixelRGBA8s
-    """  #261 (line in Coconut source)
-    return _coconut_tail_call_of(encodeBitmapWithMetadata)(Metadatas(), img)  #262 (line in Coconut source)
+    """  #263 (line in Coconut source)
+    return _coconut_tail_call_of(encodeBitmapWithMetadata)(Metadatas(), img)  #264 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeBitmap)  #257 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeBitmap)  #259 (line in Coconut source)
 
 
-@_coconut_tco  #265 (line in Coconut source)
-def encodeBitmapWithMetadata(metas: Metadatas, img: Image[T.Any]) -> bytes:  #265 (line in Coconut source)
+@_coconut_tco  #267 (line in Coconut source)
+def encodeBitmapWithMetadata(metas: Metadatas, img: Image[T.Any]) -> bytes:  #267 (line in Coconut source)
     """
     encodeBitmapWithMetadata :: BmpEncodable pixel => Metadatas -> Image pixel -> ByteString
-    """  #268 (line in Coconut source)
-    return _coconut_tail_call_of(encodeBitmapWithPaletteAndMetadata)(metas, greyPalette, img)  #269 (line in Coconut source)
+    """  #270 (line in Coconut source)
+    return _coconut_tail_call_of(encodeBitmapWithPaletteAndMetadata)(metas, greyPalette, img)  #271 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeBitmapWithMetadata)  #265 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeBitmapWithMetadata)  #267 (line in Coconut source)
 
 
-def encodeBitmapWithPaletteAndMetadata(  #272 (line in Coconut source)
-    metas: Metadatas,  #273 (line in Coconut source)
-    palette: Image[PixelRGB8],  #274 (line in Coconut source)
-    img: Image[T.Any]  #275 (line in Coconut source)
-    ) -> bytes:  #276 (line in Coconut source)
+def encodeBitmapWithPaletteAndMetadata(  #274 (line in Coconut source)
+    metas: Metadatas,  #275 (line in Coconut source)
+    palette: Image[PixelRGB8],  #276 (line in Coconut source)
+    img: Image[T.Any]  #277 (line in Coconut source)
+    ) -> bytes:  #278 (line in Coconut source)
     """
     encodeBitmapWithPaletteAndMetadata :: BmpEncodable pixel => Metadatas -> BmpPalette -> Image pixel -> ByteString
     -- the palette is only for an image of Pixel8s
-    """  #280 (line in Coconut source)
-    if img.pixelType not in _BITS:  #281 (line in Coconut source)
-        raise TypeError(  #282 (line in Coconut source)
-            f"BMP files can't have {img.pixelType.__name__}s (convertImage changes their type)")  #283 (line in Coconut source)
-    width, height, bits = img.imageWidth, img.imageHeight, _BITS[img.pixelType]  #285 (line in Coconut source)
-    size = width * bits // 8  #286 (line in Coconut source)
-    contents = (  #287 (line in Coconut source)
-        img.imageData  #288 (line in Coconut source)
-        if bits == 8  #289 (line in Coconut source)
-        else reordered(img.imageData, bits // 8, [2, 1, 0, 3][:bits // 8]))  #290 (line in Coconut source)
-    rows = b"".join(  #292 (line in Coconut source)
-        (contents[i * size:(i + 1) * size] + bytes(-size % 4)  #293 (line in Coconut source)
-        for i in reversed(range(height))))  #294 (line in Coconut source)
-    colors = (  #296 (line in Coconut source)
-        interleaved(  #297 (line in Coconut source)
-            [*(palette.imageData[i::3] for i in (2, 1, 0)), bytes(palette.imageWidth)])  #298 (line in Coconut source)
-        if bits == 8  #300 (line in Coconut source)
-        else b"")  #301 (line in Coconut source)
-    space = metas.get(ColorSpace())  #303 (line in Coconut source)
-    profile = space.contents if (isinstance)(space, ICCProfile) else b""  #304 (line in Coconut source)
-    header_size = 124 if profile else 108 if bits == 32 or space == SRGB() else 40  #305 (line in Coconut source)
-    start = 14 + header_size + len(colors)  #306 (line in Coconut source)
-    across, down = (  #307 (line in Coconut source)
-        dotPerInchToDotsPerMeter(metas.get(key, 0)) for key in (DpiX(), DpiY()))  #308 (line in Coconut source)
-    masks = (0xFF0000, 0xFF00, 0xFF, 0xFF000000) if bits == 32 else (0, 0, 0, 0)  #310 (line in Coconut source)
-    header = b"".join([  #311 (line in Coconut source)
-        pack(  #312 (line in Coconut source)
-            "<IiiHHIIiiII",  #313 (line in Coconut source)
-            header_size,  #314 (line in Coconut source)
-            width,  #315 (line in Coconut source)
-            height,  #316 (line in Coconut source)
-            1,  #317 (line in Coconut source)
-            bits,  #318 (line in Coconut source)
-            3 if bits == 32 else 0,  #319 (line in Coconut source)
-            len(rows),  #320 (line in Coconut source)
-            across,  #321 (line in Coconut source)
-            down,  #322 (line in Coconut source)
-            len(colors) // 4,  #323 (line in Coconut source)
-            0),  #324 (line in Coconut source)
-        pack("<IIII", *masks),  #326 (line in Coconut source)
-        pack("<I", _EMBEDDED if profile else _SRGB if space == SRGB() else 1),  #328 (line in Coconut source)
-        bytes(48),  #329 (line in Coconut source)
-        pack("<IIII", 0, start - 14 + len(rows) if profile else 0, len(profile), 0)])  #330 (line in Coconut source)
-    file_header = b"BM" + pack("<III", start + len(rows) + len(profile), 0, start)  #332 (line in Coconut source)
-    return b"".join([file_header, header[:header_size], colors, rows, profile])  #333 (line in Coconut source)
+    """  #282 (line in Coconut source)
+    if img.pixelType not in _BITS:  #283 (line in Coconut source)
+        raise TypeError(  #284 (line in Coconut source)
+            f"BMP files can't have {img.pixelType.__name__}s (convertImage changes their type)")  #285 (line in Coconut source)
+    width, height, bits = img.imageWidth, img.imageHeight, _BITS[img.pixelType]  #287 (line in Coconut source)
+    size = width * bits // 8  #288 (line in Coconut source)
+    contents = (  #289 (line in Coconut source)
+        img.imageData  #290 (line in Coconut source)
+        if bits == 8  #291 (line in Coconut source)
+        else reordered(img.imageData, bits // 8, [2, 1, 0, 3][:bits // 8]))  #292 (line in Coconut source)
+    rows = b"".join(  #294 (line in Coconut source)
+        (contents[i * size:(i + 1) * size] + bytes(-size % 4)  #295 (line in Coconut source)
+        for i in reversed(range(height))))  #296 (line in Coconut source)
+    colors = (  #298 (line in Coconut source)
+        interleaved(  #299 (line in Coconut source)
+            [*(palette.imageData[i::3] for i in (2, 1, 0)), bytes(palette.imageWidth)])  #300 (line in Coconut source)
+        if bits == 8  #302 (line in Coconut source)
+        else b"")  #303 (line in Coconut source)
+    space = metas.get(ColorSpace())  #305 (line in Coconut source)
+    profile = space.contents if (isinstance)(space, ICCProfile) else b""  #306 (line in Coconut source)
+    header_size = 124 if profile else 108 if bits == 32 or space == SRGB() else 40  #307 (line in Coconut source)
+    start = 14 + header_size + len(colors)  #308 (line in Coconut source)
+    across, down = (  #309 (line in Coconut source)
+        dotPerInchToDotsPerMeter(metas.get(key, 0)) for key in (DpiX(), DpiY()))  #310 (line in Coconut source)
+    masks = (0xFF0000, 0xFF00, 0xFF, 0xFF000000) if bits == 32 else (0, 0, 0, 0)  #312 (line in Coconut source)
+    header = b"".join([  #313 (line in Coconut source)
+        pack(  #314 (line in Coconut source)
+            "<IiiHHIIiiII",  #315 (line in Coconut source)
+            header_size,  #316 (line in Coconut source)
+            width,  #317 (line in Coconut source)
+            height,  #318 (line in Coconut source)
+            1,  #319 (line in Coconut source)
+            bits,  #320 (line in Coconut source)
+            3 if bits == 32 else 0,  #321 (line in Coconut source)
+            len(rows),  #322 (line in Coconut source)
+            across,  #323 (line in Coconut source)
+            down,  #324 (line in Coconut source)
+            len(colors) // 4,  #325 (line in Coconut source)
+            0),  #326 (line in Coconut source)
+        pack("<IIII", *masks),  #328 (line in Coconut source)
+        pack("<I", _EMBEDDED if profile else _SRGB if space == SRGB() else 1),  #330 (line in Coconut source)
+        bytes(48),  #331 (line in Coconut source)
+        pack("<IIII", 0, start - 14 + len(rows) if profile else 0, len(profile), 0)])  #332 (line in Coconut source)
+    file_header = b"BM" + pack("<III", start + len(rows) + len(profile), 0, start)  #334 (line in Coconut source)
+    return b"".join([file_header, header[:header_size], colors, rows, profile])  #335 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeBitmapWithPaletteAndMetadata)  #272 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeBitmapWithPaletteAndMetadata)  #274 (line in Coconut source)
 
 
-_BITS: T.Mapping[T.Any, int] = frozendict({Pixel8: 8, PixelRGB8: 24, PixelRGBA8: 32})  #336 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #336 (line in Coconut source)
+_BITS: T.Mapping[T.Any, int] = frozendict({Pixel8: 8, PixelRGB8: 24, PixelRGBA8: 32})  #338 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #338 (line in Coconut source)
 
 
-@_coconut_tco  #339 (line in Coconut source)
-def encodeDynamicBitmap(img: Image[T.Any]) -> Either[str, bytes]:  #339 (line in Coconut source)
+@_coconut_tco  #341 (line in Coconut source)
+def encodeDynamicBitmap(img: Image[T.Any]) -> Either[str, bytes]:  #341 (line in Coconut source)
     """
     encodeDynamicBitmap :: DynamicImage -> Either String ByteString
-    """  #342 (line in Coconut source)
-    if img.pixelType in _BITS:  #345 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(encodeBitmap(img))  #344 (line in Coconut source)
-    return _coconut_tail_call_of(Left)("Unsupported image format for bitmap export")  #346 (line in Coconut source)
+    """  #344 (line in Coconut source)
+    if img.pixelType in _BITS:  #347 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(encodeBitmap(img))  #346 (line in Coconut source)
+    return _coconut_tail_call_of(Left)("Unsupported image format for bitmap export")  #348 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeDynamicBitmap)  #339 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeDynamicBitmap)  #341 (line in Coconut source)
 
 
-@_coconut_tco  #350 (line in Coconut source)
-def writeBitmap(path: str, img: Image[T.Any]) -> IO[Unit]:  #350 (line in Coconut source)
+@_coconut_tco  #352 (line in Coconut source)
+def writeBitmap(path: str, img: Image[T.Any]) -> IO[Unit]:  #352 (line in Coconut source)
     """
     writeBitmap :: BmpEncodable pixel => FilePath -> Image pixel -> IO ()
-    """  #353 (line in Coconut source)
-    return _coconut_tail_call_of(writeFile)(path, encodeBitmap(img))  #354 (line in Coconut source)
+    """  #355 (line in Coconut source)
+    return _coconut_tail_call_of(writeFile)(path, encodeBitmap(img))  #356 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeBitmap)  #350 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeBitmap)  #352 (line in Coconut source)
 
 
-@_coconut_tco  #357 (line in Coconut source)
-def writeDynamicBitmap(path: str, img: Image[T.Any]) -> IO[Either[str, bool]]:  #357 (line in Coconut source)
+@_coconut_tco  #359 (line in Coconut source)
+def writeDynamicBitmap(path: str, img: Image[T.Any]) -> IO[Either[str, bool]]:  #359 (line in Coconut source)
     """
     writeDynamicBitmap :: FilePath -> DynamicImage -> IO (Either String Bool)
-    """  #360 (line in Coconut source)
-    return _coconut_tail_call_of(either)(  #361 (line in Coconut source)
-        lambda e: pure(Left(e)),  #362 (line in Coconut source)
-        lambda contents: writeFile(path, contents).__fmap__(lambda _: Right(True)),  #363 (line in Coconut source)
-        encodeDynamicBitmap(img))  #364 (line in Coconut source)
+    """  #362 (line in Coconut source)
+    return _coconut_tail_call_of(either)(  #363 (line in Coconut source)
+        lambda e: pure(Left(e)),  #364 (line in Coconut source)
+        lambda contents: writeFile(path, contents).__fmap__(lambda _: Right(True)),  #365 (line in Coconut source)
+        encodeDynamicBitmap(img))  #366 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeDynamicBitmap)  #357 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeDynamicBitmap)  #359 (line in Coconut source)
 
 
-__all__ = [  #368 (line in Coconut source)
-    "decodeBitmap",  #369 (line in Coconut source)
-    "decodeBitmapWithMetadata",  #370 (line in Coconut source)
-    "decodeBitmapWithPaletteAndMetadata",  #371 (line in Coconut source)
-    "greyPalette",  #372 (line in Coconut source)
-    "encodeBitmap",  #373 (line in Coconut source)
-    "encodeBitmapWithMetadata",  #374 (line in Coconut source)
-    "encodeBitmapWithPaletteAndMetadata",  #375 (line in Coconut source)
-    "encodeDynamicBitmap",  #376 (line in Coconut source)
-    "writeBitmap",  #377 (line in Coconut source)
-    "writeDynamicBitmap"]  #378 (line in Coconut source)
+__all__ = [  #370 (line in Coconut source)
+    "decodeBitmap",  #371 (line in Coconut source)
+    "decodeBitmapWithMetadata",  #372 (line in Coconut source)
+    "decodeBitmapWithPaletteAndMetadata",  #373 (line in Coconut source)
+    "greyPalette",  #374 (line in Coconut source)
+    "encodeBitmap",  #375 (line in Coconut source)
+    "encodeBitmapWithMetadata",  #376 (line in Coconut source)
+    "encodeBitmapWithPaletteAndMetadata",  #377 (line in Coconut source)
+    "encodeDynamicBitmap",  #378 (line in Coconut source)
+    "writeBitmap",  #379 (line in Coconut source)
+    "writeDynamicBitmap"]  #380 (line in Coconut source)

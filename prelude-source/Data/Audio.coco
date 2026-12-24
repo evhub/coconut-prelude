@@ -54,7 +54,9 @@ _ints: T.Dict[T.Any, (str; int; bool)] = {
     Word32: ("I", 32, False),
     Word64: ("Q", 64, False),
 }
-_code_ints: T.Dict[str, (int; bool)] = {code: (bits, signed) for code, bits, signed in _ints.values()}
+_code_ints: T.Dict[str, (int; bool)] = {
+    code: (bits, signed) for code, bits, signed in _ints.values()
+}
 
 
 case def _code:

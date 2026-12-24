@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x49bafadd
+# __coconut_hash__ = 0x20030e14
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/tests/test_containers2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -50,7 +50,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -370,87 +370,88 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_trees)  #270 (line in Coco
 
 @_coconut_tco  #284 (line in Coconut source)
 def undirected(bounds: (_coconut.typing.Tuple[int, int]), edges: _coconut.typing.Sequence[(_coconut.typing.Tuple[int, int])]) -> T.Any:  #284 (line in Coconut source)
-    return _coconut_tail_call_of(buildG)(bounds, [e for v, w in edges for e in ((v, w), (w, v))])  #284 (line in Coconut source)
+    return _coconut_tail_call_of(buildG)(  #284 (line in Coconut source)
+        bounds, [e for v, w in edges for e in ((v, w), (w, v))])  #285 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(undirected)  #284 (line in Coconut source)
 
 
-def test_biconnected_components() -> None:  #287 (line in Coconut source)
+def test_biconnected_components() -> None:  #289 (line in Coconut source)
 # two triangles that share vertex 2, and an edge hanging off vertex 4
-    g = undirected((0, 6), [(0, 1), (1, 2), (2, 0), (2, 3), (3, 4), (4, 2), (4, 5)])  #289 (line in Coconut source)
-    trees = bcc(g)  #290 (line in Coconut source)
-    comps = [sorted(vs) for t in trees for vs in toList(t)]  #291 (line in Coconut source)
-    assert sorted(comps) == [[0, 1, 2], [2, 3, 4], [4, 5]]  #292 (line in Coconut source)
-    assert len(trees) == 1 and sorted(trees[0].rootLabel) == [0, 1, 2]  #293 (line in Coconut source)
+    g = undirected((0, 6), [(0, 1), (1, 2), (2, 0), (2, 3), (3, 4), (4, 2), (4, 5)])  #291 (line in Coconut source)
+    trees = bcc(g)  #292 (line in Coconut source)
+    comps = [sorted(vs) for t in trees for vs in toList(t)]  #293 (line in Coconut source)
+    assert sorted(comps) == [[0, 1, 2], [2, 3, 4], [4, 5]]  #294 (line in Coconut source)
+    assert len(trees) == 1 and sorted(trees[0].rootLabel) == [0, 1, 2]  #295 (line in Coconut source)
 # a long path is a component per edge (and doesn't overflow the stack)
-    path = undirected((0, 3000), [(n, n + 1) for n in range(3000)])  #295 (line in Coconut source)
-    assert sum((len(list(toList(t))) for t in bcc(path))) == 3000  #296 (line in Coconut source)
-    assert NECyclicSCC(NonEmpty(1, [2,])) == CyclicSCC([1, 2])  #297 (line in Coconut source)
-    assert (  #298 (line in Coconut source)
-        flattenSCC1(CyclicSCC([1, 2])) == NonEmpty(1, [2,])  #299 (line in Coconut source)
-        and flattenSCC1(AcyclicSCC(3)) == NonEmpty(3, []))  #300 (line in Coconut source)
+    path = undirected((0, 3000), [(n, n + 1) for n in range(3000)])  #297 (line in Coconut source)
+    assert sum((len(list(toList(t))) for t in bcc(path))) == 3000  #298 (line in Coconut source)
+    assert NECyclicSCC(NonEmpty(1, [2,])) == CyclicSCC([1, 2])  #299 (line in Coconut source)
+    assert (  #300 (line in Coconut source)
+        flattenSCC1(CyclicSCC([1, 2])) == NonEmpty(1, [2,])  #301 (line in Coconut source)
+        and flattenSCC1(AcyclicSCC(3)) == NonEmpty(3, []))  #302 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_biconnected_components)  #287 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_biconnected_components)  #289 (line in Coconut source)
 
 
-def test_arrays() -> None:  #304 (line in Coconut source)
-    squares = A.genArray((1, 4), (_coconut_complex_partial(_coconut.operator.pow, {1: 2}, 2, ())))  #305 (line in Coconut source)
-    assert A.elems(squares) == [1, 4, 9, 16]  #306 (line in Coconut source)
-    assert (  #307 (line in Coconut source)
-        A.foldrArray((_coconut_minus), 0, squares) == 1 - (4 - (9 - 16))  #308 (line in Coconut source)
-        and A.foldlArray((_coconut_minus), 0, squares) == -30)  #309 (line in Coconut source)
-    assert (  #311 (line in Coconut source)
-        A.foldlArrayM_(lambda acc, x: Just(acc + x) if x < 10 else nothing, 0, squares)  #312 (line in Coconut source)
-        == nothing)  #313 (line in Coconut source)
-    assert A.traverseArray_(lambda x: Just(x), squares) == Just(())  #315 (line in Coconut source)
-    arr = unIO(newListArray((0, 3), [1, 2, 3, 4]))  #316 (line in Coconut source)
-    assert unIO(foldlMArray_((_coconut.operator.add), 0, arr)) == 10  #317 (line in Coconut source)
-    total = unIO(newIORef(0))  #318 (line in Coconut source)
-    unIO(mapMArrayM_(lambda x: modifyIORef(total, (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ()))), arr))  #319 (line in Coconut source)
-    assert unIO(readIORef(total)) == 10  #320 (line in Coconut source)
-    assert unIO(foldrMArrayM_(lambda x, acc: IO.__pure__(acc + [x,]), [], arr)) == [  #321 (line in Coconut source)
-        4, 3, 2, 1]  #322 (line in Coconut source)
-    out = _io.BytesIO()  #324 (line in Coconut source)
-    unIO(hPutArray(out, arr, 3))  #325 (line in Coconut source)
-    assert out.getvalue() == b"\x01\x02\x03"  #326 (line in Coconut source)
-    assert unIO(hGetArray(_io.BytesIO(b"\xff\xfe"), arr, 4)) == 2  #327 (line in Coconut source)
-    assert unIO(getElems(arr)) == [255, 254, 3, 4]  #328 (line in Coconut source)
+def test_arrays() -> None:  #306 (line in Coconut source)
+    squares = A.genArray((1, 4), (_coconut_complex_partial(_coconut.operator.pow, {1: 2}, 2, ())))  #307 (line in Coconut source)
+    assert A.elems(squares) == [1, 4, 9, 16]  #308 (line in Coconut source)
+    assert (  #309 (line in Coconut source)
+        A.foldrArray((_coconut_minus), 0, squares) == 1 - (4 - (9 - 16))  #310 (line in Coconut source)
+        and A.foldlArray((_coconut_minus), 0, squares) == -30)  #311 (line in Coconut source)
+    assert (  #313 (line in Coconut source)
+        A.foldlArrayM_(lambda acc, x: Just(acc + x) if x < 10 else nothing, 0, squares)  #314 (line in Coconut source)
+        == nothing)  #315 (line in Coconut source)
+    assert A.traverseArray_(lambda x: Just(x), squares) == Just(())  #317 (line in Coconut source)
+    arr = unIO(newListArray((0, 3), [1, 2, 3, 4]))  #318 (line in Coconut source)
+    assert unIO(foldlMArray_((_coconut.operator.add), 0, arr)) == 10  #319 (line in Coconut source)
+    total = unIO(newIORef(0))  #320 (line in Coconut source)
+    unIO(mapMArrayM_(lambda x: modifyIORef(total, (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ()))), arr))  #321 (line in Coconut source)
+    assert unIO(readIORef(total)) == 10  #322 (line in Coconut source)
+    assert unIO(foldrMArrayM_(lambda x, acc: IO.__pure__(acc + [x,]), [], arr)) == [  #323 (line in Coconut source)
+        4, 3, 2, 1]  #324 (line in Coconut source)
+    out = _io.BytesIO()  #326 (line in Coconut source)
+    unIO(hPutArray(out, arr, 3))  #327 (line in Coconut source)
+    assert out.getvalue() == b"\x01\x02\x03"  #328 (line in Coconut source)
+    assert unIO(hGetArray(_io.BytesIO(b"\xff\xfe"), arr, 4)) == 2  #329 (line in Coconut source)
+    assert unIO(getElems(arr)) == [255, 254, 3, 4]  #330 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_arrays)  #304 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_arrays)  #306 (line in Coconut source)
 
 
-def test_stm_arrays() -> None:  #331 (line in Coconut source)
-    arr = unIO(atomically(TA.newListArray((1, 3), [1, 2, 3])))  #332 (line in Coconut source)
-    unIO(atomically((seqM)(TA.writeArray(arr, 1, 10), TA.modifyArray(arr, 3, (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))))))  #333 (line in Coconut source)
-    assert unIO(atomically(TA.getElems(arr))) == [10, 2, 6]  #334 (line in Coconut source)
-    assert unIO(atomically(TA.getAssocs(arr))) == [(1, 10), (2, 2), (3, 6)]  #335 (line in Coconut source)
-    assert unIO(atomically(TA.freeze(arr))) == A.listArray((1, 3), [10, 2, 6])  #336 (line in Coconut source)
-    unset = unIO(atomically(TA.newArray_((0, 1))))  #337 (line in Coconut source)
-    assert "undefined array element" in str(  #338 (line in Coconut source)
-        raised(_coconut_implicit_lambda(lambda _=None: unIO(atomically(TA.readArray(unset, 0))))))  #339 (line in Coconut source)
+def test_stm_arrays() -> None:  #333 (line in Coconut source)
+    arr = unIO(atomically(TA.newListArray((1, 3), [1, 2, 3])))  #334 (line in Coconut source)
+    unIO(atomically((seqM)(TA.writeArray(arr, 1, 10), TA.modifyArray(arr, 3, (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))))))  #335 (line in Coconut source)
+    assert unIO(atomically(TA.getElems(arr))) == [10, 2, 6]  #336 (line in Coconut source)
+    assert unIO(atomically(TA.getAssocs(arr))) == [(1, 10), (2, 2), (3, 6)]  #337 (line in Coconut source)
+    assert unIO(atomically(TA.freeze(arr))) == A.listArray((1, 3), [10, 2, 6])  #338 (line in Coconut source)
+    unset = unIO(atomically(TA.newArray_((0, 1))))  #339 (line in Coconut source)
+    assert "undefined array element" in str(  #340 (line in Coconut source)
+        raised(_coconut_implicit_lambda(lambda _=None: unIO(atomically(TA.readArray(unset, 0))))))  #341 (line in Coconut source)
 # a transaction that fails changes nothing
-    raised(_coconut_implicit_lambda(lambda _=None: unIO(atomically((seqM)(TA.writeArray(arr, 1, 0), TA.writeArray(arr, 9, 0))))))  #342 (line in Coconut source)
-    assert unIO(atomically(TA.readArray(arr, 1))) == 10  #343 (line in Coconut source)
-    assert capacityTBQueue(unIO(newTBQueueIO(5))) == 5  #344 (line in Coconut source)
-    tvar, tmvar = unIO(newTVarIO(1)), unIO(newTMVarIO(1))  #345 (line in Coconut source)
-    assert unIO(deRefWeak(unIO(mkWeakTVar(tvar, IO.__pure__(()))))) == Just(tvar)  #346 (line in Coconut source)
-    assert unIO(deRefWeak(unIO(mkWeakTMVar(tmvar, IO.__pure__(()))))) == Just(tmvar)  #347 (line in Coconut source)
+    raised(_coconut_implicit_lambda(lambda _=None: unIO(atomically((seqM)(TA.writeArray(arr, 1, 0), TA.writeArray(arr, 9, 0))))))  #344 (line in Coconut source)
+    assert unIO(atomically(TA.readArray(arr, 1))) == 10  #345 (line in Coconut source)
+    assert capacityTBQueue(unIO(newTBQueueIO(5))) == 5  #346 (line in Coconut source)
+    tvar, tmvar = unIO(newTVarIO(1)), unIO(newTMVarIO(1))  #347 (line in Coconut source)
+    assert unIO(deRefWeak(unIO(mkWeakTVar(tvar, IO.__pure__(()))))) == Just(tvar)  #348 (line in Coconut source)
+    assert unIO(deRefWeak(unIO(mkWeakTMVar(tmvar, IO.__pure__(()))))) == Just(tmvar)  #349 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stm_arrays)  #331 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stm_arrays)  #333 (line in Coconut source)
 
 
-def test_deepseq() -> None:  #350 (line in Coconut source)
-    log: T.List[T.Any] = []  #351 (line in Coconut source)
-    liftRnf(log.append, Just(1))  #352 (line in Coconut source)
-    liftRnf2(log.append, (lambda x: log.append(-x)), (1, 2))  #353 (line in Coconut source)
-    assert log == [1, 1, -2]  #354 (line in Coconut source)
-    assert rnf1([map(log.append, [5,]),]) is None and log[-1] == 5  #355 (line in Coconut source)
-    assert foldMap(const(Unit()), [1, 2]) == Unit()  #356 (line in Coconut source)
+def test_deepseq() -> None:  #352 (line in Coconut source)
+    log: T.List[T.Any] = []  #353 (line in Coconut source)
+    liftRnf(log.append, Just(1))  #354 (line in Coconut source)
+    liftRnf2(log.append, (lambda x: log.append(-x)), (1, 2))  #355 (line in Coconut source)
+    assert log == [1, 1, -2]  #356 (line in Coconut source)
+    assert rnf1([map(log.append, [5,]),]) is None and log[-1] == 5  #357 (line in Coconut source)
+    assert foldMap(const(Unit()), [1, 2]) == Unit()  #358 (line in Coconut source)
 # <$!!> maps over a dict's values, as the prelude's fmap does
-    assert ((_coconut_op_U3c_U24_U21_U21_U3e)((lambda x: map((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), x)), {"a": [1,]})) == {"a": [2,]}  #358 (line in Coconut source)
+    assert ((_coconut_op_U3c_U24_U21_U21_U3e)((lambda x: map((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), x)), {"a": [1,]})) == {"a": [2,]}  #360 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_deepseq)  #350 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_deepseq)  #352 (line in Coconut source)

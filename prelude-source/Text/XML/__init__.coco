@@ -228,7 +228,11 @@ def fromXMLElement(element: _X.Element) -> Either[T.FrozenSet[str], Element] =
     """
     fromXMLElement :: X.Element -> Either (Set Text) Element
     """
-    Left(unresolved) if unresolved else Right(_U._convert(_from_element, NodeElement, _from_node, element)) where:
+    (
+        Left(unresolved)
+        if unresolved
+        else Right(_U._convert(_from_element, NodeElement, _from_node, element))
+    ) where:
         unresolved = _unresolved(element)
 
 

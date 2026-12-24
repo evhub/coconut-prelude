@@ -86,9 +86,14 @@ document: OpenApi = toOpenApi(api)._replace(info=Info("To do", "1.0"))
 type Store = TVar[frozendict[int, Item]]
 
 
-def change[A](store: Store, func: frozendict[int, Item] -> (A; frozendict[int, Item])) -> STM[A] =
+def change[A](
+    store: Store,
+    func: frozendict[int, Item] -> (A; frozendict[int, Item]),
+) -> STM[A] =
     readTVar(store) `bind` (items => (
-        (def ((result, after)) => writeTVar(store, after) `seqM` STM.__pure__(result))(func(items))
+        (def ((result, after)) => writeTVar(store, after) `seqM` STM.__pure__(result))(
+            func(items)
+        )
     ))
 
 
@@ -99,7 +104,10 @@ def app(store: Store) -> Application =
                 items => [item for item in items.values() if finished or not item.done]
             )
 
-        def _with(items: frozendict[int, Item], what: str) -> (Item; frozendict[int, Item]) =
+        def _with(
+            items: frozendict[int, Item],
+            what: str,
+        ) -> (Item; frozendict[int, Item]) =
             (new, items | {new.id: new}) where:
                 new = Item(len(items) + 1, what)
 

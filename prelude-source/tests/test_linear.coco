@@ -167,7 +167,8 @@ from prelude.tests.helpers import raised
 def close(u: T.Any, v: T.Any, tolerance: float = 1e-9) -> bool =
     """Whether two vectors, matrices, or numbers are nearly the same."""
     (
-        len(us) == len(vs) and all(map(close$(?, ?, tolerance), us, vs)) if u `hasattr` "__iter__"
+        len(us) == len(vs) and all(map(close$(?, ?, tolerance), us, vs))
+        if u `hasattr` "__iter__"
         else abs(u - v) <= tolerance * max(1, abs(u), abs(v))
     ) where:
         us, vs = (list(toList(x)) if x `hasattr` "__iter__" else [] for x in (u, v))

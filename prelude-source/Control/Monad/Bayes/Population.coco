@@ -78,7 +78,9 @@ case def runPopulationT[A]:
     case(m) = runWeightedT(m).__fmap__(particle => [particle])
 
 
-def explicitPopulation[A](m: PopulationT[A] | Measure[A]) -> Measure[T.List[(A; float)]] =
+def explicitPopulation[A](
+    m: PopulationT[A] | Measure[A],
+) -> Measure[T.List[(A; float)]] =
     """
     explicitPopulation :: Functor m => PopulationT m a -> m [(a, Double)]
     """

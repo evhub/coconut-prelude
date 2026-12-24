@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xda17157b
+# __coconut_hash__ = 0x20e6ff1f
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Diagrams/Attributes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -58,7 +58,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -213,7 +213,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(getLineWidth)  #68 (line in Coc
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #75 (line in Coconut source)
 
-@_coconut_tco  #75 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
 def lineWidth(width: Measure, x: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #75 (line in Coconut source)
     """
     lineWidth :: HasStyle a => Measure n -> a -> a
@@ -229,7 +229,7 @@ lw = lineWidth  #82 (line in Coconut source)
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #85 (line in Coconut source)
 
-@_coconut_tco  #85 (line in Coconut source)
+@_coconut_tco  #89 (line in Coconut source)
 def lwG(width: float, x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #85 (line in Coconut source)
     """
     lwG :: HasStyle a => n -> a -> a
@@ -243,7 +243,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(lwG)  #85 (line in Coconut sour
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #93 (line in Coconut source)
 
-@_coconut_tco  #93 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
 def lwN(width: float, x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #93 (line in Coconut source)
     """
     lwN :: HasStyle a => n -> a -> a
@@ -257,7 +257,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(lwN)  #93 (line in Coconut sour
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #101 (line in Coconut source)
 
-@_coconut_tco  #101 (line in Coconut source)
+@_coconut_tco  #105 (line in Coconut source)
 def lwO(width: float, x: _coconut_typevar_A_3) -> _coconut_typevar_A_3:  #101 (line in Coconut source)
     """
     lwO :: HasStyle a => n -> a -> a
@@ -271,7 +271,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(lwO)  #101 (line in Coconut sou
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #109 (line in Coconut source)
 
-@_coconut_tco  #109 (line in Coconut source)
+@_coconut_tco  #113 (line in Coconut source)
 def lwL(width: float, x: _coconut_typevar_A_4) -> _coconut_typevar_A_4:  #109 (line in Coconut source)
     """
     lwL :: HasStyle a => n -> a -> a
@@ -328,7 +328,7 @@ class Dashing(_coconut.typing.NamedTuple("Dashing", [("lengths", 'T.Tuple[float,
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #136 (line in Coconut source)
 
-@_coconut_tco  #136 (line in Coconut source)
+@_coconut_tco  #140 (line in Coconut source)
 def dashing(lengths: _coconut.typing.Iterable[Measure], offset: Measure, x: _coconut_typevar_A_5) -> _coconut_typevar_A_5:  #136 (line in Coconut source)
     """
     dashing :: HasStyle a => [Measure n] -> Measure n -> a -> a
@@ -345,7 +345,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashing)  #136 (line in Coconut
 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #147 (line in Coconut source)
 
-@_coconut_tco  #147 (line in Coconut source)
+@_coconut_tco  #150 (line in Coconut source)
 def dashingG(lengths: _coconut.typing.Iterable[float], offset: float, x: _coconut_typevar_A_6) -> _coconut_typevar_A_6:  #147 (line in Coconut source)
     """
     dashingG :: HasStyle a => [n] -> n -> a -> a
@@ -358,7 +358,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashingG)  #147 (line in Coconu
 
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #154 (line in Coconut source)
 
-@_coconut_tco  #154 (line in Coconut source)
+@_coconut_tco  #157 (line in Coconut source)
 def dashingN(lengths: _coconut.typing.Iterable[float], offset: float, x: _coconut_typevar_A_7) -> _coconut_typevar_A_7:  #154 (line in Coconut source)
     """
     dashingN :: HasStyle a => [n] -> n -> a -> a
@@ -371,7 +371,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashingN)  #154 (line in Coconu
 
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #161 (line in Coconut source)
 
-@_coconut_tco  #161 (line in Coconut source)
+@_coconut_tco  #164 (line in Coconut source)
 def dashingO(lengths: _coconut.typing.Iterable[float], offset: float, x: _coconut_typevar_A_8) -> _coconut_typevar_A_8:  #161 (line in Coconut source)
     """
     dashingO :: HasStyle a => [n] -> n -> a -> a
@@ -384,7 +384,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(dashingO)  #161 (line in Coconu
 
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #168 (line in Coconut source)
 
-@_coconut_tco  #168 (line in Coconut source)
+@_coconut_tco  #171 (line in Coconut source)
 def dashingL(lengths: _coconut.typing.Iterable[float], offset: float, x: _coconut_typevar_A_9) -> _coconut_typevar_A_9:  #168 (line in Coconut source)
     """
     dashingL :: HasStyle a => [n] -> n -> a -> a
@@ -421,7 +421,7 @@ if TYPE_CHECKING:  #185 (line in Coconut source)
 
 else:  #185 (line in Coconut source)
     @_coconut_tco  #185 (line in Coconut source)
-    @_coconut_match_params('0 c', {"c": '_coconut.typing.Union[Colour, AlphaColour]', "return": 'AlphaColour'})  #188 (line in Coconut source)
+    @_coconut_match_params('0 c', {"c": '_coconut.typing.Union[Colour, AlphaColour]', "return": 'AlphaColour'})  #185 (line in Coconut source)
     def toAlphaColour(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #185 (line in Coconut source)
         """
     toAlphaColour :: Color c => c -> AlphaColour Double
@@ -460,7 +460,7 @@ else:  #185 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #185 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def toAlphaColour:', _coconut_match_args, _coconut_match_kwargs)  #185 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def toAlphaColour', _coconut_match_args, _coconut_match_kwargs)  #185 (line in Coconut source)
 
 
 
@@ -601,7 +601,7 @@ class StrokeOpacity(_coconut.typing.NamedTuple("StrokeOpacity", [("getStrokeOpac
 
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #247 (line in Coconut source)
 
-@_coconut_tco  #247 (line in Coconut source)
+@_coconut_tco  #252 (line in Coconut source)
 def opacity(x: float, a: _coconut_typevar_A_10) -> _coconut_typevar_A_10:  #247 (line in Coconut source)
     """
     opacity :: HasStyle a => Double -> a -> a
@@ -616,7 +616,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(opacity)  #247 (line in Coconut
 
 _coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #256 (line in Coconut source)
 
-@_coconut_tco  #256 (line in Coconut source)
+@_coconut_tco  #259 (line in Coconut source)
 def fillOpacity(x: float, a: _coconut_typevar_A_11) -> _coconut_typevar_A_11:  #256 (line in Coconut source)
     """
     fillOpacity :: HasStyle a => Double -> a -> a
@@ -629,7 +629,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fillOpacity)  #256 (line in Coc
 
 _coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #263 (line in Coconut source)
 
-@_coconut_tco  #263 (line in Coconut source)
+@_coconut_tco  #266 (line in Coconut source)
 def strokeOpacity(x: float, a: _coconut_typevar_A_12) -> _coconut_typevar_A_12:  #263 (line in Coconut source)
     """
     strokeOpacity :: HasStyle a => Double -> a -> a
@@ -905,7 +905,7 @@ class _Join(_coconut.typing.NamedTuple("_Join", [("join", 'LineJoin')]), Innermo
 
 _coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #323 (line in Coconut source)
 
-@_coconut_tco  #323 (line in Coconut source)
+@_coconut_tco  #326 (line in Coconut source)
 def lineCap(cap: LineCap, x: _coconut_typevar_A_13) -> _coconut_typevar_A_13:  #323 (line in Coconut source)
     """
     lineCap :: HasStyle a => LineCap -> a -> a
@@ -918,7 +918,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineCap)  #323 (line in Coconut
 
 _coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #330 (line in Coconut source)
 
-@_coconut_tco  #330 (line in Coconut source)
+@_coconut_tco  #333 (line in Coconut source)
 def lineJoin(join: LineJoin, x: _coconut_typevar_A_14) -> _coconut_typevar_A_14:  #330 (line in Coconut source)
     """
     lineJoin :: HasStyle a => LineJoin -> a -> a
@@ -931,7 +931,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(lineJoin)  #330 (line in Coconu
 
 _coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #337 (line in Coconut source)
 
-@_coconut_tco  #337 (line in Coconut source)
+@_coconut_tco  #341 (line in Coconut source)
 def lineMiterLimit(limit: float, x: _coconut_typevar_A_15) -> _coconut_typevar_A_15:  #337 (line in Coconut source)
     """
     lineMiterLimit :: HasStyle a => Double -> a -> a

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x54ce593a
+# __coconut_hash__ = 0xfcaba45
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Database/Persist/Sql/Migration.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -56,7 +56,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -165,325 +165,323 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(migrate)  #48 (line in Coconut 
 
 
 @_coconut_tco  #58 (line in Coconut source)
-def _in_database(action: SqlPersistT[T.Any]) -> WriterT[T.List[str], WriterT, T.Any]:  #58 (line in Coconut source)
-    return _coconut_tail_call_of(T.cast(T.Any, WriterT).__lift__)(  #58 (line in Coconut source)
-        lift(action))  #59 (line in Coconut source)
+def _in_database(  #58 (line in Coconut source)
+    action: SqlPersistT[T.Any]  #59 (line in Coconut source)
+    ) -> WriterT[T.List[str], WriterT, T.Any]:  #60 (line in Coconut source)
+    return _coconut_tail_call_of(T.cast(T.Any, WriterT).__lift__)(  #60 (line in Coconut source)
+        lift(action))  #61 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_database)  #58 (line in Coconut source)
 
 
-@_coconut_tco  #63 (line in Coconut source)
-def migrateModels(entities: _coconut.typing.Sequence[type]) -> Migration:  #63 (line in Coconut source)
+@_coconut_tco  #65 (line in Coconut source)
+def migrateModels(entities: _coconut.typing.Sequence[type]) -> Migration:  #65 (line in Coconut source)
     """
     migrateModels :: [EntityDef] -> Migration
     -- of several entities, with those that others refer to first
-    """  #67 (line in Coconut source)
-    return _coconut_tail_call_of(mapM_)(migrate, list(entities))  #68 (line in Coconut source)
+    """  #69 (line in Coconut source)
+    return _coconut_tail_call_of(mapM_)(migrate, list(entities))  #70 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(migrateModels)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(migrateModels)  #65 (line in Coconut source)
 
 
-@_coconut_tco  #71 (line in Coconut source)
-def reportError(err: str) -> Migration:  #71 (line in Coconut source)
+@_coconut_tco  #73 (line in Coconut source)
+def reportError(err: str) -> Migration:  #73 (line in Coconut source)
     """
     reportError :: Text -> Migration
-    """  #74 (line in Coconut source)
-    return _coconut_tail_call_of(reportErrors)([err,])  #75 (line in Coconut source)
+    """  #76 (line in Coconut source)
+    return _coconut_tail_call_of(reportErrors)([err,])  #77 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reportError)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reportError)  #73 (line in Coconut source)
 
 
-@_coconut_tco  #78 (line in Coconut source)
-def reportErrors(errs: T.List[str]) -> Migration:  #78 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
+def reportErrors(errs: T.List[str]) -> Migration:  #80 (line in Coconut source)
     """
     reportErrors :: [Text] -> Migration
-    """  #81 (line in Coconut source)
-    return _coconut_tail_call_of(tell)(errs)  #82 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    return _coconut_tail_call_of(tell)(errs)  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reportErrors)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reportErrors)  #80 (line in Coconut source)
 
 
-@_coconut_tco  #85 (line in Coconut source)
-def addMigration(unsafe: bool, sql: str) -> Migration:  #85 (line in Coconut source)
+@_coconut_tco  #87 (line in Coconut source)
+def addMigration(unsafe: bool, sql: str) -> Migration:  #87 (line in Coconut source)
     """
     addMigration :: Bool -> Sql -> Migration
     -- a statement of your own, and whether it could lose data
-    """  #89 (line in Coconut source)
-    return _coconut_tail_call_of(addMigrations)([(unsafe, sql),])  #90 (line in Coconut source)
+    """  #91 (line in Coconut source)
+    return _coconut_tail_call_of(addMigrations)([(unsafe, sql),])  #92 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addMigration)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addMigration)  #87 (line in Coconut source)
 
 
-@_coconut_tco  #93 (line in Coconut source)
-def addMigrations(statements: CautiousMigration) -> Migration:  #93 (line in Coconut source)
+@_coconut_tco  #95 (line in Coconut source)
+def addMigrations(statements: CautiousMigration) -> Migration:  #95 (line in Coconut source)
     """
     addMigrations :: CautiousMigration -> Migration
-    """  #96 (line in Coconut source)
-    return _coconut_tail_call_of(T.cast(T.Any, WriterT).__lift__)(tell(statements))  #97 (line in Coconut source)
+    """  #98 (line in Coconut source)
+    return _coconut_tail_call_of(T.cast(T.Any, WriterT).__lift__)(tell(statements))  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addMigrations)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addMigrations)  #95 (line in Coconut source)
 
 
-@_coconut_tco  #100 (line in Coconut source)
-def runSqlCommand(action: SqlPersistT[Unit]) -> Migration:  #100 (line in Coconut source)
+@_coconut_tco  #102 (line in Coconut source)
+def runSqlCommand(action: SqlPersistT[Unit]) -> Migration:  #102 (line in Coconut source)
     """
     runSqlCommand :: SqlPersistT IO () -> Migration
     -- does something to the database while the migration is being worked out
-    """  #104 (line in Coconut source)
-    return _coconut_tail_call_of(_in_database)(action)  #105 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    return _coconut_tail_call_of(_in_database)(action)  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSqlCommand)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSqlCommand)  #102 (line in Coconut source)
 
 
-@_coconut_tco  #108 (line in Coconut source)
-def parseMigration(  #108 (line in Coconut source)
-    migration: Migration  #109 (line in Coconut source)
-    ) -> SqlPersistT[Either[T.List[str], CautiousMigration]]:  #110 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def parseMigration(  #110 (line in Coconut source)
+    migration: Migration  #111 (line in Coconut source)
+    ) -> SqlPersistT[Either[T.List[str], CautiousMigration]]:  #112 (line in Coconut source)
     """
     parseMigration :: MonadIO m => Migration -> ReaderT SqlBackend m (Either [Text] CautiousMigration)
     -- what it would do, or the errors
-    """  #114 (line in Coconut source)
-    if TYPE_CHECKING:  #115 (line in Coconut source)
-        _coconut_lambda_0 = (  #116 (line in Coconut source)
-            lambda _coconut_lambda_arg_0: ([((  #115 (line in Coconut source)
-            Left(errs) if errs else Right(statements))) for  #116 (line in Coconut source)
-            [errs, statements] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #115 (line in Coconut source)
-    else:  #115 (line in Coconut source)
-        @_coconut_tco  #115 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #115 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #115 (line in Coconut source)
-            _coconut_match_check_0 = False  #115 (line in Coconut source)
-            if TYPE_CHECKING:  #115 (line in Coconut source)
-                _coconut_match_set_name_errs = _coconut_sentinel  #115 (line in Coconut source)
-                _coconut_match_set_name_statements = _coconut_sentinel  #115 (line in Coconut source)
-                errs = _coconut_sentinel  #115 (line in Coconut source)
-                statements = _coconut_sentinel  #115 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #116 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    if TYPE_CHECKING:  #117 (line in Coconut source)
+        _coconut_lambda_0 = (  #118 (line in Coconut source)
+            lambda _coconut_lambda_arg_0: ([((  #117 (line in Coconut source)
+            Left(errs) if errs else Right(statements))) for  #118 (line in Coconut source)
+            [errs, statements] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #117 (line in Coconut source)
+    else:  #117 (line in Coconut source)
+        @_coconut_tco  #117 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #117 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #117 (line in Coconut source)
+            if TYPE_CHECKING:  #117 (line in Coconut source)
+                _coconut_match_set_name_errs = _coconut_sentinel  #117 (line in Coconut source)
+                _coconut_match_set_name_statements = _coconut_sentinel  #117 (line in Coconut source)
+                errs = _coconut_sentinel  #117 (line in Coconut source)
+                statements = _coconut_sentinel  #117 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #118 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #115 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #115 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #115 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #115 (line in Coconut source)
-                    _coconut_match_set_name_errs = _coconut_match_temp_0[0]  #115 (line in Coconut source)
-                    _coconut_match_set_name_statements = _coconut_match_temp_0[1]  #115 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #115 (line in Coconut source)
-                        _coconut_match_check_0 = True  #115 (line in Coconut source)
-            if _coconut_match_check_0:  #115 (line in Coconut source)
-                errs = _coconut_match_set_name_errs  #115 (line in Coconut source)
-                statements = _coconut_match_set_name_statements  #115 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #115 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_in_reader(runWriterT(execWriterT(migration))).__fmap__(def ((errs, statements)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #115 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #115 (line in Coconut source)
-                raise _coconut_FunctionMatchError('_in_reader(runWriterT(execWriterT(migration))).__fmap__(def ((errs, statements)) => (', _coconut_match_args, _coconut_match_kwargs)  #115 (line in Coconut source)
-            if errs:  #116 (line in Coconut source)
-                return _coconut_tail_call_of(Left)(errs)  #116 (line in Coconut source)
-            return _coconut_tail_call_of(Right)(statements)  #116 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #117 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #117 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((errs, statements))', _coconut_match_args, _coconut_match_kwargs)  #117 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #117 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #117 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((errs, statements))', _coconut_match_args, _coconut_match_kwargs)  #117 (line in Coconut source)
+            _coconut_match_set_name_errs = _coconut_match_temp_0[0]  #117 (line in Coconut source)
+            _coconut_match_set_name_statements = _coconut_match_temp_0[1]  #117 (line in Coconut source)
+            if _coconut_match_kwargs:  #117 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((errs, statements))', _coconut_match_args, _coconut_match_kwargs)  #117 (line in Coconut source)
+            errs = _coconut_match_set_name_errs  #117 (line in Coconut source)
+            statements = _coconut_match_set_name_statements  #117 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #117 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((errs, statements))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #117 (line in Coconut source)
+            if errs:  #118 (line in Coconut source)
+                return _coconut_tail_call_of(Left)(errs)  #118 (line in Coconut source)
+            return _coconut_tail_call_of(Right)(statements)  #118 (line in Coconut source)
 
-    return _coconut_tail_call_of(_in_reader(runWriterT(execWriterT(migration))).__fmap__)(((lambda _coconut_lambda_arg_0: ([((  #115 (line in Coconut source)
-        Left(errs) if errs else Right(statements))) for  #116 (line in Coconut source)
-        [errs, statements] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))  #115 (line in Coconut source)
+    return _coconut_tail_call_of(_in_reader(runWriterT(execWriterT(migration))).__fmap__)(((lambda _coconut_lambda_arg_0: ([((  #117 (line in Coconut source)
+        Left(errs) if errs else Right(statements))) for  #118 (line in Coconut source)
+        [errs, statements] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseMigration)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseMigration)  #110 (line in Coconut source)
 
 
-@_coconut_tco  #120 (line in Coconut source)
-def _in_reader(m: T.Any) -> SqlPersistT[T.Any]:  #120 (line in Coconut source)
-    from prelude.Control.Monad.Trans.Reader import asReaderT  #121 (line in Coconut source)
-    return _coconut_tail_call_of(asReaderT)(m)  #122 (line in Coconut source)
+@_coconut_tco  #122 (line in Coconut source)
+def _in_reader(m: T.Any) -> SqlPersistT[T.Any]:  #122 (line in Coconut source)
+    from prelude.Control.Monad.Trans.Reader import asReaderT  #123 (line in Coconut source)
+    return _coconut_tail_call_of(asReaderT)(m)  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_reader)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_reader)  #122 (line in Coconut source)
 
 
-@_coconut_tco  #125 (line in Coconut source)
-def _statements(migration: Migration) -> SqlPersistT[CautiousMigration]:  #125 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #126 (line in Coconut source)
-        if TYPE_CHECKING:  #126 (line in Coconut source)
-            _ = result = statements = _coconut.typing.cast(_coconut.typing.Any, None)  #126 (line in Coconut source)
-        else:  #126 (line in Coconut source)
-            try: _ = _coconut_lambda_locals_0['_'] if '_' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #126 (line in Coconut source)
-            except _coconut.NameError: pass  #126 (line in Coconut source)
-            try: result = _coconut_lambda_locals_0['result'] if 'result' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #126 (line in Coconut source)
-            except _coconut.NameError: pass  #126 (line in Coconut source)
-            try: statements = _coconut_lambda_locals_0['statements'] if 'statements' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[2]()  #126 (line in Coconut source)
-            except _coconut.NameError: pass  #126 (line in Coconut source)
-        if TYPE_CHECKING:  #126 (line in Coconut source)
-            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(not sql.startswith("CREATe ")) for [_coconut_wildcard, sql] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #131 (line in Coconut source)
-        else:  #126 (line in Coconut source)
-            @_coconut_match_params('1 _coconut_match_arg_0')  #126 (line in Coconut source)
-            def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #126 (line in Coconut source)
-                _coconut_match_check_1 = False  #126 (line in Coconut source)
-                if TYPE_CHECKING:  #126 (line in Coconut source)
-                    _coconut_match_set_name_sql = _coconut_sentinel  #126 (line in Coconut source)
-                    sql = _coconut_sentinel  #126 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #131 (line in Coconut source)
+@_coconut_tco  #127 (line in Coconut source)
+def _statements(migration: Migration) -> SqlPersistT[CautiousMigration]:  #127 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #128 (line in Coconut source)
+        if TYPE_CHECKING:  #128 (line in Coconut source)
+            _ = result = statements = _coconut.typing.cast(_coconut.typing.Any, None)  #128 (line in Coconut source)
+        else:  #128 (line in Coconut source)
+            try: _ = _coconut_lambda_locals_0['_'] if '_' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #128 (line in Coconut source)
+            except _coconut.NameError: pass  #128 (line in Coconut source)
+            try: result = _coconut_lambda_locals_0['result'] if 'result' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #128 (line in Coconut source)
+            except _coconut.NameError: pass  #128 (line in Coconut source)
+            try: statements = _coconut_lambda_locals_0['statements'] if 'statements' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[2]()  #128 (line in Coconut source)
+            except _coconut.NameError: pass  #128 (line in Coconut source)
+        if TYPE_CHECKING:  #128 (line in Coconut source)
+            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(not sql.startswith("CREATe ")) for [_coconut_wildcard, sql] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #133 (line in Coconut source)
+        else:  #128 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #128 (line in Coconut source)
+            def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #128 (line in Coconut source)
+                if TYPE_CHECKING:  #128 (line in Coconut source)
+                    _coconut_match_set_name_sql = _coconut_sentinel  #128 (line in Coconut source)
+                    sql = _coconut_sentinel  #128 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #133 (line in Coconut source)
 
-                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #126 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #126 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_args[0]  #126 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #126 (line in Coconut source)
-                        _coconut_match_set_name_sql = _coconut_match_temp_1[1]  #126 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #126 (line in Coconut source)
-                            _coconut_match_check_1 = True  #126 (line in Coconut source)
-                if _coconut_match_check_1:  #126 (line in Coconut source)
-                    sql = _coconut_match_set_name_sql  #126 (line in Coconut source)
-                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #126 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'statements, key=(def ((_, sql)) => not sql.startswith("CREATe "))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #126 (line in Coconut source)
-                if _coconut_match_check_1 is False:  #126 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('statements, key=(def ((_, sql)) => not sql.startswith("CREATe "))', _coconut_match_args, _coconut_match_kwargs)  #126 (line in Coconut source)
-                return not sql.startswith("CREATe ")  #131 (line in Coconut source)
+                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #128 (line in Coconut source)
+                if not (_coconut_match_args_len == 1):  #128 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((_, sql))', _coconut_match_args, _coconut_match_kwargs)  #128 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0]  #128 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2)):  #128 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((_, sql))', _coconut_match_args, _coconut_match_kwargs)  #128 (line in Coconut source)
+                _coconut_match_set_name_sql = _coconut_match_temp_1[1]  #128 (line in Coconut source)
+                if _coconut_match_kwargs:  #128 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((_, sql))', _coconut_match_args, _coconut_match_kwargs)  #128 (line in Coconut source)
+                sql = _coconut_match_set_name_sql  #128 (line in Coconut source)
+                if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #128 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((_, sql))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #128 (line in Coconut source)
+                return not sql.startswith("CREATe ")  #133 (line in Coconut source)
 
-        return _coconut_lambda_1  #126 (line in Coconut source)
-    return _coconut_tail_call_of(parseMigration(migration).__bind__)(lambda result: withBackend(lambda _: either(  #126 (line in Coconut source)
-        lambda errs: throwIO(ValueError("\n".join(errs))),  #127 (line in Coconut source)
-        lambda statements: IO.__pure__(sorted(  #130 (line in Coconut source)
-            statements, key=(((lambda _coconut_lambda_arg_0: ([(not sql.startswith("CREATe ")) for [_coconut_wildcard, sql] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: _, lambda: result, lambda: statements, ))))))), result)))  #131 (line in Coconut source)
+        return _coconut_lambda_1  #128 (line in Coconut source)
+    return _coconut_tail_call_of(parseMigration(migration).__bind__)(lambda result: withBackend(lambda _: either(  #128 (line in Coconut source)
+        lambda errs: throwIO(ValueError("\n".join(errs))),  #129 (line in Coconut source)
+        lambda statements: IO.__pure__(sorted(  #132 (line in Coconut source)
+            statements, key=(((lambda _coconut_lambda_arg_0: ([(not sql.startswith("CREATe ")) for [_coconut_wildcard, sql] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: _, lambda: result, lambda: statements, ))))))), result)))  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_statements)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_statements)  #127 (line in Coconut source)
 
 
-@_coconut_tco  #137 (line in Coconut source)
-def getMigration(migration: Migration) -> SqlPersistT[T.List[str]]:  #137 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
+def getMigration(migration: Migration) -> SqlPersistT[T.List[str]]:  #139 (line in Coconut source)
     """
     getMigration :: MonadIO m => Migration -> ReaderT SqlBackend m [Sql]
     -- the statements that it would run
-    """  #141 (line in Coconut source)
-    return _coconut_tail_call_of(_statements(migration).__fmap__)(lambda statements: [sql for _, sql in statements])  #142 (line in Coconut source)
+    """  #143 (line in Coconut source)
+    return _coconut_tail_call_of(_statements(migration).__fmap__)(lambda statements: [sql for _, sql in statements])  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getMigration)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getMigration)  #139 (line in Coconut source)
 
 
-@_coconut_tco  #145 (line in Coconut source)
-def showMigration(migration: Migration) -> SqlPersistT[T.List[str]]:  #145 (line in Coconut source)
+@_coconut_tco  #147 (line in Coconut source)
+def showMigration(migration: Migration) -> SqlPersistT[T.List[str]]:  #147 (line in Coconut source)
     """
     showMigration :: MonadIO m => Migration -> ReaderT SqlBackend m [Text]
-    """  #148 (line in Coconut source)
-    return _coconut_tail_call_of(getMigration(migration).__fmap__)(lambda statements: [sql + ";" for sql in statements])  #149 (line in Coconut source)
+    """  #150 (line in Coconut source)
+    return _coconut_tail_call_of(getMigration(migration).__fmap__)(lambda statements: [sql + ";" for sql in statements])  #151 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showMigration)  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showMigration)  #147 (line in Coconut source)
 
 
-@do  #152 (line in Coconut source)
-async def printMigration(migration: Migration) -> SqlPersistT[Unit]:  #153 (line in Coconut source)
+@do  #154 (line in Coconut source)
+async def printMigration(migration: Migration) -> SqlPersistT[Unit]:  #155 (line in Coconut source)
     """
     printMigration :: MonadIO m => Migration -> ReaderT SqlBackend m ()
-    """  #156 (line in Coconut source)
-    statements = await showMigration(migration)  #157 (line in Coconut source)
-    return withBackend(lambda _: putStr("".join((sql + "\n" for sql in statements))))  #158 (line in Coconut source)
+    """  #158 (line in Coconut source)
+    statements = await showMigration(migration)  #159 (line in Coconut source)
+    return withBackend(lambda _: putStr("".join((sql + "\n" for sql in statements))))  #160 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(printMigration)  #152 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(printMigration)  #154 (line in Coconut source)
 
 
-@do  #161 (line in Coconut source)
-async def _run(  #162 (line in Coconut source)
-    migration: Migration,  #163 (line in Coconut source)
-    unsafe: bool,  #164 (line in Coconut source)
-    quiet: bool  #165 (line in Coconut source)
-    ) -> SqlPersistT[T.List[str]]:  #166 (line in Coconut source)
-    found = await _statements(migration)  #167 (line in Coconut source)
-    if not unsafe and any((is_unsafe for is_unsafe, _ in found)):  #168 (line in Coconut source)
-        return withBackend(lambda _: throwIO(PersistUnsafeMigrationException(found)))  #169 (line in Coconut source)
-    statements = [sql for _, sql in found]  #170 (line in Coconut source)
-    await mapM_((lambda sql: _migrate_one(sql, quiet)), statements)  #171 (line in Coconut source)
-    return withBackend(lambda _: IO.__pure__(statements))  #172 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #161 (line in Coconut source)
-
-
-@do  #175 (line in Coconut source)
-async def _migrate_one(sql: str, quiet: bool) -> SqlPersistT[Unit]:  #176 (line in Coconut source)
-    if not quiet:  #177 (line in Coconut source)
-        await withBackend(lambda _: hPutStrLn(stderr, "Migrating: " + sql))  #178 (line in Coconut source)
-    return rawExecute(sql, [])  #179 (line in Coconut source)
+@do  #163 (line in Coconut source)
+async def _run(  #164 (line in Coconut source)
+    migration: Migration,  #165 (line in Coconut source)
+    unsafe: bool,  #166 (line in Coconut source)
+    quiet: bool  #167 (line in Coconut source)
+    ) -> SqlPersistT[T.List[str]]:  #168 (line in Coconut source)
+    found = await _statements(migration)  #169 (line in Coconut source)
+    if not unsafe and any((is_unsafe for is_unsafe, _ in found)):  #170 (line in Coconut source)
+        return withBackend(lambda _: throwIO(PersistUnsafeMigrationException(found)))  #171 (line in Coconut source)
+    statements = [sql for _, sql in found]  #172 (line in Coconut source)
+    await mapM_((lambda sql: _migrate_one(sql, quiet)), statements)  #173 (line in Coconut source)
+    return withBackend(lambda _: IO.__pure__(statements))  #174 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_migrate_one)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #163 (line in Coconut source)
 
 
-@_coconut_tco  #182 (line in Coconut source)
-def runMigration(migration: Migration) -> SqlPersistT[Unit]:  #182 (line in Coconut source)
+@do  #177 (line in Coconut source)
+async def _migrate_one(sql: str, quiet: bool) -> SqlPersistT[Unit]:  #178 (line in Coconut source)
+    if not quiet:  #179 (line in Coconut source)
+        await withBackend(lambda _: hPutStrLn(stderr, "Migrating: " + sql))  #180 (line in Coconut source)
+    return rawExecute(sql, [])  #181 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_migrate_one)  #177 (line in Coconut source)
+
+
+@_coconut_tco  #184 (line in Coconut source)
+def runMigration(migration: Migration) -> SqlPersistT[Unit]:  #184 (line in Coconut source)
     """
     runMigration :: MonadIO m => Migration -> ReaderT SqlBackend m ()
     -- says what it does on stderr. If any of it could lose data, it's a
     --  PersistUnsafeMigrationException instead, and nothing is done
-    """  #187 (line in Coconut source)
-    return _coconut_tail_call_of(_run(migration, False, False).__fmap__)(const(()))  #188 (line in Coconut source)
+    """  #189 (line in Coconut source)
+    return _coconut_tail_call_of(_run(migration, False, False).__fmap__)(const(()))  #190 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runMigration)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runMigration)  #184 (line in Coconut source)
 
 
-@_coconut_tco  #191 (line in Coconut source)
-def runMigrationQuiet(migration: Migration) -> SqlPersistT[T.List[str]]:  #191 (line in Coconut source)
+@_coconut_tco  #193 (line in Coconut source)
+def runMigrationQuiet(migration: Migration) -> SqlPersistT[T.List[str]]:  #193 (line in Coconut source)
     """
     runMigrationQuiet :: MonadIO m => Migration -> ReaderT SqlBackend m [Text]
     -- gives the statements, rather than writing them
-    """  #195 (line in Coconut source)
-    return _coconut_tail_call_of(_run)(migration, False, True)  #196 (line in Coconut source)
+    """  #197 (line in Coconut source)
+    return _coconut_tail_call_of(_run)(migration, False, True)  #198 (line in Coconut source)
 
 
 #: runMigrationSilent :: MonadUnliftIO m => Migration -> ReaderT SqlBackend m [Text]
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runMigrationQuiet)  #191 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runMigrationQuiet)  #193 (line in Coconut source)
 
 
-runMigrationSilent = runMigrationQuiet  #200 (line in Coconut source)
+runMigrationSilent = runMigrationQuiet  #202 (line in Coconut source)
 
 
-@_coconut_tco  #203 (line in Coconut source)
-def runMigrationUnsafe(migration: Migration) -> SqlPersistT[Unit]:  #203 (line in Coconut source)
+@_coconut_tco  #205 (line in Coconut source)
+def runMigrationUnsafe(migration: Migration) -> SqlPersistT[Unit]:  #205 (line in Coconut source)
     """
     runMigrationUnsafe :: MonadIO m => Migration -> ReaderT SqlBackend m ()
     -- even if it loses data
-    """  #207 (line in Coconut source)
-    return _coconut_tail_call_of(_run(migration, True, False).__fmap__)(const(()))  #208 (line in Coconut source)
+    """  #209 (line in Coconut source)
+    return _coconut_tail_call_of(_run(migration, True, False).__fmap__)(const(()))  #210 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runMigrationUnsafe)  #203 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runMigrationUnsafe)  #205 (line in Coconut source)
 
 
-@_coconut_tco  #211 (line in Coconut source)
-def runMigrationUnsafeQuiet(migration: Migration) -> SqlPersistT[T.List[str]]:  #211 (line in Coconut source)
+@_coconut_tco  #213 (line in Coconut source)
+def runMigrationUnsafeQuiet(migration: Migration) -> SqlPersistT[T.List[str]]:  #213 (line in Coconut source)
     """
     runMigrationUnsafeQuiet :: MonadIO m => Migration -> ReaderT SqlBackend m [Text]
-    """  #214 (line in Coconut source)
-    return _coconut_tail_call_of(_run)(migration, True, True)  #215 (line in Coconut source)
+    """  #216 (line in Coconut source)
+    return _coconut_tail_call_of(_run)(migration, True, True)  #217 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runMigrationUnsafeQuiet)  #211 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runMigrationUnsafeQuiet)  #213 (line in Coconut source)
 
 
-__all__ = [  #218 (line in Coconut source)
-    "PersistUnsafeMigrationException",  #219 (line in Coconut source)
-    "migrate",  #220 (line in Coconut source)
-    "migrateModels",  #221 (line in Coconut source)
-    "reportError",  #222 (line in Coconut source)
-    "reportErrors",  #223 (line in Coconut source)
-    "addMigration",  #224 (line in Coconut source)
-    "addMigrations",  #225 (line in Coconut source)
-    "runSqlCommand",  #226 (line in Coconut source)
-    "parseMigration",  #227 (line in Coconut source)
-    "getMigration",  #228 (line in Coconut source)
-    "showMigration",  #229 (line in Coconut source)
-    "printMigration",  #230 (line in Coconut source)
-    "runMigration",  #231 (line in Coconut source)
-    "runMigrationQuiet",  #232 (line in Coconut source)
-    "runMigrationSilent",  #233 (line in Coconut source)
-    "runMigrationUnsafe",  #234 (line in Coconut source)
-    "runMigrationUnsafeQuiet",  #235 (line in Coconut source)
-    "Migration"]  #236 (line in Coconut source)
+__all__ = [  #220 (line in Coconut source)
+    "PersistUnsafeMigrationException",  #221 (line in Coconut source)
+    "migrate",  #222 (line in Coconut source)
+    "migrateModels",  #223 (line in Coconut source)
+    "reportError",  #224 (line in Coconut source)
+    "reportErrors",  #225 (line in Coconut source)
+    "addMigration",  #226 (line in Coconut source)
+    "addMigrations",  #227 (line in Coconut source)
+    "runSqlCommand",  #228 (line in Coconut source)
+    "parseMigration",  #229 (line in Coconut source)
+    "getMigration",  #230 (line in Coconut source)
+    "showMigration",  #231 (line in Coconut source)
+    "printMigration",  #232 (line in Coconut source)
+    "runMigration",  #233 (line in Coconut source)
+    "runMigrationQuiet",  #234 (line in Coconut source)
+    "runMigrationSilent",  #235 (line in Coconut source)
+    "runMigrationUnsafe",  #236 (line in Coconut source)
+    "runMigrationUnsafeQuiet",  #237 (line in Coconut source)
+    "Migration"]  #238 (line in Coconut source)

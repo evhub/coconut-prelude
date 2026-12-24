@@ -221,7 +221,9 @@ def _options[A](options: Parser[A]) -> IO[A] =
 
 
 def defaultMultiMainRender(
-    render: QDiagram -> IO[Unit], opts: DiagramMultiOpts, ds: T.Mapping[str, QDiagram] | (str; QDiagram)$[]
+    render: QDiagram -> IO[Unit],
+    opts: DiagramMultiOpts,
+    ds: T.Mapping[str, QDiagram] | (str; QDiagram)$[],
 ) -> IO[Unit]:
     """
     defaultMultiMainRender :: Mainable d => (MainOpts d, DiagramMultiOpts) -> [(String, d)] -> IO ()
@@ -259,7 +261,11 @@ def defaultAnimMainRender[O](
     digits = len(str(len(frames)))
     return forM_(
         enumerate(frames, 1),
-        (def ((i, d),) => render(setL(out, addExtension(f"{base}{i:0{digits}}", extension), opts), d)),
+        (
+            def ((i, d),) => render(
+                setL(out, addExtension(f"{base}{i:0{digits}}", extension), opts), d
+            )
+        ),
     )
 
 
@@ -287,9 +293,23 @@ case def _draw[O]:
         extra: T.Any,
         d: T.Any,
     ) -> IO[Unit]
-    case(render, out, opts, extra, m `isinstance` IO) = m.__bind__(_draw$(render, out, opts, extra))
-    case(render, _, opts, class DiagramMultiOpts() as extra, ds) = defaultMultiMainRender(render$(opts), extra, ds)
-    case(render, out, opts, class DiagramAnimOpts() as extra, a) = defaultAnimMainRender(render, out, opts, extra, a)
+    case(render, out, opts, extra, m `isinstance` IO) = m.__bind__(
+        _draw$(render, out, opts, extra)
+    )
+    case(
+        render,
+        _,
+        opts,
+        class DiagramMultiOpts() as extra,
+        ds,
+    ) = defaultMultiMainRender(render$(opts), extra, ds)
+    case(
+        render,
+        out,
+        opts,
+        class DiagramAnimOpts() as extra,
+        a,
+    ) = defaultAnimMainRender(render, out, opts, extra, a)
     case(render, _, opts, _, d) = render(opts, d)
 
 
@@ -305,7 +325,9 @@ case def mainWithRender[O]:
         render: (O, QDiagram) -> IO[Unit],
         d: T.Any,
     ) -> IO[Unit]
-    case(options, out, render, m `isinstance` IO) = m.__bind__(mainWithRender$(options, out, render))
+    case(options, out, render, m `isinstance` IO) = m.__bind__(
+        mainWithRender$(options, out, render)
+    )
     case(options, out, render, func if _inspect.isfunction(func)):
         result = unalias(T.get_type_hints(func).get("return"))
         return _options(liftA3((,), options, _extra(result), parser(func))).__bind__(

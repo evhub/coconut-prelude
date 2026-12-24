@@ -187,7 +187,11 @@ async def _render(p: PieChart, size: RectSize) -> BackendProgram[PickFn[T.Any]]:
         for part in scan((+), (item.value for item in p.data_), 0.0)
     ] if total else []
     await mapM_(
-        (def ((start, end, color, item)) => _slice(p, middle, radius, start, end, color, item)),
+        (
+            def ((start, end, color, item)) => _slice(
+                p, middle, radius, start, end, color, item
+            )
+        ),
         list(zip(angles, angles[1:], p.colors, p.data_)),
     )
     return pure(nullPickFn)

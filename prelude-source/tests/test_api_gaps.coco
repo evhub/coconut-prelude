@@ -217,7 +217,9 @@ def test_bits_additions() -> None:
 def test_mtl_reexports() -> None:
     from prelude import return_
     assert StateT is not None and ReaderT is not None and WriterT is not None
-    assert runWriter(mapWriter((def ((a, w)) => (a, w + ["!"])), tell(["a"]))) == ((), ["a", "!"])
+    assert runWriter(mapWriter((def ((a, w)) => (a, w + ["!"])), tell(["a"]))) == (
+        (), ["a", "!"]
+    )
     assert callable(runStateT) and callable(evalStateT) and callable(execStateT)
     assert callable(runReaderT) and callable(runWriterT)
     assert return_ is not None and mempty is not None

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x55ea2b40
+# __coconut_hash__ = 0xc91ce229
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Hakyll/Core/Metadata.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -148,7 +148,7 @@ if TYPE_CHECKING:  #26 (line in Coconut source)
 
 else:  #26 (line in Coconut source)
     @_coconut_tco  #26 (line in Coconut source)
-    @_coconut_match_params('1 value', {"value": 'Value', "return": 'Maybe[str]'})  #27 (line in Coconut source)
+    @_coconut_match_params('1 value', {"value": 'Value', "return": 'Maybe[str]'})  #26 (line in Coconut source)
     def _to_string(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #26 (line in Coconut source)
 
         _coconut_match_check_0 = False  # type: _coconut.bool  #26 (line in Coconut source)
@@ -208,7 +208,7 @@ else:  #26 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #26 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _to_string:', _coconut_match_args, _coconut_match_kwargs)  #26 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _to_string', _coconut_match_args, _coconut_match_kwargs)  #26 (line in Coconut source)
 
 
 
@@ -256,16 +256,16 @@ if TYPE_CHECKING:  #56 (line in Coconut source)
             return method(_coconut_case_example_0, name)(*_coconut_case_args_0)  #59 (line in Coconut source)
         _coconut_case_args_1 = args  #60 (line in Coconut source)
         _coconut_case_example_1 = example  #60 (line in Coconut source)
-        if (defines)(_coconut_case_example_1, "__lift__"):  #60 (line in Coconut source)
-            return method(_coconut_case_example_1, "__lift__")(  #60 (line in Coconut source)
-                _method(name, *_coconut_case_args_1))  #61 (line in Coconut source)
-        _coconut_case_example_2 = _coconut_sentinel  #63 (line in Coconut source)
-        return noInstance("MonadMetadata", _coconut_case_example_2)  #63 (line in Coconut source)
+        if (defines)(_coconut_case_example_1, "__lift__"):  #63 (line in Coconut source)
+            return method(_coconut_case_example_1, "__lift__")(  #64 (line in Coconut source)
+                _method(name, *_coconut_case_args_1))  #65 (line in Coconut source)
+        _coconut_case_example_2 = _coconut_sentinel  #67 (line in Coconut source)
+        return noInstance("MonadMetadata", _coconut_case_example_2)  #67 (line in Coconut source)
 
 
 else:  #56 (line in Coconut source)
     @_coconut_tco  #56 (line in Coconut source)
-    @_coconut_match_params('0 name, args, example', {"name": 'str', "args": 'T.Any', "example": 'T.Any', "return": 'T.Any'})  #57 (line in Coconut source)
+    @_coconut_match_params('0 name, args, example', {"name": 'str', "args": 'T.Any', "example": 'T.Any', "return": 'T.Any'})  #56 (line in Coconut source)
     def _metadata_at(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #56 (line in Coconut source)
         """A method of MonadMetadata, for the monad of an example."""  #56 (line in Coconut source)
 
@@ -310,126 +310,126 @@ else:  #56 (line in Coconut source)
                 name = _coconut_match_set_name_name  #60 (line in Coconut source)
                 args = _coconut_match_set_name_args  #60 (line in Coconut source)
                 example = _coconut_match_set_name_example  #60 (line in Coconut source)
-                if (defines)(example, "__lift__"):  #60 (line in Coconut source)
+                if (defines)(example, "__lift__"):  #63 (line in Coconut source)
 
-                    return _coconut_tail_call_of(method(example, "__lift__"))(  #60 (line in Coconut source)
-                        _method(name, *args))  #61 (line in Coconut source)
-                else:  #60 (line in Coconut source)
+                    return _coconut_tail_call_of(method(example, "__lift__"))(  #64 (line in Coconut source)
+                        _method(name, *args))  #65 (line in Coconut source)
+                else:  #63 (line in Coconut source)
                     _coconut_match_check_1 = False  #60 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #63 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #63 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("example" in _coconut_match_kwargs)):  #63 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("example")  #63 (line in Coconut source)
-                _coconut_match_set_name_example = _coconut_match_temp_12  #63 (line in Coconut source)
-                if not _coconut_match_kwargs:  #63 (line in Coconut source)
-                    _coconut_match_check_1 = True  #63 (line in Coconut source)
-            if _coconut_match_check_1:  #63 (line in Coconut source)
-                example = _coconut_match_set_name_example  #63 (line in Coconut source)
+        if not _coconut_match_check_1:  #67 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #67 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("example" in _coconut_match_kwargs)):  #67 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("example")  #67 (line in Coconut source)
+                _coconut_match_set_name_example = _coconut_match_temp_12  #67 (line in Coconut source)
+                if not _coconut_match_kwargs:  #67 (line in Coconut source)
+                    _coconut_match_check_1 = True  #67 (line in Coconut source)
+            if _coconut_match_check_1:  #67 (line in Coconut source)
+                example = _coconut_match_set_name_example  #67 (line in Coconut source)
 
-                return _coconut_tail_call_of(noInstance)("MonadMetadata", example)  #63 (line in Coconut source)
+                return _coconut_tail_call_of(noInstance)("MonadMetadata", example)  #67 (line in Coconut source)
 
 
 
         if _coconut_match_check_1 is False:  #56 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _metadata_at:', _coconut_match_args, _coconut_match_kwargs)  #56 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _metadata_at', _coconut_match_args, _coconut_match_kwargs)  #56 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #66 (line in Coconut source)
-def _method(name: str, *args: T.Any) -> T.Any:  #66 (line in Coconut source)
-    return _coconut_tail_call_of(ByType)(  #66 (line in Coconut source)
-        name.strip("_"), _coconut_partial(_metadata_at, name, args))  #67 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def _method(name: str, *args: T.Any) -> T.Any:  #70 (line in Coconut source)
+    return _coconut_tail_call_of(ByType)(  #70 (line in Coconut source)
+        name.strip("_"), _coconut_partial(_metadata_at, name, args))  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_method)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_method)  #70 (line in Coconut source)
 
 
-@_coconut_tco  #71 (line in Coconut source)
-def getMetadata(identifier: _coconut.typing.Union[Identifier, str]) -> T.Any:  #71 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
+def getMetadata(identifier: _coconut.typing.Union[Identifier, str]) -> T.Any:  #75 (line in Coconut source)
     """
     getMetadata :: MonadMetadata m => Identifier -> m Metadata
     -- in a Compiler or in Rules, or a monad with a static __getMetadata__ method
-    """  #75 (line in Coconut source)
-    return _coconut_tail_call_of(_method)("__getMetadata__", asIdentifier(identifier))  #76 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return _coconut_tail_call_of(_method)("__getMetadata__", asIdentifier(identifier))  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getMetadata)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getMetadata)  #75 (line in Coconut source)
 
 
-@_coconut_tco  #79 (line in Coconut source)
-def getMatches(pattern: AnyPattern) -> T.Any:  #79 (line in Coconut source)
+@_coconut_tco  #83 (line in Coconut source)
+def getMatches(pattern: AnyPattern) -> T.Any:  #83 (line in Coconut source)
     """
     getMatches :: MonadMetadata m => Pattern -> m [Identifier]
     -- (with __getMatches__)
-    """  #83 (line in Coconut source)
-    return _coconut_tail_call_of(_method)("__getMatches__", asPattern(pattern))  #84 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return _coconut_tail_call_of(_method)("__getMatches__", asPattern(pattern))  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getMatches)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getMatches)  #83 (line in Coconut source)
 
 
-@_coconut_tco  #87 (line in Coconut source)
-def getAllMetadata(pattern: AnyPattern) -> T.Any:  #87 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def getAllMetadata(pattern: AnyPattern) -> T.Any:  #91 (line in Coconut source)
     """
     getAllMetadata :: MonadMetadata m => Pattern -> m [(Identifier, Metadata)]
     -- (with __getAllMetadata__)
-    """  #91 (line in Coconut source)
-    return _coconut_tail_call_of(_method)("__getAllMetadata__", asPattern(pattern))  #92 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    return _coconut_tail_call_of(_method)("__getAllMetadata__", asPattern(pattern))  #96 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAllMetadata)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAllMetadata)  #91 (line in Coconut source)
 
 
-@_coconut_tco  #95 (line in Coconut source)
-def getMetadataField(identifier: _coconut.typing.Union[Identifier, str], key: str) -> T.Any:  #95 (line in Coconut source)
+@_coconut_tco  #99 (line in Coconut source)
+def getMetadataField(identifier: _coconut.typing.Union[Identifier, str], key: str) -> T.Any:  #99 (line in Coconut source)
     """
     getMetadataField :: MonadMetadata m => Identifier -> String -> m (Maybe String)
-    """  #98 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(_coconut_partial(lookupString, key), getMetadata(identifier))  #99 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(_coconut_partial(lookupString, key), getMetadata(identifier))  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getMetadataField)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getMetadataField)  #99 (line in Coconut source)
 
 
-@_coconut_tco  #102 (line in Coconut source)
-def getMetadataField_(identifier: _coconut.typing.Union[Identifier, str], key: str) -> T.Any:  #102 (line in Coconut source)
+@_coconut_tco  #106 (line in Coconut source)
+def getMetadataField_(identifier: _coconut.typing.Union[Identifier, str], key: str) -> T.Any:  #106 (line in Coconut source)
     """
     getMetadataField' :: (MonadFail m, MonadMetadata m) => Identifier -> String -> m String
     -- which fails if there isn't one
-    """  #106 (line in Coconut source)
-    return _coconut_tail_call_of(getMetadataField(identifier, key).__bind__)(_coconut_partial(maybe,  #107 (line in Coconut source)
-        fail(  #108 (line in Coconut source)
-            f"Hakyll.Core.Metadata.getMetadataField': Item {show(asIdentifier(identifier))} "  #109 (line in Coconut source)
-            + f"has no metadata field {show(key)}"),  #110 (line in Coconut source)
-        pure))  #112 (line in Coconut source)
+    """  #110 (line in Coconut source)
+    return _coconut_tail_call_of(getMetadataField(identifier, key).__bind__)(_coconut_partial(maybe,  #111 (line in Coconut source)
+        fail(  #112 (line in Coconut source)
+            f"Hakyll.Core.Metadata.getMetadataField': Item {show(asIdentifier(identifier))} "  #113 (line in Coconut source)
+            + f"has no metadata field {show(key)}"),  #114 (line in Coconut source)
+        pure))  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getMetadataField_)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getMetadataField_)  #106 (line in Coconut source)
 
 
-@_coconut_tco  #116 (line in Coconut source)
-def makePatternDependency(kind: DependencyKind, pattern: AnyPattern) -> T.Any:  #116 (line in Coconut source)
+@_coconut_tco  #120 (line in Coconut source)
+def makePatternDependency(kind: DependencyKind, pattern: AnyPattern) -> T.Any:  #120 (line in Coconut source)
     """
     makePatternDependency :: MonadMetadata m => DependencyKind -> Pattern -> m Dependency
-    """  #119 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(  #120 (line in Coconut source)
-        lambda found: DependsOn(  #121 (line in Coconut source)
-            kind, PatternDependency(asPattern(pattern), frozenset(found))),  #122 (line in Coconut source)
-        getMatches(pattern))  #124 (line in Coconut source)
+    """  #123 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(  #124 (line in Coconut source)
+        lambda found: DependsOn(  #125 (line in Coconut source)
+            kind, PatternDependency(asPattern(pattern), frozenset(found))),  #126 (line in Coconut source)
+        getMatches(pattern))  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makePatternDependency)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makePatternDependency)  #120 (line in Coconut source)
 
 
-__all__ = [  #128 (line in Coconut source)
-    "Metadata",  #129 (line in Coconut source)
-    "lookupString",  #130 (line in Coconut source)
-    "lookupStringList",  #131 (line in Coconut source)
-    "getMetadata",  #132 (line in Coconut source)
-    "getMatches",  #133 (line in Coconut source)
-    "getAllMetadata",  #134 (line in Coconut source)
-    "getMetadataField",  #135 (line in Coconut source)
-    "getMetadataField_",  #136 (line in Coconut source)
-    "makePatternDependency"]  #137 (line in Coconut source)
+__all__ = [  #132 (line in Coconut source)
+    "Metadata",  #133 (line in Coconut source)
+    "lookupString",  #134 (line in Coconut source)
+    "lookupStringList",  #135 (line in Coconut source)
+    "getMetadata",  #136 (line in Coconut source)
+    "getMatches",  #137 (line in Coconut source)
+    "getAllMetadata",  #138 (line in Coconut source)
+    "getMetadataField",  #139 (line in Coconut source)
+    "getMetadataField_",  #140 (line in Coconut source)
+    "makePatternDependency"]  #141 (line in Coconut source)

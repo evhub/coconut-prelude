@@ -65,7 +65,9 @@ def _want(at: int, text: str) -> (int; _Symbol) = (at, _Warn("Expected " + show(
 
 def _symbols(text: str) -> _Symbols:
     """All of a page's symbols."""
-    steps = unfold((def ((state, i)) => None if state is None else state(i)), (_text$(text), 0))
+    steps = unfold(
+        (def ((state, i)) => None if state is None else state(i)), (_text$(text), 0)
+    )
     return list(flatten(steps))
 
 
@@ -164,7 +166,9 @@ def _cdata(text: str, i: int) -> (_Symbols; _Next):
 # In a tag. What these states share is what ends a tag, or the part of it that they're in:
 
 
-def _missing_end(kind: int, i: int) -> (_Symbols; _Next) = ([_want(i, "?>" if kind == _XML else ">")], (None, i))
+def _missing_end(kind: int, i: int) -> (_Symbols; _Next) = (
+    [_want(i, "?>" if kind == _XML else ">")], (None, i)
+)
 
 
 def _end(text: str, kind: int, i: int) -> (_Symbols; _Next):
@@ -207,7 +211,10 @@ def _ending(text: str, kind: int, i: int) -> (_Symbols; _Next)?:
     return None if char else _missing_end(kind, i)
 
 
-def _after(before: _Symbols, step: (_Symbols; _Next)) -> (_Symbols; _Next) = ([*before, *step[0]], step[1])
+def _after(
+    before: _Symbols,
+    step: (_Symbols; _Next),
+) -> (_Symbols; _Next) = ([*before, *step[0]], step[1])
 
 
 def _tag_name(text: str, kind: int, i: int) -> (_Symbols; _Next):
@@ -412,7 +419,13 @@ def _comment_end_space(text: str, i: int) -> (_Symbols; _Next):
 # Entities:
 
 
-def _reference(text: str, resume: T.Any, in_attribute: bool, quote: str, i: int) -> (_Symbols; _Next):
+def _reference(
+    text: str,
+    resume: T.Any,
+    in_attribute: bool,
+    quote: str,
+    i: int,
+) -> (_Symbols; _Next):
     """After an &, in something that resume goes on with."""
     at, char = i - 1, text[i : i + 1]
     if not char or char in "\t\n\f <&" or char == quote:
@@ -442,7 +455,9 @@ def _reference(text: str, resume: T.Any, in_attribute: bool, quote: str, i: int)
 data _Reader(options: ParseOptions, symbols: _Symbols, position: int -> Tag[str][]):
     """What tags are made from; position gives the TagPosition for a place, if they're wanted."""
 
-    def at(self, i: int) -> (int; _Symbol?) = self.symbols[i] if i < len(self.symbols) else (0, None)
+    def at(self, i: int) -> (int; _Symbol?) = (
+        self.symbols[i] if i < len(self.symbols) else (0, None)
+    )
 
     def warning(self, at: int, text: str) -> T.List[Tag[str]] =
         [*self.position(at), TagWarning(text)] if self.options.optTagWarning else []
@@ -457,7 +472,11 @@ def _in_order(linked: _Linked) -> T.List[T.Any] = [
 
 
 def _characters(
-    reader: _Reader, i: int, in_attribute: bool, found: _Linked = (), warnings: _Linked = ()
+    reader: _Reader,
+    i: int,
+    in_attribute: bool,
+    found: _Linked = (),
+    warnings: _Linked = (),
 ) -> (str; T.List[Tag[str]]; int):
     """The text from here on, what's wrong in it, and where the symbol after it is."""
     at, symbol = reader.at(i)
@@ -488,7 +507,10 @@ def _characters(
 
 
 def _attributes(
-    reader: _Reader, i: int, found: _Linked = (), warnings: _Linked = ()
+    reader: _Reader,
+    i: int,
+    found: _Linked = (),
+    warnings: _Linked = (),
 ) -> (T.List[Attribute[str]]; T.List[Tag[str]]; int):
     _, symbol = reader.at(i)
     if symbol `isinstance` _AttName:

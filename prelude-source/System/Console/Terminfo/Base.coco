@@ -354,7 +354,11 @@ def _program(source: str) -> T.List[_Item]:
     return _items(tokens, 0, [])[0]
 
 
-def _items(tokens: T.List[(str; str)], at: int, done: T.List[_Item]) -> (T.List[_Item]; int):
+def _items(
+    tokens: T.List[(str; str)],
+    at: int,
+    done: T.List[_Item],
+) -> (T.List[_Item]; int):
     """The items up to the one that ends this part, and where that is."""
     if at >= len(tokens):
         return done, at
@@ -380,7 +384,9 @@ def _test(tokens: T.List[(str; str)], start: int) -> (_Item; int):
     return _Test(condition, then, [otherwise]), after
 
 
-def _control(tokens: T.List[(str; str)], at: int) -> str = tokens[at][1] if at < len(tokens) else ";"
+def _control(tokens: T.List[(str; str)], at: int) -> str = (
+    tokens[at][1] if at < len(tokens) else ";"
+)
 
 
 data _Machine(
@@ -393,7 +399,9 @@ data _Machine(
 
     def pop(self) -> (int; _Machine) = (
         # (an empty stack gives 0, as in ncurses)
-        (self.stack[-1], self._replace(stack=self.stack[:-1])) if self.stack else (0, self)
+        (self.stack[-1], self._replace(stack=self.stack[:-1]))
+        if self.stack
+        else (0, self)
     )
 
 

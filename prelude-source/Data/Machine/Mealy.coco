@@ -37,7 +37,11 @@ data Mealy[A, B](runMealy: A -> T.Any) from Monadic[B]:
         self.__fmap__(func), ()
     )
 
-    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Mealy[T.Any, T.Any] = Mealy(def (x) =>
+    def __dimap__(
+        self,
+        f: T.Any -> T.Any,
+        g: T.Any -> T.Any,
+    ) -> Mealy[T.Any, T.Any] = Mealy(def (x) =>
         y, rest=self.runMealy(f(x));
         (g(y), rest.__dimap__(f, g))
     )

@@ -217,7 +217,11 @@ def components(like: T.Any, names: str) -> T.Any =
         def get(v: T.Any) -> T.Any = like._of(v._component(name) for name in names)
 
         def put(v: T.Any, xs: T.Any) -> T.Any =
-            reduce((def (acc, (name, x)) => acc._with_component(name, x)), zip(names, xs._elements()), v)
+            reduce(
+                (def (acc, (name, x)) => acc._with_component(name, x)),
+                zip(names, xs._elements()),
+                v,
+            )
 
 
 __all__ = ["E", "Vector", "component", "components"]

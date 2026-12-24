@@ -200,11 +200,21 @@ def shakeAbbreviationsApply(opts: ShakeOptions, msg: str) -> str =
     """
     shakeAbbreviationsApply :: ShakeOptions -> String -> String
     """
-    _abbreviate(sorted(opts.shakeAbbreviations, key=(def ((long, _)) => -len(long))), msg)
+    _abbreviate(
+        sorted(opts.shakeAbbreviations, key=(def ((long, _)) => -len(long))), msg
+    )
 
 
 def _abbreviate(abbreviations: (str; str)[], msg: str) -> str =
-    _re.sub("|".join(_re.escape(long) for long, _ in abbreviations), (found => short[found[0]]), msg) if short else msg where:
+    (
+        _re.sub(
+            "|".join(_re.escape(long) for long, _ in abbreviations),
+            (found => short[found[0]]),
+            msg,
+        )
+        if short
+        else msg
+    ) where:
         short = dict(abbreviations)
 
 

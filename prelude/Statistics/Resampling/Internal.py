@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa13fae0a
+# __coconut_hash__ = 0x3a872ae0
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Statistics/Resampling/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -54,7 +54,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -344,7 +344,7 @@ if TYPE_CHECKING:  #51 (line in Coconut source)
         raise _coconut.NotImplementedError  #51 (line in Coconut source)
 else:  #51 (line in Coconut source)
     @_coconut_tco  #51 (line in Coconut source)
-    @_coconut_match_params('1 e, xs', {"e": 'Estimator', "xs": '_coconut.typing.Sequence[float]', "return": 'float'})  #54 (line in Coconut source)
+    @_coconut_match_params('1 e, xs', {"e": 'Estimator', "xs": '_coconut.typing.Sequence[float]', "return": 'float'})  #51 (line in Coconut source)
     def estimate(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #51 (line in Coconut source)
         """
     estimate :: Estimator -> Sample -> Double
@@ -440,7 +440,7 @@ else:  #51 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #51 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def estimate:', _coconut_match_args, _coconut_match_kwargs)  #51 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def estimate', _coconut_match_args, _coconut_match_kwargs)  #51 (line in Coconut source)
 
 
 
@@ -479,7 +479,7 @@ if TYPE_CHECKING:  #73 (line in Coconut source)
 
 else:  #73 (line in Coconut source)
     @_coconut_tco  #73 (line in Coconut source)
-    @_coconut_match_params('0 gen, n', {"gen": 'T.Any', "n": 'int', "return": 'T.Any'})  #74 (line in Coconut source)
+    @_coconut_match_params('0 gen, n', {"gen": 'T.Any', "n": 'int', "return": 'T.Any'})  #73 (line in Coconut source)
     def _indices(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #73 (line in Coconut source)
         """n numbers below n."""  #73 (line in Coconut source)
 
@@ -522,7 +522,7 @@ else:  #73 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #73 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _indices:', _coconut_match_args, _coconut_match_kwargs)  #73 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _indices', _coconut_match_args, _coconut_match_kwargs)  #73 (line in Coconut source)
 
 
 
@@ -562,311 +562,315 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(resampleST)  #99 (line in Cocon
 
 
 def resample(  #107 (line in Coconut source)
-    gen: Gen, ests: _coconut.typing.Sequence[Estimator], n: int, xs: _coconut.typing.Sequence[float]  #108 (line in Coconut source)
-    ) -> IO[T.List[(_coconut.typing.Tuple[Estimator, Bootstrap[Vector[float], float]])]]:  #109 (line in Coconut source)
+    gen: Gen,  #108 (line in Coconut source)
+    ests: _coconut.typing.Sequence[Estimator],  #109 (line in Coconut source)
+    n: int,  #110 (line in Coconut source)
+    xs: _coconut.typing.Sequence[float]  #111 (line in Coconut source)
+    ) -> IO[T.List[(_coconut.typing.Tuple[Estimator, Bootstrap[Vector[float], float]])]]:  #112 (line in Coconut source)
     """
     resample :: GenIO -> [Estimator] -> Int -> Vector Double -> IO [(Estimator, Bootstrap Vector Double)]
     -- the statistics of n samples, on as many threads as there are
     --  capabilities, each with its own generator
-    """  #114 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #115 (line in Coconut source)
-        if TYPE_CHECKING:  #115 (line in Coconut source)
-            gens = _coconut.typing.cast(_coconut.typing.Any, None)  #115 (line in Coconut source)
-        else:  #115 (line in Coconut source)
-            try: gens = _coconut_lambda_locals_0['gens'] if 'gens' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #115 (line in Coconut source)
-            except _coconut.NameError: pass  #115 (line in Coconut source)
-        if TYPE_CHECKING:  #115 (line in Coconut source)
-            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(_estimates(g, ests, m, xs)) for [g, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #119 (line in Coconut source)
-        else:  #115 (line in Coconut source)
-            @_coconut_tco  #115 (line in Coconut source)
-            @_coconut_match_params('1 _coconut_match_arg_0')  #115 (line in Coconut source)
-            def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #115 (line in Coconut source)
-                _coconut_match_check_2 = False  #115 (line in Coconut source)
-                if TYPE_CHECKING:  #115 (line in Coconut source)
-                    _coconut_match_set_name_g = _coconut_sentinel  #115 (line in Coconut source)
-                    _coconut_match_set_name_m = _coconut_sentinel  #115 (line in Coconut source)
-                    g = _coconut_sentinel  #115 (line in Coconut source)
-                    m = _coconut_sentinel  #115 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #119 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #118 (line in Coconut source)
+        if TYPE_CHECKING:  #118 (line in Coconut source)
+            gens = _coconut.typing.cast(_coconut.typing.Any, None)  #118 (line in Coconut source)
+        else:  #118 (line in Coconut source)
+            try: gens = _coconut_lambda_locals_0['gens'] if 'gens' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #118 (line in Coconut source)
+            except _coconut.NameError: pass  #118 (line in Coconut source)
+        if TYPE_CHECKING:  #118 (line in Coconut source)
+            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(_estimates(g, ests, m, xs)) for [g, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #123 (line in Coconut source)
+        else:  #118 (line in Coconut source)
+            @_coconut_tco  #118 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #118 (line in Coconut source)
+            def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #118 (line in Coconut source)
+                if TYPE_CHECKING:  #118 (line in Coconut source)
+                    _coconut_match_set_name_g = _coconut_sentinel  #118 (line in Coconut source)
+                    _coconut_match_set_name_m = _coconut_sentinel  #118 (line in Coconut source)
+                    g = _coconut_sentinel  #118 (line in Coconut source)
+                    m = _coconut_sentinel  #118 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #123 (line in Coconut source)
 
-                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #115 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #115 (line in Coconut source)
-                    _coconut_match_temp_19 = _coconut_match_args[0]  #115 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list) or _coconut.isinstance(_coconut_match_temp_19, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_19) == 2):  #115 (line in Coconut source)
-                        _coconut_match_set_name_g = _coconut_match_temp_19[0]  #115 (line in Coconut source)
-                        _coconut_match_set_name_m = _coconut_match_temp_19[1]  #115 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #115 (line in Coconut source)
-                            _coconut_match_check_2 = True  #115 (line in Coconut source)
-                if _coconut_match_check_2:  #115 (line in Coconut source)
-                    g = _coconut_match_set_name_g  #115 (line in Coconut source)
-                    m = _coconut_match_set_name_m  #115 (line in Coconut source)
-                if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_19, _coconut.str_like_types)):  #115 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'list(zip(gens, _balance(len(gens), n))), (def ((g, m)) => _estimates(g, ests, m, xs))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #115 (line in Coconut source)
-                if _coconut_match_check_2 is False:  #115 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('list(zip(gens, _balance(len(gens), n))), (def ((g, m)) => _estimates(g, ests, m, xs))', _coconut_match_args, _coconut_match_kwargs)  #115 (line in Coconut source)
-                return _coconut_tail_call_of(_estimates)(g, ests, m, xs)  #119 (line in Coconut source)
+                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #118 (line in Coconut source)
+                if not (_coconut_match_args_len == 1):  #118 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((g, m))', _coconut_match_args, _coconut_match_kwargs)  #118 (line in Coconut source)
+                _coconut_match_temp_19 = _coconut_match_args[0]  #118 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list) or _coconut.isinstance(_coconut_match_temp_19, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_19) == 2)):  #118 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((g, m))', _coconut_match_args, _coconut_match_kwargs)  #118 (line in Coconut source)
+                _coconut_match_set_name_g = _coconut_match_temp_19[0]  #118 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_match_temp_19[1]  #118 (line in Coconut source)
+                if _coconut_match_kwargs:  #118 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((g, m))', _coconut_match_args, _coconut_match_kwargs)  #118 (line in Coconut source)
+                g = _coconut_match_set_name_g  #118 (line in Coconut source)
+                m = _coconut_match_set_name_m  #118 (line in Coconut source)
+                if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_19, _coconut.str_like_types)):  #118 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((g, m))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #118 (line in Coconut source)
+                return _coconut_tail_call_of(_estimates)(g, ests, m, xs)  #123 (line in Coconut source)
 
-        return _coconut_lambda_1  #115 (line in Coconut source)
-    return (  #115 (line in Coconut source)
-        (fmap)(lambda rows: list(zip(ests, _bootstraps(ests, xs, (list)((flatten)(rows))))),  #121 (line in Coconut source)
-        (bind)(  #118 (line in Coconut source)
-        (bind)(getNumCapabilities, (lambda k: splitGen(k, gen))),  #117 (line in Coconut source)
-        (lambda gens: forConcurrently(  #118 (line in Coconut source)
-            list(zip(gens, _balance(len(gens), n))), (((lambda _coconut_lambda_arg_0: ([(_estimates(g, ests, m, xs)) for [g, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: gens, ))))))))))  #119 (line in Coconut source)
+        return _coconut_lambda_1  #118 (line in Coconut source)
+    return (  #118 (line in Coconut source)
+        (fmap)(lambda rows: list(zip(ests, _bootstraps(ests, xs, (list)((flatten)(rows))))),  #125 (line in Coconut source)
+        (bind)(  #121 (line in Coconut source)
+        (bind)(getNumCapabilities, (lambda k: splitGen(k, gen))),  #120 (line in Coconut source)
+        (lambda gens: forConcurrently(  #121 (line in Coconut source)
+            list(zip(gens, _balance(len(gens), n))),  #122 (line in Coconut source)
+            (((lambda _coconut_lambda_arg_0: ([(_estimates(g, ests, m, xs)) for [g, m] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: gens, ))))))))))  #123 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(resample)  #107 (line in Coconut source)
 
 
-def _balance(slices: int, n: int) -> T.List[int]:  #125 (line in Coconut source)
-    """n, as the sum of numbers that are as near to each other as they can be."""  #126 (line in Coconut source)
-    return [n // slices + (1 if i < n % slices else 0) for i in range(slices)]  #127 (line in Coconut source)
+def _balance(slices: int, n: int) -> T.List[int]:  #129 (line in Coconut source)
+    """n, as the sum of numbers that are as near to each other as they can be."""  #130 (line in Coconut source)
+    return [n // slices + (1 if i < n % slices else 0) for i in range(slices)]  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_balance)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_balance)  #129 (line in Coconut source)
 
 
-def splitGen(n: int, gen: Gen) -> IO[T.List[Gen]]:  #130 (line in Coconut source)
+def splitGen(n: int, gen: Gen) -> IO[T.List[Gen]]:  #134 (line in Coconut source)
     """
     splitGen :: Int -> GenIO -> IO [GenIO]
     -- n generators, of which gen is the first, and the others start from it
-    """  #134 (line in Coconut source)
-    return (fmap)(  #135 (line in Coconut source)
-        lambda gens: [gen, *gens][:n],  #136 (line in Coconut source)
-        mapM(lambda _: (bind)(uniformVector(gen, 256, Word32), initialize), range(n - 1)))  #135 (line in Coconut source)
+    """  #138 (line in Coconut source)
+    return (fmap)(  #139 (line in Coconut source)
+        lambda gens: [gen, *gens][:n],  #140 (line in Coconut source)
+        mapM(lambda _: (bind)(uniformVector(gen, 256, Word32), initialize), range(n - 1)))  #139 (line in Coconut source)
 
 
 # The jackknife, a statistic of a sample without each of its elements:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitGen)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitGen)  #134 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #143 (line in Coconut source)
-    @_coconut_tco  #143 (line in Coconut source)
-    def jackknife(e: Estimator, xs: _coconut.typing.Sequence[float]) -> Vector[float]:  #143 (line in Coconut source)
+if TYPE_CHECKING:  #147 (line in Coconut source)
+    @_coconut_tco  #147 (line in Coconut source)
+    def jackknife(e: Estimator, xs: _coconut.typing.Sequence[float]) -> Vector[float]:  #147 (line in Coconut source)
         """
     jackknife :: Estimator -> Sample -> Vector Double
-    """  #143 (line in Coconut source)
+    """  #147 (line in Coconut source)
 
-        if _coconut.isinstance(e, Mean):  #148 (line in Coconut source)
-            return jackknifeMean(xs)  #148 (line in Coconut source)
-        if _coconut.isinstance(e, Variance):  #149 (line in Coconut source)
-            return jackknifeVariance(xs)  #149 (line in Coconut source)
-        if _coconut.isinstance(e, VarianceUnbiased):  #150 (line in Coconut source)
-            return jackknifeVarianceUnb(xs)  #150 (line in Coconut source)
-        if _coconut.isinstance(e, StdDev):  #151 (line in Coconut source)
-            return jackknifeStdDev(xs)  #151 (line in Coconut source)
-        if _coconut.isinstance(e, Function):  #152 (line in Coconut source)
-            func = e.func  #152 (line in Coconut source)
-            if len(xs) > 1:  #152 (line in Coconut source)
-                return tuple(  #152 (line in Coconut source)
-                    (func([*xs[:i], *xs[i + 1:]]) for i in range(len(xs))))  #153 (line in Coconut source)
-        return error("jackknife: not enough elements in sample")  #155 (line in Coconut source)
+        if _coconut.isinstance(e, Mean):  #152 (line in Coconut source)
+            return jackknifeMean(xs)  #152 (line in Coconut source)
+        if _coconut.isinstance(e, Variance):  #153 (line in Coconut source)
+            return jackknifeVariance(xs)  #153 (line in Coconut source)
+        if _coconut.isinstance(e, VarianceUnbiased):  #154 (line in Coconut source)
+            return jackknifeVarianceUnb(xs)  #154 (line in Coconut source)
+        if _coconut.isinstance(e, StdDev):  #155 (line in Coconut source)
+            return jackknifeStdDev(xs)  #155 (line in Coconut source)
+        if _coconut.isinstance(e, Function):  #156 (line in Coconut source)
+            func = e.func  #156 (line in Coconut source)
+            if len(xs) > 1:  #156 (line in Coconut source)
+                return tuple(  #156 (line in Coconut source)
+                    (func([*xs[:i], *xs[i + 1:]]) for i in range(len(xs))))  #157 (line in Coconut source)
+        return error("jackknife: not enough elements in sample")  #159 (line in Coconut source)
 
 
-else:  #143 (line in Coconut source)
-    @_coconut_tco  #143 (line in Coconut source)
-    @_coconut_match_params('1 e, xs', {"e": 'Estimator', "xs": '_coconut.typing.Sequence[float]', "return": 'Vector[float]'})  #146 (line in Coconut source)
-    def jackknife(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #143 (line in Coconut source)
+else:  #147 (line in Coconut source)
+    @_coconut_tco  #147 (line in Coconut source)
+    @_coconut_match_params('1 e, xs', {"e": 'Estimator', "xs": '_coconut.typing.Sequence[float]', "return": 'Vector[float]'})  #147 (line in Coconut source)
+    def jackknife(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #147 (line in Coconut source)
         """
     jackknife :: Estimator -> Sample -> Vector Double
-    """  #143 (line in Coconut source)
+    """  #147 (line in Coconut source)
 
-        _coconut_match_check_3 = False  # type: _coconut.bool  #143 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #143 (line in Coconut source)
+        _coconut_match_check_2 = False  # type: _coconut.bool  #147 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #147 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #143 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #143 (line in Coconut source)
-        if not _coconut_match_check_3:  #148 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #148 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #148 (line in Coconut source)
-                _coconut_match_temp_20 = _coconut_match_args[0]  #148 (line in Coconut source)
-                _coconut_match_temp_21 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #148 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_20, Mean):  #148 (line in Coconut source)
-                    _coconut_match_temp_22 = _coconut_match_temp_20 if _coconut_type(_coconut_match_temp_20) is Mean and _coconut.len(_coconut_match_temp_20) == 0 else _coconut_match_data_fields(_coconut_match_temp_20, Mean, 'Mean', 0)  #148 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_21  #148 (line in Coconut source)
-                    if _coconut_match_temp_22 is not None:  #148 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #148 (line in Coconut source)
-                            _coconut_match_check_3 = True  #148 (line in Coconut source)
-            if _coconut_match_check_3:  #148 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #148 (line in Coconut source)
-
-                return _coconut_tail_call_of(jackknifeMean)(xs)  #148 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #149 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #149 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #149 (line in Coconut source)
-                _coconut_match_temp_23 = _coconut_match_args[0]  #149 (line in Coconut source)
-                _coconut_match_temp_24 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #149 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_23, Variance):  #149 (line in Coconut source)
-                    _coconut_match_temp_25 = _coconut_match_temp_23 if _coconut_type(_coconut_match_temp_23) is Variance and _coconut.len(_coconut_match_temp_23) == 0 else _coconut_match_data_fields(_coconut_match_temp_23, Variance, 'Variance', 0)  #149 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_24  #149 (line in Coconut source)
-                    if _coconut_match_temp_25 is not None:  #149 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #149 (line in Coconut source)
-                            _coconut_match_check_3 = True  #149 (line in Coconut source)
-            if _coconut_match_check_3:  #149 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #149 (line in Coconut source)
-
-                return _coconut_tail_call_of(jackknifeVariance)(xs)  #149 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #150 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #150 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #150 (line in Coconut source)
-                _coconut_match_temp_26 = _coconut_match_args[0]  #150 (line in Coconut source)
-                _coconut_match_temp_27 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #150 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_26, VarianceUnbiased):  #150 (line in Coconut source)
-                    _coconut_match_temp_28 = _coconut_match_temp_26 if _coconut_type(_coconut_match_temp_26) is VarianceUnbiased and _coconut.len(_coconut_match_temp_26) == 0 else _coconut_match_data_fields(_coconut_match_temp_26, VarianceUnbiased, 'VarianceUnbiased', 0)  #150 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_27  #150 (line in Coconut source)
-                    if _coconut_match_temp_28 is not None:  #150 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #150 (line in Coconut source)
-                            _coconut_match_check_3 = True  #150 (line in Coconut source)
-            if _coconut_match_check_3:  #150 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #150 (line in Coconut source)
-
-                return _coconut_tail_call_of(jackknifeVarianceUnb)(xs)  #150 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #151 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #151 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #151 (line in Coconut source)
-                _coconut_match_temp_29 = _coconut_match_args[0]  #151 (line in Coconut source)
-                _coconut_match_temp_30 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #151 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_29, StdDev):  #151 (line in Coconut source)
-                    _coconut_match_temp_31 = _coconut_match_temp_29 if _coconut_type(_coconut_match_temp_29) is StdDev and _coconut.len(_coconut_match_temp_29) == 0 else _coconut_match_data_fields(_coconut_match_temp_29, StdDev, 'StdDev', 0)  #151 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_30  #151 (line in Coconut source)
-                    if _coconut_match_temp_31 is not None:  #151 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #151 (line in Coconut source)
-                            _coconut_match_check_3 = True  #151 (line in Coconut source)
-            if _coconut_match_check_3:  #151 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #151 (line in Coconut source)
-
-                return _coconut_tail_call_of(jackknifeStdDev)(xs)  #151 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #152 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #147 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #147 (line in Coconut source)
+        if not _coconut_match_check_2:  #152 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #152 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #152 (line in Coconut source)
-                _coconut_match_temp_32 = _coconut_match_args[0]  #152 (line in Coconut source)
-                _coconut_match_temp_33 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #152 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_32, Function):  #152 (line in Coconut source)
-                    _coconut_match_temp_34 = _coconut_match_temp_32 if _coconut_type(_coconut_match_temp_32) is Function and _coconut.len(_coconut_match_temp_32) == 1 else _coconut_match_data_fields(_coconut_match_temp_32, Function, 'Function', 1)  #152 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_33  #152 (line in Coconut source)
-                    if _coconut_match_temp_34 is not None:  #152 (line in Coconut source)
-                        _coconut_match_set_name_func = _coconut_match_temp_34[0]  #152 (line in Coconut source)
+                _coconut_match_temp_20 = _coconut_match_args[0]  #152 (line in Coconut source)
+                _coconut_match_temp_21 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #152 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_20, Mean):  #152 (line in Coconut source)
+                    _coconut_match_temp_22 = _coconut_match_temp_20 if _coconut_type(_coconut_match_temp_20) is Mean and _coconut.len(_coconut_match_temp_20) == 0 else _coconut_match_data_fields(_coconut_match_temp_20, Mean, 'Mean', 0)  #152 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_21  #152 (line in Coconut source)
+                    if _coconut_match_temp_22 is not None:  #152 (line in Coconut source)
                         if not _coconut_match_kwargs:  #152 (line in Coconut source)
-                            _coconut_match_check_3 = True  #152 (line in Coconut source)
-            if _coconut_match_check_3:  #152 (line in Coconut source)
-                func = _coconut_match_set_name_func  #152 (line in Coconut source)
+                            _coconut_match_check_2 = True  #152 (line in Coconut source)
+            if _coconut_match_check_2:  #152 (line in Coconut source)
                 xs = _coconut_match_set_name_xs  #152 (line in Coconut source)
-                if len(xs) > 1:  #152 (line in Coconut source)
 
-                    return tuple(  #152 (line in Coconut source)
-                        (func([*xs[:i], *xs[i + 1:]]) for i in range(len(xs))))  #153 (line in Coconut source)
-                else:  #152 (line in Coconut source)
-                    _coconut_match_check_3 = False  #152 (line in Coconut source)
+                return _coconut_tail_call_of(jackknifeMean)(xs)  #152 (line in Coconut source)
 
-        if not _coconut_match_check_3:  #155 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #155 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #155 (line in Coconut source)
-                if not _coconut_match_kwargs:  #155 (line in Coconut source)
-                    _coconut_match_check_3 = True  #155 (line in Coconut source)
-            if _coconut_match_check_3:  #155 (line in Coconut source)
+        if not _coconut_match_check_2:  #153 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #153 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #153 (line in Coconut source)
+                _coconut_match_temp_23 = _coconut_match_args[0]  #153 (line in Coconut source)
+                _coconut_match_temp_24 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #153 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_23, Variance):  #153 (line in Coconut source)
+                    _coconut_match_temp_25 = _coconut_match_temp_23 if _coconut_type(_coconut_match_temp_23) is Variance and _coconut.len(_coconut_match_temp_23) == 0 else _coconut_match_data_fields(_coconut_match_temp_23, Variance, 'Variance', 0)  #153 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_24  #153 (line in Coconut source)
+                    if _coconut_match_temp_25 is not None:  #153 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #153 (line in Coconut source)
+                            _coconut_match_check_2 = True  #153 (line in Coconut source)
+            if _coconut_match_check_2:  #153 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #153 (line in Coconut source)
 
-                return _coconut_tail_call_of(error)("jackknife: not enough elements in sample")  #155 (line in Coconut source)
+                return _coconut_tail_call_of(jackknifeVariance)(xs)  #153 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #154 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #154 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #154 (line in Coconut source)
+                _coconut_match_temp_26 = _coconut_match_args[0]  #154 (line in Coconut source)
+                _coconut_match_temp_27 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #154 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_26, VarianceUnbiased):  #154 (line in Coconut source)
+                    _coconut_match_temp_28 = _coconut_match_temp_26 if _coconut_type(_coconut_match_temp_26) is VarianceUnbiased and _coconut.len(_coconut_match_temp_26) == 0 else _coconut_match_data_fields(_coconut_match_temp_26, VarianceUnbiased, 'VarianceUnbiased', 0)  #154 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_27  #154 (line in Coconut source)
+                    if _coconut_match_temp_28 is not None:  #154 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #154 (line in Coconut source)
+                            _coconut_match_check_2 = True  #154 (line in Coconut source)
+            if _coconut_match_check_2:  #154 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #154 (line in Coconut source)
+
+                return _coconut_tail_call_of(jackknifeVarianceUnb)(xs)  #154 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #155 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #155 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #155 (line in Coconut source)
+                _coconut_match_temp_29 = _coconut_match_args[0]  #155 (line in Coconut source)
+                _coconut_match_temp_30 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #155 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_29, StdDev):  #155 (line in Coconut source)
+                    _coconut_match_temp_31 = _coconut_match_temp_29 if _coconut_type(_coconut_match_temp_29) is StdDev and _coconut.len(_coconut_match_temp_29) == 0 else _coconut_match_data_fields(_coconut_match_temp_29, StdDev, 'StdDev', 0)  #155 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_30  #155 (line in Coconut source)
+                    if _coconut_match_temp_31 is not None:  #155 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #155 (line in Coconut source)
+                            _coconut_match_check_2 = True  #155 (line in Coconut source)
+            if _coconut_match_check_2:  #155 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #155 (line in Coconut source)
+
+                return _coconut_tail_call_of(jackknifeStdDev)(xs)  #155 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #156 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #156 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("xs" in _coconut_match_kwargs)):  #156 (line in Coconut source)
+                _coconut_match_temp_32 = _coconut_match_args[0]  #156 (line in Coconut source)
+                _coconut_match_temp_33 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("xs")  #156 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_32, Function):  #156 (line in Coconut source)
+                    _coconut_match_temp_34 = _coconut_match_temp_32 if _coconut_type(_coconut_match_temp_32) is Function and _coconut.len(_coconut_match_temp_32) == 1 else _coconut_match_data_fields(_coconut_match_temp_32, Function, 'Function', 1)  #156 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_33  #156 (line in Coconut source)
+                    if _coconut_match_temp_34 is not None:  #156 (line in Coconut source)
+                        _coconut_match_set_name_func = _coconut_match_temp_34[0]  #156 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #156 (line in Coconut source)
+                            _coconut_match_check_2 = True  #156 (line in Coconut source)
+            if _coconut_match_check_2:  #156 (line in Coconut source)
+                func = _coconut_match_set_name_func  #156 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #156 (line in Coconut source)
+                if len(xs) > 1:  #156 (line in Coconut source)
+
+                    return tuple(  #156 (line in Coconut source)
+                        (func([*xs[:i], *xs[i + 1:]]) for i in range(len(xs))))  #157 (line in Coconut source)
+                else:  #156 (line in Coconut source)
+                    _coconut_match_check_2 = False  #156 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #159 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #159 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #159 (line in Coconut source)
+                if not _coconut_match_kwargs:  #159 (line in Coconut source)
+                    _coconut_match_check_2 = True  #159 (line in Coconut source)
+            if _coconut_match_check_2:  #159 (line in Coconut source)
+
+                return _coconut_tail_call_of(error)("jackknife: not enough elements in sample")  #159 (line in Coconut source)
 
 
 
-        if _coconut_match_check_3 is False:  #143 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def jackknife:', _coconut_match_args, _coconut_match_kwargs)  #143 (line in Coconut source)
+        if _coconut_match_check_2 is False:  #147 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def jackknife', _coconut_match_args, _coconut_match_kwargs)  #147 (line in Coconut source)
 
 
 
 
-def _sums_without(xs: _coconut.typing.Sequence[float]) -> T.List[float]:  #158 (line in Coconut source)
-    """The sum of xs without each of its elements."""  #159 (line in Coconut source)
-    _coconut_where_before_0 = scan(add, xs, KBNSum())  #161 (line in Coconut source)
-    _coconut_where_after_0 = [*scan(add, xs[::-1], KBNSum()),][-2::-1]  #162 (line in Coconut source)
+def _sums_without(xs: _coconut.typing.Sequence[float]) -> T.List[float]:  #162 (line in Coconut source)
+    """The sum of xs without each of its elements."""  #163 (line in Coconut source)
+    _coconut_where_before_0 = scan(add, xs, KBNSum())  #168 (line in Coconut source)
+    _coconut_where_after_0 = [*scan(add, xs[::-1], KBNSum()),][-2::-1]  #169 (line in Coconut source)
 
 
-    return [kbn(add(add(left, right.total), right.lost)) for left, right in zip(_coconut_where_before_0, _coconut_where_after_0)]  #160 (line in Coconut source)
+    return [  #164 (line in Coconut source)
+        kbn(add(add(left, right.total), right.lost))  #165 (line in Coconut source)
+        for left, right in zip(_coconut_where_before_0, _coconut_where_after_0)]  #166 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sums_without)  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sums_without)  #162 (line in Coconut source)
 
 
-@_coconut_tco  #165 (line in Coconut source)
-def jackknifeMean(xs: _coconut.typing.Sequence[float]) -> Vector[float]:  #165 (line in Coconut source)
+@_coconut_tco  #172 (line in Coconut source)
+def jackknifeMean(xs: _coconut.typing.Sequence[float]) -> Vector[float]:  #172 (line in Coconut source)
     """
     jackknifeMean :: Sample -> Vector Double
-    """  #168 (line in Coconut source)
-    if len(xs) > 1:  #170 (line in Coconut source)
-        return tuple((s / (len(xs) - 1) for s in _sums_without(xs)))  #170 (line in Coconut source)
-    return _coconut_tail_call_of(error)("jackknifeMean: not enough elements in sample")  #171 (line in Coconut source)
+    """  #175 (line in Coconut source)
+    if len(xs) > 1:  #177 (line in Coconut source)
+        return tuple((s / (len(xs) - 1) for s in _sums_without(xs)))  #177 (line in Coconut source)
+    return _coconut_tail_call_of(error)("jackknifeMean: not enough elements in sample")  #178 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(jackknifeMean)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(jackknifeMean)  #172 (line in Coconut source)
 
 
-@_coconut_tco  #175 (line in Coconut source)
-def _jackknife_variance(xs: _coconut.typing.Sequence[float], fewer: int) -> Vector[float]:  #175 (line in Coconut source)
-    n = len(xs) - 1  #176 (line in Coconut source)
-    if n <= fewer:  #177 (line in Coconut source)
-        return _coconut_tail_call_of(error)("jackknifeVariance: not enough elements in sample")  #178 (line in Coconut source)
-    m = mean(xs)  #179 (line in Coconut source)
-    centered = [x - m for x in xs]  #180 (line in Coconut source)
-    sums, squares = _sums_without(centered), _sums_without([x * x for x in centered])  #181 (line in Coconut source)
-    return tuple(((a - b * b / n) / (n - fewer) for a, b in zip(squares, sums)))  #182 (line in Coconut source)
+@_coconut_tco  #182 (line in Coconut source)
+def _jackknife_variance(xs: _coconut.typing.Sequence[float], fewer: int) -> Vector[float]:  #182 (line in Coconut source)
+    n = len(xs) - 1  #183 (line in Coconut source)
+    if n <= fewer:  #184 (line in Coconut source)
+        return _coconut_tail_call_of(error)("jackknifeVariance: not enough elements in sample")  #185 (line in Coconut source)
+    m = mean(xs)  #186 (line in Coconut source)
+    centered = [x - m for x in xs]  #187 (line in Coconut source)
+    sums, squares = _sums_without(centered), _sums_without([x * x for x in centered])  #188 (line in Coconut source)
+    return tuple(((a - b * b / n) / (n - fewer) for a, b in zip(squares, sums)))  #189 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_jackknife_variance)  #175 (line in Coconut source)
-
-
-@_coconut_tco  #185 (line in Coconut source)
-def jackknifeVariance(xs: _coconut.typing.Sequence[float]) -> Vector[float]:  #185 (line in Coconut source)
-    """
-    jackknifeVariance :: Sample -> Vector Double
-    """  #188 (line in Coconut source)
-    return _coconut_tail_call_of(_jackknife_variance)(xs, 0)  #189 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(jackknifeVariance)  #185 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_jackknife_variance)  #182 (line in Coconut source)
 
 
 @_coconut_tco  #192 (line in Coconut source)
-def jackknifeVarianceUnb(xs: _coconut.typing.Sequence[float]) -> Vector[float]:  #192 (line in Coconut source)
+def jackknifeVariance(xs: _coconut.typing.Sequence[float]) -> Vector[float]:  #192 (line in Coconut source)
+    """
+    jackknifeVariance :: Sample -> Vector Double
+    """  #195 (line in Coconut source)
+    return _coconut_tail_call_of(_jackknife_variance)(xs, 0)  #196 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(jackknifeVariance)  #192 (line in Coconut source)
+
+
+@_coconut_tco  #199 (line in Coconut source)
+def jackknifeVarianceUnb(xs: _coconut.typing.Sequence[float]) -> Vector[float]:  #199 (line in Coconut source)
     """
     jackknifeVarianceUnb :: Sample -> Vector Double
-    """  #195 (line in Coconut source)
-    return _coconut_tail_call_of(_jackknife_variance)(xs, 1)  #196 (line in Coconut source)
+    """  #202 (line in Coconut source)
+    return _coconut_tail_call_of(_jackknife_variance)(xs, 1)  #203 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(jackknifeVarianceUnb)  #192 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(jackknifeVarianceUnb)  #199 (line in Coconut source)
 
 
-def jackknifeStdDev(xs: _coconut.typing.Sequence[float]) -> Vector[float]:  #199 (line in Coconut source)
+def jackknifeStdDev(xs: _coconut.typing.Sequence[float]) -> Vector[float]:  #206 (line in Coconut source)
     """
     jackknifeStdDev :: Sample -> Vector Double
-    """  #202 (line in Coconut source)
-    return tuple((max(0.0, v)**0.5 for v in jackknifeVarianceUnb(xs)))  #203 (line in Coconut source)
+    """  #209 (line in Coconut source)
+    return tuple((max(0.0, v)**0.5 for v in jackknifeVarianceUnb(xs)))  #210 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(jackknifeStdDev)  #199 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(jackknifeStdDev)  #206 (line in Coconut source)
 
 
-__all__ = [  #206 (line in Coconut source)
-    "Resample",  #207 (line in Coconut source)
-    "Bootstrap",  #208 (line in Coconut source)
-    "Estimator",  #209 (line in Coconut source)
-    "estimate",  #210 (line in Coconut source)
-    "resampleVector",  #211 (line in Coconut source)
-    "resampleST",  #212 (line in Coconut source)
-    "resample",  #213 (line in Coconut source)
-    "splitGen",  #214 (line in Coconut source)
-    "jackknife",  #215 (line in Coconut source)
-    "jackknifeMean",  #216 (line in Coconut source)
-    "jackknifeVariance",  #217 (line in Coconut source)
-    "jackknifeVarianceUnb",  #218 (line in Coconut source)
-    "jackknifeStdDev",  #219 (line in Coconut source)
-    "Mean",  #220 (line in Coconut source)
-    "Variance",  #221 (line in Coconut source)
-    "VarianceUnbiased",  #222 (line in Coconut source)
-    "StdDev",  #223 (line in Coconut source)
-    "Function"]  #224 (line in Coconut source)
+__all__ = [  #213 (line in Coconut source)
+    "Resample",  #214 (line in Coconut source)
+    "Bootstrap",  #215 (line in Coconut source)
+    "Estimator",  #216 (line in Coconut source)
+    "estimate",  #217 (line in Coconut source)
+    "resampleVector",  #218 (line in Coconut source)
+    "resampleST",  #219 (line in Coconut source)
+    "resample",  #220 (line in Coconut source)
+    "splitGen",  #221 (line in Coconut source)
+    "jackknife",  #222 (line in Coconut source)
+    "jackknifeMean",  #223 (line in Coconut source)
+    "jackknifeVariance",  #224 (line in Coconut source)
+    "jackknifeVarianceUnb",  #225 (line in Coconut source)
+    "jackknifeStdDev",  #226 (line in Coconut source)
+    "Mean",  #227 (line in Coconut source)
+    "Variance",  #228 (line in Coconut source)
+    "VarianceUnbiased",  #229 (line in Coconut source)
+    "StdDev",  #230 (line in Coconut source)
+    "Function"]  #231 (line in Coconut source)

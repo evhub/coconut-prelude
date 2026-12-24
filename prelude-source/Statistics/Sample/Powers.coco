@@ -70,10 +70,13 @@ def centralMoment(k: int, p: Powers) -> float =
     centralMoment :: Int -> Powers -> Double
     """
     (
-        error(f"centralMoment: invalid argument {k}, of {order(p)} powers") if not 0 <= k <= order(p)
+        error(f"centralMoment: invalid argument {k}, of {order(p)} powers")
+        if not 0 <= k <= order(p)
         else 1.0 if k == 0
         else reduce(
-            (total, i) => total + _math.comb(k, i) * (-m) ** (k - i) * p.sums[i], range(k + 1), 0.0,
+            (total, i) => total + _math.comb(k, i) * (-m) ** (k - i) * p.sums[i],
+            range(k + 1),
+            0.0,
         ) / p.sums[0]
     ) where:
         m = mean(p)

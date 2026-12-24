@@ -54,7 +54,9 @@ def compareCookies(x: Cookie, y: Cookie) -> Ordering =
     lt if _sending_order(x) <= _sending_order(y) else gt
 
 
-def _sending_order(cookie: Cookie) -> (int; UTCTime) = (-len(cookie.cookie_path), cookie.cookie_creation_time)
+def _sending_order(cookie: Cookie) -> (int; UTCTime) = (
+    -len(cookie.cookie_path), cookie.cookie_creation_time
+)
 
 
 def insertIntoCookieJar(cookie: Cookie, jar: CookieJar) -> CookieJar =
@@ -65,12 +67,18 @@ def insertIntoCookieJar(cookie: Cookie, jar: CookieJar) -> CookieJar =
     CookieJar([cookie, *jar.expose])
 
 
-def removeExistingCookieFromCookieJar(cookie: Cookie, jar: CookieJar) -> (Maybe[Cookie]; CookieJar) =
+def removeExistingCookieFromCookieJar(
+    cookie: Cookie,
+    jar: CookieJar,
+) -> (Maybe[Cookie]; CookieJar) =
     """
     removeExistingCookieFromCookieJar :: Cookie -> CookieJar -> (Maybe Cookie, CookieJar)
     -- the one that's equivCookie, if there is one, and the rest
     """
-    (Just(found[0]) if found else nothing, CookieJar([other for other in jar.expose if not other `equivCookie` cookie])) where:
+    (
+        Just(found[0]) if found else nothing,
+        CookieJar([other for other in jar.expose if not other `equivCookie` cookie]),
+    ) where:
         found = [other for other in jar.expose if other `equivCookie` cookie]
 
 
@@ -109,7 +117,9 @@ def pathMatches(path: bytes, cookie_path: bytes) -> bool =
     pathMatches :: ByteString -> ByteString -> Bool
     -- whether path is the cookie's, or below it
     """
-    whole == cookie_path or whole.startswith(cookie_path if cookie_path.endswith(b"/") else cookie_path + b"/") where:
+    whole == cookie_path or whole.startswith(
+        cookie_path if cookie_path.endswith(b"/") else cookie_path + b"/"
+    ) where:
         whole = path if path.startswith(b"/") else b"/" + path
 
 
@@ -167,12 +177,20 @@ def _is_for(req: Request, is_http_api: bool, cookie: Cookie) -> bool = (
 )
 
 
-def computeCookieString(req: Request, jar: CookieJar, now: UTCTime, is_http_api: bool) -> (bytes; CookieJar) =
+def computeCookieString(
+    req: Request,
+    jar: CookieJar,
+    now: UTCTime,
+    is_http_api: bool,
+) -> (bytes; CookieJar) =
     """
     computeCookieString :: Request -> CookieJar -> UTCTime -> Bool -> (ByteString, CookieJar)
     -- the Cookie header to send, and the jar, with when they were last used
     """
-    (renderCookiesBS([(cookie.cookie_name, cookie.cookie_value) for cookie in sent]), CookieJar(used)) where:
+    (
+        renderCookiesBS([(cookie.cookie_name, cookie.cookie_value) for cookie in sent]),
+        CookieJar(used),
+    ) where:
         sent = sorted(
             (cookie for cookie in jar.expose if _is_for(req, is_http_api, cookie)),
             key=_sending_order,
@@ -185,11 +203,18 @@ def computeCookieString(req: Request, jar: CookieJar, now: UTCTime, is_http_api:
         ]
 
 
-def insertCookiesIntoRequest(req: Request, jar: CookieJar, now: UTCTime) -> (Request; CookieJar) =
+def insertCookiesIntoRequest(
+    req: Request,
+    jar: CookieJar,
+    now: UTCTime,
+) -> (Request; CookieJar) =
     """
     insertCookiesIntoRequest :: Request -> CookieJar -> UTCTime -> (Request, CookieJar)
     """
-    (req._replace(requestHeaders=[(hCookie, header), *others]) if header else req, used) where:
+    (
+        req._replace(requestHeaders=[(hCookie, header), *others]) if header else req,
+        used,
+    ) where:
         header, used = computeCookieString(req, jar, now, True)
         others = [(name, value) for name, value in req.requestHeaders if name != hCookie]
 
@@ -197,7 +222,12 @@ def insertCookiesIntoRequest(req: Request, jar: CookieJar, now: UTCTime) -> (Req
 # Receiving:
 
 
-def updateCookieJar[B](res: Response[B], req: Request, now: UTCTime, jar: CookieJar) -> (CookieJar; Response[B]) =
+def updateCookieJar[B](
+    res: Response[B],
+    req: Request,
+    now: UTCTime,
+    jar: CookieJar,
+) -> (CookieJar; Response[B]) =
     """
     updateCookieJar :: Response a -> Request -> UTCTime -> CookieJar -> (CookieJar, Response a)
     -- with the cookies that the response sets, whose headers are taken out
@@ -278,17 +308,25 @@ def generateCookie(
     """
     generateCookie :: SetCookie -> Request -> UTCTime -> Bool -> Maybe Cookie
     """
-    nothing if set_cookie.setCookieHttpOnly and not is_http_api else \fmap(make, domain) where:
+    (
+        nothing
+        if set_cookie.setCookieHttpOnly and not is_http_api
+        else \fmap(make, domain)
+    ) where:
         domain = _cookie_domain(req.host, maybe(b"", ident, set_cookie.setCookieDomain))
         def make((cookie_domain, host_only)) -> Cookie = Cookie(
             cookie_name=set_cookie.setCookieName,
             cookie_value=set_cookie.setCookieValue,
-            cookie_expiry_time=_expiry(set_cookie.setCookieExpires, set_cookie.setCookieMaxAge, now),
+            cookie_expiry_time=_expiry(
+                set_cookie.setCookieExpires, set_cookie.setCookieMaxAge, now
+            ),
             cookie_domain=cookie_domain,
             cookie_path=maybe(defaultPath(req), ident, set_cookie.setCookiePath),
             cookie_creation_time=now,
             cookie_last_access_time=now,
-            cookie_persistent=isJust(set_cookie.setCookieExpires) or isJust(set_cookie.setCookieMaxAge),
+            cookie_persistent=isJust(set_cookie.setCookieExpires) or isJust(
+                set_cookie.setCookieMaxAge
+            ),
             cookie_host_only=host_only,
             cookie_secure_only=set_cookie.setCookieSecure,
             cookie_http_only=set_cookie.setCookieHttpOnly,

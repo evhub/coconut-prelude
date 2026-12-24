@@ -157,7 +157,9 @@ def decodeTgaWithMetadata(contents: bytes) -> Either[str, (Image[T.Any]; Metadat
     )
 
 
-def decodeTgaWithPaletteAndMetadata(contents: bytes) -> Either[str, (PalettedImage; Metadatas)] =
+def decodeTgaWithPaletteAndMetadata(
+    contents: bytes,
+) -> Either[str, (PalettedImage; Metadatas)] =
     """
     decodeTgaWithPaletteAndMetadata :: ByteString -> Either String (PalettedImage, Metadatas)
     """

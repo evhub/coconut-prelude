@@ -96,10 +96,20 @@ def nested(toml: TOML) -> TOML =
 
 def _nested(ps: Part$[]) -> TOML =
     TOML(
-        frozendict({Key((piece,)): x for piece, x in leaves.items() if x `isinstance` Value}),
-        frozendict({piece: Leaf(Key((piece,)), _nested(xs)) for piece, xs in groups.items() if piece not in leaves}),
+        frozendict(
+            {Key((piece,)): x for piece, x in leaves.items() if x `isinstance` Value}
+        ),
+        frozendict(
+            {
+                piece: Leaf(Key((piece,)), _nested(xs))
+                for piece, xs in groups.items()
+                if piece not in leaves
+            }
+        ),
         frozendict({
-            Key((piece,)): tuple(map(nested, x)) for piece, x in leaves.items() if not x `isinstance` Value
+            Key((piece,)): tuple(map(nested, x))
+            for piece, x in leaves.items()
+            if not x `isinstance` Value
         }),
     ) where:
         groups = byFirstPiece(ps)

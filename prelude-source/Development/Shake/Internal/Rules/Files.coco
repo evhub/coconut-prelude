@@ -117,7 +117,10 @@ def _files_equal(opts: ShakeOptions, a: FilesA, b: FilesA) -> EqualCost =
         costs = list(map(fileEqualValue$(opts), a.files, b.files))
 
 
-def _put_files(version: int, value: FilesA) -> bytes = _struct.pack("<i", version) + b"".join(
+def _put_files(
+    version: int,
+    value: FilesA,
+) -> bytes = _struct.pack("<i", version) + b"".join(
     map(putFileA, value.files)
 )
 
@@ -240,7 +243,13 @@ case def _rebuild_with:
         problem: BaseException,
         matches: T.List[(int; Action[FilesA])],
     ) -> Action[RunResult[FilesA]]
-    case(opts, key, old, _, [(version, act)]) = withHistory(version, act, _made("&%>", _paths(key))) |> fmap$(new => RunResult(
+    case(
+        opts,
+        key,
+        old,
+        _,
+        [(version, act)],
+    ) = withHistory(version, act, _made("&%>", _paths(key))) |> fmap$(new => RunResult(
         ChangedRecomputeSame()
         if old `isinstance` Just
         and _files_equal(opts, _get_files(old.x)[1], new) != NotEqual()
@@ -292,7 +301,10 @@ def _check_made(
         _all_files(found) |> maybe$(FilesA(()), ident) if not missing or not check
         else error("\n".join([
             f"Error, {name} rule failed to produce {missing} file{'' if missing == 1 else 's'} (out of {len(paths)})",
-            *(f"  {path}{' - MISSING' if file == nothing else ''}" for path, file in zip(paths, found)),
+            *(
+                f"  {path}{' - MISSING' if file == nothing else ''}"
+                for path, file in zip(paths, found)
+            ),
         ]))
     ) where:
         missing = sum(file == nothing for file in found)
@@ -325,7 +337,14 @@ case def _files_rule:
     case((pattern,), act, _) = pattern %> (path => act([path]))
     case(patterns, act, name) =
         (
-            mapM_((def ((i, pattern)) => _simple_first([pattern], fileForward(name, _forward$(patterns, i)))), enumerate(patterns))
+            mapM_(
+                (
+                    def ((i, pattern)) => _simple_first(
+                        [pattern], fileForward(name, _forward$(patterns, i))
+                    )
+                ),
+                enumerate(patterns),
+            )
             `seqM` _simple_first(patterns, mapM_(addTarget, patterns) `seqM` addUserRule(
                 FilesRule(name, paths => Just(_make(paths, act)) if len(paths) == len(patterns) and all(
                     pattern ?== path for pattern, path in zip(patterns, paths)

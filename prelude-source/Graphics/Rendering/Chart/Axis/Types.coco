@@ -319,7 +319,11 @@ async def axisOverhang(axis: AxisT) -> BackendProgram[(float; float)]:
     axisOverhang :: Ord x => AxisT x -> BackendProgram (Double, Double)
     -- how far the first and last labels go beyond the axis's ends
     """
-    labels = [text for _, text in sorted(flatten(axis.axis.labels), key=(def ((x, _)) => toValue(x)))]
+    labels = [
+        text
+        for _,
+        text in sorted(flatten(axis.axis.labels), key=(def ((x, _)) => toValue(x)))
+    ]
     sizes: RectSize[] = await withFontStyle(
         axis.style.label_style, mapM(textDimension, labels[:1] + labels[-1:])
     )
@@ -373,7 +377,12 @@ async def _render(axis: AxisT, size: RectSize) -> BackendProgram[PickFn[T.Any]]:
         )
     if ad.visibility.show_ticks:
         await withLineStyle(style.line_style._replace(cap=LineCapButt()), mapM_(
-            (def ((x, length)) => _line(mapping.place(x), pvadd(mapping.place(x), vscale(length, mapping.tick)))),
+            (
+                def ((x, length)) => _line(
+                    mapping.place(x),
+                    pvadd(mapping.place(x), vscale(length, mapping.tick)),
+                )
+            ),
             ad.ticks,
         ))
     if ad.visibility.show_labels:
@@ -390,19 +399,36 @@ def _line(p: Point, q: Point) -> BackendProgram[Unit] = alignStrokePoints(
 
 case def _draw_labels:
     """Draws rows of labels, each of them further away than the last."""
-    type(axis: AxisT, mapping: _Mapping, offset: float, rows: (T.Any; str)[][]) -> BackendProgram[Unit]
-    case(axis, mapping, offset, [row] + rows) = _draw_row(axis, mapping, offset, row).__bind__(
+    type(
+        axis: AxisT,
+        mapping: _Mapping,
+        offset: float,
+        rows: (T.Any; str)[][],
+    ) -> BackendProgram[Unit]
+    case(
+        axis,
+        mapping,
+        offset,
+        [row] + rows,
+    ) = _draw_row(axis, mapping, offset, row).__bind__(
         depth => _draw_labels(axis, mapping, offset + depth + axis.style.label_gap, rows)
     )
     case(_, _, _, _) = pure(())
 
 
 @do
-async def _draw_row(axis: AxisT, mapping: _Mapping, offset: float, row: (T.Any; str)[]) -> BackendProgram[float]:
+async def _draw_row(
+    axis: AxisT,
+    mapping: _Mapping,
+    offset: float,
+    row: (T.Any; str)[],
+) -> BackendProgram[float]:
     """Draws a row of labels, without any that would overlap, and gives its thickness."""
     hta, vta, away = _label_side(axis.edge)
     placed = [(pvadd(mapping.place(x), vscale(offset, away)), text) for x, text in row]
-    rects: Rect[] = await mapM((def ((p, text)) => textDrawRect(hta, vta, p, text)), placed)
+    rects: Rect[] = await mapM(
+        (def ((p, text)) => textDrawRect(hta, vta, p, text)), placed
+    )
     step = next(filter(n => not _any_overlap(rects[::n]), range(1, len(rects) + 1)), 1)
     await mapM_((def ((p, text)) => drawTextA(hta, vta, p, text)), placed[::step])
     thickness = _by_edge(axis.edge, r => r.end.y - r.start.y, r => r.end.x - r.start.x)
@@ -480,7 +506,13 @@ def linMap[X](to_value: X -> float, ends: (X; X), range_: Range, x: X) -> float:
     return (r1 + r2) / 2 if v1 == v2 else r1 + (r2 - r1) * (to_value(x) - v1) / (v2 - v1)
 
 
-def invLinMap[X](from_value: float -> X, to_value: X -> float, ends: (X; X), range_: Range, d: float) -> X:
+def invLinMap[X](
+    from_value: float -> X,
+    to_value: X -> float,
+    ends: (X; X),
+    range_: Range,
+    d: float,
+) -> X:
     """
     invLinMap :: (Double -> a) -> (a -> Double) -> (a, a) -> Range -> Double -> a
     """

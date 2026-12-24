@@ -43,7 +43,10 @@ def systemToUTCTime(t: SystemTime) -> UTCTime =
     """
     systemToUTCTime :: SystemTime -> UTCTime
     """
-    UTCTime(addDays(days, systemEpochDay), DiffTime((seconds * _NANO + t.systemNanoseconds) * 1000)) where:
+    UTCTime(
+        addDays(days, systemEpochDay),
+        DiffTime((seconds * _NANO + t.systemNanoseconds) * 1000),
+    ) where:
         days, seconds = divmod(t.systemSeconds, 86400)
 
 
@@ -51,7 +54,9 @@ def utcToSystemTime(t: UTCTime) -> SystemTime =
     """
     utcToSystemTime :: UTCTime -> SystemTime
     """
-    SystemTime(diffDays(t.utctDay, systemEpochDay) * 86400 + seconds, nanos - seconds * _NANO) where:
+    SystemTime(
+        diffDays(t.utctDay, systemEpochDay) * 86400 + seconds, nanos - seconds * _NANO
+    ) where:
         nanos = t.utctDayTime.picoseconds // 1000
         seconds = min(nanos // _NANO, 86399)
 

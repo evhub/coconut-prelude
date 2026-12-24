@@ -128,7 +128,9 @@ def evaluate(env: Environment, e: Expr) -> Val:
                 name, evaluate(env, tp), x => evaluate(bind_name(env, name, x), body)
             )
         case TextLit(chunks, end):
-            return vText_(chunks |> map$(def ((before, x)) => (before, evaluate(env, x))), end)
+            return vText_(
+                chunks |> map$(def ((before, x)) => (before, evaluate(env, x))), end
+            )
         case Pi(name, tp, body):
             return VPi(
                 name, evaluate(env, tp), x => evaluate(bind_name(env, name, x), body)
@@ -312,7 +314,10 @@ case def _to_map:
 def vText_(chunks: (str; Val)$[], end: str) -> Val:
     """Text with values in it, some of which could also be known."""
 
-    def step(done: (T.Tuple[(str; Val), ...]; str), chunk: (str; Val)) -> (T.Tuple[(str; Val), ...]; str):
+    def step(
+        done: (T.Tuple[(str; Val), ...]; str),
+        chunk: (str; Val),
+    ) -> (T.Tuple[(str; Val), ...]; str):
         so_far, before = done
         text, x = chunk
         match x:

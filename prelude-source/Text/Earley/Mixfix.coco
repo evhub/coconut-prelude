@@ -26,7 +26,9 @@ type Holey[A] = T.List[Maybe[A]]
 
 
 def mixfixExpression(
-    table: (Holey[Prod]; Associativity)[][], atom: Prod, app: (Holey[T.Any], T.List[T.Any]) -> T.Any
+    table: (Holey[Prod]; Associativity)[][],
+    atom: Prod,
+    app: (Holey[T.Any], T.List[T.Any]) -> T.Any,
 ) -> Grammar[Prod] =
     """
     mixfixExpression :: [[(Holey (Prod r e t ident), Associativity)]] -> Prod r e t expr
@@ -43,7 +45,8 @@ def mixfixExpression(
 
 
 def mixfixExpressionSeparate(
-    table: (Holey[Prod]; Associativity; (Holey[T.Any], T.List[T.Any]) -> T.Any)[][], atom: Prod
+    table: (Holey[Prod]; Associativity; (Holey[T.Any], T.List[T.Any]) -> T.Any)[][],
+    atom: Prod,
 ) -> Grammar[Prod]:
     """
     mixfixExpressionSeparate ::

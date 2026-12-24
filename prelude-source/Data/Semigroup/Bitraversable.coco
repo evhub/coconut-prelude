@@ -17,7 +17,10 @@ def bitraverse1(f: T.Any -> T.Any, g: T.Any -> T.Any, x: T.Any) -> T.Any =
     """
     bitraverse1 :: (Bitraversable1 t, Apply f) => (a -> f b) -> (c -> f d) -> t a c -> f (t b d)
     """
-    _effect("bitraverse1", bitraverse(lifted(f), lifted(g), x) `asTypeOf` MaybeApply(Right(None))) where:
+    _effect(
+        "bitraverse1",
+        bitraverse(lifted(f), lifted(g), x) `asTypeOf` MaybeApply(Right(None)),
+    ) where:
         def lifted(func: T.Any -> T.Any) -> T.Any = y => MaybeApply(Left(func(y)))
 
 

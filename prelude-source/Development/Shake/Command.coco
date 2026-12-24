@@ -201,7 +201,13 @@ case def _run_with:
         params,
         _ if not params.results and not opts.shakeRunCommands
     ) = \pure(None)
-    case(_, params, verbosity) = putVerbose(directory + _last(UserCommand, params.opts, _shown_command(params.command))) `seqM` (
+    case(
+        _,
+        params,
+        verbosity,
+    ) = putVerbose(
+        directory + _last(UserCommand, params.opts, _shown_command(params.command))
+    ) `seqM` (
         quietly(act) if verbosity >= Verbose() else act
     ) where:
         cwd = _last(Cwd, params.opts, None)
@@ -366,7 +372,14 @@ def _start(params: _Params) -> _Running:
     both: T.List[bytes] = []
     kept: T.List[bytes] = []
 
-    def output(own: T.Set[str], stream: T.TextIO, paths: T.List[str], echo: type, keep: bool, buffer: T.List[bytes]) = _Output(
+    def output(
+        own: T.Set[str],
+        stream: T.TextIO,
+        paths: T.List[str],
+        echo: type,
+        keep: bool,
+        buffer: T.List[bytes],
+    ) = _Output(
         stream if _last(
             echo, opts, not (own | _both_results) & wanted and not paths
         ) else None,
@@ -464,7 +477,9 @@ def _abort(params: _Params, popen: _subprocess.Popen[bytes]) -> (;):
     return ()
 
 
-def _close_all(files: T.List[T.BinaryIO]) -> (;) = consume(map(.close(), files)) |> _ => ()
+def _close_all(files: T.List[T.BinaryIO]) -> (;) = (
+    consume(map(.close(), files)) |> _ => ()
+)
 
 
 def _run_command(params: _Params) -> IO[_Finished] =
@@ -499,7 +514,11 @@ async def _go_on(params: _Params, running: _Running) -> IO[(_Finished; T.List[by
     )
 
 
-def _finished(params: _Params, running: _Running, code: ExitCode) -> _Finished = _Finished(
+def _finished(
+    params: _Params,
+    running: _Running,
+    code: ExitCode,
+) -> _Finished = _Finished(
     running.popen,
     code,
     b"".join(running.out),
@@ -559,9 +578,13 @@ case def cmd[A, B, C, D]:
     """
     type(results: CmdResult[A], *args: T.Any) -> Action[A]
     type(results: (CmdResult[A]; CmdResult[B]), *args: T.Any) -> Action[(A; B)]
-    type(results: (CmdResult[A]; CmdResult[B]; CmdResult[C]), *args: T.Any) -> Action[(A; B; C)]
     type(
-        results: (CmdResult[A]; CmdResult[B]; CmdResult[C]; CmdResult[D]), *args: T.Any
+        results: (CmdResult[A]; CmdResult[B]; CmdResult[C]),
+        *args: T.Any,
+    ) -> Action[(A; B; C)]
+    type(
+        results: (CmdResult[A]; CmdResult[B]; CmdResult[C]; CmdResult[D]),
+        *args: T.Any,
     ) -> Action[(A; B; C; D)]
     case(results, *args) = _run_action(_params("cmd", results, args)) |> fmap$(
         _results_of$(results)
@@ -583,9 +606,13 @@ case def cmdIO[A, B, C, D]:
     """
     type(results: CmdResult[A], *args: T.Any) -> IO[A]
     type(results: (CmdResult[A]; CmdResult[B]), *args: T.Any) -> IO[(A; B)]
-    type(results: (CmdResult[A]; CmdResult[B]; CmdResult[C]), *args: T.Any) -> IO[(A; B; C)]
     type(
-        results: (CmdResult[A]; CmdResult[B]; CmdResult[C]; CmdResult[D]), *args: T.Any
+        results: (CmdResult[A]; CmdResult[B]; CmdResult[C]),
+        *args: T.Any,
+    ) -> IO[(A; B; C)]
+    type(
+        results: (CmdResult[A]; CmdResult[B]; CmdResult[C]; CmdResult[D]),
+        *args: T.Any,
     ) -> IO[(A; B; C; D)]
     case(results, *args) = _run_command(_params("cmd", results, args)) |> fmap$(
         _results_of$(results)

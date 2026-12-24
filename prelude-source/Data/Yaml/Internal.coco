@@ -333,7 +333,9 @@ def _object(pairs: T.List[(str; Value)]) -> (frozendict[str, Value]; T.List[str]
     fields = frozendict(pairs)
     if len(fields) == len(pairs) and "<<" not in fields:
         return fields, []
-    start: (frozendict[str, Value]; frozenset[str]; T.List[str]) = (frozendict(), frozenset(), [])
+    start: (frozendict[str, Value]; frozenset[str]; T.List[str]) = (
+        frozendict(), frozenset(), []
+    )
     merged, _, repeated = reduce(_with_pair, pairs, start)
     return merged, repeated
 
@@ -344,7 +346,8 @@ case def _with_pair:
     aren't here already, and that can be replaced later.
     """
     type(
-        state: (frozendict[str, Value]; frozenset[str]; T.List[str]), pair: (str; Value)
+        state: (frozendict[str, Value]; frozenset[str]; T.List[str]),
+        pair: (str; Value),
     ) -> (frozendict[str, Value]; frozenset[str]; T.List[str])
     case((fields, _, repeated), ("<<", Object(items))) = _merge(fields, items, repeated)
     case((fields, _, repeated), ("<<", Array(elems))) =
@@ -357,7 +360,9 @@ case def _with_pair:
 
 
 def _merge(
-    fields: frozendict[str, Value], others: T.Mapping[str, Value], repeated: T.List[str]
+    fields: frozendict[str, Value],
+    others: T.Mapping[str, Value],
+    repeated: T.List[str],
 ) -> (frozendict[str, Value]; frozenset[str]; T.List[str]) =
     new = {key: value for key, value in others.items() if key not in fields}
     (fields | new, frozenset(new), repeated)

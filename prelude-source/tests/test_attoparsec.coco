@@ -476,7 +476,9 @@ def test_pieces_make_no_difference() -> None:
     ]
 
     def same(chars: T.List[int], size: int) -> bool =
-        all(in_pieces(p, s, abs(size) + 1) == feed(parse(p, s), "") for p in parsers) where:
+        all(
+            in_pieces(p, s, abs(size) + 1) == feed(parse(p, s), "") for p in parsers
+        ) where:
             s = "".join("aAbB1.,e- "[n % 10] for n in chars)
 
     assert isSuccess(unIO(quickCheckResult(same)))

@@ -124,7 +124,15 @@ animationTimingFunction: TimingFunction -> Css = _prefixed$("animation-timing-fu
 
 
 def animations(
-    xs: (AnimationName | str; Time | Number; TimingFunction; Time | Number; IterationCount; AnimationDirection; FillMode)[],
+    xs: (
+        AnimationName | str;
+        Time | Number;
+        TimingFunction;
+        Time | Number;
+        IterationCount;
+        AnimationDirection;
+        FillMode
+    )[],
 ) -> Css =
     """
     animations :: [(AnimationName, Time, TimingFunction, Time, IterationCount, AnimationDirection, FillMode)] -> Css

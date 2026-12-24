@@ -165,14 +165,30 @@ def canHandleAcceptH(ctypes: ContentTypes, accept: bytes) -> bool =
     matchAccept(allMime(ctypes), accept) `isinstance` Just
 
 
-def handleAcceptH(ctypes: ContentTypes, accept: bytes, x: T.Any) -> Maybe[(bytes; bytes)] =
+def handleAcceptH(
+    ctypes: ContentTypes,
+    accept: bytes,
+    x: T.Any,
+) -> Maybe[(bytes; bytes)] =
     """
     handleAcceptH :: AllCTRender list a => Proxy list -> AcceptHeader -> a -> Maybe (ByteString, ByteString)
     -- the content type that's wanted the most, and the value in it
     """
     \fmap(
-        (def ((media, ctype)) => (renderHeader(media), b"" if x `isinstance` NoContent else ctype.mimeRender(x))),
-        mapAcceptMedia([(media, (media, ctype)) for ctype in ctypes for media in ctype.contentTypes()], accept)
+        (
+            def ((media, ctype)) => (
+                renderHeader(media),
+                b"" if x `isinstance` NoContent else ctype.mimeRender(x),
+            )
+        ),
+        mapAcceptMedia(
+            [
+                (media, (media, ctype))
+                for ctype in ctypes
+                for media in ctype.contentTypes()
+            ],
+            accept,
+        )
     )
 
 

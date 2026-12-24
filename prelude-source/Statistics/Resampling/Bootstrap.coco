@@ -49,7 +49,9 @@ def _corrected(
     z = quantile(standard, significanceLevel(cl) / 2)
 
     def bound(b1: float) -> float =
-        b.resamples[min(n - 1, max(0, round(n * cumulative(standard, corrected))))] where:
+        b.resamples[
+            min(n - 1, max(0, round(n * cumulative(standard, corrected))))
+        ] where:
             corrected = bias + b1 / (1 - acceleration * b1)
 
     return estimateFromInterval(b.fullSample, (bound(bias + z), bound(bias - z)), cl)

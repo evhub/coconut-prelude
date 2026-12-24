@@ -30,7 +30,10 @@ def execStateM(state: T.Any, m: _M) -> _M:
         case Later(get):
             return Later(() => execStateM(state, get()))
         case Acting(action):
-            return acting(runStateT(action, state), (def ((inner, after)) => execStateM(after, inner)))
+            return acting(
+                runStateT(action, state),
+                (def ((inner, after)) => execStateM(after, inner)),
+            )
         case _:
             return m
 

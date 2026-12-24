@@ -119,9 +119,16 @@ def _embedded(entry: EmbeddableEntry) -> IO[File]:
             return \fmap(given => _entry_file(entry.eLocation, *given), make)
 
 
-def _entry_file(location: str, etag: Etag, contents: bytes, headers: (str; bytes)[] = ()) -> File = File(
+def _entry_file(
+    location: str,
+    etag: Etag,
+    contents: bytes,
+    headers: (str; bytes)[] = (),
+) -> File = File(
     len(contents),
-    (status, others) => responseBuilder(status, [*others, *headers], byteString(contents)),
+    (status, others) => responseBuilder(
+        status, [*others, *headers], byteString(contents)
+    ),
     Piece(location),
     IO(() => _maybe_tag(etag)),
     nothing,

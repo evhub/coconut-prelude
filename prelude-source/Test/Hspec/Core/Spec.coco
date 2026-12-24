@@ -183,7 +183,11 @@ case def _outcome:
         )
     case(params, arg, io `isinstance` IO) = io `bind` _outcome$(params, arg)
     # (another monad says how to run its actions)
-    case(params, arg, m `defines` "__evaluateExample__") = method(m, "__evaluateExample__")(arg) `bind` _outcome$(
+    case(
+        params,
+        arg,
+        m `defines` "__evaluateExample__",
+    ) = method(m, "__evaluateExample__")(arg) `bind` _outcome$(
         params, arg
     )
     case(params, arg, xs `isinstance` list) = _all_of(params, arg, xs)
@@ -327,10 +331,16 @@ case def _filter_tree:
     The items that pred holds for (given their path), without the groups that
     are left empty.
     """
-    type(pred: ((T.Tuple[str, ...]; str), Item) -> bool, groups: T.Tuple[str, ...], tree: Tree) -> Forest
+    type(
+        pred: ((T.Tuple[str, ...]; str), Item) -> bool,
+        groups: T.Tuple[str, ...],
+        tree: Tree,
+    ) -> Forest
     case(pred, groups, Node(name, children)) = (Node(name, kept),) if kept else () where:
         kept = _filter_forest(pred, groups + (name,), children)
-    case(pred, groups, NodeWithCleanup(cleanup, children)) = (NodeWithCleanup(cleanup, kept),) if kept else () where:
+    case(pred, groups, NodeWithCleanup(cleanup, children)) = (
+        (NodeWithCleanup(cleanup, kept),) if kept else ()
+    ) where:
         kept = _filter_forest(pred, groups, children)
     case(pred, groups, tree and Leaf(item)) = (
         (tree,) if pred((groups, item.itemRequirement), item) else ()
@@ -338,7 +348,9 @@ case def _filter_tree:
 
 
 def _filter_forest(
-    pred: ((T.Tuple[str, ...]; str), Item) -> bool, groups: T.Tuple[str, ...], forest: Forest
+    pred: ((T.Tuple[str, ...]; str), Item) -> bool,
+    groups: T.Tuple[str, ...],
+    forest: Forest,
 ) -> Forest =
     tuple(kept for tree in forest for kept in _filter_tree(pred, groups, tree))
 
@@ -375,7 +387,9 @@ data SpecM[A](runSpecM: IO[(A; Forest)]) from Monadic[A]:
 
     def __bind__[B](self, func: A -> SpecM[B]) -> SpecM[B] =
         SpecM(self.runSpecM `bind` (
-            def ((x, before)) => (func(x) `asTypeOf` _none).runSpecM |> fmap$(def ((y, after)) => (y, before + after))
+            def ((x, before)) => (func(x) `asTypeOf` _none).runSpecM |> fmap$(
+                def ((y, after)) => (y, before + after)
+            )
         ))
 
     @staticmethod

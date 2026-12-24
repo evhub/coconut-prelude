@@ -165,7 +165,10 @@ def _asking[A](io: IO[Maybe[A]]) -> (A -> bool) -> bool:
 
 
 def scanning[A, B, X](
-    begin: X, step: (X, A) -> (X; B$[]; bool), s: Shell[A], done: X -> B$[] = const(())
+    begin: X,
+    step: (X, A) -> (X; B$[]; bool),
+    s: Shell[A],
+    done: X -> B$[] = const(()),
 ) -> Shell[B]:
     """
     A Shell made from another one with a state that each value changes, which

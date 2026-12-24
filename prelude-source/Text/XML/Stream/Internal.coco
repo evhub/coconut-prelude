@@ -91,7 +91,11 @@ union Token:
     data TokenEndElement(name: _TName)
     data TokenContent(content: Content)
     data TokenComment(text: str)
-    data TokenDoctype(name: str, external: Maybe[ExternalID], entities: T.List[(str; str)])
+    data TokenDoctype(
+        name: str,
+        external: Maybe[ExternalID],
+        entities: T.List[(str; str)],
+    )
     data TokenCDATA(text: str)
 
 
@@ -203,7 +207,9 @@ def _attributes(settings: ParseSettings, text: str, i: int) -> T.List[_TAttribut
 
 
 def _declared_entities(subset: str?) -> T.List[(str; str)] = [
-    (name, quoted[1:-1]) for parameter, name, quoted in _find_declared(subset or "") if name and not parameter
+    (name, quoted[1:-1])
+    for parameter, name, quoted in _find_declared(subset or "")
+    if name and not parameter
 ]
 
 
@@ -414,7 +420,12 @@ def _name(local: str, namespace: str?, prefix: str?) -> Name =
 
 
 case def _token_to_events:
-    type(settings: ParseSettings, entities: T.Any, levels: T.Any, token: Token) -> (T.Any; T.Any; T.List[Event])
+    type(
+        settings: ParseSettings,
+        entities: T.Any,
+        levels: T.Any,
+        token: Token,
+    ) -> (T.Any; T.Any; T.List[Event])
     case(
         _,
         entities,
@@ -465,7 +476,11 @@ case def _token_to_events:
     case(_, entities, levels, TokenXMLDeclaration(_)) = (entities, levels, [])
 
 
-def _events_of(settings: ParseSettings, levels: T.Any, tokens: Token$[]) -> (T.Any; T.List[Event]):
+def _events_of(
+    settings: ParseSettings,
+    levels: T.Any,
+    tokens: Token$[],
+) -> (T.Any; T.List[Event]):
     """The events of what an entity stands for."""
     states = list(
         scan(
@@ -624,7 +639,10 @@ def _known_encoding(name: str) -> str:
 type _AttrOrder = (Name, T.Mapping[Name, str]) -> (Name; str)$[]
 
 
-def _in_name_order(_: Name, attributes: T.Mapping[Name, str]) -> T.List[(Name; str)] = sorted(attributes.items(), key=.[0])
+def _in_name_order(
+    _: Name,
+    attributes: T.Mapping[Name, str],
+) -> T.List[(Name; str)] = sorted(attributes.items(), key=.[0])
 
 
 data RenderSettings(
@@ -717,7 +735,11 @@ _xml_declaration_token = TokenXMLDeclaration([
 ])
 
 
-def _render_event(settings: RenderSettings, state: _Writing, event: Event?) -> (_Writing; T.List[str]):
+def _render_event(
+    settings: RenderSettings,
+    state: _Writing,
+    event: Event?,
+) -> (_Writing; T.List[str]):
     if state.beginning is None:
         return _render_next(settings, state, event)
     closed = event `isinstance` EventEndElement and event.name == state.beginning.name
@@ -732,7 +754,11 @@ def _render_event(settings: RenderSettings, state: _Writing, event: Event?) -> (
 
 
 case def _render_next:
-    type(settings: RenderSettings, state: _Writing, event: Event?) -> (_Writing; T.List[str])
+    type(
+        settings: RenderSettings,
+        state: _Writing,
+        event: Event?,
+    ) -> (_Writing; T.List[str])
     case(
         _,
         state,
@@ -779,7 +805,12 @@ def _from_name(level: _Level, name: Name) -> _TName:
     return ("", local)
 
 
-def _begin_token(settings: RenderSettings, state: _Writing, event: EventBeginElement, closed: bool) -> (Token; _Level):
+def _begin_token(
+    settings: RenderSettings,
+    state: _Writing,
+    event: EventBeginElement,
+    closed: bool,
+) -> (Token; _Level):
     outer = state.levels[0] if state.levels else _top
     own_level, name, own = _begin_name(outer, event.name)
     unique = list(
@@ -837,7 +868,8 @@ def _begin_name(level: _Level, name: Name) -> (_Level; _TName; T.List[_TAttribut
 
 
 def _add_attribute(
-    at: (_Level; T.List[_TAttribute]), attribute: (Name; Content[])
+    at: (_Level; T.List[_TAttribute]),
+    attribute: (Name; Content[]),
 ) -> (_Level; T.List[_TAttribute]):
     """Puts an attribute before the others, and what it has to declare before that."""
     (level, attributes), (name, value) = at, attribute
@@ -906,20 +938,26 @@ case def _prettify:
     )
     case(state, EventCDATA(text) if state.beginning is None) =
         (state._replace(contents=(*state.contents, ContentText(text))), [])
-    case(state, event if state.contents) = (new_state, [*(_indented(state.level, tidied) if tidied else []), *events]) where:
+    case(state, event if state.contents) = (
+        new_state, [*(_indented(state.level, tidied) if tidied else []), *events]
+    ) where:
         tidied = [tidy for content in state.contents for tidy in _tidied(content)]
         new_state, events = _prettify_next(state.level, event)
     case(_Layout(level, None, _), event) = _prettify_next(level, event)
     case(_Layout(level, beginning, _), EventEndElement(_) as event) =
         (_Layout(level), _indented(level, [beginning, event]))
-    case(_Layout(level, beginning, _), event) = (new_state, [*_indented(level, [beginning]), *events]) where:
+    case(_Layout(level, beginning, _), event) = (
+        new_state, [*_indented(level, [beginning]), *events]
+    ) where:
         new_state, events = _prettify(_Layout(level + 1), event)
 
 
 case def _prettify_next:
     type(level: int, event: Event?) -> (_Layout; T.List[Event])
     case(level, EventBeginElement(_, _) as event) = (_Layout(level, event), [])
-    case(level, EventEndElement(_) as event) = (_Layout(outer), _indented(outer, [event])) where:
+    case(level, EventEndElement(_) as event) = (
+        _Layout(outer), _indented(outer, [event])
+    ) where:
         outer = max(0, level - 1)
     case(level, EventInstruction(_) as event) = (
         _Layout(level), _indented(level, [event])
@@ -941,7 +979,11 @@ type _Rendering = (_Layout; _Writing)
 _no_rendering: _Rendering = (_no_layout, _no_writing)
 
 
-def _render(settings: RenderSettings, state: _Rendering, event: Event?) -> (_Rendering; T.List[str]):
+def _render(
+    settings: RenderSettings,
+    state: _Rendering,
+    event: Event?,
+) -> (_Rendering; T.List[str]):
     """The text of an event, which can come later."""
     layout, writing = state
     # (without a declaration, there's nothing at the beginning to put a newline after)

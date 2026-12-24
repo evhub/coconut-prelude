@@ -17,7 +17,9 @@ def stripHeaders(names: T.Any$[]) -> Response -> Response =
     """
     stripHeaders :: [ByteString] -> (Response -> Response)
     """
-    mapResponseHeaders$(headers => [header for header in headers if header[0] not in unwanted]) where:
+    mapResponseHeaders$(
+        headers => [header for header in headers if header[0] not in unwanted]
+    ) where:
         unwanted = (
             names
             |> map$(_header_name)

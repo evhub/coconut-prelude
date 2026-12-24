@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf5032755
+# __coconut_hash__ = 0x7f995a6b
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/Static.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -61,7 +61,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -479,296 +479,299 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(initCaching)  #182 (line in Coc
 
 
 @_coconut_tco  #194 (line in Coconut source)
-def _meta_for(remembered: _coconut.typing.Callable[[str, int, int], FileMeta], path: str) -> FileMeta:  #194 (line in Coconut source)
-    _coconut_where_info_0 = _os.stat(path)  #195 (line in Coconut source)
+def _meta_for(  #194 (line in Coconut source)
+    remembered: _coconut.typing.Callable[[str, int, int], FileMeta],  #195 (line in Coconut source)
+    path: str  #196 (line in Coconut source)
+    ) -> FileMeta:  #197 (line in Coconut source)
+    _coconut_where_info_0 = _os.stat(path)  #198 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(remembered)(path, _coconut_where_info_0.st_mtime_ns, _coconut_where_info_0.st_size)  #194 (line in Coconut source)
+    return _coconut_tail_call_of(remembered)(path, _coconut_where_info_0.st_mtime_ns, _coconut_where_info_0.st_size)  #197 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_meta_for)  #194 (line in Coconut source)
 
 
-def _file_meta(path: str, modified: int, _size: int) -> FileMeta:  #198 (line in Coconut source)
-    with open(path, "rb") as contents:  #199 (line in Coconut source)
-        digest = _hashlib.sha1(contents.read(), usedforsecurity=False).hexdigest()  #200 (line in Coconut source)
-    return FileMeta(  #201 (line in Coconut source)
-        _email.formatdate(modified // 10**9, usegmt=True).encode(),  #202 (line in Coconut source)
-        f'"{digest}"'.encode(),  #203 (line in Coconut source)
-        path)  #204 (line in Coconut source)
+def _file_meta(path: str, modified: int, _size: int) -> FileMeta:  #201 (line in Coconut source)
+    with open(path, "rb") as contents:  #202 (line in Coconut source)
+        digest = _hashlib.sha1(contents.read(), usedforsecurity=False).hexdigest()  #203 (line in Coconut source)
+    return FileMeta(  #204 (line in Coconut source)
+        _email.formatdate(modified // 10**9, usegmt=True).encode(),  #205 (line in Coconut source)
+        f'"{digest}"'.encode(),  #206 (line in Coconut source)
+        path)  #207 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_file_meta)  #198 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_file_meta)  #201 (line in Coconut source)
 
 
-def getMimeType(path: str) -> bytes:  #208 (line in Coconut source)
+def getMimeType(path: str) -> bytes:  #211 (line in Coconut source)
     """
     getMimeType :: FilePath -> MimeType
     -- by its extension
-    """  #212 (line in Coconut source)
-    _coconut_where_found_0 = defaultMimeLookup(path)  #214 (line in Coconut source)
+    """  #215 (line in Coconut source)
+    _coconut_where_found_0 = defaultMimeLookup(path)  #217 (line in Coconut source)
 
 
-    return _coconut_where_found_0 + b"; charset=utf-8" if _coconut_where_found_0.startswith(b"text/") else _coconut_where_found_0  #213 (line in Coconut source)
+    return _coconut_where_found_0 + b"; charset=utf-8" if _coconut_where_found_0.startswith(b"text/") else _coconut_where_found_0  #216 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getMimeType)  #208 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getMimeType)  #211 (line in Coconut source)
 
 
-class Options(_coconut.typing.NamedTuple("Options", [("cacheContainer", 'CacheContainer'), ("mimeTypes", '_coconut.typing.Callable[[str], bytes]')])):  #217 (line in Coconut source)
+class Options(_coconut.typing.NamedTuple("Options", [("cacheContainer", 'CacheContainer'), ("mimeTypes", '_coconut.typing.Callable[[str], bytes]')])):  #220 (line in Coconut source)
     """
     data Options = Options {cacheContainer :: CacheContainer, mimeTypes :: FilePath -> MimeType}
-    """  #223 (line in Coconut source)
+    """  #226 (line in Coconut source)
 
 
 #: defaultOptions :: Options
 #: -- without caching
-    __slots__ = ()  #217 (line in Coconut source)
-    _coconut_is_data = True  #217 (line in Coconut source)
-    __match_args__ = ('cacheContainer', 'mimeTypes')  #217 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #217 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #217 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #217 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #217 (line in Coconut source)
-    def __eq__(self, other):  #217 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #217 (line in Coconut source)
-    def __hash__(self):  #217 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #217 (line in Coconut source)
-    if not TYPE_CHECKING:  #217 (line in Coconut source)
-        cacheContainer: CacheContainer  #217 (line in Coconut source)
-        mimeTypes: _coconut.typing.Callable[[str], bytes]  #217 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #217 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #217 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #217 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #217 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #217 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (cacheContainer, mimeTypes,) = _coconut.data_field_getters(2)  #217 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #217 (line in Coconut source)
-    def __new__(cls,  #217 (line in Coconut source)
-        cacheContainer: CacheContainer=CacheContainer(None, NoCaching()),  #218 (line in Coconut source)
-        mimeTypes: _coconut.typing.Callable[[str], bytes]=getMimeType):  #219 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (cacheContainer, mimeTypes))  #217 (line in Coconut source)
-    if not TYPE_CHECKING:  #217 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1]}  #217 (line in Coconut source)
-        _field_defaults = {"cacheContainer": __new__.__defaults__[0], "mimeTypes": __new__.__defaults__[1]}  #217 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('cacheContainer', 'mimeTypes'))  #217 (line in Coconut source)
+    __slots__ = ()  #220 (line in Coconut source)
+    _coconut_is_data = True  #220 (line in Coconut source)
+    __match_args__ = ('cacheContainer', 'mimeTypes')  #220 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #220 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #220 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #220 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #220 (line in Coconut source)
+    def __eq__(self, other):  #220 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #220 (line in Coconut source)
+    def __hash__(self):  #220 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #220 (line in Coconut source)
+    if not TYPE_CHECKING:  #220 (line in Coconut source)
+        cacheContainer: CacheContainer  #220 (line in Coconut source)
+        mimeTypes: _coconut.typing.Callable[[str], bytes]  #220 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #220 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #220 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #220 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #220 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #220 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (cacheContainer, mimeTypes,) = _coconut.data_field_getters(2)  #220 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #220 (line in Coconut source)
+    def __new__(cls,  #220 (line in Coconut source)
+        cacheContainer: CacheContainer=CacheContainer(None, NoCaching()),  #221 (line in Coconut source)
+        mimeTypes: _coconut.typing.Callable[[str], bytes]=getMimeType):  #222 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (cacheContainer, mimeTypes))  #220 (line in Coconut source)
+    if not TYPE_CHECKING:  #220 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1]}  #220 (line in Coconut source)
+        _field_defaults = {"cacheContainer": __new__.__defaults__[0], "mimeTypes": __new__.__defaults__[1]}  #220 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('cacheContainer', 'mimeTypes'))  #220 (line in Coconut source)
 
-defaultOptions: Options = Options()  #228 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #228 (line in Coconut source)
+defaultOptions: Options = Options()  #231 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #231 (line in Coconut source)
 
 
-@_coconut_tco  #231 (line in Coconut source)
-def staticPolicyWithOptions(options: Options, chosen: Policy) -> Middleware:  #231 (line in Coconut source)
+@_coconut_tco  #234 (line in Coconut source)
+def staticPolicyWithOptions(options: Options, chosen: Policy) -> Middleware:  #234 (line in Coconut source)
     """
     staticPolicyWithOptions :: Options -> Policy -> Middleware
-    """  #234 (line in Coconut source)
-    return _coconut_tail_call_of(unsafeStaticPolicyWithOptions)(options, (_coconut_op_U3e_U2d_U3e)((_coconut_op_U3e_U2d_U3e)(noDots(), isNotAbsolute()), chosen))  #235 (line in Coconut source)
+    """  #237 (line in Coconut source)
+    return _coconut_tail_call_of(unsafeStaticPolicyWithOptions)(options, (_coconut_op_U3e_U2d_U3e)((_coconut_op_U3e_U2d_U3e)(noDots(), isNotAbsolute()), chosen))  #238 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(staticPolicyWithOptions)  #231 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(staticPolicyWithOptions)  #234 (line in Coconut source)
 
 
-@_coconut_tco  #238 (line in Coconut source)
-def staticWithOptions(options: Options) -> Middleware:  #238 (line in Coconut source)
+@_coconut_tco  #241 (line in Coconut source)
+def staticWithOptions(options: Options) -> Middleware:  #241 (line in Coconut source)
     """
     staticWithOptions :: Options -> Middleware
-    """  #241 (line in Coconut source)
-    return _coconut_tail_call_of(staticPolicyWithOptions)(options, Policy(Just))  #242 (line in Coconut source)
+    """  #244 (line in Coconut source)
+    return _coconut_tail_call_of(staticPolicyWithOptions)(options, Policy(Just))  #245 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(staticWithOptions)  #238 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(staticWithOptions)  #241 (line in Coconut source)
 
 
-def unsafeStaticPolicyWithOptions(options: Options, chosen: Policy) -> Middleware:  #245 (line in Coconut source)
+def unsafeStaticPolicyWithOptions(options: Options, chosen: Policy) -> Middleware:  #248 (line in Coconut source)
     """
     unsafeStaticPolicyWithOptions :: Options -> Policy -> Middleware
-    """  #248 (line in Coconut source)
-    return lambda app: lambda req, respond: IO(lambda: _file_for(options, chosen, req)).__bind__(  #249 (line in Coconut source)
-        lambda found: app(req, respond) if found is None else respond(found))  #250 (line in Coconut source)
+    """  #251 (line in Coconut source)
+    return lambda app: lambda req, respond: IO(lambda: _file_for(options, chosen, req)).__bind__(  #252 (line in Coconut source)
+        lambda found: app(req, respond) if found is None else respond(found))  #253 (line in Coconut source)
 
 
 #: static :: Middleware
 #: -- the files in the folder that it's run from
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeStaticPolicyWithOptions)  #245 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeStaticPolicyWithOptions)  #248 (line in Coconut source)
 
 
-static: Middleware = staticPolicy(Policy(Just))  #256 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #256 (line in Coconut source)
+static: Middleware = staticPolicy(Policy(Just))  #259 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #259 (line in Coconut source)
 
 
-@_coconut_tco  #259 (line in Coconut source)
-def _file_for(options: Options, chosen: Policy, req: Request) -> _coconut.typing.Optional[Response]:  #259 (line in Coconut source)
-    path = "/".join(req.pathInfo)  #260 (line in Coconut source)
-    if req.requestMethod not in (b"GET", b"HEAD") or "\0" in path:  #261 (line in Coconut source)
-        return None  #262 (line in Coconut source)
-    _coconut_case_match_to_0 = chosen.tryPolicy(path)  #263 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #264 (line in Coconut source)
-    if TYPE_CHECKING:  #264 (line in Coconut source)
-        _coconut_match_set_name_found = _coconut_sentinel  #264 (line in Coconut source)
-        found = _coconut_sentinel  #264 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #264 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #264 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #264 (line in Coconut source)
-            _coconut_match_set_name_found = _coconut_match_temp_0[0]  #264 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #264 (line in Coconut source)
-    if _coconut_case_match_check_0:  #264 (line in Coconut source)
-        found = _coconut_match_set_name_found  #264 (line in Coconut source)
-    if _coconut_case_match_check_0 and not (_os.path.isfile(found)):  #264 (line in Coconut source)
-        _coconut_case_match_check_0 = False  #264 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #264 (line in Coconut source)
-        if TYPE_CHECKING:  #264 (line in Coconut source)
-            assert _os.path.isfile(found)  #264 (line in Coconut source)
-        return _coconut_tail_call_of(_served)(options, req, found)  #265 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #266 (line in Coconut source)
-        return None  #267 (line in Coconut source)
+@_coconut_tco  #262 (line in Coconut source)
+def _file_for(options: Options, chosen: Policy, req: Request) -> _coconut.typing.Optional[Response]:  #262 (line in Coconut source)
+    path = "/".join(req.pathInfo)  #263 (line in Coconut source)
+    if req.requestMethod not in (b"GET", b"HEAD") or "\0" in path:  #264 (line in Coconut source)
+        return None  #265 (line in Coconut source)
+    _coconut_case_match_to_0 = chosen.tryPolicy(path)  #266 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #267 (line in Coconut source)
+    if TYPE_CHECKING:  #267 (line in Coconut source)
+        _coconut_match_set_name_found = _coconut_sentinel  #267 (line in Coconut source)
+        found = _coconut_sentinel  #267 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #267 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #267 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #267 (line in Coconut source)
+            _coconut_match_set_name_found = _coconut_match_temp_0[0]  #267 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #267 (line in Coconut source)
+    if _coconut_case_match_check_0:  #267 (line in Coconut source)
+        found = _coconut_match_set_name_found  #267 (line in Coconut source)
+    if _coconut_case_match_check_0 and not (_os.path.isfile(found)):  #267 (line in Coconut source)
+        _coconut_case_match_check_0 = False  #267 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #267 (line in Coconut source)
+        if TYPE_CHECKING:  #267 (line in Coconut source)
+            assert _os.path.isfile(found)  #267 (line in Coconut source)
+        return _coconut_tail_call_of(_served)(options, req, found)  #268 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #269 (line in Coconut source)
+        return None  #270 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_file_for)  #259 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_file_for)  #262 (line in Coconut source)
 
 
-@_coconut_tco  #270 (line in Coconut source)
-def _served(options: Options, req: Request, path: str) -> Response:  #270 (line in Coconut source)
-    meta_for, strategy = options.cacheContainer  #271 (line in Coconut source)
-    if meta_for is None or (isinstance)(strategy, NoCaching):  #272 (line in Coconut source)
-        return _coconut_tail_call_of(responseFile)(status200, [("Content-Type", options.mimeTypes(path)),], path)  #273 (line in Coconut source)
-    else:  #274 (line in Coconut source)
-        meta = meta_for(path)  #275 (line in Coconut source)
-        headers = _cache_headers(strategy, meta)  #276 (line in Coconut source)
-        if _has_it(meta, req):  #277 (line in Coconut source)
-            return _coconut_tail_call_of(responseLBS)(status304, headers, b"")  #277 (line in Coconut source)
-        return _coconut_tail_call_of(responseFile)(  #278 (line in Coconut source)
-                status200, [("Content-Type", options.mimeTypes(path)), *headers], path)  #279 (line in Coconut source)
+@_coconut_tco  #273 (line in Coconut source)
+def _served(options: Options, req: Request, path: str) -> Response:  #273 (line in Coconut source)
+    meta_for, strategy = options.cacheContainer  #274 (line in Coconut source)
+    if meta_for is None or (isinstance)(strategy, NoCaching):  #275 (line in Coconut source)
+        return _coconut_tail_call_of(responseFile)(status200, [("Content-Type", options.mimeTypes(path)),], path)  #276 (line in Coconut source)
+    else:  #277 (line in Coconut source)
+        meta = meta_for(path)  #278 (line in Coconut source)
+        headers = _cache_headers(strategy, meta)  #279 (line in Coconut source)
+        if _has_it(meta, req):  #280 (line in Coconut source)
+            return _coconut_tail_call_of(responseLBS)(status304, headers, b"")  #280 (line in Coconut source)
+        return _coconut_tail_call_of(responseFile)(  #281 (line in Coconut source)
+                status200, [("Content-Type", options.mimeTypes(path)), *headers], path)  #282 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_served)  #270 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_served)  #273 (line in Coconut source)
 
 
-@_coconut_tco  #284 (line in Coconut source)
-def _has_it(meta: FileMeta, req: Request) -> bool:  #284 (line in Coconut source)
-    """Whether what the browser has already is the same."""  #285 (line in Coconut source)
-    tags = lookup(hIfNoneMatch, req.requestHeaders)  #286 (line in Coconut source)
-    return _coconut_tail_call_of(maybe)(  #287 (line in Coconut source)
-        lookup(hIfModifiedSince, req.requestHeaders) == Just(meta.fm_lastModified),  #288 (line in Coconut source)
-        lambda given: meta.fm_etag in [  #289 (line in Coconut source)
-            tag.strip().removeprefix(b"W/") for tag in given.split(b",")],  #290 (line in Coconut source)
-        tags)  #292 (line in Coconut source)
+@_coconut_tco  #287 (line in Coconut source)
+def _has_it(meta: FileMeta, req: Request) -> bool:  #287 (line in Coconut source)
+    """Whether what the browser has already is the same."""  #288 (line in Coconut source)
+    tags = lookup(hIfNoneMatch, req.requestHeaders)  #289 (line in Coconut source)
+    return _coconut_tail_call_of(maybe)(  #290 (line in Coconut source)
+        lookup(hIfModifiedSince, req.requestHeaders) == Just(meta.fm_lastModified),  #291 (line in Coconut source)
+        lambda given: meta.fm_etag in [  #292 (line in Coconut source)
+            tag.strip().removeprefix(b"W/") for tag in given.split(b",")],  #293 (line in Coconut source)
+        tags)  #295 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_has_it)  #284 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_has_it)  #287 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #296 (line in Coconut source)
-    @_coconut_tco  #296 (line in Coconut source)
-    def _cache_headers(strategy: CachingStrategy, meta: FileMeta) -> _coconut.typing.Sequence[Header]:  #296 (line in Coconut source)
+if TYPE_CHECKING:  #299 (line in Coconut source)
+    @_coconut_tco  #299 (line in Coconut source)
+    def _cache_headers(strategy: CachingStrategy, meta: FileMeta) -> _coconut.typing.Sequence[Header]:  #299 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #296 (line in Coconut source)
-            if _coconut.isinstance(strategy, NoCaching) or _coconut.isinstance(strategy, PublicStaticCaching) or _coconut.isinstance(strategy, CustomCaching):  #296 (line in Coconut source)
-                pass  #296 (line in Coconut source)
-            else:  #296 (line in Coconut source)
-                _coconut.match_must_be_total(strategy)  #296 (line in Coconut source)
-        if _coconut.isinstance(strategy, NoCaching):  #298 (line in Coconut source)
-            return []  #298 (line in Coconut source)
-        if _coconut.isinstance(strategy, PublicStaticCaching):  #299 (line in Coconut source)
-            return [(hCacheControl, b"no-transform,public,max-age=300,s-maxage=900"),  #300 (line in Coconut source)
-                (hLastModified, meta.fm_lastModified),  #301 (line in Coconut source)
-                (hETag, meta.fm_etag),  #302 (line in Coconut source)
-                (hVary, b"Accept-Encoding")]  #303 (line in Coconut source)
-        if _coconut.isinstance(strategy, CustomCaching):  #305 (line in Coconut source)
-            headers_for = strategy.headers_for  #305 (line in Coconut source)
-            return headers_for(meta)  #305 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #296 (line in Coconut source)
-else:  #296 (line in Coconut source)
-    @_coconut_tco  #296 (line in Coconut source)
-    @_coconut_match_params('1 strategy, meta', {"strategy": 'CachingStrategy', "meta": 'FileMeta', "return": '_coconut.typing.Sequence[Header]'})  #297 (line in Coconut source)
-    def _cache_headers(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #296 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #296 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #296 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #296 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #296 (line in Coconut source)
-        if not _coconut_match_check_0:  #298 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #298 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0]  #298 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_1, NoCaching):  #298 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_temp_1 if _coconut_type(_coconut_match_temp_1) is NoCaching and _coconut.len(_coconut_match_temp_1) == 0 else _coconut_match_data_fields(_coconut_match_temp_1, NoCaching, 'NoCaching', 0)  #298 (line in Coconut source)
-                    if _coconut_match_temp_2 is not None:  #298 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #298 (line in Coconut source)
-                            _coconut_match_check_0 = True  #298 (line in Coconut source)
-            if _coconut_match_check_0:  #298 (line in Coconut source)
-
-                return []  #298 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #299 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #299 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("meta" in _coconut_match_kwargs)):  #299 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0]  #299 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("meta")  #299 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_3, PublicStaticCaching):  #299 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_temp_3 if _coconut_type(_coconut_match_temp_3) is PublicStaticCaching and _coconut.len(_coconut_match_temp_3) == 0 else _coconut_match_data_fields(_coconut_match_temp_3, PublicStaticCaching, 'PublicStaticCaching', 0)  #299 (line in Coconut source)
-                    _coconut_match_set_name_meta = _coconut_match_temp_4  #299 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #299 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #299 (line in Coconut source)
-                            _coconut_match_check_0 = True  #299 (line in Coconut source)
-            if _coconut_match_check_0:  #299 (line in Coconut source)
-                meta = _coconut_match_set_name_meta  #299 (line in Coconut source)
-
-                return [(hCacheControl, b"no-transform,public,max-age=300,s-maxage=900"),  #300 (line in Coconut source)
-                    (hLastModified, meta.fm_lastModified),  #301 (line in Coconut source)
-                    (hETag, meta.fm_etag),  #302 (line in Coconut source)
-                    (hVary, b"Accept-Encoding")]  #303 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #305 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #305 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("meta" in _coconut_match_kwargs)):  #305 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0]  #305 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("meta")  #305 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, CustomCaching):  #305 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is CustomCaching and _coconut.len(_coconut_match_temp_6) == 1 else _coconut_match_data_fields(_coconut_match_temp_6, CustomCaching, 'CustomCaching', 1)  #305 (line in Coconut source)
-                    _coconut_match_set_name_meta = _coconut_match_temp_7  #305 (line in Coconut source)
-                    if _coconut_match_temp_8 is not None:  #305 (line in Coconut source)
-                        _coconut_match_set_name_headers_for = _coconut_match_temp_8[0]  #305 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #305 (line in Coconut source)
-                            _coconut_match_check_0 = True  #305 (line in Coconut source)
-            if _coconut_match_check_0:  #305 (line in Coconut source)
-                headers_for = _coconut_match_set_name_headers_for  #305 (line in Coconut source)
-                meta = _coconut_match_set_name_meta  #305 (line in Coconut source)
-
-                return _coconut_tail_call_of(headers_for)(meta)  #305 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #299 (line in Coconut source)
+            if _coconut.isinstance(strategy, NoCaching) or _coconut.isinstance(strategy, PublicStaticCaching) or _coconut.isinstance(strategy, CustomCaching):  #299 (line in Coconut source)
+                pass  #299 (line in Coconut source)
+            else:  #299 (line in Coconut source)
+                _coconut.match_must_be_total(strategy)  #299 (line in Coconut source)
+        if _coconut.isinstance(strategy, NoCaching):  #301 (line in Coconut source)
+            return []  #301 (line in Coconut source)
+        if _coconut.isinstance(strategy, PublicStaticCaching):  #302 (line in Coconut source)
+            return [(hCacheControl, b"no-transform,public,max-age=300,s-maxage=900"),  #303 (line in Coconut source)
+                (hLastModified, meta.fm_lastModified),  #304 (line in Coconut source)
+                (hETag, meta.fm_etag),  #305 (line in Coconut source)
+                (hVary, b"Accept-Encoding")]  #306 (line in Coconut source)
+        if _coconut.isinstance(strategy, CustomCaching):  #308 (line in Coconut source)
+            headers_for = strategy.headers_for  #308 (line in Coconut source)
+            return headers_for(meta)  #308 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #299 (line in Coconut source)
+else:  #299 (line in Coconut source)
+    @_coconut_tco  #299 (line in Coconut source)
+    @_coconut_match_params('1 strategy, meta', {"strategy": 'CachingStrategy', "meta": 'FileMeta', "return": '_coconut.typing.Sequence[Header]'})  #299 (line in Coconut source)
+    def _cache_headers(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #299 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #296 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _cache_headers:', _coconut_match_args, _coconut_match_kwargs)  #296 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #299 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #299 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #299 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #299 (line in Coconut source)
+        if not _coconut_match_check_0:  #301 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #301 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0]  #301 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_1, NoCaching):  #301 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_temp_1 if _coconut_type(_coconut_match_temp_1) is NoCaching and _coconut.len(_coconut_match_temp_1) == 0 else _coconut_match_data_fields(_coconut_match_temp_1, NoCaching, 'NoCaching', 0)  #301 (line in Coconut source)
+                    if _coconut_match_temp_2 is not None:  #301 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #301 (line in Coconut source)
+                            _coconut_match_check_0 = True  #301 (line in Coconut source)
+            if _coconut_match_check_0:  #301 (line in Coconut source)
+
+                return []  #301 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #302 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #302 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("meta" in _coconut_match_kwargs)):  #302 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0]  #302 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("meta")  #302 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_3, PublicStaticCaching):  #302 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_temp_3 if _coconut_type(_coconut_match_temp_3) is PublicStaticCaching and _coconut.len(_coconut_match_temp_3) == 0 else _coconut_match_data_fields(_coconut_match_temp_3, PublicStaticCaching, 'PublicStaticCaching', 0)  #302 (line in Coconut source)
+                    _coconut_match_set_name_meta = _coconut_match_temp_4  #302 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #302 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #302 (line in Coconut source)
+                            _coconut_match_check_0 = True  #302 (line in Coconut source)
+            if _coconut_match_check_0:  #302 (line in Coconut source)
+                meta = _coconut_match_set_name_meta  #302 (line in Coconut source)
+
+                return [(hCacheControl, b"no-transform,public,max-age=300,s-maxage=900"),  #303 (line in Coconut source)
+                    (hLastModified, meta.fm_lastModified),  #304 (line in Coconut source)
+                    (hETag, meta.fm_etag),  #305 (line in Coconut source)
+                    (hVary, b"Accept-Encoding")]  #306 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #308 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #308 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("meta" in _coconut_match_kwargs)):  #308 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0]  #308 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("meta")  #308 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, CustomCaching):  #308 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is CustomCaching and _coconut.len(_coconut_match_temp_6) == 1 else _coconut_match_data_fields(_coconut_match_temp_6, CustomCaching, 'CustomCaching', 1)  #308 (line in Coconut source)
+                    _coconut_match_set_name_meta = _coconut_match_temp_7  #308 (line in Coconut source)
+                    if _coconut_match_temp_8 is not None:  #308 (line in Coconut source)
+                        _coconut_match_set_name_headers_for = _coconut_match_temp_8[0]  #308 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #308 (line in Coconut source)
+                            _coconut_match_check_0 = True  #308 (line in Coconut source)
+            if _coconut_match_check_0:  #308 (line in Coconut source)
+                headers_for = _coconut_match_set_name_headers_for  #308 (line in Coconut source)
+                meta = _coconut_match_set_name_meta  #308 (line in Coconut source)
+
+                return _coconut_tail_call_of(headers_for)(meta)  #308 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #299 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _cache_headers', _coconut_match_args, _coconut_match_kwargs)  #299 (line in Coconut source)
 
-__all__ = [  #308 (line in Coconut source)
-    "Policy",  #309 (line in Coconut source)
-    "policy",  #310 (line in Coconut source)
-    "predicate",  #311 (line in Coconut source)
-    "addBase",  #312 (line in Coconut source)
-    "addSlash",  #313 (line in Coconut source)
-    "hasPrefix",  #314 (line in Coconut source)
-    "hasSuffix",  #315 (line in Coconut source)
-    "contains",  #316 (line in Coconut source)
-    "noDots",  #317 (line in Coconut source)
-    "isNotAbsolute",  #318 (line in Coconut source)
-    "only",  #319 (line in Coconut source)
-    "staticPolicy",  #320 (line in Coconut source)
-    "unsafeStaticPolicy",  #321 (line in Coconut source)
-    "FileMeta",  #322 (line in Coconut source)
-    "CachingStrategy",  #323 (line in Coconut source)
-    "CacheContainer",  #324 (line in Coconut source)
-    "initCaching",  #325 (line in Coconut source)
-    "getMimeType",  #326 (line in Coconut source)
-    "Options",  #327 (line in Coconut source)
-    "defaultOptions",  #328 (line in Coconut source)
-    "staticPolicyWithOptions",  #329 (line in Coconut source)
-    "staticWithOptions",  #330 (line in Coconut source)
-    "unsafeStaticPolicyWithOptions",  #331 (line in Coconut source)
-    "static", "_coconut_op_U3e_U2d_U3e",  #332 (line in Coconut source)
-    "NoCaching",  #334 (line in Coconut source)
-    "PublicStaticCaching",  #335 (line in Coconut source)
-    "CustomCaching"]  #336 (line in Coconut source)
+
+
+
+__all__ = [  #311 (line in Coconut source)
+    "Policy",  #312 (line in Coconut source)
+    "policy",  #313 (line in Coconut source)
+    "predicate",  #314 (line in Coconut source)
+    "addBase",  #315 (line in Coconut source)
+    "addSlash",  #316 (line in Coconut source)
+    "hasPrefix",  #317 (line in Coconut source)
+    "hasSuffix",  #318 (line in Coconut source)
+    "contains",  #319 (line in Coconut source)
+    "noDots",  #320 (line in Coconut source)
+    "isNotAbsolute",  #321 (line in Coconut source)
+    "only",  #322 (line in Coconut source)
+    "staticPolicy",  #323 (line in Coconut source)
+    "unsafeStaticPolicy",  #324 (line in Coconut source)
+    "FileMeta",  #325 (line in Coconut source)
+    "CachingStrategy",  #326 (line in Coconut source)
+    "CacheContainer",  #327 (line in Coconut source)
+    "initCaching",  #328 (line in Coconut source)
+    "getMimeType",  #329 (line in Coconut source)
+    "Options",  #330 (line in Coconut source)
+    "defaultOptions",  #331 (line in Coconut source)
+    "staticPolicyWithOptions",  #332 (line in Coconut source)
+    "staticWithOptions",  #333 (line in Coconut source)
+    "unsafeStaticPolicyWithOptions",  #334 (line in Coconut source)
+    "static", "_coconut_op_U3e_U2d_U3e",  #335 (line in Coconut source)
+    "NoCaching",  #337 (line in Coconut source)
+    "PublicStaticCaching",  #338 (line in Coconut source)
+    "CustomCaching"]  #339 (line in Coconut source)

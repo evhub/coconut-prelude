@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfa225cd2
+# __coconut_hash__ = 0xe86ed056
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/tests/brick_helpers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -50,7 +50,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -196,35 +196,45 @@ async def with_events(size: (_coconut.typing.Tuple[int, int]), events: _coconut.
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_events)  #54 (line in Coconut source)
 
 
-def run_app(app: App[T.Any, T.Any, T.Any], state: T.Any, events: _coconut.typing.Iterable[Event], size: (_coconut.typing.Tuple[int, int])=(40, 12)) -> T.Any:  #65 (line in Coconut source)
-    """The state after these events; escape ends an application, so it's added to them."""  #66 (line in Coconut source)
-    vty = unIO(with_events(size, [*events, key(KEsc())]))  #67 (line in Coconut source)
-    final, _last = unIO(customMainWithVty(vty, pure(vty), nothing, app, state))  #68 (line in Coconut source)
-    return final  #69 (line in Coconut source)
+def run_app(  #65 (line in Coconut source)
+    app: App[T.Any, T.Any, T.Any],  #66 (line in Coconut source)
+    state: T.Any,  #67 (line in Coconut source)
+    events: _coconut.typing.Iterable[Event],  #68 (line in Coconut source)
+    size: (_coconut.typing.Tuple[int, int])=(40, 12)  #69 (line in Coconut source)
+    ) -> T.Any:  #70 (line in Coconut source)
+    """The state after these events; escape ends an application, so it's added to them."""  #71 (line in Coconut source)
+    vty = unIO(with_events(size, [*events, key(KEsc())]))  #72 (line in Coconut source)
+    final, _last = unIO(customMainWithVty(vty, pure(vty), nothing, app, state))  #73 (line in Coconut source)
+    return final  #74 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(run_app)  #65 (line in Coconut source)
 
 
-@_coconut_tco  #72 (line in Coconut source)
-def key(k: T.Any, *modifiers: T.Any) -> Event:  #72 (line in Coconut source)
-    return _coconut_tail_call_of(EvKey)(  #72 (line in Coconut source)
-        KChar(k) if (isinstance)(k, str) else k, modifiers)  #73 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
+def key(k: T.Any, *modifiers: T.Any) -> Event:  #77 (line in Coconut source)
+    return _coconut_tail_call_of(EvKey)(  #77 (line in Coconut source)
+        KChar(k) if (isinstance)(k, str) else k, modifiers)  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(key)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(key)  #77 (line in Coconut source)
 
 
-def typed(text: str) -> T.List[Event]:  #77 (line in Coconut source)
-    return [key(c) for c in text]  #77 (line in Coconut source)
+def typed(text: str) -> T.List[Event]:  #82 (line in Coconut source)
+    return [key(c) for c in text]  #82 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(typed)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(typed)  #82 (line in Coconut source)
 
 
-@_coconut_tco  #80 (line in Coconut source)
-def press(app: App[T.Any, T.Any, T.Any], state: T.Any, *keys: T.Any, size: (_coconut.typing.Tuple[int, int])=(60, 20)) -> T.Any:  #80 (line in Coconut source)
-    """The state after these keys, or characters."""  #81 (line in Coconut source)
-    return _coconut_tail_call_of(run_app)(app, state, [k if (isinstance)(k, EvKey) else key(k) for k in keys], size)  #82 (line in Coconut source)
+@_coconut_tco  #85 (line in Coconut source)
+def press(  #85 (line in Coconut source)
+    app: App[T.Any, T.Any, T.Any],  #86 (line in Coconut source)
+    state: T.Any,  #87 (line in Coconut source)
+    *keys: T.Any,  #88 (line in Coconut source)
+    size: (_coconut.typing.Tuple[int, int])=(60, 20)  #89 (line in Coconut source)
+    ) -> T.Any:  #90 (line in Coconut source)
+    """The state after these keys, or characters."""  #91 (line in Coconut source)
+    return _coconut_tail_call_of(run_app)(app, state, [k if (isinstance)(k, EvKey) else key(k) for k in keys], size)  #92 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(press)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(press)  #85 (line in Coconut source)

@@ -24,7 +24,9 @@ data CauchyDistribution(
     )
 
     def __cumulative__(self, x: float) -> float =
-        _math.atan(-1 / y) / _math.pi if y < -1 else 0.5 + _math.atan(y) / _math.pi where:
+        (
+            _math.atan(-1 / y) / _math.pi if y < -1 else 0.5 + _math.atan(y) / _math.pi
+        ) where:
             y = self._standardized(x)
 
     def __complCumulative__(self, x: float) -> float =

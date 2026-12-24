@@ -79,14 +79,19 @@ def estimatePDF(kernel: Kernel, h: float, xs: float[], points: Points) -> Vector
     estimatePDF :: Vector v Double => Kernel -> Bandwidth -> v Double -> Points -> Vector Double
     """
     (
-        tuple(sum(kernel(f, h, p, x) for x in xs) for p in points.fromPoints) if len(xs) > 1
+        tuple(sum(kernel(f, h, p, x) for x in xs) for p in points.fromPoints)
+        if len(xs) > 1
         else error("estimatePDF: at least two points required")
     ) where:
         f = 1 / (h * len(xs)) if xs and h else _math.inf
 
 
 def simplePDF(
-    func: float -> float, kernel: Kernel, k: float, n: int, xs: float[]
+    func: float -> float,
+    kernel: Kernel,
+    k: float,
+    n: int,
+    xs: float[],
 ) -> (Points; Vector[float]) =
     """
     simplePDF :: Vector v Double => (Double -> Double) -> Kernel -> Double -> Int -> v Double -> (Points, Vector Double)

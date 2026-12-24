@@ -132,7 +132,9 @@ def _until_either(
     stopped: T.Any,
 ) -> Task[T.Any, T.Any, T.Any] =
     mkTask(fanout(taskToSF(task), events) `andThen` (
-        def (((y, end), event_)) => (y, end.__fmap__(ended) `lMerge` event_.__fmap__(stopped))
+        def (((y, end), event_)) => (
+            y, end.__fmap__(ended) `lMerge` event_.__fmap__(stopped)
+        )
     ))
 
 

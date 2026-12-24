@@ -95,7 +95,10 @@ def join[A, B](x: AdjacencyMap[A], y: AdjacencyMap[B]) -> AdjacencyMap[Either[A,
     AdjacencyMap(_AM.connect(*_sides(x, y)))
 
 
-def _sides(x: AdjacencyMap[T.Any], y: AdjacencyMap[T.Any]) -> (_AM.AdjacencyMap[T.Any]; _AM.AdjacencyMap[T.Any]) =
+def _sides(
+    x: AdjacencyMap[T.Any],
+    y: AdjacencyMap[T.Any],
+) -> (_AM.AdjacencyMap[T.Any]; _AM.AdjacencyMap[T.Any]) =
     (_AM.gmap(Left, x.fromAcyclic), _AM.gmap(Right, y.fromAcyclic))
 
 

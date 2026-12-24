@@ -73,7 +73,9 @@ def _multiline(quote: str, part: Parsec[str]) -> Parsec[str] =
     A string between three of a quote on each side, which can have one or two
     of them in it, even at the end.
     """
-    lexeme(_joined(string(quote * 3) *> optional(eol) *> (parts `bind` _with_last_quotes))) where:
+    lexeme(
+        _joined(string(quote * 3) *> optional(eol) *> (parts `bind` _with_last_quotes))
+    ) where:
         parts = manyTill(part <|> eol <|> string(quote), try_(string(quote * 3)))
         _with_last_quotes = xs => many(char(quote)) `bind` (
             qs => pure(xs + qs) if len(qs) < 3 else fail("too many quotes")

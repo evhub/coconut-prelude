@@ -216,7 +216,9 @@ def getRequestSubprotocols(head: RequestHead) -> T.List[bytes] =
     -- the protocols that the client would like to use over the WebSocket,
     --  best first; the one that's chosen goes in an AcceptRequest
     """
-    maybe([], names => [name for name in _re.split(rb"[, ]", names) if name], asked) where:
+    maybe(
+        [], names => [name for name in _re.split(rb"[, ]", names) if name], asked
+    ) where:
         asked = lookup(mk(b"Sec-WebSocket-Protocol"), head.requestHeaders)
 
 

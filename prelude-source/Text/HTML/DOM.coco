@@ -77,7 +77,8 @@ case def _events_of:
     case(\open, TagOpen(name, attributes, closed)):
         element = _name(name, None, None)
         contents: T.List[(T.Any; T.List[Content])] = [
-            (_name(key, None, None), [ContentText(value)]) for key, value in attributes.items()
+            (_name(key, None, None), [ContentText(value)])
+            for key, value in attributes.items()
         ]
         begin = EventBeginElement(element, contents)
         return (
@@ -118,7 +119,10 @@ case def _closed:
 eventConduitText: Conduit[str, Event] = fuse(tokenStream, _stepping(_events_of, ()))
 
 
-def _decode_step(decoder: _codecs.IncrementalDecoder, chunk: bytes?) -> (_codecs.IncrementalDecoder; T.List[str]) =
+def _decode_step(
+    decoder: _codecs.IncrementalDecoder,
+    chunk: bytes?,
+) -> (_codecs.IncrementalDecoder; T.List[str]) =
     (decoder, [text] if text else []) where:
         text = decoder.decode(chunk or b"", chunk is None)
 

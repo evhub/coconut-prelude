@@ -83,7 +83,11 @@ def mkWeakPtr[A](key: A, finalizer: Maybe[IO[T.Any]] = nothing) -> IO[Weak[A]] =
     mkWeak(key, key, finalizer)
 
 
-def mkWeakPair[K, A](key: K, value: A, finalizer: Maybe[IO[T.Any]] = nothing) -> IO[Weak[(K; A)]] =
+def mkWeakPair[K, A](
+    key: K,
+    value: A,
+    finalizer: Maybe[IO[T.Any]] = nothing,
+) -> IO[Weak[(K; A)]] =
     """
     mkWeakPair :: k -> v -> Maybe (IO ()) -> IO (Weak (k, v))
     """

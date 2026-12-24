@@ -302,7 +302,10 @@ def mapMaybe[A, B](func: A -> Maybe[B], ms: MultiSet[A]) -> MultiSet[B] =
     )
 
 
-def mapEither[A, B, C](func: A -> Either[B, C], ms: MultiSet[A]) -> (MultiSet[B]; MultiSet[C]) =
+def mapEither[A, B, C](
+    func: A -> Either[B, C],
+    ms: MultiSet[A],
+) -> (MultiSet[B]; MultiSet[C]) =
     """
     mapEither :: (Ord b, Ord c) => (a -> Either b c) -> MultiSet a -> (MultiSet b, MultiSet c)
     """

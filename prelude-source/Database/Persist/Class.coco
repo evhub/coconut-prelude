@@ -469,7 +469,9 @@ def insertMany_(records: T.Any[]) -> SqlPersistT[Unit] =
     -- the quickest way to insert many rows
     """
     mapM_((def ((entity, group)) => (
-        _insert_all(entity, entityDef(entity).entityFields, list(map(toPersistFields, group)))
+        _insert_all(
+            entity, entityDef(entity).entityFields, list(map(toPersistFields, group))
+        )
     )), _same_type(records))
 
 
@@ -479,7 +481,11 @@ def insertEntityMany(rows: Entity[T.Any][]) -> SqlPersistT[Unit] =
     -- rows whose keys are already known
     """
     mapM_((def ((entity, group)) => (
-        _insert_all(entity, keyAndEntityFields(entityDef(entity)), list(map(_entity_values, group)))
+        _insert_all(
+            entity,
+            keyAndEntityFields(entityDef(entity)),
+            list(map(_entity_values, group)),
+        )
     )), rows |> collectby$(.entityKey.entity) |> .items() |> list)
 
 

@@ -466,7 +466,10 @@ data SimpleLogPayload(unSimpleLogPayload: T.Mapping[str, T.Any] = fd{}) from Wra
     @staticmethod
     def __mempty__() -> SimpleLogPayload = SimpleLogPayload()
 
-    def __mappend__(self, other: SimpleLogPayload) -> SimpleLogPayload = SimpleLogPayload(
+    def __mappend__(
+        self,
+        other: SimpleLogPayload,
+    ) -> SimpleLogPayload = SimpleLogPayload(
         fd{**self.unSimpleLogPayload, **other.unSimpleLogPayload}
     )
 

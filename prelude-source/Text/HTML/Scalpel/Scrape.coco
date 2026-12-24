@@ -217,7 +217,11 @@ def innerHTMLs(selector: Selector | str) -> ScraperT[TagSpec, T.Any, T.List[str]
 
 
 def _values(name: str, specs: TagSpec[]) -> T.List[str] =
-    [dict(reversed(tag.attributes)).get(name, "") for tag in tags if tag `isinstance` TagOpen] where:
+    [
+        dict(reversed(tag.attributes)).get(name, "")
+        for tag in tags
+        if tag `isinstance` TagOpen
+    ] where:
         tags = [spec.tags[spec.forest[0].start] for spec in specs]
 
 

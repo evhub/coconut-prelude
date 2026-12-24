@@ -175,7 +175,9 @@ case def randomR:
     case((lo `isinstance` str, hi), g) =
         _random_int_r(ord(lo), ord(hi), g) |> def ((c, g2)) => (chr(c), g2)
     case((lo `_is_enum`, hi), g) =
-        _random_int_r(fromEnum(lo), fromEnum(hi), g) |> def ((e, g2)) => (toEnum(e, type(lo)), g2)
+        _random_int_r(fromEnum(lo), fromEnum(hi), g) |> def ((e, g2)) => (
+            toEnum(e, type(lo)), g2
+        )
     case((los `isinstance` tuple, his `isinstance` tuple), g if len(los) == len(his)) =
         _random_each(randomR, zip(los, his), g)
     case((lo, _), _):
@@ -194,7 +196,11 @@ def _random_float_r(lo: float, hi: float, g: T.Any) -> (float; T.Any):
     return (x * lo + (1 - x) * hi, g2)
 
 
-def _random_each(step: (T.Any, T.Any) -> (T.Any; T.Any), args: T.Any$[], g: T.Any) -> (tuple; T.Any) =
+def _random_each(
+    step: (T.Any, T.Any) -> (T.Any; T.Any),
+    args: T.Any$[],
+    g: T.Any,
+) -> (tuple; T.Any) =
     # a tuple of step(arg, g) for each arg, threading g through
     reduce(
         (acc, arg) => step(arg, acc[1]) |> (def ((x, g2)) => (acc[0] + (x,), g2)),
@@ -220,7 +226,9 @@ case def random[A]:
     ) = method(_origin(tp), "__random__")(g)
     case(tp, g if _origin(tp) is tuple) = _random_each(random, T.get_args(tp), g)  # type: ignore
     case(tp, g if _origin(tp) is bool) = randomR((False, True), g)
-    case(tp, g if _origin(tp) is int) = genWord64(g) |> def ((w, g2)) => (w - 2**64 if w >= 2**63 else w, g2)
+    case(tp, g if _origin(tp) is int) = genWord64(g) |> def ((w, g2)) => (
+        w - 2**64 if w >= 2**63 else w, g2
+    )
     case(tp, g if _origin(tp) is float) = randomR((0.0, 1.0), g)
     case(tp, g if _origin(tp) is str or _is_bounded_enum(_origin(tp))) = randomR(
         (minBound(_origin(tp)), maxBound(_origin(tp))), g
@@ -490,7 +498,11 @@ def withSeed[A](seed: Seed, func: T.Any -> (A; T.Any), tp: T.Any = StdGen) -> (A
         x, g = func(fromSeed(seed, tp))
 
 
-def withSeedFile[A](path: str, action: Seed -> IO[(A; Seed)], tp: T.Any = StdGen) -> IO[A] =
+def withSeedFile[A](
+    path: str,
+    action: Seed -> IO[(A; Seed)],
+    tp: T.Any = StdGen,
+) -> IO[A] =
     """
     withSeedFile :: SeedGen g => FilePath -> (Seed g -> IO (a, Seed g)) -> IO a
     -- reads the seed in a file, and writes back the one that action gives

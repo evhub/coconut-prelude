@@ -122,7 +122,12 @@ def _small(tp: Values) -> Gen[T.Any] =
     Gen((n, r) => _generated(tp)[0].run(n // 16 + 1, r))
 
 
-def _law(name: str, text: str, types: Values[], func: (...) -> T.Any) -> (str; Property) =
+def _law(
+    name: str,
+    text: str,
+    types: Values[],
+    func: (...) -> T.Any,
+) -> (str; Property) =
     (name, counterexample(text, _for_all(types, func)))
 
 
@@ -261,7 +266,9 @@ def ordLaws(tp: Values) -> Laws =
 # Semigroup and Monoid:
 
 
-_associative: (str; str) = ("Associative", "mappend(a, mappend(b, c)) == mappend(mappend(a, b), c)")
+_associative: (str; str) = (
+    "Associative", "mappend(a, mappend(b, c)) == mappend(mappend(a, b), c)"
+)
 
 _commutative: (str; str) = ("Commutative", "mappend(a, b) == mappend(b, a)")
 
@@ -413,12 +420,21 @@ def showReadLaws(tp: Values) -> Laws =
     showReadLaws :: (Show a, Read a, Eq a, Arbitrary a) => Proxy a -> Laws
     """
     Laws("Show/Read", [
-        _law("Partial Isomorphism: show/read", "readMaybe(show(a), tp) == Just(a)", [tp], a => readAs(show(a)) === Just(a)),
+        _law(
+            "Partial Isomorphism: show/read",
+            "readMaybe(show(a), tp) == Just(a)",
+            [tp],
+            a => readAs(show(a)) === Just(a),
+        ),
         _law("Partial Isomorphism: show/read with initial space", "readMaybe(' ' + show(a), tp) == Just(a)", [tp], a => (
             readAs(" " + show(a)) === Just(a)
         )),
         _law("Partial Isomorphism: in a list", "readMaybe(show([a, b]), list[tp]) == Just([a, b])", [tp] * 2, (a, b) => (
-            readMaybe(show([a, b]), T.cast(T.Any, T.List)[tp] if not tp `isinstance` Gen else None) === Just([a, b])
+            readMaybe(
+                show([a, b]),
+                T.cast(T.Any, T.List)[tp] if not tp `isinstance` Gen else None,
+            )
+            === Just([a, b])
         )),
     ]) where:
         readAs = readMaybe$(?, tp if not tp `isinstance` Gen else None)
@@ -433,10 +449,12 @@ def ixLaws(tp: Values) -> Laws =
             inRange((l, u), i) === (i in list(_ix_range((l, u))))
         )),
         between("RangeIndex", "for i in range, range((l, u))[index((l, u), i)] == i", [], (l, u) => (
-            [list(_ix_range((l, u)))[index((l, u), i)] for i in _ix_range((l, u))] === list(_ix_range((l, u)))
+            [list(_ix_range((l, u)))[index((l, u), i)] for i in _ix_range((l, u))]
+            === list(_ix_range((l, u)))
         )),
         between("MapIndexRange", "map(index((l, u)), range((l, u))) == [0, ..., rangeSize((l, u)) - 1]", [], (l, u) => (
-            [index((l, u), i) for i in _ix_range((l, u))] === list(range(rangeSize((l, u))))
+            [index((l, u), i) for i in _ix_range((l, u))]
+            === list(range(rangeSize((l, u))))
         )),
         between("RangeSize", "rangeSize((l, u)) == length(range((l, u)))", [], (l, u) => (
             rangeSize((l, u)) === len(list(_ix_range((l, u))))
@@ -455,7 +473,12 @@ def isListLaws(tp: T.Any) -> Laws =
     -- for a type that fromList and toList convert, given with its elements' type (Seq[int])
     """
     Laws("IsList", [
-        _law("Partial Isomorphism", "fromList(toList(xs)) == xs", [tp], xs => fromList(origin, toList(xs)) === xs),
+        _law(
+            "Partial Isomorphism",
+            "fromList(toList(xs)) == xs",
+            [tp],
+            xs => fromList(origin, toList(xs)) === xs,
+        ),
         _law("Length Preservation", "fromList(xs) == fromListN(len(xs), xs)", [_some(elem)], xs => (
             fromList(origin, xs) === fromListN(origin, len(xs), xs)
         )),
@@ -559,8 +582,16 @@ def integralLaws(tp: Values) -> Laws =
     integralLaws :: (Integral a, Eq a, Arbitrary a, Show a) => Proxy a -> Laws
     """
     Laws("Integral", [
-        divided("Quotient Remainder", "quot(x, y) * y + rem(x, y) == x", (x, y) => quot(x, y) * y + rem(x, y) === x),
-        divided("Division Modulus", "div(x, y) * y + mod(x, y) == x", (x, y) => div(x, y) * y + mod(x, y) === x),
+        divided(
+            "Quotient Remainder",
+            "quot(x, y) * y + rem(x, y) == x",
+            (x, y) => quot(x, y) * y + rem(x, y) === x,
+        ),
+        divided(
+            "Division Modulus",
+            "div(x, y) * y + mod(x, y) == x",
+            (x, y) => div(x, y) * y + mod(x, y) === x,
+        ),
         divided("QuotRem is (Quot, Rem)", "quotRem(x, y) == (quot(x, y), rem(x, y))", (x, y) => (
             quotRem(x, y) === (quot(x, y), rem(x, y))
         )),
@@ -580,26 +611,51 @@ def bitsLaws(tp: Values) -> Laws =
     Laws("Bits", [
         _law("Conjunction Idempotence", "n & n == n", [tp], n => (n & n) === n),
         _law("Disjunction Idempotence", "n | n == n", [tp], n => (n | n) === n),
-        _law("Double Complement", "complement(complement(n)) == n", [tp], n => complement(complement(n)) === n),
-        at_bit("Set Bit", "setBit(n, i) == n | bit(i)", (n, i) => setBit(n, i) === n | one(n, i)),
+        _law(
+            "Double Complement",
+            "complement(complement(n)) == n",
+            [tp],
+            n => complement(complement(n)) === n,
+        ),
+        at_bit(
+            "Set Bit",
+            "setBit(n, i) == n | bit(i)",
+            (n, i) => setBit(n, i) === n | one(n, i),
+        ),
         at_bit("Clear Bit", "clearBit(n, i) == n & complement(bit(i))", (n, i) => (
             clearBit(n, i) === n & complement(one(n, i))
         )),
         at_bit("Complement Bit", "complementBit(n, i) == xor(n, bit(i))", (n, i) => (
             complementBit(n, i) === \xor(n, one(n, i))
         )),
-        at_bit("Clear Zero", "clearBit(zeroBits, i) == zeroBits", (n, i) => clearBit(zero(n), i) === zero(n)),
-        at_bit("Set Zero", "setBit(zeroBits, i) == bit(i)", (n, i) => setBit(zero(n), i) === one(n, i)),
-        at_bit("Test Zero", "testBit(zeroBits, i) == False", (n, i) => testBit(zero(n), i) === False),
+        at_bit(
+            "Clear Zero",
+            "clearBit(zeroBits, i) == zeroBits",
+            (n, i) => clearBit(zero(n), i) === zero(n),
+        ),
+        at_bit(
+            "Set Zero",
+            "setBit(zeroBits, i) == bit(i)",
+            (n, i) => setBit(zero(n), i) === one(n, i),
+        ),
+        at_bit(
+            "Test Zero",
+            "testBit(zeroBits, i) == False",
+            (n, i) => testBit(zero(n), i) === False,
+        ),
         _law("Pop Zero", "popCount(zeroBits) == 0", [tp], n => popCount(zero(n)) === 0),
         at_bit("Right Rotation", "for n >= 0, rotateR(n, i) == shiftR(n, i) | shiftL(n, finiteBitSize(n) - i)", (n, i) => (
             (n >= 0) ==> (
-                () => in_size(rotateR(n, i)) === (shiftR(n, i) | in_size(shiftL(n, finiteBitSize(n) - i)))
+                () => in_size(rotateR(n, i)) === (
+                    shiftR(n, i) | in_size(shiftL(n, finiteBitSize(n) - i))
+                )
             )
         )),
         at_bit("Left Rotation", "for n >= 0, rotateL(n, i) == shiftL(n, i) | shiftR(n, finiteBitSize(n) - i)", (n, i) => (
             (n >= 0) ==> (
-                () => in_size(rotateL(n, i)) === (in_size(shiftL(n, i)) | shiftR(n, finiteBitSize(n) - i))
+                () => in_size(rotateL(n, i)) === (
+                    in_size(shiftL(n, i)) | shiftR(n, finiteBitSize(n) - i)
+                )
             )
         )),
         _law("Count Leading Zeros of Zero", "countLeadingZeros(zeroBits) == finiteBitSize(n)", [tp], n => (
@@ -629,7 +685,12 @@ def functorLaws(tp: Values, observe: T.Any -> T.Any = ident) -> Laws =
     functorLaws :: (Functor f, forall a. (Eq, Show, Arbitrary) a => (Eq, Show, Arbitrary) (f a)) => proxy f -> Laws
     """
     Laws("Functor", [
-        _law("Identity", "fmap(ident, m) == m", [of_ints], m => same(\fmap(ident, m), m, m)),
+        _law(
+            "Identity",
+            "fmap(ident, m) == m",
+            [of_ints],
+            m => same(\fmap(ident, m), m, m),
+        ),
         _law("Composition", "fmap(f, fmap(g, m)) == fmap(f .. g, m)", [of_ints, _quadratic, _quadratic], (m, f, g) => (
             same(\fmap(f, \fmap(g, m)), \fmap(f .. g, m), m)
         )),
@@ -644,18 +705,30 @@ def applicativeLaws(tp: Values, observe: T.Any -> T.Any = ident) -> Laws =
     -- where a law needs an f that holds functions, it's made with fmap from one that holds ints
     """
     Laws("Applicative", [
-        _law("Identity", "ap(pure(ident), m) == m", [of_ints], m => same(\ap(asTypeOf(pure(ident), m), m), m, m)),
         _law(
-            "Composition", "ap(ap(ap(pure(f => g => f .. g), u), v), w) == ap(u, ap(v, w)), where u and v hold functions",
+            "Identity",
+            "ap(pure(ident), m) == m",
+            [of_ints],
+            m => same(\ap(asTypeOf(pure(ident), m), m), m, m),
+        ),
+        _law(
+            "Composition",
+            "ap(ap(ap(pure(f => g => f .. g), u), v), w) == ap(u, ap(v, w)), where u and v hold functions",
             [of_ints] * 3, (m, n, w) => same(
-                \ap(\ap(\fmap(f => g => f .. g, funcs(m)), funcs(n)), w), \ap(funcs(m), \ap(funcs(n), w)), w,
+                \ap(\ap(\fmap(f => g => f .. g, funcs(m)), funcs(n)), w),
+                \ap(funcs(m), \ap(funcs(n), w)),
+                w,
             ),
         ),
         _law("Homomorphism", "ap(pure(f), pure(x)) == pure(f(x))", [of_ints, _quadratic, _int], (m, f, x) => (
             same(\ap(pure(f) `asTypeOf` m, pure(x)), pure(f(x)), m)
         )),
         _law("Interchange", "ap(u, pure(y)) == ap(pure(f => f(y)), u), where u holds functions", [of_ints, _int], (m, y) => (
-            same(\ap(funcs(m), asTypeOf(pure(y), m)), \ap(asTypeOf(pure(f => f(y)), m), funcs(m)), m)
+            same(
+                \ap(funcs(m), asTypeOf(pure(y), m)),
+                \ap(asTypeOf(pure(f => f(y)), m), funcs(m)),
+                m,
+            )
         )),
         _law("LiftA2 Part 1", "liftA2((f, x) => f(x), u, m) == ap(u, m), where u holds functions", [of_ints] * 2, (m, n) => (
             same(liftA2(call, funcs(m), n), \ap(funcs(m), n), n)
@@ -677,15 +750,31 @@ def monadLaws(tp: Values, observe: T.Any -> T.Any = ident) -> Laws =
         _law("Left Identity", "bind(pure(x), k) == k(x)", [_int, effects], (x, k) => (
             same(bind(pure(x) `asTypeOf` k(x), k), k(x), k(x))
         )),
-        _law("Right Identity", "bind(m, pure) == m", [of_ints], m => same(bind(m, x => asTypeOf(pure(x), m)), m, m)),
         _law(
-            "Associativity", "bind(m, x => bind(k(x), h)) == bind(bind(m, k), h)", [of_ints, effects, effects],
+            "Right Identity",
+            "bind(m, pure) == m",
+            [of_ints],
+            m => same(bind(m, x => asTypeOf(pure(x), m)), m, m),
+        ),
+        _law(
+            "Associativity",
+            "bind(m, x => bind(k(x), h)) == bind(bind(m, k), h)",
+            [of_ints, effects, effects],
             (m, k, h) => same(bind(m, x => bind(k(x), h)), bind(bind(m, k), h), m),
         ),
         _law("Ap", "bind(u, f => fmap(f, m)) == ap(u, m), where u holds functions", [of_ints] * 2, (m, n) => (
-            same(bind(\fmap(_squaring, m), f => \fmap(f, n)), \ap(\fmap(_squaring, m), n), n)
+            same(
+                bind(\fmap(_squaring, m), f => \fmap(f, n)),
+                \ap(\fmap(_squaring, m), n),
+                n,
+            )
         )),
-        _law("Then", "bind(m, const(n)) == seqM(m, n)", [of_ints] * 2, (m, n) => same(bind(m, const(n)), seqM(m, n), n)),
+        _law(
+            "Then",
+            "bind(m, const(n)) == seqM(m, n)",
+            [of_ints] * 2,
+            (m, n) => same(bind(m, const(n)), seqM(m, n), n),
+        ),
     ]) where:
         of_ints = _small(_holding(tp, int))
         effects = _effects(of_ints)
@@ -701,8 +790,18 @@ def alternativeLaws(tp: Values, observe: T.Any -> T.Any = ident) -> Laws =
 
 def _identities(tp: Values, observe: T.Any -> T.Any) -> T.List[(str; Property)] =
     [
-        _law("Left Identity", "alt(empty, m) == m", [of_ints], m => same(alt(asTypeOf(empty, m), m), m, m)),
-        _law("Right Identity", "alt(m, empty) == m", [of_ints], m => same(alt(m, asTypeOf(empty, m)), m, m)),
+        _law(
+            "Left Identity",
+            "alt(empty, m) == m",
+            [of_ints],
+            m => same(alt(asTypeOf(empty, m), m), m, m),
+        ),
+        _law(
+            "Right Identity",
+            "alt(m, empty) == m",
+            [of_ints],
+            m => same(alt(m, asTypeOf(empty, m)), m, m),
+        ),
         _law("Associativity", "alt(a, alt(b, c)) == alt(alt(a, b), c)", [of_ints] * 3, (a, b, c) => (
             same(alt(a, alt(b, c)), alt(alt(a, b), c), a)
         )),
@@ -720,7 +819,12 @@ def monadPlusLaws(tp: Values, observe: T.Any -> T.Any = ident) -> Laws =
         _law("Left Zero", "bind(empty, k) == empty", [_effects(of_ints)], k => (
             same(bind(empty `asTypeOf` k(0), k), empty, k(0))
         )),
-        _law("Right Zero", "seqM(m, empty) == empty", [of_ints], m => same(seqM(m, asTypeOf(empty, m)), empty, m)),
+        _law(
+            "Right Zero",
+            "seqM(m, empty) == empty",
+            [of_ints],
+            m => same(seqM(m, asTypeOf(empty, m)), empty, m),
+        ),
     ]) where:
         of_ints = _small(_holding(tp, int))
         same = _comparing(observe)
@@ -743,7 +847,8 @@ def monadZipLaws(tp: Values, observe: T.Any -> T.Any = ident) -> Laws =
     """
     Laws("MonadZip", [
         _law(
-            "Naturality", "fmap(def ((x, y)) => (f(x), g(y)), mzip(a, b)) == mzip(fmap(f, a), fmap(g, b))",
+            "Naturality",
+            "fmap(def ((x, y)) => (f(x), g(y)), mzip(a, b)) == mzip(fmap(f, a), fmap(g, b))",
             [of_ints, of_ints, _linear, _linear], (a, b, f, g) => _comparing(observe)(
                 \fmap(on_both(f, g), mzip(a, b)), mzip(\fmap(f, a), \fmap(g, b)), a,
             ),
@@ -758,7 +863,12 @@ def contravariantLaws(tp: Values, observe: T.Any -> T.Any) -> Laws =
     contravariantLaws :: (Contravariant f, forall a. (Eq, Show, Arbitrary) a => (Eq, Show, Arbitrary) (f a)) => proxy f -> Laws
     """
     Laws("Contravariant", [
-        _law("Identity", "contramap(ident, m) == m", [tp], m => same(contramap(ident, m), m, m)),
+        _law(
+            "Identity",
+            "contramap(ident, m) == m",
+            [tp],
+            m => same(contramap(ident, m), m, m),
+        ),
         _law("Composition", "contramap(f, contramap(g, m)) == contramap(g .. f, m)", [tp, _quadratic, _quadratic], (m, f, g) => (
             same(contramap(f, contramap(g, m)), contramap(g .. f, m), m)
         )),
@@ -775,10 +885,12 @@ def foldableLaws(tp: Values) -> Laws =
     """
     Laws("Foldable", [
         _law("foldMap", "foldMap(f, t) == foldr((x, y) => mappend(f(x), y), mempty, t)", [of_ints, _quadratic], (t, f) => (
-            asTypeOf(foldMap(listed(f), t), []) === \foldr((x, y) => listed(f)(x) + y, [], t)
+            asTypeOf(foldMap(listed(f), t), [])
+            === \foldr((x, y) => listed(f)(x) + y, [], t)
         )),
         _law("fold", "fold(fmap(f, xs)) == foldMap(f, xs), for the list xs of t", [of_ints], t => (
-            asTypeOf(fold([[x] for x in elements(t)]), []) === asTypeOf(foldMap(listed(ident), t), [])
+            asTypeOf(fold([[x] for x in elements(t)]), [])
+            === asTypeOf(foldMap(listed(ident), t), [])
         )),
         _law("toList", "toList(t) == foldr((x, xs) => [x, *xs], [], t)", [of_ints], t => (
             elements(t) === \foldr((x, xs) => [x, *xs], [], t)
@@ -801,8 +913,18 @@ def foldableLaws(tp: Values) -> Laws =
         _law("foldr1", "foldr1(f, t) == foldr(f, x, xs), where toList(t) == [*xs, x]", [of_ints, _linear_two], (t, f) => (
             null(t) or foldr1(f, t) === reduce((acc, x) => f(x, acc), elements(t)[::-1])
         )),
-        _law("null", "null(t) == (not toList(t))", [of_ints], t => null(t) === (not elements(t))),
-        _law("length", "length(t) == len(toList(t))", [of_ints], t => length(t) === len(elements(t))),
+        _law(
+            "null",
+            "null(t) == (not toList(t))",
+            [of_ints],
+            t => null(t) === (not elements(t)),
+        ),
+        _law(
+            "length",
+            "length(t) == len(toList(t))",
+            [of_ints],
+            t => length(t) === len(elements(t)),
+        ),
     ]) where:
         of_ints = _holding(tp, int)
         with_function = [of_ints, _linear_two, _int]
@@ -824,17 +946,32 @@ def traversableLaws(tp: Values) -> Laws =
             asTypeOf(\traverse(Identity, t), Identity(t)) === Identity(t)
         )),
         _law(
-            "Composition", "traverse(Compose .. fmap$(g) .. f, t) == Compose(fmap(traverse$(g), traverse(f, t)))",
+            "Composition",
+            "traverse(Compose .. fmap$(g) .. f, t) == Compose(fmap(traverse$(g), traverse(f, t)))",
             [of_ints, _linear], (t, f) => (
-                seen(asTypeOf(\traverse(logging(f) ..> \fmap$(maybe) ..> Compose, t), Compose(logging(Just)(t))).getCompose, t)
-                === seen(\fmap(\traverse$(maybe), asTypeOf(\traverse(logging(f), t), logging(ident)(t))), t)
+                seen(
+                    asTypeOf(
+                        \traverse(logging(f) ..> \fmap$(maybe) ..> Compose, t),
+                        Compose(logging(Just)(t)),
+                    ).getCompose,
+                    t,
+                )
+                === seen(
+                    \fmap(
+                        \traverse$(maybe),
+                        asTypeOf(\traverse(logging(f), t), logging(ident)(t)),
+                    ),
+                    t,
+                )
             ),
         ),
         _law("Sequence", "sequenceA(fmap(f, t)) == traverse(f, t)", [of_ints], t => (
-            asTypeOf(sequenceA(\fmap(maybe, t)), Just(t)) === asTypeOf(\traverse(maybe, t), Just(t))
+            asTypeOf(sequenceA(\fmap(maybe, t)), Just(t))
+            === asTypeOf(\traverse(maybe, t), Just(t))
         )),
         _law("foldMap", "foldMap(f, t) == foldMapDefault(f, t)", [of_ints], t => (
-            asTypeOf(foldMap(x => [x], t), []) === asTypeOf(foldMapDefault(x => [x], t), [])
+            asTypeOf(foldMap(x => [x], t), [])
+            === asTypeOf(foldMapDefault(x => [x], t), [])
         )),
         _law("fmap", "fmap(f, t) == fmapDefault(f, t)", [of_ints, _quadratic], (t, f) => (
             \fmap(f, t) === fmapDefault(f, t)
@@ -856,9 +993,24 @@ def bifunctorLaws(tp: Values, observe: T.Any -> T.Any = ident) -> Laws =
     bifunctorLaws :: (Bifunctor f, forall a b. (Eq, Show, Arbitrary) a b => (Eq, Show, Arbitrary) (f a b)) => proxy f -> Laws
     """
     Laws("Bifunctor", [
-        _law("Identity", "bimap(ident, ident, m) == m", [of_ints], m => same(bimap(ident, ident, m), m, m)),
-        _law("First Identity", "first(ident, m) == m", [of_ints], m => same(first(ident, m), m, m)),
-        _law("Second Identity", "second(ident, m) == m", [of_ints], m => same(second(ident, m), m, m)),
+        _law(
+            "Identity",
+            "bimap(ident, ident, m) == m",
+            [of_ints],
+            m => same(bimap(ident, ident, m), m, m),
+        ),
+        _law(
+            "First Identity",
+            "first(ident, m) == m",
+            [of_ints],
+            m => same(first(ident, m), m, m),
+        ),
+        _law(
+            "Second Identity",
+            "second(ident, m) == m",
+            [of_ints],
+            m => same(second(ident, m), m, m),
+        ),
         _law("Bifunctor Composition", "bimap(f, g, m) == first(f, second(g, m))", [of_ints, _linear, _linear], (m, f, g) => (
             same(bimap(f, g, m), first(f, second(g, m)), m)
         )),
@@ -908,8 +1060,12 @@ def categoryLaws(tp: Values, observe: T.Any -> T.Any, identity: T.Any = ident) -
     -- given the category's identity, if it isn't a function
     """
     Laws("Category", [
-        _law("Right Identity", "dot(f, id) == f", [tp], f => same(dot(f, identity), f, f)),
-        _law("Left Identity", "dot(id, f) == f", [tp], f => same(dot(identity, f), f, f)),
+        _law(
+            "Right Identity", "dot(f, id) == f", [tp], f => same(dot(f, identity), f, f)
+        ),
+        _law(
+            "Left Identity", "dot(id, f) == f", [tp], f => same(dot(identity, f), f, f)
+        ),
         _law("Associativity", "dot(f, dot(g, h)) == dot(dot(f, g), h)", [tp] * 3, (f, g, h) => (
             same(dot(f, dot(g, h)), dot(dot(f, g), h), f)
         )),

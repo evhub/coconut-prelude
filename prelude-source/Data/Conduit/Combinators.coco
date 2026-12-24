@@ -772,8 +772,14 @@ def _decoding(decode: bytes -> Some) -> Conduit[bytes, str] =
     _await_with(on_input) where:
         case def on_input:
             type(x: Maybe[T.Any]) -> _C
-            case(Just(bs)) = decode(bs) |> (def (Some(t, _, go_on)) => _then(_yield_chunk(t), () => _decoding(go_on)))
-            case(_) = decode(b"") |> (def (Some(t, rest, _)) => _then(_yield_chunk(t), () => _yield_chunk("\ufffd" * len(rest))))
+            case(Just(bs)) = decode(bs) |> (
+                def (Some(t, _, go_on)) => _then(_yield_chunk(t), () => _decoding(go_on))
+            )
+            case(_) = decode(b"") |> (
+                def (Some(t, rest, _)) => _then(
+                    _yield_chunk(t), () => _yield_chunk("\ufffd" * len(rest))
+                )
+            )
 
 
 #: decodeUtf8 :: MonadThrow m => ConduitT ByteString Text m ()
@@ -1231,7 +1237,9 @@ def _discard(file: (str; T.Any)) -> IO[Unit] =
     )
 
 
-def _keep(path: str, file: (str; T.Any)) -> IO[Unit] = _IO.hClose(file[1]) `seqM` renameFile(file[0], path)
+def _keep(path: str, file: (str; T.Any)) -> IO[Unit] = (
+    _IO.hClose(file[1]) `seqM` renameFile(file[0], path)
+)
 
 
 def sinkFileCautious(path: str) -> Sink[bytes, Unit] =
@@ -1254,7 +1262,10 @@ def sinkTempFile(directory: str, template: str) -> Sink[bytes, str] =
     --  gives its path
     """
     _run(allocate(_IO.openBinaryTempFile(directory, template), _discard), def ((_, (path, handle))) => (
-        _then(sinkHandle(handle), () => _run(liftIO(_IO.hClose(handle)), _ => _Return(path)))
+        _then(
+            sinkHandle(handle),
+            () => _run(liftIO(_IO.hClose(handle)), _ => _Return(path)),
+        )
     ))
 
 

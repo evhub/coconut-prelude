@@ -108,7 +108,11 @@ def _wrap(
     )
 
 
-def _break(break_words: bool, limit: int, tokens: T.List[str]) -> (T.List[str]; T.List[str]):
+def _break(
+    break_words: bool,
+    limit: int,
+    tokens: T.List[str],
+) -> (T.List[str]; T.List[str]):
     """The tokens that fit on a line, and what goes on the next."""
     widths = (
         [len(token) for token in tokens]

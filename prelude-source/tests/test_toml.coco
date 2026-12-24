@@ -545,7 +545,9 @@ def _token(auth: Auth) -> Maybe[str] = (
 )
 
 
-def _login(auth: Auth) -> Maybe[(str; str)] = Just((auth.user, auth.password)) if auth `isinstance` Login else nothing
+def _login(auth: Auth) -> Maybe[(str; str)] = (
+    Just((auth.user, auth.password)) if auth `isinstance` Login else nothing
+)
 
 
 def test_written_codecs() -> None:
@@ -558,7 +560,9 @@ def test_written_codecs() -> None:
     assert Toml.decode(server, 'port = 1\nhost = "a"') == Right(Server("a", 1))
     assert len(Toml.decode(server, "").x) == 2
     auth = Toml.dimatch(_token, Token, Toml.text("token")) <|> Toml.dimatch(
-        _login, (def ((user, password)) => Login(user, password)), Toml.pair(Toml.text("user"), Toml.text("password"))
+        _login,
+        (def ((user, password)) => Login(user, password)),
+        Toml.pair(Toml.text("user"), Toml.text("password")),
     )
     values = [Token("t"), Login("u", "p")]
     assert [Toml.encode(auth, x) for x in values] == [

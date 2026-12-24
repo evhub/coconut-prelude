@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x42d159a1
+# __coconut_hash__ = 0x6c45a0d9
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Commonmark/Syntax.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -108,15 +108,17 @@ from prelude.Text.Parsec import Parsec  #18 (line in Coconut source)
 
 def _latest(specs: T.List[BlockSpec]) -> T.List[BlockSpec]:  #21 (line in Coconut source)
 # (the first of each type stays, where the last of them is)
-    _coconut_where_first_0 = {spec.blockType: spec for spec in reversed(specs)}  #24 (line in Coconut source)
+    _coconut_where_first_0 = {spec.blockType: spec for spec in reversed(specs)}  #28 (line in Coconut source)
 
 
-    return list(reversed({spec.blockType: _coconut_where_first_0[spec.blockType] for spec in reversed(specs)}.values()))  #23 (line in Coconut source)
+    return list(  #23 (line in Coconut source)
+        reversed(  #24 (line in Coconut source)
+            {spec.blockType: _coconut_where_first_0[spec.blockType] for spec in reversed(specs)}.values()))  #25 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_latest)  #21 (line in Coconut source)
 
 
-class SyntaxSpec(_coconut.typing.NamedTuple("SyntaxSpec", [("syntaxBlockSpecs", 'T.List[BlockSpec]'), ("syntaxBracketedSpecs", 'T.List[BracketedSpec]'), ("syntaxFormattingSpecs", 'T.List[FormattingSpec]'), ("syntaxInlineParsers", 'T.List[InlineParserSpec]'), ("syntaxFinalParsers", 'T.List[BlockParser[T.Any]]'), ("syntaxAttributeParsers", 'T.List[Parsec[Attributes]]')])):  #27 (line in Coconut source)
+class SyntaxSpec(_coconut.typing.NamedTuple("SyntaxSpec", [("syntaxBlockSpecs", 'T.List[BlockSpec]'), ("syntaxBracketedSpecs", 'T.List[BracketedSpec]'), ("syntaxFormattingSpecs", 'T.List[FormattingSpec]'), ("syntaxInlineParsers", 'T.List[InlineParserSpec]'), ("syntaxFinalParsers", 'T.List[BlockParser[T.Any]]'), ("syntaxAttributeParsers", 'T.List[Parsec[Attributes]]')])):  #31 (line in Coconut source)
     """
     data SyntaxSpec m il bl = SyntaxSpec
       { syntaxBlockSpecs :: [BlockSpec m il bl]
@@ -128,72 +130,72 @@ class SyntaxSpec(_coconut.typing.NamedTuple("SyntaxSpec", [("syntaxBlockSpecs", 
       }
     -- a Monoid. What's on the left of (<>) goes first, and its kinds of blocks
     --  replace those with the same blockType
-    """  #46 (line in Coconut source)
+    """  #50 (line in Coconut source)
 
-    __slots__ = ()  #27 (line in Coconut source)
-    _coconut_is_data = True  #27 (line in Coconut source)
-    __match_args__ = ('syntaxBlockSpecs', 'syntaxBracketedSpecs', 'syntaxFormattingSpecs', 'syntaxInlineParsers', 'syntaxFinalParsers', 'syntaxAttributeParsers')  #27 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #27 (line in Coconut source)
-    def __eq__(self, other):  #27 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #27 (line in Coconut source)
-    def __hash__(self):  #27 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #27 (line in Coconut source)
-    if not TYPE_CHECKING:  #27 (line in Coconut source)
-        syntaxBlockSpecs: T.List[BlockSpec]  #27 (line in Coconut source)
-        syntaxBracketedSpecs: T.List[BracketedSpec]  #27 (line in Coconut source)
-        syntaxFormattingSpecs: T.List[FormattingSpec]  #27 (line in Coconut source)
-        syntaxInlineParsers: T.List[InlineParserSpec]  #27 (line in Coconut source)
-        syntaxFinalParsers: T.List[BlockParser[T.Any]]  #27 (line in Coconut source)
-        syntaxAttributeParsers: T.List[Parsec[Attributes]]  #27 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #27 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #27 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #27 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #27 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #27 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (syntaxBlockSpecs, syntaxBracketedSpecs, syntaxFormattingSpecs, syntaxInlineParsers, syntaxFinalParsers, syntaxAttributeParsers,) = _coconut.data_field_getters(6)  #27 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #27 (line in Coconut source)
-    def __new__(cls,  #27 (line in Coconut source)
-        syntaxBlockSpecs: T.List[BlockSpec]=[],  #28 (line in Coconut source)
-        syntaxBracketedSpecs: T.List[BracketedSpec]=[],  #29 (line in Coconut source)
-        syntaxFormattingSpecs: T.List[FormattingSpec]=[],  #30 (line in Coconut source)
-        syntaxInlineParsers: T.List[InlineParserSpec]=[],  #31 (line in Coconut source)
-        syntaxFinalParsers: T.List[BlockParser[T.Any]]=[],  #32 (line in Coconut source)
-        syntaxAttributeParsers: T.List[Parsec[Attributes]]=[]):  #33 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (syntaxBlockSpecs, syntaxBracketedSpecs, syntaxFormattingSpecs, syntaxInlineParsers, syntaxFinalParsers, syntaxAttributeParsers))  #27 (line in Coconut source)
-    if not TYPE_CHECKING:  #27 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3], 4: __new__.__defaults__[4], 5: __new__.__defaults__[5]}  #27 (line in Coconut source)
-        _field_defaults = {"syntaxBlockSpecs": __new__.__defaults__[0], "syntaxBracketedSpecs": __new__.__defaults__[1], "syntaxFormattingSpecs": __new__.__defaults__[2], "syntaxInlineParsers": __new__.__defaults__[3], "syntaxFinalParsers": __new__.__defaults__[4], "syntaxAttributeParsers": __new__.__defaults__[5]}  #27 (line in Coconut source)
+    __slots__ = ()  #31 (line in Coconut source)
+    _coconut_is_data = True  #31 (line in Coconut source)
+    __match_args__ = ('syntaxBlockSpecs', 'syntaxBracketedSpecs', 'syntaxFormattingSpecs', 'syntaxInlineParsers', 'syntaxFinalParsers', 'syntaxAttributeParsers')  #31 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #31 (line in Coconut source)
+    def __eq__(self, other):  #31 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #31 (line in Coconut source)
+    def __hash__(self):  #31 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #31 (line in Coconut source)
+    if not TYPE_CHECKING:  #31 (line in Coconut source)
+        syntaxBlockSpecs: T.List[BlockSpec]  #31 (line in Coconut source)
+        syntaxBracketedSpecs: T.List[BracketedSpec]  #31 (line in Coconut source)
+        syntaxFormattingSpecs: T.List[FormattingSpec]  #31 (line in Coconut source)
+        syntaxInlineParsers: T.List[InlineParserSpec]  #31 (line in Coconut source)
+        syntaxFinalParsers: T.List[BlockParser[T.Any]]  #31 (line in Coconut source)
+        syntaxAttributeParsers: T.List[Parsec[Attributes]]  #31 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #31 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #31 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #31 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #31 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #31 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (syntaxBlockSpecs, syntaxBracketedSpecs, syntaxFormattingSpecs, syntaxInlineParsers, syntaxFinalParsers, syntaxAttributeParsers,) = _coconut.data_field_getters(6)  #31 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
+    def __new__(cls,  #31 (line in Coconut source)
+        syntaxBlockSpecs: T.List[BlockSpec]=[],  #32 (line in Coconut source)
+        syntaxBracketedSpecs: T.List[BracketedSpec]=[],  #33 (line in Coconut source)
+        syntaxFormattingSpecs: T.List[FormattingSpec]=[],  #34 (line in Coconut source)
+        syntaxInlineParsers: T.List[InlineParserSpec]=[],  #35 (line in Coconut source)
+        syntaxFinalParsers: T.List[BlockParser[T.Any]]=[],  #36 (line in Coconut source)
+        syntaxAttributeParsers: T.List[Parsec[Attributes]]=[]):  #37 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (syntaxBlockSpecs, syntaxBracketedSpecs, syntaxFormattingSpecs, syntaxInlineParsers, syntaxFinalParsers, syntaxAttributeParsers))  #31 (line in Coconut source)
+    if not TYPE_CHECKING:  #31 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3], 4: __new__.__defaults__[4], 5: __new__.__defaults__[5]}  #31 (line in Coconut source)
+        _field_defaults = {"syntaxBlockSpecs": __new__.__defaults__[0], "syntaxBracketedSpecs": __new__.__defaults__[1], "syntaxFormattingSpecs": __new__.__defaults__[2], "syntaxInlineParsers": __new__.__defaults__[3], "syntaxFinalParsers": __new__.__defaults__[4], "syntaxAttributeParsers": __new__.__defaults__[5]}  #31 (line in Coconut source)
 
-    def __mappend__(self, other: SyntaxSpec) -> SyntaxSpec:  #48 (line in Coconut source)
-        return SyntaxSpec(  #49 (line in Coconut source)
-            _latest(self.syntaxBlockSpecs + other.syntaxBlockSpecs),  #50 (line in Coconut source)
-            self.syntaxBracketedSpecs + other.syntaxBracketedSpecs,  #51 (line in Coconut source)
-            self.syntaxFormattingSpecs + other.syntaxFormattingSpecs,  #52 (line in Coconut source)
-            self.syntaxInlineParsers + other.syntaxInlineParsers,  #53 (line in Coconut source)
-            self.syntaxFinalParsers + other.syntaxFinalParsers,  #54 (line in Coconut source)
-            self.syntaxAttributeParsers + other.syntaxAttributeParsers)  #55 (line in Coconut source)
+    def __mappend__(self, other: SyntaxSpec) -> SyntaxSpec:  #52 (line in Coconut source)
+        return SyntaxSpec(  #53 (line in Coconut source)
+            _latest(self.syntaxBlockSpecs + other.syntaxBlockSpecs),  #54 (line in Coconut source)
+            self.syntaxBracketedSpecs + other.syntaxBracketedSpecs,  #55 (line in Coconut source)
+            self.syntaxFormattingSpecs + other.syntaxFormattingSpecs,  #56 (line in Coconut source)
+            self.syntaxInlineParsers + other.syntaxInlineParsers,  #57 (line in Coconut source)
+            self.syntaxFinalParsers + other.syntaxFinalParsers,  #58 (line in Coconut source)
+            self.syntaxAttributeParsers + other.syntaxAttributeParsers)  #59 (line in Coconut source)
 
 
-    @staticmethod  #58 (line in Coconut source)
-    def __mempty__() -> SyntaxSpec:  #59 (line in Coconut source)
-        return SyntaxSpec()  #59 (line in Coconut source)
+    @staticmethod  #62 (line in Coconut source)
+    def __mempty__() -> SyntaxSpec:  #63 (line in Coconut source)
+        return SyntaxSpec()  #63 (line in Coconut source)
 
 
 #: defaultSyntaxSpec :: (Monad m, IsBlock il bl, IsInline il) => SyntaxSpec m il bl
 #: -- CommonMark's own syntax
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('syntaxBlockSpecs', 'syntaxBracketedSpecs', 'syntaxFormattingSpecs', 'syntaxInlineParsers', 'syntaxFinalParsers', 'syntaxAttributeParsers'))  #59 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('syntaxBlockSpecs', 'syntaxBracketedSpecs', 'syntaxFormattingSpecs', 'syntaxInlineParsers', 'syntaxFinalParsers', 'syntaxAttributeParsers'))  #63 (line in Coconut source)
 
-defaultSyntaxSpec = SyntaxSpec(  #64 (line in Coconut source)
-    syntaxBlockSpecs=defaultBlockSpecs,  #65 (line in Coconut source)
-    syntaxBracketedSpecs=defaultBracketedSpecs,  #66 (line in Coconut source)
-    syntaxFormattingSpecs=defaultFormattingSpecs,  #67 (line in Coconut source)
-    syntaxInlineParsers=[defaultInlineParserSpec,])  #68 (line in Coconut source)
+defaultSyntaxSpec = SyntaxSpec(  #68 (line in Coconut source)
+    syntaxBlockSpecs=defaultBlockSpecs,  #69 (line in Coconut source)
+    syntaxBracketedSpecs=defaultBracketedSpecs,  #70 (line in Coconut source)
+    syntaxFormattingSpecs=defaultFormattingSpecs,  #71 (line in Coconut source)
+    syntaxInlineParsers=[defaultInlineParserSpec,])  #72 (line in Coconut source)
 
 
-__all__ = [  #72 (line in Coconut source)
-    "SyntaxSpec",  #73 (line in Coconut source)
-    "defaultSyntaxSpec"]  #74 (line in Coconut source)
+__all__ = [  #76 (line in Coconut source)
+    "SyntaxSpec",  #77 (line in Coconut source)
+    "defaultSyntaxSpec"]  #78 (line in Coconut source)

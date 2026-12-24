@@ -94,7 +94,12 @@ def insert[A](key: Key, x: A, trees: PrefixMap[A]) -> PrefixMap[A] =
     """
     insert :: Key -> a -> PrefixMap a -> PrefixMap a
     """
-    frozendict({**trees, first: insertT(key, x, trees[first]) if first in trees else Leaf(key, x)}) where:
+    frozendict(
+        {
+            **trees,
+            first: insertT(key, x, trees[first]) if first in trees else Leaf(key, x),
+        }
+    ) where:
         first = key.unKey[0]
 
 

@@ -95,7 +95,12 @@ def _notes(division: TimeDiv, track: Track[Ticks]) -> (InstrumentName; _Played)[
     ends = _ends(track)
     last = max(map(.[0], track), default=0)
 
-    def played(i: int, when: Ticks, m: NoteOn, programs: frozendict[int, int]) -> (InstrumentName; _Played):
+    def played(
+        i: int,
+        when: Ticks,
+        m: NoteOn,
+        programs: frozendict[int, int],
+    ) -> (InstrumentName; _Played):
         end = next(iter(at for at, j in ends.get((m.channel, m.key), []) if j > i), last)
         name = (
             Percussion

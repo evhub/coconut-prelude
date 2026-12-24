@@ -525,7 +525,9 @@ case def _groups:
 
 def _leading_to(run: _Run, p: Pattern, i: int, j: int) -> T.FrozenSet[int] =
     """Everywhere that repetitions of p that start at i can stop on the way to j."""
-    reduce((known, k) => known | fs{k} if known & _ends(run, p, k) else known, stops, fs{j}) where:
+    reduce(
+        (known, k) => known | fs{k} if known & _ends(run, p, k) else known, stops, fs{j}
+    ) where:
         stops = sorted(
             (k for k in _reached(run, p, fs{i}, fs{i}) if k < j), reverse=True
         )

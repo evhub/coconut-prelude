@@ -144,7 +144,9 @@ case def _split_quality:
 
 
 def _parse_item[A](tp: T.Type[A], s: bytes) -> Maybe[Quality[A]] =
-    maybe(Just(1000), _read_quality, q) `bind` (value => \fmap(x => Quality(x, value), parseAccept(tp, item))) where:
+    maybe(Just(1000), _read_quality, q) `bind` (
+        value => \fmap(x => Quality(x, value), parseAccept(tp, item))
+    ) where:
         item, q = _split_quality(s, hasExtensionParameters(tp))
 
 

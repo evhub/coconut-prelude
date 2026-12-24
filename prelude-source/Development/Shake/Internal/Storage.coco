@@ -62,7 +62,15 @@ def _group(counts: T.Tuple[int, ...]) -> (T.Tuple[int, ...]; T.Tuple[int, ...])?
 
 def _decode(body: bytes) -> Record =
     Record(
-        key, kind, body[fixed:keys], body[keys:stores], built, changed, execution, tuple(unfold(_group, counts)), traces
+        key,
+        kind,
+        body[fixed:keys],
+        body[keys:stores],
+        built,
+        changed,
+        execution,
+        tuple(unfold(_group, counts)),
+        traces,
     ) where:
         fixed = _fixed.size
         key, kind, built, changed, execution, *sizes = _fixed.unpack_from(body)

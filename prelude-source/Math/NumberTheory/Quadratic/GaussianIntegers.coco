@@ -60,7 +60,9 @@ data GaussianInteger(real: int, imag: int) from QuadraticInteger:
 
     def _stays_prime(self, p: int) -> bool = p % 4 == 3
 
-    def _above(self, p: int) -> GaussianInteger[] = (first, abs(first.conjugate())) where:
+    def _above(self, p: int) -> GaussianInteger[] = (
+        first, abs(first.conjugate())
+    ) where:
         first = findPrime(Prime(p)).unPrime
 
 

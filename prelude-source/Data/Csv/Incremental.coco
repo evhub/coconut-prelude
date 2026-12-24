@@ -258,7 +258,9 @@ case def _then_records:
     case(convert, opts, PartialH(feed)) = PartialH(
         feed ..> _then_records$(convert, opts)
     )
-    case(convert, opts, DoneH(names, rest)) = DoneH(names, start(rest) if rest else Many([], start)) where:
+    case(convert, opts, DoneH(names, rest)) = DoneH(
+        names, start(rest) if rest else Many([], start)
+    ) where:
         start = _start(rec => convert(dict(zip(names, rec))), opts)
 
 

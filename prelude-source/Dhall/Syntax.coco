@@ -242,7 +242,9 @@ case def _chained:
 case def canonicalized:
     """An import without any . or .. in its path, apart from the first ones."""
     type(tp: ImportType) -> ImportType
-    case(Local(".", path)) = Local("..", rest[1:]) if rest[0] == ".." else Local(".", rest) where:
+    case(Local(".", path)) = (
+        Local("..", rest[1:]) if rest[0] == ".." else Local(".", rest)
+    ) where:
         rest = _without_dots(path)
     case(Local(prefix, path)) = Local(prefix, _without_dots(path))
     case(Remote(scheme, authority, path, query, headers)) =

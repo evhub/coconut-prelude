@@ -14,7 +14,12 @@ def editDistance(a: T.Any[], b: T.Any[]) -> int =
     reduce(_next_row$(a, b), range(len(a)), ((), tuple(range(len(b) + 1))))[1][-1]
 
 
-def _next_row(a: T.Any[], b: T.Any[], rows: (T.Tuple[int, ...]; T.Tuple[int, ...]), i: int) -> (T.Tuple[int, ...]; T.Tuple[int, ...]) =
+def _next_row(
+    a: T.Any[],
+    b: T.Any[],
+    rows: (T.Tuple[int, ...]; T.Tuple[int, ...]),
+    i: int,
+) -> (T.Tuple[int, ...]; T.Tuple[int, ...]) =
     """The last row and the one after it, which has the distance from a[:i + 1] to each prefix of b."""
     (last, tuple(scan(distance, range(len(b)), i + 1))) where:
         before, last = rows

@@ -239,7 +239,12 @@ def _parse_node(p: _Parser, context: str, indentless: bool) -> _Step:
             return _content(p, None, None, first.start, first.start, context, indentless)
 
 
-def _properties(p: _Parser, anchor: str?, tag: str?, end: int) -> (_Parser; str?; str?; int):
+def _properties(
+    p: _Parser,
+    anchor: str?,
+    tag: str?,
+    end: int,
+) -> (_Parser; str?; str?; int):
     """The anchor and the tag of a node, in either order."""
     token = p.scanner.queue[0]
     match token.kind:

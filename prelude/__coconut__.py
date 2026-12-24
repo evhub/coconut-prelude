@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev39', '39', True)
+_coconut_header_info = ('3.4.0-post_dev44', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -625,6 +625,22 @@ def _coconut_handle_cls_stargs(*args):
     ns = _coconut_py_dict(_coconut.zip(temp_names, args))
     _coconut_exec("class _coconut_cls_stargs_base(" + ", ".join(temp_names) + "): pass", ns)
     return ns["_coconut_cls_stargs_base"]
+def _coconut_unpack(values, before, after, nested=()):
+    """Unpack values for an assignment to starred targets, which Python 2 doesn't have, as in 'a, *b, (c, *d) = values', by giving
+    the number of targets before and after the starred one the values that go in them, and a list of the rest to the starred one.
+
+    nested has the arguments for unpacking what goes in each of the targets that have starred targets in them, which, as in
+    Python, isn't done until the targets before it have been assigned (and before and after are None if none of values's own
+    targets are starred)."""
+    values = _coconut.iter(values)
+    if after is not None:
+        values = _coconut.list(values)
+        rest_end = _coconut.len(values) - after
+        if rest_end < before:
+            raise _coconut.ValueError("not enough values to unpack (expected at least " + _coconut.str(before + after) + ", got " + _coconut.str(_coconut.len(values)) + ")")
+        values[before:rest_end] = [values[before:rest_end]]
+    for i, value in _coconut.enumerate(values):
+        yield _coconut_unpack(value, *nested[i]) if i in nested else value
 def _coconut_parts_hash(parts):
     hashes = []
     for part in parts:
@@ -902,6 +918,51 @@ def _coconut_tco(func):
         _coconut.functools.update_wrapper(tail_call_optimized_func, func)
     tail_call_optimized_func._coconut_tco_func = func
     return tail_call_optimized_func
+_coconut_has_param_kinds = _coconut_sys.version_info >= (3, 8) and _coconut_sys.implementation.name == "cpython"
+def _coconut_def_params(pos_only=0, kwd_only=0, required=(), star_arg=False, dubstar_arg=False):
+    """Make a function with parameters that are all normal ones into one whose first pos_only parameters are positional-only, and whose
+    last ones are, in order, kwd_only keyword-only ones (where the ones whose indices are in required have no default), *args if star_arg,
+    and **kwargs if dubstar_arg (which is the order that Python stores them in), for targets without syntax for all of those kinds of
+    parameters."""
+    def make_params(func):
+        code, defaults = func.__code__, func.__defaults__ or ()
+        num_after_pos = kwd_only + star_arg + dubstar_arg
+        num_pos, num_pos_defaults = code.co_argcount - num_after_pos, _coconut.len(defaults) - num_after_pos
+        pos_names, kwd_names = code.co_varnames[:num_pos], code.co_varnames[num_pos:num_pos + kwd_only]
+        kwd_defaults = _coconut_py_dict((name, defaults[num_pos_defaults + i]) for i, name in _coconut.enumerate(kwd_names) if i not in required)
+        if _coconut_has_param_kinds:
+            func.__code__ = code.replace(co_argcount=num_pos, co_posonlyargcount=pos_only, co_kwonlyargcount=kwd_only, co_flags=code.co_flags | (4 if star_arg else 0) | (8 if dubstar_arg else 0))
+            func.__defaults__, func.__kwdefaults__ = defaults[:num_pos_defaults] or None, kwd_defaults or None
+            func_with_params = func
+        else:
+            required_pos_names, by_name = pos_names[:num_pos - num_pos_defaults], _coconut.frozenset(pos_names[pos_only:] + kwd_names)
+            def func_with_params(*args, **kwargs):
+                extra_kwargs = {}
+                if not by_name.issuperset(kwargs):
+                    for name in _coconut.list(kwargs):
+                        if name not in by_name:
+                            extra_kwargs[name] = kwargs.pop(name)
+                    if not dubstar_arg:
+                        passed_pos_only = [name for name in pos_names[:pos_only] if name in extra_kwargs]
+                        if passed_pos_only:
+                            raise _coconut_params_error(func, "got some positional-only arguments passed as keyword arguments: '" + ", ".join(passed_pos_only) + "'")
+                        raise _coconut_params_error(func, "got an unexpected keyword argument '" + _coconut.next(_coconut.iter(extra_kwargs)) + "'")
+                if _coconut.len(args) > num_pos and not star_arg:
+                    raise _coconut_params_error(func, "takes " + ("from " + _coconut.str(num_pos - num_pos_defaults) + " to " if num_pos_defaults else "") + _coconut.str(num_pos) + " positional argument" + ("s" if num_pos != 1 or num_pos_defaults else "") + " but " + _coconut.str(_coconut.len(args)) + (" were" if _coconut.len(args) != 1 else " was") + " given")
+                for kind, missing in (("positional", [name for name in required_pos_names[_coconut.len(args):] if name not in kwargs]), ("keyword-only", [kwd_names[i] for i in required if kwd_names[i] not in kwargs])):
+                    if missing:
+                        raise _coconut_params_error(func, "missing " + _coconut.str(_coconut.len(missing)) + " required " + kind + " argument" + ("s" if _coconut.len(missing) != 1 else "") + ": " + ", ".join("'" + name + "'" for name in missing))
+                if star_arg:
+                    kwargs[code.co_varnames[num_pos + kwd_only]] = args[num_pos:]
+                if dubstar_arg:
+                    kwargs[code.co_varnames[num_pos + kwd_only + star_arg]] = extra_kwargs
+                return func(*args[:num_pos], **kwargs)
+            _coconut_update_wrapper(func_with_params, func)
+        func_with_params._coconut_param_defaults = defaults
+        return func_with_params
+    return make_params
+def _coconut_params_error(func, message):
+    return _coconut.TypeError(_coconut.getattr(func, "__qualname__", func.__name__) + "() " + message)
 _coconut_tco_code = _coconut_tco(lambda: None).__code__
 _coconut_tco_tail_caller_cell = _coconut_tco_code.co_freevars.index("tail_caller")
 def _coconut_tail_call_of(func):
@@ -1614,7 +1675,7 @@ def _coconut_raise(exc=None, from_exc=None):
     if exc is None:
         raise
     if from_exc is not None:
-        exc.__cause__ = from_exc
+        raise exc from from_exc
     raise exc
 def _coconut_bool_and(a, b):
     """Boolean and operator (and). Equivalent to (a, b) => a and b."""
@@ -5746,6 +5807,107 @@ def _coconut_except_if(caught, guard=None):
         if exc[1] if guard is None else guard(exc):
             return _coconut_sys.exc_info()[0]
     return ()
+if _coconut_sys.version_info < (3, 11):
+    try:
+        _coconut_exc_group = BaseExceptionGroup if _coconut.isinstance(BaseExceptionGroup, _coconut_type) else None
+    except _coconut.NameError:
+        _coconut_exc_group = None
+else:
+    _coconut_exc_group = BaseExceptionGroup
+class _coconut_except_star:
+    """Goes through the num_clauses except* clauses that handle the given exception, as a context manager for each clause that collects any
+    exception raised in it.
+
+    clause(i) is whether it's the turn of clause i, which raises matched, the part of the exception that has the types it gives to split (if
+    there is one), and catches it with group, so that it's the exception being handled in the clause, and done() then goes on to the next one.
+    What's left to raise after all of them is result, or, if unhandled, the original exception, which can just be reraised."""
+    exc = _coconut.BaseException
+    def __init__(self, exc, num_clauses):
+        self.orig = self.rest = exc
+        self.is_group = _coconut_exc_group is not None and _coconut.isinstance(exc, _coconut_exc_group)
+        self.num_clauses = num_clauses
+        self.clause_num = 0
+        self.raised = []
+        self.matched = self.result = None
+        self.in_clause = self.unhandled = False
+    @staticmethod
+    def get_info(exc):
+        """What raising an exception changes (and what the parts of an exception group get from it)."""
+        return _coconut.getattr(exc, "__traceback__", None), _coconut.getattr(exc, "__context__", None), _coconut.getattr(exc, "__cause__", None)
+    def clause(self, num):
+        return self.clause_num == num
+    def split(self, types):
+        exc_clses = types if _coconut.isinstance(types, _coconut.tuple) else (types,)
+        if not _coconut.all(_coconut.isinstance(cls, _coconut_type) and _coconut.issubclass(cls, _coconut.BaseException) for cls in exc_clses):
+            raise _coconut.TypeError("catching classes that do not inherit from BaseException is not allowed")
+        if _coconut_exc_group is not None and _coconut.any(_coconut.issubclass(cls, _coconut_exc_group) for cls in exc_clses):
+            raise _coconut.TypeError("catching ExceptionGroup with except* is not allowed. Use except instead.")
+        self.matched = None
+        if self.rest is not None:
+            if _coconut.any(_coconut_type.__subclasscheck__(cls, _coconut_type(self.rest)) for cls in exc_clses):
+                self.matched, self.rest = self.rest, None
+                if not self.is_group:
+                    if _coconut_exc_group is None:
+                        raise _coconut.ImportError("an except* clause that handles an exception needs ExceptionGroup, which " + ("needs the exceptiongroup package below Python 3.11 (run 'pip install exceptiongroup' to fix)" if _coconut_sys.version_info >= (3, 7) else "isn't available below Python 3.7"))
+                    self.matched = _coconut_exc_group("", (self.matched,))
+            elif self.is_group:
+                self.matched, self.rest = self.rest.split(types)
+        self.matched_info = self.get_info(self.matched)
+    @property
+    def group(self):
+        """The class of the group that was just raised for a clause, after undoing what raising it changed."""
+        exc = _coconut_sys.exc_info()[1]
+        if exc is not self.matched:
+            return ()
+        self.in_clause = True
+        self.caught_traceback = exc.__traceback__
+        exc.__context__ = self.matched_info[1]
+        if self.is_group:
+            exc.__traceback__ = self.matched_info[0]
+        return _coconut_type(exc)
+    @group.setter
+    def group(self, group):
+        pass
+    def __enter__(self):
+        return self
+    def __exit__(self, exc_type, exc, exc_tb):
+        if self.in_clause:
+            if exc is not None:
+                if exc is self.matched and self.is_group and exc.__traceback__ is self.caught_traceback:
+                    exc.__traceback__ = self.matched_info[0]
+                self.raised.append(exc)
+            return True
+        if exc is not None and exc is self.result and not self.unhandled:
+            exc.__traceback__, exc.__context__ = self.result_info[:2]
+        return False
+    def done(self):
+        self.in_clause = False
+        self.clause_num += 1
+        if self.clause_num < self.num_clauses:
+            return False
+        excs = self.raised + ([self.rest] if self.rest is not None else [])
+        if self.is_group and excs:
+            raised, reraised, orig_info = [], _coconut.set(), self.get_info(self.orig)
+            for exc in excs:
+                if _coconut.all(info is orig for info, orig in _coconut.zip(self.get_info(exc), orig_info)):
+                    self.add_leaves(exc, reraised)
+                else:
+                    raised.append(exc)
+            if reraised:
+                raised.append(self.orig if self.rest is self.orig else self.orig.split(lambda exc: _coconut.id(exc) in reraised)[0])
+            self.result = raised[0] if _coconut.len(raised) == 1 else _coconut_exc_group("", raised)
+        elif excs:
+            self.result = excs[0]
+        self.unhandled = self.result is not None and self.result is self.orig
+        self.result_info = self.get_info(self.result)
+        return self.result is None
+    def add_leaves(self, exc, leaves):
+        """Add the ids of all the exceptions in the given exception that aren't groups to leaves."""
+        if _coconut.isinstance(exc, _coconut_exc_group):
+            for sub_exc in exc.exceptions:
+                self.add_leaves(sub_exc, leaves)
+        else:
+            leaves.add(_coconut.id(exc))
 def _coconut_is_data_type(cls):
     """Whether cls is a data type (or a tuple of them)."""
     return _coconut.getattr(cls, "_coconut_is_data", False) or _coconut.isinstance(cls, _coconut.tuple) and _coconut.all(_coconut.getattr(c, "_coconut_is_data", False) for c in cls)

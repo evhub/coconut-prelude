@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf5e0d2aa
+# __coconut_hash__ = 0x19e1890c
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/tests/test_reactive_banana.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -50,7 +50,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -298,173 +298,175 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_recursion)  #181 (line in 
 
 
 @do  #200 (line in Coconut source)
-async def _logging(description: T.Any) -> IO[(_coconut.typing.Tuple[EventNetwork, T.Any, IORef[T.List[T.Any]]])]:  #201 (line in Coconut source)
-    log = await newIORef([])  #202 (line in Coconut source)
-    source, fire = await newAddHandler()  #203 (line in Coconut source)
-    network = await compile(description(source, lambda x: modifyIORef(log, (_coconut_complex_partial(_coconut.operator.add, {1: [x,]}, 2, ())))))  #204 (line in Coconut source)
-    await actuate(network)  #205 (line in Coconut source)
-    return pure((network, fire, log))  #206 (line in Coconut source)
+async def _logging(  #201 (line in Coconut source)
+    description: T.Any  #202 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[EventNetwork, T.Any, IORef[T.List[T.Any]]])]:  #203 (line in Coconut source)
+    log = await newIORef([])  #204 (line in Coconut source)
+    source, fire = await newAddHandler()  #205 (line in Coconut source)
+    network = await compile(description(source, lambda x: modifyIORef(log, (_coconut_complex_partial(_coconut.operator.add, {1: [x,]}, 2, ())))))  #206 (line in Coconut source)
+    await actuate(network)  #207 (line in Coconut source)
+    return pure((network, fire, log))  #208 (line in Coconut source)
 
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_logging)  #200 (line in Coconut source)
 
 
-@_coconut_tco  #209 (line in Coconut source)
-def _fired(description: T.Any, inputs: _coconut.typing.Iterable[T.Any]) -> T.List[T.Any]:  #209 (line in Coconut source)
-    """What a network logs when these come in."""  #210 (line in Coconut source)
-    _, fire, log = unIO(_logging(description))  #211 (line in Coconut source)
-    consume((unIO(fire(x)) for x in inputs))  #212 (line in Coconut source)
-    return _coconut_tail_call_of(unIO)(readIORef(log))  #213 (line in Coconut source)
+@_coconut_tco  #211 (line in Coconut source)
+def _fired(description: T.Any, inputs: _coconut.typing.Iterable[T.Any]) -> T.List[T.Any]:  #211 (line in Coconut source)
+    """What a network logs when these come in."""  #212 (line in Coconut source)
+    _, fire, log = unIO(_logging(description))  #213 (line in Coconut source)
+    consume((unIO(fire(x)) for x in inputs))  #214 (line in Coconut source)
+    return _coconut_tail_call_of(unIO)(readIORef(log))  #215 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fired)  #209 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fired)  #211 (line in Coconut source)
 
 
-def test_reactimate() -> None:  #216 (line in Coconut source)
-    @do  #217 (line in Coconut source)
-    async def network(source: AddHandler[int], log: T.Any) -> MomentIO[Unit]:  #218 (line in Coconut source)
-        e = await fromAddHandler(source)  #219 (line in Coconut source)
-        total = await B.accumB(0, fmap(lambda x: (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())), e))  #220 (line in Coconut source)
-        await reactimate(fmap(lambda x: log(("in", x)), e))  #221 (line in Coconut source)
-        changed = await changes(total)  #222 (line in Coconut source)
-        await reactimate_(fmap(_coconut_lambda_partial(fmap, lambda x: log(("total", x))), changed))  #223 (line in Coconut source)
-        return reactimate(fmap(lambda x: log(("before", x)), (_coconut_op_U3c_U40)(total, e)))  #224 (line in Coconut source)
+def test_reactimate() -> None:  #218 (line in Coconut source)
+    @do  #219 (line in Coconut source)
+    async def network(source: AddHandler[int], log: T.Any) -> MomentIO[Unit]:  #220 (line in Coconut source)
+        e = await fromAddHandler(source)  #221 (line in Coconut source)
+        total = await B.accumB(0, fmap(lambda x: (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())), e))  #222 (line in Coconut source)
+        await reactimate(fmap(lambda x: log(("in", x)), e))  #223 (line in Coconut source)
+        changed = await changes(total)  #224 (line in Coconut source)
+        await reactimate_(fmap(_coconut_lambda_partial(fmap, lambda x: log(("total", x))), changed))  #225 (line in Coconut source)
+        return reactimate(fmap(lambda x: log(("before", x)), (_coconut_op_U3c_U40)(total, e)))  #226 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(network, None, lambda: {"AddHandler": lambda: AddHandler, "int": lambda: int, "T": lambda: T, "MomentIO": lambda: MomentIO, "Unit": lambda: Unit})  #217 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(network, None, lambda: {"AddHandler": lambda: AddHandler, "int": lambda: int, "T": lambda: T, "MomentIO": lambda: MomentIO, "Unit": lambda: Unit})  #219 (line in Coconut source)
 
 
-    assert _fired(network, [1, 2]) == [  #226 (line in Coconut source)
-        ("in", 1), ("total", 1), ("before", 0), ("in", 2), ("total", 3), ("before", 1)]  #227 (line in Coconut source)
+    assert _fired(network, [1, 2]) == [  #228 (line in Coconut source)
+        ("in", 1), ("total", 1), ("before", 0), ("in", 2), ("total", 3), ("before", 1)]  #229 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reactimate)  #216 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reactimate)  #218 (line in Coconut source)
 
 
-def test_pausing() -> None:  #231 (line in Coconut source)
-    network, fire, log = unIO(  #232 (line in Coconut source)
-        _logging(  #233 (line in Coconut source)
-            lambda source, log: (bind)(fromAddHandler(source),  #234 (line in Coconut source)
-                (lambda e: reactimate(fmap(log, e))))))  #235 (line in Coconut source)
-    unIO(fire(1))  #239 (line in Coconut source)
-    unIO(pause(network))  #240 (line in Coconut source)
-    unIO(fire(2))  #241 (line in Coconut source)
-    unIO(actuate(network))  #242 (line in Coconut source)
-    unIO(fire(3))  #243 (line in Coconut source)
-    assert unIO(readIORef(log)) == [1, 3]  #244 (line in Coconut source)
+def test_pausing() -> None:  #233 (line in Coconut source)
+    network, fire, log = unIO(  #234 (line in Coconut source)
+        _logging(  #235 (line in Coconut source)
+            lambda source, log: (bind)(fromAddHandler(source),  #236 (line in Coconut source)
+                (lambda e: reactimate(fmap(log, e))))))  #237 (line in Coconut source)
+    unIO(fire(1))  #241 (line in Coconut source)
+    unIO(pause(network))  #242 (line in Coconut source)
+    unIO(fire(2))  #243 (line in Coconut source)
+    unIO(actuate(network))  #244 (line in Coconut source)
+    unIO(fire(3))  #245 (line in Coconut source)
+    assert unIO(readIORef(log)) == [1, 3]  #246 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pausing)  #231 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pausing)  #233 (line in Coconut source)
 
 
-def test_firing_inside_of_a_network() -> None:  #247 (line in Coconut source)
-    @do  #248 (line in Coconut source)
-    async def network(source: AddHandler[int], log: T.Any) -> MomentIO[Unit]:  #249 (line in Coconut source)
-        e = await fromAddHandler(source)  #250 (line in Coconut source)
-        doubled = await mapEventIO(lambda x: (asIO)(pure(2 * x), x), e)  #251 (line in Coconut source)
-        await reactimate(fmap(log, doubled))  #252 (line in Coconut source)
-        b, setB = await newBehavior("start")  #253 (line in Coconut source)
-        await reactimate(fmap(lambda x: setB(f"at {x}"), e))  #254 (line in Coconut source)
-        await liftIOLater(log("compiled"))  #255 (line in Coconut source)
-        return reactimate(fmap(log, (_coconut_op_U3c_U40)(b, doubled)))  #256 (line in Coconut source)
+def test_firing_inside_of_a_network() -> None:  #249 (line in Coconut source)
+    @do  #250 (line in Coconut source)
+    async def network(source: AddHandler[int], log: T.Any) -> MomentIO[Unit]:  #251 (line in Coconut source)
+        e = await fromAddHandler(source)  #252 (line in Coconut source)
+        doubled = await mapEventIO(lambda x: (asIO)(pure(2 * x), x), e)  #253 (line in Coconut source)
+        await reactimate(fmap(log, doubled))  #254 (line in Coconut source)
+        b, setB = await newBehavior("start")  #255 (line in Coconut source)
+        await reactimate(fmap(lambda x: setB(f"at {x}"), e))  #256 (line in Coconut source)
+        await liftIOLater(log("compiled"))  #257 (line in Coconut source)
+        return reactimate(fmap(log, (_coconut_op_U3c_U40)(b, doubled)))  #258 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(network, None, lambda: {"AddHandler": lambda: AddHandler, "int": lambda: int, "T": lambda: T, "MomentIO": lambda: MomentIO, "Unit": lambda: Unit})  #248 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(network, None, lambda: {"AddHandler": lambda: AddHandler, "int": lambda: int, "T": lambda: T, "MomentIO": lambda: MomentIO, "Unit": lambda: Unit})  #250 (line in Coconut source)
 
 
-    asIO = lambda m, _: (bind)(IO.__pure__(None), const(m))  #258 (line in Coconut source)
-    assert _fired(network, [1, 2]) == ["compiled", 2, "start", 4, "at 1"]  #259 (line in Coconut source)
+    asIO = lambda m, _: (bind)(IO.__pure__(None), const(m))  #260 (line in Coconut source)
+    assert _fired(network, [1, 2]) == ["compiled", 2, "start", 4, "at 1"]  #261 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_firing_inside_of_a_network)  #247 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_firing_inside_of_a_network)  #249 (line in Coconut source)
 
 
-def test_execute_and_polling() -> None:  #262 (line in Coconut source)
-    counter = unIO(newIORef(0))  #263 (line in Coconut source)
+def test_execute_and_polling() -> None:  #264 (line in Coconut source)
+    counter = unIO(newIORef(0))  #265 (line in Coconut source)
 
-    @do  #265 (line in Coconut source)
-    async def network(source: AddHandler[int], log: T.Any) -> MomentIO[Unit]:  #266 (line in Coconut source)
-        e = await fromAddHandler(source)  #267 (line in Coconut source)
-        polled = await fromPoll(  #268 (line in Coconut source)
-            (bind)(modifyIORef(counter, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), const(readIORef(counter))))  #269 (line in Coconut source)
-        await reactimate(fmap(log, (_coconut_op_U3c_U40)(liftA2((_coconut_comma_op), polled, polled), e)))  #271 (line in Coconut source)
-        made = await execute(  #272 (line in Coconut source)
-            fmap(  #273 (line in Coconut source)
-                lambda x: (bind)(liftIO(log(("made", x))), const(  #274 (line in Coconut source)
-                    B.accumE(x, fmap(lambda y: (_coconut_complex_partial(_coconut.operator.add, {1: y}, 2, ())), e)))),  #275 (line in Coconut source)
-                e))  #277 (line in Coconut source)
-        newest = await B.switchE(B.never, made)  #280 (line in Coconut source)
-        return reactimate(fmap(log, newest))  #281 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(network, None, lambda: {"AddHandler": lambda: AddHandler, "int": lambda: int, "T": lambda: T, "MomentIO": lambda: MomentIO, "Unit": lambda: Unit})  #265 (line in Coconut source)
+    @do  #267 (line in Coconut source)
+    async def network(source: AddHandler[int], log: T.Any) -> MomentIO[Unit]:  #268 (line in Coconut source)
+        e = await fromAddHandler(source)  #269 (line in Coconut source)
+        polled = await fromPoll(  #270 (line in Coconut source)
+            (bind)(modifyIORef(counter, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), const(readIORef(counter))))  #271 (line in Coconut source)
+        await reactimate(fmap(log, (_coconut_op_U3c_U40)(liftA2((_coconut_comma_op), polled, polled), e)))  #273 (line in Coconut source)
+        made = await execute(  #274 (line in Coconut source)
+            fmap(  #275 (line in Coconut source)
+                lambda x: (bind)(liftIO(log(("made", x))), const(  #276 (line in Coconut source)
+                    B.accumE(x, fmap(lambda y: (_coconut_complex_partial(_coconut.operator.add, {1: y}, 2, ())), e)))),  #277 (line in Coconut source)
+                e))  #279 (line in Coconut source)
+        newest = await B.switchE(B.never, made)  #282 (line in Coconut source)
+        return reactimate(fmap(log, newest))  #283 (line in Coconut source)
 
 
-    assert _fired(network, [1, 10]) == [("made", 1), (1, 1), ("made", 10), (2, 2), 12]  #283 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(network, None, lambda: {"AddHandler": lambda: AddHandler, "int": lambda: int, "T": lambda: T, "MomentIO": lambda: MomentIO, "Unit": lambda: Unit})  #267 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_execute_and_polling)  #262 (line in Coconut source)
+    assert _fired(network, [1, 10]) == [("made", 1), (1, 1), ("made", 10), (2, 2), 12]  #285 (line in Coconut source)
 
 
-def test_simple_use() -> None:  #286 (line in Coconut source)
-    inputs = [Just(1), nothing, Just(2)]  #287 (line in Coconut source)
-    assert unIO(interpretFrameworks(lambda e: B.accumE(0, fmap(lambda x: (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())), e)), inputs)) == [  #288 (line in Coconut source)
-        Just(1), nothing, Just(3)]  #289 (line in Coconut source)
-    source, fire = unIO(newAddHandler())  #291 (line in Coconut source)
-    log = unIO(newIORef([]))  #292 (line in Coconut source)
-    even = filterIO(lambda x: IO.__pure__(x % 2 == 0), fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), source))  #293 (line in Coconut source)
-    stop = unIO(  #294 (line in Coconut source)
-        register(  #295 (line in Coconut source)
-            interpretAsHandler(lambda e: B.accumE(0, fmap(lambda x: (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())), e)), even),  #296 (line in Coconut source)
-            lambda x: modifyIORef(log, (_coconut_complex_partial(_coconut.operator.add, {1: [x,]}, 2, ())))))  #297 (line in Coconut source)
-    consume((unIO(fire(x)) for x in [1, 2, 3]))  #300 (line in Coconut source)
-    unIO(stop)  #301 (line in Coconut source)
-    unIO(fire(5))  #302 (line in Coconut source)
-    assert unIO(readIORef(log)) == [2, 6]  #303 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_execute_and_polling)  #264 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_simple_use)  #286 (line in Coconut source)
+def test_simple_use() -> None:  #288 (line in Coconut source)
+    inputs = [Just(1), nothing, Just(2)]  #289 (line in Coconut source)
+    assert unIO(interpretFrameworks(lambda e: B.accumE(0, fmap(lambda x: (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())), e)), inputs)) == [  #290 (line in Coconut source)
+        Just(1), nothing, Just(3)]  #291 (line in Coconut source)
+    source, fire = unIO(newAddHandler())  #293 (line in Coconut source)
+    log = unIO(newIORef([]))  #294 (line in Coconut source)
+    even = filterIO(lambda x: IO.__pure__(x % 2 == 0), fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), source))  #295 (line in Coconut source)
+    stop = unIO(  #296 (line in Coconut source)
+        register(  #297 (line in Coconut source)
+            interpretAsHandler(lambda e: B.accumE(0, fmap(lambda x: (_coconut_complex_partial(_coconut.operator.add, {1: x}, 2, ())), e)), even),  #298 (line in Coconut source)
+            lambda x: modifyIORef(log, (_coconut_complex_partial(_coconut.operator.add, {1: [x,]}, 2, ())))))  #299 (line in Coconut source)
+    consume((unIO(fire(x)) for x in [1, 2, 3]))  #302 (line in Coconut source)
+    unIO(stop)  #303 (line in Coconut source)
+    unIO(fire(5))  #304 (line in Coconut source)
+    assert unIO(readIORef(log)) == [2, 6]  #305 (line in Coconut source)
 
 
-def test_what_nothing_uses_is_forgotten() -> None:  #306 (line in Coconut source)
-    @do  #307 (line in Coconut source)
-    async def network(source: AddHandler[int], log: T.Any) -> MomentIO[Unit]:  #308 (line in Coconut source)
-        e = await fromAddHandler(source)  #309 (line in Coconut source)
-        counting = await execute(fmap(const(B.accumE(0, fmap(const((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), e))), e))  #310 (line in Coconut source)
-        newest = await B.switchE(B.never, counting)  #311 (line in Coconut source)
-        return reactimate(fmap(log, newest))  #312 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_simple_use)  #288 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(network, None, lambda: {"AddHandler": lambda: AddHandler, "int": lambda: int, "T": lambda: T, "MomentIO": lambda: MomentIO, "Unit": lambda: Unit})  #307 (line in Coconut source)
+def test_what_nothing_uses_is_forgotten() -> None:  #308 (line in Coconut source)
+    @do  #309 (line in Coconut source)
+    async def network(source: AddHandler[int], log: T.Any) -> MomentIO[Unit]:  #310 (line in Coconut source)
+        e = await fromAddHandler(source)  #311 (line in Coconut source)
+        counting = await execute(fmap(const(B.accumE(0, fmap(const((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), e))), e))  #312 (line in Coconut source)
+        newest = await B.switchE(B.never, counting)  #313 (line in Coconut source)
+        return reactimate(fmap(log, newest))  #314 (line in Coconut source)
 
 
-    running, fire, log = unIO(_logging(network))  #314 (line in Coconut source)
-    consume((unIO(fire(x)) for x in range(50)))  #315 (line in Coconut source)
-    gc.collect()  #316 (line in Coconut source)
-    assert unIO(getSize(running)) < 8  #317 (line in Coconut source)
-    assert unIO(readIORef(log)) == [2,] * 49  #318 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(network, None, lambda: {"AddHandler": lambda: AddHandler, "int": lambda: int, "T": lambda: T, "MomentIO": lambda: MomentIO, "Unit": lambda: Unit})  #309 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_what_nothing_uses_is_forgotten)  #306 (line in Coconut source)
+    running, fire, log = unIO(_logging(network))  #316 (line in Coconut source)
+    consume((unIO(fire(x)) for x in range(50)))  #317 (line in Coconut source)
+    gc.collect()  #318 (line in Coconut source)
+    assert unIO(getSize(running)) < 8  #319 (line in Coconut source)
+    assert unIO(readIORef(log)) == [2,] * 49  #320 (line in Coconut source)
 
 
-def test_a_failure_changes_nothing() -> None:  #321 (line in Coconut source)
-    @do  #322 (line in Coconut source)
-    async def network(source: AddHandler[int], log: T.Any) -> MomentIO[Unit]:  #323 (line in Coconut source)
-        e = await fromAddHandler(source)  #324 (line in Coconut source)
-        total = await B.accumE(0, fmap(lambda x: (_coconut_complex_partial(_coconut.operator.add, {1: (12 // x)}, 2, ())), e))  #325 (line in Coconut source)
-        return reactimate(fmap(log, total))  #326 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_what_nothing_uses_is_forgotten)  #308 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(network, None, lambda: {"AddHandler": lambda: AddHandler, "int": lambda: int, "T": lambda: T, "MomentIO": lambda: MomentIO, "Unit": lambda: Unit})  #322 (line in Coconut source)
+def test_a_failure_changes_nothing() -> None:  #323 (line in Coconut source)
+    @do  #324 (line in Coconut source)
+    async def network(source: AddHandler[int], log: T.Any) -> MomentIO[Unit]:  #325 (line in Coconut source)
+        e = await fromAddHandler(source)  #326 (line in Coconut source)
+        total = await B.accumE(0, fmap(lambda x: (_coconut_complex_partial(_coconut.operator.add, {1: (12 // x)}, 2, ())), e))  #327 (line in Coconut source)
+        return reactimate(fmap(log, total))  #328 (line in Coconut source)
 
 
-    _, fire, log = unIO(_logging(network))  #328 (line in Coconut source)
-    unIO(fire(4))  #329 (line in Coconut source)
-    with pytest.raises(ZeroDivisionError):  #330 (line in Coconut source)
-        unIO(fire(0))  #331 (line in Coconut source)
-    unIO(fire(6))  #332 (line in Coconut source)
-    assert unIO(readIORef(log)) == [3, 5]  #333 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(network, None, lambda: {"AddHandler": lambda: AddHandler, "int": lambda: int, "T": lambda: T, "MomentIO": lambda: MomentIO, "Unit": lambda: Unit})  #324 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_a_failure_changes_nothing)  #321 (line in Coconut source)
+
+    _, fire, log = unIO(_logging(network))  #330 (line in Coconut source)
+    unIO(fire(4))  #331 (line in Coconut source)
+    with pytest.raises(ZeroDivisionError):  #332 (line in Coconut source)
+        unIO(fire(0))  #333 (line in Coconut source)
+    unIO(fire(6))  #334 (line in Coconut source)
+    assert unIO(readIORef(log)) == [3, 5]  #335 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_a_failure_changes_nothing)  #323 (line in Coconut source)

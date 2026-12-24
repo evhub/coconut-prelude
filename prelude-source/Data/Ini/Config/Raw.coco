@@ -116,7 +116,10 @@ type _Pairs = T.List[_Named[IniValue]]
 
 
 @do
-async def _pairs(comments: T.List[BlankLine], before: _Pairs) -> Parsec[(_Pairs; T.List[BlankLine])]:
+async def _pairs(
+    comments: T.List[BlankLine],
+    before: _Pairs,
+) -> Parsec[(_Pairs; T.List[BlankLine])]:
     """And the comments after them, which are the next section's."""
     match await optional(_pair()):
         case Nothing():

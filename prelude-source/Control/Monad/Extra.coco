@@ -72,7 +72,8 @@ def _fold_until(
     loopM(go, (0, start)) where:
         items = tuple(toList(xs))
         def go((i, acc)) = (
-            step(acc, items[i]) |> fmap$(either$(new => Left((i + 1, new)), Right)) if i < len(items)
+            step(acc, items[i]) |> fmap$(either$(new => Left((i + 1, new)), Right))
+            if i < len(items)
             else done(acc) |> fmap$(Right)
         )
 
@@ -295,8 +296,12 @@ def partitionM(pred: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
     """
     partitionM :: Monad m => (a -> m Bool) -> [a] -> m ([a], [a])
     """
-    foldlM(step, ((), ()), xs) |> fmap$(def ((yes, no)) => (_pushed(yes), _pushed(no))) where:
-        def step((yes, no), x) = pred(x) |> fmap$(ok => (_push(yes, x), no) if ok else (yes, _push(no, x)))
+    foldlM(step, ((), ()), xs) |> fmap$(
+        def ((yes, no)) => (_pushed(yes), _pushed(no))
+    ) where:
+        def step((yes, no), x) = pred(x) |> fmap$(
+            ok => (_push(yes, x), no) if ok else (yes, _push(no, x))
+        )
 
 
 def concatMapM(func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =

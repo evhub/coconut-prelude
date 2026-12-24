@@ -52,7 +52,13 @@ exe: str = "exe" if _on_windows else ""
 
 def _past_first(path: str) -> int =
     # (where the first separator is)
-    path |> enumerate |> filter$((def ((_, c)) => isPathSeparator(c))) |> map$(.[0]) |> next$(?, len(path))
+    (
+        path
+        |> enumerate
+        |> filter$((def ((_, c)) => isPathSeparator(c)))
+        |> map$(.[0])
+        |> next$(?, len(path))
+    )
 
 
 def takeDirectory1(path: str) -> str =
@@ -86,7 +92,9 @@ def makeRelativeEx(root: str, path: str) -> IO[Maybe[str]] =
     """
     pure(Just(relative)) if isRelative(relative) else canonicalizePath(root) `bind` (
         a => canonicalizePath(path) `bind` (
-            b => pure(Just(_os.path.relpath(b, a)) if takeDrive(a) == takeDrive(b) else nothing)
+            b => pure(
+                Just(_os.path.relpath(b, a)) if takeDrive(a) == takeDrive(b) else nothing
+            )
         )
     ) where:
         relative = makeRelative(root, path)

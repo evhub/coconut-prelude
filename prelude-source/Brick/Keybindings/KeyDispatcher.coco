@@ -67,7 +67,8 @@ def _keys_of(config: KeyConfig[T.Any], handler: KeyEventHandler[T.Any]) -> Bindi
 
 
 def keyDispatcher[K](
-    config: KeyConfig[K], handlers: KeyEventHandler[K]$[]
+    config: KeyConfig[K],
+    handlers: KeyEventHandler[K]$[],
 ) -> Either[T.List[(Binding; T.List[KeyHandler[K]])], KeyDispatcher[K]]:
     """
     keyDispatcher :: Ord k => KeyConfig k -> [KeyEventHandler k m] ->
@@ -107,7 +108,9 @@ def lookupVtyEvent[K](
     dispatcher: KeyDispatcher[K],
 ) -> Maybe[KeyHandler[K]] =
     """lookupVtyEvent :: Key -> [Modifier] -> KeyDispatcher k m -> Maybe (KeyHandler k m)"""
-    Just(dispatcher.handlers[wanted]) if wanted in dispatcher.handlers else nothing where:
+    (
+        Just(dispatcher.handlers[wanted]) if wanted in dispatcher.handlers else nothing
+    ) where:
         wanted = Binding(key, frozenset(modifiers))
 
 
@@ -129,7 +132,9 @@ def bindingsForEvent[K](dispatcher: KeyDispatcher[K], event: K) -> T.List[Bindin
     ]
 
 
-def keyDispatcherToList[K](dispatcher: KeyDispatcher[K]) -> T.List[(Binding; KeyHandler[K])] =
+def keyDispatcherToList[K](
+    dispatcher: KeyDispatcher[K],
+) -> T.List[(Binding; KeyHandler[K])] =
     """keyDispatcherToList :: KeyDispatcher k m -> [(Binding, KeyHandler k m)]"""
     list(dispatcher.handlers.items())
 

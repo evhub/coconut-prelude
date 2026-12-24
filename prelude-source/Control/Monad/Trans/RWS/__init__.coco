@@ -59,7 +59,9 @@ data RWST[R, W, S, M, A](action: T.Any) from Monadic[A]:
     def __liftIO__(io: T.Any) -> RWST = RWST.__lift__(liftIO(io))
 
     @staticmethod
-    def __state__(func: T.Any) -> RWST = RWST((r, s) => pure(func(s) |> (def ((a, s2)) => (a, s2, mempty))))
+    def __state__(func: T.Any) -> RWST = RWST(
+        (r, s) => pure(func(s) |> (def ((a, s2)) => (a, s2, mempty)))
+    )
 
     @staticmethod
     def __reader__(func: T.Any) -> RWST = RWST((r, s) => pure((func(r), s, mempty)))
@@ -102,7 +104,9 @@ def _run(m: RWST, r: T.Any, s: T.Any, w: T.Any, conts: T.Tuple[T.Any, ...]) -> T
     next_cont, rest = conts
     match Pure((a, new_s, new_w)) in result:
         return _run(asRWST(next_cont(a)), r, new_s, mappend(w, new_w), rest)
-    return result `bind` (def ((a2, s3, w3)) => _run(asRWST(next_cont(a2)), r, s3, mappend(w, w3), rest))
+    return result `bind` (
+        def ((a2, s3, w3)) => _run(asRWST(next_cont(a2)), r, s3, mappend(w, w3), rest)
+    )
 
 
 def runRWST(m: T.Any, r: T.Any, s: T.Any) -> T.Any =
@@ -191,7 +195,9 @@ def pass_(m: T.Any) -> RWST =
     """
     pass :: Monad m => RWST r w s m (a, w -> w) -> RWST r w s m a
     """
-    RWST((r, s) => fmap((def (((a, func), s2, w)) => (a, s2, func(w))), runRWST(m, r, s)))
+    RWST(
+        (r, s) => fmap((def (((a, func), s2, w)) => (a, s2, func(w))), runRWST(m, r, s))
+    )
 
 
 def censor(func: T.Any -> T.Any, m: T.Any) -> RWST =

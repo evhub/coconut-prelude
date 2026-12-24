@@ -17,7 +17,10 @@ from prelude.base.types import Maybe, Just, nothing
 from prelude.Text.Parsec import Parsec, asParsec, choice, parserReturn
 
 
-data PermParser(func: (...) -> T.Any, items: T.Tuple[(Parsec[T.Any]; Maybe[T.Any]), ...]):
+data PermParser(
+    func: (...) -> T.Any,
+    items: T.Tuple[(Parsec[T.Any]; Maybe[T.Any]), ...],
+):
     """
     data PermParser tok st a
     -- a function, and the parsers (with their results if they're left out,
@@ -42,7 +45,10 @@ def _permute(
     items: T.Tuple[T.Any, ...],
     results: T.Dict[int, T.Any],
 ) -> Parsec[T.Any] =
-    choice([p.__bind__(_with_result$(func, items, results, i)) for i, (p, _) in remaining] + finished) where:
+    choice(
+        [p.__bind__(_with_result$(func, items, results, i)) for i, (p, _) in remaining]
+        + finished
+    ) where:
         remaining = [(i, item) for i, item in enumerate(items) if i not in results]
         # (the results are finished if every parser that hasn't run has a default)
         finished = [

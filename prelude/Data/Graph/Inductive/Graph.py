@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3bb2d94c
+# __coconut_hash__ = 0x69ad7730
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Data/Graph/Inductive/Graph.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -72,7 +72,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -295,7 +295,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmpty)  #98 (line in Coconut 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #105 (line in Coconut source)
 _coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #105 (line in Coconut source)
 
-@_coconut_tco  #105 (line in Coconut source)
+@_coconut_tco  #111 (line in Coconut source)
 def match(v: int, g: Gr[_coconut_typevar_A_3, _coconut_typevar_B_4]) -> Decomp[_coconut_typevar_A_3, _coconut_typevar_B_4]:  #105 (line in Coconut source)
     """
     match :: Graph gr => Node -> gr a b -> Decomp gr a b
@@ -311,7 +311,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(match)  #105 (line in Coconut s
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #115 (line in Coconut source)
 
-@_coconut_tco  #115 (line in Coconut source)
+@_coconut_tco  #119 (line in Coconut source)
 def labNodes(g: Gr[_coconut_typevar_A_4, T.Any]) -> T.List[LNode[_coconut_typevar_A_4]]:  #115 (line in Coconut source)
     """
     labNodes :: Graph gr => gr a b -> [LNode a]
@@ -326,7 +326,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(labNodes)  #115 (line in Coconu
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #123 (line in Coconut source)
 _coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #123 (line in Coconut source)
 
-@_coconut_tco  #123 (line in Coconut source)
+@_coconut_tco  #127 (line in Coconut source)
 def matchAny(g: Gr[_coconut_typevar_A_5, _coconut_typevar_B_5]) -> GDecomp[_coconut_typevar_A_5, _coconut_typevar_B_5]:  #123 (line in Coconut source)
     """
     matchAny :: Graph gr => gr a b -> GDecomp gr a b
@@ -414,7 +414,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(nodeRange)  #142 (line in Cocon
 
 _coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #151 (line in Coconut source)
 
-@_coconut_tco  #151 (line in Coconut source)
+@_coconut_tco  #154 (line in Coconut source)
 def labEdges(g: Gr[T.Any, _coconut_typevar_B_6]) -> T.List[LEdge[_coconut_typevar_B_6]]:  #151 (line in Coconut source)
     """
     labEdges :: Graph gr => gr a b -> [LEdge b]
@@ -430,7 +430,7 @@ _coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_var
 _coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #158 (line in Coconut source)
 _coconut_typevar_D_0 = _coconut.typing.TypeVar("_coconut_typevar_D_0", infer_variance=True)  #158 (line in Coconut source)
 
-@_coconut_tco  #158 (line in Coconut source)
+@_coconut_tco  #164 (line in Coconut source)
 def insert(c: Context[_coconut_typevar_A_6, _coconut_typevar_B_7], g: Gr[_coconut_typevar_C_0, _coconut_typevar_D_0]) -> Gr[_coconut.typing.Union[_coconut_typevar_A_6, _coconut_typevar_C_0], _coconut.typing.Union[_coconut_typevar_B_7, _coconut_typevar_D_0]]:  #158 (line in Coconut source)
     """
     insert :: DynGraph gr => Context a b -> gr a b -> gr a b
@@ -484,7 +484,7 @@ _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_var
 _coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #192 (line in Coconut source)
 _coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #192 (line in Coconut source)
 
-@_coconut_tco  #192 (line in Coconut source)
+@_coconut_tco  #197 (line in Coconut source)
 def ufold(func: _coconut.typing.Callable[[Context[_coconut_typevar_A_8, _coconut_typevar_B_9], _coconut_typevar_C_1], _coconut_typevar_C_1], unit_: _coconut_typevar_C_1, g: Gr[_coconut_typevar_A_8, _coconut_typevar_B_9]) -> _coconut_typevar_C_1:  #192 (line in Coconut source)
     """
     ufold :: Graph gr => (Context a b -> c -> c) -> c -> gr a b -> c
@@ -502,7 +502,7 @@ _coconut_typevar_B_10 = _coconut.typing.TypeVar("_coconut_typevar_B_10", infer_v
 _coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #201 (line in Coconut source)
 _coconut_typevar_D_1 = _coconut.typing.TypeVar("_coconut_typevar_D_1", infer_variance=True)  #201 (line in Coconut source)
 
-@_coconut_tco  #201 (line in Coconut source)
+@_coconut_tco  #204 (line in Coconut source)
 def gmap(func: _coconut.typing.Callable[[Context[_coconut_typevar_A_9, _coconut_typevar_B_10]], Context[_coconut_typevar_C_2, _coconut_typevar_D_1]], g: Gr[_coconut_typevar_A_9, _coconut_typevar_B_10]) -> Gr[_coconut_typevar_C_2, _coconut_typevar_D_1]:  #201 (line in Coconut source)
     """
     gmap :: DynGraph gr => (Context a b -> Context c d) -> gr a b -> gr c d
@@ -517,7 +517,7 @@ _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_v
 _coconut_typevar_B_11 = _coconut.typing.TypeVar("_coconut_typevar_B_11", infer_variance=True)  #208 (line in Coconut source)
 _coconut_typevar_C_3 = _coconut.typing.TypeVar("_coconut_typevar_C_3", infer_variance=True)  #208 (line in Coconut source)
 
-@_coconut_tco  #208 (line in Coconut source)
+@_coconut_tco  #212 (line in Coconut source)
 def nmap(func: _coconut.typing.Callable[[_coconut_typevar_A_10], _coconut_typevar_C_3], g: Gr[_coconut_typevar_A_10, _coconut_typevar_B_11]) -> Gr[_coconut_typevar_C_3, _coconut_typevar_B_11]:  #208 (line in Coconut source)
     """
     nmap :: DynGraph gr => (a -> c) -> gr a b -> gr c b
@@ -533,7 +533,7 @@ _coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_v
 _coconut_typevar_B_12 = _coconut.typing.TypeVar("_coconut_typevar_B_12", infer_variance=True)  #216 (line in Coconut source)
 _coconut_typevar_C_4 = _coconut.typing.TypeVar("_coconut_typevar_C_4", infer_variance=True)  #216 (line in Coconut source)
 
-@_coconut_tco  #216 (line in Coconut source)
+@_coconut_tco  #220 (line in Coconut source)
 def emap(func: _coconut.typing.Callable[[_coconut_typevar_B_12], _coconut_typevar_C_4], g: Gr[_coconut_typevar_A_11, _coconut_typevar_B_12]) -> Gr[_coconut_typevar_A_11, _coconut_typevar_C_4]:  #216 (line in Coconut source)
     """
     emap :: DynGraph gr => (b -> c) -> gr a b -> gr a c
@@ -550,7 +550,7 @@ _coconut_typevar_B_13 = _coconut.typing.TypeVar("_coconut_typevar_B_13", infer_v
 _coconut_typevar_C_5 = _coconut.typing.TypeVar("_coconut_typevar_C_5", infer_variance=True)  #224 (line in Coconut source)
 _coconut_typevar_D_2 = _coconut.typing.TypeVar("_coconut_typevar_D_2", infer_variance=True)  #224 (line in Coconut source)
 
-@_coconut_tco  #224 (line in Coconut source)
+@_coconut_tco  #227 (line in Coconut source)
 def nemap(on_nodes: _coconut.typing.Callable[[_coconut_typevar_A_12], _coconut_typevar_C_5], on_edges: _coconut.typing.Callable[[_coconut_typevar_B_13], _coconut_typevar_D_2], g: Gr[_coconut_typevar_A_12, _coconut_typevar_B_13]) -> Gr[_coconut_typevar_C_5, _coconut_typevar_D_2]:  #224 (line in Coconut source)
     """
     nemap :: DynGraph gr => (a -> c) -> (b -> d) -> gr a b -> gr c d
@@ -648,7 +648,7 @@ _coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_v
 _coconut_typevar_B_16 = _coconut.typing.TypeVar("_coconut_typevar_B_16", infer_variance=True)  #288 (line in Coconut source)
 _coconut_typevar_C_6 = _coconut.typing.TypeVar("_coconut_typevar_C_6", infer_variance=True)  #288 (line in Coconut source)
 
-@_coconut_tco  #288 (line in Coconut source)
+@_coconut_tco  #293 (line in Coconut source)
 def insNode(node: LNode[_coconut_typevar_A_13], g: Gr[_coconut_typevar_C_6, _coconut_typevar_B_16]) -> Gr[_coconut.typing.Union[_coconut_typevar_A_13, _coconut_typevar_C_6], _coconut_typevar_B_16]:  #288 (line in Coconut source)
     """
     insNode :: DynGraph gr => LNode a -> gr a b -> gr a b
@@ -665,7 +665,7 @@ _coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_v
 _coconut_typevar_B_17 = _coconut.typing.TypeVar("_coconut_typevar_B_17", infer_variance=True)  #297 (line in Coconut source)
 _coconut_typevar_D_3 = _coconut.typing.TypeVar("_coconut_typevar_D_3", infer_variance=True)  #297 (line in Coconut source)
 
-@_coconut_tco  #297 (line in Coconut source)
+@_coconut_tco  #301 (line in Coconut source)
 def insEdge(edge: LEdge[_coconut_typevar_B_17], g: Gr[_coconut_typevar_A_14, _coconut_typevar_D_3]) -> Gr[_coconut_typevar_A_14, _coconut.typing.Union[_coconut_typevar_B_17, _coconut_typevar_D_3]]:  #297 (line in Coconut source)
     """
     insEdge :: DynGraph gr => LEdge b -> gr a b -> gr a b
@@ -693,7 +693,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(delNode)  #305 (line in Coconut
 _coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #312 (line in Coconut source)
 _coconut_typevar_B_19 = _coconut.typing.TypeVar("_coconut_typevar_B_19", infer_variance=True)  #312 (line in Coconut source)
 
-@_coconut_tco  #312 (line in Coconut source)
+@_coconut_tco  #316 (line in Coconut source)
 def delEdge(edge: Edge, g: Gr[_coconut_typevar_A_16, _coconut_typevar_B_19]) -> Gr[_coconut_typevar_A_16, _coconut_typevar_B_19]:  #312 (line in Coconut source)
     """
     delEdge :: DynGraph gr => Edge -> gr a b -> gr a b
@@ -708,858 +708,862 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(delEdge)  #312 (line in Coconut
 _coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #320 (line in Coconut source)
 _coconut_typevar_B_20 = _coconut.typing.TypeVar("_coconut_typevar_B_20", infer_variance=True)  #320 (line in Coconut source)
 
-@_coconut_tco  #320 (line in Coconut source)
+@_coconut_tco  #324 (line in Coconut source)
 def delLEdge(edge: LEdge[_coconut_typevar_B_20], g: Gr[_coconut_typevar_A_17, _coconut_typevar_B_20]) -> Gr[_coconut_typevar_A_17, _coconut_typevar_B_20]:  #320 (line in Coconut source)
     """
     delLEdge :: (DynGraph gr, Eq b) => LEdge b -> gr a b -> gr a b
     -- deletes one edge with this label, even if there are others
     """  #324 (line in Coconut source)
-    _coconut_where_v_0, _coconut_where_w_0, _coconut_where_l_0 = edge  #326 (line in Coconut source)
+    _coconut_where_v_0, _coconut_where_w_0, _coconut_where_l_0 = edge  #328 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_del_edges_to)(_coconut_where_v_0, _coconut_where_w_0, (lambda ls: ls if _coconut_where_l_0 not in ls else ls[:ls.index(_coconut_where_l_0)] + ls[ls.index(_coconut_where_l_0) + 1:]), g)  #325 (line in Coconut source)
+    return _coconut_tail_call_of(_del_edges_to)(  #325 (line in Coconut source)
+        _coconut_where_v_0, _coconut_where_w_0, (lambda ls: ls if _coconut_where_l_0 not in ls else ls[:ls.index(_coconut_where_l_0)] + ls[ls.index(_coconut_where_l_0) + 1:]), g)  #326 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(delLEdge)  #320 (line in Coconut source)
 
 
-_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #329 (line in Coconut source)
-_coconut_typevar_B_21 = _coconut.typing.TypeVar("_coconut_typevar_B_21", infer_variance=True)  #329 (line in Coconut source)
+_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #331 (line in Coconut source)
+_coconut_typevar_B_21 = _coconut.typing.TypeVar("_coconut_typevar_B_21", infer_variance=True)  #331 (line in Coconut source)
 
-@_coconut_tco  #329 (line in Coconut source)
-def delAllLEdge(edge: LEdge[_coconut_typevar_B_21], g: Gr[_coconut_typevar_A_18, _coconut_typevar_B_21]) -> Gr[_coconut_typevar_A_18, _coconut_typevar_B_21]:  #329 (line in Coconut source)
+@_coconut_tco  #334 (line in Coconut source)
+def delAllLEdge(edge: LEdge[_coconut_typevar_B_21], g: Gr[_coconut_typevar_A_18, _coconut_typevar_B_21]) -> Gr[_coconut_typevar_A_18, _coconut_typevar_B_21]:  #331 (line in Coconut source)
     """
     delAllLEdge :: (DynGraph gr, Eq b) => LEdge b -> gr a b -> gr a b
-    """  #332 (line in Coconut source)
-    _coconut_where_v_1, _coconut_where_w_1, _coconut_where_l_1 = edge  #334 (line in Coconut source)
+    """  #334 (line in Coconut source)
+    _coconut_where_v_1, _coconut_where_w_1, _coconut_where_l_1 = edge  #336 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_del_edges_to)(_coconut_where_v_1, _coconut_where_w_1, (lambda ls: tuple((m for m in ls if m != _coconut_where_l_1))), g)  #333 (line in Coconut source)
+    return _coconut_tail_call_of(_del_edges_to)(_coconut_where_v_1, _coconut_where_w_1, (lambda ls: tuple((m for m in ls if m != _coconut_where_l_1))), g)  #335 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(delAllLEdge)  #329 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(delAllLEdge)  #331 (line in Coconut source)
 
 
-_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #337 (line in Coconut source)
-_coconut_typevar_B_22 = _coconut.typing.TypeVar("_coconut_typevar_B_22", infer_variance=True)  #337 (line in Coconut source)
-_coconut_typevar_C_7 = _coconut.typing.TypeVar("_coconut_typevar_C_7", infer_variance=True)  #337 (line in Coconut source)
+_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #339 (line in Coconut source)
+_coconut_typevar_B_22 = _coconut.typing.TypeVar("_coconut_typevar_B_22", infer_variance=True)  #339 (line in Coconut source)
+_coconut_typevar_C_7 = _coconut.typing.TypeVar("_coconut_typevar_C_7", infer_variance=True)  #339 (line in Coconut source)
 
-def insNodes(ns: _coconut.typing.Iterable[LNode[_coconut_typevar_A_19]], g: Gr[_coconut_typevar_C_7, _coconut_typevar_B_22]) -> Gr[_coconut.typing.Union[_coconut_typevar_A_19, _coconut_typevar_C_7], _coconut_typevar_B_22]:  #337 (line in Coconut source)
+def insNodes(ns: _coconut.typing.Iterable[LNode[_coconut_typevar_A_19]], g: Gr[_coconut_typevar_C_7, _coconut_typevar_B_22]) -> Gr[_coconut.typing.Union[_coconut_typevar_A_19, _coconut_typevar_C_7], _coconut_typevar_B_22]:  #339 (line in Coconut source)
     """
     insNodes :: DynGraph gr => [LNode a] -> gr a b -> gr a b
-    """  #340 (line in Coconut source)
-    return reduce(lambda h, n: _ins_node(n, h), ns, g)  #341 (line in Coconut source)
+    """  #342 (line in Coconut source)
+    return reduce(lambda h, n: _ins_node(n, h), ns, g)  #343 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insNodes)  #337 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insNodes)  #339 (line in Coconut source)
 
 
-_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #344 (line in Coconut source)
-_coconut_typevar_B_23 = _coconut.typing.TypeVar("_coconut_typevar_B_23", infer_variance=True)  #344 (line in Coconut source)
-_coconut_typevar_D_4 = _coconut.typing.TypeVar("_coconut_typevar_D_4", infer_variance=True)  #344 (line in Coconut source)
+_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #346 (line in Coconut source)
+_coconut_typevar_B_23 = _coconut.typing.TypeVar("_coconut_typevar_B_23", infer_variance=True)  #346 (line in Coconut source)
+_coconut_typevar_D_4 = _coconut.typing.TypeVar("_coconut_typevar_D_4", infer_variance=True)  #346 (line in Coconut source)
 
-def insEdges(es: _coconut.typing.Iterable[LEdge[_coconut_typevar_B_23]], g: Gr[_coconut_typevar_A_20, _coconut_typevar_D_4]) -> Gr[_coconut_typevar_A_20, _coconut.typing.Union[_coconut_typevar_B_23, _coconut_typevar_D_4]]:  #344 (line in Coconut source)
+def insEdges(es: _coconut.typing.Iterable[LEdge[_coconut_typevar_B_23]], g: Gr[_coconut_typevar_A_20, _coconut_typevar_D_4]) -> Gr[_coconut_typevar_A_20, _coconut.typing.Union[_coconut_typevar_B_23, _coconut_typevar_D_4]]:  #346 (line in Coconut source)
     """
     insEdges :: DynGraph gr => [LEdge b] -> gr a b -> gr a b
-    """  #347 (line in Coconut source)
-    return reduce(lambda h, e: _ins_edge(e, h), es, g)  #348 (line in Coconut source)
+    """  #349 (line in Coconut source)
+    return reduce(lambda h, e: _ins_edge(e, h), es, g)  #350 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insEdges)  #344 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insEdges)  #346 (line in Coconut source)
 
 
-_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #351 (line in Coconut source)
-_coconut_typevar_B_24 = _coconut.typing.TypeVar("_coconut_typevar_B_24", infer_variance=True)  #351 (line in Coconut source)
+_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #353 (line in Coconut source)
+_coconut_typevar_B_24 = _coconut.typing.TypeVar("_coconut_typevar_B_24", infer_variance=True)  #353 (line in Coconut source)
 
-def delNodes(vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_21, _coconut_typevar_B_24]) -> Gr[_coconut_typevar_A_21, _coconut_typevar_B_24]:  #351 (line in Coconut source)
+def delNodes(vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_21, _coconut_typevar_B_24]) -> Gr[_coconut_typevar_A_21, _coconut_typevar_B_24]:  #353 (line in Coconut source)
     """
     delNodes :: Graph gr => [Node] -> gr a b -> gr a b
-    """  #354 (line in Coconut source)
-    return reduce(lambda h, v: delNode(v, h), vs, g)  #355 (line in Coconut source)
+    """  #356 (line in Coconut source)
+    return reduce(lambda h, v: delNode(v, h), vs, g)  #357 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(delNodes)  #351 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(delNodes)  #353 (line in Coconut source)
 
 
-_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #358 (line in Coconut source)
-_coconut_typevar_B_25 = _coconut.typing.TypeVar("_coconut_typevar_B_25", infer_variance=True)  #358 (line in Coconut source)
+_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #360 (line in Coconut source)
+_coconut_typevar_B_25 = _coconut.typing.TypeVar("_coconut_typevar_B_25", infer_variance=True)  #360 (line in Coconut source)
 
-def delEdges(es: _coconut.typing.Iterable[Edge], g: Gr[_coconut_typevar_A_22, _coconut_typevar_B_25]) -> Gr[_coconut_typevar_A_22, _coconut_typevar_B_25]:  #358 (line in Coconut source)
+def delEdges(es: _coconut.typing.Iterable[Edge], g: Gr[_coconut_typevar_A_22, _coconut_typevar_B_25]) -> Gr[_coconut_typevar_A_22, _coconut_typevar_B_25]:  #360 (line in Coconut source)
     """
     delEdges :: DynGraph gr => [Edge] -> gr a b -> gr a b
-    """  #361 (line in Coconut source)
-    return reduce(lambda h, e: delEdge(e, h), es, g)  #362 (line in Coconut source)
+    """  #363 (line in Coconut source)
+    return reduce(lambda h, e: delEdge(e, h), es, g)  #364 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(delEdges)  #358 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(delEdges)  #360 (line in Coconut source)
 
 
-_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #365 (line in Coconut source)
-_coconut_typevar_B_26 = _coconut.typing.TypeVar("_coconut_typevar_B_26", infer_variance=True)  #365 (line in Coconut source)
+_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #367 (line in Coconut source)
+_coconut_typevar_B_26 = _coconut.typing.TypeVar("_coconut_typevar_B_26", infer_variance=True)  #367 (line in Coconut source)
 
-@_coconut_tco  #365 (line in Coconut source)
-def buildGr(cs: _coconut.typing.Sequence[Context[_coconut_typevar_A_23, _coconut_typevar_B_26]]) -> Gr[_coconut_typevar_A_23, _coconut_typevar_B_26]:  #365 (line in Coconut source)
+@_coconut_tco  #371 (line in Coconut source)
+def buildGr(cs: _coconut.typing.Sequence[Context[_coconut_typevar_A_23, _coconut_typevar_B_26]]) -> Gr[_coconut_typevar_A_23, _coconut_typevar_B_26]:  #367 (line in Coconut source)
     """
     buildGr :: DynGraph gr => [Context a b] -> gr a b
     -- the last context goes in first
-    """  #369 (line in Coconut source)
-    return _coconut_tail_call_of(foldr)(insert, empty, cs)  #370 (line in Coconut source)
+    """  #371 (line in Coconut source)
+    return _coconut_tail_call_of(foldr)(insert, empty, cs)  #372 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(buildGr)  #365 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(buildGr)  #367 (line in Coconut source)
 
 
-@_coconut_tco  #373 (line in Coconut source)
-def mkUGraph(vs: _coconut.typing.Iterable[int], es: _coconut.typing.Iterable[Edge]) -> Gr[Unit, Unit]:  #373 (line in Coconut source)
+@_coconut_tco  #375 (line in Coconut source)
+def mkUGraph(vs: _coconut.typing.Iterable[int], es: _coconut.typing.Iterable[Edge]) -> Gr[Unit, Unit]:  #375 (line in Coconut source)
     """
     mkUGraph :: Graph gr => [Node] -> [Edge] -> gr () ()
     -- a graph without labels
-    """  #377 (line in Coconut source)
-    return _coconut_tail_call_of(mkGraph)([(v, ()) for v in vs], [(v, w, ()) for v, w in es])  #378 (line in Coconut source)
+    """  #379 (line in Coconut source)
+    return _coconut_tail_call_of(mkGraph)([(v, ()) for v in vs], [(v, w, ()) for v, w in es])  #380 (line in Coconut source)
 
 
 # Subgraphs:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkUGraph)  #373 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkUGraph)  #375 (line in Coconut source)
 
 
-_coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #384 (line in Coconut source)
-_coconut_typevar_B_27 = _coconut.typing.TypeVar("_coconut_typevar_B_27", infer_variance=True)  #384 (line in Coconut source)
-_coconut_typevar_C_8 = _coconut.typing.TypeVar("_coconut_typevar_C_8", infer_variance=True)  #384 (line in Coconut source)
-_coconut_typevar_D_5 = _coconut.typing.TypeVar("_coconut_typevar_D_5", infer_variance=True)  #384 (line in Coconut source)
+_coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #386 (line in Coconut source)
+_coconut_typevar_B_27 = _coconut.typing.TypeVar("_coconut_typevar_B_27", infer_variance=True)  #386 (line in Coconut source)
+_coconut_typevar_C_8 = _coconut.typing.TypeVar("_coconut_typevar_C_8", infer_variance=True)  #386 (line in Coconut source)
+_coconut_typevar_D_5 = _coconut.typing.TypeVar("_coconut_typevar_D_5", infer_variance=True)  #386 (line in Coconut source)
 
-@_coconut_tco  #384 (line in Coconut source)
-def gfiltermap(  #384 (line in Coconut source)
-    func: _coconut.typing.Callable[[Context[_coconut_typevar_A_24, _coconut_typevar_B_27]], MContext[_coconut_typevar_C_8, _coconut_typevar_D_5]],  #385 (line in Coconut source)
-    g: Gr[_coconut_typevar_A_24, _coconut_typevar_B_27]  #386 (line in Coconut source)
-    ) -> Gr[_coconut_typevar_C_8, _coconut_typevar_D_5]:  #387 (line in Coconut source)
+@_coconut_tco  #392 (line in Coconut source)
+def gfiltermap(  #386 (line in Coconut source)
+    func: _coconut.typing.Callable[[Context[_coconut_typevar_A_24, _coconut_typevar_B_27]], MContext[_coconut_typevar_C_8, _coconut_typevar_D_5]],  #387 (line in Coconut source)
+    g: Gr[_coconut_typevar_A_24, _coconut_typevar_B_27]  #388 (line in Coconut source)
+    ) -> Gr[_coconut_typevar_C_8, _coconut_typevar_D_5]:  #389 (line in Coconut source)
     """
     gfiltermap :: DynGraph gr => (Context a b -> MContext c d) -> gr a b -> gr c d
-    """  #390 (line in Coconut source)
+    """  #392 (line in Coconut source)
 # (without the edges to nodes that were left out)
-    return _coconut_tail_call_of(ufold)(lambda c, h: maybe(h, lambda d: insert(_context_in(d, h), h), func(c)), empty, g)  #392 (line in Coconut source)
+    return _coconut_tail_call_of(ufold)(lambda c, h: maybe(h, lambda d: insert(_context_in(d, h), h), func(c)), empty, g)  #394 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gfiltermap)  #384 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gfiltermap)  #386 (line in Coconut source)
 
 
-_coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #395 (line in Coconut source)
-_coconut_typevar_B_28 = _coconut.typing.TypeVar("_coconut_typevar_B_28", infer_variance=True)  #395 (line in Coconut source)
+_coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #397 (line in Coconut source)
+_coconut_typevar_B_28 = _coconut.typing.TypeVar("_coconut_typevar_B_28", infer_variance=True)  #397 (line in Coconut source)
 
-def _context_in(c: Context[_coconut_typevar_A_25, _coconut_typevar_B_28], g: Gr[T.Any, T.Any]) -> Context[_coconut_typevar_A_25, _coconut_typevar_B_28]:  #395 (line in Coconut source)
-    """A context with only the edges to and from a graph, and any loops."""  #396 (line in Coconut source)
-    _coconut_where_ps_0, _coconut_where_v_2, _coconut_where_a_0, _coconut_where_ss_0 = c  #398 (line in Coconut source)
-
-
-    return ([(l, w) for l, w in _coconut_where_ps_0 if w in g or w == _coconut_where_v_2], _coconut_where_v_2, _coconut_where_a_0, [(l, w) for l, w in _coconut_where_ss_0 if w in g or w == _coconut_where_v_2])  #397 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_context_in)  #395 (line in Coconut source)
+def _context_in(c: Context[_coconut_typevar_A_25, _coconut_typevar_B_28], g: Gr[T.Any, T.Any]) -> Context[_coconut_typevar_A_25, _coconut_typevar_B_28]:  #397 (line in Coconut source)
+    """A context with only the edges to and from a graph, and any loops."""  #398 (line in Coconut source)
+    _coconut_where_ps_0, _coconut_where_v_2, _coconut_where_a_0, _coconut_where_ss_0 = c  #405 (line in Coconut source)
 
 
-_coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #401 (line in Coconut source)
-_coconut_typevar_B_29 = _coconut.typing.TypeVar("_coconut_typevar_B_29", infer_variance=True)  #401 (line in Coconut source)
+    return (  #399 (line in Coconut source)
+        [(l, w) for l, w in _coconut_where_ps_0 if w in g or w == _coconut_where_v_2],  #400 (line in Coconut source)
+        _coconut_where_v_2, _coconut_where_a_0,  #402 (line in Coconut source)
+        [(l, w) for l, w in _coconut_where_ss_0 if w in g or w == _coconut_where_v_2])  #403 (line in Coconut source)
 
-@_coconut_tco  #401 (line in Coconut source)
-def labnfilter(pred: _coconut.typing.Callable[[LNode[_coconut_typevar_A_26]], bool], g: Gr[_coconut_typevar_A_26, _coconut_typevar_B_29]) -> Gr[_coconut_typevar_A_26, _coconut_typevar_B_29]:  #401 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_context_in)  #397 (line in Coconut source)
+
+
+_coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #408 (line in Coconut source)
+_coconut_typevar_B_29 = _coconut.typing.TypeVar("_coconut_typevar_B_29", infer_variance=True)  #408 (line in Coconut source)
+
+@_coconut_tco  #412 (line in Coconut source)
+def labnfilter(pred: _coconut.typing.Callable[[LNode[_coconut_typevar_A_26]], bool], g: Gr[_coconut_typevar_A_26, _coconut_typevar_B_29]) -> Gr[_coconut_typevar_A_26, _coconut_typevar_B_29]:  #408 (line in Coconut source)
     """
     labnfilter :: Graph gr => (LNode a -> Bool) -> gr a b -> gr a b
     -- the subgraph of the labeled nodes that satisfy pred
-    """  #405 (line in Coconut source)
-    return _coconut_tail_call_of(delNodes)([v for v, l in labNodes(g) if not pred((v, l))], g)  #406 (line in Coconut source)
+    """  #412 (line in Coconut source)
+    return _coconut_tail_call_of(delNodes)([v for v, l in labNodes(g) if not pred((v, l))], g)  #413 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(labnfilter)  #401 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(labnfilter)  #408 (line in Coconut source)
 
 
-_coconut_typevar_A_27 = _coconut.typing.TypeVar("_coconut_typevar_A_27", infer_variance=True)  #409 (line in Coconut source)
-_coconut_typevar_B_30 = _coconut.typing.TypeVar("_coconut_typevar_B_30", infer_variance=True)  #409 (line in Coconut source)
+_coconut_typevar_A_27 = _coconut.typing.TypeVar("_coconut_typevar_A_27", infer_variance=True)  #416 (line in Coconut source)
+_coconut_typevar_B_30 = _coconut.typing.TypeVar("_coconut_typevar_B_30", infer_variance=True)  #416 (line in Coconut source)
 
-@_coconut_tco  #409 (line in Coconut source)
-def nfilter(pred: _coconut.typing.Callable[[int], bool], g: Gr[_coconut_typevar_A_27, _coconut_typevar_B_30]) -> Gr[_coconut_typevar_A_27, _coconut_typevar_B_30]:  #409 (line in Coconut source)
+@_coconut_tco  #419 (line in Coconut source)
+def nfilter(pred: _coconut.typing.Callable[[int], bool], g: Gr[_coconut_typevar_A_27, _coconut_typevar_B_30]) -> Gr[_coconut_typevar_A_27, _coconut_typevar_B_30]:  #416 (line in Coconut source)
     """
     nfilter :: DynGraph gr => (Node -> Bool) -> gr a b -> gr a b
-    """  #412 (line in Coconut source)
-    return _coconut_tail_call_of(delNodes)([v for v in nodes(g) if not pred(v)], g)  #413 (line in Coconut source)
+    """  #419 (line in Coconut source)
+    return _coconut_tail_call_of(delNodes)([v for v in nodes(g) if not pred(v)], g)  #420 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nfilter)  #409 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nfilter)  #416 (line in Coconut source)
 
 
-_coconut_typevar_A_28 = _coconut.typing.TypeVar("_coconut_typevar_A_28", infer_variance=True)  #416 (line in Coconut source)
-_coconut_typevar_B_31 = _coconut.typing.TypeVar("_coconut_typevar_B_31", infer_variance=True)  #416 (line in Coconut source)
+_coconut_typevar_A_28 = _coconut.typing.TypeVar("_coconut_typevar_A_28", infer_variance=True)  #423 (line in Coconut source)
+_coconut_typevar_B_31 = _coconut.typing.TypeVar("_coconut_typevar_B_31", infer_variance=True)  #423 (line in Coconut source)
 
-@_coconut_tco  #416 (line in Coconut source)
-def labfilter(pred: _coconut.typing.Callable[[_coconut_typevar_A_28], bool], g: Gr[_coconut_typevar_A_28, _coconut_typevar_B_31]) -> Gr[_coconut_typevar_A_28, _coconut_typevar_B_31]:  #416 (line in Coconut source)
+@_coconut_tco  #426 (line in Coconut source)
+def labfilter(pred: _coconut.typing.Callable[[_coconut_typevar_A_28], bool], g: Gr[_coconut_typevar_A_28, _coconut_typevar_B_31]) -> Gr[_coconut_typevar_A_28, _coconut_typevar_B_31]:  #423 (line in Coconut source)
     """
     labfilter :: DynGraph gr => (a -> Bool) -> gr a b -> gr a b
-    """  #419 (line in Coconut source)
-    return _coconut_tail_call_of(delNodes)([v for v, l in labNodes(g) if not pred(l)], g)  #420 (line in Coconut source)
+    """  #426 (line in Coconut source)
+    return _coconut_tail_call_of(delNodes)([v for v, l in labNodes(g) if not pred(l)], g)  #427 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(labfilter)  #416 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(labfilter)  #423 (line in Coconut source)
 
 
-_coconut_typevar_A_29 = _coconut.typing.TypeVar("_coconut_typevar_A_29", infer_variance=True)  #423 (line in Coconut source)
-_coconut_typevar_B_32 = _coconut.typing.TypeVar("_coconut_typevar_B_32", infer_variance=True)  #423 (line in Coconut source)
+_coconut_typevar_A_29 = _coconut.typing.TypeVar("_coconut_typevar_A_29", infer_variance=True)  #430 (line in Coconut source)
+_coconut_typevar_B_32 = _coconut.typing.TypeVar("_coconut_typevar_B_32", infer_variance=True)  #430 (line in Coconut source)
 
-@_coconut_tco  #423 (line in Coconut source)
-def subgraph(vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_29, _coconut_typevar_B_32]) -> Gr[_coconut_typevar_A_29, _coconut_typevar_B_32]:  #423 (line in Coconut source)
+@_coconut_tco  #433 (line in Coconut source)
+def subgraph(vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_29, _coconut_typevar_B_32]) -> Gr[_coconut_typevar_A_29, _coconut_typevar_B_32]:  #430 (line in Coconut source)
     """
     subgraph :: DynGraph gr => [Node] -> gr a b -> gr a b
-    """  #426 (line in Coconut source)
-    _coconut_where_kept_0 = frozenset(vs)  #428 (line in Coconut source)
+    """  #433 (line in Coconut source)
+    _coconut_where_kept_0 = frozenset(vs)  #435 (line in Coconut source)
 
 
 # Inspection:
 
 
-    return _coconut_tail_call_of(nfilter)((_coconut_complex_partial(_coconut_in, {1: _coconut_where_kept_0}, 2, ())), g)  #427 (line in Coconut source)
+    return _coconut_tail_call_of(nfilter)((_coconut_complex_partial(_coconut_in, {1: _coconut_where_kept_0}, 2, ())), g)  #434 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(subgraph)  #423 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(subgraph)  #430 (line in Coconut source)
 
 
-_coconut_typevar_A_30 = _coconut.typing.TypeVar("_coconut_typevar_A_30", infer_variance=True)  #434 (line in Coconut source)
-_coconut_typevar_B_33 = _coconut.typing.TypeVar("_coconut_typevar_B_33", infer_variance=True)  #434 (line in Coconut source)
+_coconut_typevar_A_30 = _coconut.typing.TypeVar("_coconut_typevar_A_30", infer_variance=True)  #441 (line in Coconut source)
+_coconut_typevar_B_33 = _coconut.typing.TypeVar("_coconut_typevar_B_33", infer_variance=True)  #441 (line in Coconut source)
 
-@_coconut_tco  #434 (line in Coconut source)
-def context(g: Gr[_coconut_typevar_A_30, _coconut_typevar_B_33], v: int) -> Context[_coconut_typevar_A_30, _coconut_typevar_B_33]:  #434 (line in Coconut source)
+@_coconut_tco  #444 (line in Coconut source)
+def context(g: Gr[_coconut_typevar_A_30, _coconut_typevar_B_33], v: int) -> Context[_coconut_typevar_A_30, _coconut_typevar_B_33]:  #441 (line in Coconut source)
     """
     context :: Graph gr => gr a b -> Node -> Context a b
-    """  #437 (line in Coconut source)
-    _coconut_case_match_to_1 = _match(v, g)[0]  #438 (line in Coconut source)
-    _coconut_case_match_check_1 = False  # type: _coconut.bool  #439 (line in Coconut source)
-    if TYPE_CHECKING:  #439 (line in Coconut source)
-        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #439 (line in Coconut source)
-        _coconut_match_set_name_c = _coconut_sentinel  #439 (line in Coconut source)
-        c = _coconut_sentinel  #439 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, Just):  #439 (line in Coconut source)
-        _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #439 (line in Coconut source)
-        if _coconut_match_temp_4 is not None:  #439 (line in Coconut source)
-            _coconut_match_set_name_c = _coconut_match_temp_4[0]  #439 (line in Coconut source)
-            _coconut_case_match_check_1 = True  #439 (line in Coconut source)
-    if _coconut_case_match_check_1:  #439 (line in Coconut source)
-        c = _coconut_match_set_name_c  #439 (line in Coconut source)
-    if _coconut_case_match_check_1 is True:  #439 (line in Coconut source)
-        return c  #440 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #441 (line in Coconut source)
-        if TYPE_CHECKING:  #441 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #441 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_1, Nothing):  #441 (line in Coconut source)
-            _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_1, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #441 (line in Coconut source)
-            if _coconut_match_temp_5 is not None:  #441 (line in Coconut source)
-                _coconut_case_match_check_1 = True  #441 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #441 (line in Coconut source)
-            return _coconut_tail_call_of(error)(f"Match Exception, Node: {v}")  #442 (line in Coconut source)
+    """  #444 (line in Coconut source)
+    _coconut_case_match_to_1 = _match(v, g)[0]  #445 (line in Coconut source)
+    _coconut_case_match_check_1 = False  # type: _coconut.bool  #446 (line in Coconut source)
+    if TYPE_CHECKING:  #446 (line in Coconut source)
+        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #446 (line in Coconut source)
+        _coconut_match_set_name_c = _coconut_sentinel  #446 (line in Coconut source)
+        c = _coconut_sentinel  #446 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, Just):  #446 (line in Coconut source)
+        _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #446 (line in Coconut source)
+        if _coconut_match_temp_4 is not None:  #446 (line in Coconut source)
+            _coconut_match_set_name_c = _coconut_match_temp_4[0]  #446 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #446 (line in Coconut source)
+    if _coconut_case_match_check_1:  #446 (line in Coconut source)
+        c = _coconut_match_set_name_c  #446 (line in Coconut source)
+    if _coconut_case_match_check_1 is True:  #446 (line in Coconut source)
+        return c  #447 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #448 (line in Coconut source)
+        if TYPE_CHECKING:  #448 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #448 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, Nothing):  #448 (line in Coconut source)
+            _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_1, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #448 (line in Coconut source)
+            if _coconut_match_temp_5 is not None:  #448 (line in Coconut source)
+                _coconut_case_match_check_1 = True  #448 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #448 (line in Coconut source)
+            return _coconut_tail_call_of(error)(f"Match Exception, Node: {v}")  #449 (line in Coconut source)
 
 
-    if _coconut_case_match_check_1 is False:  #438 (line in Coconut source)
-        if TYPE_CHECKING:  #438 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #438 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #438 (line in Coconut source)
-                _coconut.match_already_handled()  #438 (line in Coconut source)
-            else:  #438 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_1)  #438 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_1)  #438 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #445 (line in Coconut source)
+        if TYPE_CHECKING:  #445 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #445 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #445 (line in Coconut source)
+                _coconut.match_already_handled()  #445 (line in Coconut source)
+            else:  #445 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_1)  #445 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_1)  #445 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(context)  #434 (line in Coconut source)
-
-
-_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #445 (line in Coconut source)
-
-@_coconut_tco  #445 (line in Coconut source)
-def _context_or(  #445 (line in Coconut source)
-    func: _coconut.typing.Callable[[Context[T.Any, T.Any]], _coconut_typevar_R_0],  #446 (line in Coconut source)
-    default: _coconut_typevar_R_0,  #447 (line in Coconut source)
-    g: Gr[T.Any, T.Any],  #448 (line in Coconut source)
-    v: int) -> _coconut_typevar_R_0:  #449 (line in Coconut source)
-    _coconut_case_match_to_2 = _match(v, g)[0]  #451 (line in Coconut source)
-    _coconut_case_match_check_2 = False  # type: _coconut.bool  #452 (line in Coconut source)
-    if TYPE_CHECKING:  #452 (line in Coconut source)
-        _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #452 (line in Coconut source)
-        _coconut_match_set_name_c = _coconut_sentinel  #452 (line in Coconut source)
-        c = _coconut_sentinel  #452 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_2, Just):  #452 (line in Coconut source)
-        _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #452 (line in Coconut source)
-        if _coconut_match_temp_6 is not None:  #452 (line in Coconut source)
-            _coconut_match_set_name_c = _coconut_match_temp_6[0]  #452 (line in Coconut source)
-            _coconut_case_match_check_2 = True  #452 (line in Coconut source)
-    if _coconut_case_match_check_2:  #452 (line in Coconut source)
-        c = _coconut_match_set_name_c  #452 (line in Coconut source)
-    if _coconut_case_match_check_2 is True:  #452 (line in Coconut source)
-        return _coconut_tail_call_of(func)(c)  #453 (line in Coconut source)
-    if _coconut_case_match_check_2 is False:  #454 (line in Coconut source)
-        if TYPE_CHECKING:  #454 (line in Coconut source)
-            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #454 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_2, Nothing):  #454 (line in Coconut source)
-            _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #454 (line in Coconut source)
-            if _coconut_match_temp_7 is not None:  #454 (line in Coconut source)
-                _coconut_case_match_check_2 = True  #454 (line in Coconut source)
-        if _coconut_case_match_check_2 is True:  #454 (line in Coconut source)
-            return default  #455 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(context)  #441 (line in Coconut source)
 
 
-    if _coconut_case_match_check_2 is False:  #451 (line in Coconut source)
-        if TYPE_CHECKING:  #451 (line in Coconut source)
-            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #451 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #451 (line in Coconut source)
-                _coconut.match_already_handled()  #451 (line in Coconut source)
-            else:  #451 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_2)  #451 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_2)  #451 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_context_or)  #445 (line in Coconut source)
-
-
-_coconut_typevar_A_31 = _coconut.typing.TypeVar("_coconut_typevar_A_31", infer_variance=True)  #458 (line in Coconut source)
+_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #452 (line in Coconut source)
 
 @_coconut_tco  #458 (line in Coconut source)
-def lab(g: Gr[_coconut_typevar_A_31, T.Any], v: int) -> Maybe[_coconut_typevar_A_31]:  #458 (line in Coconut source)
+def _context_or(  #452 (line in Coconut source)
+    func: _coconut.typing.Callable[[Context[T.Any, T.Any]], _coconut_typevar_R_0],  #453 (line in Coconut source)
+    default: _coconut_typevar_R_0,  #454 (line in Coconut source)
+    g: Gr[T.Any, T.Any],  #455 (line in Coconut source)
+    v: int) -> _coconut_typevar_R_0:  #456 (line in Coconut source)
+    _coconut_case_match_to_2 = _match(v, g)[0]  #458 (line in Coconut source)
+    _coconut_case_match_check_2 = False  # type: _coconut.bool  #459 (line in Coconut source)
+    if TYPE_CHECKING:  #459 (line in Coconut source)
+        _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #459 (line in Coconut source)
+        _coconut_match_set_name_c = _coconut_sentinel  #459 (line in Coconut source)
+        c = _coconut_sentinel  #459 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_2, Just):  #459 (line in Coconut source)
+        _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #459 (line in Coconut source)
+        if _coconut_match_temp_6 is not None:  #459 (line in Coconut source)
+            _coconut_match_set_name_c = _coconut_match_temp_6[0]  #459 (line in Coconut source)
+            _coconut_case_match_check_2 = True  #459 (line in Coconut source)
+    if _coconut_case_match_check_2:  #459 (line in Coconut source)
+        c = _coconut_match_set_name_c  #459 (line in Coconut source)
+    if _coconut_case_match_check_2 is True:  #459 (line in Coconut source)
+        return _coconut_tail_call_of(func)(c)  #460 (line in Coconut source)
+    if _coconut_case_match_check_2 is False:  #461 (line in Coconut source)
+        if TYPE_CHECKING:  #461 (line in Coconut source)
+            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #461 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_2, Nothing):  #461 (line in Coconut source)
+            _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #461 (line in Coconut source)
+            if _coconut_match_temp_7 is not None:  #461 (line in Coconut source)
+                _coconut_case_match_check_2 = True  #461 (line in Coconut source)
+        if _coconut_case_match_check_2 is True:  #461 (line in Coconut source)
+            return default  #462 (line in Coconut source)
+
+
+    if _coconut_case_match_check_2 is False:  #458 (line in Coconut source)
+        if TYPE_CHECKING:  #458 (line in Coconut source)
+            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #458 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #458 (line in Coconut source)
+                _coconut.match_already_handled()  #458 (line in Coconut source)
+            else:  #458 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_2)  #458 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_2)  #458 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_context_or)  #452 (line in Coconut source)
+
+
+_coconut_typevar_A_31 = _coconut.typing.TypeVar("_coconut_typevar_A_31", infer_variance=True)  #465 (line in Coconut source)
+
+@_coconut_tco  #468 (line in Coconut source)
+def lab(g: Gr[_coconut_typevar_A_31, T.Any], v: int) -> Maybe[_coconut_typevar_A_31]:  #465 (line in Coconut source)
     """
     lab :: Graph gr => gr a b -> Node -> Maybe a
-    """  #461 (line in Coconut source)
-    if v in g:  #462 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(g[v])  #462 (line in Coconut source)
-    return nothing  #462 (line in Coconut source)
+    """  #468 (line in Coconut source)
+    if v in g:  #469 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(g[v])  #469 (line in Coconut source)
+    return nothing  #469 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lab)  #458 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lab)  #465 (line in Coconut source)
 
 
-@_coconut_tco  #465 (line in Coconut source)
-def neighbors(g: Gr[T.Any, T.Any], v: int) -> T.List[int]:  #465 (line in Coconut source)
+@_coconut_tco  #472 (line in Coconut source)
+def neighbors(g: Gr[T.Any, T.Any], v: int) -> T.List[int]:  #472 (line in Coconut source)
     """
     neighbors :: Graph gr => gr a b -> Node -> [Node]
     -- the nodes with an edge to or from v (once for each)
-    """  #469 (line in Coconut source)
-    return _coconut_tail_call_of(_context_or)(neighbors_, [], g, v)  #470 (line in Coconut source)
+    """  #476 (line in Coconut source)
+    return _coconut_tail_call_of(_context_or)(neighbors_, [], g, v)  #477 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(neighbors)  #465 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(neighbors)  #472 (line in Coconut source)
 
 
-_coconut_typevar_B_34 = _coconut.typing.TypeVar("_coconut_typevar_B_34", infer_variance=True)  #473 (line in Coconut source)
+_coconut_typevar_B_34 = _coconut.typing.TypeVar("_coconut_typevar_B_34", infer_variance=True)  #480 (line in Coconut source)
 
-@_coconut_tco  #473 (line in Coconut source)
-def lneighbors(g: Gr[T.Any, _coconut_typevar_B_34], v: int) -> Adj[_coconut_typevar_B_34]:  #473 (line in Coconut source)
+@_coconut_tco  #483 (line in Coconut source)
+def lneighbors(g: Gr[T.Any, _coconut_typevar_B_34], v: int) -> Adj[_coconut_typevar_B_34]:  #480 (line in Coconut source)
     """
     lneighbors :: Graph gr => gr a b -> Node -> Adj b
-    """  #476 (line in Coconut source)
-    return _coconut_tail_call_of(_context_or)(lneighbors_, [], g, v)  #477 (line in Coconut source)
+    """  #483 (line in Coconut source)
+    return _coconut_tail_call_of(_context_or)(lneighbors_, [], g, v)  #484 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lneighbors)  #473 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lneighbors)  #480 (line in Coconut source)
 
 
-@_coconut_tco  #480 (line in Coconut source)
-def suc(g: Gr[T.Any, T.Any], v: int) -> T.List[int]:  #480 (line in Coconut source)
+@_coconut_tco  #487 (line in Coconut source)
+def suc(g: Gr[T.Any, T.Any], v: int) -> T.List[int]:  #487 (line in Coconut source)
     """
     suc :: Graph gr => gr a b -> Node -> [Node]
     -- the nodes that v has edges to
-    """  #484 (line in Coconut source)
-    return _coconut_tail_call_of(_context_or)(suc_, [], g, v)  #485 (line in Coconut source)
+    """  #491 (line in Coconut source)
+    return _coconut_tail_call_of(_context_or)(suc_, [], g, v)  #492 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(suc)  #480 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(suc)  #487 (line in Coconut source)
 
 
-@_coconut_tco  #488 (line in Coconut source)
-def pre(g: Gr[T.Any, T.Any], v: int) -> T.List[int]:  #488 (line in Coconut source)
+@_coconut_tco  #495 (line in Coconut source)
+def pre(g: Gr[T.Any, T.Any], v: int) -> T.List[int]:  #495 (line in Coconut source)
     """
     pre :: Graph gr => gr a b -> Node -> [Node]
     -- the nodes that have edges to v
-    """  #492 (line in Coconut source)
-    return _coconut_tail_call_of(_context_or)(pre_, [], g, v)  #493 (line in Coconut source)
+    """  #499 (line in Coconut source)
+    return _coconut_tail_call_of(_context_or)(pre_, [], g, v)  #500 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pre)  #488 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pre)  #495 (line in Coconut source)
 
 
-_coconut_typevar_B_35 = _coconut.typing.TypeVar("_coconut_typevar_B_35", infer_variance=True)  #496 (line in Coconut source)
+_coconut_typevar_B_35 = _coconut.typing.TypeVar("_coconut_typevar_B_35", infer_variance=True)  #503 (line in Coconut source)
 
-@_coconut_tco  #496 (line in Coconut source)
-def lsuc(g: Gr[T.Any, _coconut_typevar_B_35], v: int) -> T.List[(_coconut.typing.Tuple[int, _coconut_typevar_B_35])]:  #496 (line in Coconut source)
+@_coconut_tco  #506 (line in Coconut source)
+def lsuc(g: Gr[T.Any, _coconut_typevar_B_35], v: int) -> T.List[(_coconut.typing.Tuple[int, _coconut_typevar_B_35])]:  #503 (line in Coconut source)
     """
     lsuc :: Graph gr => gr a b -> Node -> [(Node, b)]
-    """  #499 (line in Coconut source)
-    return _coconut_tail_call_of(_context_or)(lsuc_, [], g, v)  #500 (line in Coconut source)
+    """  #506 (line in Coconut source)
+    return _coconut_tail_call_of(_context_or)(lsuc_, [], g, v)  #507 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lsuc)  #496 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lsuc)  #503 (line in Coconut source)
 
 
-_coconut_typevar_B_36 = _coconut.typing.TypeVar("_coconut_typevar_B_36", infer_variance=True)  #503 (line in Coconut source)
+_coconut_typevar_B_36 = _coconut.typing.TypeVar("_coconut_typevar_B_36", infer_variance=True)  #510 (line in Coconut source)
 
-@_coconut_tco  #503 (line in Coconut source)
-def lpre(g: Gr[T.Any, _coconut_typevar_B_36], v: int) -> T.List[(_coconut.typing.Tuple[int, _coconut_typevar_B_36])]:  #503 (line in Coconut source)
+@_coconut_tco  #513 (line in Coconut source)
+def lpre(g: Gr[T.Any, _coconut_typevar_B_36], v: int) -> T.List[(_coconut.typing.Tuple[int, _coconut_typevar_B_36])]:  #510 (line in Coconut source)
     """
     lpre :: Graph gr => gr a b -> Node -> [(Node, b)]
-    """  #506 (line in Coconut source)
-    return _coconut_tail_call_of(_context_or)(lpre_, [], g, v)  #507 (line in Coconut source)
+    """  #513 (line in Coconut source)
+    return _coconut_tail_call_of(_context_or)(lpre_, [], g, v)  #514 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lpre)  #503 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lpre)  #510 (line in Coconut source)
 
 
-_coconut_typevar_B_37 = _coconut.typing.TypeVar("_coconut_typevar_B_37", infer_variance=True)  #510 (line in Coconut source)
+_coconut_typevar_B_37 = _coconut.typing.TypeVar("_coconut_typevar_B_37", infer_variance=True)  #517 (line in Coconut source)
 
-@_coconut_tco  #510 (line in Coconut source)
-def out(g: Gr[T.Any, _coconut_typevar_B_37], v: int) -> T.List[LEdge[_coconut_typevar_B_37]]:  #510 (line in Coconut source)
+@_coconut_tco  #521 (line in Coconut source)
+def out(g: Gr[T.Any, _coconut_typevar_B_37], v: int) -> T.List[LEdge[_coconut_typevar_B_37]]:  #517 (line in Coconut source)
     """
     out :: Graph gr => gr a b -> Node -> [LEdge b]
     -- the edges from v
-    """  #514 (line in Coconut source)
-    return _coconut_tail_call_of(_context_or)(out_, [], g, v)  #515 (line in Coconut source)
+    """  #521 (line in Coconut source)
+    return _coconut_tail_call_of(_context_or)(out_, [], g, v)  #522 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(out)  #510 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(out)  #517 (line in Coconut source)
 
 
-_coconut_typevar_B_38 = _coconut.typing.TypeVar("_coconut_typevar_B_38", infer_variance=True)  #518 (line in Coconut source)
+_coconut_typevar_B_38 = _coconut.typing.TypeVar("_coconut_typevar_B_38", infer_variance=True)  #525 (line in Coconut source)
 
-@_coconut_tco  #518 (line in Coconut source)
-def inn(g: Gr[T.Any, _coconut_typevar_B_38], v: int) -> T.List[LEdge[_coconut_typevar_B_38]]:  #518 (line in Coconut source)
+@_coconut_tco  #529 (line in Coconut source)
+def inn(g: Gr[T.Any, _coconut_typevar_B_38], v: int) -> T.List[LEdge[_coconut_typevar_B_38]]:  #525 (line in Coconut source)
     """
     inn :: Graph gr => gr a b -> Node -> [LEdge b]
     -- the edges to v
-    """  #522 (line in Coconut source)
-    return _coconut_tail_call_of(_context_or)(inn_, [], g, v)  #523 (line in Coconut source)
+    """  #529 (line in Coconut source)
+    return _coconut_tail_call_of(_context_or)(inn_, [], g, v)  #530 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inn)  #518 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inn)  #525 (line in Coconut source)
 
 
-def outdeg(g: Gr[T.Any, T.Any], v: int) -> int:  #526 (line in Coconut source)
+def outdeg(g: Gr[T.Any, T.Any], v: int) -> int:  #533 (line in Coconut source)
     """
     outdeg :: Graph gr => gr a b -> Node -> Int
-    """  #529 (line in Coconut source)
-    return len(suc(g, v))  #530 (line in Coconut source)
+    """  #536 (line in Coconut source)
+    return len(suc(g, v))  #537 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(outdeg)  #526 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(outdeg)  #533 (line in Coconut source)
 
 
-def indeg(g: Gr[T.Any, T.Any], v: int) -> int:  #533 (line in Coconut source)
+def indeg(g: Gr[T.Any, T.Any], v: int) -> int:  #540 (line in Coconut source)
     """
     indeg :: Graph gr => gr a b -> Node -> Int
-    """  #536 (line in Coconut source)
-    return len(pre(g, v))  #537 (line in Coconut source)
+    """  #543 (line in Coconut source)
+    return len(pre(g, v))  #544 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(indeg)  #533 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(indeg)  #540 (line in Coconut source)
 
 
-@_coconut_tco  #540 (line in Coconut source)
-def deg(g: Gr[T.Any, T.Any], v: int) -> int:  #540 (line in Coconut source)
+@_coconut_tco  #547 (line in Coconut source)
+def deg(g: Gr[T.Any, T.Any], v: int) -> int:  #547 (line in Coconut source)
     """
     deg :: Graph gr => gr a b -> Node -> Int
-    """  #543 (line in Coconut source)
-    return _coconut_tail_call_of(deg_)(context(g, v))  #544 (line in Coconut source)
+    """  #550 (line in Coconut source)
+    return _coconut_tail_call_of(deg_)(context(g, v))  #551 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deg)  #540 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deg)  #547 (line in Coconut source)
 
 
-def hasEdge(g: Gr[T.Any, T.Any], edge: Edge) -> bool:  #547 (line in Coconut source)
+def hasEdge(g: Gr[T.Any, T.Any], edge: Edge) -> bool:  #554 (line in Coconut source)
     """
     hasEdge :: Graph gr => gr a b -> Edge -> Bool
-    """  #550 (line in Coconut source)
-    return edge[1] in suc(g, edge[0])  #551 (line in Coconut source)
+    """  #557 (line in Coconut source)
+    return edge[1] in suc(g, edge[0])  #558 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasEdge)  #547 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasEdge)  #554 (line in Coconut source)
 
 
-def hasNeighbor(g: Gr[T.Any, T.Any], v: int, w: int) -> bool:  #554 (line in Coconut source)
+def hasNeighbor(g: Gr[T.Any, T.Any], v: int, w: int) -> bool:  #561 (line in Coconut source)
     """
     hasNeighbor :: Graph gr => gr a b -> Node -> Node -> Bool
-    """  #557 (line in Coconut source)
-    return w in neighbors(g, v)  #558 (line in Coconut source)
+    """  #564 (line in Coconut source)
+    return w in neighbors(g, v)  #565 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasNeighbor)  #554 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasNeighbor)  #561 (line in Coconut source)
 
 
-_coconut_typevar_B_39 = _coconut.typing.TypeVar("_coconut_typevar_B_39", infer_variance=True)  #561 (line in Coconut source)
+_coconut_typevar_B_39 = _coconut.typing.TypeVar("_coconut_typevar_B_39", infer_variance=True)  #568 (line in Coconut source)
 
-def hasLEdge(g: Gr[T.Any, _coconut_typevar_B_39], edge: LEdge[_coconut_typevar_B_39]) -> bool:  #561 (line in Coconut source)
+def hasLEdge(g: Gr[T.Any, _coconut_typevar_B_39], edge: LEdge[_coconut_typevar_B_39]) -> bool:  #568 (line in Coconut source)
     """
     hasLEdge :: (Graph gr, Eq b) => gr a b -> LEdge b -> Bool
-    """  #564 (line in Coconut source)
-    _coconut_where_v_3, _coconut_where_w_2, _coconut_where_l_2 = edge  #566 (line in Coconut source)
+    """  #571 (line in Coconut source)
+    _coconut_where_v_3, _coconut_where_w_2, _coconut_where_l_2 = edge  #573 (line in Coconut source)
 
 
-    return (_coconut_where_w_2, _coconut_where_l_2) in lsuc(g, _coconut_where_v_3)  #565 (line in Coconut source)
+    return (_coconut_where_w_2, _coconut_where_l_2) in lsuc(g, _coconut_where_v_3)  #572 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasLEdge)  #561 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasLEdge)  #568 (line in Coconut source)
 
 
-_coconut_typevar_B_40 = _coconut.typing.TypeVar("_coconut_typevar_B_40", infer_variance=True)  #569 (line in Coconut source)
+_coconut_typevar_B_40 = _coconut.typing.TypeVar("_coconut_typevar_B_40", infer_variance=True)  #576 (line in Coconut source)
 
-def hasNeighborAdj(g: Gr[T.Any, _coconut_typevar_B_40], v: int, adj: (_coconut.typing.Tuple[_coconut_typevar_B_40, int])) -> bool:  #569 (line in Coconut source)
+def hasNeighborAdj(g: Gr[T.Any, _coconut_typevar_B_40], v: int, adj: (_coconut.typing.Tuple[_coconut_typevar_B_40, int])) -> bool:  #576 (line in Coconut source)
     """
     hasNeighborAdj :: (Graph gr, Eq b) => gr a b -> Node -> (b, Node) -> Bool
-    """  #572 (line in Coconut source)
-    return adj in lneighbors(g, v)  #573 (line in Coconut source)
+    """  #579 (line in Coconut source)
+    return adj in lneighbors(g, v)  #580 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasNeighborAdj)  #569 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasNeighborAdj)  #576 (line in Coconut source)
 
 
-def equal(g: Gr[T.Any, T.Any], h: Gr[T.Any, T.Any]) -> bool:  #576 (line in Coconut source)
+def equal(g: Gr[T.Any, T.Any], h: Gr[T.Any, T.Any]) -> bool:  #583 (line in Coconut source)
     """
     equal :: (Eq a, Eq b, Graph gr) => gr a b -> gr a b -> Bool
     -- the same as ==
-    """  #580 (line in Coconut source)
-    return g == h  #581 (line in Coconut source)
+    """  #587 (line in Coconut source)
+    return g == h  #588 (line in Coconut source)
 
 
 # Inspecting contexts:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(equal)  #576 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(equal)  #583 (line in Coconut source)
 
 
-def node_(c: Context[T.Any, T.Any]) -> int:  #587 (line in Coconut source)
+def node_(c: Context[T.Any, T.Any]) -> int:  #594 (line in Coconut source)
     """
     node' :: Context a b -> Node
-    """  #590 (line in Coconut source)
-    return c[1]  #591 (line in Coconut source)
+    """  #597 (line in Coconut source)
+    return c[1]  #598 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(node_)  #587 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(node_)  #594 (line in Coconut source)
 
 
-_coconut_typevar_A_32 = _coconut.typing.TypeVar("_coconut_typevar_A_32", infer_variance=True)  #594 (line in Coconut source)
+_coconut_typevar_A_32 = _coconut.typing.TypeVar("_coconut_typevar_A_32", infer_variance=True)  #601 (line in Coconut source)
 
-def lab_(c: Context[_coconut_typevar_A_32, T.Any]) -> _coconut_typevar_A_32:  #594 (line in Coconut source)
+def lab_(c: Context[_coconut_typevar_A_32, T.Any]) -> _coconut_typevar_A_32:  #601 (line in Coconut source)
     """
     lab' :: Context a b -> a
-    """  #597 (line in Coconut source)
-    return c[2]  #598 (line in Coconut source)
+    """  #604 (line in Coconut source)
+    return c[2]  #605 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lab_)  #594 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lab_)  #601 (line in Coconut source)
 
 
-_coconut_typevar_A_33 = _coconut.typing.TypeVar("_coconut_typevar_A_33", infer_variance=True)  #601 (line in Coconut source)
+_coconut_typevar_A_33 = _coconut.typing.TypeVar("_coconut_typevar_A_33", infer_variance=True)  #608 (line in Coconut source)
 
-def labNode_(c: Context[_coconut_typevar_A_33, T.Any]) -> LNode[_coconut_typevar_A_33]:  #601 (line in Coconut source)
+def labNode_(c: Context[_coconut_typevar_A_33, T.Any]) -> LNode[_coconut_typevar_A_33]:  #608 (line in Coconut source)
     """
     labNode' :: Context a b -> LNode a
-    """  #604 (line in Coconut source)
-    return (c[1], c[2])  #605 (line in Coconut source)
+    """  #611 (line in Coconut source)
+    return (c[1], c[2])  #612 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(labNode_)  #601 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(labNode_)  #608 (line in Coconut source)
 
 
-def neighbors_(c: Context[T.Any, T.Any]) -> T.List[int]:  #608 (line in Coconut source)
+def neighbors_(c: Context[T.Any, T.Any]) -> T.List[int]:  #615 (line in Coconut source)
     """
     neighbors' :: Context a b -> [Node]
-    """  #611 (line in Coconut source)
-    return [w for _, w in lneighbors_(c)]  #612 (line in Coconut source)
+    """  #618 (line in Coconut source)
+    return [w for _, w in lneighbors_(c)]  #619 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(neighbors_)  #608 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(neighbors_)  #615 (line in Coconut source)
 
 
-_coconut_typevar_B_41 = _coconut.typing.TypeVar("_coconut_typevar_B_41", infer_variance=True)  #615 (line in Coconut source)
+_coconut_typevar_B_41 = _coconut.typing.TypeVar("_coconut_typevar_B_41", infer_variance=True)  #622 (line in Coconut source)
 
-def lneighbors_(c: Context[T.Any, _coconut_typevar_B_41]) -> Adj[_coconut_typevar_B_41]:  #615 (line in Coconut source)
+def lneighbors_(c: Context[T.Any, _coconut_typevar_B_41]) -> Adj[_coconut_typevar_B_41]:  #622 (line in Coconut source)
     """
     lneighbors' :: Context a b -> Adj b
-    """  #618 (line in Coconut source)
-    return [*c[0], *c[3]]  #619 (line in Coconut source)
+    """  #625 (line in Coconut source)
+    return [*c[0], *c[3]]  #626 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lneighbors_)  #615 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lneighbors_)  #622 (line in Coconut source)
 
 
-_coconut_typevar_B_42 = _coconut.typing.TypeVar("_coconut_typevar_B_42", infer_variance=True)  #622 (line in Coconut source)
+_coconut_typevar_B_42 = _coconut.typing.TypeVar("_coconut_typevar_B_42", infer_variance=True)  #629 (line in Coconut source)
 
-def lsuc_(c: Context[T.Any, _coconut_typevar_B_42]) -> T.List[(_coconut.typing.Tuple[int, _coconut_typevar_B_42])]:  #622 (line in Coconut source)
+def lsuc_(c: Context[T.Any, _coconut_typevar_B_42]) -> T.List[(_coconut.typing.Tuple[int, _coconut_typevar_B_42])]:  #629 (line in Coconut source)
     """
     lsuc' :: Context a b -> [(Node, b)]
-    """  #625 (line in Coconut source)
+    """  #632 (line in Coconut source)
 # (loops can be in either part of a context that wasn't made by match)
-    _coconut_where_ps_1, _coconut_where_v_4, _coconut_where___0, _coconut_where_ss_1 = c  #628 (line in Coconut source)
+    _coconut_where_ps_1, _coconut_where_v_4, _coconut_where___0, _coconut_where_ss_1 = c  #635 (line in Coconut source)
 
 
-    return [(w, l) for l, w in _coconut_where_ss_1] + [(w, l) for l, w in _coconut_where_ps_1 if w == _coconut_where_v_4]  #627 (line in Coconut source)
+    return [(w, l) for l, w in _coconut_where_ss_1] + [(w, l) for l, w in _coconut_where_ps_1 if w == _coconut_where_v_4]  #634 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lsuc_)  #622 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lsuc_)  #629 (line in Coconut source)
 
 
-_coconut_typevar_B_43 = _coconut.typing.TypeVar("_coconut_typevar_B_43", infer_variance=True)  #631 (line in Coconut source)
+_coconut_typevar_B_43 = _coconut.typing.TypeVar("_coconut_typevar_B_43", infer_variance=True)  #638 (line in Coconut source)
 
-def lpre_(c: Context[T.Any, _coconut_typevar_B_43]) -> T.List[(_coconut.typing.Tuple[int, _coconut_typevar_B_43])]:  #631 (line in Coconut source)
+def lpre_(c: Context[T.Any, _coconut_typevar_B_43]) -> T.List[(_coconut.typing.Tuple[int, _coconut_typevar_B_43])]:  #638 (line in Coconut source)
     """
     lpre' :: Context a b -> [(Node, b)]
-    """  #634 (line in Coconut source)
-    _coconut_where_ps_2, _coconut_where_v_5, _coconut_where___1, _coconut_where_ss_2 = c  #636 (line in Coconut source)
+    """  #641 (line in Coconut source)
+    _coconut_where_ps_2, _coconut_where_v_5, _coconut_where___1, _coconut_where_ss_2 = c  #643 (line in Coconut source)
 
 
-    return [(w, l) for l, w in _coconut_where_ps_2] + [(w, l) for l, w in _coconut_where_ss_2 if w == _coconut_where_v_5]  #635 (line in Coconut source)
+    return [(w, l) for l, w in _coconut_where_ps_2] + [(w, l) for l, w in _coconut_where_ss_2 if w == _coconut_where_v_5]  #642 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lpre_)  #631 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lpre_)  #638 (line in Coconut source)
 
 
-def suc_(c: Context[T.Any, T.Any]) -> T.List[int]:  #639 (line in Coconut source)
+def suc_(c: Context[T.Any, T.Any]) -> T.List[int]:  #646 (line in Coconut source)
     """
     suc' :: Context a b -> [Node]
-    """  #642 (line in Coconut source)
-    return [w for w, _ in lsuc_(c)]  #643 (line in Coconut source)
+    """  #649 (line in Coconut source)
+    return [w for w, _ in lsuc_(c)]  #650 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(suc_)  #639 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(suc_)  #646 (line in Coconut source)
 
 
-def pre_(c: Context[T.Any, T.Any]) -> T.List[int]:  #646 (line in Coconut source)
+def pre_(c: Context[T.Any, T.Any]) -> T.List[int]:  #653 (line in Coconut source)
     """
     pre' :: Context a b -> [Node]
-    """  #649 (line in Coconut source)
-    return [w for w, _ in lpre_(c)]  #650 (line in Coconut source)
+    """  #656 (line in Coconut source)
+    return [w for w, _ in lpre_(c)]  #657 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pre_)  #646 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pre_)  #653 (line in Coconut source)
 
 
-_coconut_typevar_B_44 = _coconut.typing.TypeVar("_coconut_typevar_B_44", infer_variance=True)  #653 (line in Coconut source)
+_coconut_typevar_B_44 = _coconut.typing.TypeVar("_coconut_typevar_B_44", infer_variance=True)  #660 (line in Coconut source)
 
-def out_(c: Context[T.Any, _coconut_typevar_B_44]) -> T.List[LEdge[_coconut_typevar_B_44]]:  #653 (line in Coconut source)
+def out_(c: Context[T.Any, _coconut_typevar_B_44]) -> T.List[LEdge[_coconut_typevar_B_44]]:  #660 (line in Coconut source)
     """
     out' :: Context a b -> [LEdge b]
-    """  #656 (line in Coconut source)
-    return [(c[1], w, l) for w, l in lsuc_(c)]  #657 (line in Coconut source)
+    """  #663 (line in Coconut source)
+    return [(c[1], w, l) for w, l in lsuc_(c)]  #664 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(out_)  #653 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(out_)  #660 (line in Coconut source)
 
 
-_coconut_typevar_B_45 = _coconut.typing.TypeVar("_coconut_typevar_B_45", infer_variance=True)  #660 (line in Coconut source)
+_coconut_typevar_B_45 = _coconut.typing.TypeVar("_coconut_typevar_B_45", infer_variance=True)  #667 (line in Coconut source)
 
-def inn_(c: Context[T.Any, _coconut_typevar_B_45]) -> T.List[LEdge[_coconut_typevar_B_45]]:  #660 (line in Coconut source)
+def inn_(c: Context[T.Any, _coconut_typevar_B_45]) -> T.List[LEdge[_coconut_typevar_B_45]]:  #667 (line in Coconut source)
     """
     inn' :: Context a b -> [LEdge b]
-    """  #663 (line in Coconut source)
-    return [(w, c[1], l) for w, l in lpre_(c)]  #664 (line in Coconut source)
+    """  #670 (line in Coconut source)
+    return [(w, c[1], l) for w, l in lpre_(c)]  #671 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inn_)  #660 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inn_)  #667 (line in Coconut source)
 
 
-def outdeg_(c: Context[T.Any, T.Any]) -> int:  #667 (line in Coconut source)
+def outdeg_(c: Context[T.Any, T.Any]) -> int:  #674 (line in Coconut source)
     """
     outdeg' :: Context a b -> Int
-    """  #670 (line in Coconut source)
-    return len(lsuc_(c))  #671 (line in Coconut source)
+    """  #677 (line in Coconut source)
+    return len(lsuc_(c))  #678 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(outdeg_)  #667 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(outdeg_)  #674 (line in Coconut source)
 
 
-def indeg_(c: Context[T.Any, T.Any]) -> int:  #674 (line in Coconut source)
+def indeg_(c: Context[T.Any, T.Any]) -> int:  #681 (line in Coconut source)
     """
     indeg' :: Context a b -> Int
-    """  #677 (line in Coconut source)
-    return len(lpre_(c))  #678 (line in Coconut source)
+    """  #684 (line in Coconut source)
+    return len(lpre_(c))  #685 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(indeg_)  #674 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(indeg_)  #681 (line in Coconut source)
 
 
-def deg_(c: Context[T.Any, T.Any]) -> int:  #681 (line in Coconut source)
+def deg_(c: Context[T.Any, T.Any]) -> int:  #688 (line in Coconut source)
     """
     deg' :: Context a b -> Int
-    """  #684 (line in Coconut source)
-    return len(c[0]) + len(c[3])  #685 (line in Coconut source)
+    """  #691 (line in Coconut source)
+    return len(c[0]) + len(c[3])  #692 (line in Coconut source)
 
 
 # Printing and ordering:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deg_)  #681 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deg_)  #688 (line in Coconut source)
 
 
-def prettify(g: Gr[T.Any, T.Any]) -> str:  #691 (line in Coconut source)
+def prettify(g: Gr[T.Any, T.Any]) -> str:  #698 (line in Coconut source)
     """
     prettify :: (Graph gr, Show a, Show b) => gr a b -> String
     -- a line for each node, such as 1:'a'->[("edge",2)]
-    """  #695 (line in Coconut source)
-    return "".join((f"{v}:{show(l)}->{show(ss)}\n" for _, v, l, ss in map(_coconut_partial(context, g), nodes(g))))  #696 (line in Coconut source)
+    """  #702 (line in Coconut source)
+    return "".join((f"{v}:{show(l)}->{show(ss)}\n" for _, v, l, ss in map(_coconut_partial(context, g), nodes(g))))  #703 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettify)  #691 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettify)  #698 (line in Coconut source)
 
 
-@_coconut_tco  #699 (line in Coconut source)
-def prettyPrint(g: Gr[T.Any, T.Any]) -> IO[Unit]:  #699 (line in Coconut source)
+@_coconut_tco  #706 (line in Coconut source)
+def prettyPrint(g: Gr[T.Any, T.Any]) -> IO[Unit]:  #706 (line in Coconut source)
     """
     prettyPrint :: (DynGraph gr, Show a, Show b) => gr a b -> IO ()
-    """  #702 (line in Coconut source)
-    return _coconut_tail_call_of(putStr)(prettify(g))  #703 (line in Coconut source)
+    """  #709 (line in Coconut source)
+    return _coconut_tail_call_of(putStr)(prettify(g))  #710 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettyPrint)  #699 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettyPrint)  #706 (line in Coconut source)
 
 
-_coconut_typevar_A_34 = _coconut.typing.TypeVar("_coconut_typevar_A_34", infer_variance=True)  #706 (line in Coconut source)
-_coconut_typevar_B_46 = _coconut.typing.TypeVar("_coconut_typevar_B_46", infer_variance=True)  #706 (line in Coconut source)
-if TYPE_CHECKING:  #706 (line in Coconut source)
-    class _coconut_data_fields_OrdGr(_coconut.typing.Tuple['Gr[_coconut_typevar_A_34, _coconut_typevar_B_46]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_34, _coconut_typevar_B_46]):  #706 (line in Coconut source)
-        __match_args__ = ('unOrdGr',)  #706 (line in Coconut source)
-        def __new__(cls, unOrdGr: 'Gr[_coconut_typevar_A_34, _coconut_typevar_B_46]'):  #706 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #706 (line in Coconut source)
-        @_coconut.property  #706 (line in Coconut source)
-        def unOrdGr(self) -> 'Gr[_coconut_typevar_A_34, _coconut_typevar_B_46]':  #706 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #706 (line in Coconut source)
-else:  #706 (line in Coconut source)
-    class _coconut_data_fields_OrdGr(_coconut.typing.NamedTuple("OrdGr", [("unOrdGr", 'Gr[_coconut_typevar_A_34, _coconut_typevar_B_46]')]), _coconut.typing.Generic[_coconut_typevar_A_34, _coconut_typevar_B_46]):  #706 (line in Coconut source)
-        __slots__ = ()  #706 (line in Coconut source)
-class OrdGr(_coconut_data_fields_OrdGr[_coconut_typevar_A_34, _coconut_typevar_B_46], _coconut.typing.Generic[_coconut_typevar_A_34, _coconut_typevar_B_46]):  #706 (line in Coconut source)
+_coconut_typevar_A_34 = _coconut.typing.TypeVar("_coconut_typevar_A_34", infer_variance=True)  #713 (line in Coconut source)
+_coconut_typevar_B_46 = _coconut.typing.TypeVar("_coconut_typevar_B_46", infer_variance=True)  #713 (line in Coconut source)
+if TYPE_CHECKING:  #713 (line in Coconut source)
+    class _coconut_data_fields_OrdGr(_coconut.typing.Tuple['Gr[_coconut_typevar_A_34, _coconut_typevar_B_46]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_34, _coconut_typevar_B_46]):  #713 (line in Coconut source)
+        __match_args__ = ('unOrdGr',)  #713 (line in Coconut source)
+        def __new__(cls, unOrdGr: 'Gr[_coconut_typevar_A_34, _coconut_typevar_B_46]'):  #713 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #713 (line in Coconut source)
+        @_coconut.property  #713 (line in Coconut source)
+        def unOrdGr(self) -> 'Gr[_coconut_typevar_A_34, _coconut_typevar_B_46]':  #713 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #713 (line in Coconut source)
+else:  #713 (line in Coconut source)
+    class _coconut_data_fields_OrdGr(_coconut.typing.NamedTuple("OrdGr", [("unOrdGr", 'Gr[_coconut_typevar_A_34, _coconut_typevar_B_46]')]), _coconut.typing.Generic[_coconut_typevar_A_34, _coconut_typevar_B_46]):  #713 (line in Coconut source)
+        __slots__ = ()  #713 (line in Coconut source)
+class OrdGr(_coconut_data_fields_OrdGr[_coconut_typevar_A_34, _coconut_typevar_B_46], _coconut.typing.Generic[_coconut_typevar_A_34, _coconut_typevar_B_46]):  #713 (line in Coconut source)
     """
     newtype OrdGr gr a b = OrdGr {unOrdGr :: gr a b}
     -- graphs ordered by their nodes and then their edges
-    """  #710 (line in Coconut source)
+    """  #717 (line in Coconut source)
 
-    __slots__ = ()  #706 (line in Coconut source)
-    _coconut_is_data = True  #706 (line in Coconut source)
-    __match_args__ = ('unOrdGr',)  #706 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #706 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #706 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #706 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #706 (line in Coconut source)
-    def __eq__(self, other):  #706 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #706 (line in Coconut source)
-    def __hash__(self):  #706 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #706 (line in Coconut source)
-    if not TYPE_CHECKING:  #706 (line in Coconut source)
-        unOrdGr: Gr[_coconut_typevar_A_34, _coconut_typevar_B_46]  #706 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #706 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #706 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #706 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #706 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #706 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (unOrdGr,) = _coconut.data_field_getters(1)  #706 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #706 (line in Coconut source)
+    __slots__ = ()  #713 (line in Coconut source)
+    _coconut_is_data = True  #713 (line in Coconut source)
+    __match_args__ = ('unOrdGr',)  #713 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #713 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #713 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #713 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #713 (line in Coconut source)
+    def __eq__(self, other):  #713 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #713 (line in Coconut source)
+    def __hash__(self):  #713 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #713 (line in Coconut source)
+    if not TYPE_CHECKING:  #713 (line in Coconut source)
+        unOrdGr: Gr[_coconut_typevar_A_34, _coconut_typevar_B_46]  #713 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #713 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #713 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #713 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #713 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #713 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (unOrdGr,) = _coconut.data_field_getters(1)  #713 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #713 (line in Coconut source)
 
-    def __lt__(self, other: T.Any) -> bool:  #712 (line in Coconut source)
-        return _ordering_key(self) < _ordering_key(other)  #712 (line in Coconut source)
-
-
-    def __le__(self, other: T.Any) -> bool:  #714 (line in Coconut source)
-        return _ordering_key(self) <= _ordering_key(other)  #714 (line in Coconut source)
+    def __lt__(self, other: T.Any) -> bool:  #719 (line in Coconut source)
+        return _ordering_key(self) < _ordering_key(other)  #719 (line in Coconut source)
 
 
-    def __gt__(self, other: T.Any) -> bool:  #716 (line in Coconut source)
-        return _ordering_key(self) > _ordering_key(other)  #716 (line in Coconut source)
+    def __le__(self, other: T.Any) -> bool:  #721 (line in Coconut source)
+        return _ordering_key(self) <= _ordering_key(other)  #721 (line in Coconut source)
 
 
-    def __ge__(self, other: T.Any) -> bool:  #718 (line in Coconut source)
-        return _ordering_key(self) >= _ordering_key(other)  #718 (line in Coconut source)
+    def __gt__(self, other: T.Any) -> bool:  #723 (line in Coconut source)
+        return _ordering_key(self) > _ordering_key(other)  #723 (line in Coconut source)
+
+
+    def __ge__(self, other: T.Any) -> bool:  #725 (line in Coconut source)
+        return _ordering_key(self) >= _ordering_key(other)  #725 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unOrdGr',))  #718 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unOrdGr',))  #725 (line in Coconut source)
 
-def _ordering_key(g: OrdGr[T.Any, T.Any]) -> T.Any:  #721 (line in Coconut source)
-    return (labNodes(g.unOrdGr), sorted(labEdges(g.unOrdGr)))  #722 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ordering_key)  #721 (line in Coconut source)
+def _ordering_key(g: OrdGr[T.Any, T.Any]) -> T.Any:  #728 (line in Coconut source)
+    return (labNodes(g.unOrdGr), sorted(labEdges(g.unOrdGr)))  #729 (line in Coconut source)
 
 
-__all__ = [  #726 (line in Coconut source)
-    "UNode",  #727 (line in Coconut source)
-    "Edge",  #728 (line in Coconut source)
-    "UEdge",  #729 (line in Coconut source)
-    "MContext",  #730 (line in Coconut source)
-    "Decomp",  #731 (line in Coconut source)
-    "GDecomp",  #732 (line in Coconut source)
-    "UContext",  #733 (line in Coconut source)
-    "UDecomp",  #734 (line in Coconut source)
-    "Path",  #735 (line in Coconut source)
-    "UPath",  #736 (line in Coconut source)
-    "Gr",  #737 (line in Coconut source)
-    "Node",  #738 (line in Coconut source)
-    "LNode",  #739 (line in Coconut source)
-    "LEdge",  #740 (line in Coconut source)
-    "Adj",  #741 (line in Coconut source)
-    "Context",  #742 (line in Coconut source)
-    "LPath",  #743 (line in Coconut source)
-    "LP",  #744 (line in Coconut source)
-    "empty",  #745 (line in Coconut source)
-    "isEmpty",  #746 (line in Coconut source)
-    "match",  #747 (line in Coconut source)
-    "mkGraph",  #748 (line in Coconut source)
-    "labNodes",  #749 (line in Coconut source)
-    "matchAny",  #750 (line in Coconut source)
-    "noNodes",  #751 (line in Coconut source)
-    "nodeRange",  #752 (line in Coconut source)
-    "labEdges",  #753 (line in Coconut source)
-    "insert",  #754 (line in Coconut source)
-    "order",  #755 (line in Coconut source)
-    "size",  #756 (line in Coconut source)
-    "ufold",  #757 (line in Coconut source)
-    "gmap",  #758 (line in Coconut source)
-    "nmap",  #759 (line in Coconut source)
-    "emap",  #760 (line in Coconut source)
-    "nemap",  #761 (line in Coconut source)
-    "nodes",  #762 (line in Coconut source)
-    "edges",  #763 (line in Coconut source)
-    "toEdge",  #764 (line in Coconut source)
-    "edgeLabel",  #765 (line in Coconut source)
-    "toLEdge",  #766 (line in Coconut source)
-    "newNodes",  #767 (line in Coconut source)
-    "gelem",  #768 (line in Coconut source)
-    "insNode",  #769 (line in Coconut source)
-    "insEdge",  #770 (line in Coconut source)
-    "delNode",  #771 (line in Coconut source)
-    "delEdge",  #772 (line in Coconut source)
-    "delLEdge",  #773 (line in Coconut source)
-    "delAllLEdge",  #774 (line in Coconut source)
-    "insNodes",  #775 (line in Coconut source)
-    "insEdges",  #776 (line in Coconut source)
-    "delNodes",  #777 (line in Coconut source)
-    "delEdges",  #778 (line in Coconut source)
-    "buildGr",  #779 (line in Coconut source)
-    "mkUGraph",  #780 (line in Coconut source)
-    "gfiltermap",  #781 (line in Coconut source)
-    "labnfilter",  #782 (line in Coconut source)
-    "nfilter",  #783 (line in Coconut source)
-    "labfilter",  #784 (line in Coconut source)
-    "subgraph",  #785 (line in Coconut source)
-    "context",  #786 (line in Coconut source)
-    "lab",  #787 (line in Coconut source)
-    "neighbors",  #788 (line in Coconut source)
-    "lneighbors",  #789 (line in Coconut source)
-    "suc",  #790 (line in Coconut source)
-    "pre",  #791 (line in Coconut source)
-    "lsuc",  #792 (line in Coconut source)
-    "lpre",  #793 (line in Coconut source)
-    "out",  #794 (line in Coconut source)
-    "inn",  #795 (line in Coconut source)
-    "outdeg",  #796 (line in Coconut source)
-    "indeg",  #797 (line in Coconut source)
-    "deg",  #798 (line in Coconut source)
-    "hasEdge",  #799 (line in Coconut source)
-    "hasNeighbor",  #800 (line in Coconut source)
-    "hasLEdge",  #801 (line in Coconut source)
-    "hasNeighborAdj",  #802 (line in Coconut source)
-    "equal",  #803 (line in Coconut source)
-    "node_",  #804 (line in Coconut source)
-    "lab_",  #805 (line in Coconut source)
-    "labNode_",  #806 (line in Coconut source)
-    "neighbors_",  #807 (line in Coconut source)
-    "lneighbors_",  #808 (line in Coconut source)
-    "lsuc_",  #809 (line in Coconut source)
-    "lpre_",  #810 (line in Coconut source)
-    "suc_",  #811 (line in Coconut source)
-    "pre_",  #812 (line in Coconut source)
-    "out_",  #813 (line in Coconut source)
-    "inn_",  #814 (line in Coconut source)
-    "outdeg_",  #815 (line in Coconut source)
-    "indeg_",  #816 (line in Coconut source)
-    "deg_",  #817 (line in Coconut source)
-    "prettify",  #818 (line in Coconut source)
-    "prettyPrint",  #819 (line in Coconut source)
-    "OrdGr"]  #820 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ordering_key)  #728 (line in Coconut source)
+
+
+__all__ = [  #733 (line in Coconut source)
+    "UNode",  #734 (line in Coconut source)
+    "Edge",  #735 (line in Coconut source)
+    "UEdge",  #736 (line in Coconut source)
+    "MContext",  #737 (line in Coconut source)
+    "Decomp",  #738 (line in Coconut source)
+    "GDecomp",  #739 (line in Coconut source)
+    "UContext",  #740 (line in Coconut source)
+    "UDecomp",  #741 (line in Coconut source)
+    "Path",  #742 (line in Coconut source)
+    "UPath",  #743 (line in Coconut source)
+    "Gr",  #744 (line in Coconut source)
+    "Node",  #745 (line in Coconut source)
+    "LNode",  #746 (line in Coconut source)
+    "LEdge",  #747 (line in Coconut source)
+    "Adj",  #748 (line in Coconut source)
+    "Context",  #749 (line in Coconut source)
+    "LPath",  #750 (line in Coconut source)
+    "LP",  #751 (line in Coconut source)
+    "empty",  #752 (line in Coconut source)
+    "isEmpty",  #753 (line in Coconut source)
+    "match",  #754 (line in Coconut source)
+    "mkGraph",  #755 (line in Coconut source)
+    "labNodes",  #756 (line in Coconut source)
+    "matchAny",  #757 (line in Coconut source)
+    "noNodes",  #758 (line in Coconut source)
+    "nodeRange",  #759 (line in Coconut source)
+    "labEdges",  #760 (line in Coconut source)
+    "insert",  #761 (line in Coconut source)
+    "order",  #762 (line in Coconut source)
+    "size",  #763 (line in Coconut source)
+    "ufold",  #764 (line in Coconut source)
+    "gmap",  #765 (line in Coconut source)
+    "nmap",  #766 (line in Coconut source)
+    "emap",  #767 (line in Coconut source)
+    "nemap",  #768 (line in Coconut source)
+    "nodes",  #769 (line in Coconut source)
+    "edges",  #770 (line in Coconut source)
+    "toEdge",  #771 (line in Coconut source)
+    "edgeLabel",  #772 (line in Coconut source)
+    "toLEdge",  #773 (line in Coconut source)
+    "newNodes",  #774 (line in Coconut source)
+    "gelem",  #775 (line in Coconut source)
+    "insNode",  #776 (line in Coconut source)
+    "insEdge",  #777 (line in Coconut source)
+    "delNode",  #778 (line in Coconut source)
+    "delEdge",  #779 (line in Coconut source)
+    "delLEdge",  #780 (line in Coconut source)
+    "delAllLEdge",  #781 (line in Coconut source)
+    "insNodes",  #782 (line in Coconut source)
+    "insEdges",  #783 (line in Coconut source)
+    "delNodes",  #784 (line in Coconut source)
+    "delEdges",  #785 (line in Coconut source)
+    "buildGr",  #786 (line in Coconut source)
+    "mkUGraph",  #787 (line in Coconut source)
+    "gfiltermap",  #788 (line in Coconut source)
+    "labnfilter",  #789 (line in Coconut source)
+    "nfilter",  #790 (line in Coconut source)
+    "labfilter",  #791 (line in Coconut source)
+    "subgraph",  #792 (line in Coconut source)
+    "context",  #793 (line in Coconut source)
+    "lab",  #794 (line in Coconut source)
+    "neighbors",  #795 (line in Coconut source)
+    "lneighbors",  #796 (line in Coconut source)
+    "suc",  #797 (line in Coconut source)
+    "pre",  #798 (line in Coconut source)
+    "lsuc",  #799 (line in Coconut source)
+    "lpre",  #800 (line in Coconut source)
+    "out",  #801 (line in Coconut source)
+    "inn",  #802 (line in Coconut source)
+    "outdeg",  #803 (line in Coconut source)
+    "indeg",  #804 (line in Coconut source)
+    "deg",  #805 (line in Coconut source)
+    "hasEdge",  #806 (line in Coconut source)
+    "hasNeighbor",  #807 (line in Coconut source)
+    "hasLEdge",  #808 (line in Coconut source)
+    "hasNeighborAdj",  #809 (line in Coconut source)
+    "equal",  #810 (line in Coconut source)
+    "node_",  #811 (line in Coconut source)
+    "lab_",  #812 (line in Coconut source)
+    "labNode_",  #813 (line in Coconut source)
+    "neighbors_",  #814 (line in Coconut source)
+    "lneighbors_",  #815 (line in Coconut source)
+    "lsuc_",  #816 (line in Coconut source)
+    "lpre_",  #817 (line in Coconut source)
+    "suc_",  #818 (line in Coconut source)
+    "pre_",  #819 (line in Coconut source)
+    "out_",  #820 (line in Coconut source)
+    "inn_",  #821 (line in Coconut source)
+    "outdeg_",  #822 (line in Coconut source)
+    "indeg_",  #823 (line in Coconut source)
+    "deg_",  #824 (line in Coconut source)
+    "prettify",  #825 (line in Coconut source)
+    "prettyPrint",  #826 (line in Coconut source)
+    "OrdGr"]  #827 (line in Coconut source)

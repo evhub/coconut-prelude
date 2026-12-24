@@ -133,11 +133,23 @@ def test_other_spaces() -> None:
 
 def test_sgr() -> None:
     codes: T.List[(T.Any; str)] = [
-        ([], ""), ([Reset()], "0"), ([SetColor(Foreground(), Vivid(), Red()), SetConsoleIntensity(BoldIntensity())], "91;1"),
-        ([SetColor(Background(), Dull(), Red())], "41"), ([SetColor(Underlining(), Vivid(), Red())], "58:5:9"),
-        ([SetItalicized(True), SetItalicized(False)], "3;23"), ([SetUnderlining(CurlyUnderline())], "4:3"),
-        ([SetPaletteColor(Foreground(), 200)], "38;5;200"), ([SetRGBColor(Background(), sRGB24(1, 2, 3))], "48;2;1;2;3"),
-        ([SetRGBColor(Underlining(), sRGB24(1, 2, 3))], "58:2::1:2:3"), ([SetDefaultColor(Underlining())], "59"),
+        ([], ""),
+        ([Reset()], "0"),
+        (
+            [
+                SetColor(Foreground(), Vivid(), Red()),
+                SetConsoleIntensity(BoldIntensity()),
+            ],
+            "91;1",
+        ),
+        ([SetColor(Background(), Dull(), Red())], "41"),
+        ([SetColor(Underlining(), Vivid(), Red())], "58:5:9"),
+        ([SetItalicized(True), SetItalicized(False)], "3;23"),
+        ([SetUnderlining(CurlyUnderline())], "4:3"),
+        ([SetPaletteColor(Foreground(), 200)], "38;5;200"),
+        ([SetRGBColor(Background(), sRGB24(1, 2, 3))], "48;2;1;2;3"),
+        ([SetRGBColor(Underlining(), sRGB24(1, 2, 3))], "58:2::1:2:3"),
+        ([SetDefaultColor(Underlining())], "59"),
     ]
     assert [A.setSGRCode(sgrs) for sgrs, _ in codes] == [
         f"\x1b[{code}m" for _, code in codes

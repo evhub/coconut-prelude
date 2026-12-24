@@ -144,7 +144,9 @@ def unfoldM(func: T.Any -> T.Any, seed: T.Any) -> T.Any =
     """
     unfoldM :: (Traversable f, Monad m) => (b -> m (a, f b)) -> b -> m (Cofree f a)
     """
-    func(seed) `bind` (def ((x, seeds)) => fmap(Cofree$(x), traverse(unfoldM$(func), seeds)))
+    func(seed) `bind` (
+        def ((x, seeds)) => fmap(Cofree$(x), traverse(unfoldM$(func), seeds))
+    )
 
 
 def hoistCofree[A](nat: T.Any -> T.Any, w: Cofree[A]) -> Cofree[A] =

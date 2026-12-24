@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4ad78dd1
+# __coconut_hash__ = 0x2cd64cca
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Data/Csv/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -53,7 +53,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -88,7 +88,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -525,13 +525,13 @@ if TYPE_CHECKING:  #139 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_0):  #151 (line in Coconut source)
             return ""  #151 (line in Coconut source)
         if _coconut.isinstance(x, Just):  #152 (line in Coconut source)
-            y = _coconut.fields_of(Just)(x)[0]  #152 (line in Coconut source)
+            y = _coconut_sentinel  #152 (line in Coconut source)
             return toField(y)  #152 (line in Coconut source)
         if _coconut.isinstance(x, Left):  #153 (line in Coconut source)
-            l = _coconut.fields_of(Left)(x)[0]  #153 (line in Coconut source)
+            l = _coconut_sentinel  #153 (line in Coconut source)
             return toField(l)  #153 (line in Coconut source)
         if _coconut.isinstance(x, Right):  #154 (line in Coconut source)
-            r = _coconut.fields_of(Right)(x)[0]  #154 (line in Coconut source)
+            r = _coconut_sentinel  #154 (line in Coconut source)
             return toField(r)  #154 (line in Coconut source)
         _coconut_case_instance_1 = _coconut.instance_of(Wrapper, _coconut.typing.cast(Wrapper, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #155 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_1):  #155 (line in Coconut source)
@@ -546,7 +546,7 @@ if TYPE_CHECKING:  #139 (line in Coconut source)
 
 else:  #139 (line in Coconut source)
     @_coconut_tco  #139 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'str'})  #142 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'str'})  #139 (line in Coconut source)
     def toField(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #139 (line in Coconut source)
         """
     toField :: ToField a => a -> Field
@@ -787,7 +787,7 @@ else:  #139 (line in Coconut source)
 
 
             if _coconut_match_check_0 is False:  #139 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def toField:', _coconut_match_args, _coconut_match_kwargs)  #139 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def toField', _coconut_match_args, _coconut_match_kwargs)  #139 (line in Coconut source)
             return None  #139 (line in Coconut source)
 
     _coconut_recursive_func_0 = toField  #139 (line in Coconut source)
@@ -796,7 +796,7 @@ else:  #139 (line in Coconut source)
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #161 (line in Coconut source)
 
-@_coconut_tco  #161 (line in Coconut source)
+@_coconut_tco  #165 (line in Coconut source)
 def parseField(tp: TypeForm[_coconut_typevar_A_1], s: str) -> Either[str, _coconut_typevar_A_1]:  #161 (line in Coconut source)
     """
     parseField :: FromField a => Field -> Parser a
@@ -849,15 +849,17 @@ if TYPE_CHECKING:  #170 (line in Coconut source)
             if type(None) in args:  #193 (line in Coconut source)
                 return Right(None)  #193 (line in Coconut source)
         if _coconut.bool():  #194 (line in Coconut source)
+            _coconut_case_args_0 = _coconut_sentinel  #194 (line in Coconut source)
             return _first_that_fits(  #194 (line in Coconut source)
-                [tp for tp in args if tp is not type(None)], s)  #195 (line in Coconut source)
+                [tp for tp in _coconut_case_args_0 if tp is not type(None)], s)  #195 (line in Coconut source)
         _coconut_case_item_7 = origin  #197 (line in Coconut source)
         if _coconut.bool():  #197 (line in Coconut source)
+            _coconut_case_args_1 = _coconut_sentinel  #197 (line in Coconut source)
             return Right(  #197 (line in Coconut source)
-                either(const(Left(s)), Right, parseField(_arg(args[1:]), s)))  #198 (line in Coconut source)
-        _coconut_case_origin_5 = _coconut_sentinel  #200 (line in Coconut source)
+                either(const(Left(s)), Right, parseField(_arg(_coconut_case_args_1[1:]), s)))  #198 (line in Coconut source)
+        _coconut_case_origin_5 = _coconut_case_args_2 = _coconut_sentinel  #200 (line in Coconut source)
         if (_is_subclass)(_coconut_case_origin_5, Wrapper):  #200 (line in Coconut source)
-            return ((fmap)(_coconut_case_origin_5, parseField(_arg(_types(_coconut_case_origin_5, args)), s)))  #201 (line in Coconut source)
+            return ((fmap)(_coconut_case_origin_5, parseField(_arg(_types(_coconut_case_origin_5, _coconut_case_args_2)), s)))  #201 (line in Coconut source)
         _coconut_case_origin_6 = _coconut_sentinel  #203 (line in Coconut source)
         if _is_enumeration(_coconut_case_origin_6):  #203 (line in Coconut source)
             return ({tp.__name__: Right(tp()) for tp in _variants(_coconut_case_origin_6)}.get(  #204 (line in Coconut source)
@@ -868,7 +870,7 @@ if TYPE_CHECKING:  #170 (line in Coconut source)
 
 else:  #170 (line in Coconut source)
     @_coconut_tco  #170 (line in Coconut source)
-    @_coconut_match_params('0 origin, args, s', {"origin": 'T.Any', "args": 'T.Tuple[T.Any, ...]', "s": 'str', "return": 'Either[str, T.Any]'})  #171 (line in Coconut source)
+    @_coconut_match_params('0 origin, args, s', {"origin": 'T.Any', "args": 'T.Tuple[T.Any, ...]', "s": 'str', "return": 'Either[str, T.Any]'})  #170 (line in Coconut source)
     def _parse_field(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #170 (line in Coconut source)
 
         _coconut_match_check_1 = False  # type: _coconut.bool  #170 (line in Coconut source)
@@ -1123,7 +1125,7 @@ else:  #170 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #170 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _parse_field:', _coconut_match_args, _coconut_match_kwargs)  #170 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _parse_field', _coconut_match_args, _coconut_match_kwargs)  #170 (line in Coconut source)
 
 
 
@@ -1218,1261 +1220,1275 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first_that_fits)  #250 (line i
 @_coconut_tco  #258 (line in Coconut source)
 def _collect(results: _coconut.typing.Iterable[Either]) -> Either:  #258 (line in Coconut source)
     """Right of the list of the values, or the first Left."""  #259 (line in Coconut source)
-    _coconut_where_items_0 = tuple(results)  #261 (line in Coconut source)
+    _coconut_where_items_0 = tuple(results)  #263 (line in Coconut source)
 
 
     if (__coconut_none_coalesce_0__ := next((r for r in _coconut_where_items_0 if (isinstance)(r, Left)), None)) is None:  #260 (line in Coconut source)
-        return _coconut_tail_call_of(Right)([r.x for r in _coconut_where_items_0])  #260 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(  #260 (line in Coconut source)
+            [r.x for r in _coconut_where_items_0])  #261 (line in Coconut source)
     return __coconut_none_coalesce_0__  #260 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_collect)  #258 (line in Coconut source)
 
 
-@_coconut_tco  #264 (line in Coconut source)
-def _in(place: str, result: Either) -> Either:  #264 (line in Coconut source)
-    if (isinstance)(result, Left):  #265 (line in Coconut source)
-        return _coconut_tail_call_of(Left)(f"{place}: {result.x}")  #265 (line in Coconut source)
-    return result  #265 (line in Coconut source)
+@_coconut_tco  #266 (line in Coconut source)
+def _in(place: str, result: Either) -> Either:  #266 (line in Coconut source)
+    if (isinstance)(result, Left):  #267 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"{place}: {result.x}")  #267 (line in Coconut source)
+    return result  #267 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in)  #264 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in)  #266 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #269 (line in Coconut source)
-    def toRecord(x: T.Any) -> T.List[str]:  #269 (line in Coconut source)
+if TYPE_CHECKING:  #271 (line in Coconut source)
+    def toRecord(x: T.Any) -> T.List[str]:  #271 (line in Coconut source)
         """
     toRecord :: ToRecord a => a -> Record
-    """  #269 (line in Coconut source)
+    """  #271 (line in Coconut source)
 
-        _coconut_case_x_9 = x  #274 (line in Coconut source)
-        if (defines)(_coconut_case_x_9, "__toRecord__"):  #274 (line in Coconut source)
-            return list(method(_coconut_case_x_9, "__toRecord__")())  #274 (line in Coconut source)
-        _coconut_case_item_8 = x  #275 (line in Coconut source)
-        _coconut_case_instance_2 = _coconut.instance_of(_abc.Iterable, _coconut.typing.cast(_abc.Iterable, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #275 (line in Coconut source)
-        if _coconut.bool():  #277 (line in Coconut source)
-            _coconut_case_x_10 = _coconut_sentinel  #275 (line in Coconut source)
-            assert _coconut.is_instance(_coconut_case_item_8, _coconut_case_instance_2)  #277 (line in Coconut source)
-            if not (isinstance)(_coconut_case_x_10, (str, bytes, bytearray, _abc.Mapping)):  #277 (line in Coconut source)
-                return list(map(toField, _coconut_case_x_10))  #278 (line in Coconut source)
-        _coconut_case_x_11 = _coconut_sentinel  #279 (line in Coconut source)
-        raise TypeError(f"no ToRecord instance for {type(_coconut_case_x_11).__name__}")  #280 (line in Coconut source)
+        _coconut_case_x_9 = x  #276 (line in Coconut source)
+        if (defines)(_coconut_case_x_9, "__toRecord__"):  #276 (line in Coconut source)
+            return list(method(_coconut_case_x_9, "__toRecord__")())  #276 (line in Coconut source)
+        _coconut_case_item_8 = x  #277 (line in Coconut source)
+        _coconut_case_instance_2 = _coconut.instance_of(_abc.Iterable, _coconut.typing.cast(_abc.Iterable, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #277 (line in Coconut source)
+        if _coconut.bool():  #279 (line in Coconut source)
+            _coconut_case_x_10 = _coconut_sentinel  #277 (line in Coconut source)
+            assert _coconut.is_instance(_coconut_case_item_8, _coconut_case_instance_2)  #279 (line in Coconut source)
+            if not (isinstance)(_coconut_case_x_10, (str, bytes, bytearray, _abc.Mapping)):  #279 (line in Coconut source)
+                return list(map(toField, _coconut_case_x_10))  #280 (line in Coconut source)
+        _coconut_case_x_11 = _coconut_sentinel  #281 (line in Coconut source)
+        raise TypeError(f"no ToRecord instance for {type(_coconut_case_x_11).__name__}")  #282 (line in Coconut source)
 
 
-else:  #269 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'T.List[str]'})  #269 (line in Coconut source)
-    def toRecord(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #269 (line in Coconut source)
+else:  #271 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'T.List[str]'})  #271 (line in Coconut source)
+    def toRecord(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #271 (line in Coconut source)
         """
     toRecord :: ToRecord a => a -> Record
-    """  #269 (line in Coconut source)
+    """  #271 (line in Coconut source)
 
-        _coconut_match_check_2 = False  # type: _coconut.bool  #269 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #269 (line in Coconut source)
+        _coconut_match_check_2 = False  # type: _coconut.bool  #271 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #271 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #269 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #269 (line in Coconut source)
-        if not _coconut_match_check_2:  #274 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #274 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #274 (line in Coconut source)
-                _coconut_match_temp_37 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #274 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_37  #274 (line in Coconut source)
-                if not _coconut_match_kwargs:  #274 (line in Coconut source)
-                    _coconut_match_check_2 = True  #274 (line in Coconut source)
-            if _coconut_match_check_2:  #274 (line in Coconut source)
-                x = _coconut_match_set_name_x  #274 (line in Coconut source)
-                if (defines)(x, "__toRecord__"):  #274 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #271 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #271 (line in Coconut source)
+        if not _coconut_match_check_2:  #276 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #276 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #276 (line in Coconut source)
+                _coconut_match_temp_37 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #276 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_37  #276 (line in Coconut source)
+                if not _coconut_match_kwargs:  #276 (line in Coconut source)
+                    _coconut_match_check_2 = True  #276 (line in Coconut source)
+            if _coconut_match_check_2:  #276 (line in Coconut source)
+                x = _coconut_match_set_name_x  #276 (line in Coconut source)
+                if (defines)(x, "__toRecord__"):  #276 (line in Coconut source)
 
-                    return list(method(x, "__toRecord__")())  #274 (line in Coconut source)
-                else:  #274 (line in Coconut source)
-                    _coconut_match_check_2 = False  #274 (line in Coconut source)
+                    return list(method(x, "__toRecord__")())  #276 (line in Coconut source)
+                else:  #276 (line in Coconut source)
+                    _coconut_match_check_2 = False  #276 (line in Coconut source)
 
-        if not _coconut_match_check_2:  #275 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #275 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #275 (line in Coconut source)
-                _coconut_match_temp_38 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #275 (line in Coconut source)
-                if (isinstance)(  #275 (line in Coconut source)
-                    _coconut_match_temp_38, _abc.Iterable):  #276 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_38  #275 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #275 (line in Coconut source)
-                        _coconut_match_check_2 = True  #275 (line in Coconut source)
-            if _coconut_match_check_2:  #275 (line in Coconut source)
-                x = _coconut_match_set_name_x  #275 (line in Coconut source)
-                if not (isinstance)(x, (str, bytes, bytearray, _abc.Mapping)):  #277 (line in Coconut source)
+        if not _coconut_match_check_2:  #277 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #277 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #277 (line in Coconut source)
+                _coconut_match_temp_38 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #277 (line in Coconut source)
+                if (isinstance)(  #277 (line in Coconut source)
+                    _coconut_match_temp_38, _abc.Iterable):  #278 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_38  #277 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #277 (line in Coconut source)
+                        _coconut_match_check_2 = True  #277 (line in Coconut source)
+            if _coconut_match_check_2:  #277 (line in Coconut source)
+                x = _coconut_match_set_name_x  #277 (line in Coconut source)
+                if not (isinstance)(x, (str, bytes, bytearray, _abc.Mapping)):  #279 (line in Coconut source)
 
-                    return list(map(toField, x))  #278 (line in Coconut source)
-                else:  #277 (line in Coconut source)
-                    _coconut_match_check_2 = False  #275 (line in Coconut source)
+                    return list(map(toField, x))  #280 (line in Coconut source)
+                else:  #279 (line in Coconut source)
+                    _coconut_match_check_2 = False  #277 (line in Coconut source)
 
-        if not _coconut_match_check_2:  #279 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #279 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #279 (line in Coconut source)
-                _coconut_match_temp_39 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #279 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_39  #279 (line in Coconut source)
-                if not _coconut_match_kwargs:  #279 (line in Coconut source)
-                    _coconut_match_check_2 = True  #279 (line in Coconut source)
-            if _coconut_match_check_2:  #279 (line in Coconut source)
-                x = _coconut_match_set_name_x  #279 (line in Coconut source)
+        if not _coconut_match_check_2:  #281 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #281 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #281 (line in Coconut source)
+                _coconut_match_temp_39 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #281 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_39  #281 (line in Coconut source)
+                if not _coconut_match_kwargs:  #281 (line in Coconut source)
+                    _coconut_match_check_2 = True  #281 (line in Coconut source)
+            if _coconut_match_check_2:  #281 (line in Coconut source)
+                x = _coconut_match_set_name_x  #281 (line in Coconut source)
 
-                raise TypeError(f"no ToRecord instance for {type(x).__name__}")  #280 (line in Coconut source)
-
-
-
-        if _coconut_match_check_2 is False:  #269 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def toRecord:', _coconut_match_args, _coconut_match_kwargs)  #269 (line in Coconut source)
+                raise TypeError(f"no ToRecord instance for {type(x).__name__}")  #282 (line in Coconut source)
 
 
 
+        if _coconut_match_check_2 is False:  #271 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def toRecord', _coconut_match_args, _coconut_match_kwargs)  #271 (line in Coconut source)
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #283 (line in Coconut source)
 
-@_coconut_tco  #283 (line in Coconut source)
-def parseRecord(tp: TypeForm[_coconut_typevar_A_2], rec: Record) -> Either[str, _coconut_typevar_A_2]:  #283 (line in Coconut source)
+
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #285 (line in Coconut source)
+
+@_coconut_tco  #288 (line in Coconut source)
+def parseRecord(tp: TypeForm[_coconut_typevar_A_2], rec: Record) -> Either[str, _coconut_typevar_A_2]:  #285 (line in Coconut source)
     """
     parseRecord :: FromRecord a => Record -> Parser a
-    """  #286 (line in Coconut source)
-    _coconut_where_origin_1, _coconut_where_args_1 = type_parts(tp)  #288 (line in Coconut source)
+    """  #288 (line in Coconut source)
+    _coconut_where_origin_1, _coconut_where_args_1 = type_parts(tp)  #290 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_parse_record)(_coconut_where_origin_1, _coconut_where_args_1, rec)  #287 (line in Coconut source)
+    return _coconut_tail_call_of(_parse_record)(_coconut_where_origin_1, _coconut_where_args_1, rec)  #289 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseRecord)  #283 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseRecord)  #285 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #291 (line in Coconut source)
-    @_coconut_tco  #291 (line in Coconut source)
-    def _parse_record(origin: T.Any, args: T.Tuple[T.Any, ...], rec: Record) -> Either[str, T.Any]:  #291 (line in Coconut source)
+if TYPE_CHECKING:  #293 (line in Coconut source)
+    @_coconut_tco  #293 (line in Coconut source)
+    def _parse_record(origin: T.Any, args: T.Tuple[T.Any, ...], rec: Record) -> Either[str, T.Any]:  #293 (line in Coconut source)
 
-        _coconut_case_origin_8 = origin  #293 (line in Coconut source)
-        if (defines)(_coconut_case_origin_8, "__parseRecord__"):  #296 (line in Coconut source)
-            return method(_coconut_case_origin_8, "__parseRecord__")(rec, *args)  #297 (line in Coconut source)
-        _coconut_case_origin_9 = _coconut_sentinel  #298 (line in Coconut source)
-        if _coconut_case_origin_9 is T.Any or _coconut_case_origin_9 is object:  #298 (line in Coconut source)
-            return Right(list(rec))  #298 (line in Coconut source)
-        _coconut_case_item_9 = origin  #299 (line in Coconut source)
-        _coconut_case_item_10 = args  #299 (line in Coconut source)
-        if _coconut.bool():  #299 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_10, _coconut.abc.Sequence)  #299 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_10) == 2  #299 (line in Coconut source)
-            _coconut_case_item_11 = _coconut_case_item_10[1]  # pyright: ignore[reportGeneralTypeIssues]  #299 (line in Coconut source)
-            tp = _coconut_case_item_10[0]  # pyright: ignore[reportGeneralTypeIssues]  #299 (line in Coconut source)
-            return (fmap)(tuple, _parse_fields([tp,] * len(rec), rec))  #299 (line in Coconut source)
-        _coconut_case_item_12 = origin  #300 (line in Coconut source)
-        _coconut_case_item_13 = args  #300 (line in Coconut source)
-        if _coconut.bool():  #300 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_13, _coconut.abc.Sequence)  #300 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_13) == 0  #300 (line in Coconut source)
-            return Right(tuple(rec))  #300 (line in Coconut source)
-        _coconut_case_item_14 = origin  #301 (line in Coconut source)
+        _coconut_case_origin_8 = origin  #295 (line in Coconut source)
+        if (defines)(_coconut_case_origin_8, "__parseRecord__"):  #298 (line in Coconut source)
+            return method(_coconut_case_origin_8, "__parseRecord__")(rec, *args)  #299 (line in Coconut source)
+        _coconut_case_origin_9 = _coconut_sentinel  #300 (line in Coconut source)
+        if _coconut_case_origin_9 is T.Any or _coconut_case_origin_9 is object:  #300 (line in Coconut source)
+            return Right(list(rec))  #300 (line in Coconut source)
+        _coconut_case_item_9 = origin  #301 (line in Coconut source)
+        _coconut_case_item_10 = args  #301 (line in Coconut source)
         if _coconut.bool():  #301 (line in Coconut source)
-            return (fmap)(tuple, _parse_exactly("a tuple", list(args), rec))  #301 (line in Coconut source)
-        _coconut_case_origin_10 = _coconut_sentinel  #302 (line in Coconut source)
-        if _coconut_case_origin_10 in (list, _abc.Sequence, _abc.Iterable):  #305 (line in Coconut source)
-            return _parse_fields([_arg(args),] * len(rec), rec)  #306 (line in Coconut source)
-        _coconut_case_origin_11 = _coconut_sentinel  #307 (line in Coconut source)
-        if (hasattr)(_coconut_case_origin_11, "_fields"):  #307 (line in Coconut source)
-            return ((fmap)(lambda fields: _coconut_case_origin_11(*fields),  #309 (line in Coconut source)
-                _parse_exactly(_coconut_case_origin_11.__name__, _types(_coconut_case_origin_11, args), rec)))  #308 (line in Coconut source)
-        _coconut_case_origin_12 = _coconut_sentinel  #311 (line in Coconut source)
-        raise TypeError(f"no FromRecord instance for {_type_name(_coconut_case_origin_12)}")  #312 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_10, _coconut.abc.Sequence)  #301 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_10) == 2  #301 (line in Coconut source)
+            _coconut_case_item_11 = _coconut_case_item_10[1]  # pyright: ignore[reportGeneralTypeIssues]  #301 (line in Coconut source)
+            tp = _coconut_case_item_10[0]  # pyright: ignore[reportGeneralTypeIssues]  #301 (line in Coconut source)
+            return (fmap)(tuple, _parse_fields([tp,] * len(rec), rec))  #301 (line in Coconut source)
+        _coconut_case_item_12 = origin  #302 (line in Coconut source)
+        _coconut_case_item_13 = args  #302 (line in Coconut source)
+        if _coconut.bool():  #302 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_13, _coconut.abc.Sequence)  #302 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_13) == 0  #302 (line in Coconut source)
+            return Right(tuple(rec))  #302 (line in Coconut source)
+        _coconut_case_item_14 = origin  #303 (line in Coconut source)
+        if _coconut.bool():  #303 (line in Coconut source)
+            _coconut_case_args_3 = _coconut_sentinel  #303 (line in Coconut source)
+            return (fmap)(tuple, _parse_exactly("a tuple", list(_coconut_case_args_3), rec))  #303 (line in Coconut source)
+        _coconut_case_origin_10 = _coconut_case_args_4 = _coconut_sentinel  #304 (line in Coconut source)
+        if _coconut_case_origin_10 in (list, _abc.Sequence, _abc.Iterable):  #307 (line in Coconut source)
+            return _parse_fields([_arg(_coconut_case_args_4),] * len(rec), rec)  #308 (line in Coconut source)
+        _coconut_case_origin_11 = _coconut_case_args_5 = _coconut_sentinel  #309 (line in Coconut source)
+        if (hasattr)(_coconut_case_origin_11, "_fields"):  #309 (line in Coconut source)
+            return ((fmap)(lambda fields: _coconut_case_origin_11(*fields),  #311 (line in Coconut source)
+                _parse_exactly(_coconut_case_origin_11.__name__, _types(_coconut_case_origin_11, _coconut_case_args_5), rec)))  #310 (line in Coconut source)
+        _coconut_case_origin_12 = _coconut_sentinel  #313 (line in Coconut source)
+        raise TypeError(f"no FromRecord instance for {_type_name(_coconut_case_origin_12)}")  #314 (line in Coconut source)
 
 
-else:  #291 (line in Coconut source)
-    @_coconut_tco  #291 (line in Coconut source)
-    @_coconut_match_params('0 origin, args, rec', {"origin": 'T.Any', "args": 'T.Tuple[T.Any, ...]', "rec": 'Record', "return": 'Either[str, T.Any]'})  #292 (line in Coconut source)
-    def _parse_record(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #291 (line in Coconut source)
+else:  #293 (line in Coconut source)
+    @_coconut_tco  #293 (line in Coconut source)
+    @_coconut_match_params('0 origin, args, rec', {"origin": 'T.Any', "args": 'T.Tuple[T.Any, ...]', "rec": 'Record', "return": 'Either[str, T.Any]'})  #293 (line in Coconut source)
+    def _parse_record(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #293 (line in Coconut source)
 
-        _coconut_match_check_3 = False  # type: _coconut.bool  #291 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #291 (line in Coconut source)
+        _coconut_match_check_3 = False  # type: _coconut.bool  #293 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #293 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #291 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #291 (line in Coconut source)
-        if not _coconut_match_check_3:  #293 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #293 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("origin" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("args" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #293 (line in Coconut source)
-                _coconut_match_temp_40 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("origin")  #293 (line in Coconut source)
-                _coconut_match_temp_41 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("args")  #293 (line in Coconut source)
-                _coconut_match_temp_42 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #293 (line in Coconut source)
-                _coconut_match_set_name_origin = _coconut_match_temp_40  #293 (line in Coconut source)
-                _coconut_match_set_name_args = _coconut_match_temp_41  #293 (line in Coconut source)
-                _coconut_match_set_name_rec = _coconut_match_temp_42  #293 (line in Coconut source)
-                if not _coconut_match_kwargs:  #293 (line in Coconut source)
-                    _coconut_match_check_3 = True  #293 (line in Coconut source)
-            if _coconut_match_check_3:  #293 (line in Coconut source)
-                origin = _coconut_match_set_name_origin  #293 (line in Coconut source)
-                args = _coconut_match_set_name_args  #293 (line in Coconut source)
-                rec = _coconut_match_set_name_rec  #293 (line in Coconut source)
-                if (defines)(origin, "__parseRecord__"):  #296 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #293 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #293 (line in Coconut source)
+        if not _coconut_match_check_3:  #295 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #295 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("origin" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("args" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #295 (line in Coconut source)
+                _coconut_match_temp_40 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("origin")  #295 (line in Coconut source)
+                _coconut_match_temp_41 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("args")  #295 (line in Coconut source)
+                _coconut_match_temp_42 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #295 (line in Coconut source)
+                _coconut_match_set_name_origin = _coconut_match_temp_40  #295 (line in Coconut source)
+                _coconut_match_set_name_args = _coconut_match_temp_41  #295 (line in Coconut source)
+                _coconut_match_set_name_rec = _coconut_match_temp_42  #295 (line in Coconut source)
+                if not _coconut_match_kwargs:  #295 (line in Coconut source)
+                    _coconut_match_check_3 = True  #295 (line in Coconut source)
+            if _coconut_match_check_3:  #295 (line in Coconut source)
+                origin = _coconut_match_set_name_origin  #295 (line in Coconut source)
+                args = _coconut_match_set_name_args  #295 (line in Coconut source)
+                rec = _coconut_match_set_name_rec  #295 (line in Coconut source)
+                if (defines)(origin, "__parseRecord__"):  #298 (line in Coconut source)
 
-                    return _coconut_tail_call_of(method(origin, "__parseRecord__"))(rec, *args)  #297 (line in Coconut source)
-                else:  #296 (line in Coconut source)
-                    _coconut_match_check_3 = False  #293 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #298 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #298 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("origin" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #298 (line in Coconut source)
-                _coconut_match_set_name_origin = _coconut_match_args[0]  #298 (line in Coconut source)
-                _coconut_match_temp_43 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #298 (line in Coconut source)
-                _coconut_match_set_name_rec = _coconut_match_temp_43  #298 (line in Coconut source)
-                if not _coconut_match_kwargs:  #298 (line in Coconut source)
-                    _coconut_match_check_3 = True  #298 (line in Coconut source)
-            if _coconut_match_check_3:  #298 (line in Coconut source)
-                origin = _coconut_match_set_name_origin  #298 (line in Coconut source)
-                rec = _coconut_match_set_name_rec  #298 (line in Coconut source)
-                if origin is T.Any or origin is object:  #298 (line in Coconut source)
-
-                    return _coconut_tail_call_of(Right)(list(rec))  #298 (line in Coconut source)
+                    return _coconut_tail_call_of(method(origin, "__parseRecord__"))(rec, *args)  #299 (line in Coconut source)
                 else:  #298 (line in Coconut source)
-                    _coconut_match_check_3 = False  #298 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #299 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #299 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #299 (line in Coconut source)
-                if _coconut_match_args[0] == tuple:  #299 (line in Coconut source)
-                    _coconut_match_temp_44 = _coconut_match_args[1]  #299 (line in Coconut source)
-                    _coconut_match_temp_45 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #299 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_44, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_44, _coconut.list) or _coconut.isinstance(_coconut_match_temp_44, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_44) == 2):  #299 (line in Coconut source)
-                        _coconut_match_set_name_tp = _coconut_match_temp_44[0]  #299 (line in Coconut source)
-                        _coconut_match_set_name_rec = _coconut_match_temp_45  #299 (line in Coconut source)
-                        if _coconut_match_temp_44[1] == ...:  #299 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #299 (line in Coconut source)
-                                _coconut_match_check_3 = True  #299 (line in Coconut source)
-            if _coconut_match_check_3:  #299 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #299 (line in Coconut source)
-                rec = _coconut_match_set_name_rec  #299 (line in Coconut source)
-                if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_44, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_44, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_44, _coconut.str_like_types)):  #299 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _parse_record:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #299 (line in Coconut source)
-
-                return _coconut_tail_call_of((fmap))(tuple, _parse_fields([tp,] * len(rec), rec))  #299 (line in Coconut source)
+                    _coconut_match_check_3 = False  #295 (line in Coconut source)
 
         if not _coconut_match_check_3:  #300 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #300 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #300 (line in Coconut source)
-                if _coconut_match_args[0] == tuple:  #300 (line in Coconut source)
-                    _coconut_match_temp_46 = _coconut_match_args[1]  #300 (line in Coconut source)
-                    _coconut_match_temp_47 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #300 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_46, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_46, _coconut.list) or _coconut.isinstance(_coconut_match_temp_46, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_46) == 0):  #300 (line in Coconut source)
-                        _coconut_match_set_name_rec = _coconut_match_temp_47  #300 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #300 (line in Coconut source)
-                            _coconut_match_check_3 = True  #300 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("origin" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #300 (line in Coconut source)
+                _coconut_match_set_name_origin = _coconut_match_args[0]  #300 (line in Coconut source)
+                _coconut_match_temp_43 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #300 (line in Coconut source)
+                _coconut_match_set_name_rec = _coconut_match_temp_43  #300 (line in Coconut source)
+                if not _coconut_match_kwargs:  #300 (line in Coconut source)
+                    _coconut_match_check_3 = True  #300 (line in Coconut source)
             if _coconut_match_check_3:  #300 (line in Coconut source)
+                origin = _coconut_match_set_name_origin  #300 (line in Coconut source)
                 rec = _coconut_match_set_name_rec  #300 (line in Coconut source)
-                if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_46, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_46, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_46, _coconut.str_like_types)):  #300 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _parse_record:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #300 (line in Coconut source)
+                if origin is T.Any or origin is object:  #300 (line in Coconut source)
 
-                return _coconut_tail_call_of(Right)(tuple(rec))  #300 (line in Coconut source)
+                    return _coconut_tail_call_of(Right)(list(rec))  #300 (line in Coconut source)
+                else:  #300 (line in Coconut source)
+                    _coconut_match_check_3 = False  #300 (line in Coconut source)
 
         if not _coconut_match_check_3:  #301 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #301 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("args" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #301 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #301 (line in Coconut source)
                 if _coconut_match_args[0] == tuple:  #301 (line in Coconut source)
-                    _coconut_match_temp_48 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("args")  #301 (line in Coconut source)
-                    _coconut_match_temp_49 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #301 (line in Coconut source)
-                    _coconut_match_set_name_args = _coconut_match_temp_48  #301 (line in Coconut source)
-                    _coconut_match_set_name_rec = _coconut_match_temp_49  #301 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #301 (line in Coconut source)
-                        _coconut_match_check_3 = True  #301 (line in Coconut source)
+                    _coconut_match_temp_44 = _coconut_match_args[1]  #301 (line in Coconut source)
+                    _coconut_match_temp_45 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #301 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_44, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_44, _coconut.list) or _coconut.isinstance(_coconut_match_temp_44, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_44) == 2):  #301 (line in Coconut source)
+                        _coconut_match_set_name_tp = _coconut_match_temp_44[0]  #301 (line in Coconut source)
+                        _coconut_match_set_name_rec = _coconut_match_temp_45  #301 (line in Coconut source)
+                        if _coconut_match_temp_44[1] == ...:  #301 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #301 (line in Coconut source)
+                                _coconut_match_check_3 = True  #301 (line in Coconut source)
             if _coconut_match_check_3:  #301 (line in Coconut source)
-                args = _coconut_match_set_name_args  #301 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #301 (line in Coconut source)
                 rec = _coconut_match_set_name_rec  #301 (line in Coconut source)
+                if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_44, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_44, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_44, _coconut.str_like_types)):  #301 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _parse_record\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #301 (line in Coconut source)
 
-                return _coconut_tail_call_of((fmap))(tuple, _parse_exactly("a tuple", list(args), rec))  #301 (line in Coconut source)
+                return _coconut_tail_call_of((fmap))(tuple, _parse_fields([tp,] * len(rec), rec))  #301 (line in Coconut source)
 
         if not _coconut_match_check_3:  #302 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #302 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("origin" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("args" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #302 (line in Coconut source)
-                _coconut_match_temp_50 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("origin")  #302 (line in Coconut source)
-                _coconut_match_temp_51 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("args")  #302 (line in Coconut source)
-                _coconut_match_temp_52 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #302 (line in Coconut source)
-                _coconut_match_set_name_origin = _coconut_match_temp_50  #302 (line in Coconut source)
-                _coconut_match_set_name_args = _coconut_match_temp_51  #302 (line in Coconut source)
-                _coconut_match_set_name_rec = _coconut_match_temp_52  #302 (line in Coconut source)
-                if not _coconut_match_kwargs:  #302 (line in Coconut source)
-                    _coconut_match_check_3 = True  #302 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #302 (line in Coconut source)
+                if _coconut_match_args[0] == tuple:  #302 (line in Coconut source)
+                    _coconut_match_temp_46 = _coconut_match_args[1]  #302 (line in Coconut source)
+                    _coconut_match_temp_47 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #302 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_46, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_46, _coconut.list) or _coconut.isinstance(_coconut_match_temp_46, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_46) == 0):  #302 (line in Coconut source)
+                        _coconut_match_set_name_rec = _coconut_match_temp_47  #302 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #302 (line in Coconut source)
+                            _coconut_match_check_3 = True  #302 (line in Coconut source)
             if _coconut_match_check_3:  #302 (line in Coconut source)
-                origin = _coconut_match_set_name_origin  #302 (line in Coconut source)
-                args = _coconut_match_set_name_args  #302 (line in Coconut source)
                 rec = _coconut_match_set_name_rec  #302 (line in Coconut source)
-                if origin in (list, _abc.Sequence, _abc.Iterable):  #305 (line in Coconut source)
+                if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_46, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_46, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_46, _coconut.str_like_types)):  #302 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _parse_record\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #302 (line in Coconut source)
 
-                    return _coconut_tail_call_of(_parse_fields)([_arg(args),] * len(rec), rec)  #306 (line in Coconut source)
-                else:  #305 (line in Coconut source)
-                    _coconut_match_check_3 = False  #302 (line in Coconut source)
+                return _coconut_tail_call_of(Right)(tuple(rec))  #302 (line in Coconut source)
 
-        if not _coconut_match_check_3:  #307 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #307 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("origin" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("args" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #307 (line in Coconut source)
-                _coconut_match_temp_53 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("origin")  #307 (line in Coconut source)
-                _coconut_match_temp_54 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("args")  #307 (line in Coconut source)
-                _coconut_match_temp_55 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #307 (line in Coconut source)
-                _coconut_match_set_name_origin = _coconut_match_temp_53  #307 (line in Coconut source)
-                _coconut_match_set_name_args = _coconut_match_temp_54  #307 (line in Coconut source)
-                _coconut_match_set_name_rec = _coconut_match_temp_55  #307 (line in Coconut source)
-                if not _coconut_match_kwargs:  #307 (line in Coconut source)
-                    _coconut_match_check_3 = True  #307 (line in Coconut source)
-            if _coconut_match_check_3:  #307 (line in Coconut source)
-                origin = _coconut_match_set_name_origin  #307 (line in Coconut source)
-                args = _coconut_match_set_name_args  #307 (line in Coconut source)
-                rec = _coconut_match_set_name_rec  #307 (line in Coconut source)
-                if (hasattr)(origin, "_fields"):  #307 (line in Coconut source)
+        if not _coconut_match_check_3:  #303 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #303 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("args" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #303 (line in Coconut source)
+                if _coconut_match_args[0] == tuple:  #303 (line in Coconut source)
+                    _coconut_match_temp_48 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("args")  #303 (line in Coconut source)
+                    _coconut_match_temp_49 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #303 (line in Coconut source)
+                    _coconut_match_set_name_args = _coconut_match_temp_48  #303 (line in Coconut source)
+                    _coconut_match_set_name_rec = _coconut_match_temp_49  #303 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #303 (line in Coconut source)
+                        _coconut_match_check_3 = True  #303 (line in Coconut source)
+            if _coconut_match_check_3:  #303 (line in Coconut source)
+                args = _coconut_match_set_name_args  #303 (line in Coconut source)
+                rec = _coconut_match_set_name_rec  #303 (line in Coconut source)
 
-                    return _coconut_tail_call_of((fmap))(lambda fields: origin(*fields),  #309 (line in Coconut source)
-                        _parse_exactly(origin.__name__, _types(origin, args), rec))  #308 (line in Coconut source)
+                return _coconut_tail_call_of((fmap))(tuple, _parse_exactly("a tuple", list(args), rec))  #303 (line in Coconut source)
+
+        if not _coconut_match_check_3:  #304 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #304 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("origin" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("args" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #304 (line in Coconut source)
+                _coconut_match_temp_50 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("origin")  #304 (line in Coconut source)
+                _coconut_match_temp_51 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("args")  #304 (line in Coconut source)
+                _coconut_match_temp_52 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #304 (line in Coconut source)
+                _coconut_match_set_name_origin = _coconut_match_temp_50  #304 (line in Coconut source)
+                _coconut_match_set_name_args = _coconut_match_temp_51  #304 (line in Coconut source)
+                _coconut_match_set_name_rec = _coconut_match_temp_52  #304 (line in Coconut source)
+                if not _coconut_match_kwargs:  #304 (line in Coconut source)
+                    _coconut_match_check_3 = True  #304 (line in Coconut source)
+            if _coconut_match_check_3:  #304 (line in Coconut source)
+                origin = _coconut_match_set_name_origin  #304 (line in Coconut source)
+                args = _coconut_match_set_name_args  #304 (line in Coconut source)
+                rec = _coconut_match_set_name_rec  #304 (line in Coconut source)
+                if origin in (list, _abc.Sequence, _abc.Iterable):  #307 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_parse_fields)([_arg(args),] * len(rec), rec)  #308 (line in Coconut source)
                 else:  #307 (line in Coconut source)
-                    _coconut_match_check_3 = False  #307 (line in Coconut source)
+                    _coconut_match_check_3 = False  #304 (line in Coconut source)
 
-        if not _coconut_match_check_3:  #311 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #311 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("origin" not in _coconut_match_kwargs):  #311 (line in Coconut source)
-                _coconut_match_set_name_origin = _coconut_match_args[0]  #311 (line in Coconut source)
-                if not _coconut_match_kwargs:  #311 (line in Coconut source)
-                    _coconut_match_check_3 = True  #311 (line in Coconut source)
-            if _coconut_match_check_3:  #311 (line in Coconut source)
-                origin = _coconut_match_set_name_origin  #311 (line in Coconut source)
+        if not _coconut_match_check_3:  #309 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #309 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("origin" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("args" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #309 (line in Coconut source)
+                _coconut_match_temp_53 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("origin")  #309 (line in Coconut source)
+                _coconut_match_temp_54 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("args")  #309 (line in Coconut source)
+                _coconut_match_temp_55 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #309 (line in Coconut source)
+                _coconut_match_set_name_origin = _coconut_match_temp_53  #309 (line in Coconut source)
+                _coconut_match_set_name_args = _coconut_match_temp_54  #309 (line in Coconut source)
+                _coconut_match_set_name_rec = _coconut_match_temp_55  #309 (line in Coconut source)
+                if not _coconut_match_kwargs:  #309 (line in Coconut source)
+                    _coconut_match_check_3 = True  #309 (line in Coconut source)
+            if _coconut_match_check_3:  #309 (line in Coconut source)
+                origin = _coconut_match_set_name_origin  #309 (line in Coconut source)
+                args = _coconut_match_set_name_args  #309 (line in Coconut source)
+                rec = _coconut_match_set_name_rec  #309 (line in Coconut source)
+                if (hasattr)(origin, "_fields"):  #309 (line in Coconut source)
 
-                raise TypeError(f"no FromRecord instance for {_type_name(origin)}")  #312 (line in Coconut source)
+                    return _coconut_tail_call_of((fmap))(lambda fields: origin(*fields),  #311 (line in Coconut source)
+                        _parse_exactly(origin.__name__, _types(origin, args), rec))  #310 (line in Coconut source)
+                else:  #309 (line in Coconut source)
+                    _coconut_match_check_3 = False  #309 (line in Coconut source)
 
+        if not _coconut_match_check_3:  #313 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #313 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("origin" not in _coconut_match_kwargs):  #313 (line in Coconut source)
+                _coconut_match_set_name_origin = _coconut_match_args[0]  #313 (line in Coconut source)
+                if not _coconut_match_kwargs:  #313 (line in Coconut source)
+                    _coconut_match_check_3 = True  #313 (line in Coconut source)
+            if _coconut_match_check_3:  #313 (line in Coconut source)
+                origin = _coconut_match_set_name_origin  #313 (line in Coconut source)
 
-
-        if _coconut_match_check_3 is False:  #291 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _parse_record:', _coconut_match_args, _coconut_match_kwargs)  #291 (line in Coconut source)
-
-
-
-
-@_coconut_tco  #315 (line in Coconut source)
-def _parse_exactly(name: str, tps: T.List[T.Any], rec: Record) -> Either:  #315 (line in Coconut source)
-    if len(tps) == len(rec):  #317 (line in Coconut source)
-        return _coconut_tail_call_of(_parse_fields)(tps, rec)  #317 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(  #318 (line in Coconut source)
-            f"cannot unpack {len(rec)} fields into {name} (which has {len(tps)}): {list(rec)!r}")  #319 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_exactly)  #315 (line in Coconut source)
-
-
-@_coconut_tco  #324 (line in Coconut source)
-def _parse_fields(tps: T.List[T.Any], rec: Record) -> Either:  #324 (line in Coconut source)
-    return _coconut_tail_call_of(_collect)(  #325 (line in Coconut source)
-        (_in(f"field {i}", parseField(tp, s))  #326 (line in Coconut source)
-        for i, (tp, s) in enumerate(zip(tps, rec), 1)))  #327 (line in Coconut source)
+                raise TypeError(f"no FromRecord instance for {_type_name(origin)}")  #314 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_fields)  #324 (line in Coconut source)
+
+        if _coconut_match_check_3 is False:  #293 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _parse_record', _coconut_match_args, _coconut_match_kwargs)  #293 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #331 (line in Coconut source)
-    @_coconut_tco  #331 (line in Coconut source)
-    def toNamedRecord(x: T.Any) -> NamedRecord:  #331 (line in Coconut source)
+
+
+@_coconut_tco  #317 (line in Coconut source)
+def _parse_exactly(name: str, tps: T.List[T.Any], rec: Record) -> Either:  #317 (line in Coconut source)
+    if len(tps) == len(rec):  #319 (line in Coconut source)
+        return _coconut_tail_call_of(_parse_fields)(tps, rec)  #319 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(  #320 (line in Coconut source)
+            f"cannot unpack {len(rec)} fields into {name} (which has {len(tps)}): {list(rec)!r}")  #321 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_exactly)  #317 (line in Coconut source)
+
+
+@_coconut_tco  #326 (line in Coconut source)
+def _parse_fields(tps: T.List[T.Any], rec: Record) -> Either:  #326 (line in Coconut source)
+    return _coconut_tail_call_of(_collect)(  #327 (line in Coconut source)
+        (_in(f"field {i}", parseField(tp, s))  #328 (line in Coconut source)
+        for i, (tp, s) in enumerate(zip(tps, rec), 1)))  #329 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_fields)  #326 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #333 (line in Coconut source)
+    @_coconut_tco  #333 (line in Coconut source)
+    def toNamedRecord(x: T.Any) -> NamedRecord:  #333 (line in Coconut source)
         """
     toNamedRecord :: ToNamedRecord a => a -> NamedRecord
-    """  #331 (line in Coconut source)
+    """  #333 (line in Coconut source)
 
-        _coconut_case_x_12 = x  #336 (line in Coconut source)
-        if (defines)(_coconut_case_x_12, "__toNamedRecord__"):  #336 (line in Coconut source)
-            return method(_coconut_case_x_12, "__toNamedRecord__")()  #336 (line in Coconut source)
-        _coconut_case_instance_3 = _coconut.instance_of(_abc.Mapping, _coconut.typing.cast(_abc.Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #337 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_3):  #338 (line in Coconut source)
-            _coconut_case_x_13 = _coconut_sentinel  #337 (line in Coconut source)
-            return {toField(key): toField(val) for key, val in _coconut_case_x_13.items()}  #338 (line in Coconut source)
-        _coconut_case_x_14 = _coconut_sentinel  #340 (line in Coconut source)
-        if (hasattr)(_coconut_case_x_14, "_fields"):  #340 (line in Coconut source)
-            return genericToNamedRecord(defaultOptions, _coconut_case_x_14)  #340 (line in Coconut source)
-        _coconut_case_x_15 = _coconut_sentinel  #341 (line in Coconut source)
-        raise TypeError(f"no ToNamedRecord instance for {type(_coconut_case_x_15).__name__}")  #342 (line in Coconut source)
+        _coconut_case_x_12 = x  #338 (line in Coconut source)
+        if (defines)(_coconut_case_x_12, "__toNamedRecord__"):  #338 (line in Coconut source)
+            return method(_coconut_case_x_12, "__toNamedRecord__")()  #338 (line in Coconut source)
+        _coconut_case_instance_3 = _coconut.instance_of(_abc.Mapping, _coconut.typing.cast(_abc.Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #339 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_3):  #340 (line in Coconut source)
+            _coconut_case_x_13 = _coconut_sentinel  #339 (line in Coconut source)
+            return {toField(key): toField(val) for key, val in _coconut_case_x_13.items()}  #340 (line in Coconut source)
+        _coconut_case_x_14 = _coconut_sentinel  #342 (line in Coconut source)
+        if (hasattr)(_coconut_case_x_14, "_fields"):  #342 (line in Coconut source)
+            return genericToNamedRecord(defaultOptions, _coconut_case_x_14)  #342 (line in Coconut source)
+        _coconut_case_x_15 = _coconut_sentinel  #343 (line in Coconut source)
+        raise TypeError(f"no ToNamedRecord instance for {type(_coconut_case_x_15).__name__}")  #344 (line in Coconut source)
 
 
-else:  #331 (line in Coconut source)
-    @_coconut_tco  #331 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'NamedRecord'})  #334 (line in Coconut source)
-    def toNamedRecord(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #331 (line in Coconut source)
+else:  #333 (line in Coconut source)
+    @_coconut_tco  #333 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'NamedRecord'})  #333 (line in Coconut source)
+    def toNamedRecord(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #333 (line in Coconut source)
         """
     toNamedRecord :: ToNamedRecord a => a -> NamedRecord
-    """  #331 (line in Coconut source)
+    """  #333 (line in Coconut source)
 
-        _coconut_match_check_4 = False  # type: _coconut.bool  #331 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #331 (line in Coconut source)
+        _coconut_match_check_4 = False  # type: _coconut.bool  #333 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #333 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #331 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #331 (line in Coconut source)
-        if not _coconut_match_check_4:  #336 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #336 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #336 (line in Coconut source)
-                _coconut_match_temp_56 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #336 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_56  #336 (line in Coconut source)
-                if not _coconut_match_kwargs:  #336 (line in Coconut source)
-                    _coconut_match_check_4 = True  #336 (line in Coconut source)
-            if _coconut_match_check_4:  #336 (line in Coconut source)
-                x = _coconut_match_set_name_x  #336 (line in Coconut source)
-                if (defines)(x, "__toNamedRecord__"):  #336 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #333 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #333 (line in Coconut source)
+        if not _coconut_match_check_4:  #338 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #338 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #338 (line in Coconut source)
+                _coconut_match_temp_56 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #338 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_56  #338 (line in Coconut source)
+                if not _coconut_match_kwargs:  #338 (line in Coconut source)
+                    _coconut_match_check_4 = True  #338 (line in Coconut source)
+            if _coconut_match_check_4:  #338 (line in Coconut source)
+                x = _coconut_match_set_name_x  #338 (line in Coconut source)
+                if (defines)(x, "__toNamedRecord__"):  #338 (line in Coconut source)
 
-                    return _coconut_tail_call_of(method(x, "__toNamedRecord__"))()  #336 (line in Coconut source)
-                else:  #336 (line in Coconut source)
-                    _coconut_match_check_4 = False  #336 (line in Coconut source)
+                    return _coconut_tail_call_of(method(x, "__toNamedRecord__"))()  #338 (line in Coconut source)
+                else:  #338 (line in Coconut source)
+                    _coconut_match_check_4 = False  #338 (line in Coconut source)
 
-        if not _coconut_match_check_4:  #337 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #337 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #337 (line in Coconut source)
-                _coconut_match_temp_57 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #337 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_57, _abc.Mapping):  #337 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_57  #337 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #337 (line in Coconut source)
-                        _coconut_match_check_4 = True  #337 (line in Coconut source)
-            if _coconut_match_check_4:  #337 (line in Coconut source)
-                x = _coconut_match_set_name_x  #337 (line in Coconut source)
+        if not _coconut_match_check_4:  #339 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #339 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #339 (line in Coconut source)
+                _coconut_match_temp_57 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #339 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_57, _abc.Mapping):  #339 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_57  #339 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #339 (line in Coconut source)
+                        _coconut_match_check_4 = True  #339 (line in Coconut source)
+            if _coconut_match_check_4:  #339 (line in Coconut source)
+                x = _coconut_match_set_name_x  #339 (line in Coconut source)
 
-                return {toField(key): toField(val) for key, val in x.items()}  #338 (line in Coconut source)
+                return {toField(key): toField(val) for key, val in x.items()}  #340 (line in Coconut source)
 
-        if not _coconut_match_check_4:  #340 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #340 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #340 (line in Coconut source)
-                _coconut_match_temp_58 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #340 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_58  #340 (line in Coconut source)
-                if not _coconut_match_kwargs:  #340 (line in Coconut source)
-                    _coconut_match_check_4 = True  #340 (line in Coconut source)
-            if _coconut_match_check_4:  #340 (line in Coconut source)
-                x = _coconut_match_set_name_x  #340 (line in Coconut source)
-                if (hasattr)(x, "_fields"):  #340 (line in Coconut source)
+        if not _coconut_match_check_4:  #342 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #342 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #342 (line in Coconut source)
+                _coconut_match_temp_58 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #342 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_58  #342 (line in Coconut source)
+                if not _coconut_match_kwargs:  #342 (line in Coconut source)
+                    _coconut_match_check_4 = True  #342 (line in Coconut source)
+            if _coconut_match_check_4:  #342 (line in Coconut source)
+                x = _coconut_match_set_name_x  #342 (line in Coconut source)
+                if (hasattr)(x, "_fields"):  #342 (line in Coconut source)
 
-                    return _coconut_tail_call_of(genericToNamedRecord)(defaultOptions, x)  #340 (line in Coconut source)
-                else:  #340 (line in Coconut source)
-                    _coconut_match_check_4 = False  #340 (line in Coconut source)
+                    return _coconut_tail_call_of(genericToNamedRecord)(defaultOptions, x)  #342 (line in Coconut source)
+                else:  #342 (line in Coconut source)
+                    _coconut_match_check_4 = False  #342 (line in Coconut source)
 
-        if not _coconut_match_check_4:  #341 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #341 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #341 (line in Coconut source)
-                _coconut_match_temp_59 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #341 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_59  #341 (line in Coconut source)
-                if not _coconut_match_kwargs:  #341 (line in Coconut source)
-                    _coconut_match_check_4 = True  #341 (line in Coconut source)
-            if _coconut_match_check_4:  #341 (line in Coconut source)
-                x = _coconut_match_set_name_x  #341 (line in Coconut source)
+        if not _coconut_match_check_4:  #343 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #343 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #343 (line in Coconut source)
+                _coconut_match_temp_59 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #343 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_59  #343 (line in Coconut source)
+                if not _coconut_match_kwargs:  #343 (line in Coconut source)
+                    _coconut_match_check_4 = True  #343 (line in Coconut source)
+            if _coconut_match_check_4:  #343 (line in Coconut source)
+                x = _coconut_match_set_name_x  #343 (line in Coconut source)
 
-                raise TypeError(f"no ToNamedRecord instance for {type(x).__name__}")  #342 (line in Coconut source)
-
-
-
-        if _coconut_match_check_4 is False:  #331 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def toNamedRecord:', _coconut_match_args, _coconut_match_kwargs)  #331 (line in Coconut source)
+                raise TypeError(f"no ToNamedRecord instance for {type(x).__name__}")  #344 (line in Coconut source)
 
 
 
+        if _coconut_match_check_4 is False:  #333 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def toNamedRecord', _coconut_match_args, _coconut_match_kwargs)  #333 (line in Coconut source)
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #345 (line in Coconut source)
 
-@_coconut_tco  #345 (line in Coconut source)
-def parseNamedRecord(tp: TypeForm[_coconut_typevar_A_3], rec: NamedRecord) -> Either[str, _coconut_typevar_A_3]:  #345 (line in Coconut source)
+
+
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #347 (line in Coconut source)
+
+@_coconut_tco  #350 (line in Coconut source)
+def parseNamedRecord(tp: TypeForm[_coconut_typevar_A_3], rec: NamedRecord) -> Either[str, _coconut_typevar_A_3]:  #347 (line in Coconut source)
     """
     parseNamedRecord :: FromNamedRecord a => NamedRecord -> Parser a
-    """  #348 (line in Coconut source)
-    _coconut_where_origin_2, _coconut_where_args_2 = type_parts(tp)  #350 (line in Coconut source)
+    """  #350 (line in Coconut source)
+    _coconut_where_origin_2, _coconut_where_args_2 = type_parts(tp)  #352 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_parse_named)(_coconut_where_origin_2, _coconut_where_args_2, rec)  #349 (line in Coconut source)
+    return _coconut_tail_call_of(_parse_named)(_coconut_where_origin_2, _coconut_where_args_2, rec)  #351 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseNamedRecord)  #345 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #353 (line in Coconut source)
-    @_coconut_tco  #353 (line in Coconut source)
-    def _parse_named(origin: T.Any, args: T.Tuple[T.Any, ...], rec: NamedRecord) -> Either[str, T.Any]:  #353 (line in Coconut source)
-
-        _coconut_case_origin_13 = origin  #359 (line in Coconut source)
-        if (defines)(_coconut_case_origin_13, "__parseNamedRecord__"):  #362 (line in Coconut source)
-            return method(_coconut_case_origin_13, "__parseNamedRecord__")(rec, *args)  #363 (line in Coconut source)
-        _coconut_case_origin_14 = _coconut_sentinel  #364 (line in Coconut source)
-        if _coconut_case_origin_14 is T.Any or _coconut_case_origin_14 is object:  #364 (line in Coconut source)
-            return Right(dict(rec))  #364 (line in Coconut source)
-        _coconut_case_origin_15 = _coconut_sentinel  #365 (line in Coconut source)
-        if _coconut_case_origin_15 in (dict, _abc.Mapping):  #365 (line in Coconut source)
-            return ((fmap)(lambda vals: dict(zip(rec, vals)),  #370 (line in Coconut source)
-                _collect(  #366 (line in Coconut source)
-                    (_in(f'field "{name}"', parseField(_arg(args[1:]), s))  #367 (line in Coconut source)
-                    for name, s in rec.items()))))  #368 (line in Coconut source)
-        _coconut_case_origin_16 = _coconut_sentinel  #372 (line in Coconut source)
-        if (hasattr)(_coconut_case_origin_16, "_fields"):  #372 (line in Coconut source)
-            return genericParseNamedRecord(  #372 (line in Coconut source)
-                defaultOptions, _coconut_case_origin_16[args] if args else _coconut_case_origin_16, rec)  #373 (line in Coconut source)
-        _coconut_case_origin_17 = _coconut_sentinel  #375 (line in Coconut source)
-        raise TypeError(f"no FromNamedRecord instance for {_type_name(_coconut_case_origin_17)}")  #376 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseNamedRecord)  #347 (line in Coconut source)
 
 
-else:  #353 (line in Coconut source)
-    @_coconut_tco  #353 (line in Coconut source)
-    @_coconut_match_params('0 origin, args, rec', {"origin": 'T.Any', "args": 'T.Tuple[T.Any, ...]', "rec": 'NamedRecord', "return": 'Either[str, T.Any]'})  #354 (line in Coconut source)
-    def _parse_named(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #353 (line in Coconut source)
+if TYPE_CHECKING:  #355 (line in Coconut source)
+    @_coconut_tco  #355 (line in Coconut source)
+    def _parse_named(origin: T.Any, args: T.Tuple[T.Any, ...], rec: NamedRecord) -> Either[str, T.Any]:  #355 (line in Coconut source)
 
-        _coconut_match_check_5 = False  # type: _coconut.bool  #353 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #353 (line in Coconut source)
+        _coconut_case_origin_13 = origin  #361 (line in Coconut source)
+        if (defines)(_coconut_case_origin_13, "__parseNamedRecord__"):  #364 (line in Coconut source)
+            return method(_coconut_case_origin_13, "__parseNamedRecord__")(rec, *args)  #365 (line in Coconut source)
+        _coconut_case_origin_14 = _coconut_sentinel  #366 (line in Coconut source)
+        if _coconut_case_origin_14 is T.Any or _coconut_case_origin_14 is object:  #366 (line in Coconut source)
+            return Right(dict(rec))  #366 (line in Coconut source)
+        _coconut_case_origin_15 = _coconut_sentinel  #367 (line in Coconut source)
+        if _coconut_case_origin_15 in (dict, _abc.Mapping):  #367 (line in Coconut source)
+            return ((fmap)(lambda vals: dict(zip(rec, vals)),  #372 (line in Coconut source)
+                _collect(  #368 (line in Coconut source)
+                    (_in(f'field "{name}"', parseField(_arg(args[1:]), s))  #369 (line in Coconut source)
+                    for name, s in rec.items()))))  #370 (line in Coconut source)
+        _coconut_case_origin_16 = _coconut_sentinel  #374 (line in Coconut source)
+        if (hasattr)(_coconut_case_origin_16, "_fields"):  #374 (line in Coconut source)
+            return genericParseNamedRecord(  #374 (line in Coconut source)
+                defaultOptions, _coconut_case_origin_16[args] if args else _coconut_case_origin_16, rec)  #375 (line in Coconut source)
+        _coconut_case_origin_17 = _coconut_sentinel  #377 (line in Coconut source)
+        raise TypeError(f"no FromNamedRecord instance for {_type_name(_coconut_case_origin_17)}")  #378 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #353 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #353 (line in Coconut source)
-        if not _coconut_match_check_5:  #359 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #359 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("origin" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("args" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #359 (line in Coconut source)
-                _coconut_match_temp_60 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("origin")  #359 (line in Coconut source)
-                _coconut_match_temp_61 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("args")  #359 (line in Coconut source)
-                _coconut_match_temp_62 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #359 (line in Coconut source)
-                _coconut_match_set_name_origin = _coconut_match_temp_60  #359 (line in Coconut source)
-                _coconut_match_set_name_args = _coconut_match_temp_61  #359 (line in Coconut source)
-                _coconut_match_set_name_rec = _coconut_match_temp_62  #359 (line in Coconut source)
-                if not _coconut_match_kwargs:  #359 (line in Coconut source)
-                    _coconut_match_check_5 = True  #359 (line in Coconut source)
-            if _coconut_match_check_5:  #359 (line in Coconut source)
-                origin = _coconut_match_set_name_origin  #359 (line in Coconut source)
-                args = _coconut_match_set_name_args  #359 (line in Coconut source)
-                rec = _coconut_match_set_name_rec  #359 (line in Coconut source)
-                if (defines)(origin, "__parseNamedRecord__"):  #362 (line in Coconut source)
 
-                    return _coconut_tail_call_of(method(origin, "__parseNamedRecord__"))(rec, *args)  #363 (line in Coconut source)
-                else:  #362 (line in Coconut source)
-                    _coconut_match_check_5 = False  #359 (line in Coconut source)
+else:  #355 (line in Coconut source)
+    @_coconut_tco  #355 (line in Coconut source)
+    @_coconut_match_params('0 origin, args, rec', {"origin": 'T.Any', "args": 'T.Tuple[T.Any, ...]', "rec": 'NamedRecord', "return": 'Either[str, T.Any]'})  #355 (line in Coconut source)
+    def _parse_named(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #355 (line in Coconut source)
 
-        if not _coconut_match_check_5:  #364 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #364 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("origin" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #364 (line in Coconut source)
-                _coconut_match_set_name_origin = _coconut_match_args[0]  #364 (line in Coconut source)
-                _coconut_match_temp_63 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #364 (line in Coconut source)
-                _coconut_match_set_name_rec = _coconut_match_temp_63  #364 (line in Coconut source)
-                if not _coconut_match_kwargs:  #364 (line in Coconut source)
-                    _coconut_match_check_5 = True  #364 (line in Coconut source)
-            if _coconut_match_check_5:  #364 (line in Coconut source)
-                origin = _coconut_match_set_name_origin  #364 (line in Coconut source)
-                rec = _coconut_match_set_name_rec  #364 (line in Coconut source)
-                if origin is T.Any or origin is object:  #364 (line in Coconut source)
+        _coconut_match_check_5 = False  # type: _coconut.bool  #355 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #355 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Right)(dict(rec))  #364 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #355 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #355 (line in Coconut source)
+        if not _coconut_match_check_5:  #361 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #361 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("origin" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("args" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #361 (line in Coconut source)
+                _coconut_match_temp_60 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("origin")  #361 (line in Coconut source)
+                _coconut_match_temp_61 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("args")  #361 (line in Coconut source)
+                _coconut_match_temp_62 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #361 (line in Coconut source)
+                _coconut_match_set_name_origin = _coconut_match_temp_60  #361 (line in Coconut source)
+                _coconut_match_set_name_args = _coconut_match_temp_61  #361 (line in Coconut source)
+                _coconut_match_set_name_rec = _coconut_match_temp_62  #361 (line in Coconut source)
+                if not _coconut_match_kwargs:  #361 (line in Coconut source)
+                    _coconut_match_check_5 = True  #361 (line in Coconut source)
+            if _coconut_match_check_5:  #361 (line in Coconut source)
+                origin = _coconut_match_set_name_origin  #361 (line in Coconut source)
+                args = _coconut_match_set_name_args  #361 (line in Coconut source)
+                rec = _coconut_match_set_name_rec  #361 (line in Coconut source)
+                if (defines)(origin, "__parseNamedRecord__"):  #364 (line in Coconut source)
+
+                    return _coconut_tail_call_of(method(origin, "__parseNamedRecord__"))(rec, *args)  #365 (line in Coconut source)
                 else:  #364 (line in Coconut source)
-                    _coconut_match_check_5 = False  #364 (line in Coconut source)
+                    _coconut_match_check_5 = False  #361 (line in Coconut source)
 
-        if not _coconut_match_check_5:  #365 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #365 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("origin" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("args" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #365 (line in Coconut source)
-                _coconut_match_temp_64 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("origin")  #365 (line in Coconut source)
-                _coconut_match_temp_65 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("args")  #365 (line in Coconut source)
-                _coconut_match_temp_66 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #365 (line in Coconut source)
-                _coconut_match_set_name_origin = _coconut_match_temp_64  #365 (line in Coconut source)
-                _coconut_match_set_name_args = _coconut_match_temp_65  #365 (line in Coconut source)
-                _coconut_match_set_name_rec = _coconut_match_temp_66  #365 (line in Coconut source)
-                if not _coconut_match_kwargs:  #365 (line in Coconut source)
-                    _coconut_match_check_5 = True  #365 (line in Coconut source)
-            if _coconut_match_check_5:  #365 (line in Coconut source)
-                origin = _coconut_match_set_name_origin  #365 (line in Coconut source)
-                args = _coconut_match_set_name_args  #365 (line in Coconut source)
-                rec = _coconut_match_set_name_rec  #365 (line in Coconut source)
-                if origin in (dict, _abc.Mapping):  #365 (line in Coconut source)
+        if not _coconut_match_check_5:  #366 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #366 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("origin" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #366 (line in Coconut source)
+                _coconut_match_set_name_origin = _coconut_match_args[0]  #366 (line in Coconut source)
+                _coconut_match_temp_63 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #366 (line in Coconut source)
+                _coconut_match_set_name_rec = _coconut_match_temp_63  #366 (line in Coconut source)
+                if not _coconut_match_kwargs:  #366 (line in Coconut source)
+                    _coconut_match_check_5 = True  #366 (line in Coconut source)
+            if _coconut_match_check_5:  #366 (line in Coconut source)
+                origin = _coconut_match_set_name_origin  #366 (line in Coconut source)
+                rec = _coconut_match_set_name_rec  #366 (line in Coconut source)
+                if origin is T.Any or origin is object:  #366 (line in Coconut source)
 
-                    return _coconut_tail_call_of((fmap))(lambda vals: dict(zip(rec, vals)),  #370 (line in Coconut source)
-                        _collect(  #366 (line in Coconut source)
-                            (_in(f'field "{name}"', parseField(_arg(args[1:]), s))  #367 (line in Coconut source)
-                            for name, s in rec.items())))  #368 (line in Coconut source)
-                else:  #365 (line in Coconut source)
-                    _coconut_match_check_5 = False  #365 (line in Coconut source)
+                    return _coconut_tail_call_of(Right)(dict(rec))  #366 (line in Coconut source)
+                else:  #366 (line in Coconut source)
+                    _coconut_match_check_5 = False  #366 (line in Coconut source)
 
-        if not _coconut_match_check_5:  #372 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #372 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("origin" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("args" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #372 (line in Coconut source)
-                _coconut_match_temp_67 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("origin")  #372 (line in Coconut source)
-                _coconut_match_temp_68 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("args")  #372 (line in Coconut source)
-                _coconut_match_temp_69 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #372 (line in Coconut source)
-                _coconut_match_set_name_origin = _coconut_match_temp_67  #372 (line in Coconut source)
-                _coconut_match_set_name_args = _coconut_match_temp_68  #372 (line in Coconut source)
-                _coconut_match_set_name_rec = _coconut_match_temp_69  #372 (line in Coconut source)
-                if not _coconut_match_kwargs:  #372 (line in Coconut source)
-                    _coconut_match_check_5 = True  #372 (line in Coconut source)
-            if _coconut_match_check_5:  #372 (line in Coconut source)
-                origin = _coconut_match_set_name_origin  #372 (line in Coconut source)
-                args = _coconut_match_set_name_args  #372 (line in Coconut source)
-                rec = _coconut_match_set_name_rec  #372 (line in Coconut source)
-                if (hasattr)(origin, "_fields"):  #372 (line in Coconut source)
+        if not _coconut_match_check_5:  #367 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #367 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("origin" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("args" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #367 (line in Coconut source)
+                _coconut_match_temp_64 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("origin")  #367 (line in Coconut source)
+                _coconut_match_temp_65 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("args")  #367 (line in Coconut source)
+                _coconut_match_temp_66 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #367 (line in Coconut source)
+                _coconut_match_set_name_origin = _coconut_match_temp_64  #367 (line in Coconut source)
+                _coconut_match_set_name_args = _coconut_match_temp_65  #367 (line in Coconut source)
+                _coconut_match_set_name_rec = _coconut_match_temp_66  #367 (line in Coconut source)
+                if not _coconut_match_kwargs:  #367 (line in Coconut source)
+                    _coconut_match_check_5 = True  #367 (line in Coconut source)
+            if _coconut_match_check_5:  #367 (line in Coconut source)
+                origin = _coconut_match_set_name_origin  #367 (line in Coconut source)
+                args = _coconut_match_set_name_args  #367 (line in Coconut source)
+                rec = _coconut_match_set_name_rec  #367 (line in Coconut source)
+                if origin in (dict, _abc.Mapping):  #367 (line in Coconut source)
 
-                    return _coconut_tail_call_of(genericParseNamedRecord)(  #372 (line in Coconut source)
-                        defaultOptions, origin[args] if args else origin, rec)  #373 (line in Coconut source)
-                else:  #372 (line in Coconut source)
-                    _coconut_match_check_5 = False  #372 (line in Coconut source)
+                    return _coconut_tail_call_of((fmap))(lambda vals: dict(zip(rec, vals)),  #372 (line in Coconut source)
+                        _collect(  #368 (line in Coconut source)
+                            (_in(f'field "{name}"', parseField(_arg(args[1:]), s))  #369 (line in Coconut source)
+                            for name, s in rec.items())))  #370 (line in Coconut source)
+                else:  #367 (line in Coconut source)
+                    _coconut_match_check_5 = False  #367 (line in Coconut source)
 
-        if not _coconut_match_check_5:  #375 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #375 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("origin" not in _coconut_match_kwargs):  #375 (line in Coconut source)
-                _coconut_match_set_name_origin = _coconut_match_args[0]  #375 (line in Coconut source)
-                if not _coconut_match_kwargs:  #375 (line in Coconut source)
-                    _coconut_match_check_5 = True  #375 (line in Coconut source)
-            if _coconut_match_check_5:  #375 (line in Coconut source)
-                origin = _coconut_match_set_name_origin  #375 (line in Coconut source)
+        if not _coconut_match_check_5:  #374 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #374 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("origin" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("args" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("rec" in _coconut_match_kwargs)):  #374 (line in Coconut source)
+                _coconut_match_temp_67 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("origin")  #374 (line in Coconut source)
+                _coconut_match_temp_68 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("args")  #374 (line in Coconut source)
+                _coconut_match_temp_69 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("rec")  #374 (line in Coconut source)
+                _coconut_match_set_name_origin = _coconut_match_temp_67  #374 (line in Coconut source)
+                _coconut_match_set_name_args = _coconut_match_temp_68  #374 (line in Coconut source)
+                _coconut_match_set_name_rec = _coconut_match_temp_69  #374 (line in Coconut source)
+                if not _coconut_match_kwargs:  #374 (line in Coconut source)
+                    _coconut_match_check_5 = True  #374 (line in Coconut source)
+            if _coconut_match_check_5:  #374 (line in Coconut source)
+                origin = _coconut_match_set_name_origin  #374 (line in Coconut source)
+                args = _coconut_match_set_name_args  #374 (line in Coconut source)
+                rec = _coconut_match_set_name_rec  #374 (line in Coconut source)
+                if (hasattr)(origin, "_fields"):  #374 (line in Coconut source)
 
-                raise TypeError(f"no FromNamedRecord instance for {_type_name(origin)}")  #376 (line in Coconut source)
+                    return _coconut_tail_call_of(genericParseNamedRecord)(  #374 (line in Coconut source)
+                        defaultOptions, origin[args] if args else origin, rec)  #375 (line in Coconut source)
+                else:  #374 (line in Coconut source)
+                    _coconut_match_check_5 = False  #374 (line in Coconut source)
+
+        if not _coconut_match_check_5:  #377 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #377 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("origin" not in _coconut_match_kwargs):  #377 (line in Coconut source)
+                _coconut_match_set_name_origin = _coconut_match_args[0]  #377 (line in Coconut source)
+                if not _coconut_match_kwargs:  #377 (line in Coconut source)
+                    _coconut_match_check_5 = True  #377 (line in Coconut source)
+            if _coconut_match_check_5:  #377 (line in Coconut source)
+                origin = _coconut_match_set_name_origin  #377 (line in Coconut source)
+
+                raise TypeError(f"no FromNamedRecord instance for {_type_name(origin)}")  #378 (line in Coconut source)
 
 
 
-        if _coconut_match_check_5 is False:  #353 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _parse_named:', _coconut_match_args, _coconut_match_kwargs)  #353 (line in Coconut source)
+        if _coconut_match_check_5 is False:  #355 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _parse_named', _coconut_match_args, _coconut_match_kwargs)  #355 (line in Coconut source)
 
 
 
 
-if TYPE_CHECKING:  #379 (line in Coconut source)
-    @_coconut_tco  #379 (line in Coconut source)
-    def headerOrder(x: T.Any) -> T.List[str]:  #379 (line in Coconut source)
+if TYPE_CHECKING:  #381 (line in Coconut source)
+    @_coconut_tco  #381 (line in Coconut source)
+    def headerOrder(x: T.Any) -> T.List[str]:  #381 (line in Coconut source)
         """
     headerOrder :: DefaultOrdered a => a -> Header
     -- the names of a data type's columns, given the type or a value
-    """  #379 (line in Coconut source)
+    """  #381 (line in Coconut source)
 
-        _coconut_case_x_16 = x  #385 (line in Coconut source)
-        if (defines)(_coconut_case_x_16, "__headerOrder__"):  #385 (line in Coconut source)
-            return list(method(_coconut_case_x_16, "__headerOrder__")())  #385 (line in Coconut source)
-        _coconut_case_x_17 = _coconut_sentinel  #386 (line in Coconut source)
-        if (hasattr)(_coconut_case_x_17, "_fields"):  #386 (line in Coconut source)
-            return genericHeaderOrder(defaultOptions, _coconut_case_x_17)  #386 (line in Coconut source)
-        _coconut_case_x_18 = _coconut_sentinel  #387 (line in Coconut source)
-        raise TypeError(f"no DefaultOrdered instance for {_type_name(_coconut_case_x_18)}")  #388 (line in Coconut source)
+        _coconut_case_x_16 = x  #387 (line in Coconut source)
+        if (defines)(_coconut_case_x_16, "__headerOrder__"):  #387 (line in Coconut source)
+            return list(method(_coconut_case_x_16, "__headerOrder__")())  #387 (line in Coconut source)
+        _coconut_case_x_17 = _coconut_sentinel  #388 (line in Coconut source)
+        if (hasattr)(_coconut_case_x_17, "_fields"):  #388 (line in Coconut source)
+            return genericHeaderOrder(defaultOptions, _coconut_case_x_17)  #388 (line in Coconut source)
+        _coconut_case_x_18 = _coconut_sentinel  #389 (line in Coconut source)
+        raise TypeError(f"no DefaultOrdered instance for {_type_name(_coconut_case_x_18)}")  #390 (line in Coconut source)
 
 
-else:  #379 (line in Coconut source)
-    @_coconut_tco  #379 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'T.List[str]'})  #383 (line in Coconut source)
-    def headerOrder(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #379 (line in Coconut source)
+else:  #381 (line in Coconut source)
+    @_coconut_tco  #381 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'T.List[str]'})  #381 (line in Coconut source)
+    def headerOrder(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #381 (line in Coconut source)
         """
     headerOrder :: DefaultOrdered a => a -> Header
     -- the names of a data type's columns, given the type or a value
-    """  #379 (line in Coconut source)
+    """  #381 (line in Coconut source)
 
-        _coconut_match_check_6 = False  # type: _coconut.bool  #379 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #379 (line in Coconut source)
+        _coconut_match_check_6 = False  # type: _coconut.bool  #381 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #381 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #379 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #379 (line in Coconut source)
-        if not _coconut_match_check_6:  #385 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #385 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #385 (line in Coconut source)
-                _coconut_match_temp_70 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #385 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_70  #385 (line in Coconut source)
-                if not _coconut_match_kwargs:  #385 (line in Coconut source)
-                    _coconut_match_check_6 = True  #385 (line in Coconut source)
-            if _coconut_match_check_6:  #385 (line in Coconut source)
-                x = _coconut_match_set_name_x  #385 (line in Coconut source)
-                if (defines)(x, "__headerOrder__"):  #385 (line in Coconut source)
-
-                    return list(method(x, "__headerOrder__")())  #385 (line in Coconut source)
-                else:  #385 (line in Coconut source)
-                    _coconut_match_check_6 = False  #385 (line in Coconut source)
-
-        if not _coconut_match_check_6:  #386 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #386 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #386 (line in Coconut source)
-                _coconut_match_temp_71 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #386 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_71  #386 (line in Coconut source)
-                if not _coconut_match_kwargs:  #386 (line in Coconut source)
-                    _coconut_match_check_6 = True  #386 (line in Coconut source)
-            if _coconut_match_check_6:  #386 (line in Coconut source)
-                x = _coconut_match_set_name_x  #386 (line in Coconut source)
-                if (hasattr)(x, "_fields"):  #386 (line in Coconut source)
-
-                    return _coconut_tail_call_of(genericHeaderOrder)(defaultOptions, x)  #386 (line in Coconut source)
-                else:  #386 (line in Coconut source)
-                    _coconut_match_check_6 = False  #386 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #381 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #381 (line in Coconut source)
         if not _coconut_match_check_6:  #387 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #387 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #387 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #387 (line in Coconut source)
-                _coconut_match_temp_72 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #387 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_72  #387 (line in Coconut source)
+                _coconut_match_temp_70 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #387 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_70  #387 (line in Coconut source)
                 if not _coconut_match_kwargs:  #387 (line in Coconut source)
                     _coconut_match_check_6 = True  #387 (line in Coconut source)
             if _coconut_match_check_6:  #387 (line in Coconut source)
                 x = _coconut_match_set_name_x  #387 (line in Coconut source)
+                if (defines)(x, "__headerOrder__"):  #387 (line in Coconut source)
 
-                raise TypeError(f"no DefaultOrdered instance for {_type_name(x)}")  #388 (line in Coconut source)
+                    return list(method(x, "__headerOrder__")())  #387 (line in Coconut source)
+                else:  #387 (line in Coconut source)
+                    _coconut_match_check_6 = False  #387 (line in Coconut source)
+
+        if not _coconut_match_check_6:  #388 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #388 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #388 (line in Coconut source)
+                _coconut_match_temp_71 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #388 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_71  #388 (line in Coconut source)
+                if not _coconut_match_kwargs:  #388 (line in Coconut source)
+                    _coconut_match_check_6 = True  #388 (line in Coconut source)
+            if _coconut_match_check_6:  #388 (line in Coconut source)
+                x = _coconut_match_set_name_x  #388 (line in Coconut source)
+                if (hasattr)(x, "_fields"):  #388 (line in Coconut source)
+
+                    return _coconut_tail_call_of(genericHeaderOrder)(defaultOptions, x)  #388 (line in Coconut source)
+                else:  #388 (line in Coconut source)
+                    _coconut_match_check_6 = False  #388 (line in Coconut source)
+
+        if not _coconut_match_check_6:  #389 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #389 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #389 (line in Coconut source)
+                _coconut_match_temp_72 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #389 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_72  #389 (line in Coconut source)
+                if not _coconut_match_kwargs:  #389 (line in Coconut source)
+                    _coconut_match_check_6 = True  #389 (line in Coconut source)
+            if _coconut_match_check_6:  #389 (line in Coconut source)
+                x = _coconut_match_set_name_x  #389 (line in Coconut source)
+
+                raise TypeError(f"no DefaultOrdered instance for {_type_name(x)}")  #390 (line in Coconut source)
 
 
 
-        if _coconut_match_check_6 is False:  #379 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def headerOrder:', _coconut_match_args, _coconut_match_kwargs)  #379 (line in Coconut source)
+        if _coconut_match_check_6 is False:  #381 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def headerOrder', _coconut_match_args, _coconut_match_kwargs)  #381 (line in Coconut source)
 
 
 
 
-def genericToRecord(_: Options, x: T.Any) -> T.List[str]:  #391 (line in Coconut source)
+def genericToRecord(_: Options, x: T.Any) -> T.List[str]:  #393 (line in Coconut source)
     """
     genericToRecord :: (Generic a, GToRecord (Rep a) Field) => Options -> a -> Record
-    """  #394 (line in Coconut source)
-    return [toField(field) for field in x]  #395 (line in Coconut source)
+    """  #396 (line in Coconut source)
+    return [toField(field) for field in x]  #397 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(genericToRecord)  #391 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(genericToRecord)  #393 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #398 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #400 (line in Coconut source)
 
-@_coconut_tco  #398 (line in Coconut source)
-def genericParseRecord(_: Options, tp: TypeForm[_coconut_typevar_A_4], rec: Record) -> Either[str, _coconut_typevar_A_4]:  #398 (line in Coconut source)
+@_coconut_tco  #403 (line in Coconut source)
+def genericParseRecord(_: Options, tp: TypeForm[_coconut_typevar_A_4], rec: Record) -> Either[str, _coconut_typevar_A_4]:  #400 (line in Coconut source)
     """
     genericParseRecord :: (Generic a, GFromRecord (Rep a)) => Options -> Record -> Parser a
-    """  #401 (line in Coconut source)
-    return _coconut_tail_call_of(parseRecord)(tp, rec)  #402 (line in Coconut source)
+    """  #403 (line in Coconut source)
+    return _coconut_tail_call_of(parseRecord)(tp, rec)  #404 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(genericParseRecord)  #398 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(genericParseRecord)  #400 (line in Coconut source)
 
 
-def genericToNamedRecord(opts: Options, x: T.Any) -> NamedRecord:  #405 (line in Coconut source)
+def genericToNamedRecord(opts: Options, x: T.Any) -> NamedRecord:  #407 (line in Coconut source)
     """
     genericToNamedRecord :: (Generic a, GToRecord (Rep a) (Name, Field)) => Options -> a -> NamedRecord
-    """  #408 (line in Coconut source)
-    return {opts.fieldLabelModifier(name): toField(getattr(x, name)) for name in x._fields}  #409 (line in Coconut source)
+    """  #410 (line in Coconut source)
+    return {opts.fieldLabelModifier(name): toField(getattr(x, name)) for name in x._fields}  #411 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(genericToNamedRecord)  #405 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(genericToNamedRecord)  #407 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #412 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #414 (line in Coconut source)
 
-@_coconut_tco  #412 (line in Coconut source)
-def genericParseNamedRecord(  #412 (line in Coconut source)
-    opts: Options,  #413 (line in Coconut source)
-    tp: TypeForm[_coconut_typevar_A_5],  #414 (line in Coconut source)
-    rec: NamedRecord  #415 (line in Coconut source)
-    ) -> Either[str, _coconut_typevar_A_5]:  #416 (line in Coconut source)
+@_coconut_tco  #422 (line in Coconut source)
+def genericParseNamedRecord(  #414 (line in Coconut source)
+    opts: Options,  #415 (line in Coconut source)
+    tp: TypeForm[_coconut_typevar_A_5],  #416 (line in Coconut source)
+    rec: NamedRecord  #417 (line in Coconut source)
+    ) -> Either[str, _coconut_typevar_A_5]:  #418 (line in Coconut source)
     """
     genericParseNamedRecord :: (Generic a, GFromNamedRecord (Rep a)) => Options -> NamedRecord -> Parser a
     -- (a field that isn't there gets its default, if it has one)
-    """  #420 (line in Coconut source)
-    _coconut_where_origin_3, _coconut_where_args_3 = type_parts(tp)  #426 (line in Coconut source)
-    _coconut_where_labels_0 = [  #427 (line in Coconut source)
-        (name, opts.fieldLabelModifier(name), tp2)  #428 (line in Coconut source)
-        for name, tp2 in field_types(_coconut_where_origin_3, _coconut_where_args_3).items()]  #429 (line in Coconut source)
+    """  #422 (line in Coconut source)
+    _coconut_where_origin_3, _coconut_where_args_3 = type_parts(tp)  #429 (line in Coconut source)
+    _coconut_where_labels_0 = [  #430 (line in Coconut source)
+        (name, opts.fieldLabelModifier(name), tp2)  #431 (line in Coconut source)
+        for name, tp2 in field_types(_coconut_where_origin_3, _coconut_where_args_3).items()]  #432 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((fmap))(lambda fields: _coconut_where_origin_3(*fields), _collect(  #421 (line in Coconut source)
-        (Right(_coconut_where_origin_3._field_defaults[name]) if label not in rec and name in _coconut_where_origin_3._field_defaults  #422 (line in Coconut source)
-        else field(rec, label, tp2)  #423 (line in Coconut source)
-        for name, label, tp2 in _coconut_where_labels_0)))  #424 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda fields: _coconut_where_origin_3(*fields), _collect(  #423 (line in Coconut source)
+        (Right(_coconut_where_origin_3._field_defaults[name])  #424 (line in Coconut source)
+        if label not in rec and name in _coconut_where_origin_3._field_defaults  #425 (line in Coconut source)
+        else field(rec, label, tp2)  #426 (line in Coconut source)
+        for name, label, tp2 in _coconut_where_labels_0)))  #427 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(genericParseNamedRecord)  #412 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(genericParseNamedRecord)  #414 (line in Coconut source)
 
 
-def genericHeaderOrder(opts: Options, x: T.Any) -> T.List[str]:  #433 (line in Coconut source)
+def genericHeaderOrder(opts: Options, x: T.Any) -> T.List[str]:  #436 (line in Coconut source)
     """
     genericHeaderOrder :: (Generic a, GToNamedRecordHeader (Rep a)) => Options -> a -> Header
-    """  #436 (line in Coconut source)
-    return [opts.fieldLabelModifier(name) for name in x._fields]  #437 (line in Coconut source)
+    """  #439 (line in Coconut source)
+    return [opts.fieldLabelModifier(name) for name in x._fields]  #440 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(genericHeaderOrder)  #433 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(genericHeaderOrder)  #436 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #443 (line in Coconut source)
-class _Deriver(T.Protocol):  #440 (line in Coconut source)
-    """A decorator that returns the type it's given."""  #441 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #446 (line in Coconut source)
+class _Deriver(T.Protocol):  #443 (line in Coconut source)
+    """A decorator that returns the type it's given."""  #444 (line in Coconut source)
 
-    def __call__(self, tp: _coconut_typevar_A_6, /) -> _coconut_typevar_A_6:  #443 (line in Coconut source)
-        ...  #443 (line in Coconut source)
+    def __call__(self, tp: _coconut_typevar_A_6, /) -> _coconut_typevar_A_6:  #446 (line in Coconut source)
+        ...  #446 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #443 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #443 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #446 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #446 (line in Coconut source)
 
-def deriveCSV(opts: Options) -> _Deriver:  #446 (line in Coconut source)
+def deriveCSV(opts: Options) -> _Deriver:  #449 (line in Coconut source)
     """
     A decorator for a data type that names its columns as opts say, like
         instance ToNamedRecord a where toNamedRecord = genericToNamedRecord opts
         instance FromNamedRecord a where parseNamedRecord = genericParseNamedRecord opts
         instance DefaultOrdered a where headerOrder = genericHeaderOrder opts
-    """  #452 (line in Coconut source)
-    return _coconut_partial(_derive_csv, opts)  #453 (line in Coconut source)
+    """  #455 (line in Coconut source)
+    return _coconut_partial(_derive_csv, opts)  #456 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deriveCSV)  #446 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deriveCSV)  #449 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #456 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #459 (line in Coconut source)
 
-def _derive_csv(opts: Options, tp: _coconut_typevar_A_7) -> _coconut_typevar_A_7:  #456 (line in Coconut source)
-    @instance(tp)  #457 (line in Coconut source)
-    class _Derived():  #458 (line in Coconut source)
-        @_coconut_tco  #459 (line in Coconut source)
-        def __toNamedRecord__(self) -> NamedRecord:  #459 (line in Coconut source)
-            return _coconut_tail_call_of(genericToNamedRecord)(opts, self)  #459 (line in Coconut source)
-
-
-        @classmethod  #461 (line in Coconut source)
+def _derive_csv(opts: Options, tp: _coconut_typevar_A_7) -> _coconut_typevar_A_7:  #459 (line in Coconut source)
+    @instance(tp)  #460 (line in Coconut source)
+    class _Derived():  #461 (line in Coconut source)
         @_coconut_tco  #462 (line in Coconut source)
-        def __parseNamedRecord__(cls, rec: NamedRecord, *args: T.Any) -> Either:  #462 (line in Coconut source)
-            return _coconut_tail_call_of(genericParseNamedRecord)(opts, T.cast(T.Any, cls)[args] if args else cls, rec)  #463 (line in Coconut source)
+        def __toNamedRecord__(self) -> NamedRecord:  #462 (line in Coconut source)
+            return _coconut_tail_call_of(genericToNamedRecord)(opts, self)  #462 (line in Coconut source)
 
 
-        @classmethod  #465 (line in Coconut source)
-        @_coconut_tco  #466 (line in Coconut source)
-        def __headerOrder__(cls) -> T.List[str]:  #466 (line in Coconut source)
-            return _coconut_tail_call_of(genericHeaderOrder)(opts, cls)  #466 (line in Coconut source)
+        @classmethod  #464 (line in Coconut source)
+        @_coconut_tco  #465 (line in Coconut source)
+        def __parseNamedRecord__(cls, rec: NamedRecord, *args: T.Any) -> Either:  #465 (line in Coconut source)
+            return _coconut_tail_call_of(genericParseNamedRecord)(opts, T.cast(T.Any, cls)[args] if args else cls, rec)  #466 (line in Coconut source)
 
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), {"NamedRecord": lambda: NamedRecord, "T": lambda: T, "Either": lambda: Either, "str": lambda: str})  #466 (line in Coconut source)
+        @classmethod  #468 (line in Coconut source)
+        @_coconut_tco  #469 (line in Coconut source)
+        def __headerOrder__(cls) -> T.List[str]:  #469 (line in Coconut source)
+            return _coconut_tail_call_of(genericHeaderOrder)(opts, cls)  #469 (line in Coconut source)
 
-    return tp  #468 (line in Coconut source)
+
+        if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), {"NamedRecord": lambda: NamedRecord, "T": lambda: T, "Either": lambda: Either, "str": lambda: str})  #469 (line in Coconut source)
+
+    return tp  #471 (line in Coconut source)
 
 
 # Taking records apart, and building them:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_csv)  #456 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_csv)  #459 (line in Coconut source)
 
 
-@_coconut_tco  #474 (line in Coconut source)
-def index(rec: Record, i: int, tp: T.Any=str) -> Either[str, T.Any]:  #474 (line in Coconut source)
+@_coconut_tco  #477 (line in Coconut source)
+def index(rec: Record, i: int, tp: T.Any=str) -> Either[str, T.Any]:  #477 (line in Coconut source)
     """
     (.!) :: FromField a => Record -> Int -> Parser a
     -- the field at i, as a tp
-    """  #478 (line in Coconut source)
-    if 0 <= i < len(rec):  #481 (line in Coconut source)
-        return _coconut_tail_call_of(_in)(f"field {i + 1}", parseField(tp, rec[i]))  #480 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(f"invalid field index {i}")  #482 (line in Coconut source)
+    """  #481 (line in Coconut source)
+    if 0 <= i < len(rec):  #484 (line in Coconut source)
+        return _coconut_tail_call_of(_in)(f"field {i + 1}", parseField(tp, rec[i]))  #483 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f"invalid field index {i}")  #485 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(index)  #474 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(index)  #477 (line in Coconut source)
 
 
-unsafeIndex = index  #486 (line in Coconut source)
+unsafeIndex = index  #489 (line in Coconut source)
 
 
-@_coconut_tco  #489 (line in Coconut source)
-def field(rec: NamedRecord, name: str, tp: T.Any=str) -> Either[str, T.Any]:  #489 (line in Coconut source)
+@_coconut_tco  #492 (line in Coconut source)
+def field(rec: NamedRecord, name: str, tp: T.Any=str) -> Either[str, T.Any]:  #492 (line in Coconut source)
     """
     (.:) :: FromField a => NamedRecord -> ByteString -> Parser a
     -- the field with a name, as a tp
-    """  #493 (line in Coconut source)
-    if name in rec:  #496 (line in Coconut source)
-        return _coconut_tail_call_of(_in)(f'field "{name}"', parseField(tp, rec[name]))  #495 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(f'no field named "{name}"')  #497 (line in Coconut source)
+    """  #496 (line in Coconut source)
+    if name in rec:  #499 (line in Coconut source)
+        return _coconut_tail_call_of(_in)(f'field "{name}"', parseField(tp, rec[name]))  #498 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f'no field named "{name}"')  #500 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(field)  #489 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(field)  #492 (line in Coconut source)
 
 
-lookup = field  #501 (line in Coconut source)
+lookup = field  #504 (line in Coconut source)
 
 
-def record(fields: _coconut.typing.Iterable[str]) -> T.List[str]:  #504 (line in Coconut source)
+def record(fields: _coconut.typing.Iterable[str]) -> T.List[str]:  #507 (line in Coconut source)
     """
     record :: [ByteString] -> Record
-    """  #507 (line in Coconut source)
-    return list(fields)  #508 (line in Coconut source)
+    """  #510 (line in Coconut source)
+    return list(fields)  #511 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(record)  #504 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(record)  #507 (line in Coconut source)
 
 
-def namedField(name: str, x: T.Any) -> (_coconut.typing.Tuple[str, str]):  #511 (line in Coconut source)
+def namedField(name: str, x: T.Any) -> (_coconut.typing.Tuple[str, str]):  #514 (line in Coconut source)
     """
     (.=) :: ToField a => ByteString -> a -> (ByteString, ByteString)
-    """  #514 (line in Coconut source)
-    return (name, toField(x))  #515 (line in Coconut source)
+    """  #517 (line in Coconut source)
+    return (name, toField(x))  #518 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedField)  #511 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedField)  #514 (line in Coconut source)
 
 
-def namedRecord(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[str, str])]) -> NamedRecord:  #518 (line in Coconut source)
+def namedRecord(pairs: _coconut.typing.Iterable[(_coconut.typing.Tuple[str, str])]) -> NamedRecord:  #521 (line in Coconut source)
     """
     namedRecord :: [(ByteString, ByteString)] -> NamedRecord
-    """  #521 (line in Coconut source)
-    return dict(pairs)  #522 (line in Coconut source)
+    """  #524 (line in Coconut source)
+    return dict(pairs)  #525 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedRecord)  #518 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(namedRecord)  #521 (line in Coconut source)
 
 
-def header(names: _coconut.typing.Iterable[str]) -> T.List[str]:  #525 (line in Coconut source)
+def header(names: _coconut.typing.Iterable[str]) -> T.List[str]:  #528 (line in Coconut source)
     """
     header :: [ByteString] -> Header
-    """  #528 (line in Coconut source)
-    return list(names)  #529 (line in Coconut source)
+    """  #531 (line in Coconut source)
+    return list(names)  #532 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(header)  #525 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(header)  #528 (line in Coconut source)
 
 
-def runParser(p: Either[str, T.Any]) -> Either[str, T.Any]:  #532 (line in Coconut source)
+def runParser(p: Either[str, T.Any]) -> Either[str, T.Any]:  #535 (line in Coconut source)
     """
     runParser :: Parser a -> Either String a
     -- (parsers are just Eithers here)
-    """  #536 (line in Coconut source)
-    return p  #537 (line in Coconut source)
+    """  #539 (line in Coconut source)
+    return p  #540 (line in Coconut source)
 
 
 # Decoding:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runParser)  #532 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runParser)  #535 (line in Coconut source)
 
 
-@_coconut_tco  #543 (line in Coconut source)
-def _text(s: _coconut.typing.Union[str, bytes]) -> str:  #543 (line in Coconut source)
-    if (isinstance)(s, str):  #544 (line in Coconut source)
-        return s  #544 (line in Coconut source)
-    return _coconut_tail_call_of(bytes(s).decode)("utf-8-sig", errors="surrogateescape")  #544 (line in Coconut source)
+@_coconut_tco  #546 (line in Coconut source)
+def _text(s: _coconut.typing.Union[str, bytes]) -> str:  #546 (line in Coconut source)
+    if (isinstance)(s, str):  #547 (line in Coconut source)
+        return s  #547 (line in Coconut source)
+    return _coconut_tail_call_of(bytes(s).decode)("utf-8-sig", errors="surrogateescape")  #547 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_text)  #543 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_text)  #546 (line in Coconut source)
 
 
-def _records(opts: DecodeOptions, lines: _coconut.typing.Iterable[str]) -> _coconut.typing.Iterable[Either[str, T.List[str]]]:  #547 (line in Coconut source)
-    """The records in some lines, skipping blank ones, and ending with a Left if they're malformed."""  #548 (line in Coconut source)
-    try:  #549 (line in Coconut source)
-        yield from (  #550 (line in Coconut source)
-            Right(rec)  #551 (line in Coconut source)
-            for rec in _csv.reader(lines, delimiter=opts.decDelimiter, strict=True)  #552 (line in Coconut source)
-            if rec)  #553 (line in Coconut source)
-    except _csv.Error as err:  #555 (line in Coconut source)
-        yield Left(f"parse error: {err}")  #556 (line in Coconut source)
+def _records(opts: DecodeOptions, lines: _coconut.typing.Iterable[str]) -> _coconut.typing.Iterable[Either[str, T.List[str]]]:  #550 (line in Coconut source)
+    """The records in some lines, skipping blank ones, and ending with a Left if they're malformed."""  #551 (line in Coconut source)
+    try:  #552 (line in Coconut source)
+        yield from (  #553 (line in Coconut source)
+            Right(rec)  #554 (line in Coconut source)
+            for rec in _csv.reader(lines, delimiter=opts.decDelimiter, strict=True)  #555 (line in Coconut source)
+            if rec)  #556 (line in Coconut source)
+    except _csv.Error as err:  #558 (line in Coconut source)
+        yield Left(f"parse error: {err}")  #559 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_records)  #547 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_records)  #550 (line in Coconut source)
 
 
-@_coconut_tco  #559 (line in Coconut source)
-def _all_records(  #559 (line in Coconut source)
-    opts: DecodeOptions,  #560 (line in Coconut source)
-    s: _coconut.typing.Union[str, bytes]  #561 (line in Coconut source)
-    ) -> Either[str, T.List[T.List[str]]]:  #562 (line in Coconut source)
-    return _coconut_tail_call_of(_collect)(_records(opts, _io.StringIO(_text(s), newline="")))  #563 (line in Coconut source)
+@_coconut_tco  #562 (line in Coconut source)
+def _all_records(  #562 (line in Coconut source)
+    opts: DecodeOptions,  #563 (line in Coconut source)
+    s: _coconut.typing.Union[str, bytes]  #564 (line in Coconut source)
+    ) -> Either[str, T.List[T.List[str]]]:  #565 (line in Coconut source)
+    return _coconut_tail_call_of(_collect)(_records(opts, _io.StringIO(_text(s), newline="")))  #566 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_records)  #559 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_records)  #562 (line in Coconut source)
 
 
-@_coconut_tco  #566 (line in Coconut source)
-def _converted(parser: _coconut.typing.Callable[[T.Any], Either], i: int, rec: T.Any) -> Either:  #566 (line in Coconut source)
-    return _coconut_tail_call_of(_in)(  #566 (line in Coconut source)
-        f"conversion error in record {i}", parser(rec))  #567 (line in Coconut source)
+@_coconut_tco  #569 (line in Coconut source)
+def _converted(parser: _coconut.typing.Callable[[T.Any], Either], i: int, rec: T.Any) -> Either:  #569 (line in Coconut source)
+    return _coconut_tail_call_of(_in)(  #569 (line in Coconut source)
+        f"conversion error in record {i}", parser(rec))  #570 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_converted)  #566 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_converted)  #569 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #571 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #574 (line in Coconut source)
 
-@_coconut_tco  #571 (line in Coconut source)
-def decode(  #571 (line in Coconut source)
-    tp: TypeForm[_coconut_typevar_A_8],  #572 (line in Coconut source)
-    hasHeader: HeaderOption,  #573 (line in Coconut source)
-    s: _coconut.typing.Union[str, bytes]  #574 (line in Coconut source)
-    ) -> Either[str, T.List[_coconut_typevar_A_8]]:  #575 (line in Coconut source)
+@_coconut_tco  #582 (line in Coconut source)
+def decode(  #574 (line in Coconut source)
+    tp: TypeForm[_coconut_typevar_A_8],  #575 (line in Coconut source)
+    hasHeader: HeaderOption,  #576 (line in Coconut source)
+    s: _coconut.typing.Union[str, bytes]  #577 (line in Coconut source)
+    ) -> Either[str, T.List[_coconut_typevar_A_8]]:  #578 (line in Coconut source)
     """
     decode :: FromRecord a => HasHeader -> ByteString -> Either String (Vector a)
     -- s as a list of tps, skipping its header if it has one
-    """  #579 (line in Coconut source)
-    return _coconut_tail_call_of(decodeWith)(defaultDecodeOptions, tp, hasHeader, s)  #580 (line in Coconut source)
+    """  #582 (line in Coconut source)
+    return _coconut_tail_call_of(decodeWith)(defaultDecodeOptions, tp, hasHeader, s)  #583 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode)  #571 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decode)  #574 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #583 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #586 (line in Coconut source)
 
-@_coconut_tco  #583 (line in Coconut source)
-def decodeWith(  #583 (line in Coconut source)
-    opts: DecodeOptions,  #584 (line in Coconut source)
-    tp: TypeForm[_coconut_typevar_A_9],  #585 (line in Coconut source)
-    hasHeader: HeaderOption,  #586 (line in Coconut source)
-    s: _coconut.typing.Union[str, bytes]  #587 (line in Coconut source)
-    ) -> Either[str, T.List[_coconut_typevar_A_9]]:  #588 (line in Coconut source)
+@_coconut_tco  #594 (line in Coconut source)
+def decodeWith(  #586 (line in Coconut source)
+    opts: DecodeOptions,  #587 (line in Coconut source)
+    tp: TypeForm[_coconut_typevar_A_9],  #588 (line in Coconut source)
+    hasHeader: HeaderOption,  #589 (line in Coconut source)
+    s: _coconut.typing.Union[str, bytes]  #590 (line in Coconut source)
+    ) -> Either[str, T.List[_coconut_typevar_A_9]]:  #591 (line in Coconut source)
     """
     decodeWith :: FromRecord a => DecodeOptions -> HasHeader -> ByteString -> Either String (Vector a)
-    """  #591 (line in Coconut source)
-    return _coconut_tail_call_of(decodeWithP)(_coconut_partial(parseRecord, tp), opts, hasHeader, s)  #592 (line in Coconut source)
+    """  #594 (line in Coconut source)
+    return _coconut_tail_call_of(decodeWithP)(_coconut_partial(parseRecord, tp), opts, hasHeader, s)  #595 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeWith)  #583 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeWith)  #586 (line in Coconut source)
 
 
-@_coconut_tco  #595 (line in Coconut source)
-def decodeWithP(  #595 (line in Coconut source)
-    parser: _coconut.typing.Callable[[T.List[str]], Either[str, T.Any]],  #596 (line in Coconut source)
-    opts: DecodeOptions,  #597 (line in Coconut source)
-    hasHeader: HeaderOption,  #598 (line in Coconut source)
-    s: _coconut.typing.Union[str, bytes]  #599 (line in Coconut source)
-    ) -> Either[str, T.List[T.Any]]:  #600 (line in Coconut source)
+@_coconut_tco  #598 (line in Coconut source)
+def decodeWithP(  #598 (line in Coconut source)
+    parser: _coconut.typing.Callable[[T.List[str]], Either[str, T.Any]],  #599 (line in Coconut source)
+    opts: DecodeOptions,  #600 (line in Coconut source)
+    hasHeader: HeaderOption,  #601 (line in Coconut source)
+    s: _coconut.typing.Union[str, bytes]  #602 (line in Coconut source)
+    ) -> Either[str, T.List[T.Any]]:  #603 (line in Coconut source)
     """
     decodeWithP :: (Record -> Parser a) -> DecodeOptions -> HasHeader -> ByteString -> Either String (Vector a)
-    """  #603 (line in Coconut source)
-    _coconut_where_skipped_0 = 0 if (isinstance)(hasHeader, NoHeader) else 1  #605 (line in Coconut source)
+    """  #606 (line in Coconut source)
+    _coconut_where_skipped_0 = 0 if (isinstance)(hasHeader, NoHeader) else 1  #610 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((bind))(_all_records(opts, s), (lambda recs: _collect(starmap(_coconut_partial(_converted, parser), enumerate(recs[_coconut_where_skipped_0:], 1)))))  #604 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_all_records(opts, s),  #607 (line in Coconut source)
+        (lambda recs: _collect(starmap(_coconut_partial(_converted, parser), enumerate(recs[_coconut_where_skipped_0:], 1)))))  #608 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeWithP)  #595 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeWithP)  #598 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #608 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #613 (line in Coconut source)
 
-@_coconut_tco  #608 (line in Coconut source)
-def decodeByName(tp: TypeForm[_coconut_typevar_A_10], s: _coconut.typing.Union[str, bytes]) -> Either[str, (_coconut.typing.Tuple[T.List[str], T.List[_coconut_typevar_A_10]])]:  #608 (line in Coconut source)
+@_coconut_tco  #620 (line in Coconut source)
+def decodeByName(  #613 (line in Coconut source)
+    tp: TypeForm[_coconut_typevar_A_10],  #614 (line in Coconut source)
+    s: _coconut.typing.Union[str, bytes]  #615 (line in Coconut source)
+    ) -> Either[str, (_coconut.typing.Tuple[T.List[str], T.List[_coconut_typevar_A_10]])]:  #616 (line in Coconut source)
     """
     decodeByName :: FromNamedRecord a => ByteString -> Either String (Header, Vector a)
     -- s as its header and a list of tps
-    """  #612 (line in Coconut source)
-    return _coconut_tail_call_of(decodeByNameWith)(defaultDecodeOptions, tp, s)  #613 (line in Coconut source)
+    """  #620 (line in Coconut source)
+    return _coconut_tail_call_of(decodeByNameWith)(defaultDecodeOptions, tp, s)  #621 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeByName)  #608 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeByName)  #613 (line in Coconut source)
 
 
-@_coconut_tco  #616 (line in Coconut source)
-def decodeByNameWith(  #616 (line in Coconut source)
-    opts: DecodeOptions, tp: T.Any, s: _coconut.typing.Union[str, bytes]  #617 (line in Coconut source)
-    ) -> Either[str, (_coconut.typing.Tuple[T.List[str], T.List[T.Any]])]:  #618 (line in Coconut source)
+@_coconut_tco  #624 (line in Coconut source)
+def decodeByNameWith(  #624 (line in Coconut source)
+    opts: DecodeOptions,  #625 (line in Coconut source)
+    tp: T.Any,  #626 (line in Coconut source)
+    s: _coconut.typing.Union[str, bytes]  #627 (line in Coconut source)
+    ) -> Either[str, (_coconut.typing.Tuple[T.List[str], T.List[T.Any]])]:  #628 (line in Coconut source)
     """
     decodeByNameWith :: FromNamedRecord a => DecodeOptions -> ByteString -> Either String (Header, Vector a)
-    """  #621 (line in Coconut source)
-    return _coconut_tail_call_of(decodeByNameWithP)(_coconut_partial(parseNamedRecord, tp), opts, s)  #622 (line in Coconut source)
+    """  #631 (line in Coconut source)
+    return _coconut_tail_call_of(decodeByNameWithP)(_coconut_partial(parseNamedRecord, tp), opts, s)  #632 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeByNameWith)  #616 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeByNameWith)  #624 (line in Coconut source)
 
 
-@_coconut_tco  #625 (line in Coconut source)
-def decodeByNameWithP(  #625 (line in Coconut source)
-    parser: _coconut.typing.Callable[[NamedRecord], Either[str, T.Any]], opts: DecodeOptions, s: _coconut.typing.Union[str, bytes]  #626 (line in Coconut source)
-    ) -> Either[str, (_coconut.typing.Tuple[T.List[str], T.List[T.Any]])]:  #627 (line in Coconut source)
+@_coconut_tco  #635 (line in Coconut source)
+def decodeByNameWithP(  #635 (line in Coconut source)
+    parser: _coconut.typing.Callable[[NamedRecord], Either[str, T.Any]],  #636 (line in Coconut source)
+    opts: DecodeOptions,  #637 (line in Coconut source)
+    s: _coconut.typing.Union[str, bytes]  #638 (line in Coconut source)
+    ) -> Either[str, (_coconut.typing.Tuple[T.List[str], T.List[T.Any]])]:  #639 (line in Coconut source)
     """
     decodeByNameWithP :: (NamedRecord -> Parser a) -> DecodeOptions -> ByteString -> Either String (Header, Vector a)
-    """  #630 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(_all_records(opts, s), _coconut_partial(_with_header, parser))  #631 (line in Coconut source)
+    """  #642 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_all_records(opts, s), _coconut_partial(_with_header, parser))  #643 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeByNameWithP)  #625 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeByNameWithP)  #635 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #634 (line in Coconut source)
-    @_coconut_tco  #634 (line in Coconut source)
-    def _with_header(parser: _coconut.typing.Callable[[NamedRecord], Either], recs: T.List[T.List[str]]) -> Either:  #634 (line in Coconut source)
+if TYPE_CHECKING:  #646 (line in Coconut source)
+    @_coconut_tco  #646 (line in Coconut source)
+    def _with_header(parser: _coconut.typing.Callable[[NamedRecord], Either], recs: T.List[T.List[str]]) -> Either:  #646 (line in Coconut source)
 
-        if _coconut.isinstance(recs, _coconut.abc.Sequence) and _coconut.len(recs) == 0:  #636 (line in Coconut source)
-            return Left("parse error: there is no header")  #636 (line in Coconut source)
-        if _coconut.isinstance(recs, _coconut.abc.Sequence) and _coconut.len(recs) >= 1:  #637 (line in Coconut source)
-            names = recs[0]  # pyright: ignore[reportGeneralTypeIssues]  #637 (line in Coconut source)
-            _coconut_case_recs_0 = _coconut.list(recs)[1:]  #644 (line in Coconut source)
-            return ((fmap)(lambda rows: (names, rows),  #644 (line in Coconut source)
-                _collect(  #638 (line in Coconut source)
-                    starmap(  #639 (line in Coconut source)
-                        _coconut_partial(_converted, parser),  #640 (line in Coconut source)
-                        enumerate(map(lambda rec: dict(zip(names, rec)), _coconut_case_recs_0), 1)))))  #641 (line in Coconut source)
+        if _coconut.isinstance(recs, _coconut.abc.Sequence) and _coconut.len(recs) == 0:  #648 (line in Coconut source)
+            return Left("parse error: there is no header")  #648 (line in Coconut source)
+        if _coconut.isinstance(recs, _coconut.abc.Sequence) and _coconut.len(recs) >= 1:  #649 (line in Coconut source)
+            names = recs[0]  # pyright: ignore[reportGeneralTypeIssues]  #649 (line in Coconut source)
+            _coconut_case_recs_0 = _coconut.list(recs)[1:]  #656 (line in Coconut source)
+            return ((fmap)(lambda rows: (names, rows),  #656 (line in Coconut source)
+                _collect(  #650 (line in Coconut source)
+                    starmap(  #651 (line in Coconut source)
+                        _coconut_partial(_converted, parser),  #652 (line in Coconut source)
+                        enumerate(map(lambda rec: dict(zip(names, rec)), _coconut_case_recs_0), 1)))))  #653 (line in Coconut source)
 
 
 # Encoding:
 
 
-        raise _coconut.NotImplementedError  #634 (line in Coconut source)
-else:  #634 (line in Coconut source)
-    @_coconut_tco  #634 (line in Coconut source)
-    @_coconut_match_params('2 parser, recs', {"parser": '_coconut.typing.Callable[[NamedRecord], Either]', "recs": 'T.List[T.List[str]]', "return": 'Either'})  #635 (line in Coconut source)
-    def _with_header(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #634 (line in Coconut source)
+        raise _coconut.NotImplementedError  #646 (line in Coconut source)
+else:  #646 (line in Coconut source)
+    @_coconut_tco  #646 (line in Coconut source)
+    @_coconut_match_params('2 parser, recs', {"parser": '_coconut.typing.Callable[[NamedRecord], Either]', "recs": 'T.List[T.List[str]]', "return": 'Either'})  #646 (line in Coconut source)
+    def _with_header(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #646 (line in Coconut source)
 
-        _coconut_match_check_7 = False  # type: _coconut.bool  #634 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #634 (line in Coconut source)
+        _coconut_match_check_7 = False  # type: _coconut.bool  #646 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #646 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #634 (line in Coconut source)
-        if not _coconut_match_check_7:  #636 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #636 (line in Coconut source)
-                _coconut_match_temp_73 = _coconut_match_args[1]  #636 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_73, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_73, _coconut.list) or _coconut.isinstance(_coconut_match_temp_73, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_73) == 0):  #636 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #636 (line in Coconut source)
-                        _coconut_match_check_7 = True  #636 (line in Coconut source)
-            if _coconut_match_check_7:  #636 (line in Coconut source)
-                if _coconut_match_check_7 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_73, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_73, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_73, _coconut.str_like_types)):  #636 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _with_header:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #636 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #646 (line in Coconut source)
+        if not _coconut_match_check_7:  #648 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #648 (line in Coconut source)
+                _coconut_match_temp_73 = _coconut_match_args[1]  #648 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_73, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_73, _coconut.list) or _coconut.isinstance(_coconut_match_temp_73, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_73) == 0):  #648 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #648 (line in Coconut source)
+                        _coconut_match_check_7 = True  #648 (line in Coconut source)
+            if _coconut_match_check_7:  #648 (line in Coconut source)
+                if _coconut_match_check_7 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_73, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_73, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_73, _coconut.str_like_types)):  #648 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _with_header\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #648 (line in Coconut source)
 
-                return _coconut_tail_call_of(Left)("parse error: there is no header")  #636 (line in Coconut source)
+                return _coconut_tail_call_of(Left)("parse error: there is no header")  #648 (line in Coconut source)
 
-        if not _coconut_match_check_7:  #637 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("parser" not in _coconut_match_kwargs):  #637 (line in Coconut source)
-                _coconut_match_set_name_parser = _coconut_match_args[0]  #637 (line in Coconut source)
-                _coconut_match_temp_74 = _coconut_match_args[1]  #637 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_74, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_74, _coconut.list) or _coconut.isinstance(_coconut_match_temp_74, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_74) >= 1):  #637 (line in Coconut source)
-                    _coconut_match_set_name_names = _coconut_match_temp_74[0]  #637 (line in Coconut source)
-                    _coconut_match_temp_75 = _coconut.list(_coconut_match_temp_74)[1:]  #637 (line in Coconut source)
-                    _coconut_match_set_name_recs = _coconut_match_temp_75  #637 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #637 (line in Coconut source)
-                        _coconut_match_check_7 = True  #637 (line in Coconut source)
-            if _coconut_match_check_7:  #637 (line in Coconut source)
-                parser = _coconut_match_set_name_parser  #637 (line in Coconut source)
-                names = _coconut_match_set_name_names  #637 (line in Coconut source)
-                recs = _coconut_match_set_name_recs  #637 (line in Coconut source)
-                if _coconut_match_check_7 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_74, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_74, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_74, _coconut.str_like_types)):  #637 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _with_header:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #637 (line in Coconut source)
+        if not _coconut_match_check_7:  #649 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("parser" not in _coconut_match_kwargs):  #649 (line in Coconut source)
+                _coconut_match_set_name_parser = _coconut_match_args[0]  #649 (line in Coconut source)
+                _coconut_match_temp_74 = _coconut_match_args[1]  #649 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_74, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_74, _coconut.list) or _coconut.isinstance(_coconut_match_temp_74, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_74) >= 1):  #649 (line in Coconut source)
+                    _coconut_match_set_name_names = _coconut_match_temp_74[0]  #649 (line in Coconut source)
+                    _coconut_match_temp_75 = _coconut.list(_coconut_match_temp_74)[1:]  #649 (line in Coconut source)
+                    _coconut_match_set_name_recs = _coconut_match_temp_75  #649 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #649 (line in Coconut source)
+                        _coconut_match_check_7 = True  #649 (line in Coconut source)
+            if _coconut_match_check_7:  #649 (line in Coconut source)
+                parser = _coconut_match_set_name_parser  #649 (line in Coconut source)
+                names = _coconut_match_set_name_names  #649 (line in Coconut source)
+                recs = _coconut_match_set_name_recs  #649 (line in Coconut source)
+                if _coconut_match_check_7 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_74, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_74, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_74, _coconut.str_like_types)):  #649 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _with_header\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #649 (line in Coconut source)
 
-                return _coconut_tail_call_of((fmap))(lambda rows: (names, rows),  #644 (line in Coconut source)
-                    _collect(  #638 (line in Coconut source)
-                        starmap(  #639 (line in Coconut source)
-                            _coconut_partial(_converted, parser),  #640 (line in Coconut source)
-                            enumerate(map(lambda rec: dict(zip(names, rec)), recs), 1))))  #641 (line in Coconut source)
-
-
+                return _coconut_tail_call_of((fmap))(lambda rows: (names, rows),  #656 (line in Coconut source)
+                    _collect(  #650 (line in Coconut source)
+                        starmap(  #651 (line in Coconut source)
+                            _coconut_partial(_converted, parser),  #652 (line in Coconut source)
+                            enumerate(map(lambda rec: dict(zip(names, rec)), recs), 1))))  #653 (line in Coconut source)
 
 
 
 
-        if _coconut_match_check_7 is False:  #634 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _with_header:', _coconut_match_args, _coconut_match_kwargs)  #634 (line in Coconut source)
+
+
+        if _coconut_match_check_7 is False:  #646 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _with_header', _coconut_match_args, _coconut_match_kwargs)  #646 (line in Coconut source)
 
 
 
 
-def _quoted(opts: EncodeOptions, s: str) -> str:  #651 (line in Coconut source)
-    return (  #652 (line in Coconut source)
-        '"' + s.replace('"', '""') + '"'  #653 (line in Coconut source)
-        if (isinstance)(opts.encQuoting, QuoteAll) or  #654 (line in Coconut source)
-        (isinstance)(opts.encQuoting, QuoteMinimal) and any(  #655 (line in Coconut source)
-            (c in s for c in ('"', "\n", "\r", opts.encDelimiter)))  #656 (line in Coconut source)
-        else s)  #658 (line in Coconut source)
+def _quoted(opts: EncodeOptions, s: str) -> str:  #663 (line in Coconut source)
+    return (  #664 (line in Coconut source)
+        '"' + s.replace('"', '""') + '"'  #665 (line in Coconut source)
+        if (isinstance)(opts.encQuoting, QuoteAll) or  #666 (line in Coconut source)
+        (isinstance)(opts.encQuoting, QuoteMinimal) and any(  #667 (line in Coconut source)
+            (c in s for c in ('"', "\n", "\r", opts.encDelimiter)))  #668 (line in Coconut source)
+        else s)  #670 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quoted)  #651 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_quoted)  #663 (line in Coconut source)
 
 
-def _line(opts: EncodeOptions, rec: Record) -> str:  #662 (line in Coconut source)
-    return (  #663 (line in Coconut source)
-        '""' if list(rec) == ["",] and not (isinstance)(opts.encQuoting, QuoteNone)  #665 (line in Coconut source)
-        else opts.encDelimiter.join((_quoted(opts, s) for s in rec))  #666 (line in Coconut source)
-        ) + ("\r\n" if opts.encUseCrLf else "\n")  #667 (line in Coconut source)
+def _line(opts: EncodeOptions, rec: Record) -> str:  #674 (line in Coconut source)
+    return (  #675 (line in Coconut source)
+        '""' if list(rec) == ["",] and not (isinstance)(opts.encQuoting, QuoteNone)  #677 (line in Coconut source)
+        else opts.encDelimiter.join((_quoted(opts, s) for s in rec))  #678 (line in Coconut source)
+        ) + ("\r\n" if opts.encUseCrLf else "\n")  #679 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line)  #662 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line)  #674 (line in Coconut source)
 
 
-@_coconut_tco  #670 (line in Coconut source)
-def encode(rows: _coconut.typing.Iterable[T.Any]) -> bytes:  #670 (line in Coconut source)
+@_coconut_tco  #682 (line in Coconut source)
+def encode(rows: _coconut.typing.Iterable[T.Any]) -> bytes:  #682 (line in Coconut source)
     """
     encode :: ToRecord a => [a] -> ByteString
-    """  #673 (line in Coconut source)
-    return _coconut_tail_call_of(encodeWith)(defaultEncodeOptions, rows)  #674 (line in Coconut source)
+    """  #685 (line in Coconut source)
+    return _coconut_tail_call_of(encodeWith)(defaultEncodeOptions, rows)  #686 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encode)  #670 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encode)  #682 (line in Coconut source)
 
 
-@_coconut_tco  #677 (line in Coconut source)
-def encodeWith(opts: EncodeOptions, rows: _coconut.typing.Iterable[T.Any]) -> bytes:  #677 (line in Coconut source)
+@_coconut_tco  #689 (line in Coconut source)
+def encodeWith(opts: EncodeOptions, rows: _coconut.typing.Iterable[T.Any]) -> bytes:  #689 (line in Coconut source)
     """
     encodeWith :: ToRecord a => EncodeOptions -> [a] -> ByteString
-    """  #680 (line in Coconut source)
-    return _coconut_tail_call_of("".join((_line(opts, toRecord(row)) for row in rows)).encode)(errors="surrogateescape")  #681 (line in Coconut source)
+    """  #692 (line in Coconut source)
+    return _coconut_tail_call_of("".join((_line(opts, toRecord(row)) for row in rows)).encode)(errors="surrogateescape")  #693 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeWith)  #677 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeWith)  #689 (line in Coconut source)
 
 
-@_coconut_tco  #684 (line in Coconut source)
-def encodeByName(names: Header, rows: _coconut.typing.Iterable[T.Any]) -> bytes:  #684 (line in Coconut source)
+@_coconut_tco  #696 (line in Coconut source)
+def encodeByName(names: Header, rows: _coconut.typing.Iterable[T.Any]) -> bytes:  #696 (line in Coconut source)
     """
     encodeByName :: ToNamedRecord a => Header -> [a] -> ByteString
     -- the columns of rows that names lists, in that order
-    """  #688 (line in Coconut source)
-    return _coconut_tail_call_of(encodeByNameWith)(defaultEncodeOptions, names, rows)  #689 (line in Coconut source)
+    """  #700 (line in Coconut source)
+    return _coconut_tail_call_of(encodeByNameWith)(defaultEncodeOptions, names, rows)  #701 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeByName)  #684 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeByName)  #696 (line in Coconut source)
 
 
-@_coconut_tco  #692 (line in Coconut source)
-def encodeByNameWith(opts: EncodeOptions, names: Header, rows: _coconut.typing.Iterable[T.Any]) -> bytes:  #692 (line in Coconut source)
+@_coconut_tco  #704 (line in Coconut source)
+def encodeByNameWith(opts: EncodeOptions, names: Header, rows: _coconut.typing.Iterable[T.Any]) -> bytes:  #704 (line in Coconut source)
     """
     encodeByNameWith :: ToNamedRecord a => EncodeOptions -> Header -> [a] -> ByteString
-    """  #695 (line in Coconut source)
-    _coconut_where_first_0 = [_line(opts, names),] if opts.encIncludeHeader else []  #697 (line in Coconut source)
+    """  #707 (line in Coconut source)
+    _coconut_where_first_0 = [_line(opts, names),] if opts.encIncludeHeader else []  #711 (line in Coconut source)
 
 
-    return _coconut_tail_call_of("".join(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_where_first_0), lambda: (_line(opts, _in_order(names, toNamedRecord(row))) for row in rows))))).encode)(errors="surrogateescape")  #696 (line in Coconut source)
+    return _coconut_tail_call_of("".join(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_where_first_0),  #708 (line in Coconut source)
+        lambda: (_line(opts, _in_order(names, toNamedRecord(row))) for row in rows))))  #709 (line in Coconut source)
+        ).encode)(errors="surrogateescape")  #710 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeByNameWith)  #692 (line in Coconut source)
-
-
-def _in_order(names: Header, rec: NamedRecord) -> T.List[str]:  #700 (line in Coconut source)
-    missing = [name for name in names if name not in rec]  #701 (line in Coconut source)
-    if missing:  #702 (line in Coconut source)
-        raise KeyError(  #703 (line in Coconut source)
-            f"the header has fields that the record {dict(rec)!r} doesn't: {missing!r}")  #704 (line in Coconut source)
-    return [rec[name] for name in names]  #706 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeByNameWith)  #704 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_order)  #700 (line in Coconut source)
+def _in_order(names: Header, rec: NamedRecord) -> T.List[str]:  #714 (line in Coconut source)
+    missing = [name for name in names if name not in rec]  #715 (line in Coconut source)
+    if missing:  #716 (line in Coconut source)
+        raise KeyError(  #717 (line in Coconut source)
+            f"the header has fields that the record {dict(rec)!r} doesn't: {missing!r}")  #718 (line in Coconut source)
+    return [rec[name] for name in names]  #720 (line in Coconut source)
 
 
-@_coconut_tco  #709 (line in Coconut source)
-def encodeDefaultOrderedByName(rows: _coconut.typing.Iterable[T.Any], tp: T.Any=None) -> bytes:  #709 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_in_order)  #714 (line in Coconut source)
+
+
+@_coconut_tco  #723 (line in Coconut source)
+def encodeDefaultOrderedByName(rows: _coconut.typing.Iterable[T.Any], tp: T.Any=None) -> bytes:  #723 (line in Coconut source)
     """
     encodeDefaultOrderedByName :: (DefaultOrdered a, ToNamedRecord a) => [a] -> ByteString
     -- encodeByName, with the header from the type of the rows (without any
     --  rows, there's only a header if tp says what their type is)
-    """  #714 (line in Coconut source)
-    return _coconut_tail_call_of(encodeDefaultOrderedByNameWith)(defaultEncodeOptions, rows, tp)  #715 (line in Coconut source)
+    """  #728 (line in Coconut source)
+    return _coconut_tail_call_of(encodeDefaultOrderedByNameWith)(defaultEncodeOptions, rows, tp)  #729 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeDefaultOrderedByName)  #709 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeDefaultOrderedByName)  #723 (line in Coconut source)
 
 
-@_coconut_tco  #718 (line in Coconut source)
-def encodeDefaultOrderedByNameWith(  #718 (line in Coconut source)
-    opts: EncodeOptions,  #719 (line in Coconut source)
-    rows: _coconut.typing.Iterable[T.Any],  #720 (line in Coconut source)
-    tp: T.Any=None  #721 (line in Coconut source)
-    ) -> bytes:  #722 (line in Coconut source)
+@_coconut_tco  #732 (line in Coconut source)
+def encodeDefaultOrderedByNameWith(  #732 (line in Coconut source)
+    opts: EncodeOptions,  #733 (line in Coconut source)
+    rows: _coconut.typing.Iterable[T.Any],  #734 (line in Coconut source)
+    tp: T.Any=None  #735 (line in Coconut source)
+    ) -> bytes:  #736 (line in Coconut source)
     """
     encodeDefaultOrderedByNameWith :: (DefaultOrdered a, ToNamedRecord a) => EncodeOptions -> [a] -> ByteString
-    """  #725 (line in Coconut source)
-    _coconut_where_items_1 = list(rows)  #727 (line in Coconut source)
+    """  #739 (line in Coconut source)
+    _coconut_where_items_1 = list(rows)  #747 (line in Coconut source)
 
 
-    if _coconut_where_items_1 or tp is not None:  #726 (line in Coconut source)
-        return _coconut_tail_call_of(encodeByNameWith)(opts, headerOrder(type_parts(tp)[0] if tp is not None else _coconut_where_items_1[0]), _coconut_where_items_1)  #726 (line in Coconut source)
-    return b""  #726 (line in Coconut source)
+    if _coconut_where_items_1 or tp is not None:  #744 (line in Coconut source)
+        return _coconut_tail_call_of(encodeByNameWith)(  #741 (line in Coconut source)
+                opts, headerOrder(type_parts(tp)[0] if tp is not None else _coconut_where_items_1[0]), _coconut_where_items_1)  #742 (line in Coconut source)
+    return b""  #745 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeDefaultOrderedByNameWith)  #718 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeDefaultOrderedByNameWith)  #732 (line in Coconut source)
 
 
-__all__ = [  #730 (line in Coconut source)
-    "field",  #731 (line in Coconut source)
-    "namedField",  #732 (line in Coconut source)
-    "HeaderOption",  #733 (line in Coconut source)
-    "Quoting",  #734 (line in Coconut source)
-    "DecodeOptions",  #735 (line in Coconut source)
-    "EncodeOptions",  #736 (line in Coconut source)
-    "Options",  #737 (line in Coconut source)
-    "defaultDecodeOptions",  #738 (line in Coconut source)
-    "defaultEncodeOptions",  #739 (line in Coconut source)
-    "defaultOptions",  #740 (line in Coconut source)
-    "Only",  #741 (line in Coconut source)
-    "fromOnly",  #742 (line in Coconut source)
-    "toField",  #743 (line in Coconut source)
-    "parseField",  #744 (line in Coconut source)
-    "toRecord",  #745 (line in Coconut source)
-    "parseRecord",  #746 (line in Coconut source)
-    "toNamedRecord",  #747 (line in Coconut source)
-    "parseNamedRecord",  #748 (line in Coconut source)
-    "headerOrder",  #749 (line in Coconut source)
-    "genericToRecord",  #750 (line in Coconut source)
-    "genericParseRecord",  #751 (line in Coconut source)
-    "genericToNamedRecord",  #752 (line in Coconut source)
-    "genericParseNamedRecord",  #753 (line in Coconut source)
-    "genericHeaderOrder",  #754 (line in Coconut source)
-    "deriveCSV",  #755 (line in Coconut source)
-    "index",  #756 (line in Coconut source)
-    "unsafeIndex",  #757 (line in Coconut source)
-    "lookup",  #758 (line in Coconut source)
-    "record",  #759 (line in Coconut source)
-    "namedRecord",  #760 (line in Coconut source)
-    "header",  #761 (line in Coconut source)
-    "runParser",  #762 (line in Coconut source)
-    "decode",  #763 (line in Coconut source)
-    "decodeWith",  #764 (line in Coconut source)
-    "decodeWithP",  #765 (line in Coconut source)
-    "decodeByName",  #766 (line in Coconut source)
-    "decodeByNameWith",  #767 (line in Coconut source)
-    "decodeByNameWithP",  #768 (line in Coconut source)
-    "encode",  #769 (line in Coconut source)
-    "encodeWith",  #770 (line in Coconut source)
-    "encodeByName",  #771 (line in Coconut source)
-    "encodeByNameWith",  #772 (line in Coconut source)
-    "encodeDefaultOrderedByName",  #773 (line in Coconut source)
-    "encodeDefaultOrderedByNameWith"]  #774 (line in Coconut source)
+__all__ = [  #750 (line in Coconut source)
+    "field",  #751 (line in Coconut source)
+    "namedField",  #752 (line in Coconut source)
+    "HeaderOption",  #753 (line in Coconut source)
+    "Quoting",  #754 (line in Coconut source)
+    "DecodeOptions",  #755 (line in Coconut source)
+    "EncodeOptions",  #756 (line in Coconut source)
+    "Options",  #757 (line in Coconut source)
+    "defaultDecodeOptions",  #758 (line in Coconut source)
+    "defaultEncodeOptions",  #759 (line in Coconut source)
+    "defaultOptions",  #760 (line in Coconut source)
+    "Only",  #761 (line in Coconut source)
+    "fromOnly",  #762 (line in Coconut source)
+    "toField",  #763 (line in Coconut source)
+    "parseField",  #764 (line in Coconut source)
+    "toRecord",  #765 (line in Coconut source)
+    "parseRecord",  #766 (line in Coconut source)
+    "toNamedRecord",  #767 (line in Coconut source)
+    "parseNamedRecord",  #768 (line in Coconut source)
+    "headerOrder",  #769 (line in Coconut source)
+    "genericToRecord",  #770 (line in Coconut source)
+    "genericParseRecord",  #771 (line in Coconut source)
+    "genericToNamedRecord",  #772 (line in Coconut source)
+    "genericParseNamedRecord",  #773 (line in Coconut source)
+    "genericHeaderOrder",  #774 (line in Coconut source)
+    "deriveCSV",  #775 (line in Coconut source)
+    "index",  #776 (line in Coconut source)
+    "unsafeIndex",  #777 (line in Coconut source)
+    "lookup",  #778 (line in Coconut source)
+    "record",  #779 (line in Coconut source)
+    "namedRecord",  #780 (line in Coconut source)
+    "header",  #781 (line in Coconut source)
+    "runParser",  #782 (line in Coconut source)
+    "decode",  #783 (line in Coconut source)
+    "decodeWith",  #784 (line in Coconut source)
+    "decodeWithP",  #785 (line in Coconut source)
+    "decodeByName",  #786 (line in Coconut source)
+    "decodeByNameWith",  #787 (line in Coconut source)
+    "decodeByNameWithP",  #788 (line in Coconut source)
+    "encode",  #789 (line in Coconut source)
+    "encodeWith",  #790 (line in Coconut source)
+    "encodeByName",  #791 (line in Coconut source)
+    "encodeByNameWith",  #792 (line in Coconut source)
+    "encodeDefaultOrderedByName",  #793 (line in Coconut source)
+    "encodeDefaultOrderedByNameWith"]  #794 (line in Coconut source)

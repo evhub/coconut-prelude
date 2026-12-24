@@ -345,7 +345,9 @@ def _binding(c: T.Mapping[str, str], name: str, tp: Expr?, x: Expr) -> Doc =
 def _annotated(c: T.Mapping[str, str], keyword: str, args: Expr[], tp: Expr) -> Doc =
     """merge or toMap with its type."""
     _either(
-        _lines([keyword, *(indent(2, doc) for doc in docs), _cat(": ", _expression(c, tp))]),
+        _lines(
+            [keyword, *(indent(2, doc) for doc in docs), _cat(": ", _expression(c, tp))]
+        ),
         _cat(_joined(" ", [keyword, *docs]), " : ", _expression(c, tp)),
     ) where:
         docs = [*map(_import_level$(c), args)]
@@ -674,7 +676,10 @@ def _multiline(chunks: T.Tuple[(str; Expr), ...], end: str) -> (str | Expr)$[]:
     ))
 
 
-def _lines_of(chunks: T.Tuple[(str; Expr), ...], end: str) -> T.List[T.Tuple[T.Any, ...]]:
+def _lines_of(
+    chunks: T.Tuple[(str; Expr), ...],
+    end: str,
+) -> T.List[T.Tuple[T.Any, ...]]:
     """The lines of a text, each of which is a str, and then any number of expressions, with the text after each."""
 
     def step(

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6c3011bd
+# __coconut_hash__ = 0xc2c16cd5
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Control/Monad/Combinators/Expr.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -43,7 +43,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -78,7 +78,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -321,76 +321,78 @@ def _with_signs(  #76 (line in Coconut source)
     term: T.Any  #79 (line in Coconut source)
     ) -> T.Any:  #80 (line in Coconut source)
     """A term, with at most one of prefixes before it and of postfixes after it."""  #81 (line in Coconut source)
-    _coconut_where_before_0 = option(ident, choice(prefixes))  #83 (line in Coconut source)
-    @_coconut_tco  #84 (line in Coconut source)
-    def _coconut_where_after_0(x):  #85 (line in Coconut source)
-        if postfixes:  #85 (line in Coconut source)
-            return _coconut_tail_call_of(option)(x, (fmap)(lambda f: f(x), choice(postfixes)))  #85 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(x)  #85 (line in Coconut source)
+    _coconut_where_before_0 = option(ident, choice(prefixes))  #87 (line in Coconut source)
+    @_coconut_tco  #88 (line in Coconut source)
+    def _coconut_where_after_0(x):  #89 (line in Coconut source)
+        if postfixes:  #89 (line in Coconut source)
+            return _coconut_tail_call_of(option)(x, (fmap)(lambda f: f(x), choice(postfixes)))  #89 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(x)  #89 (line in Coconut source)
 
 
 
-    if prefixes:  #82 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(_coconut_where_before_0, (lambda pre: (bind)(term, (lambda x: _coconut_where_after_0(pre(x))))))  #82 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(term, _coconut_where_after_0)  #82 (line in Coconut source)
+    if prefixes:  #84 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(_coconut_where_before_0, (lambda pre: (bind)(term, (lambda x: _coconut_where_after_0(pre(x))))))  #83 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(term, _coconut_where_after_0)  #84 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_signs)  #76 (line in Coconut source)
 
 
-@_coconut_tco  #89 (line in Coconut source)
-def _infix_n(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #89 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(op, (lambda f: (fmap)(lambda y: f(x, y), p)))  #90 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_infix_n)  #89 (line in Coconut source)
-
-
 @_coconut_tco  #93 (line in Coconut source)
-def _infix_l(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #93 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(_infix_n(op, p, x), (lambda r: (alt)(_infix_l(op, p, r), pure(r))))  #94 (line in Coconut source)
+def _infix_n(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #93 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(op, (lambda f: (fmap)(lambda y: f(x, y), p)))  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_infix_l)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_infix_n)  #93 (line in Coconut source)
 
 
 @_coconut_tco  #97 (line in Coconut source)
-def _infix_r(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #97 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(op, (lambda f: (fmap)(lambda y: f(x, y), (bind)(p, _coconut_partial(_more, _coconut_partial(_infix_r, op, p))))))  #98 (line in Coconut source)
+def _infix_l(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #97 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_infix_n(op, p, x), (lambda r: (alt)(_infix_l(op, p, r), pure(r))))  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_infix_r)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_infix_l)  #97 (line in Coconut source)
 
 
 @_coconut_tco  #101 (line in Coconut source)
-def _tern_r(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #101 (line in Coconut source)
-    _coconut_where_operand_0 = (bind)(p, _coconut_partial(_more, _coconut_partial(_tern_r, op, p)))  #103 (line in Coconut source)
+def _infix_r(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #101 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(op, (lambda f: (fmap)(lambda y: f(x, y), (bind)(p, _coconut_partial(_more, _coconut_partial(_infix_r, op, p))))))  #102 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((bind))(op, (lambda then: (bind)(_coconut_where_operand_0, (lambda y: (bind)(then, (lambda f: (fmap)(lambda z: f(x, y, z), _coconut_where_operand_0)))))))  #102 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tern_r)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_infix_r)  #101 (line in Coconut source)
 
 
-@_coconut_tco  #106 (line in Coconut source)
-def _more(rest: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #106 (line in Coconut source)
-    return _coconut_tail_call_of((alt))(rest(x), pure(x))  #106 (line in Coconut source)
+@_coconut_tco  #105 (line in Coconut source)
+def _tern_r(op: T.Any, p: T.Any, x: T.Any) -> T.Any:  #105 (line in Coconut source)
+    _coconut_where_operand_0 = (bind)(p, _coconut_partial(_more, _coconut_partial(_tern_r, op, p)))  #111 (line in Coconut source)
+
+
+    return _coconut_tail_call_of((bind))(op,  #106 (line in Coconut source)
+        (lambda then: (bind)(  #107 (line in Coconut source)
+            _coconut_where_operand_0, (lambda y: (bind)(then, (lambda f: (fmap)(lambda z: f(x, y, z), _coconut_where_operand_0)))))))  #108 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tern_r)  #105 (line in Coconut source)
+
+
+@_coconut_tco  #114 (line in Coconut source)
+def _more(rest: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #114 (line in Coconut source)
+    return _coconut_tail_call_of((alt))(rest(x), pure(x))  #114 (line in Coconut source)
 
 
 # (tried in this order at each level, as in parser-combinators)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_more)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_more)  #114 (line in Coconut source)
 
 
-_infix_kinds: T.Any = (  #110 (line in Coconut source)
-    (InfixR, _infix_r), (InfixL, _infix_l), (InfixN, _infix_n), (TernR, _tern_r))  #111 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #110 (line in Coconut source)
+_infix_kinds: T.Any = (  #118 (line in Coconut source)
+    (InfixR, _infix_r), (InfixL, _infix_l), (InfixN, _infix_n), (TernR, _tern_r))  #119 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #118 (line in Coconut source)
 
 
-__all__ = [  #115 (line in Coconut source)
-    "InfixN",  #116 (line in Coconut source)
-    "InfixL",  #117 (line in Coconut source)
-    "InfixR",  #118 (line in Coconut source)
-    "Prefix",  #119 (line in Coconut source)
-    "Postfix",  #120 (line in Coconut source)
-    "TernR",  #121 (line in Coconut source)
-    "makeExprParser",  #122 (line in Coconut source)
-    "Operator"]  #123 (line in Coconut source)
+__all__ = [  #123 (line in Coconut source)
+    "InfixN",  #124 (line in Coconut source)
+    "InfixL",  #125 (line in Coconut source)
+    "InfixR",  #126 (line in Coconut source)
+    "Prefix",  #127 (line in Coconut source)
+    "Postfix",  #128 (line in Coconut source)
+    "TernR",  #129 (line in Coconut source)
+    "makeExprParser",  #130 (line in Coconut source)
+    "Operator"]  #131 (line in Coconut source)

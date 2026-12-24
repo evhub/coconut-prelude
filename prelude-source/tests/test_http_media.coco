@@ -183,7 +183,9 @@ def test_properties():
     )
 
     def best_first(qs: int[], server: MediaType[]) -> bool =
-        matchQuality(server, [Quality(x, q) for x, q in wanted.items()]) == Just(best) where:
+        matchQuality(server, [Quality(x, q) for x, q in wanted.items()]) == Just(
+            best
+        ) where:
             # (parameters that aren't mentioned match too, so only types without any are used)
             wanted = {
                 mkMediaType(x.mainType.original, x.subType.original): q

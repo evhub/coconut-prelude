@@ -56,7 +56,10 @@ def http(req: Request, manager: Manager) -> T.Any =
     http :: MonadResource m => Request -> Manager -> m (Response (ConduitT i ByteString m ()))
     -- the response is closed at the end of the ResourceT
     """
-    \fmap((def ((_, res)) => \fmap(bodyReaderSource, res)), allocate(responseOpen(req, manager), responseClose))
+    \fmap(
+        (def ((_, res)) => \fmap(bodyReaderSource, res)),
+        allocate(responseOpen(req, manager), responseClose),
+    )
 
 
 def simpleHttp(url: str) -> IO[bytes] =

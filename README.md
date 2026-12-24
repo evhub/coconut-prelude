@@ -515,6 +515,10 @@ make format   # format the Coconut source
 make watch    # recompile on changes
 ```
 
+## Changes in 0.52.1
+
+- Compiled with coconut-develop 3.4.0.post0.dev44, and formatted by it.
+
 ## Changes in 0.52.0
 
 - New: `Hakyll` (**hakyll**), the static site generator, with its compilers, templates, tags, feeds, pagination, dependencies, `watch`, and `check`. A site is `hakyll(...)` of its rules, and a rule's own are its arguments: `match_("posts/*", route(setExtension("html")), compile_(markdownCompiler >>>= relativizeUrls))`. Pages are read as Markdown by `Commonmark`, with tables, footnotes, definition lists, and the other things that Pandoc's Markdown has, or as HTML; there's no Pandoc, so no other formats or bibliographies. `load(name, str)` checks what type an item is, if it's given one. An item that couldn't be made is tried again by the next `build`, also when its file hasn't changed since. `<` is escaped in JSON-LD, and `check --internal-links` really checks the links between pages. Its tests are the package's own, but for the ones about Pandoc.

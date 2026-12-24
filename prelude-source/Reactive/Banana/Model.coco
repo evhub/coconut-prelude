@@ -63,7 +63,9 @@ def interpret[A, B](
     """
     interpret :: (Event a -> Moment (Event b)) -> [Maybe a] -> [Maybe b]
     """
-    list(map((func(incoming) `asTypeOf` _nullMoment).unM(0).unE, range(len(inputs)))) where:
+    list(
+        map((func(incoming) `asTypeOf` _nullMoment).unM(0).unE, range(len(inputs)))
+    ) where:
         incoming = Event(time => inputs[time] if time < len(inputs) else nothing)
 
 

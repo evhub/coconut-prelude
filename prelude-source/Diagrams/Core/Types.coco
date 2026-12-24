@@ -572,7 +572,11 @@ class Backend:
     -- with options of any type
     """
 
-    def __adjustDia__(self, options: T.Any, d: QDiagram) -> (T.Any; Transformation; QDiagram) =
+    def __adjustDia__(
+        self,
+        options: T.Any,
+        d: QDiagram,
+    ) -> (T.Any; Transformation; QDiagram) =
         """
         adjustDia :: b -> Options b v n -> QDiagram b v n m -> (Options b v n, Transformation v n, QDiagram b v n m)
         -- what's done to a diagram before it's drawn, with how it's transformed there

@@ -184,7 +184,10 @@ def comap[A](func: T.Any -> T.Any, re: RE[A]) -> RE[A] =
         case other = other
 
 
-def _with_symbols(func: T.Any -> T.Any, matched: (T.Any; T.Any)) -> (T.Any; T.List[T.Any]) =
+def _with_symbols(
+    func: T.Any -> T.Any,
+    matched: (T.Any; T.Any),
+) -> (T.Any; T.List[T.Any]) =
     (matched[0], list(map(func, matched[1])))
 
 
@@ -456,11 +459,19 @@ def _begin(program: T.List[_Step], choose: _Choice, source: _Input) -> _Found? =
     _search(program, choose, source, 0, source.begin, [_Thread(0)], None)
 
 
-def _whole(matched: T.List[_Found], here: T.List[_Thread], _before: _Found?) -> (T.List[_Thread]; _Found?) =
+def _whole(
+    matched: T.List[_Found],
+    here: T.List[_Thread],
+    _before: _Found?,
+) -> (T.List[_Thread]; _Found?) =
     (here, matched[0] if matched else None)
 
 
-def _first(matched: T.List[_Found], here: T.List[_Thread], before: _Found?) -> (T.List[_Thread]; _Found?) =
+def _first(
+    matched: T.List[_Found],
+    here: T.List[_Thread],
+    before: _Found?,
+) -> (T.List[_Thread]; _Found?) =
     """The first one that matched is preferred to all of the threads after it."""
     (
         (list(takewhile(thread => thread is not matched[0].thread, here)), matched[0])
@@ -469,16 +480,27 @@ def _first(matched: T.List[_Found], here: T.List[_Thread], before: _Found?) -> (
     )
 
 
-def _longest(matched: T.List[_Found], here: T.List[_Thread], before: _Found?) -> (T.List[_Thread]; _Found?) =
+def _longest(
+    matched: T.List[_Found],
+    here: T.List[_Thread],
+    before: _Found?,
+) -> (T.List[_Thread]; _Found?) =
     (here, matched[0] if matched else before)
 
 
-def _shortest(matched: T.List[_Found], here: T.List[_Thread], _before: _Found?) -> (T.List[_Thread]; _Found?) =
+def _shortest(
+    matched: T.List[_Found],
+    here: T.List[_Thread],
+    _before: _Found?,
+) -> (T.List[_Thread]; _Found?) =
     ([], matched[0]) if matched else (here, None)
 
 
 def _infix(
-    is_later_better: bool, matched: T.List[_Found], here: T.List[_Thread], before: _Found?
+    is_later_better: bool,
+    matched: T.List[_Found],
+    here: T.List[_Thread],
+    before: _Found?,
 ) -> (T.List[_Thread]; _Found?):
     """The one that begins first; of those that begin at the same place, either the longest or the shortest."""
     ours = [*matched, before] if is_later_better else [before, *matched]
@@ -522,7 +544,12 @@ def (xs: T.Any) =~ (re: RE[T.Any]) -> Maybe[T.Any] =
     match(re, xs)
 
 
-def _prefix(choose: _Choice, uncons: T.Any -> Maybe[(T.Any; T.Any)], re: RE, xs: T.Any) -> Maybe[(T.Any; T.Any)]:
+def _prefix(
+    choose: _Choice,
+    uncons: T.Any -> Maybe[(T.Any; T.Any)],
+    re: RE,
+    xs: T.Any,
+) -> Maybe[(T.Any; T.Any)]:
     source = _unconsed(uncons, xs)
     found = _begin(_program(_asRE(re)), choose, source)
     return nothing if found is None else Just((_result(source, found), found.rest))
@@ -558,7 +585,11 @@ def findShortestPrefix[A, S](re: RE[A], xs: S) -> Maybe[(A; S)] =
     _prefix_of(_shortest, re, xs)
 
 
-def findFirstPrefixWithUncons[A, S](uncons: S -> Maybe[(T.Any; S)], re: RE[A], xs: S) -> Maybe[(A; S)] =
+def findFirstPrefixWithUncons[A, S](
+    uncons: S -> Maybe[(T.Any; S)],
+    re: RE[A],
+    xs: S,
+) -> Maybe[(A; S)] =
     """
     findFirstPrefixWithUncons :: (ss -> Maybe (s, ss)) -> RE s a -> ss -> Maybe (a, ss)
     -- for any type of input, given a function that takes its first symbol off
@@ -566,14 +597,22 @@ def findFirstPrefixWithUncons[A, S](uncons: S -> Maybe[(T.Any; S)], re: RE[A], x
     _prefix(_first, uncons, re, xs)
 
 
-def findLongestPrefixWithUncons[A, S](uncons: S -> Maybe[(T.Any; S)], re: RE[A], xs: S) -> Maybe[(A; S)] =
+def findLongestPrefixWithUncons[A, S](
+    uncons: S -> Maybe[(T.Any; S)],
+    re: RE[A],
+    xs: S,
+) -> Maybe[(A; S)] =
     """
     findLongestPrefixWithUncons :: (ss -> Maybe (s, ss)) -> RE s a -> ss -> Maybe (a, ss)
     """
     _prefix(_longest, uncons, re, xs)
 
 
-def findShortestPrefixWithUncons[A, S](uncons: S -> Maybe[(T.Any; S)], re: RE[A], xs: S) -> Maybe[(A; S)] =
+def findShortestPrefixWithUncons[A, S](
+    uncons: S -> Maybe[(T.Any; S)],
+    re: RE[A],
+    xs: S,
+) -> Maybe[(A; S)] =
     """
     findShortestPrefixWithUncons :: (ss -> Maybe (s, ss)) -> RE s a -> ss -> Maybe (a, ss)
     """
@@ -585,7 +624,11 @@ def _program_anywhere(re: RE) -> T.List[_Step] =
     _program(_Rep(NonGreedy(), const(None), None, anySym), _Start(), _asRE(re))
 
 
-def _found_in(choose: _Choice, program: T.List[_Step], xs: T.Any) -> Maybe[(T.Any; T.Any; T.Any)]:
+def _found_in(
+    choose: _Choice,
+    program: T.List[_Step],
+    xs: T.Any,
+) -> Maybe[(T.Any; T.Any; T.Any)]:
     source = _sequence(xs)
     found = _begin(program, choose, source)
     if found is None:

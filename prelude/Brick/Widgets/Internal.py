@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x62089bfd
+# __coconut_hash__ = 0xbcabbacd
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Brick/Widgets/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -52,7 +52,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -130,229 +130,239 @@ from prelude.Graphics.Vty.Picture import picForLayers  #36 (line in Coconut sour
 
 
 def resultSize(result: Result[T.Any]) -> (_coconut.typing.Tuple[int, int]):  #39 (line in Coconut source)
-    return (imageWidth(result.image), imageHeight(result.image))  #39 (line in Coconut source)
+    return (imageWidth(result.image), imageHeight(result.image))  #40 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(resultSize)  #39 (line in Coconut source)
 
 
-def _correction(offset: int, size: int, limit: int) -> int:  #42 (line in Coconut source)
-    """How far to move something for it to be on the screen."""  #43 (line in Coconut source)
-    return -offset if offset < 0 else min(0, limit - (offset + size))  #44 (line in Coconut source)
+def _correction(offset: int, size: int, limit: int) -> int:  #44 (line in Coconut source)
+    """How far to move something for it to be on the screen."""  #45 (line in Coconut source)
+    return -offset if offset < 0 else min(0, limit - (offset + size))  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_correction)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_correction)  #44 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def _translated(region: DisplayRegion, result: Result[T.Any]) -> Result[T.Any]:  #47 (line in Coconut source)
-    """A layer, where it's going to be."""  #48 (line in Coconut source)
-    _coconut_where_w_0, _coconut_where_h_0 = resultSize(result)  #50 (line in Coconut source)
-    _coconut_where_by_0 = result.translationOffset  #51 (line in Coconut source)
-    _coconut_where_offset_0 = Location(  #52 (line in Coconut source)
-        _coconut_where_by_0.column + (  #53 (line in Coconut source)
-            _correction(_coconut_where_by_0.column, _coconut_where_w_0, region[0])  #54 (line in Coconut source)
-            if result.horizontalClampPolicy == Reposition()  #55 (line in Coconut source)
-            else 0),  #56 (line in Coconut source)
-        _coconut_where_by_0.row + (  #58 (line in Coconut source)
-            _correction(_coconut_where_by_0.row, _coconut_where_h_0, region[1])  #59 (line in Coconut source)
-            if result.verticalClampPolicy == Reposition()  #60 (line in Coconut source)
-            else 0))  #61 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
+def _translated(region: DisplayRegion, result: Result[T.Any]) -> Result[T.Any]:  #49 (line in Coconut source)
+    """A layer, where it's going to be."""  #50 (line in Coconut source)
+    _coconut_where_w_0, _coconut_where_h_0 = resultSize(result)  #54 (line in Coconut source)
+    _coconut_where_by_0 = result.translationOffset  #55 (line in Coconut source)
+    _coconut_where_offset_0 = Location(  #56 (line in Coconut source)
+        _coconut_where_by_0.column + (  #57 (line in Coconut source)
+            _correction(_coconut_where_by_0.column, _coconut_where_w_0, region[0])  #58 (line in Coconut source)
+            if result.horizontalClampPolicy == Reposition()  #59 (line in Coconut source)
+            else 0),  #60 (line in Coconut source)
+        _coconut_where_by_0.row + (  #62 (line in Coconut source)
+            _correction(_coconut_where_by_0.row, _coconut_where_h_0, region[1])  #63 (line in Coconut source)
+            if result.verticalClampPolicy == Reposition()  #64 (line in Coconut source)
+            else 0))  #65 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(addResultOffset)(_coconut_where_offset_0, result._replace(image=translate(_coconut_where_offset_0.column, _coconut_where_offset_0.row, result.image)))  #49 (line in Coconut source)
+    return _coconut_tail_call_of(addResultOffset)(  #51 (line in Coconut source)
+        _coconut_where_offset_0, result._replace(image=translate(_coconut_where_offset_0.column, _coconut_where_offset_0.row, result.image)))  #52 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_translated)  #47 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #66 (line in Coconut source)
-    _Layer = _coconut.TypeAliasType("_Layer", '(_coconut.typing.Tuple[(_coconut.typing.Tuple[int, int]), Result[T.Any]])')  # type: _coconut.typing.TypeAlias  #66 (line in Coconut source)
-else:  #66 (line in Coconut source)
-    _Layer = _coconut_type_alias('_Layer', '(_coconut.typing.Tuple[(_coconut.typing.Tuple[int, int]), Result[T.Any]])', _coconut.globals())  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_translated)  #49 (line in Coconut source)
 
 
-
-def _extra_layers(region: DisplayRegion, result: Result[T.Any]) -> T.List[_Layer]:  #69 (line in Coconut source)
-    """The layers above one, with the topmost first, and their sizes before they were moved."""  #70 (line in Coconut source)
-    return [  #71 (line in Coconut source)
-        layer  #72 (line in Coconut source)
-        for extra in result.extraLayers  #73 (line in Coconut source)
-        for moved in [_translated(region, extra),]  #74 (line in Coconut source)
-        for layer in [*_extra_layers(region, moved), (resultSize(extra), moved)]]  #75 (line in Coconut source)
+if TYPE_CHECKING:  #70 (line in Coconut source)
+    _Layer = _coconut.TypeAliasType("_Layer", '(_coconut.typing.Tuple[(_coconut.typing.Tuple[int, int]), Result[T.Any]])')  # type: _coconut.typing.TypeAlias  #70 (line in Coconut source)
+else:  #70 (line in Coconut source)
+    _Layer = _coconut_type_alias('_Layer', '(_coconut.typing.Tuple[(_coconut.typing.Tuple[int, int]), Result[T.Any]])', _coconut.globals())  #70 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_extra_layers)  #69 (line in Coconut source)
+
+def _extra_layers(region: DisplayRegion, result: Result[T.Any]) -> T.List[_Layer]:  #73 (line in Coconut source)
+    """The layers above one, with the topmost first, and their sizes before they were moved."""  #74 (line in Coconut source)
+    return [  #75 (line in Coconut source)
+        layer  #76 (line in Coconut source)
+        for extra in result.extraLayers  #77 (line in Coconut source)
+        for moved in [_translated(region, extra),]  #78 (line in Coconut source)
+        for layer in [*_extra_layers(region, moved), (resultSize(extra), moved)]]  #79 (line in Coconut source)
 
 
-_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_extra_layers)  #73 (line in Coconut source)
 
-def renderFinal(  #79 (line in Coconut source)
-    attrs: AttrMap,  #80 (line in Coconut source)
-    layers: _coconut.typing.Iterable[Widget[_coconut_typevar_N_0]],  #81 (line in Coconut source)
-    region: DisplayRegion,  #82 (line in Coconut source)
-    choose_cursor: _coconut.typing.Callable[[T.List[CursorLocation[_coconut_typevar_N_0]]], Maybe[CursorLocation[_coconut_typevar_N_0]]],  #83 (line in Coconut source)
-    state: RenderState[_coconut_typevar_N_0]) -> (  #84 (line in Coconut source)
-    _coconut.typing.Tuple[RenderState[_coconut_typevar_N_0], Picture, Maybe[CursorLocation[_coconut_typevar_N_0]], T.Tuple[LayerExtents[_coconut_typevar_N_0], ...]]):  #85 (line in Coconut source)
+
+_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #83 (line in Coconut source)
+
+def renderFinal(  #83 (line in Coconut source)
+    attrs: AttrMap,  #84 (line in Coconut source)
+    layers: _coconut.typing.Iterable[Widget[_coconut_typevar_N_0]],  #85 (line in Coconut source)
+    region: DisplayRegion,  #86 (line in Coconut source)
+    choose_cursor: _coconut.typing.Callable[[T.List[CursorLocation[_coconut_typevar_N_0]]], Maybe[CursorLocation[_coconut_typevar_N_0]]],  #87 (line in Coconut source)
+    state: RenderState[_coconut_typevar_N_0]) -> (  #88 (line in Coconut source)
+    _coconut.typing.Tuple[RenderState[_coconut_typevar_N_0], Picture, Maybe[CursorLocation[_coconut_typevar_N_0]], T.Tuple[LayerExtents[_coconut_typevar_N_0], ...]]):  #89 (line in Coconut source)
     """
     renderFinal :: Ord n => AttrMap -> [Widget n] -> DisplayRegion ->
         ([CursorLocation n] -> Maybe (CursorLocation n)) -> RenderState n ->
         (RenderState n, Picture, Maybe (CursorLocation n), [LayerExtents n])
     -- the topmost layer is first
-    """  #91 (line in Coconut source)
-    width, height = region  #92 (line in Coconut source)
-    context: Context[_coconut_typevar_N_0] = Context(  #93 (line in Coconut source)
-        AttrName(()), width, height, width, height, defaultBorderStyle, attrs, attrs)  #94 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    width, height = region  #96 (line in Coconut source)
+    context: Context[_coconut_typevar_N_0] = Context(  #97 (line in Coconut source)
+        AttrName(()), width, height, width, height, defaultBorderStyle, attrs, attrs)  #98 (line in Coconut source)
 
-    def draw(before: (_coconut.typing.Tuple[RenderState[_coconut_typevar_N_0], T.List[_Layer]]), layer: Widget[_coconut_typevar_N_0]) -> (_coconut.typing.Tuple[RenderState[_coconut_typevar_N_0], T.List[_Layer]]):  #97 (line in Coconut source)
-        so_far, above = before  #98 (line in Coconut source)
-        drawn, after = cropToContext(layer).render.run(context, so_far)  #99 (line in Coconut source)
-        main = _translated(region, drawn)  #100 (line in Coconut source)
-        found = [*_extra_layers(region, main), (resultSize(drawn), main)]  #101 (line in Coconut source)
+    def draw(  #101 (line in Coconut source)
+        before: (_coconut.typing.Tuple[RenderState[_coconut_typevar_N_0], T.List[_Layer]]),  #102 (line in Coconut source)
+        layer: Widget[_coconut_typevar_N_0]) -> (  #103 (line in Coconut source)
+        _coconut.typing.Tuple[RenderState[_coconut_typevar_N_0], T.List[_Layer]]):  #104 (line in Coconut source)
+        so_far, above = before  #105 (line in Coconut source)
+        drawn, after = cropToContext(layer).render.run(context, so_far)  #106 (line in Coconut source)
+        main = _translated(region, drawn)  #107 (line in Coconut source)
+        found = [*_extra_layers(region, main), (resultSize(drawn), main)]  #108 (line in Coconut source)
 # (so that layers above can be put relative to what's in this one)
-        reported = after.reportedExtents | {  #103 (line in Coconut source)
-            e.extentName: e for _, r in found for e in r.extents}  #104 (line in Coconut source)
-        return after._replace(reportedExtents=reported), found + above  #106 (line in Coconut source)
+        reported = after.reportedExtents | {  #110 (line in Coconut source)
+            e.extentName: e for _, r in found for e in r.extents}  #111 (line in Coconut source)
+        return after._replace(reportedExtents=reported), found + above  #113 (line in Coconut source)
 
 # (what's below is drawn first, for layerRelativeTo)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw, None, lambda: {"_coconut": lambda: _coconut, "RenderState": lambda: RenderState, "_coconut_typevar_N_0": lambda: _coconut_typevar_N_0, "T": lambda: T, "_Layer": lambda: _Layer, "Widget": lambda: Widget})  #97 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw, None,  #101 (line in Coconut source)
+        lambda: {"_coconut": lambda: _coconut, "RenderState": lambda: RenderState, "_coconut_typevar_N_0": lambda: _coconut_typevar_N_0, "T": lambda: T, "_Layer": lambda: _Layer,  #102 (line in Coconut source)
+        "Widget": lambda: Widget})  #103 (line in Coconut source)
 
 
-    after, drawn = reduce(draw, reversed(list(layers)), (state._replace(  #109 (line in Coconut source)
-        reportedExtents=frozendict(),  #110 (line in Coconut source)
-        observedNames=frozenset(),  #111 (line in Coconut source)
-        clickableNames=frozenset()),  #112 (line in Coconut source)
-        T.cast(T.List[_Layer], [])))  #113 (line in Coconut source)
-    picture = picForLayers([resize(width, height, result.image) for _, result in drawn])  #114 (line in Coconut source)
-    return (  #115 (line in Coconut source)
-        after,  #116 (line in Coconut source)
-        picture._replace(picBackground=FilledBackground(" ", defAttr)),  #117 (line in Coconut source)
-        choose_cursor([cursor for _, result in drawn for cursor in result.cursors]),  #118 (line in Coconut source)
-        tuple(  #119 (line in Coconut source)
-            (LayerExtents(result.translationOffset, size, result.extents)  #120 (line in Coconut source)
-            for size, result in drawn)))  #121 (line in Coconut source)
+    after, drawn = reduce(draw, reversed(list(layers)), (state._replace(  #116 (line in Coconut source)
+        reportedExtents=frozendict(),  #117 (line in Coconut source)
+        observedNames=frozenset(),  #118 (line in Coconut source)
+        clickableNames=frozenset()),  #119 (line in Coconut source)
+        T.cast(T.List[_Layer], [])))  #120 (line in Coconut source)
+    picture = picForLayers([resize(width, height, result.image) for _, result in drawn])  #121 (line in Coconut source)
+    return (  #122 (line in Coconut source)
+        after,  #123 (line in Coconut source)
+        picture._replace(picBackground=FilledBackground(" ", defAttr)),  #124 (line in Coconut source)
+        choose_cursor([cursor for _, result in drawn for cursor in result.cursors]),  #125 (line in Coconut source)
+        tuple(  #126 (line in Coconut source)
+            (LayerExtents(result.translationOffset, size, result.extents)  #127 (line in Coconut source)
+            for size, result in drawn)))  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderFinal)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderFinal)  #83 (line in Coconut source)
 
 
-_coconut_typevar_N_1 = _coconut.typing.TypeVar("_coconut_typevar_N_1", infer_variance=True)  #126 (line in Coconut source)
+_coconut_typevar_N_1 = _coconut.typing.TypeVar("_coconut_typevar_N_1", infer_variance=True)  #133 (line in Coconut source)
 
-@_coconut_tco  #126 (line in Coconut source)
-def cropToContext(p: Widget[_coconut_typevar_N_1]) -> Widget[_coconut_typevar_N_1]:  #126 (line in Coconut source)
-    """cropToContext :: Widget n -> Widget n -- to as much room as there is"""  #127 (line in Coconut source)
-    return _coconut_tail_call_of(Widget)(  #128 (line in Coconut source)
-        p.hSize,  #129 (line in Coconut source)
-        p.vSize,  #130 (line in Coconut source)
-        RenderM(lambda context, state: _cropped(context, *p.render.run(context, state))))  #131 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cropToContext)  #126 (line in Coconut source)
+@_coconut_tco  #134 (line in Coconut source)
+def cropToContext(p: Widget[_coconut_typevar_N_1]) -> Widget[_coconut_typevar_N_1]:  #133 (line in Coconut source)
+    """cropToContext :: Widget n -> Widget n -- to as much room as there is"""  #134 (line in Coconut source)
+    return _coconut_tail_call_of(Widget)(  #135 (line in Coconut source)
+        p.hSize,  #136 (line in Coconut source)
+        p.vSize,  #137 (line in Coconut source)
+        RenderM(lambda context, state: _cropped(context, *p.render.run(context, state))))  #138 (line in Coconut source)
 
 
-def _cropped(context: Context[T.Any], result: Result[T.Any], state: T.Any) -> (_coconut.typing.Tuple[Result[T.Any], T.Any]):  #135 (line in Coconut source)
-    return (_crop_result(context, result), state)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cropToContext)  #133 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cropped)  #135 (line in Coconut source)
+def _cropped(  #142 (line in Coconut source)
+    context: Context[T.Any],  #143 (line in Coconut source)
+    result: Result[T.Any],  #144 (line in Coconut source)
+    state: T.Any) -> (  #145 (line in Coconut source)
+    _coconut.typing.Tuple[Result[T.Any], T.Any]):  #146 (line in Coconut source)
+    return (_crop_result(context, result), state)  #147 (line in Coconut source)
 
 
-_coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #139 (line in Coconut source)
-
-@_coconut_tco  #139 (line in Coconut source)
-def cropResultToContext(result: Result[_coconut_typevar_N_2]) -> RenderM[_coconut_typevar_N_2, Result[_coconut_typevar_N_2]]:  #139 (line in Coconut source)
-    """cropResultToContext :: Result n -> RenderM n (Result n)"""  #140 (line in Coconut source)
-    return _coconut_tail_call_of(getContext.__fmap__)(_coconut_complex_partial(_crop_result, {1: result}, 2, ()))  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cropped)  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cropResultToContext)  #139 (line in Coconut source)
+_coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #150 (line in Coconut source)
+
+@_coconut_tco  #151 (line in Coconut source)
+def cropResultToContext(result: Result[_coconut_typevar_N_2]) -> RenderM[_coconut_typevar_N_2, Result[_coconut_typevar_N_2]]:  #150 (line in Coconut source)
+    """cropResultToContext :: Result n -> RenderM n (Result n)"""  #151 (line in Coconut source)
+    return _coconut_tail_call_of(getContext.__fmap__)(_coconut_complex_partial(_crop_result, {1: result}, 2, ()))  #152 (line in Coconut source)
 
 
-@_coconut_tco  #144 (line in Coconut source)
-def _crop_result(context: Context[T.Any], result: Result[T.Any]) -> Result[T.Any]:  #144 (line in Coconut source)
-    width, height = context.availWidth, context.availHeight  #145 (line in Coconut source)
-    return _coconut_tail_call_of(result._replace)(  #146 (line in Coconut source)
-        image=_crop_image(max(0, width), max(0, height), result.image),  #147 (line in Coconut source)
-        cursors=tuple(  #148 (line in Coconut source)
-            (c for c in result.cursors  #149 (line in Coconut source)
-            if 0 <= c.cursorLocation.row < height and 0 <= c.cursorLocation.column < width)),  #150 (line in Coconut source)
-        extents=tuple(  #152 (line in Coconut source)
-            (e for extent in result.extents for e in _crop_extent(width, height, extent))),  #153 (line in Coconut source)
-        borders=_crop_borders(Edges(0, height - 1, 0, width - 1), result.borders))  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cropResultToContext)  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_crop_result)  #144 (line in Coconut source)
+@_coconut_tco  #155 (line in Coconut source)
+def _crop_result(context: Context[T.Any], result: Result[T.Any]) -> Result[T.Any]:  #155 (line in Coconut source)
+    width, height = context.availWidth, context.availHeight  #156 (line in Coconut source)
+    return _coconut_tail_call_of(result._replace)(  #157 (line in Coconut source)
+        image=_crop_image(max(0, width), max(0, height), result.image),  #158 (line in Coconut source)
+        cursors=tuple(  #159 (line in Coconut source)
+            (c for c in result.cursors  #160 (line in Coconut source)
+            if 0 <= c.cursorLocation.row < height and 0 <= c.cursorLocation.column < width)),  #161 (line in Coconut source)
+        extents=tuple(  #163 (line in Coconut source)
+            (e for extent in result.extents for e in _crop_extent(width, height, extent))),  #164 (line in Coconut source)
+        borders=_crop_borders(Edges(0, height - 1, 0, width - 1), result.borders))  #166 (line in Coconut source)
 
 
-def _crop_extent(  #159 (line in Coconut source)
-    width: int,  #160 (line in Coconut source)
-    height: int,  #161 (line in Coconut source)
-    extent: Extent[T.Any]  #162 (line in Coconut source)
-    ) -> T.List[Extent[T.Any]]:  #163 (line in Coconut source)
-    """None, if it's all outside."""  #164 (line in Coconut source)
-    (column, row), (w, h) = extent.extentUpperLeft.loc, extent.extentSize  #165 (line in Coconut source)
-    left, right = (min(width, max(0, x)) for x in (column, column + w))  #166 (line in Coconut source)
-    top, bottom = (min(height, max(0, y)) for y in (row, row + h))  #167 (line in Coconut source)
-    return [  #168 (line in Coconut source)
-        Extent(extent.extentName, Location(left, top), (right - left, bottom - top)),  #169 (line in Coconut source)
-        ] if right > left and bottom > top else []  #170 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_crop_result)  #155 (line in Coconut source)
+
+
+def _crop_extent(  #170 (line in Coconut source)
+    width: int,  #171 (line in Coconut source)
+    height: int,  #172 (line in Coconut source)
+    extent: Extent[T.Any]  #173 (line in Coconut source)
+    ) -> T.List[Extent[T.Any]]:  #174 (line in Coconut source)
+    """None, if it's all outside."""  #175 (line in Coconut source)
+    (column, row), (w, h) = extent.extentUpperLeft.loc, extent.extentSize  #176 (line in Coconut source)
+    left, right = (min(width, max(0, x)) for x in (column, column + w))  #177 (line in Coconut source)
+    top, bottom = (min(height, max(0, y)) for y in (row, row + h))  #178 (line in Coconut source)
+    return [  #179 (line in Coconut source)
+        Extent(extent.extentName, Location(left, top), (right - left, bottom - top)),  #180 (line in Coconut source)
+        ] if right > left and bottom > top else []  #181 (line in Coconut source)
 
 
 # (from which sides something is drawn on: the top, bottom, left, and right)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_crop_extent)  #159 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_crop_extent)  #170 (line in Coconut source)
 
 
-_border_chars: T.Dict[T.Any, _coconut.typing.Callable[[BorderStyle], str]] = {  #174 (line in Coconut source)
-    (False, False, False, False): const(" "),  #175 (line in Coconut source)
-    (False, True, False, True): ((lambda _coconut_obj: _coconut_obj.bsCornerTL) if TYPE_CHECKING else _coconut.operator.attrgetter("bsCornerTL")),  #176 (line in Coconut source)
-    (False, True, True, False): ((lambda _coconut_obj: _coconut_obj.bsCornerTR) if TYPE_CHECKING else _coconut.operator.attrgetter("bsCornerTR")),  #177 (line in Coconut source)
-    (True, False, False, True): ((lambda _coconut_obj: _coconut_obj.bsCornerBL) if TYPE_CHECKING else _coconut.operator.attrgetter("bsCornerBL")),  #178 (line in Coconut source)
-    (True, False, True, False): ((lambda _coconut_obj: _coconut_obj.bsCornerBR) if TYPE_CHECKING else _coconut.operator.attrgetter("bsCornerBR")),  #179 (line in Coconut source)
-    (False, True, True, True): ((lambda _coconut_obj: _coconut_obj.bsIntersectT) if TYPE_CHECKING else _coconut.operator.attrgetter("bsIntersectT")),  #180 (line in Coconut source)
-    (True, False, True, True): ((lambda _coconut_obj: _coconut_obj.bsIntersectB) if TYPE_CHECKING else _coconut.operator.attrgetter("bsIntersectB")),  #181 (line in Coconut source)
-    (True, True, False, True): ((lambda _coconut_obj: _coconut_obj.bsIntersectL) if TYPE_CHECKING else _coconut.operator.attrgetter("bsIntersectL")),  #182 (line in Coconut source)
-    (True, True, True, False): ((lambda _coconut_obj: _coconut_obj.bsIntersectR) if TYPE_CHECKING else _coconut.operator.attrgetter("bsIntersectR")),  #183 (line in Coconut source)
-    (True, True, True, True): ((lambda _coconut_obj: _coconut_obj.bsIntersectFull) if TYPE_CHECKING else _coconut.operator.attrgetter("bsIntersectFull"))}  #184 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #174 (line in Coconut source)
+_border_chars: T.Dict[T.Any, _coconut.typing.Callable[[BorderStyle], str]] = {  #185 (line in Coconut source)
+    (False, False, False, False): const(" "),  #186 (line in Coconut source)
+    (False, True, False, True): ((lambda _coconut_obj: _coconut_obj.bsCornerTL) if TYPE_CHECKING else _coconut.operator.attrgetter("bsCornerTL")),  #187 (line in Coconut source)
+    (False, True, True, False): ((lambda _coconut_obj: _coconut_obj.bsCornerTR) if TYPE_CHECKING else _coconut.operator.attrgetter("bsCornerTR")),  #188 (line in Coconut source)
+    (True, False, False, True): ((lambda _coconut_obj: _coconut_obj.bsCornerBL) if TYPE_CHECKING else _coconut.operator.attrgetter("bsCornerBL")),  #189 (line in Coconut source)
+    (True, False, True, False): ((lambda _coconut_obj: _coconut_obj.bsCornerBR) if TYPE_CHECKING else _coconut.operator.attrgetter("bsCornerBR")),  #190 (line in Coconut source)
+    (False, True, True, True): ((lambda _coconut_obj: _coconut_obj.bsIntersectT) if TYPE_CHECKING else _coconut.operator.attrgetter("bsIntersectT")),  #191 (line in Coconut source)
+    (True, False, True, True): ((lambda _coconut_obj: _coconut_obj.bsIntersectB) if TYPE_CHECKING else _coconut.operator.attrgetter("bsIntersectB")),  #192 (line in Coconut source)
+    (True, True, False, True): ((lambda _coconut_obj: _coconut_obj.bsIntersectL) if TYPE_CHECKING else _coconut.operator.attrgetter("bsIntersectL")),  #193 (line in Coconut source)
+    (True, True, True, False): ((lambda _coconut_obj: _coconut_obj.bsIntersectR) if TYPE_CHECKING else _coconut.operator.attrgetter("bsIntersectR")),  #194 (line in Coconut source)
+    (True, True, True, True): ((lambda _coconut_obj: _coconut_obj.bsIntersectFull) if TYPE_CHECKING else _coconut.operator.attrgetter("bsIntersectFull"))}  #195 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #185 (line in Coconut source)
 
 
-@_coconut_tco  #188 (line in Coconut source)
-def renderDynBorder(border: DynBorder) -> Image:  #188 (line in Coconut source)
-    """renderDynBorder :: DynBorder -> Image"""  #189 (line in Coconut source)
-    sides = tuple((segment.bsDraw for segment in border.dbSegments))  #190 (line in Coconut source)
-    default: _coconut.typing.Callable[[BorderStyle], str] = ((lambda _coconut_obj: _coconut_obj.bsVertical) if TYPE_CHECKING else _coconut.operator.attrgetter("bsVertical")) if sides[0] or sides[1] else ((lambda _coconut_obj: _coconut_obj.bsHorizontal) if TYPE_CHECKING else _coconut.operator.attrgetter("bsHorizontal"))  #191 (line in Coconut source)
-    return _coconut_tail_call_of(char)(border.dbAttr, _border_chars.get(sides, default)(border.dbStyle))  #192 (line in Coconut source)
+@_coconut_tco  #199 (line in Coconut source)
+def renderDynBorder(border: DynBorder) -> Image:  #199 (line in Coconut source)
+    """renderDynBorder :: DynBorder -> Image"""  #200 (line in Coconut source)
+    sides = tuple((segment.bsDraw for segment in border.dbSegments))  #201 (line in Coconut source)
+    default: _coconut.typing.Callable[[BorderStyle], str] = ((lambda _coconut_obj: _coconut_obj.bsVertical) if TYPE_CHECKING else _coconut.operator.attrgetter("bsVertical")) if sides[0] or sides[1] else ((lambda _coconut_obj: _coconut_obj.bsHorizontal) if TYPE_CHECKING else _coconut.operator.attrgetter("bsHorizontal"))  #202 (line in Coconut source)
+    return _coconut_tail_call_of(char)(border.dbAttr, _border_chars.get(sides, default)(border.dbStyle))  #203 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderDynBorder)  #188 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderDynBorder)  #199 (line in Coconut source)
 
 
-_coconut_typevar_N_3 = _coconut.typing.TypeVar("_coconut_typevar_N_3", infer_variance=True)  #195 (line in Coconut source)
+_coconut_typevar_N_3 = _coconut.typing.TypeVar("_coconut_typevar_N_3", infer_variance=True)  #206 (line in Coconut source)
 
-def renderWidget(  #195 (line in Coconut source)
-    attrs: Maybe[AttrMap],  #196 (line in Coconut source)
-    layers: _coconut.typing.Iterable[Widget[_coconut_typevar_N_3]],  #197 (line in Coconut source)
-    region: DisplayRegion  #198 (line in Coconut source)
-    ) -> Picture:  #199 (line in Coconut source)
+def renderWidget(  #206 (line in Coconut source)
+    attrs: Maybe[AttrMap],  #207 (line in Coconut source)
+    layers: _coconut.typing.Iterable[Widget[_coconut_typevar_N_3]],  #208 (line in Coconut source)
+    region: DisplayRegion  #209 (line in Coconut source)
+    ) -> Picture:  #210 (line in Coconut source)
     """
     renderWidget :: Ord n => Maybe AttrMap -> [Widget n] -> DisplayRegion -> Picture
     -- without a terminal, for tests
-    """  #203 (line in Coconut source)
-    return renderFinal(  #204 (line in Coconut source)
-        fromMaybe(attrMap(defAttr, []), attrs),  #205 (line in Coconut source)
-        layers,  #206 (line in Coconut source)
-        region,  #207 (line in Coconut source)
-        const(nothing),  #208 (line in Coconut source)
-        RenderState()  #209 (line in Coconut source)
-        )[1]  #210 (line in Coconut source)
+    """  #214 (line in Coconut source)
+    return renderFinal(  #215 (line in Coconut source)
+        fromMaybe(attrMap(defAttr, []), attrs),  #216 (line in Coconut source)
+        layers,  #217 (line in Coconut source)
+        region,  #218 (line in Coconut source)
+        const(nothing),  #219 (line in Coconut source)
+        RenderState()  #220 (line in Coconut source)
+        )[1]  #221 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderWidget)  #195 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderWidget)  #206 (line in Coconut source)
 
 
-__all__ = [  #213 (line in Coconut source)
-    "resultSize",  #214 (line in Coconut source)
-    "renderFinal",  #215 (line in Coconut source)
-    "cropToContext",  #216 (line in Coconut source)
-    "cropResultToContext",  #217 (line in Coconut source)
-    "renderDynBorder",  #218 (line in Coconut source)
-    "renderWidget"]  #219 (line in Coconut source)
+__all__ = [  #224 (line in Coconut source)
+    "resultSize",  #225 (line in Coconut source)
+    "renderFinal",  #226 (line in Coconut source)
+    "cropToContext",  #227 (line in Coconut source)
+    "cropResultToContext",  #228 (line in Coconut source)
+    "renderDynBorder",  #229 (line in Coconut source)
+    "renderWidget"]  #230 (line in Coconut source)

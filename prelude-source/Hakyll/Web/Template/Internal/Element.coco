@@ -111,7 +111,11 @@ _trim_close: Parsec[bool] = T.cast(
 
 
 @do
-async def _between(start: str, end: str, inner: () -> Parsec[T.Any]) -> Parsec[(bool; T.Any; bool)]:
+async def _between(
+    start: str,
+    end: str,
+    inner: () -> Parsec[T.Any],
+) -> Parsec[(bool; T.Any; bool)]:
     """Something in $s, and whether the spaces before and after those are to be trimmed."""
     before = await _trim_open
     await string(start)
@@ -164,7 +168,9 @@ async def _block(
 case def _branches:
     """What's in both parts of a block, and at their ends."""
     type(
-        first: _Elements, other: Maybe[(bool; _Elements; bool)], trims: bool
+        first: _Elements,
+        other: Maybe[(bool; _Elements; bool)],
+        trims: bool,
     ) -> (_Elements; Maybe[TemplateElement[]])
     case(first, Nothing(), trims) = ([*first, *_left(trims)], Nothing())
     case(first, Just((before, second, after)), trims) = (

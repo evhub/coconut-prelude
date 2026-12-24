@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9a8b9e2f
+# __coconut_hash__ = 0xdae7ac0d
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../../prelude-source/Development/Shake/Internal/Rules/Oracle.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -218,171 +218,173 @@ else:  #44 (line in Coconut source)
 _coconut_typevar_Q_0 = _coconut.typing.TypeVar("_coconut_typevar_Q_0", infer_variance=True)  #50 (line in Coconut source)
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #50 (line in Coconut source)
 
-@_coconut_tco  #50 (line in Coconut source)
+@_coconut_tco  #55 (line in Coconut source)
 def _add(  #50 (line in Coconut source)
     flavor: _Flavor,  #51 (line in Coconut source)
     tp: type[_coconut_typevar_Q_0],  #52 (line in Coconut source)
     act: _coconut.typing.Callable[[_coconut_typevar_Q_0], Action[_coconut_typevar_A_0]]  #53 (line in Coconut source)
     ) -> Rules[_coconut.typing.Callable[[_coconut_typevar_Q_0], Action[_coconut_typevar_A_0]]]:  #54 (line in Coconut source)
-    _coconut_where_location_0 = ruleLocation()  #63 (line in Coconut source)
+    _coconut_where_location_0 = ruleLocation()  #65 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((seqM))((bind)(getShakeOptionsRules, (lambda opts: addBuiltinRuleAt(  #55 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(  #64 (line in Coconut source)
+        (bind)(getShakeOptionsRules, (lambda opts: addBuiltinRuleAt(  #55 (line in Coconut source)
         _coconut_where_location_0,  #56 (line in Coconut source)
         tp,  #57 (line in Coconut source)
         BinaryOp(encode, _coconut_partial(decode, tp)),  #58 (line in Coconut source)
         noLint,  #59 (line in Coconut source)
         lambda _, answer: Just(encode(answer)),  #60 (line in Coconut source)
-        _coconut_partial(_run, flavor, _answer_type(tp), act, shakeRebuildApply(opts, "") == RebuildLater())))),  #61 (line in Coconut source)
-        pure(askOracle))  #62 (line in Coconut source)
+        _coconut_partial(_run,  #61 (line in Coconut source)
+            flavor, _answer_type(tp), act, shakeRebuildApply(opts, "") == RebuildLater())))),  #62 (line in Coconut source)
+        pure(askOracle))  #64 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add)  #50 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #66 (line in Coconut source)
-    @_coconut_tco  #66 (line in Coconut source)
-    def _run(flavor: _Flavor, tp: T.Any, act: _coconut.typing.Callable[[T.Any], Action[T.Any]], later: bool, question: T.Any, old: Maybe[bytes], mode: RunMode) -> Action[RunResult[T.Any]]:  #66 (line in Coconut source)
+if TYPE_CHECKING:  #68 (line in Coconut source)
+    @_coconut_tco  #68 (line in Coconut source)
+    def _run(flavor: _Flavor, tp: T.Any, act: _coconut.typing.Callable[[T.Any], Action[T.Any]], later: bool, question: T.Any, old: Maybe[bytes], mode: RunMode) -> Action[RunResult[T.Any]]:  #68 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #76 (line in Coconut source)
-        if _coconut.isinstance(old, Just):  #76 (line in Coconut source)
-            _coconut_case_tp_0 = tp  #76 (line in Coconut source)
-            _coconut_case_old_0 = _coconut.fields_of(Just)(old)[0]  #76 (line in Coconut source)
-            if (later  #77 (line in Coconut source)
-                and flavor != _Hash()  #78 (line in Coconut source)
-                or flavor == _Cache()  #79 (line in Coconut source)
-                and mode == RunDependenciesSame()):  #80 (line in Coconut source)
-                return pure(RunResult(ChangedNothing(), _coconut_case_old_0, decode(_coconut_case_tp_0, _coconut_case_old_0)))  #81 (line in Coconut source)
-        if _coconut.isinstance(flavor, _Cache):  #82 (line in Coconut source)
-            return (bind)(historyLoad(0), _coconut_lambda_partial(maybe,  #82 (line in Coconut source)
-                (bind)(act(question),  #83 (line in Coconut source)
-                    (lambda answer: (fmap)(  #84 (line in Coconut source)
-                        lambda _: _answered(old, encode(answer), answer),  #85 (line in Coconut source)
-                    historySave(0, encode(answer))))),  #84 (line in Coconut source)
-                lambda kept: pure(_answered(old, kept, decode(tp, kept)))))  #88 (line in Coconut source)
-        return (fmap)(lambda answer: _answered(  #90 (line in Coconut source)
-            old, _hashed(answer) if flavor == _Hash() else encode(answer), answer),  #91 (line in Coconut source)
-            act(question))  #90 (line in Coconut source)
-
-
-else:  #66 (line in Coconut source)
-    @_coconut_tco  #66 (line in Coconut source)
-    @_coconut_match_params('0 flavor, tp, act, later, question, old, mode', {"flavor": '_Flavor', "tp": 'T.Any', "act": '_coconut.typing.Callable[[T.Any], Action[T.Any]]', "later": 'bool', "question": 'T.Any', "old": 'Maybe[bytes]', "mode": 'RunMode', "return": 'Action[RunResult[T.Any]]'})  #67 (line in Coconut source)
-    def _run(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #66 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #66 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #66 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #66 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #66 (line in Coconut source)
-        if not _coconut_match_check_0:  #76 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #76 (line in Coconut source)
-            if _coconut_match_args_len == 7 and not _coconut_match_kwargs or (6 <= _coconut_match_args_len <= 7) and ("flavor" not in _coconut_match_kwargs) and ("tp" not in _coconut_match_kwargs) and ("later" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 6) != ("mode" in _coconut_match_kwargs)):  #76 (line in Coconut source)
-                _coconut_match_set_name_flavor = _coconut_match_args[0]  #76 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_args[1]  #76 (line in Coconut source)
-                _coconut_match_set_name_later = _coconut_match_args[3]  #76 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[5]  #76 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[6] if _coconut_match_args_len > 6 else _coconut_match_kwargs.pop("mode")  #76 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Just):  #76 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #76 (line in Coconut source)
-                    _coconut_match_set_name_mode = _coconut_match_temp_1  #76 (line in Coconut source)
-                    if _coconut_match_temp_2 is not None:  #76 (line in Coconut source)
-                        _coconut_match_set_name_old = _coconut_match_temp_2[0]  #76 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #76 (line in Coconut source)
-                            _coconut_match_check_0 = True  #76 (line in Coconut source)
-            if _coconut_match_check_0:  #76 (line in Coconut source)
-                flavor = _coconut_match_set_name_flavor  #76 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #76 (line in Coconut source)
-                later = _coconut_match_set_name_later  #76 (line in Coconut source)
-                old = _coconut_match_set_name_old  #76 (line in Coconut source)
-                mode = _coconut_match_set_name_mode  #76 (line in Coconut source)
-                if (later  #77 (line in Coconut source)
-                    and flavor != _Hash()  #78 (line in Coconut source)
-                    or flavor == _Cache()  #79 (line in Coconut source)
-                    and mode == RunDependenciesSame()):  #80 (line in Coconut source)
-
-                    return _coconut_tail_call_of(pure)(RunResult(ChangedNothing(), old, decode(tp, old)))  #81 (line in Coconut source)
-                else:  #77 (line in Coconut source)
-                    _coconut_match_check_0 = False  #76 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #82 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #82 (line in Coconut source)
-            if _coconut_match_args_len == 7 and not _coconut_match_kwargs or (_coconut_match_args_len == 7) and ("tp" not in _coconut_match_kwargs) and ("act" not in _coconut_match_kwargs) and ("question" not in _coconut_match_kwargs) and ("old" not in _coconut_match_kwargs):  #82 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0]  #82 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_args[1]  #82 (line in Coconut source)
-                _coconut_match_set_name_act = _coconut_match_args[2]  #82 (line in Coconut source)
-                _coconut_match_set_name_question = _coconut_match_args[4]  #82 (line in Coconut source)
-                _coconut_match_set_name_old = _coconut_match_args[5]  #82 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_3, _Cache):  #82 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_temp_3 if _coconut_type(_coconut_match_temp_3) is _Cache and _coconut.len(_coconut_match_temp_3) == 0 else _coconut_match_data_fields(_coconut_match_temp_3, _Cache, '_Cache', 0)  #82 (line in Coconut source)
-                    if _coconut_match_temp_4 is not None:  #82 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #82 (line in Coconut source)
-                            _coconut_match_check_0 = True  #82 (line in Coconut source)
-            if _coconut_match_check_0:  #82 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #82 (line in Coconut source)
-                act = _coconut_match_set_name_act  #82 (line in Coconut source)
-                question = _coconut_match_set_name_question  #82 (line in Coconut source)
-                old = _coconut_match_set_name_old  #82 (line in Coconut source)
-
-                return _coconut_tail_call_of((bind))(historyLoad(0), _coconut_lambda_partial(maybe,  #82 (line in Coconut source)
-                    (bind)(act(question),  #83 (line in Coconut source)
-                        (lambda answer: (fmap)(  #84 (line in Coconut source)
-                            lambda _: _answered(old, encode(answer), answer),  #85 (line in Coconut source)
-                        historySave(0, encode(answer))))),  #84 (line in Coconut source)
-                    lambda kept: pure(_answered(old, kept, decode(tp, kept)))))  #88 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #90 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #90 (line in Coconut source)
-            if _coconut_match_args_len == 7 and not _coconut_match_kwargs or (_coconut_match_args_len == 7) and ("flavor" not in _coconut_match_kwargs) and ("act" not in _coconut_match_kwargs) and ("question" not in _coconut_match_kwargs) and ("old" not in _coconut_match_kwargs):  #90 (line in Coconut source)
-                _coconut_match_set_name_flavor = _coconut_match_args[0]  #90 (line in Coconut source)
-                _coconut_match_set_name_act = _coconut_match_args[2]  #90 (line in Coconut source)
-                _coconut_match_set_name_question = _coconut_match_args[4]  #90 (line in Coconut source)
-                _coconut_match_set_name_old = _coconut_match_args[5]  #90 (line in Coconut source)
-                if not _coconut_match_kwargs:  #90 (line in Coconut source)
-                    _coconut_match_check_0 = True  #90 (line in Coconut source)
-            if _coconut_match_check_0:  #90 (line in Coconut source)
-                flavor = _coconut_match_set_name_flavor  #90 (line in Coconut source)
-                act = _coconut_match_set_name_act  #90 (line in Coconut source)
-                question = _coconut_match_set_name_question  #90 (line in Coconut source)
-                old = _coconut_match_set_name_old  #90 (line in Coconut source)
-
-                return _coconut_tail_call_of((fmap))(lambda answer: _answered(  #90 (line in Coconut source)
-                    old, _hashed(answer) if flavor == _Hash() else encode(answer), answer),  #91 (line in Coconut source)
-                    act(question))  #90 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #78 (line in Coconut source)
+        if _coconut.isinstance(old, Just):  #78 (line in Coconut source)
+            _coconut_case_tp_0 = tp  #78 (line in Coconut source)
+            _coconut_case_old_0 = _coconut.fields_of(Just)(old)[0]  #78 (line in Coconut source)
+            if (later  #79 (line in Coconut source)
+                and flavor != _Hash()  #80 (line in Coconut source)
+                or flavor == _Cache()  #81 (line in Coconut source)
+                and mode == RunDependenciesSame()):  #82 (line in Coconut source)
+                return pure(RunResult(ChangedNothing(), _coconut_case_old_0, decode(_coconut_case_tp_0, _coconut_case_old_0)))  #83 (line in Coconut source)
+        if _coconut.isinstance(flavor, _Cache):  #84 (line in Coconut source)
+            return (bind)(historyLoad(0), _coconut_lambda_partial(maybe,  #84 (line in Coconut source)
+                (bind)(act(question),  #85 (line in Coconut source)
+                    (lambda answer: (fmap)(  #86 (line in Coconut source)
+                        lambda _: _answered(old, encode(answer), answer),  #87 (line in Coconut source)
+                    historySave(0, encode(answer))))),  #86 (line in Coconut source)
+                lambda kept: pure(_answered(old, kept, decode(tp, kept)))))  #90 (line in Coconut source)
+        return (fmap)(lambda answer: _answered(  #92 (line in Coconut source)
+            old, _hashed(answer) if flavor == _Hash() else encode(answer), answer),  #101 (line in Coconut source)
+            act(question))  #100 (line in Coconut source)
 
 
+else:  #68 (line in Coconut source)
+    @_coconut_tco  #68 (line in Coconut source)
+    @_coconut_match_params('0 flavor, tp, act, later, question, old, mode', {"flavor": '_Flavor', "tp": 'T.Any', "act": '_coconut.typing.Callable[[T.Any], Action[T.Any]]', "later": 'bool', "question": 'T.Any', "old": 'Maybe[bytes]', "mode": 'RunMode', "return": 'Action[RunResult[T.Any]]'})  #68 (line in Coconut source)
+    def _run(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #68 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #66 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _run:', _coconut_match_args, _coconut_match_kwargs)  #66 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #68 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #68 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #68 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #68 (line in Coconut source)
+        if not _coconut_match_check_0:  #78 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #78 (line in Coconut source)
+            if _coconut_match_args_len == 7 and not _coconut_match_kwargs or (6 <= _coconut_match_args_len <= 7) and ("flavor" not in _coconut_match_kwargs) and ("tp" not in _coconut_match_kwargs) and ("later" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 6) != ("mode" in _coconut_match_kwargs)):  #78 (line in Coconut source)
+                _coconut_match_set_name_flavor = _coconut_match_args[0]  #78 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_args[1]  #78 (line in Coconut source)
+                _coconut_match_set_name_later = _coconut_match_args[3]  #78 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[5]  #78 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[6] if _coconut_match_args_len > 6 else _coconut_match_kwargs.pop("mode")  #78 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Just):  #78 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #78 (line in Coconut source)
+                    _coconut_match_set_name_mode = _coconut_match_temp_1  #78 (line in Coconut source)
+                    if _coconut_match_temp_2 is not None:  #78 (line in Coconut source)
+                        _coconut_match_set_name_old = _coconut_match_temp_2[0]  #78 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #78 (line in Coconut source)
+                            _coconut_match_check_0 = True  #78 (line in Coconut source)
+            if _coconut_match_check_0:  #78 (line in Coconut source)
+                flavor = _coconut_match_set_name_flavor  #78 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #78 (line in Coconut source)
+                later = _coconut_match_set_name_later  #78 (line in Coconut source)
+                old = _coconut_match_set_name_old  #78 (line in Coconut source)
+                mode = _coconut_match_set_name_mode  #78 (line in Coconut source)
+                if (later  #79 (line in Coconut source)
+                    and flavor != _Hash()  #80 (line in Coconut source)
+                    or flavor == _Cache()  #81 (line in Coconut source)
+                    and mode == RunDependenciesSame()):  #82 (line in Coconut source)
+
+                    return _coconut_tail_call_of(pure)(RunResult(ChangedNothing(), old, decode(tp, old)))  #83 (line in Coconut source)
+                else:  #79 (line in Coconut source)
+                    _coconut_match_check_0 = False  #78 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #84 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #84 (line in Coconut source)
+            if _coconut_match_args_len == 7 and not _coconut_match_kwargs or (_coconut_match_args_len == 7) and ("tp" not in _coconut_match_kwargs) and ("act" not in _coconut_match_kwargs) and ("question" not in _coconut_match_kwargs) and ("old" not in _coconut_match_kwargs):  #84 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0]  #84 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_args[1]  #84 (line in Coconut source)
+                _coconut_match_set_name_act = _coconut_match_args[2]  #84 (line in Coconut source)
+                _coconut_match_set_name_question = _coconut_match_args[4]  #84 (line in Coconut source)
+                _coconut_match_set_name_old = _coconut_match_args[5]  #84 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_3, _Cache):  #84 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_temp_3 if _coconut_type(_coconut_match_temp_3) is _Cache and _coconut.len(_coconut_match_temp_3) == 0 else _coconut_match_data_fields(_coconut_match_temp_3, _Cache, '_Cache', 0)  #84 (line in Coconut source)
+                    if _coconut_match_temp_4 is not None:  #84 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #84 (line in Coconut source)
+                            _coconut_match_check_0 = True  #84 (line in Coconut source)
+            if _coconut_match_check_0:  #84 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #84 (line in Coconut source)
+                act = _coconut_match_set_name_act  #84 (line in Coconut source)
+                question = _coconut_match_set_name_question  #84 (line in Coconut source)
+                old = _coconut_match_set_name_old  #84 (line in Coconut source)
+
+                return _coconut_tail_call_of((bind))(historyLoad(0), _coconut_lambda_partial(maybe,  #84 (line in Coconut source)
+                    (bind)(act(question),  #85 (line in Coconut source)
+                        (lambda answer: (fmap)(  #86 (line in Coconut source)
+                            lambda _: _answered(old, encode(answer), answer),  #87 (line in Coconut source)
+                        historySave(0, encode(answer))))),  #86 (line in Coconut source)
+                    lambda kept: pure(_answered(old, kept, decode(tp, kept)))))  #90 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #92 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #92 (line in Coconut source)
+            if _coconut_match_args_len == 7 and not _coconut_match_kwargs or (_coconut_match_args_len == 7) and ("flavor" not in _coconut_match_kwargs) and ("act" not in _coconut_match_kwargs) and ("question" not in _coconut_match_kwargs) and ("old" not in _coconut_match_kwargs):  #92 (line in Coconut source)
+                _coconut_match_set_name_flavor = _coconut_match_args[0]  #92 (line in Coconut source)
+                _coconut_match_set_name_act = _coconut_match_args[2]  #92 (line in Coconut source)
+                _coconut_match_set_name_question = _coconut_match_args[4]  #92 (line in Coconut source)
+                _coconut_match_set_name_old = _coconut_match_args[5]  #92 (line in Coconut source)
+                if not _coconut_match_kwargs:  #92 (line in Coconut source)
+                    _coconut_match_check_0 = True  #92 (line in Coconut source)
+            if _coconut_match_check_0:  #92 (line in Coconut source)
+                flavor = _coconut_match_set_name_flavor  #92 (line in Coconut source)
+                act = _coconut_match_set_name_act  #92 (line in Coconut source)
+                question = _coconut_match_set_name_question  #92 (line in Coconut source)
+                old = _coconut_match_set_name_old  #92 (line in Coconut source)
+
+                return _coconut_tail_call_of((fmap))(lambda answer: _answered(  #100 (line in Coconut source)
+                    old, _hashed(answer) if flavor == _Hash() else encode(answer), answer),  #101 (line in Coconut source)
+                    act(question))  #100 (line in Coconut source)
 
 
 
-
-@_coconut_tco  #95 (line in Coconut source)
-def _hashed(answer: T.Any) -> bytes:  #95 (line in Coconut source)
-    return _coconut_tail_call_of(encode)(hash(answer))  #95 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #68 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _run', _coconut_match_args, _coconut_match_kwargs)  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hashed)  #95 (line in Coconut source)
 
 
-@_coconut_tco  #98 (line in Coconut source)
-def _answered(old: Maybe[bytes], kept: bytes, answer: T.Any) -> RunResult[T.Any]:  #98 (line in Coconut source)
-    return _coconut_tail_call_of(RunResult)(  #99 (line in Coconut source)
-        ChangedRecomputeSame() if old == Just(kept) else ChangedRecomputeDiff(),  #100 (line in Coconut source)
-        kept,  #101 (line in Coconut source)
-        answer)  #102 (line in Coconut source)
+@_coconut_tco  #105 (line in Coconut source)
+def _hashed(answer: T.Any) -> bytes:  #105 (line in Coconut source)
+    return _coconut_tail_call_of(encode)(hash(answer))  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_answered)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hashed)  #105 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #106 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
+def _answered(old: Maybe[bytes], kept: bytes, answer: T.Any) -> RunResult[T.Any]:  #108 (line in Coconut source)
+    return _coconut_tail_call_of(RunResult)(  #109 (line in Coconut source)
+        ChangedRecomputeSame() if old == Just(kept) else ChangedRecomputeDiff(),  #110 (line in Coconut source)
+        kept,  #111 (line in Coconut source)
+        answer)  #112 (line in Coconut source)
 
-@_coconut_tco  #106 (line in Coconut source)
-def addOracle(  #106 (line in Coconut source)
-    tp: type[RuleResult[_coconut_typevar_A_1]],  #107 (line in Coconut source)
-    act: _coconut.typing.Callable[[T.Any], Action[_coconut_typevar_A_1]]  #108 (line in Coconut source)
-    ) -> Rules[_coconut.typing.Callable[[T.Any], Action[_coconut_typevar_A_1]]]:  #109 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_answered)  #108 (line in Coconut source)
+
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #116 (line in Coconut source)
+
+@_coconut_tco  #129 (line in Coconut source)
+def addOracle(  #116 (line in Coconut source)
+    tp: type[RuleResult[_coconut_typevar_A_1]],  #117 (line in Coconut source)
+    act: _coconut.typing.Callable[[T.Any], Action[_coconut_typevar_A_1]]  #118 (line in Coconut source)
+    ) -> Rules[_coconut.typing.Callable[[T.Any], Action[_coconut_typevar_A_1]]]:  #119 (line in Coconut source)
     """
     addOracle :: (RuleResult q ~ a, ShakeValue q, ShakeValue a) => (q -> Action a) -> Rules (q -> Action a)
     -- a question for things that aren't files, such as a compiler's version:
@@ -392,77 +394,77 @@ def addOracle(  #106 (line in Coconut source)
     --  data GccVersion() from RuleResult[str]
     --  addOracle(GccVersion, _ => cmd(Stdout, "gcc --version"))
     --  -- and in a rule: askOracle(GccVersion())
-    """  #119 (line in Coconut source)
-    return _coconut_tail_call_of(_add)(_Norm(), tp, act)  #120 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return _coconut_tail_call_of(_add)(_Norm(), tp, act)  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addOracle)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addOracle)  #116 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #123 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #133 (line in Coconut source)
 
-@_coconut_tco  #123 (line in Coconut source)
-def addOracleCache(  #123 (line in Coconut source)
-    tp: type[RuleResult[_coconut_typevar_A_2]],  #124 (line in Coconut source)
-    act: _coconut.typing.Callable[[T.Any], Action[_coconut_typevar_A_2]]  #125 (line in Coconut source)
-    ) -> Rules[_coconut.typing.Callable[[T.Any], Action[_coconut_typevar_A_2]]]:  #126 (line in Coconut source)
+@_coconut_tco  #141 (line in Coconut source)
+def addOracleCache(  #133 (line in Coconut source)
+    tp: type[RuleResult[_coconut_typevar_A_2]],  #134 (line in Coconut source)
+    act: _coconut.typing.Callable[[T.Any], Action[_coconut_typevar_A_2]]  #135 (line in Coconut source)
+    ) -> Rules[_coconut.typing.Callable[[T.Any], Action[_coconut_typevar_A_2]]]:  #136 (line in Coconut source)
     """
     addOracleCache :: (RuleResult q ~ a, ShakeValue q, ShakeValue a) => (q -> Action a) -> Rules (q -> Action a)
     -- addOracle, for something that only has to be done again if what act
     --  needed has changed
-    """  #131 (line in Coconut source)
-    return _coconut_tail_call_of(_add)(_Cache(), tp, act)  #132 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return _coconut_tail_call_of(_add)(_Cache(), tp, act)  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addOracleCache)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addOracleCache)  #133 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #135 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #145 (line in Coconut source)
 
-@_coconut_tco  #135 (line in Coconut source)
-def addOracleHash(  #135 (line in Coconut source)
-    tp: type[RuleResult[_coconut_typevar_A_3]],  #136 (line in Coconut source)
-    act: _coconut.typing.Callable[[T.Any], Action[_coconut_typevar_A_3]]  #137 (line in Coconut source)
-    ) -> Rules[_coconut.typing.Callable[[T.Any], Action[_coconut_typevar_A_3]]]:  #138 (line in Coconut source)
+@_coconut_tco  #152 (line in Coconut source)
+def addOracleHash(  #145 (line in Coconut source)
+    tp: type[RuleResult[_coconut_typevar_A_3]],  #146 (line in Coconut source)
+    act: _coconut.typing.Callable[[T.Any], Action[_coconut_typevar_A_3]]  #147 (line in Coconut source)
+    ) -> Rules[_coconut.typing.Callable[[T.Any], Action[_coconut_typevar_A_3]]]:  #148 (line in Coconut source)
     """
     addOracleHash :: (RuleResult q ~ a, ShakeValue q, ShakeValue a) => (q -> Action a) -> Rules (q -> Action a)
     -- addOracle, but only a hash of the answer is kept, for ones that are large
-    """  #142 (line in Coconut source)
-    return _coconut_tail_call_of(_add)(_Hash(), tp, act)  #143 (line in Coconut source)
+    """  #152 (line in Coconut source)
+    return _coconut_tail_call_of(_add)(_Hash(), tp, act)  #153 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addOracleHash)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addOracleHash)  #145 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #146 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #156 (line in Coconut source)
 
-@_coconut_tco  #146 (line in Coconut source)
-def askOracle(question: RuleResult[_coconut_typevar_A_4]) -> Action[_coconut_typevar_A_4]:  #146 (line in Coconut source)
+@_coconut_tco  #159 (line in Coconut source)
+def askOracle(question: RuleResult[_coconut_typevar_A_4]) -> Action[_coconut_typevar_A_4]:  #156 (line in Coconut source)
     """
     askOracle :: (RuleResult q ~ a, ShakeValue q, ShakeValue a) => q -> Action a
-    """  #149 (line in Coconut source)
-    return _coconut_tail_call_of(apply1)(question)  #150 (line in Coconut source)
+    """  #159 (line in Coconut source)
+    return _coconut_tail_call_of(apply1)(question)  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(askOracle)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(askOracle)  #156 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #153 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #163 (line in Coconut source)
 
-@_coconut_tco  #153 (line in Coconut source)
-def askOracles(questions: _coconut.typing.Sequence[RuleResult[_coconut_typevar_A_5]]) -> Action[T.List[_coconut_typevar_A_5]]:  #153 (line in Coconut source)
+@_coconut_tco  #166 (line in Coconut source)
+def askOracles(questions: _coconut.typing.Sequence[RuleResult[_coconut_typevar_A_5]]) -> Action[T.List[_coconut_typevar_A_5]]:  #163 (line in Coconut source)
     """
     askOracles :: (RuleResult q ~ a, ShakeValue q, ShakeValue a) => [q] -> Action [a]
-    """  #156 (line in Coconut source)
-    return _coconut_tail_call_of(apply)(questions)  #157 (line in Coconut source)
+    """  #166 (line in Coconut source)
+    return _coconut_tail_call_of(apply)(questions)  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(askOracles)  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(askOracles)  #163 (line in Coconut source)
 
 
-__all__ = [  #160 (line in Coconut source)
-    "addOracle",  #161 (line in Coconut source)
-    "addOracleCache",  #162 (line in Coconut source)
-    "addOracleHash",  #163 (line in Coconut source)
-    "askOracle",  #164 (line in Coconut source)
-    "askOracles"]  #165 (line in Coconut source)
+__all__ = [  #170 (line in Coconut source)
+    "addOracle",  #171 (line in Coconut source)
+    "addOracleCache",  #172 (line in Coconut source)
+    "addOracleHash",  #173 (line in Coconut source)
+    "askOracle",  #174 (line in Coconut source)
+    "askOracles"]  #175 (line in Coconut source)

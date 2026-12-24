@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4736c18e
+# __coconut_hash__ = 0xc88ed4f6
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Data/These/Combinators.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -114,7 +114,7 @@ _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_var
 _coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #15 (line in Coconut source)
 _coconut_typevar_D_0 = _coconut.typing.TypeVar("_coconut_typevar_D_0", infer_variance=True)  #15 (line in Coconut source)
 
-@_coconut_tco  #15 (line in Coconut source)
+@_coconut_tco  #18 (line in Coconut source)
 def bimapThese(f: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_C_0], g: _coconut.typing.Callable[[_coconut_typevar_B_0], _coconut_typevar_D_0], t: These_[_coconut_typevar_A_0, _coconut_typevar_B_0]) -> These_[_coconut_typevar_C_0, _coconut_typevar_D_0]:  #15 (line in Coconut source)
     """
     bimapThese :: (a -> c) -> (b -> d) -> These a b -> These c d
@@ -128,7 +128,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(bimapThese)  #15 (line in Cocon
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #22 (line in Coconut source)
 _coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #22 (line in Coconut source)
 
-@_coconut_tco  #22 (line in Coconut source)
+@_coconut_tco  #25 (line in Coconut source)
 def mapHere(f: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_C_1], t: These_[_coconut_typevar_A_1, T.Any]) -> These_[_coconut_typevar_C_1, T.Any]:  #22 (line in Coconut source)
     """
     mapHere :: (a -> c) -> These a b -> These c b
@@ -142,7 +142,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapHere)  #22 (line in Coconut 
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #29 (line in Coconut source)
 _coconut_typevar_D_1 = _coconut.typing.TypeVar("_coconut_typevar_D_1", infer_variance=True)  #29 (line in Coconut source)
 
-@_coconut_tco  #29 (line in Coconut source)
+@_coconut_tco  #32 (line in Coconut source)
 def mapThere(g: _coconut.typing.Callable[[_coconut_typevar_B_1], _coconut_typevar_D_1], t: These_[T.Any, _coconut_typevar_B_1]) -> These_[T.Any, _coconut_typevar_D_1]:  #29 (line in Coconut source)
     """
     mapThere :: (b -> d) -> These a b -> These a d
@@ -200,7 +200,7 @@ if TYPE_CHECKING:  #47 (line in Coconut source)
         raise _coconut.NotImplementedError  #47 (line in Coconut source)
 else:  #47 (line in Coconut source)
     @_coconut_tco  #47 (line in Coconut source)
-    @_coconut_match_params('1 t')  #50 (line in Coconut source)
+    @_coconut_match_params('1 t')  #47 (line in Coconut source)
     def swapThese(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #47 (line in Coconut source)
         """
     swapThese :: These a b -> These b a
@@ -257,7 +257,7 @@ else:  #47 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #47 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def swapThese[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #47 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def swapThese[A, B]', _coconut_match_args, _coconut_match_kwargs)  #47 (line in Coconut source)
 
 
 
@@ -342,7 +342,7 @@ if TYPE_CHECKING:  #57 (line in Coconut source)
         raise _coconut.NotImplementedError  #57 (line in Coconut source)
 else:  #57 (line in Coconut source)
     @_coconut_tco  #57 (line in Coconut source)
-    @_coconut_match_params('1 t', {"t": 'These_[These_[T.Any, T.Any], T.Any]', "return": 'These_[T.Any, These_[T.Any, T.Any]]'})  #60 (line in Coconut source)
+    @_coconut_match_params('1 t', {"t": 'These_[These_[T.Any, T.Any], T.Any]', "return": 'These_[T.Any, These_[T.Any, T.Any]]'})  #57 (line in Coconut source)
     def assocThese(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #57 (line in Coconut source)
         """
     assocThese :: These (These a b) c -> These a (These b c)
@@ -495,7 +495,7 @@ else:  #57 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #57 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def assocThese:', _coconut_match_args, _coconut_match_kwargs)  #57 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def assocThese', _coconut_match_args, _coconut_match_kwargs)  #57 (line in Coconut source)
 
 
 
@@ -583,7 +583,7 @@ if TYPE_CHECKING:  #71 (line in Coconut source)
         raise _coconut.NotImplementedError  #71 (line in Coconut source)
 else:  #71 (line in Coconut source)
     @_coconut_tco  #71 (line in Coconut source)
-    @_coconut_match_params('1 t', {"t": 'These_[T.Any, These_[T.Any, T.Any]]', "return": 'These_[These_[T.Any, T.Any], T.Any]'})  #74 (line in Coconut source)
+    @_coconut_match_params('1 t', {"t": 'These_[T.Any, These_[T.Any, T.Any]]', "return": 'These_[These_[T.Any, T.Any], T.Any]'})  #71 (line in Coconut source)
     def unassocThese(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #71 (line in Coconut source)
         """
     unassocThese :: These a (These b c) -> These (These a b) c
@@ -739,7 +739,7 @@ else:  #71 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #71 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def unassocThese:', _coconut_match_args, _coconut_match_kwargs)  #71 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def unassocThese', _coconut_match_args, _coconut_match_kwargs)  #71 (line in Coconut source)
 
 
 
@@ -762,7 +762,7 @@ if TYPE_CHECKING:  #88 (line in Coconut source)
 
 else:  #88 (line in Coconut source)
     @_coconut_tco  #88 (line in Coconut source)
-    @_coconut_match_params('1 t')  #92 (line in Coconut source)
+    @_coconut_match_params('1 t')  #88 (line in Coconut source)
     def justThis(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #88 (line in Coconut source)
         """
     justThis :: These a b -> Maybe a
@@ -798,7 +798,7 @@ else:  #88 (line in Coconut source)
 
 
         if _coconut_match_check_3 is False:  #88 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def justThis[A]:', _coconut_match_args, _coconut_match_kwargs)  #88 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def justThis[A]', _coconut_match_args, _coconut_match_kwargs)  #88 (line in Coconut source)
 
 
 
@@ -821,7 +821,7 @@ if TYPE_CHECKING:  #98 (line in Coconut source)
 
 else:  #98 (line in Coconut source)
     @_coconut_tco  #98 (line in Coconut source)
-    @_coconut_match_params('1 t')  #102 (line in Coconut source)
+    @_coconut_match_params('1 t')  #98 (line in Coconut source)
     def justThat(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #98 (line in Coconut source)
         """
     justThat :: These a b -> Maybe b
@@ -857,7 +857,7 @@ else:  #98 (line in Coconut source)
 
 
         if _coconut_match_check_4 is False:  #98 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def justThat[B]:', _coconut_match_args, _coconut_match_kwargs)  #98 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def justThat[B]', _coconut_match_args, _coconut_match_kwargs)  #98 (line in Coconut source)
 
 
 
@@ -884,7 +884,7 @@ if TYPE_CHECKING:  #108 (line in Coconut source)
 
 else:  #108 (line in Coconut source)
     @_coconut_tco  #108 (line in Coconut source)
-    @_coconut_match_params('1 t')  #111 (line in Coconut source)
+    @_coconut_match_params('1 t')  #108 (line in Coconut source)
     def justThese(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #108 (line in Coconut source)
         """
     justThese :: These a b -> Maybe (a, b)
@@ -924,14 +924,14 @@ else:  #108 (line in Coconut source)
 
 
         if _coconut_match_check_5 is False:  #108 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def justThese[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #108 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def justThese[A, B]', _coconut_match_args, _coconut_match_kwargs)  #108 (line in Coconut source)
 
 
 
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #120 (line in Coconut source)
 
-@_coconut_tco  #120 (line in Coconut source)
+@_coconut_tco  #123 (line in Coconut source)
 def catThis(ts: _coconut.typing.Iterable[These_[_coconut_typevar_A_5, T.Any]]) -> _coconut.typing.Iterable[_coconut_typevar_A_5]:  #120 (line in Coconut source)
     """
     catThis :: [These a b] -> [a]
@@ -944,7 +944,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(catThis)  #120 (line in Coconut
 
 _coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #127 (line in Coconut source)
 
-@_coconut_tco  #127 (line in Coconut source)
+@_coconut_tco  #130 (line in Coconut source)
 def catThat(ts: _coconut.typing.Iterable[These_[T.Any, _coconut_typevar_B_5]]) -> _coconut.typing.Iterable[_coconut_typevar_B_5]:  #127 (line in Coconut source)
     """
     catThat :: [These a b] -> [b]
@@ -958,7 +958,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(catThat)  #127 (line in Coconut
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #134 (line in Coconut source)
 _coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #134 (line in Coconut source)
 
-@_coconut_tco  #134 (line in Coconut source)
+@_coconut_tco  #137 (line in Coconut source)
 def catThese(ts: _coconut.typing.Iterable[These_[_coconut_typevar_A_6, _coconut_typevar_B_6]]) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_6, _coconut_typevar_B_6])]:  #134 (line in Coconut source)
     """
     catThese :: [These a b] -> [(a, b)]
@@ -971,7 +971,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(catThese)  #134 (line in Coconu
 
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #141 (line in Coconut source)
 
-@_coconut_tco  #141 (line in Coconut source)
+@_coconut_tco  #145 (line in Coconut source)
 def catHere(ts: _coconut.typing.Iterable[These_[_coconut_typevar_A_7, T.Any]]) -> _coconut.typing.Iterable[_coconut_typevar_A_7]:  #141 (line in Coconut source)
     """
     catHere :: [These a b] -> [a]
@@ -985,7 +985,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(catHere)  #141 (line in Coconut
 
 _coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #149 (line in Coconut source)
 
-@_coconut_tco  #149 (line in Coconut source)
+@_coconut_tco  #153 (line in Coconut source)
 def catThere(ts: _coconut.typing.Iterable[These_[T.Any, _coconut_typevar_B_7]]) -> _coconut.typing.Iterable[_coconut_typevar_B_7]:  #149 (line in Coconut source)
     """
     catThere :: [These a b] -> [b]
@@ -1073,7 +1073,7 @@ if TYPE_CHECKING:  #200 (line in Coconut source)
 
 else:  #200 (line in Coconut source)
     @_coconut_tco  #200 (line in Coconut source)
-    @_coconut_match_params('0 func, t')  #204 (line in Coconut source)
+    @_coconut_match_params('0 func, t')  #200 (line in Coconut source)
     def mapThis(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #200 (line in Coconut source)
         """
     mapThis :: (a -> a) -> These a b -> These a b
@@ -1114,7 +1114,7 @@ else:  #200 (line in Coconut source)
 
 
         if _coconut_match_check_6 is False:  #200 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def mapThis[A]:', _coconut_match_args, _coconut_match_kwargs)  #200 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def mapThis[A]', _coconut_match_args, _coconut_match_kwargs)  #200 (line in Coconut source)
 
 
 
@@ -1137,7 +1137,7 @@ if TYPE_CHECKING:  #210 (line in Coconut source)
 
 else:  #210 (line in Coconut source)
     @_coconut_tco  #210 (line in Coconut source)
-    @_coconut_match_params('0 func, t')  #214 (line in Coconut source)
+    @_coconut_match_params('0 func, t')  #210 (line in Coconut source)
     def mapThat(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #210 (line in Coconut source)
         """
     mapThat :: (b -> b) -> These a b -> These a b
@@ -1178,7 +1178,7 @@ else:  #210 (line in Coconut source)
 
 
         if _coconut_match_check_7 is False:  #210 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def mapThat[B]:', _coconut_match_args, _coconut_match_kwargs)  #210 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def mapThat[B]', _coconut_match_args, _coconut_match_kwargs)  #210 (line in Coconut source)
 
 
 
@@ -1203,7 +1203,7 @@ if TYPE_CHECKING:  #220 (line in Coconut source)
 
 else:  #220 (line in Coconut source)
     @_coconut_tco  #220 (line in Coconut source)
-    @_coconut_match_params('0 func, t')  #224 (line in Coconut source)
+    @_coconut_match_params('0 func, t')  #220 (line in Coconut source)
     def mapThese(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #220 (line in Coconut source)
         """
     mapThese :: ((a, b) -> (a, b)) -> These a b -> These a b
@@ -1246,7 +1246,7 @@ else:  #220 (line in Coconut source)
 
 
         if _coconut_match_check_8 is False:  #220 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def mapThese[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #220 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def mapThese[A, B]', _coconut_match_args, _coconut_match_kwargs)  #220 (line in Coconut source)
 
 
 

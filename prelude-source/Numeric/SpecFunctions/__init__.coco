@@ -519,7 +519,13 @@ def _inverse_beta(a: float, b: float, p: float) -> float:
     )
 
 
-def _newton(func: float -> (float; float), low: float, x: float, high: float, steps: int) -> float:
+def _newton(
+    func: float -> (float; float),
+    low: float,
+    x: float,
+    high: float,
+    steps: int,
+) -> float:
     err, slope = func(x)
     new_low, new_high = (low, x) if err > 0 else (x, high)
     y = x - err / slope if slope > 0 else m_neg_inf

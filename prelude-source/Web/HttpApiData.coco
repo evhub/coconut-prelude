@@ -261,12 +261,20 @@ def _parse_bounded(tp: T.Any, s: str) -> Either[str, T.Any] =
 
 
 def _parse_month(s: str) -> Either[str, Month] =
-    maybe(defaultParseError(s), Right, fromYearMonthValid(int(m[1]), int(m[2])) if m else nothing) where:
+    maybe(
+        defaultParseError(s),
+        Right,
+        fromYearMonthValid(int(m[1]), int(m[2])) if m else nothing,
+    ) where:
         m = _re.fullmatch("(-?[0-9]{4,})-([0-9]{2})", s, _re.ASCII)
 
 
 def _parse_quarter(s: str) -> Either[str, Quarter] =
-    Right(fromYearQuarter(int(m[1]), _quarters[int(m[2]) - 1])) if m else defaultParseError(s) where:
+    (
+        Right(fromYearQuarter(int(m[1]), _quarters[int(m[2]) - 1]))
+        if m
+        else defaultParseError(s)
+    ) where:
         m = _re.fullmatch("(-?[0-9]{4,})-[qQ]([1-4])", s, _re.ASCII)
 
 
@@ -274,7 +282,11 @@ def parseQueryParam[A](tp: TypeForm[A], s: str) -> Either[str, A] =
     """
     parseQueryParam :: FromHttpApiData a => Text -> Either Text a
     """
-    method(origin, "__parseQueryParam__")(s, *args) if origin `defines` "__parseQueryParam__" else _parse(origin, args, s) where:
+    (
+        method(origin, "__parseQueryParam__")(s, *args)
+        if origin `defines` "__parseQueryParam__"
+        else _parse(origin, args, s)
+    ) where:
         origin, args = type_parts(tp)
 
 
@@ -283,7 +295,9 @@ def parseHeader[A](tp: TypeForm[A], s: bytes) -> Either[str, A] =
     parseHeader :: FromHttpApiData a => ByteString -> Either Text a
     """
     method(origin, "__parseHeader__")(s, *args) if origin `defines` "__parseHeader__" else (
-        Right(T.cast(T.Any, s)) if origin is bytes else _decoded(s) `bind` (text => _parse(origin, args, text))
+        Right(T.cast(T.Any, s))
+        if origin is bytes
+        else _decoded(s) `bind` (text => _parse(origin, args, text))
     ) where:
         origin, args = type_parts(tp)
 

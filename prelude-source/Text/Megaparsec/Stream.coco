@@ -202,7 +202,9 @@ def _token_pos(offset: int, src: _Source) -> SourcePos =
     """The position of the token at offset (or at the end, of the last one)."""
     (
         method(tok[0], "__sourcePos__")() if tok and tok[0] `defines` "__sourcePos__"
-        else src.pos._replace(sourceColumn=src.pos.sourceColumn + max(offset - src.offset, 0))
+        else src.pos._replace(
+            sourceColumn=src.pos.sourceColumn + max(offset - src.offset, 0)
+        )
     ) where:
         at = min(offset - src.base, len(src.inp) - 1)
         tok = src.inp[at : at + 1] if at >= 0 else ()

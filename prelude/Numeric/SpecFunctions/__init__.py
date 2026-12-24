@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc242abd9
+# __coconut_hash__ = 0x93e87249
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Numeric/SpecFunctions/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -765,23 +765,29 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inverse_beta)  #493 (line in C
 
 
 @_coconut_tco  #522 (line in Coconut source)
-def _newton(func: _coconut.typing.Callable[[float], (_coconut.typing.Tuple[float, float])], low: float, x: float, high: float, steps: int) -> float:  #522 (line in Coconut source)
+def _newton(  #522 (line in Coconut source)
+    func: _coconut.typing.Callable[[float], (_coconut.typing.Tuple[float, float])],  #523 (line in Coconut source)
+    low: float,  #524 (line in Coconut source)
+    x: float,  #525 (line in Coconut source)
+    high: float,  #526 (line in Coconut source)
+    steps: int  #527 (line in Coconut source)
+    ) -> float:  #528 (line in Coconut source)
     while True:  #522 (line in Coconut source)
-        err, slope = func(x)  #523 (line in Coconut source)
-        new_low, new_high = (low, x) if err > 0 else (x, high)  #524 (line in Coconut source)
-        y = x - err / slope if slope > 0 else m_neg_inf  #525 (line in Coconut source)
-        new_x = y if new_low <= y <= new_high else (new_low + new_high) / 2  #526 (line in Coconut source)
-        if err == 0 or steps == 0 or abs(new_x - x) <= 2 * m_epsilon * abs(x):  #527 (line in Coconut source)
-            return new_x  #528 (line in Coconut source)
-        try:  #529 (line in Coconut source)
-            _coconut_tre_check_0 = _newton is _coconut_recursive_func_3  #529 (line in Coconut source)
-        except _coconut.NameError:  #529 (line in Coconut source)
-            _coconut_tre_check_0 = False  #529 (line in Coconut source)
-        if _coconut_tre_check_0:  #529 (line in Coconut source)
-            (func, low, x, high, steps,) = (func, new_low, new_x, new_high, steps - 1,)  #529 (line in Coconut source)
-            continue  #529 (line in Coconut source)
-        else:  #529 (line in Coconut source)
-            return _coconut_tail_call_of(_newton)(func, new_low, new_x, new_high, steps - 1)  #529 (line in Coconut source)
+        err, slope = func(x)  #529 (line in Coconut source)
+        new_low, new_high = (low, x) if err > 0 else (x, high)  #530 (line in Coconut source)
+        y = x - err / slope if slope > 0 else m_neg_inf  #531 (line in Coconut source)
+        new_x = y if new_low <= y <= new_high else (new_low + new_high) / 2  #532 (line in Coconut source)
+        if err == 0 or steps == 0 or abs(new_x - x) <= 2 * m_epsilon * abs(x):  #533 (line in Coconut source)
+            return new_x  #534 (line in Coconut source)
+        try:  #535 (line in Coconut source)
+            _coconut_tre_check_0 = _newton is _coconut_recursive_func_3  #535 (line in Coconut source)
+        except _coconut.NameError:  #535 (line in Coconut source)
+            _coconut_tre_check_0 = False  #535 (line in Coconut source)
+        if _coconut_tre_check_0:  #535 (line in Coconut source)
+            (func, low, x, high, steps,) = (func, new_low, new_x, new_high, steps - 1,)  #535 (line in Coconut source)
+            continue  #535 (line in Coconut source)
+        else:  #535 (line in Coconut source)
+            return _coconut_tail_call_of(_newton)(func, new_low, new_x, new_high, steps - 1)  #535 (line in Coconut source)
         return None  #522 (line in Coconut source)
 
 
@@ -790,194 +796,194 @@ _coconut_recursive_func_3 = _newton  #522 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_newton)  #522 (line in Coconut source)
 
 
-@_coconut_tco  #532 (line in Coconut source)
-def invIncompleteBeta(a: float, b: float, p: float) -> float:  #532 (line in Coconut source)
+@_coconut_tco  #538 (line in Coconut source)
+def invIncompleteBeta(a: float, b: float, p: float) -> float:  #538 (line in Coconut source)
     """
     invIncompleteBeta :: Double -> Double -> Double -> Double
     -- the x for which incompleteBeta a b x is p
-    """  #536 (line in Coconut source)
-    if not (a > 0 and b > 0) or not 0 <= p <= 1:  #537 (line in Coconut source)
-        return _coconut_tail_call_of(error)(  #538 (line in Coconut source)
-            f"invIncompleteBeta: a and b must be positive, and p in [0,1] range. a={a} b={b} p={p}")  #539 (line in Coconut source)
-    elif p == 0 or p == 1:  #541 (line in Coconut source)
-        return float(p)  #542 (line in Coconut source)
+    """  #542 (line in Coconut source)
+    if not (a > 0 and b > 0) or not 0 <= p <= 1:  #543 (line in Coconut source)
+        return _coconut_tail_call_of(error)(  #544 (line in Coconut source)
+            f"invIncompleteBeta: a and b must be positive, and p in [0,1] range. a={a} b={b} p={p}")  #545 (line in Coconut source)
+    elif p == 0 or p == 1:  #547 (line in Coconut source)
+        return float(p)  #548 (line in Coconut source)
 # by whichever end it's nearer to
-    elif incompleteBeta(a, b, a / (a + b)) < p:  #544 (line in Coconut source)
-        return 1 - _inverse_beta(b, a, 1 - p)  #545 (line in Coconut source)
-    return _coconut_tail_call_of(_inverse_beta)(a, b, p)  #546 (line in Coconut source)
+    elif incompleteBeta(a, b, a / (a + b)) < p:  #550 (line in Coconut source)
+        return 1 - _inverse_beta(b, a, 1 - p)  #551 (line in Coconut source)
+    return _coconut_tail_call_of(_inverse_beta)(a, b, p)  #552 (line in Coconut source)
 
 
 # Others:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(invIncompleteBeta)  #532 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(invIncompleteBeta)  #538 (line in Coconut source)
 
 
-def sinc(x: float) -> float:  #552 (line in Coconut source)
+def sinc(x: float) -> float:  #558 (line in Coconut source)
     """
     sinc :: Double -> Double
     -- sin(x) / x
-    """  #556 (line in Coconut source)
-    x2 = x * x  #557 (line in Coconut source)
-    if abs(x) < 1.8250120749944284e-8:  #558 (line in Coconut source)
-        return 1.0  #559 (line in Coconut source)
-    elif abs(x) < 1.4284346431400855e-4:  #560 (line in Coconut source)
-        return 1 - x2 / 6  #561 (line in Coconut source)
-    elif abs(x) < 4.043633626430947e-3:  #562 (line in Coconut source)
-        return 1 - x2 / 6 + x2 * x2 / 120  #563 (line in Coconut source)
-    return _math.sin(x) / x  #564 (line in Coconut source)
+    """  #562 (line in Coconut source)
+    x2 = x * x  #563 (line in Coconut source)
+    if abs(x) < 1.8250120749944284e-8:  #564 (line in Coconut source)
+        return 1.0  #565 (line in Coconut source)
+    elif abs(x) < 1.4284346431400855e-4:  #566 (line in Coconut source)
+        return 1 - x2 / 6  #567 (line in Coconut source)
+    elif abs(x) < 4.043633626430947e-3:  #568 (line in Coconut source)
+        return 1 - x2 / 6 + x2 * x2 / 120  #569 (line in Coconut source)
+    return _math.sin(x) / x  #570 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sinc)  #552 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sinc)  #558 (line in Coconut source)
 
 
-@_coconut_tco  #567 (line in Coconut source)
-def log1pmx(x: float) -> float:  #567 (line in Coconut source)
+@_coconut_tco  #573 (line in Coconut source)
+def log1pmx(x: float) -> float:  #573 (line in Coconut source)
     """
     log1pmx :: Double -> Double
     -- log (1 + x) - x
-    """  #571 (line in Coconut source)
-    if x < -1:  #572 (line in Coconut source)
-        return _coconut_tail_call_of(error)("log1pmx: x is less than -1")  #573 (line in Coconut source)
-    elif x == -1:  #574 (line in Coconut source)
-        return m_neg_inf  #575 (line in Coconut source)
-    elif abs(x) > 0.95:  #576 (line in Coconut source)
-        return _math.log(1 + x) - x  #577 (line in Coconut source)
-    elif abs(x) < m_epsilon:  #578 (line in Coconut source)
-        return -(x * x) / 2  #579 (line in Coconut source)
-    return -x * x * sumPowerSeries(-x, 1 / enumSequenceFrom(2))  #580 (line in Coconut source)
+    """  #577 (line in Coconut source)
+    if x < -1:  #578 (line in Coconut source)
+        return _coconut_tail_call_of(error)("log1pmx: x is less than -1")  #579 (line in Coconut source)
+    elif x == -1:  #580 (line in Coconut source)
+        return m_neg_inf  #581 (line in Coconut source)
+    elif abs(x) > 0.95:  #582 (line in Coconut source)
+        return _math.log(1 + x) - x  #583 (line in Coconut source)
+    elif abs(x) < m_epsilon:  #584 (line in Coconut source)
+        return -(x * x) / 2  #585 (line in Coconut source)
+    return -x * x * sumPowerSeries(-x, 1 / enumSequenceFrom(2))  #586 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(log1pmx)  #567 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(log1pmx)  #573 (line in Coconut source)
 
 
-@_coconut_tco  #583 (line in Coconut source)
-def log2(n: int) -> int:  #583 (line in Coconut source)
+@_coconut_tco  #589 (line in Coconut source)
+def log2(n: int) -> int:  #589 (line in Coconut source)
     """
     log2 :: Int -> Int
     -- rounded down
-    """  #587 (line in Coconut source)
-    if n > 0:  #588 (line in Coconut source)
-        return n.bit_length() - 1  #588 (line in Coconut source)
-    return _coconut_tail_call_of(error)(f"log2: nonpositive input, got {n}")  #588 (line in Coconut source)
+    """  #593 (line in Coconut source)
+    if n > 0:  #594 (line in Coconut source)
+        return n.bit_length() - 1  #594 (line in Coconut source)
+    return _coconut_tail_call_of(error)(f"log2: nonpositive input, got {n}")  #594 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(log2)  #583 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(log2)  #589 (line in Coconut source)
 
 
-@_coconut_tco  #591 (line in Coconut source)
-def factorial(n: int) -> float:  #591 (line in Coconut source)
+@_coconut_tco  #597 (line in Coconut source)
+def factorial(n: int) -> float:  #597 (line in Coconut source)
     """
     factorial :: Int -> Double
     -- infinite if n is more than 170
-    """  #595 (line in Coconut source)
-    if n < 0:  #597 (line in Coconut source)
-        return _coconut_tail_call_of(error)("factorial: negative input")  #597 (line in Coconut source)
-    return m_pos_inf if n > 170 else float(_math.factorial(n))  #598 (line in Coconut source)
+    """  #601 (line in Coconut source)
+    if n < 0:  #603 (line in Coconut source)
+        return _coconut_tail_call_of(error)("factorial: negative input")  #603 (line in Coconut source)
+    return m_pos_inf if n > 170 else float(_math.factorial(n))  #604 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(factorial)  #591 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(factorial)  #597 (line in Coconut source)
 
 
-@_coconut_tco  #603 (line in Coconut source)
-def logFactorial(n: int) -> float:  #603 (line in Coconut source)
+@_coconut_tco  #609 (line in Coconut source)
+def logFactorial(n: int) -> float:  #609 (line in Coconut source)
     """
     logFactorial :: Integral a => a -> Double
-    """  #606 (line in Coconut source)
-    if n >= 0:  #607 (line in Coconut source)
-        return _coconut_tail_call_of(logGamma)(n + 1)  #607 (line in Coconut source)
-    return _coconut_tail_call_of(error)("logFactorial: negative input")  #607 (line in Coconut source)
+    """  #612 (line in Coconut source)
+    if n >= 0:  #613 (line in Coconut source)
+        return _coconut_tail_call_of(logGamma)(n + 1)  #613 (line in Coconut source)
+    return _coconut_tail_call_of(error)("logFactorial: negative input")  #613 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logFactorial)  #603 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logFactorial)  #609 (line in Coconut source)
 
 
-@_coconut_tco  #610 (line in Coconut source)
-def choose(n: int, k: int) -> float:  #610 (line in Coconut source)
+@_coconut_tco  #616 (line in Coconut source)
+def choose(n: int, k: int) -> float:  #616 (line in Coconut source)
     """
     choose :: Int -> Int -> Double
     -- how many ways there are to choose k of n things
-    """  #614 (line in Coconut source)
-    if not 0 <= k <= n:  #615 (line in Coconut source)
-        return 0.0  #616 (line in Coconut source)
-    elif min(k, n - k) > 1000:  #617 (line in Coconut source)
-        return _coconut_tail_call_of(_exp)(logChoose(n, k))  #618 (line in Coconut source)
-    _coconut_case_match_to_1 = safe_call(float, _math.comb(n, k))  #619 (line in Coconut source)
-    _coconut_case_match_check_1 = False  # type: _coconut.bool  #620 (line in Coconut source)
-    if TYPE_CHECKING:  #620 (line in Coconut source)
-        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #620 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #620 (line in Coconut source)
-        x = _coconut_sentinel  #620 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, Expected):  #620 (line in Coconut source)
-        _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Expected, 'Expected', 2)  # type: _coconut_matched_fields  #620 (line in Coconut source)
-        if (_coconut_match_temp_2 is not None) and (_coconut_match_temp_2[1] is None):  #620 (line in Coconut source)
-            _coconut_match_set_name_x = _coconut_match_temp_2[0]  #620 (line in Coconut source)
-            _coconut_case_match_check_1 = True  #620 (line in Coconut source)
-    if _coconut_case_match_check_1:  #620 (line in Coconut source)
-        x = _coconut_match_set_name_x  #620 (line in Coconut source)
-    if _coconut_case_match_check_1 is True:  #620 (line in Coconut source)
-        return x  #621 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #622 (line in Coconut source)
-        if TYPE_CHECKING:  #622 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #622 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_1, Expected):  #622 (line in Coconut source)
-            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, Expected, 'Expected', 2)  # type: _coconut_matched_fields  #622 (line in Coconut source)
-            if _coconut_match_temp_3 is not None:  #622 (line in Coconut source)
-                _coconut_case_match_check_1 = True  #622 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #622 (line in Coconut source)
-            return m_pos_inf  #623 (line in Coconut source)
+    """  #620 (line in Coconut source)
+    if not 0 <= k <= n:  #621 (line in Coconut source)
+        return 0.0  #622 (line in Coconut source)
+    elif min(k, n - k) > 1000:  #623 (line in Coconut source)
+        return _coconut_tail_call_of(_exp)(logChoose(n, k))  #624 (line in Coconut source)
+    _coconut_case_match_to_1 = safe_call(float, _math.comb(n, k))  #625 (line in Coconut source)
+    _coconut_case_match_check_1 = False  # type: _coconut.bool  #626 (line in Coconut source)
+    if TYPE_CHECKING:  #626 (line in Coconut source)
+        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #626 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut_sentinel  #626 (line in Coconut source)
+        x = _coconut_sentinel  #626 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, Expected):  #626 (line in Coconut source)
+        _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Expected, 'Expected', 2)  # type: _coconut_matched_fields  #626 (line in Coconut source)
+        if (_coconut_match_temp_2 is not None) and (_coconut_match_temp_2[1] is None):  #626 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_match_temp_2[0]  #626 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #626 (line in Coconut source)
+    if _coconut_case_match_check_1:  #626 (line in Coconut source)
+        x = _coconut_match_set_name_x  #626 (line in Coconut source)
+    if _coconut_case_match_check_1 is True:  #626 (line in Coconut source)
+        return x  #627 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #628 (line in Coconut source)
+        if TYPE_CHECKING:  #628 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #628 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, Expected):  #628 (line in Coconut source)
+            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, Expected, 'Expected', 2)  # type: _coconut_matched_fields  #628 (line in Coconut source)
+            if _coconut_match_temp_3 is not None:  #628 (line in Coconut source)
+                _coconut_case_match_check_1 = True  #628 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #628 (line in Coconut source)
+            return m_pos_inf  #629 (line in Coconut source)
 
 
-    if _coconut_case_match_check_1 is False:  #619 (line in Coconut source)
-        if TYPE_CHECKING:  #619 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #619 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Expected, 2)[0] or Expected):  #619 (line in Coconut source)
-                _coconut.match_already_handled()  #619 (line in Coconut source)
-            else:  #619 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_1)  #619 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_1)  #619 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #625 (line in Coconut source)
+        if TYPE_CHECKING:  #625 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #625 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Expected, 2)[0] or Expected):  #625 (line in Coconut source)
+                _coconut.match_already_handled()  #625 (line in Coconut source)
+            else:  #625 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_1)  #625 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_1)  #625 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(choose)  #610 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(choose)  #616 (line in Coconut source)
 
 
-@_coconut_tco  #626 (line in Coconut source)
-def logChoose(n: int, k: int) -> float:  #626 (line in Coconut source)
+@_coconut_tco  #632 (line in Coconut source)
+def logChoose(n: int, k: int) -> float:  #632 (line in Coconut source)
     """
     logChoose :: Int -> Int -> Double
-    """  #629 (line in Coconut source)
-    if not 0 <= k <= n:  #631 (line in Coconut source)
-        return m_neg_inf  #631 (line in Coconut source)
-    if min(k, n - k) < 50:  #632 (line in Coconut source)
-        return _coconut_tail_call_of(_math.log)(_math.comb(n, k))  #632 (line in Coconut source)
-    return -_math.log(n + 1) - logBeta(n - k + 1, k + 1)  #633 (line in Coconut source)
+    """  #635 (line in Coconut source)
+    if not 0 <= k <= n:  #637 (line in Coconut source)
+        return m_neg_inf  #637 (line in Coconut source)
+    if min(k, n - k) < 50:  #638 (line in Coconut source)
+        return _coconut_tail_call_of(_math.log)(_math.comb(n, k))  #638 (line in Coconut source)
+    return -_math.log(n + 1) - logBeta(n - k + 1, k + 1)  #639 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logChoose)  #626 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logChoose)  #632 (line in Coconut source)
 
 
-__all__ = [  #637 (line in Coconut source)
-    "erf",  #638 (line in Coconut source)
-    "erfc",  #639 (line in Coconut source)
-    "log1p",  #640 (line in Coconut source)
-    "expm1",  #641 (line in Coconut source)
-    "invErf",  #642 (line in Coconut source)
-    "invErfc",  #643 (line in Coconut source)
-    "logGamma",  #644 (line in Coconut source)
-    "logGammaL",  #645 (line in Coconut source)
-    "logGammaCorrection",  #646 (line in Coconut source)
-    "incompleteGamma",  #647 (line in Coconut source)
-    "complIncompleteGamma",  #648 (line in Coconut source)
-    "invIncompleteGamma",  #649 (line in Coconut source)
-    "stirlingError",  #650 (line in Coconut source)
-    "digamma",  #651 (line in Coconut source)
-    "logBeta",  #652 (line in Coconut source)
-    "incompleteBeta",  #653 (line in Coconut source)
-    "incompleteBeta_",  #654 (line in Coconut source)
-    "invIncompleteBeta",  #655 (line in Coconut source)
-    "sinc",  #656 (line in Coconut source)
-    "log1pmx",  #657 (line in Coconut source)
-    "log2",  #658 (line in Coconut source)
-    "factorial",  #659 (line in Coconut source)
-    "logFactorial",  #660 (line in Coconut source)
-    "choose",  #661 (line in Coconut source)
-    "logChoose"]  #662 (line in Coconut source)
+__all__ = [  #643 (line in Coconut source)
+    "erf",  #644 (line in Coconut source)
+    "erfc",  #645 (line in Coconut source)
+    "log1p",  #646 (line in Coconut source)
+    "expm1",  #647 (line in Coconut source)
+    "invErf",  #648 (line in Coconut source)
+    "invErfc",  #649 (line in Coconut source)
+    "logGamma",  #650 (line in Coconut source)
+    "logGammaL",  #651 (line in Coconut source)
+    "logGammaCorrection",  #652 (line in Coconut source)
+    "incompleteGamma",  #653 (line in Coconut source)
+    "complIncompleteGamma",  #654 (line in Coconut source)
+    "invIncompleteGamma",  #655 (line in Coconut source)
+    "stirlingError",  #656 (line in Coconut source)
+    "digamma",  #657 (line in Coconut source)
+    "logBeta",  #658 (line in Coconut source)
+    "incompleteBeta",  #659 (line in Coconut source)
+    "incompleteBeta_",  #660 (line in Coconut source)
+    "invIncompleteBeta",  #661 (line in Coconut source)
+    "sinc",  #662 (line in Coconut source)
+    "log1pmx",  #663 (line in Coconut source)
+    "log2",  #664 (line in Coconut source)
+    "factorial",  #665 (line in Coconut source)
+    "logFactorial",  #666 (line in Coconut source)
+    "choose",  #667 (line in Coconut source)
+    "logChoose"]  #668 (line in Coconut source)

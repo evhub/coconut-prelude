@@ -24,7 +24,10 @@ from prelude.FRP.Yampa.Event import Event, MaybeEvent, noEventSnd
 from prelude.FRP.Yampa.InternalCore import AnySF, asSF, frozen, SF, Step
 
 
-def switch[A, B, C](sf: AnySF[A, (B; MaybeEvent[C])], func: C -> AnySF[A, B]) -> SF[A, B] =
+def switch[A, B, C](
+    sf: AnySF[A, (B; MaybeEvent[C])],
+    func: C -> AnySF[A, B],
+) -> SF[A, B] =
     """
     switch :: SF a (b, Event c) -> (c -> SF a b) -> SF a b
     -- sf until its event, and then func's
@@ -32,7 +35,10 @@ def switch[A, B, C](sf: AnySF[A, (B; MaybeEvent[C])], func: C -> AnySF[A, B]) ->
     SF(_switching$(False, _starting(sf), func, 0))
 
 
-def dSwitch[A, B, C](sf: AnySF[A, (B; MaybeEvent[C])], func: C -> AnySF[A, B]) -> SF[A, B] =
+def dSwitch[A, B, C](
+    sf: AnySF[A, (B; MaybeEvent[C])],
+    func: C -> AnySF[A, B],
+) -> SF[A, B] =
     """
     dSwitch :: SF a (b, Event c) -> (c -> SF a b) -> SF a b
     -- switch, whose output at the event is still sf's
@@ -78,7 +84,9 @@ def drSwitch[A, B](sf: AnySF[A, B]) -> SF[(A; MaybeEvent[SF[A, B]]), B] =
 
 
 def kSwitch[A, B, C](
-    sf: AnySF[A, B], events: AnySF[(A; B), MaybeEvent[C]], func: (SF[A, B], C) -> SF[A, B]
+    sf: AnySF[A, B],
+    events: AnySF[(A; B), MaybeEvent[C]],
+    func: (SF[A, B], C) -> SF[A, B],
 ) -> SF[A, B] =
     """
     kSwitch :: SF a b -> SF (a, b) (Event c) -> (SF a b -> c -> SF a b) -> SF a b
@@ -89,7 +97,9 @@ def kSwitch[A, B, C](
 
 
 def dkSwitch[A, B, C](
-    sf: AnySF[A, B], events: AnySF[(A; B), MaybeEvent[C]], func: (SF[A, B], C) -> SF[A, B]
+    sf: AnySF[A, B],
+    events: AnySF[(A; B), MaybeEvent[C]],
+    func: (SF[A, B], C) -> SF[A, B],
 ) -> SF[A, B] =
     """
     dkSwitch :: SF a b -> SF (a, b) (Event c) -> (SF a b -> c -> SF a b) -> SF a b
@@ -127,7 +137,12 @@ def _zipped(xs: T.Any, sfs: T.Any) -> T.Any:
     return list(zip(xs, sfs))
 
 
-def _run_all(route: (T.Any, T.Any) -> T.Any, steps: T.Any, dt: float, x: T.Any) -> (T.Any; T.Any):
+def _run_all(
+    route: (T.Any, T.Any) -> T.Any,
+    steps: T.Any,
+    dt: float,
+    x: T.Any,
+) -> (T.Any; T.Any):
     """The outputs, and the next steps, of a collection of steps, each with the input that route gives it."""
     results = \fmap((def ((y, step),) => step(dt, y)), route(x, steps))
     return (\fmap(.[0], results), \fmap(.[1], results))

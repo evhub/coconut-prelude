@@ -133,7 +133,10 @@ def _parse_key(whole: str, name: str) -> Either[str, Key] =
         case _ = Left(f'Unknown keybinding: "{name}"')
 
 
-def keybindingIniParser[K](events: KeyEvents[K], section: str) -> IniParser[Maybe[T.List[(K; BindingState)]]] =
+def keybindingIniParser[K](
+    events: KeyEvents[K],
+    section: str,
+) -> IniParser[Maybe[T.List[(K; BindingState)]]] =
     """keybindingIniParser :: KeyEvents k -> Text -> IniParser (Maybe [(k, BindingState)])"""
     sectionMb(section, mapM(
         (def ((name, event)) => fieldMbOf(name, parseBindingList).__fmap__(
@@ -144,7 +147,9 @@ def keybindingIniParser[K](events: KeyEvents[K], section: str) -> IniParser[Mayb
 
 
 def keybindingsFromIni[K](
-    events: KeyEvents[K], section: str, contents: str
+    events: KeyEvents[K],
+    section: str,
+    contents: str,
 ) -> Either[str, Maybe[T.List[(K; BindingState)]]] =
     """
     keybindingsFromIni :: KeyEvents k -> Text -> Text -> Either String (Maybe [(k, BindingState)])
@@ -154,7 +159,9 @@ def keybindingsFromIni[K](
 
 
 def keybindingsFromFile[K](
-    events: KeyEvents[K], section: str, path: str
+    events: KeyEvents[K],
+    section: str,
+    path: str,
 ) -> IO[Either[str, Maybe[T.List[(K; BindingState)]]]] =
     """
     keybindingsFromFile :: KeyEvents k -> Text -> FilePath -> IO (Either String (Maybe [(k, BindingState)]))

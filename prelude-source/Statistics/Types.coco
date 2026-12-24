@@ -253,7 +253,11 @@ def estimateFromErr[A](x: A, errors: (A; A), cl: CL[float]) -> Estimate[ConfInt[
     Estimate(x, ConfInt(errors[0], errors[1], cl))
 
 
-def estimateFromInterval(x: float, interval: (float; float), cl: CL[float]) -> Estimate[ConfInt[float], float] =
+def estimateFromInterval(
+    x: float,
+    interval: (float; float),
+    cl: CL[float],
+) -> Estimate[ConfInt[float], float] =
     """
     estimateFromInterval :: Num a => a -> (a, a) -> CL Double -> Estimate ConfInt a
     -- given the interval

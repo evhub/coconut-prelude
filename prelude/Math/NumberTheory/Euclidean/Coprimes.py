@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x958379f1
+# __coconut_hash__ = 0xe1473be4
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Math/NumberTheory/Euclidean/Coprimes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -147,184 +147,191 @@ class Coprimes(_coconut_data_fields_Coprimes[_coconut_typevar_A_0], _coconut.typ
 
     def __mappend__(self, other: Coprimes[_coconut_typevar_A_0]) -> Coprimes[_coconut_typevar_A_0]:  #23 (line in Coconut source)
         def step(  #24 (line in Coconut source)
-            state: (_coconut.typing.Tuple[_coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_0, int])], _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_0, int])]]), factor: (_coconut.typing.Tuple[_coconut_typevar_A_0, int])) -> (  #25 (line in Coconut source)
-            _coconut.typing.Tuple[_coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_0, int])], _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_0, int])]]):  #26 (line in Coconut source)
-            old, new = state  #27 (line in Coconut source)
-            left, found = _insert(*factor, old)  #28 (line in Coconut source)
-            return left, [*new, *found]  #29 (line in Coconut source)
+            state: (_coconut.typing.Tuple[_coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_0, int])], _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_0, int])]]),  #25 (line in Coconut source)
+            factor: (_coconut.typing.Tuple[_coconut_typevar_A_0, int])) -> (_coconut.typing.Tuple[_coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_0,  #26 (line in Coconut source)
+            int])], _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_A_0, int])]]):  #27 (line in Coconut source)
+            old, new = state  #28 (line in Coconut source)
+            left, found = _insert(*factor, old)  #29 (line in Coconut source)
+            return left, [*new, *found]  #30 (line in Coconut source)
 
         if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"_coconut": lambda: _coconut, "_coconut_typevar_A_0": lambda: _coconut_typevar_A_0, "int": lambda: int})  #24 (line in Coconut source)
 
 
-        old, new = reduce(step, self.unCoprimes, (other.unCoprimes, []))  #31 (line in Coconut source)
-        return Coprimes([*old, *new])  #32 (line in Coconut source)
+        old, new = reduce(step, self.unCoprimes, (other.unCoprimes, []))  #32 (line in Coconut source)
+        return Coprimes([*old, *new])  #33 (line in Coconut source)
 
 
-    @staticmethod  #34 (line in Coconut source)
-    def __mempty__() -> T.Any:  #35 (line in Coconut source)
-        return Coprimes([])  #35 (line in Coconut source)
+    @staticmethod  #35 (line in Coconut source)
+    def __mempty__() -> T.Any:  #36 (line in Coconut source)
+        return Coprimes([])  #36 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unCoprimes',))  #35 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unCoprimes',))  #36 (line in Coconut source)
 
-def _is_unit(x: T.Any) -> bool:  #38 (line in Coconut source)
-    return not isZero(x) and (isinstance)(divide((asTypeOf)(one, x), x), Just)  #39 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_unit)  #38 (line in Coconut source)
+def _is_unit(x: T.Any) -> bool:  #39 (line in Coconut source)
+    return not isZero(x) and (isinstance)(divide((asTypeOf)(one, x), x), Just)  #40 (line in Coconut source)
 
 
-def _exactly(x: T.Any, y: T.Any) -> T.Any:  #42 (line in Coconut source)
-    _coconut_case_match_to_0 = divide(x, y)  #43 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #44 (line in Coconut source)
-    if TYPE_CHECKING:  #44 (line in Coconut source)
-        _coconut_match_set_name_z = _coconut_sentinel  #44 (line in Coconut source)
-        z = _coconut_sentinel  #44 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #44 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #44 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #44 (line in Coconut source)
-            _coconut_match_set_name_z = _coconut_match_temp_0[0]  #44 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #44 (line in Coconut source)
-    if _coconut_case_match_check_0:  #44 (line in Coconut source)
-        z = _coconut_match_set_name_z  #44 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #44 (line in Coconut source)
-        return z  #45 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #46 (line in Coconut source)
-        error("Coprimes: gcd doesn't divide its arguments")  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_unit)  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_exactly)  #42 (line in Coconut source)
+def _exactly(x: T.Any, y: T.Any) -> T.Any:  #43 (line in Coconut source)
+    _coconut_case_match_to_0 = divide(x, y)  #44 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #45 (line in Coconut source)
+    if TYPE_CHECKING:  #45 (line in Coconut source)
+        _coconut_match_set_name_z = _coconut_sentinel  #45 (line in Coconut source)
+        z = _coconut_sentinel  #45 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #45 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #45 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #45 (line in Coconut source)
+            _coconut_match_set_name_z = _coconut_match_temp_0[0]  #45 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #45 (line in Coconut source)
+    if _coconut_case_match_check_0:  #45 (line in Coconut source)
+        z = _coconut_match_set_name_z  #45 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #45 (line in Coconut source)
+        return z  #46 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #47 (line in Coconut source)
+        error("Coprimes: gcd doesn't divide its arguments")  #48 (line in Coconut source)
 
 
-def _split_pair(  #50 (line in Coconut source)
-    x: T.Any, k: int, y: T.Any, n: int  #51 (line in Coconut source)
-    ) -> (_coconut.typing.Tuple[T.Any, T.Any, _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])]]):  #52 (line in Coconut source)
-    """x ** k * y ** n as what's left of x and y to the same powers, and coprime factors."""  #53 (line in Coconut source)
-    common = gcd(x, y)  #54 (line in Coconut source)
-    if _is_unit(common):  #55 (line in Coconut source)
-        return x, y, []  #56 (line in Coconut source)
-    x_left, common_left, x_found = _split_pair(_exactly(x, common), k, common, k + n)  #57 (line in Coconut source)
-    found = x_found if _is_unit(common_left) else [(common_left, k + n), *x_found]  #58 (line in Coconut source)
-
-    def step(  #60 (line in Coconut source)
-        state: (_coconut.typing.Tuple[T.Any, _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])]]), factor: (_coconut.typing.Tuple[T.Any, int])) -> (  #61 (line in Coconut source)
-        _coconut.typing.Tuple[T.Any, _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])]]):  #62 (line in Coconut source)
-        w, done = state  #63 (line in Coconut source)
-        z, m = factor  #64 (line in Coconut source)
-        w_left, z_left, more = _split_pair(w, n, z, m)  #65 (line in Coconut source)
-        kept = [] if _is_unit(z_left) or m == 0 else [(z_left, m),]  #66 (line in Coconut source)
-        return w_left, [*done, *kept, *more]  #67 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "int": lambda: int})  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_exactly)  #43 (line in Coconut source)
 
 
-    y_left, rest = reduce(step, found, (_exactly(y, common), []))  #69 (line in Coconut source)
-    return x_left, y_left, rest  #70 (line in Coconut source)
+def _split_pair(  #51 (line in Coconut source)
+    x: T.Any,  #52 (line in Coconut source)
+    k: int,  #53 (line in Coconut source)
+    y: T.Any,  #54 (line in Coconut source)
+    n: int) -> (  #55 (line in Coconut source)
+    _coconut.typing.Tuple[T.Any, T.Any, _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])]]):  #56 (line in Coconut source)
+    """x ** k * y ** n as what's left of x and y to the same powers, and coprime factors."""  #57 (line in Coconut source)
+    common = gcd(x, y)  #58 (line in Coconut source)
+    if _is_unit(common):  #59 (line in Coconut source)
+        return x, y, []  #60 (line in Coconut source)
+    x_left, common_left, x_found = _split_pair(_exactly(x, common), k, common, k + n)  #61 (line in Coconut source)
+    found = x_found if _is_unit(common_left) else [(common_left, k + n), *x_found]  #62 (line in Coconut source)
+
+    def step(  #64 (line in Coconut source)
+        state: (_coconut.typing.Tuple[T.Any, _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])]]),  #65 (line in Coconut source)
+        factor: (_coconut.typing.Tuple[T.Any, int])) -> (  #66 (line in Coconut source)
+        _coconut.typing.Tuple[T.Any, _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])]]):  #67 (line in Coconut source)
+        w, done = state  #68 (line in Coconut source)
+        z, m = factor  #69 (line in Coconut source)
+        w_left, z_left, more = _split_pair(w, n, z, m)  #70 (line in Coconut source)
+        kept = [] if _is_unit(z_left) or m == 0 else [(z_left, m),]  #71 (line in Coconut source)
+        return w_left, [*done, *kept, *more]  #72 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "int": lambda: int})  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split_pair)  #50 (line in Coconut source)
+    y_left, rest = reduce(step, found, (_exactly(y, common), []))  #74 (line in Coconut source)
+    return x_left, y_left, rest  #75 (line in Coconut source)
 
 
-@_coconut_tco  #73 (line in Coconut source)
-def _insert(  #73 (line in Coconut source)
-    x: T.Any, k: int, factors: _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])]) -> (  #74 (line in Coconut source)
-    _coconut.typing.Tuple[_coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])], _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])]]):  #75 (line in Coconut source)
-    """What's left of the factors when x ** k is multiplied with them, and the new ones."""  #76 (line in Coconut source)
-    if isZero(x):  #77 (line in Coconut source)
-        return (factors, []) if k == 0 else ([(x, 1),], [])  #78 (line in Coconut source)
-    return _coconut_tail_call_of(_insert_nonzero)(x, k, factors, [], [])  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split_pair)  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_insert)  #73 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def _insert(  #78 (line in Coconut source)
+    x: T.Any,  #79 (line in Coconut source)
+    k: int,  #80 (line in Coconut source)
+    factors: _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])]) -> (  #81 (line in Coconut source)
+    _coconut.typing.Tuple[_coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])], _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])]]):  #82 (line in Coconut source)
+    """What's left of the factors when x ** k is multiplied with them, and the new ones."""  #83 (line in Coconut source)
+    if isZero(x):  #84 (line in Coconut source)
+        return (factors, []) if k == 0 else ([(x, 1),], [])  #85 (line in Coconut source)
+    return _coconut_tail_call_of(_insert_nonzero)(x, k, factors, [], [])  #86 (line in Coconut source)
 
 
-@_coconut_tco  #82 (line in Coconut source)
-def _insert_nonzero(  #82 (line in Coconut source)
-    x: T.Any,  #83 (line in Coconut source)
-    k: int,  #84 (line in Coconut source)
-    factors: _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])],  #85 (line in Coconut source)
-    old: _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])],  #86 (line in Coconut source)
-    new: _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])]) -> (  #87 (line in Coconut source)
-    _coconut.typing.Tuple[_coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])], _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])]]):  #88 (line in Coconut source)
-    while True:  #82 (line in Coconut source)
-        if _is_unit(x):  #89 (line in Coconut source)
-            return [*factors, *old], new  #90 (line in Coconut source)
-        if not factors:  #91 (line in Coconut source)
-            return old, [(x, k), *new]  #92 (line in Coconut source)
-        y, n = factors[0]  #93 (line in Coconut source)
-        if isZero(y):  #94 (line in Coconut source)
-            return [((asTypeOf)(zero, y), 1),], []  #95 (line in Coconut source)
-        x_left, y_left, found = _split_pair(x, k, y, n)  #96 (line in Coconut source)
-        try:  #97 (line in Coconut source)
-            _coconut_tre_check_0 = _insert_nonzero is _coconut_recursive_func_0  #97 (line in Coconut source)
-        except _coconut.NameError:  #97 (line in Coconut source)
-            _coconut_tre_check_0 = False  #97 (line in Coconut source)
-        if _coconut_tre_check_0:  #97 (line in Coconut source)
-            (x, k, factors, old, new,) = (  #97 (line in Coconut source)
-                x_left,  #98 (line in Coconut source)
-                k,  #99 (line in Coconut source)
-                factors[1:],  #100 (line in Coconut source)
-                old if _is_unit(y_left) else [(y_left, n), *old],  #101 (line in Coconut source)
-                [*found, *new],)  #102 (line in Coconut source)
-            continue  #97 (line in Coconut source)
-        else:  #97 (line in Coconut source)
-            return _coconut_tail_call_of(_insert_nonzero)(  #97 (line in Coconut source)
-                x_left,  #98 (line in Coconut source)
-                k,  #99 (line in Coconut source)
-                factors[1:],  #100 (line in Coconut source)
-                old if _is_unit(y_left) else [(y_left, n), *old],  #101 (line in Coconut source)
-                [*found, *new])  #102 (line in Coconut source)
-        return None  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_insert)  #78 (line in Coconut source)
 
 
-_coconut_recursive_func_0 = _insert_nonzero  #82 (line in Coconut source)
+@_coconut_tco  #89 (line in Coconut source)
+def _insert_nonzero(  #89 (line in Coconut source)
+    x: T.Any,  #90 (line in Coconut source)
+    k: int,  #91 (line in Coconut source)
+    factors: _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])],  #92 (line in Coconut source)
+    old: _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])],  #93 (line in Coconut source)
+    new: _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])]) -> (  #94 (line in Coconut source)
+    _coconut.typing.Tuple[_coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])], _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, int])]]):  #95 (line in Coconut source)
+    while True:  #89 (line in Coconut source)
+        if _is_unit(x):  #96 (line in Coconut source)
+            return [*factors, *old], new  #97 (line in Coconut source)
+        if not factors:  #98 (line in Coconut source)
+            return old, [(x, k), *new]  #99 (line in Coconut source)
+        y, n = factors[0]  #100 (line in Coconut source)
+        if isZero(y):  #101 (line in Coconut source)
+            return [((asTypeOf)(zero, y), 1),], []  #102 (line in Coconut source)
+        x_left, y_left, found = _split_pair(x, k, y, n)  #103 (line in Coconut source)
+        try:  #104 (line in Coconut source)
+            _coconut_tre_check_0 = _insert_nonzero is _coconut_recursive_func_0  #104 (line in Coconut source)
+        except _coconut.NameError:  #104 (line in Coconut source)
+            _coconut_tre_check_0 = False  #104 (line in Coconut source)
+        if _coconut_tre_check_0:  #104 (line in Coconut source)
+            (x, k, factors, old, new,) = (  #104 (line in Coconut source)
+                x_left,  #105 (line in Coconut source)
+                k,  #106 (line in Coconut source)
+                factors[1:],  #107 (line in Coconut source)
+                old if _is_unit(y_left) else [(y_left, n), *old],  #108 (line in Coconut source)
+                [*found, *new],)  #109 (line in Coconut source)
+            continue  #104 (line in Coconut source)
+        else:  #104 (line in Coconut source)
+            return _coconut_tail_call_of(_insert_nonzero)(  #104 (line in Coconut source)
+                x_left,  #105 (line in Coconut source)
+                k,  #106 (line in Coconut source)
+                factors[1:],  #107 (line in Coconut source)
+                old if _is_unit(y_left) else [(y_left, n), *old],  #108 (line in Coconut source)
+                [*found, *new])  #109 (line in Coconut source)
+        return None  #89 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_insert_nonzero)  #82 (line in Coconut source)
+
+_coconut_recursive_func_0 = _insert_nonzero  #89 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_insert_nonzero)  #89 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #106 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #113 (line in Coconut source)
 
-def singleton(x: _coconut_typevar_A_1, k: int) -> Coprimes[_coconut_typevar_A_1]:  #106 (line in Coconut source)
+def singleton(x: _coconut_typevar_A_1, k: int) -> Coprimes[_coconut_typevar_A_1]:  #113 (line in Coconut source)
     """
     singleton :: (Eq a, GcdDomain a, Eq b, Num b) => a -> b -> Coprimes a b
     -- x ** k
-    """  #110 (line in Coconut source)
-    return Coprimes([] if isZero(x) and k == 0 or _is_unit(x) else [(x, k),])  #111 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    return Coprimes([] if isZero(x) and k == 0 or _is_unit(x) else [(x, k),])  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #113 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #114 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #121 (line in Coconut source)
 
-def insert(x: _coconut_typevar_A_2, k: int, factors: Coprimes[_coconut_typevar_A_2]) -> Coprimes[_coconut_typevar_A_2]:  #114 (line in Coconut source)
+def insert(x: _coconut_typevar_A_2, k: int, factors: Coprimes[_coconut_typevar_A_2]) -> Coprimes[_coconut_typevar_A_2]:  #121 (line in Coconut source)
     """
     insert :: (Eq a, GcdDomain a, Eq b, Num b) => a -> b -> Coprimes a b -> Coprimes a b
     -- multiplies by x ** k
-    """  #118 (line in Coconut source)
-    _coconut_where_old_0, _coconut_where_new_0 = _insert(x, k, factors.unCoprimes)  #120 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    _coconut_where_old_0, _coconut_where_new_0 = _insert(x, k, factors.unCoprimes)  #127 (line in Coconut source)
 
 
-    return Coprimes([*_coconut_where_old_0, *_coconut_where_new_0])  #119 (line in Coconut source)
+    return Coprimes([*_coconut_where_old_0, *_coconut_where_new_0])  #126 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #121 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #123 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #130 (line in Coconut source)
 
-def splitIntoCoprimes(factors: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_3, int])]) -> Coprimes[_coconut_typevar_A_3]:  #123 (line in Coconut source)
+def splitIntoCoprimes(factors: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_3, int])]) -> Coprimes[_coconut_typevar_A_3]:  #130 (line in Coconut source)
     """
     splitIntoCoprimes :: (Eq a, GcdDomain a, Eq b, Num b) => [(a, b)] -> Coprimes a b
-    """  #126 (line in Coconut source)
-    return reduce(lambda acc, factor: insert(*factor, acc), factors, Coprimes([]))  #127 (line in Coconut source)
+    """  #133 (line in Coconut source)
+    return reduce(lambda acc, factor: insert(*factor, acc), factors, Coprimes([]))  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitIntoCoprimes)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitIntoCoprimes)  #130 (line in Coconut source)
 
 
-__all__ = [  #130 (line in Coconut source)
-    "Coprimes",  #131 (line in Coconut source)
-    "singleton",  #132 (line in Coconut source)
-    "insert",  #133 (line in Coconut source)
-    "splitIntoCoprimes"]  #134 (line in Coconut source)
+__all__ = [  #137 (line in Coconut source)
+    "Coprimes",  #138 (line in Coconut source)
+    "singleton",  #139 (line in Coconut source)
+    "insert",  #140 (line in Coconut source)
+    "splitIntoCoprimes"]  #141 (line in Coconut source)

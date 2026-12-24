@@ -110,7 +110,11 @@ case def _of_type:
     case(definitions, schema, OpenApiArray()) = (
         _array(definitions, schema, schema.items) |> fmap$(tuple ..> Array)
     )
-    case(_, schema, OpenApiString()) = _length(schema.minLength, schema.maxLength).__bind__(
+    case(
+        _,
+        schema,
+        OpenApiString(),
+    ) = _length(schema.minLength, schema.maxLength).__bind__(
         n => vectorOf(n, _character)
     ) |> fmap$("".join ..> String)
     case(definitions, schema, OpenApiObject()) = _object(definitions, schema)
@@ -138,7 +142,11 @@ def _length(least: int?, most: int?) -> Gen[int] =
 case def _array:
     type(definitions: Definitions[Schema], schema: Schema, items: T.Any) -> Gen[Value[]]
     case(_, _, None) = pure([])
-    case(definitions, schema, items `isinstance` (Schema, Ref)) = _length(schema.minItems, schema.maxItems).__bind__(
+    case(
+        definitions,
+        schema,
+        items `isinstance` (Schema, Ref),
+    ) = _length(schema.minItems, schema.maxItems).__bind__(
         n => _smaller(vectorOf(n, schemaGen(definitions, items)))
     )
     case(definitions, _, items) = mapM(schemaGen$(definitions), items)

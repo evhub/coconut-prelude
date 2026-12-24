@@ -134,7 +134,9 @@ lower = A.defaultOptions._replace(
 @A.deriveJSON(lower)
 data UserSummary(summaryUsername: str, summaryUserid: Int64):
     @classmethod
-    def __declareNamedSchema__(cls) -> T.Any = genericDeclareNamedSchema(fromAesonOptions(lower), cls) |> fmap$(
+    def __declareNamedSchema__(
+        cls,
+    ) -> T.Any = genericDeclareNamedSchema(fromAesonOptions(lower), cls) |> fmap$(
         named => named._replace(
             schema=named.schema._replace(example=cls("JohnDoe", Int64(123)))
         )

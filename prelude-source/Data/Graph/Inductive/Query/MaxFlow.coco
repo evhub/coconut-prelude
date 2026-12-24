@@ -95,7 +95,10 @@ def maxFlowgraph[A, B](g: Gr[A, B], s: int, t: int) -> Gr[A, (B; B)] =
     maxFlowgraph :: (DynGraph gr, Num b, Ord b) => gr a b -> Node -> Node -> gr a (b, b)
     -- the edges labeled with their flows and capacities
     """
-    emap((def ((capacity, flow, _)) => (flow, capacity)), elfilter(l => l[0] != 0, mf(g, s, t)))
+    emap(
+        (def ((capacity, flow, _)) => (flow, capacity)),
+        elfilter(l => l[0] != 0, mf(g, s, t)),
+    )
 
 
 def maxFlow(g: Gr[T.Any, T.Any], s: int, t: int) -> T.Any =

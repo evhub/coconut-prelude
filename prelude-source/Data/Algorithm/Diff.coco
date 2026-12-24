@@ -60,7 +60,10 @@ def _furthest(p: _Path, q: _Path) -> _Path =
 
 def _next_front(same: (int, int) -> bool, front: _Path[]) -> _Path[] =
     """The furthest paths on each diagonal with one more difference."""
-    [_snake(same, step) for step in lefts[:1] + list(map(_furthest, rights, lefts[1:])) + rights[-1:]] where:
+    [
+        _snake(same, step)
+        for step in lefts[:1] + list(map(_furthest, rights, lefts[1:])) + rights[-1:]
+    ] where:
         lefts = [_Path(i + 1, j, (True, steps)) for i, j, steps in front]
         rights = [_Path(i, j + 1, (False, steps)) for i, j, steps in front]
 

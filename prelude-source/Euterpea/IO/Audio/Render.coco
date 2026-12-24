@@ -67,7 +67,10 @@ def _rendered(events: (int; int; T.Iterator[T.Any])[]) -> T.Any$[]:
     return _itertools.chain(flatten(parts), _itertools.repeat(0.0))
 
 
-def renderSF(music: Music[T.Any], instruments: InstrMap[SigFun[T.Any, T.Any]]) -> (float; SigFun[T.Any, T.Any]):
+def renderSF(
+    music: Music[T.Any],
+    instruments: InstrMap[SigFun[T.Any, T.Any]],
+) -> (float; SigFun[T.Any, T.Any]):
     """
     renderSF :: (Clock p, ToMusic1 a, AudioSample b) => Music a -> InstrMap (Signal p () b) -> (Double, Signal p () b)
     -- how many seconds the music takes, and its sound

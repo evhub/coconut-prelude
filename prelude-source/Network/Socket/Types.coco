@@ -233,7 +233,9 @@ def hostAddressToTuple(host: HostAddress) -> (int; int; int; int) =
     unpack("4B", host.to_bytes(4, _sys.byteorder)) |> T.cast$(type (int; int; int; int))
 
 
-def tupleToHostAddress6(parts: (int; int; int; int; int; int; int; int)) -> HostAddress6 =
+def tupleToHostAddress6(
+    parts: (int; int; int; int; int; int; int; int),
+) -> HostAddress6 =
     """
     tupleToHostAddress6 :: (Word16, Word16, Word16, Word16, Word16, Word16, Word16, Word16) -> HostAddress6
     """
@@ -244,7 +246,9 @@ def hostAddress6ToTuple(host: HostAddress6) -> (int; int; int; int; int; int; in
     """
     hostAddress6ToTuple :: HostAddress6 -> (Word16, Word16, Word16, Word16, Word16, Word16, Word16, Word16)
     """
-    unpack(">8H", pack(">4I", *host)) |> T.cast$(type (int; int; int; int; int; int; int; int))
+    unpack(">8H", pack(">4I", *host)) |> T.cast$(
+        type (int; int; int; int; int; int; int; int)
+    )
 
 
 # Addresses:

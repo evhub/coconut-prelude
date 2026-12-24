@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc722b6bf
+# __coconut_hash__ = 0xa028ba20
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/RIO/Prelude/Logger.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -72,7 +72,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -314,7 +314,7 @@ else:  #73 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #73 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _level_color:', _coconut_match_args, _coconut_match_kwargs)  #73 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _level_color', _coconut_match_args, _coconut_match_kwargs)  #73 (line in Coconut source)
 
 
 
@@ -670,7 +670,7 @@ if TYPE_CHECKING:  #304 (line in Coconut source)
 
 else:  #304 (line in Coconut source)
     @_coconut_tco  #304 (line in Coconut source)
-    @_coconut_match_params('0 level', {"level": 'LogLevel', "return": 'str'})  #305 (line in Coconut source)
+    @_coconut_match_params('0 level', {"level": 'LogLevel', "return": 'str'})  #304 (line in Coconut source)
     def _level_name(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #304 (line in Coconut source)
 
         _coconut_match_check_1 = False  # type: _coconut.bool  #304 (line in Coconut source)
@@ -705,7 +705,7 @@ else:  #304 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #304 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _level_name:', _coconut_match_args, _coconut_match_kwargs)  #304 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _level_name', _coconut_match_args, _coconut_match_kwargs)  #304 (line in Coconut source)
 
 
 
@@ -715,923 +715,926 @@ def displayCallStack(stack: CallStack) -> Utf8Builder:  #310 (line in Coconut so
     displayCallStack :: CallStack -> Utf8Builder
     -- the file and line of the outermost call
     """  #314 (line in Coconut source)
-    _coconut_where_calls_0 = getCallStack(stack)  #316 (line in Coconut source)
+    _coconut_where_calls_0 = getCallStack(stack)  #320 (line in Coconut source)
 
 
 #: how long a time is, in the format below but with six digits after the point
-    return f"{_coconut_where_calls_0[-1][1].srcLocFile}:{_coconut_where_calls_0[-1][1].srcLocStartLine}" if _coconut_where_calls_0 else "<no call stack found>"  #315 (line in Coconut source)
+    return (  #315 (line in Coconut source)
+        f"{_coconut_where_calls_0[-1][1].srcLocFile}:{_coconut_where_calls_0[-1][1].srcLocStartLine}"  #316 (line in Coconut source)
+        if  #317 (line in Coconut source)
+        _coconut_where_calls_0 else "<no call stack found>")  #318 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(displayCallStack)  #310 (line in Coconut source)
 
 
-_time_length = len("2000-01-01 00:00:00.000000")  #320 (line in Coconut source)
+_time_length = len("2000-01-01 00:00:00.000000")  #324 (line in Coconut source)
 
-_timestamp: IO[str] = getZonedTime.__fmap__(  #322 (line in Coconut source)
-    lambda now: formatTime(defaultTimeLocale, "%F %T.%q", now)[:_time_length] + ": ")  #323 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #322 (line in Coconut source)
-
-
-def _line(  #327 (line in Coconut source)
-    options: LogOptions,  #328 (line in Coconut source)
-    time: str,  #329 (line in Coconut source)
-    verbose: bool,  #330 (line in Coconut source)
-    stack: CallStack,  #331 (line in Coconut source)
-    src: LogSource,  #332 (line in Coconut source)
-    level: LogLevel,  #333 (line in Coconut source)
-    msg: str  #334 (line in Coconut source)
-    ) -> str:  #335 (line in Coconut source)
-    def _coconut_where_color_0(escape: str) -> str:  #336 (line in Coconut source)
-        return escape if options.logUseColor else ""  #346 (line in Coconut source)
+_timestamp: IO[str] = getZonedTime.__fmap__(  #326 (line in Coconut source)
+    lambda now: formatTime(defaultTimeLocale, "%F %T.%q", now)[:_time_length] + ": ")  #327 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #326 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_color_0, None, lambda: {"str": lambda: str})  #346 (line in Coconut source)
+def _line(  #331 (line in Coconut source)
+    options: LogOptions,  #332 (line in Coconut source)
+    time: str,  #333 (line in Coconut source)
+    verbose: bool,  #334 (line in Coconut source)
+    stack: CallStack,  #335 (line in Coconut source)
+    src: LogSource,  #336 (line in Coconut source)
+    level: LogLevel,  #337 (line in Coconut source)
+    msg: str  #338 (line in Coconut source)
+    ) -> str:  #339 (line in Coconut source)
+    def _coconut_where_color_0(escape: str) -> str:  #340 (line in Coconut source)
+        return escape if options.logUseColor else ""  #354 (line in Coconut source)
 
 
-    return "".join([  #336 (line in Coconut source)
-        _coconut_where_color_0(options.logColors.logColorSecondary) + time if time else "",  #337 (line in Coconut source)
-        _coconut_where_color_0(options.logColors.logColorLogLevels(level)) + f"[{_level_name(level)}] " if verbose else "",  #338 (line in Coconut source)
-        _coconut_where_color_0(_reset),  #339 (line in Coconut source)
-        f"({src}) " if src else "",  #340 (line in Coconut source)
-        options.logFormat(msg),  #341 (line in Coconut source)
-        _coconut_where_color_0(options.logColors.logColorSecondary) + f"\n@({displayCallStack(stack)})" if options.logUseLoc else "",  #342 (line in Coconut source)
-        _coconut_where_color_0(_reset),  #343 (line in Coconut source)
-        "\n"])  #344 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line)  #327 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_color_0, None, lambda: {"str": lambda: str})  #354 (line in Coconut source)
 
 
-def _log_simply(options: LogOptions) -> _Log:  #349 (line in Coconut source)
-    return lambda stack, src, level, msg: options.logMinLevel.__bind__(lambda least: when(  #350 (line in Coconut source)
-        level >= least,  #351 (line in Coconut source)
-        options.logVerboseFormat.__bind__(lambda verbose: (  #352 (line in Coconut source)
-            _timestamp if verbose and options.logUseTime else IO.__pure__("")  #353 (line in Coconut source)
-        ).__bind__(lambda time: options.logSend(_line(options, time, verbose, stack, src, level, msg))))))  #354 (line in Coconut source)
+    return "".join([  #340 (line in Coconut source)
+        _coconut_where_color_0(options.logColors.logColorSecondary) + time if time else "",  #341 (line in Coconut source)
+        _coconut_where_color_0(  #342 (line in Coconut source)
+            options.logColors.logColorLogLevels(level)  #343 (line in Coconut source)
+        ) + f"[{_level_name(level)}] " if verbose else "",  #344 (line in Coconut source)
+        _coconut_where_color_0(_reset),  #345 (line in Coconut source)
+        f"({src}) " if src else "",  #346 (line in Coconut source)
+        options.logFormat(msg),  #347 (line in Coconut source)
+        _coconut_where_color_0(  #348 (line in Coconut source)
+            options.logColors.logColorSecondary  #349 (line in Coconut source)
+        ) + f"\n@({displayCallStack(stack)})" if options.logUseLoc else "",  #350 (line in Coconut source)
+        _coconut_where_color_0(_reset),  #351 (line in Coconut source)
+        "\n"])  #352 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line)  #331 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_log_simply)  #349 (line in Coconut source)
+def _log_simply(options: LogOptions) -> _Log:  #357 (line in Coconut source)
+    return lambda stack, src, level, msg: options.logMinLevel.__bind__(lambda least: when(  #358 (line in Coconut source)
+        level >= least,  #359 (line in Coconut source)
+        options.logVerboseFormat.__bind__(lambda verbose: (  #360 (line in Coconut source)
+            _timestamp if verbose and options.logUseTime else IO.__pure__("")  #361 (line in Coconut source)
+        ).__bind__(lambda time: options.logSend(_line(options, time, verbose, stack, src, level, msg))))))  #362 (line in Coconut source)
 
 
-_escape_sequence = _re.compile("\x1b(\\[[ -?]*.?)?", _re.DOTALL)  #358 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_log_simply)  #357 (line in Coconut source)
 
 
-def _shown_length(text: str) -> int:  #361 (line in Coconut source)
-    """How many characters of text a terminal shows."""  #362 (line in Coconut source)
-    return len(_escape_sequence.sub("", text))  #363 (line in Coconut source)
+_escape_sequence = _re.compile("\x1b(\\[[ -?]*.?)?", _re.DOTALL)  #366 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shown_length)  #361 (line in Coconut source)
+def _shown_length(text: str) -> int:  #369 (line in Coconut source)
+    """How many characters of text a terminal shows."""  #370 (line in Coconut source)
+    return len(_escape_sequence.sub("", text))  #371 (line in Coconut source)
 
 
-@_coconut_tco  #366 (line in Coconut source)
-def _erase(options: LogOptions, n: int) -> IO[Unit]:  #366 (line in Coconut source)
-    return _coconut_tail_call_of(options.logSend)(  #366 (line in Coconut source)
-        "\b" * n + " " * n + "\b" * n)  #367 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shown_length)  #369 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_erase)  #366 (line in Coconut source)
+@_coconut_tco  #374 (line in Coconut source)
+def _erase(options: LogOptions, n: int) -> IO[Unit]:  #374 (line in Coconut source)
+    return _coconut_tail_call_of(options.logSend)(  #374 (line in Coconut source)
+        "\b" * n + " " * n + "\b" * n)  #375 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #371 (line in Coconut source)
-    @_coconut_tco  #371 (line in Coconut source)
-    def _log_above(options: LogOptions, stack: CallStack, src: LogSource, level: LogLevel, msg: str, stuck: _Sticky) -> IO[_Sticky]:  #371 (line in Coconut source)
-        """Logs a message, given what's stuck at the bottom, for what's stuck there then."""  #371 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #371 (line in Coconut source)
-            if _coconut.isinstance(level, _coconut.unhandled_data_type(LevelOther, 1)[0] or LevelOther):  #371 (line in Coconut source)
-                _coconut_exhaustiveness_field_0 = _coconut.fields_of(LevelOther)(level)[0]  #371 (line in Coconut source)
-                if _coconut_exhaustiveness_field_0 == "sticky-done":  #371 (line in Coconut source)
-                    if _coconut.isinstance(stuck, _coconut.tuple) and _coconut.len(stuck) == 2:  #371 (line in Coconut source)
-                        pass  #371 (line in Coconut source)
-                    else:  #371 (line in Coconut source)
-                        _coconut.match_must_be_total(_coconut.tuple_leftover(stuck, stuck if not _coconut.isinstance(stuck, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #371 (line in Coconut source)
-                elif _coconut_exhaustiveness_field_0 == "sticky":  #371 (line in Coconut source)
-                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #371 (line in Coconut source)
-                    if _coconut.isinstance(stuck, _coconut.tuple) and _coconut.len(stuck) == 2:  #371 (line in Coconut source)
-                        pass  #371 (line in Coconut source)
-                    else:  #371 (line in Coconut source)
-                        _coconut.match_must_be_total(_coconut.tuple_leftover(stuck, stuck if not _coconut.isinstance(stuck, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #371 (line in Coconut source)
-                else:  #371 (line in Coconut source)
-                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #371 (line in Coconut source)
-                    if _coconut.isinstance(stuck, _coconut.tuple) and _coconut.len(stuck) == 2:  #371 (line in Coconut source)
-                        pass  #371 (line in Coconut source)
-                    else:  #371 (line in Coconut source)
-                        _coconut.match_must_be_total(_coconut.tuple_leftover(stuck, stuck if not _coconut.isinstance(stuck, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #371 (line in Coconut source)
-            else:  #371 (line in Coconut source)
-                _coconut.match_unhandled(level)  #371 (line in Coconut source)
-                if _coconut.isinstance(stuck, _coconut.tuple) and _coconut.len(stuck) == 2:  #371 (line in Coconut source)
-                    pass  #371 (line in Coconut source)
-                else:  #371 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut.tuple_leftover(stuck, stuck if not _coconut.isinstance(stuck, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #371 (line in Coconut source)
-        _coconut_case_fields_6 = _coconut_match_fields(None, LevelOther, 'LevelOther', 1)  # type: _coconut_matched_fields  #376 (line in Coconut source)
-        _coconut_case_fields_7 = _coconut_match_fields(None, LevelOther, 'LevelOther', 1)  # type: _coconut_matched_fields  #380 (line in Coconut source)
-        _coconut_case_item_0 = stuck  #376 (line in Coconut source)
-        if _coconut.isinstance(level, LevelOther) and _coconut.bool():  #376 (line in Coconut source)
-            _coconut_case_item_1 = _coconut.fields_of(LevelOther)(level)[0]  #376 (line in Coconut source)
-            assert _coconut_case_item_1 == "sticky-done"  #376 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_0, (_coconut.str, _coconut.bytes))  #376 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_0) == 2  #376 (line in Coconut source)
-            _coconut_case_n_0 = _coconut_case_item_0[1]  # pyright: ignore[reportGeneralTypeIssues]  #376 (line in Coconut source)
-            return _erase(options, _coconut_case_n_0).__bind__(  #377 (line in Coconut source)
-                lambda _: _log_simply(options)(stack, src, LevelInfo(), msg)  #378 (line in Coconut source)
-                ).__fmap__(lambda _: ("", 0))  #379 (line in Coconut source)
-        _coconut_case_item_2 = stuck  #380 (line in Coconut source)
-        if _coconut.isinstance(level, LevelOther) and _coconut.bool():  #380 (line in Coconut source)
-            _coconut_case_item_3 = _coconut.fields_of(LevelOther)(level)[0]  #380 (line in Coconut source)
-            assert _coconut_case_item_3 == "sticky"  #380 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_2, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_2, (_coconut.str, _coconut.bytes))  #380 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_2) == 2  #380 (line in Coconut source)
-            _coconut_case_n_1 = _coconut_case_item_2[1]  # pyright: ignore[reportGeneralTypeIssues]  #380 (line in Coconut source)
-            return _erase(options, _coconut_case_n_1).__bind__(  #381 (line in Coconut source)
-                lambda _: options.logSend(msg)  #382 (line in Coconut source)
-                ).__fmap__(lambda _: (msg, _shown_length(msg)))  #383 (line in Coconut source)
-        if _coconut.isinstance(stuck, _coconut.abc.Sequence) and not _coconut.isinstance(stuck, (_coconut.str, _coconut.bytes)) and _coconut.len(stuck) == 2:  #384 (line in Coconut source)
-            _coconut_case_level_0 = _coconut_sentinel  #384 (line in Coconut source)
-            sticky = stuck[0]  # pyright: ignore[reportGeneralTypeIssues]  #384 (line in Coconut source)
-            _coconut_case_n_2 = stuck[1]  # pyright: ignore[reportGeneralTypeIssues]  #384 (line in Coconut source)
-            _coconut_case_stuck_0 = stuck  #384 (line in Coconut source)
-            return options.logMinLevel.__bind__(lambda least: (  #385 (line in Coconut source)
-                _erase(options, _coconut_case_n_2)  #386 (line in Coconut source)
-                .__bind__(lambda _: _log_simply(options)(stack, src, _coconut_case_level_0, msg))  #387 (line in Coconut source)
-                .__bind__(lambda _: unless(not sticky, options.logSend(sticky)))  #388 (line in Coconut source)
-                .__fmap__(lambda _: _coconut_case_stuck_0) if  #389 (line in Coconut source)
-                _coconut_case_level_0 >= least  #390 (line in Coconut source)
-                else IO.__pure__(_coconut_case_stuck_0)))  #391 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_erase)  #374 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #371 (line in Coconut source)
-else:  #371 (line in Coconut source)
-    @_coconut_tco  #371 (line in Coconut source)
-    @_coconut_match_params('0 options, stack, src, level, msg, stuck', {"options": 'LogOptions', "stack": 'CallStack', "src": 'LogSource', "level": 'LogLevel', "msg": 'str', "stuck": '_Sticky', "return": 'IO[_Sticky]'})  #372 (line in Coconut source)
-    def _log_above(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #371 (line in Coconut source)
-        """Logs a message, given what's stuck at the bottom, for what's stuck there then."""  #371 (line in Coconut source)
+if TYPE_CHECKING:  #379 (line in Coconut source)
+    @_coconut_tco  #379 (line in Coconut source)
+    def _log_above(options: LogOptions, stack: CallStack, src: LogSource, level: LogLevel, msg: str, stuck: _Sticky) -> IO[_Sticky]:  #379 (line in Coconut source)
+        """Logs a message, given what's stuck at the bottom, for what's stuck there then."""  #379 (line in Coconut source)
 
-        _coconut_match_check_2 = False  # type: _coconut.bool  #371 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #371 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #371 (line in Coconut source)
-        if not _coconut_match_check_2:  #376 (line in Coconut source)
-            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (_coconut_match_args_len == 6) and ("options" not in _coconut_match_kwargs) and ("stack" not in _coconut_match_kwargs) and ("src" not in _coconut_match_kwargs) and ("msg" not in _coconut_match_kwargs):  #376 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_match_args[0]  #376 (line in Coconut source)
-                _coconut_match_set_name_stack = _coconut_match_args[1]  #376 (line in Coconut source)
-                _coconut_match_set_name_src = _coconut_match_args[2]  #376 (line in Coconut source)
-                _coconut_match_temp_13 = _coconut_match_args[3]  #376 (line in Coconut source)
-                _coconut_match_set_name_msg = _coconut_match_args[4]  #376 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[5]  #376 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_13, LevelOther)) and ((_coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14, _coconut.list) or _coconut.isinstance(_coconut_match_temp_14, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_14) == 2):  #376 (line in Coconut source)
-                    _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_13, LevelOther, 'LevelOther', 1)  # type: _coconut_matched_fields  #376 (line in Coconut source)
-                    _coconut_match_set_name_n = _coconut_match_temp_14[1]  #376 (line in Coconut source)
-                    if (_coconut_match_temp_15 is not None) and (_coconut_match_temp_15[0] == "sticky-done"):  #376 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #376 (line in Coconut source)
-                            _coconut_match_check_2 = True  #376 (line in Coconut source)
-            if _coconut_match_check_2:  #376 (line in Coconut source)
-                options = _coconut_match_set_name_options  #376 (line in Coconut source)
-                stack = _coconut_match_set_name_stack  #376 (line in Coconut source)
-                src = _coconut_match_set_name_src  #376 (line in Coconut source)
-                msg = _coconut_match_set_name_msg  #376 (line in Coconut source)
-                n = _coconut_match_set_name_n  #376 (line in Coconut source)
-                if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_14, _coconut.str_like_types)):  #376 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _log_above:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #376 (line in Coconut source)
-
-                return _coconut_tail_call_of(_erase(options, n).__bind__(  #377 (line in Coconut source)
-                    lambda _: _log_simply(options)(stack, src, LevelInfo(), msg)  #378 (line in Coconut source)
-                    ).__fmap__)(lambda _: ("", 0))  #379 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #380 (line in Coconut source)
-            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (_coconut_match_args_len == 6) and ("options" not in _coconut_match_kwargs) and ("msg" not in _coconut_match_kwargs):  #380 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_match_args[0]  #380 (line in Coconut source)
-                _coconut_match_temp_16 = _coconut_match_args[3]  #380 (line in Coconut source)
-                _coconut_match_set_name_msg = _coconut_match_args[4]  #380 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[5]  #380 (line in Coconut source)
-                if (_coconut.isinstance(_coconut_match_temp_16, LevelOther)) and ((_coconut.isinstance(_coconut_match_temp_17, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_17, _coconut.list) or _coconut.isinstance(_coconut_match_temp_17, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_17) == 2):  #380 (line in Coconut source)
-                    _coconut_match_temp_18 = _coconut_match_fields(_coconut_match_temp_16, LevelOther, 'LevelOther', 1)  # type: _coconut_matched_fields  #380 (line in Coconut source)
-                    _coconut_match_set_name_n = _coconut_match_temp_17[1]  #380 (line in Coconut source)
-                    if (_coconut_match_temp_18 is not None) and (_coconut_match_temp_18[0] == "sticky"):  #380 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #380 (line in Coconut source)
-                            _coconut_match_check_2 = True  #380 (line in Coconut source)
-            if _coconut_match_check_2:  #380 (line in Coconut source)
-                options = _coconut_match_set_name_options  #380 (line in Coconut source)
-                msg = _coconut_match_set_name_msg  #380 (line in Coconut source)
-                n = _coconut_match_set_name_n  #380 (line in Coconut source)
-                if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_17, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_17, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_17, _coconut.str_like_types)):  #380 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _log_above:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #380 (line in Coconut source)
-
-                return _coconut_tail_call_of(_erase(options, n).__bind__(  #381 (line in Coconut source)
-                    lambda _: options.logSend(msg)  #382 (line in Coconut source)
-                    ).__fmap__)(lambda _: (msg, _shown_length(msg)))  #383 (line in Coconut source)
-
-        if not _coconut_match_check_2:  #384 (line in Coconut source)
-            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (_coconut_match_args_len <= 6) and ((_coconut_match_args_len > 0) != ("options" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("stack" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("src" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("level" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 4) != ("msg" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 5) != ("stuck" in _coconut_match_kwargs)):  #384 (line in Coconut source)
-                _coconut_match_temp_19 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("options")  #384 (line in Coconut source)
-                _coconut_match_temp_20 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("stack")  #384 (line in Coconut source)
-                _coconut_match_temp_21 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("src")  #384 (line in Coconut source)
-                _coconut_match_temp_22 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("level")  #384 (line in Coconut source)
-                _coconut_match_temp_23 = _coconut_match_args[4] if _coconut_match_args_len > 4 else _coconut_match_kwargs.pop("msg")  #384 (line in Coconut source)
-                _coconut_match_temp_24 = _coconut_match_args[5] if _coconut_match_args_len > 5 else _coconut_match_kwargs.pop("stuck")  #384 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_24, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_24, _coconut.list) or _coconut.isinstance(_coconut_match_temp_24, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_24) == 2):  #384 (line in Coconut source)
-                    _coconut_match_set_name_options = _coconut_match_temp_19  #384 (line in Coconut source)
-                    _coconut_match_set_name_stack = _coconut_match_temp_20  #384 (line in Coconut source)
-                    _coconut_match_set_name_src = _coconut_match_temp_21  #384 (line in Coconut source)
-                    _coconut_match_set_name_level = _coconut_match_temp_22  #384 (line in Coconut source)
-                    _coconut_match_set_name_msg = _coconut_match_temp_23  #384 (line in Coconut source)
-                    _coconut_match_set_name_stuck = _coconut_match_temp_24  #384 (line in Coconut source)
-                    _coconut_match_set_name_sticky = _coconut_match_temp_24[0]  #384 (line in Coconut source)
-                    _coconut_match_set_name_n = _coconut_match_temp_24[1]  #384 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #384 (line in Coconut source)
-                        _coconut_match_check_2 = True  #384 (line in Coconut source)
-            if _coconut_match_check_2:  #384 (line in Coconut source)
-                options = _coconut_match_set_name_options  #384 (line in Coconut source)
-                stack = _coconut_match_set_name_stack  #384 (line in Coconut source)
-                src = _coconut_match_set_name_src  #384 (line in Coconut source)
-                level = _coconut_match_set_name_level  #384 (line in Coconut source)
-                msg = _coconut_match_set_name_msg  #384 (line in Coconut source)
-                stuck = _coconut_match_set_name_stuck  #384 (line in Coconut source)
-                sticky = _coconut_match_set_name_sticky  #384 (line in Coconut source)
-                n = _coconut_match_set_name_n  #384 (line in Coconut source)
-                if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_24, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_24, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_24, _coconut.str_like_types)):  #384 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _log_above:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #384 (line in Coconut source)
-
-                return _coconut_tail_call_of(options.logMinLevel.__bind__)(lambda least: (  #385 (line in Coconut source)
-                    _erase(options, n)  #386 (line in Coconut source)
-                    .__bind__(lambda _: _log_simply(options)(stack, src, level, msg))  #387 (line in Coconut source)
-                    .__bind__(lambda _: unless(not sticky, options.logSend(sticky)))  #388 (line in Coconut source)
-                    .__fmap__(lambda _: stuck)  #389 (line in Coconut source)
-                    if level >= least  #390 (line in Coconut source)
-                    else IO.__pure__(stuck)))  #391 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #379 (line in Coconut source)
+            if _coconut.isinstance(level, _coconut.unhandled_data_type(LevelOther, 1)[0] or LevelOther):  #379 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(LevelOther)(level)[0]  #379 (line in Coconut source)
+                if _coconut_exhaustiveness_field_0 == "sticky-done":  #379 (line in Coconut source)
+                    if _coconut.isinstance(stuck, _coconut.tuple) and _coconut.len(stuck) == 2:  #379 (line in Coconut source)
+                        pass  #379 (line in Coconut source)
+                    else:  #379 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut.tuple_leftover(stuck, stuck if not _coconut.isinstance(stuck, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #379 (line in Coconut source)
+                elif _coconut_exhaustiveness_field_0 == "sticky":  #379 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #379 (line in Coconut source)
+                    if _coconut.isinstance(stuck, _coconut.tuple) and _coconut.len(stuck) == 2:  #379 (line in Coconut source)
+                        pass  #379 (line in Coconut source)
+                    else:  #379 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut.tuple_leftover(stuck, stuck if not _coconut.isinstance(stuck, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #379 (line in Coconut source)
+                else:  #379 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #379 (line in Coconut source)
+                    if _coconut.isinstance(stuck, _coconut.tuple) and _coconut.len(stuck) == 2:  #379 (line in Coconut source)
+                        pass  #379 (line in Coconut source)
+                    else:  #379 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut.tuple_leftover(stuck, stuck if not _coconut.isinstance(stuck, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #379 (line in Coconut source)
+            else:  #379 (line in Coconut source)
+                _coconut.match_unhandled(level)  #379 (line in Coconut source)
+                if _coconut.isinstance(stuck, _coconut.tuple) and _coconut.len(stuck) == 2:  #379 (line in Coconut source)
+                    pass  #379 (line in Coconut source)
+                else:  #379 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(stuck, stuck if not _coconut.isinstance(stuck, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #379 (line in Coconut source)
+        _coconut_case_fields_6 = _coconut_match_fields(None, LevelOther, 'LevelOther', 1)  # type: _coconut_matched_fields  #391 (line in Coconut source)
+        _coconut_case_fields_7 = _coconut_match_fields(None, LevelOther, 'LevelOther', 1)  # type: _coconut_matched_fields  #395 (line in Coconut source)
+        _coconut_case_item_0 = stuck  #391 (line in Coconut source)
+        if _coconut.isinstance(level, LevelOther) and _coconut.bool():  #391 (line in Coconut source)
+            _coconut_case_item_1 = _coconut.fields_of(LevelOther)(level)[0]  #391 (line in Coconut source)
+            assert _coconut_case_item_1 == "sticky-done"  #391 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_0, (_coconut.str, _coconut.bytes))  #391 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_0) == 2  #391 (line in Coconut source)
+            _coconut_case_n_0 = _coconut_case_item_0[1]  # pyright: ignore[reportGeneralTypeIssues]  #391 (line in Coconut source)
+            return _erase(options, _coconut_case_n_0).__bind__(  #392 (line in Coconut source)
+                lambda _: _log_simply(options)(stack, src, LevelInfo(), msg)  #393 (line in Coconut source)
+                ).__fmap__(lambda _: ("", 0))  #394 (line in Coconut source)
+        _coconut_case_item_2 = stuck  #395 (line in Coconut source)
+        if _coconut.isinstance(level, LevelOther) and _coconut.bool():  #395 (line in Coconut source)
+            _coconut_case_item_3 = _coconut.fields_of(LevelOther)(level)[0]  #395 (line in Coconut source)
+            assert _coconut_case_item_3 == "sticky"  #395 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_2, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_2, (_coconut.str, _coconut.bytes))  #395 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_2) == 2  #395 (line in Coconut source)
+            _coconut_case_n_1 = _coconut_case_item_2[1]  # pyright: ignore[reportGeneralTypeIssues]  #395 (line in Coconut source)
+            return _erase(options, _coconut_case_n_1).__bind__(  #396 (line in Coconut source)
+                lambda _: options.logSend(msg)  #397 (line in Coconut source)
+                ).__fmap__(lambda _: (msg, _shown_length(msg)))  #398 (line in Coconut source)
+        if _coconut.isinstance(stuck, _coconut.abc.Sequence) and not _coconut.isinstance(stuck, (_coconut.str, _coconut.bytes)) and _coconut.len(stuck) == 2:  #399 (line in Coconut source)
+            sticky = stuck[0]  # pyright: ignore[reportGeneralTypeIssues]  #399 (line in Coconut source)
+            _coconut_case_n_2 = stuck[1]  # pyright: ignore[reportGeneralTypeIssues]  #399 (line in Coconut source)
+            _coconut_case_stuck_0 = stuck  #399 (line in Coconut source)
+            return options.logMinLevel.__bind__(lambda least: (  #400 (line in Coconut source)
+                _erase(options, _coconut_case_n_2)  #401 (line in Coconut source)
+                .__bind__(lambda _: _log_simply(options)(stack, src, level, msg))  #402 (line in Coconut source)
+                .__bind__(lambda _: unless(not sticky, options.logSend(sticky)))  #403 (line in Coconut source)
+                .__fmap__(lambda _: _coconut_case_stuck_0)  #404 (line in Coconut source)
+                if level >= least  #405 (line in Coconut source)
+                else IO.__pure__(_coconut_case_stuck_0)))  #406 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #379 (line in Coconut source)
+else:  #379 (line in Coconut source)
+    @_coconut_tco  #379 (line in Coconut source)
+    @_coconut_match_params('0 options, stack, src, level, msg, stuck', {"options": 'LogOptions', "stack": 'CallStack', "src": 'LogSource', "level": 'LogLevel', "msg": 'str', "stuck": '_Sticky', "return": 'IO[_Sticky]'})  #379 (line in Coconut source)
+    def _log_above(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #379 (line in Coconut source)
+        """Logs a message, given what's stuck at the bottom, for what's stuck there then."""  #379 (line in Coconut source)
 
-        if _coconut_match_check_2 is False:  #371 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _log_above:', _coconut_match_args, _coconut_match_kwargs)  #371 (line in Coconut source)
+        _coconut_match_check_2 = False  # type: _coconut.bool  #379 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #379 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #379 (line in Coconut source)
+        if not _coconut_match_check_2:  #391 (line in Coconut source)
+            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (_coconut_match_args_len == 6) and ("options" not in _coconut_match_kwargs) and ("stack" not in _coconut_match_kwargs) and ("src" not in _coconut_match_kwargs) and ("msg" not in _coconut_match_kwargs):  #391 (line in Coconut source)
+                _coconut_match_set_name_options = _coconut_match_args[0]  #391 (line in Coconut source)
+                _coconut_match_set_name_stack = _coconut_match_args[1]  #391 (line in Coconut source)
+                _coconut_match_set_name_src = _coconut_match_args[2]  #391 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[3]  #391 (line in Coconut source)
+                _coconut_match_set_name_msg = _coconut_match_args[4]  #391 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[5]  #391 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_temp_13, LevelOther)) and ((_coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14, _coconut.list) or _coconut.isinstance(_coconut_match_temp_14, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_14) == 2):  #391 (line in Coconut source)
+                    _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_13, LevelOther, 'LevelOther', 1)  # type: _coconut_matched_fields  #391 (line in Coconut source)
+                    _coconut_match_set_name_n = _coconut_match_temp_14[1]  #391 (line in Coconut source)
+                    if (_coconut_match_temp_15 is not None) and (_coconut_match_temp_15[0] == "sticky-done"):  #391 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #391 (line in Coconut source)
+                            _coconut_match_check_2 = True  #391 (line in Coconut source)
+            if _coconut_match_check_2:  #391 (line in Coconut source)
+                options = _coconut_match_set_name_options  #391 (line in Coconut source)
+                stack = _coconut_match_set_name_stack  #391 (line in Coconut source)
+                src = _coconut_match_set_name_src  #391 (line in Coconut source)
+                msg = _coconut_match_set_name_msg  #391 (line in Coconut source)
+                n = _coconut_match_set_name_n  #391 (line in Coconut source)
+                if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_14, _coconut.str_like_types)):  #391 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _log_above\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #391 (line in Coconut source)
+
+                return _coconut_tail_call_of(_erase(options, n).__bind__(  #392 (line in Coconut source)
+                    lambda _: _log_simply(options)(stack, src, LevelInfo(), msg)  #393 (line in Coconut source)
+                    ).__fmap__)(lambda _: ("", 0))  #394 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #395 (line in Coconut source)
+            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (_coconut_match_args_len == 6) and ("options" not in _coconut_match_kwargs) and ("msg" not in _coconut_match_kwargs):  #395 (line in Coconut source)
+                _coconut_match_set_name_options = _coconut_match_args[0]  #395 (line in Coconut source)
+                _coconut_match_temp_16 = _coconut_match_args[3]  #395 (line in Coconut source)
+                _coconut_match_set_name_msg = _coconut_match_args[4]  #395 (line in Coconut source)
+                _coconut_match_temp_17 = _coconut_match_args[5]  #395 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_temp_16, LevelOther)) and ((_coconut.isinstance(_coconut_match_temp_17, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_17, _coconut.list) or _coconut.isinstance(_coconut_match_temp_17, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_17) == 2):  #395 (line in Coconut source)
+                    _coconut_match_temp_18 = _coconut_match_fields(_coconut_match_temp_16, LevelOther, 'LevelOther', 1)  # type: _coconut_matched_fields  #395 (line in Coconut source)
+                    _coconut_match_set_name_n = _coconut_match_temp_17[1]  #395 (line in Coconut source)
+                    if (_coconut_match_temp_18 is not None) and (_coconut_match_temp_18[0] == "sticky"):  #395 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #395 (line in Coconut source)
+                            _coconut_match_check_2 = True  #395 (line in Coconut source)
+            if _coconut_match_check_2:  #395 (line in Coconut source)
+                options = _coconut_match_set_name_options  #395 (line in Coconut source)
+                msg = _coconut_match_set_name_msg  #395 (line in Coconut source)
+                n = _coconut_match_set_name_n  #395 (line in Coconut source)
+                if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_17, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_17, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_17, _coconut.str_like_types)):  #395 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _log_above\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #395 (line in Coconut source)
+
+                return _coconut_tail_call_of(_erase(options, n).__bind__(  #396 (line in Coconut source)
+                    lambda _: options.logSend(msg)  #397 (line in Coconut source)
+                    ).__fmap__)(lambda _: (msg, _shown_length(msg)))  #398 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #399 (line in Coconut source)
+            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (_coconut_match_args_len <= 6) and ((_coconut_match_args_len > 0) != ("options" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("stack" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("src" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("level" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 4) != ("msg" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 5) != ("stuck" in _coconut_match_kwargs)):  #399 (line in Coconut source)
+                _coconut_match_temp_19 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("options")  #399 (line in Coconut source)
+                _coconut_match_temp_20 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("stack")  #399 (line in Coconut source)
+                _coconut_match_temp_21 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("src")  #399 (line in Coconut source)
+                _coconut_match_temp_22 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("level")  #399 (line in Coconut source)
+                _coconut_match_temp_23 = _coconut_match_args[4] if _coconut_match_args_len > 4 else _coconut_match_kwargs.pop("msg")  #399 (line in Coconut source)
+                _coconut_match_temp_24 = _coconut_match_args[5] if _coconut_match_args_len > 5 else _coconut_match_kwargs.pop("stuck")  #399 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_24, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_24, _coconut.list) or _coconut.isinstance(_coconut_match_temp_24, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_24) == 2):  #399 (line in Coconut source)
+                    _coconut_match_set_name_options = _coconut_match_temp_19  #399 (line in Coconut source)
+                    _coconut_match_set_name_stack = _coconut_match_temp_20  #399 (line in Coconut source)
+                    _coconut_match_set_name_src = _coconut_match_temp_21  #399 (line in Coconut source)
+                    _coconut_match_set_name_level = _coconut_match_temp_22  #399 (line in Coconut source)
+                    _coconut_match_set_name_msg = _coconut_match_temp_23  #399 (line in Coconut source)
+                    _coconut_match_set_name_stuck = _coconut_match_temp_24  #399 (line in Coconut source)
+                    _coconut_match_set_name_sticky = _coconut_match_temp_24[0]  #399 (line in Coconut source)
+                    _coconut_match_set_name_n = _coconut_match_temp_24[1]  #399 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #399 (line in Coconut source)
+                        _coconut_match_check_2 = True  #399 (line in Coconut source)
+            if _coconut_match_check_2:  #399 (line in Coconut source)
+                options = _coconut_match_set_name_options  #399 (line in Coconut source)
+                stack = _coconut_match_set_name_stack  #399 (line in Coconut source)
+                src = _coconut_match_set_name_src  #399 (line in Coconut source)
+                level = _coconut_match_set_name_level  #399 (line in Coconut source)
+                msg = _coconut_match_set_name_msg  #399 (line in Coconut source)
+                stuck = _coconut_match_set_name_stuck  #399 (line in Coconut source)
+                sticky = _coconut_match_set_name_sticky  #399 (line in Coconut source)
+                n = _coconut_match_set_name_n  #399 (line in Coconut source)
+                if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_24, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_24, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_24, _coconut.str_like_types)):  #399 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _log_above\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #399 (line in Coconut source)
+
+                return _coconut_tail_call_of(options.logMinLevel.__bind__)(lambda least: (  #400 (line in Coconut source)
+                    _erase(options, n)  #401 (line in Coconut source)
+                    .__bind__(lambda _: _log_simply(options)(stack, src, level, msg))  #402 (line in Coconut source)
+                    .__bind__(lambda _: unless(not sticky, options.logSend(sticky)))  #403 (line in Coconut source)
+                    .__fmap__(lambda _: stuck)  #404 (line in Coconut source)
+                    if level >= least  #405 (line in Coconut source)
+                    else IO.__pure__(stuck)))  #406 (line in Coconut source)
 
 
 
-
-if TYPE_CHECKING:  #395 (line in Coconut source)
-    @_coconut_tco  #395 (line in Coconut source)
-    def _not_sticky(level: LogLevel) -> LogLevel:  #395 (line in Coconut source)
-
-        _coconut_case_fields_8 = _coconut_match_fields(None, LevelOther, 'LevelOther', 1)  # type: _coconut_matched_fields  #397 (line in Coconut source)
-        if _coconut.isinstance(level, LevelOther) and _coconut.bool():  #397 (line in Coconut source)
-            _coconut_case_item_4 = _coconut.fields_of(LevelOther)(level)[0]  #397 (line in Coconut source)
-            assert (_coconut_case_item_4 == "sticky" or _coconut_case_item_4 == "sticky-done")  #397 (line in Coconut source)
-            return LevelInfo()  #397 (line in Coconut source)
-        return level  #398 (line in Coconut source)
-
-
-else:  #395 (line in Coconut source)
-    @_coconut_tco  #395 (line in Coconut source)
-    @_coconut_match_params('0 level', {"level": 'LogLevel', "return": 'LogLevel'})  #396 (line in Coconut source)
-    def _not_sticky(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #395 (line in Coconut source)
-
-        _coconut_match_check_3 = False  # type: _coconut.bool  #395 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #395 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #395 (line in Coconut source)
-        if not _coconut_match_check_3:  #397 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #397 (line in Coconut source)
-                _coconut_match_temp_25 = _coconut_match_args[0]  #397 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_25, LevelOther):  #397 (line in Coconut source)
-                    _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, LevelOther, 'LevelOther', 1)  # type: _coconut_matched_fields  #397 (line in Coconut source)
-                    if _coconut_match_temp_26 is not None:  #397 (line in Coconut source)
-                        _coconut_match_temp_27 = _coconut_match_temp_26[0]  #397 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #397 (line in Coconut source)
-                            _coconut_match_check_3 = True  #397 (line in Coconut source)
-            if _coconut_match_check_3:  #397 (line in Coconut source)
-                _coconut_match_check_3 = False  #397 (line in Coconut source)
-                if not _coconut_match_check_3:  #397 (line in Coconut source)
-                    if _coconut_match_temp_27 == "sticky":  #397 (line in Coconut source)
-                        _coconut_match_check_3 = True  #397 (line in Coconut source)
-
-                if not _coconut_match_check_3:  #397 (line in Coconut source)
-                    if _coconut_match_temp_27 == "sticky-done":  #397 (line in Coconut source)
-                        _coconut_match_check_3 = True  #397 (line in Coconut source)
-
-
-            if _coconut_match_check_3:  #397 (line in Coconut source)
-
-                return _coconut_tail_call_of(LevelInfo)()  #397 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #398 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("level" in _coconut_match_kwargs)):  #398 (line in Coconut source)
-                _coconut_match_temp_28 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("level")  #398 (line in Coconut source)
-                _coconut_match_set_name_level = _coconut_match_temp_28  #398 (line in Coconut source)
-                if not _coconut_match_kwargs:  #398 (line in Coconut source)
-                    _coconut_match_check_3 = True  #398 (line in Coconut source)
-            if _coconut_match_check_3:  #398 (line in Coconut source)
-                level = _coconut_match_set_name_level  #398 (line in Coconut source)
-
-                return level  #398 (line in Coconut source)
-
-
-
-        if _coconut_match_check_3 is False:  #395 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _not_sticky:', _coconut_match_args, _coconut_match_kwargs)  #395 (line in Coconut source)
+        if _coconut_match_check_2 is False:  #379 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _log_above', _coconut_match_args, _coconut_match_kwargs)  #379 (line in Coconut source)
 
 
 
 
-def _sticky_log_func(options: LogOptions, var: MVar[_Sticky]) -> LogFunc:  #401 (line in Coconut source)
-    return LogFunc(  #401 (line in Coconut source)
-        lambda stack, src, level, msg: modifyMVar_(  #402 (line in Coconut source)
-            var, lambda stuck: _log_above(options, stack, src, level, msg, stuck)),  #403 (line in Coconut source)
-        options)  #405 (line in Coconut source)
+if TYPE_CHECKING:  #410 (line in Coconut source)
+    @_coconut_tco  #410 (line in Coconut source)
+    def _not_sticky(level: LogLevel) -> LogLevel:  #410 (line in Coconut source)
+
+        _coconut_case_fields_8 = _coconut_match_fields(None, LevelOther, 'LevelOther', 1)  # type: _coconut_matched_fields  #412 (line in Coconut source)
+        if _coconut.isinstance(level, LevelOther) and _coconut.bool():  #412 (line in Coconut source)
+            _coconut_case_item_4 = _coconut.fields_of(LevelOther)(level)[0]  #412 (line in Coconut source)
+            assert (_coconut_case_item_4 == "sticky" or _coconut_case_item_4 == "sticky-done")  #412 (line in Coconut source)
+            return LevelInfo()  #412 (line in Coconut source)
+        return level  #413 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sticky_log_func)  #401 (line in Coconut source)
+else:  #410 (line in Coconut source)
+    @_coconut_tco  #410 (line in Coconut source)
+    @_coconut_match_params('0 level', {"level": 'LogLevel', "return": 'LogLevel'})  #410 (line in Coconut source)
+    def _not_sticky(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #410 (line in Coconut source)
+
+        _coconut_match_check_3 = False  # type: _coconut.bool  #410 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #410 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #410 (line in Coconut source)
+        if not _coconut_match_check_3:  #412 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #412 (line in Coconut source)
+                _coconut_match_temp_25 = _coconut_match_args[0]  #412 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_25, LevelOther):  #412 (line in Coconut source)
+                    _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, LevelOther, 'LevelOther', 1)  # type: _coconut_matched_fields  #412 (line in Coconut source)
+                    if _coconut_match_temp_26 is not None:  #412 (line in Coconut source)
+                        _coconut_match_temp_27 = _coconut_match_temp_26[0]  #412 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #412 (line in Coconut source)
+                            _coconut_match_check_3 = True  #412 (line in Coconut source)
+            if _coconut_match_check_3:  #412 (line in Coconut source)
+                _coconut_match_check_3 = False  #412 (line in Coconut source)
+                if not _coconut_match_check_3:  #412 (line in Coconut source)
+                    if _coconut_match_temp_27 == "sticky":  #412 (line in Coconut source)
+                        _coconut_match_check_3 = True  #412 (line in Coconut source)
+
+                if not _coconut_match_check_3:  #412 (line in Coconut source)
+                    if _coconut_match_temp_27 == "sticky-done":  #412 (line in Coconut source)
+                        _coconut_match_check_3 = True  #412 (line in Coconut source)
+
+            if _coconut_match_check_3:  #412 (line in Coconut source)
+
+                return _coconut_tail_call_of(LevelInfo)()  #412 (line in Coconut source)
+
+        if not _coconut_match_check_3:  #413 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("level" in _coconut_match_kwargs)):  #413 (line in Coconut source)
+                _coconut_match_temp_28 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("level")  #413 (line in Coconut source)
+                _coconut_match_set_name_level = _coconut_match_temp_28  #413 (line in Coconut source)
+                if not _coconut_match_kwargs:  #413 (line in Coconut source)
+                    _coconut_match_check_3 = True  #413 (line in Coconut source)
+            if _coconut_match_check_3:  #413 (line in Coconut source)
+                level = _coconut_match_set_name_level  #413 (line in Coconut source)
+
+                return level  #413 (line in Coconut source)
 
 
-@lifted  #409 (line in Coconut source)
-@_coconut_tco  #410 (line in Coconut source)
-def newLogFunc(options: LogOptions) -> IO[(_coconut.typing.Tuple[LogFunc, IO[Unit]])]:  #410 (line in Coconut source)
+
+        if _coconut_match_check_3 is False:  #410 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _not_sticky', _coconut_match_args, _coconut_match_kwargs)  #410 (line in Coconut source)
+
+
+
+
+def _sticky_log_func(options: LogOptions, var: MVar[_Sticky]) -> LogFunc:  #416 (line in Coconut source)
+    return LogFunc(  #416 (line in Coconut source)
+        lambda stack, src, level, msg: modifyMVar_(  #417 (line in Coconut source)
+            var, lambda stuck: _log_above(options, stack, src, level, msg, stuck)),  #418 (line in Coconut source)
+        options)  #420 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sticky_log_func)  #416 (line in Coconut source)
+
+
+@lifted  #424 (line in Coconut source)
+@_coconut_tco  #425 (line in Coconut source)
+def newLogFunc(options: LogOptions) -> IO[(_coconut.typing.Tuple[LogFunc, IO[Unit]])]:  #425 (line in Coconut source)
     """
     newLogFunc :: (MonadIO n, MonadIO m) => LogOptions -> n (LogFunc, m ())
     -- a LogFunc, and what to do when it's done with. Better to use
     --  withLogFunc, unless its form doesn't fit
-    """  #415 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #416 (line in Coconut source)
-        if TYPE_CHECKING:  #416 (line in Coconut source)
-            var = _coconut.typing.cast(_coconut.typing.Any, None)  #416 (line in Coconut source)
-        else:  #416 (line in Coconut source)
-            try: var = _coconut_lambda_locals_0['var'] if 'var' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #416 (line in Coconut source)
-            except _coconut.NameError: pass  #416 (line in Coconut source)
-        if TYPE_CHECKING:  #416 (line in Coconut source)
-            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(when(bool(sticky), options.logSend("\n"))) for [sticky, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #419 (line in Coconut source)
-        else:  #416 (line in Coconut source)
-            @_coconut_tco  #416 (line in Coconut source)
-            @_coconut_match_params('1 _coconut_match_arg_0')  #416 (line in Coconut source)
-            def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #416 (line in Coconut source)
-                _coconut_match_check_4 = False  #416 (line in Coconut source)
-                if TYPE_CHECKING:  #416 (line in Coconut source)
-                    _coconut_match_set_name_sticky = _coconut_sentinel  #416 (line in Coconut source)
-                    sticky = _coconut_sentinel  #416 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #419 (line in Coconut source)
+    """  #430 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #431 (line in Coconut source)
+        if TYPE_CHECKING:  #431 (line in Coconut source)
+            var = _coconut.typing.cast(_coconut.typing.Any, None)  #431 (line in Coconut source)
+        else:  #431 (line in Coconut source)
+            try: var = _coconut_lambda_locals_0['var'] if 'var' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #431 (line in Coconut source)
+            except _coconut.NameError: pass  #431 (line in Coconut source)
+        if TYPE_CHECKING:  #431 (line in Coconut source)
+            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(when(bool(sticky), options.logSend("\n"))) for [sticky, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #435 (line in Coconut source)
+        else:  #431 (line in Coconut source)
+            @_coconut_tco  #431 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #431 (line in Coconut source)
+            def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #431 (line in Coconut source)
+                if TYPE_CHECKING:  #431 (line in Coconut source)
+                    _coconut_match_set_name_sticky = _coconut_sentinel  #431 (line in Coconut source)
+                    sticky = _coconut_sentinel  #431 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #435 (line in Coconut source)
 
-                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #416 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #416 (line in Coconut source)
-                    _coconut_match_temp_29 = _coconut_match_args[0]  #416 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_29, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_29, _coconut.list) or _coconut.isinstance(_coconut_match_temp_29, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_29) == 2):  #416 (line in Coconut source)
-                        _coconut_match_set_name_sticky = _coconut_match_temp_29[0]  #416 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #416 (line in Coconut source)
-                            _coconut_match_check_4 = True  #416 (line in Coconut source)
-                if _coconut_match_check_4:  #416 (line in Coconut source)
-                    sticky = _coconut_match_set_name_sticky  #416 (line in Coconut source)
-                if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_29, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_29, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_29, _coconut.str_like_types)):  #416 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'takeMVar(var).__bind__((def ((sticky, _)) => when(bool(sticky), options.logSend("\\n")))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #416 (line in Coconut source)
-                if _coconut_match_check_4 is False:  #416 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('takeMVar(var).__bind__((def ((sticky, _)) => when(bool(sticky), options.logSend("\\n")))),', _coconut_match_args, _coconut_match_kwargs)  #416 (line in Coconut source)
-                return _coconut_tail_call_of(when)(bool(sticky), options.logSend("\n"))  #419 (line in Coconut source)
+                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #431 (line in Coconut source)
+                if not (_coconut_match_args_len == 1):  #431 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((sticky, _))', _coconut_match_args, _coconut_match_kwargs)  #431 (line in Coconut source)
+                _coconut_match_temp_29 = _coconut_match_args[0]  #431 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_29, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_29, _coconut.list) or _coconut.isinstance(_coconut_match_temp_29, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_29) == 2)):  #431 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((sticky, _))', _coconut_match_args, _coconut_match_kwargs)  #431 (line in Coconut source)
+                _coconut_match_set_name_sticky = _coconut_match_temp_29[0]  #431 (line in Coconut source)
+                if _coconut_match_kwargs:  #431 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((sticky, _))', _coconut_match_args, _coconut_match_kwargs)  #431 (line in Coconut source)
+                sticky = _coconut_match_set_name_sticky  #431 (line in Coconut source)
+                if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_29, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_29, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_29, _coconut.str_like_types)):  #431 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((sticky, _))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #431 (line in Coconut source)
+                return _coconut_tail_call_of(when)(bool(sticky), options.logSend("\n"))  #435 (line in Coconut source)
 
-        return _coconut_lambda_0  #416 (line in Coconut source)
-    if options.logTerminal:  #421 (line in Coconut source)
-        return _coconut_tail_call_of(newMVar(_nothing_stuck).__fmap__)(lambda var: (  #417 (line in Coconut source)
-                _sticky_log_func(options, var),  #418 (line in Coconut source)
-                takeMVar(var).__bind__((((lambda _coconut_lambda_arg_0: ([(when(bool(sticky), options.logSend("\n"))) for [sticky, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: var, ))))))))  #419 (line in Coconut source)
-    return _coconut_tail_call_of(IO.__pure__)((  #422 (line in Coconut source)
-            LogFunc(  #423 (line in Coconut source)
-                lambda stack, src, level, msg: _log_simply(options)(stack, src, _not_sticky(level), msg),  #424 (line in Coconut source)
-                options),  #425 (line in Coconut source)
-            IO.__pure__(())))  #427 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newLogFunc)  #409 (line in Coconut source)
+        return _coconut_lambda_0  #431 (line in Coconut source)
+    if options.logTerminal:  #438 (line in Coconut source)
+        return _coconut_tail_call_of(newMVar(_nothing_stuck).__fmap__)(lambda var: (  #432 (line in Coconut source)
+                _sticky_log_func(options, var),  #433 (line in Coconut source)
+                takeMVar(var).__bind__(  #434 (line in Coconut source)
+                    (((lambda _coconut_lambda_arg_0: ([(when(bool(sticky), options.logSend("\n"))) for [sticky, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: var, ))))))))  #435 (line in Coconut source)
+    return _coconut_tail_call_of(IO.__pure__)((  #439 (line in Coconut source)
+            LogFunc(  #440 (line in Coconut source)
+                lambda stack, src, level, msg: _log_simply(options)(  #441 (line in Coconut source)
+                    stack, src, _not_sticky(level), msg),  #442 (line in Coconut source)
+                options),  #444 (line in Coconut source)
+            IO.__pure__(())))  #446 (line in Coconut source)
 
 
-@_coconut_tco  #432 (line in Coconut source)
-def _with_log_func(options: LogOptions, inner: _coconut.typing.Callable[[LogFunc], IO[T.Any]]) -> IO[T.Any]:  #432 (line in Coconut source)
-    if TYPE_CHECKING:  #433 (line in Coconut source)
-        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(inner(log)) for [log, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #433 (line in Coconut source)
-    else:  #433 (line in Coconut source)
-        @_coconut_tco  #433 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #433 (line in Coconut source)
-        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #433 (line in Coconut source)
-            _coconut_match_check_5 = False  #433 (line in Coconut source)
-            if TYPE_CHECKING:  #433 (line in Coconut source)
-                _coconut_match_set_name_log = _coconut_sentinel  #433 (line in Coconut source)
-                log = _coconut_sentinel  #433 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #433 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #433 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #433 (line in Coconut source)
-                _coconut_match_temp_30 = _coconut_match_args[0]  #433 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_30, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_30, _coconut.list) or _coconut.isinstance(_coconut_match_temp_30, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_30) == 2):  #433 (line in Coconut source)
-                    _coconut_match_set_name_log = _coconut_match_temp_30[0]  #433 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #433 (line in Coconut source)
-                        _coconut_match_check_5 = True  #433 (line in Coconut source)
-            if _coconut_match_check_5:  #433 (line in Coconut source)
-                log = _coconut_match_set_name_log  #433 (line in Coconut source)
-            if _coconut_match_check_5 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_30, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_30, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_30, _coconut.str_like_types)):  #433 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'bracket(newLogFunc(options), .[1], (def ((log, _)) => inner(log)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #433 (line in Coconut source)
-            if _coconut_match_check_5 is False:  #433 (line in Coconut source)
-                raise _coconut_FunctionMatchError('bracket(newLogFunc(options), .[1], (def ((log, _)) => inner(log)))', _coconut_match_args, _coconut_match_kwargs)  #433 (line in Coconut source)
-            return _coconut_tail_call_of(inner)(log)  #433 (line in Coconut source)
-
-    return _coconut_tail_call_of(bracket)(newLogFunc(options), _coconut.operator.itemgetter((1)), (((lambda _coconut_lambda_arg_0: ([(inner(log)) for [log, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)))  #433 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newLogFunc)  #424 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_log_func)  #432 (line in Coconut source)
+@_coconut_tco  #451 (line in Coconut source)
+def _with_log_func(options: LogOptions, inner: _coconut.typing.Callable[[LogFunc], IO[T.Any]]) -> IO[T.Any]:  #451 (line in Coconut source)
+    if TYPE_CHECKING:  #452 (line in Coconut source)
+        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(inner(log)) for [log, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #452 (line in Coconut source)
+    else:  #452 (line in Coconut source)
+        @_coconut_tco  #452 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #452 (line in Coconut source)
+        def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #452 (line in Coconut source)
+            if TYPE_CHECKING:  #452 (line in Coconut source)
+                _coconut_match_set_name_log = _coconut_sentinel  #452 (line in Coconut source)
+                log = _coconut_sentinel  #452 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #452 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #452 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #452 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((log, _))', _coconut_match_args, _coconut_match_kwargs)  #452 (line in Coconut source)
+            _coconut_match_temp_30 = _coconut_match_args[0]  #452 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_30, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_30, _coconut.list) or _coconut.isinstance(_coconut_match_temp_30, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_30) == 2)):  #452 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((log, _))', _coconut_match_args, _coconut_match_kwargs)  #452 (line in Coconut source)
+            _coconut_match_set_name_log = _coconut_match_temp_30[0]  #452 (line in Coconut source)
+            if _coconut_match_kwargs:  #452 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((log, _))', _coconut_match_args, _coconut_match_kwargs)  #452 (line in Coconut source)
+            log = _coconut_match_set_name_log  #452 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_30, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_30, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_30, _coconut.str_like_types)):  #452 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((log, _))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #452 (line in Coconut source)
+            return _coconut_tail_call_of(inner)(log)  #452 (line in Coconut source)
+
+    return _coconut_tail_call_of(bracket)(newLogFunc(options), _coconut.operator.itemgetter((1)), (((lambda _coconut_lambda_arg_0: ([(inner(log)) for [log, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)))  #452 (line in Coconut source)
 
 
-@_coconut_tco  #436 (line in Coconut source)
-def withLogFunc(options: LogOptions, inner: _coconut.typing.Callable[[LogFunc], T.Any]) -> T.Any:  #436 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_log_func)  #451 (line in Coconut source)
+
+
+@_coconut_tco  #455 (line in Coconut source)
+def withLogFunc(options: LogOptions, inner: _coconut.typing.Callable[[LogFunc], T.Any]) -> T.Any:  #455 (line in Coconut source)
     """
     withLogFunc :: MonadUnliftIO m => LogOptions -> (LogFunc -> m a) -> m a
     -- does something that can log
-    """  #440 (line in Coconut source)
-    return _coconut_tail_call_of(unlifted(_with_log_func, 1))(options, inner)  #441 (line in Coconut source)
+    """  #459 (line in Coconut source)
+    return _coconut_tail_call_of(unlifted(_with_log_func, 1))(options, inner)  #460 (line in Coconut source)
 
 
 # Logging:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withLogFunc)  #436 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withLogFunc)  #455 (line in Coconut source)
 
 
-@_coconut_tco  #447 (line in Coconut source)
-def _here(name: str) -> CallStack:  #447 (line in Coconut source)
-    """The stack of a call to a function of ours, which is where it was called from."""  #448 (line in Coconut source)
-    return _coconut_tail_call_of(fromCallSiteList)(((name, loc) for loc in _maybe_list(_called_from("prelude.RIO"))))  #449 (line in Coconut source)
+@_coconut_tco  #466 (line in Coconut source)
+def _here(name: str) -> CallStack:  #466 (line in Coconut source)
+    """The stack of a call to a function of ours, which is where it was called from."""  #467 (line in Coconut source)
+    return _coconut_tail_call_of(fromCallSiteList)(((name, loc) for loc in _maybe_list(_called_from("prelude.RIO"))))  #468 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_here)  #447 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_here)  #466 (line in Coconut source)
 
 
-def _maybe_list(m: Maybe[T.Any]) -> _coconut.typing.Sequence[T.Any]:  #452 (line in Coconut source)
-    return [m.x,] if (isinstance)(m, Just) else []  #452 (line in Coconut source)
+def _maybe_list(m: Maybe[T.Any]) -> _coconut.typing.Sequence[T.Any]:  #471 (line in Coconut source)
+    return [m.x,] if (isinstance)(m, Just) else []  #471 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_maybe_list)  #452 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_maybe_list)  #471 (line in Coconut source)
 
 
-@_coconut_tco  #455 (line in Coconut source)
-def _log(name: str, src: LogSource, level: LogLevel, msg: T.Any) -> T.Any:  #455 (line in Coconut source)
-    stack = _here(name)  #456 (line in Coconut source)
-    return _coconut_tail_call_of(view(logFuncL).__bind__)(  #457 (line in Coconut source)
-        lambda log: liftIO(log.unLogFunc(stack, src, level, display(msg))))  #458 (line in Coconut source)
+@_coconut_tco  #474 (line in Coconut source)
+def _log(name: str, src: LogSource, level: LogLevel, msg: T.Any) -> T.Any:  #474 (line in Coconut source)
+    stack = _here(name)  #475 (line in Coconut source)
+    return _coconut_tail_call_of(view(logFuncL).__bind__)(  #476 (line in Coconut source)
+        lambda log: liftIO(log.unLogFunc(stack, src, level, display(msg))))  #477 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_log)  #455 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_log)  #474 (line in Coconut source)
 
 
-@_coconut_tco  #462 (line in Coconut source)
-def logGeneric(src: LogSource, level: LogLevel, msg: T.Any) -> T.Any:  #462 (line in Coconut source)
+@_coconut_tco  #481 (line in Coconut source)
+def logGeneric(src: LogSource, level: LogLevel, msg: T.Any) -> T.Any:  #481 (line in Coconut source)
     """
     logGeneric :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => LogSource -> LogLevel -> Utf8Builder -> m ()
-    """  #465 (line in Coconut source)
-    return _coconut_tail_call_of(_log)("logGeneric", src, level, msg)  #466 (line in Coconut source)
+    """  #484 (line in Coconut source)
+    return _coconut_tail_call_of(_log)("logGeneric", src, level, msg)  #485 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logGeneric)  #462 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logGeneric)  #481 (line in Coconut source)
 
 
-@_coconut_tco  #469 (line in Coconut source)
-def logDebug(msg: T.Any) -> T.Any:  #469 (line in Coconut source)
+@_coconut_tco  #488 (line in Coconut source)
+def logDebug(msg: T.Any) -> T.Any:  #488 (line in Coconut source)
     """
     logDebug :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => Utf8Builder -> m ()
-    """  #472 (line in Coconut source)
-    return _coconut_tail_call_of(_log)("logDebug", "", LevelDebug(), msg)  #473 (line in Coconut source)
+    """  #491 (line in Coconut source)
+    return _coconut_tail_call_of(_log)("logDebug", "", LevelDebug(), msg)  #492 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logDebug)  #469 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logDebug)  #488 (line in Coconut source)
 
 
-@_coconut_tco  #476 (line in Coconut source)
-def logInfo(msg: T.Any) -> T.Any:  #476 (line in Coconut source)
+@_coconut_tco  #495 (line in Coconut source)
+def logInfo(msg: T.Any) -> T.Any:  #495 (line in Coconut source)
     """
     logInfo :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => Utf8Builder -> m ()
-    """  #479 (line in Coconut source)
-    return _coconut_tail_call_of(_log)("logInfo", "", LevelInfo(), msg)  #480 (line in Coconut source)
+    """  #498 (line in Coconut source)
+    return _coconut_tail_call_of(_log)("logInfo", "", LevelInfo(), msg)  #499 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logInfo)  #476 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logInfo)  #495 (line in Coconut source)
 
 
-@_coconut_tco  #483 (line in Coconut source)
-def logWarn(msg: T.Any) -> T.Any:  #483 (line in Coconut source)
+@_coconut_tco  #502 (line in Coconut source)
+def logWarn(msg: T.Any) -> T.Any:  #502 (line in Coconut source)
     """
     logWarn :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => Utf8Builder -> m ()
-    """  #486 (line in Coconut source)
-    return _coconut_tail_call_of(_log)("logWarn", "", LevelWarn(), msg)  #487 (line in Coconut source)
+    """  #505 (line in Coconut source)
+    return _coconut_tail_call_of(_log)("logWarn", "", LevelWarn(), msg)  #506 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logWarn)  #483 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logWarn)  #502 (line in Coconut source)
 
 
-@_coconut_tco  #490 (line in Coconut source)
-def logError(msg: T.Any) -> T.Any:  #490 (line in Coconut source)
+@_coconut_tco  #509 (line in Coconut source)
+def logError(msg: T.Any) -> T.Any:  #509 (line in Coconut source)
     """
     logError :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => Utf8Builder -> m ()
-    """  #493 (line in Coconut source)
-    return _coconut_tail_call_of(_log)("logError", "", LevelError(), msg)  #494 (line in Coconut source)
+    """  #512 (line in Coconut source)
+    return _coconut_tail_call_of(_log)("logError", "", LevelError(), msg)  #513 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logError)  #490 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logError)  #509 (line in Coconut source)
 
 
-@_coconut_tco  #497 (line in Coconut source)
-def logOther(level: str, msg: T.Any) -> T.Any:  #497 (line in Coconut source)
+@_coconut_tco  #516 (line in Coconut source)
+def logOther(level: str, msg: T.Any) -> T.Any:  #516 (line in Coconut source)
     """
     logOther :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => Text -> Utf8Builder -> m ()
     -- with a level that isn't one of the usual ones
-    """  #501 (line in Coconut source)
-    return _coconut_tail_call_of(_log)("logOther", "", LevelOther(level), msg)  #502 (line in Coconut source)
+    """  #520 (line in Coconut source)
+    return _coconut_tail_call_of(_log)("logOther", "", LevelOther(level), msg)  #521 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logOther)  #497 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logOther)  #516 (line in Coconut source)
 
 
-@_coconut_tco  #505 (line in Coconut source)
-def logDebugS(src: LogSource, msg: T.Any) -> T.Any:  #505 (line in Coconut source)
+@_coconut_tco  #524 (line in Coconut source)
+def logDebugS(src: LogSource, msg: T.Any) -> T.Any:  #524 (line in Coconut source)
     """
     logDebugS :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => LogSource -> Utf8Builder -> m ()
     -- with a source, such as the name of a part of the program
-    """  #509 (line in Coconut source)
-    return _coconut_tail_call_of(_log)("logDebugS", src, LevelDebug(), msg)  #510 (line in Coconut source)
+    """  #528 (line in Coconut source)
+    return _coconut_tail_call_of(_log)("logDebugS", src, LevelDebug(), msg)  #529 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logDebugS)  #505 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logDebugS)  #524 (line in Coconut source)
 
 
-@_coconut_tco  #513 (line in Coconut source)
-def logInfoS(src: LogSource, msg: T.Any) -> T.Any:  #513 (line in Coconut source)
+@_coconut_tco  #532 (line in Coconut source)
+def logInfoS(src: LogSource, msg: T.Any) -> T.Any:  #532 (line in Coconut source)
     """
     logInfoS :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => LogSource -> Utf8Builder -> m ()
-    """  #516 (line in Coconut source)
-    return _coconut_tail_call_of(_log)("logInfoS", src, LevelInfo(), msg)  #517 (line in Coconut source)
+    """  #535 (line in Coconut source)
+    return _coconut_tail_call_of(_log)("logInfoS", src, LevelInfo(), msg)  #536 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logInfoS)  #513 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logInfoS)  #532 (line in Coconut source)
 
 
-@_coconut_tco  #520 (line in Coconut source)
-def logWarnS(src: LogSource, msg: T.Any) -> T.Any:  #520 (line in Coconut source)
+@_coconut_tco  #539 (line in Coconut source)
+def logWarnS(src: LogSource, msg: T.Any) -> T.Any:  #539 (line in Coconut source)
     """
     logWarnS :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => LogSource -> Utf8Builder -> m ()
-    """  #523 (line in Coconut source)
-    return _coconut_tail_call_of(_log)("logWarnS", src, LevelWarn(), msg)  #524 (line in Coconut source)
+    """  #542 (line in Coconut source)
+    return _coconut_tail_call_of(_log)("logWarnS", src, LevelWarn(), msg)  #543 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logWarnS)  #520 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logWarnS)  #539 (line in Coconut source)
 
 
-@_coconut_tco  #527 (line in Coconut source)
-def logErrorS(src: LogSource, msg: T.Any) -> T.Any:  #527 (line in Coconut source)
+@_coconut_tco  #546 (line in Coconut source)
+def logErrorS(src: LogSource, msg: T.Any) -> T.Any:  #546 (line in Coconut source)
     """
     logErrorS :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => LogSource -> Utf8Builder -> m ()
-    """  #530 (line in Coconut source)
-    return _coconut_tail_call_of(_log)("logErrorS", src, LevelError(), msg)  #531 (line in Coconut source)
+    """  #549 (line in Coconut source)
+    return _coconut_tail_call_of(_log)("logErrorS", src, LevelError(), msg)  #550 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logErrorS)  #527 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logErrorS)  #546 (line in Coconut source)
 
 
-@_coconut_tco  #534 (line in Coconut source)
-def logOtherS(level: str, src: LogSource, msg: T.Any) -> T.Any:  #534 (line in Coconut source)
+@_coconut_tco  #553 (line in Coconut source)
+def logOtherS(level: str, src: LogSource, msg: T.Any) -> T.Any:  #553 (line in Coconut source)
     """
     logOtherS :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => Text -> LogSource -> Utf8Builder -> m ()
-    """  #537 (line in Coconut source)
-    return _coconut_tail_call_of(_log)("logOtherS", src, LevelOther(level), msg)  #538 (line in Coconut source)
+    """  #556 (line in Coconut source)
+    return _coconut_tail_call_of(_log)("logOtherS", src, LevelOther(level), msg)  #557 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logOtherS)  #534 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logOtherS)  #553 (line in Coconut source)
 
 
-@_coconut_tco  #541 (line in Coconut source)
-def logSticky(msg: T.Any) -> T.Any:  #541 (line in Coconut source)
+@_coconut_tco  #560 (line in Coconut source)
+def logSticky(msg: T.Any) -> T.Any:  #560 (line in Coconut source)
     """
     logSticky :: (MonadIO m, HasCallStack, MonadReader env m, HasLogFunc env) => Utf8Builder -> m ()
     -- a message that stays at the bottom, in place of the last one
-    """  #545 (line in Coconut source)
-    return _coconut_tail_call_of(_log)("logSticky", "", LevelOther("sticky"), msg)  #546 (line in Coconut source)
+    """  #564 (line in Coconut source)
+    return _coconut_tail_call_of(_log)("logSticky", "", LevelOther("sticky"), msg)  #565 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logSticky)  #541 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logSticky)  #560 (line in Coconut source)
 
 
-@_coconut_tco  #549 (line in Coconut source)
-def logStickyDone(msg: T.Any) -> T.Any:  #549 (line in Coconut source)
+@_coconut_tco  #568 (line in Coconut source)
+def logStickyDone(msg: T.Any) -> T.Any:  #568 (line in Coconut source)
     """
     logStickyDone :: (MonadIO m, HasCallStack, MonadReader env m, HasLogFunc env) => Utf8Builder -> m ()
     -- a message that replaces the one that's stuck at the bottom, for good
-    """  #553 (line in Coconut source)
-    return _coconut_tail_call_of(_log)("logStickyDone", "", LevelOther("sticky-done"), msg)  #554 (line in Coconut source)
+    """  #572 (line in Coconut source)
+    return _coconut_tail_call_of(_log)("logStickyDone", "", LevelOther("sticky-done"), msg)  #573 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(logStickyDone)  #549 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(logStickyDone)  #568 (line in Coconut source)
 
 
-@_coconut_tco  #557 (line in Coconut source)
-def noLogging(m: T.Any) -> T.Any:  #557 (line in Coconut source)
+@_coconut_tco  #576 (line in Coconut source)
+def noLogging(m: T.Any) -> T.Any:  #576 (line in Coconut source)
     """
     noLogging :: (HasLogFunc env, MonadReader env m) => m a -> m a
-    """  #560 (line in Coconut source)
-    return _coconut_tail_call_of(local)(_coconut_partial(_set, logFuncL, LogFunc.__mempty__()), m)  #561 (line in Coconut source)
+    """  #579 (line in Coconut source)
+    return _coconut_tail_call_of(local)(_coconut_partial(_set, logFuncL, LogFunc.__mempty__()), m)  #580 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(noLogging)  #557 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(noLogging)  #576 (line in Coconut source)
 
 
-def _of_options(func: _coconut.typing.Callable[[LogOptions], T.Any], default: T.Any) -> Getter:  #564 (line in Coconut source)
-    return _coconut_forward_compose(to(lambda log: func(log.lfOptions) if log.lfOptions is not None else default), logFuncL)  #565 (line in Coconut source)
+def _of_options(func: _coconut.typing.Callable[[LogOptions], T.Any], default: T.Any) -> Getter:  #583 (line in Coconut source)
+    return _coconut_forward_compose(to(lambda log: func(log.lfOptions) if log.lfOptions is not None else default), logFuncL)  #584 (line in Coconut source)
 
 
 #: logFuncUseColorL :: HasLogFunc env => SimpleGetter env Bool
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_of_options)  #564 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_of_options)  #583 (line in Coconut source)
 
 
-logFuncUseColorL: Getter = _of_options(((lambda _coconut_obj: _coconut_obj.logUseColor) if TYPE_CHECKING else _coconut.operator.attrgetter("logUseColor")), False)  #569 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #569 (line in Coconut source)
+logFuncUseColorL: Getter = _of_options(((lambda _coconut_obj: _coconut_obj.logUseColor) if TYPE_CHECKING else _coconut.operator.attrgetter("logUseColor")), False)  #588 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #588 (line in Coconut source)
 
 #: logFuncLogLevelColorsL :: HasLogFunc env => SimpleGetter env (LogLevel -> Utf8Builder)
-logFuncLogLevelColorsL: Getter = _of_options(  #572 (line in Coconut source)
-    ((lambda _coconut_obj: _coconut_obj.logColors.logColorLogLevels) if TYPE_CHECKING else _coconut.operator.attrgetter("logColors.logColorLogLevels")), _default_colors.logColorLogLevels)  #573 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #572 (line in Coconut source)
+logFuncLogLevelColorsL: Getter = _of_options(  #591 (line in Coconut source)
+    ((lambda _coconut_obj: _coconut_obj.logColors.logColorLogLevels) if TYPE_CHECKING else _coconut.operator.attrgetter("logColors.logColorLogLevels")), _default_colors.logColorLogLevels)  #592 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #591 (line in Coconut source)
 
 #: logFuncSecondaryColorL :: HasLogFunc env => SimpleGetter env Utf8Builder
-logFuncSecondaryColorL: Getter = _of_options(  #577 (line in Coconut source)
-    ((lambda _coconut_obj: _coconut_obj.logColors.logColorSecondary) if TYPE_CHECKING else _coconut.operator.attrgetter("logColors.logColorSecondary")), _default_colors.logColorSecondary)  #578 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #577 (line in Coconut source)
+logFuncSecondaryColorL: Getter = _of_options(  #596 (line in Coconut source)
+    ((lambda _coconut_obj: _coconut_obj.logColors.logColorSecondary) if TYPE_CHECKING else _coconut.operator.attrgetter("logColors.logColorSecondary")), _default_colors.logColorSecondary)  #597 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #596 (line in Coconut source)
 
 #: logFuncAccentColorsL :: HasLogFunc env => SimpleGetter env (Int -> Utf8Builder)
-logFuncAccentColorsL: Getter = _of_options(  #582 (line in Coconut source)
-    ((lambda _coconut_obj: _coconut_obj.logColors.logColorAccents) if TYPE_CHECKING else _coconut.operator.attrgetter("logColors.logColorAccents")), _default_colors.logColorAccents)  #583 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #582 (line in Coconut source)
+logFuncAccentColorsL: Getter = _of_options(  #601 (line in Coconut source)
+    ((lambda _coconut_obj: _coconut_obj.logColors.logColorAccents) if TYPE_CHECKING else _coconut.operator.attrgetter("logColors.logColorAccents")), _default_colors.logColorAccents)  #602 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #601 (line in Coconut source)
 
 
 # Messages of any type:
 
 
-_coconut_typevar_Msg_0 = _coconut.typing.TypeVar("_coconut_typevar_Msg_0", infer_variance=True)  #590 (line in Coconut source)
-if TYPE_CHECKING:  #590 (line in Coconut source)
-    class _coconut_data_fields_GLogFunc(_coconut.typing.Tuple['_coconut.typing.Callable[[CallStack, _coconut_typevar_Msg_0], IO[Unit]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_Msg_0]):  #590 (line in Coconut source)
-        __match_args__ = ('log',)  #590 (line in Coconut source)
-        def __new__(cls, log: '_coconut.typing.Callable[[CallStack, _coconut_typevar_Msg_0], IO[Unit]]'):  #590 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #590 (line in Coconut source)
-        @_coconut.property  #590 (line in Coconut source)
-        def log(self) -> '_coconut.typing.Callable[[CallStack, _coconut_typevar_Msg_0], IO[Unit]]':  #590 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #590 (line in Coconut source)
-else:  #590 (line in Coconut source)
-    class _coconut_data_fields_GLogFunc(_coconut.typing.NamedTuple("GLogFunc", [("log", '_coconut.typing.Callable[[CallStack, _coconut_typevar_Msg_0], IO[Unit]]')]), _coconut.typing.Generic[_coconut_typevar_Msg_0]):  #590 (line in Coconut source)
-        __slots__ = ()  #590 (line in Coconut source)
-class GLogFunc(_coconut_data_fields_GLogFunc[_coconut_typevar_Msg_0], _coconut.typing.Generic[_coconut_typevar_Msg_0]):  #590 (line in Coconut source)
+_coconut_typevar_Msg_0 = _coconut.typing.TypeVar("_coconut_typevar_Msg_0", infer_variance=True)  #609 (line in Coconut source)
+if TYPE_CHECKING:  #609 (line in Coconut source)
+    class _coconut_data_fields_GLogFunc(_coconut.typing.Tuple['_coconut.typing.Callable[[CallStack, _coconut_typevar_Msg_0], IO[Unit]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_Msg_0]):  #609 (line in Coconut source)
+        __match_args__ = ('log',)  #609 (line in Coconut source)
+        def __new__(cls, log: '_coconut.typing.Callable[[CallStack, _coconut_typevar_Msg_0], IO[Unit]]'):  #609 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #609 (line in Coconut source)
+        @_coconut.property  #609 (line in Coconut source)
+        def log(self) -> '_coconut.typing.Callable[[CallStack, _coconut_typevar_Msg_0], IO[Unit]]':  #609 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #609 (line in Coconut source)
+else:  #609 (line in Coconut source)
+    class _coconut_data_fields_GLogFunc(_coconut.typing.NamedTuple("GLogFunc", [("log", '_coconut.typing.Callable[[CallStack, _coconut_typevar_Msg_0], IO[Unit]]')]), _coconut.typing.Generic[_coconut_typevar_Msg_0]):  #609 (line in Coconut source)
+        __slots__ = ()  #609 (line in Coconut source)
+class GLogFunc(_coconut_data_fields_GLogFunc[_coconut_typevar_Msg_0], _coconut.typing.Generic[_coconut_typevar_Msg_0]):  #609 (line in Coconut source)
     """
     newtype GLogFunc msg = GLogFunc (CallStack -> msg -> IO ())
     -- what to do with messages of a type of your own. A Monoid and a
     --  Contravariant
-    """  #595 (line in Coconut source)
-    __slots__ = ()  #590 (line in Coconut source)
-    _coconut_is_data = True  #590 (line in Coconut source)
-    __match_args__ = ('log',)  #590 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #590 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #590 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #590 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #590 (line in Coconut source)
-    def __eq__(self, other):  #590 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #590 (line in Coconut source)
-    def __hash__(self):  #590 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #590 (line in Coconut source)
-    if not TYPE_CHECKING:  #590 (line in Coconut source)
-        log: _coconut.typing.Callable[[CallStack, _coconut_typevar_Msg_0], IO[Unit]]  #590 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #590 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #590 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #590 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #590 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (log,) = _coconut.data_field_getters(1)  #590 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #590 (line in Coconut source)
+    """  #614 (line in Coconut source)
+    __slots__ = ()  #609 (line in Coconut source)
+    _coconut_is_data = True  #609 (line in Coconut source)
+    __match_args__ = ('log',)  #609 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #609 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #609 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #609 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #609 (line in Coconut source)
+    def __eq__(self, other):  #609 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #609 (line in Coconut source)
+    def __hash__(self):  #609 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #609 (line in Coconut source)
+    if not TYPE_CHECKING:  #609 (line in Coconut source)
+        log: _coconut.typing.Callable[[CallStack, _coconut_typevar_Msg_0], IO[Unit]]  #609 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #609 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #609 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #609 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #609 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (log,) = _coconut.data_field_getters(1)  #609 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #609 (line in Coconut source)
 
-    @staticmethod  #596 (line in Coconut source)
-    def __mempty__() -> GLogFunc[T.Any]:  #597 (line in Coconut source)
-        return GLogFunc(lambda *_: IO.__pure__(()))  #597 (line in Coconut source)
-
-
-    def __mappend__(self, other: GLogFunc[_coconut_typevar_Msg_0]) -> GLogFunc[_coconut_typevar_Msg_0]:  #599 (line in Coconut source)
-        return GLogFunc(  #599 (line in Coconut source)
-            lambda stack, msg: self.log(stack, msg).__bind__(lambda _: other.log(stack, msg)))  #600 (line in Coconut source)
+    @staticmethod  #615 (line in Coconut source)
+    def __mempty__() -> GLogFunc[T.Any]:  #616 (line in Coconut source)
+        return GLogFunc(lambda *_: IO.__pure__(()))  #616 (line in Coconut source)
 
 
-    @_coconut_tco  #603 (line in Coconut source)
-    def __contramap__(self, func: _coconut.typing.Callable[[T.Any], _coconut_typevar_Msg_0]) -> GLogFunc[T.Any]:  #603 (line in Coconut source)
-        return _coconut_tail_call_of(contramapGLogFunc)(  #603 (line in Coconut source)
-            func, self)  #604 (line in Coconut source)
+    def __mappend__(self, other: GLogFunc[_coconut_typevar_Msg_0]) -> GLogFunc[_coconut_typevar_Msg_0]:  #618 (line in Coconut source)
+        return GLogFunc(  #618 (line in Coconut source)
+            lambda stack, msg: self.log(stack, msg).__bind__(lambda _: other.log(stack, msg)))  #619 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #607 (line in Coconut source)
-        return "<GLogFunc>"  #607 (line in Coconut source)
+    @_coconut_tco  #622 (line in Coconut source)
+    def __contramap__(self, func: _coconut.typing.Callable[[T.Any], _coconut_typevar_Msg_0]) -> GLogFunc[T.Any]:  #622 (line in Coconut source)
+        return _coconut_tail_call_of(contramapGLogFunc)(  #622 (line in Coconut source)
+            func, self)  #623 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #626 (line in Coconut source)
+        return "<GLogFunc>"  #626 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('log',))  #607 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('log',))  #626 (line in Coconut source)
 
-_coconut_typevar_Msg_1 = _coconut.typing.TypeVar("_coconut_typevar_Msg_1", infer_variance=True)  #610 (line in Coconut source)
+_coconut_typevar_Msg_1 = _coconut.typing.TypeVar("_coconut_typevar_Msg_1", infer_variance=True)  #629 (line in Coconut source)
 
-def mkGLogFunc(func: _coconut.typing.Callable[[CallStack, _coconut_typevar_Msg_1], IO[Unit]]) -> GLogFunc[_coconut_typevar_Msg_1]:  #610 (line in Coconut source)
+def mkGLogFunc(func: _coconut.typing.Callable[[CallStack, _coconut_typevar_Msg_1], IO[Unit]]) -> GLogFunc[_coconut_typevar_Msg_1]:  #629 (line in Coconut source)
     """
     mkGLogFunc :: (CallStack -> msg -> IO ()) -> GLogFunc msg
-    """  #613 (line in Coconut source)
-    return GLogFunc(func)  #614 (line in Coconut source)
+    """  #632 (line in Coconut source)
+    return GLogFunc(func)  #633 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkGLogFunc)  #610 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkGLogFunc)  #629 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #617 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #617 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #636 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #636 (line in Coconut source)
 
-def contramapGLogFunc(func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0], log: GLogFunc[_coconut_typevar_B_0]) -> GLogFunc[_coconut_typevar_A_0]:  #617 (line in Coconut source)
+def contramapGLogFunc(func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0], log: GLogFunc[_coconut_typevar_B_0]) -> GLogFunc[_coconut_typevar_A_0]:  #636 (line in Coconut source)
     """
     contramapGLogFunc :: (a -> b) -> GLogFunc b -> GLogFunc a
-    """  #620 (line in Coconut source)
-    return GLogFunc(lambda stack, msg: log.log(stack, func(msg)))  #621 (line in Coconut source)
+    """  #639 (line in Coconut source)
+    return GLogFunc(lambda stack, msg: log.log(stack, func(msg)))  #640 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(contramapGLogFunc)  #617 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(contramapGLogFunc)  #636 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #624 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #624 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #643 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #643 (line in Coconut source)
 
-def contramapMaybeGLogFunc(func: _coconut.typing.Callable[[_coconut_typevar_A_1], Maybe[_coconut_typevar_B_1]], log: GLogFunc[_coconut_typevar_B_1]) -> GLogFunc[_coconut_typevar_A_1]:  #624 (line in Coconut source)
+def contramapMaybeGLogFunc(func: _coconut.typing.Callable[[_coconut_typevar_A_1], Maybe[_coconut_typevar_B_1]], log: GLogFunc[_coconut_typevar_B_1]) -> GLogFunc[_coconut_typevar_A_1]:  #643 (line in Coconut source)
     """
     contramapMaybeGLogFunc :: (a -> Maybe b) -> GLogFunc b -> GLogFunc a
     -- only logs the messages for which func gives something
-    """  #628 (line in Coconut source)
-    return GLogFunc(lambda stack, msg: _log_maybe(log, stack, func(msg)))  #629 (line in Coconut source)
+    """  #647 (line in Coconut source)
+    return GLogFunc(lambda stack, msg: _log_maybe(log, stack, func(msg)))  #648 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(contramapMaybeGLogFunc)  #624 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(contramapMaybeGLogFunc)  #643 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #632 (line in Coconut source)
-    @_coconut_tco  #632 (line in Coconut source)
-    def _log_maybe(log: GLogFunc[T.Any], stack: CallStack, msg: Maybe[T.Any]) -> IO[Unit]:  #632 (line in Coconut source)
+if TYPE_CHECKING:  #651 (line in Coconut source)
+    @_coconut_tco  #651 (line in Coconut source)
+    def _log_maybe(log: GLogFunc[T.Any], stack: CallStack, msg: Maybe[T.Any]) -> IO[Unit]:  #651 (line in Coconut source)
 
-        _coconut_case_fields_9 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #634 (line in Coconut source)
-        if _coconut.isinstance(msg, Just):  #634 (line in Coconut source)
-            _coconut_case_msg_0 = _coconut.fields_of(Just)(msg)[0]  #634 (line in Coconut source)
-            return log.log(stack, _coconut_case_msg_0)  #634 (line in Coconut source)
-        return IO.__pure__(())  #635 (line in Coconut source)
+        _coconut_case_fields_9 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #653 (line in Coconut source)
+        if _coconut.isinstance(msg, Just):  #653 (line in Coconut source)
+            _coconut_case_msg_0 = _coconut.fields_of(Just)(msg)[0]  #653 (line in Coconut source)
+            return log.log(stack, _coconut_case_msg_0)  #653 (line in Coconut source)
+        return IO.__pure__(())  #654 (line in Coconut source)
 
 
 #: class HasGLogFunc env where
 #:     type GMsg env
 #:     gLogFuncL :: Lens' env (GLogFunc (GMsg env))
-else:  #632 (line in Coconut source)
-    @_coconut_tco  #632 (line in Coconut source)
-    @_coconut_match_params('3 log, stack, msg', {"log": 'GLogFunc[T.Any]', "stack": 'CallStack', "msg": 'Maybe[T.Any]', "return": 'IO[Unit]'})  #633 (line in Coconut source)
-    def _log_maybe(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #632 (line in Coconut source)
+else:  #651 (line in Coconut source)
+    @_coconut_tco  #651 (line in Coconut source)
+    @_coconut_match_params('3 log, stack, msg', {"log": 'GLogFunc[T.Any]', "stack": 'CallStack', "msg": 'Maybe[T.Any]', "return": 'IO[Unit]'})  #651 (line in Coconut source)
+    def _log_maybe(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #651 (line in Coconut source)
 
-        _coconut_match_check_6 = False  # type: _coconut.bool  #632 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #632 (line in Coconut source)
+        _coconut_match_check_4 = False  # type: _coconut.bool  #651 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #651 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #632 (line in Coconut source)
-        if not _coconut_match_check_6:  #634 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("log" not in _coconut_match_kwargs) and ("stack" not in _coconut_match_kwargs):  #634 (line in Coconut source)
-                _coconut_match_set_name_log = _coconut_match_args[0]  #634 (line in Coconut source)
-                _coconut_match_set_name_stack = _coconut_match_args[1]  #634 (line in Coconut source)
-                _coconut_match_temp_31 = _coconut_match_args[2]  #634 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_31, Just):  #634 (line in Coconut source)
-                    _coconut_match_temp_32 = _coconut_match_fields(_coconut_match_temp_31, Just, 'Just', 1)  # type: _coconut_matched_fields  #634 (line in Coconut source)
-                    if _coconut_match_temp_32 is not None:  #634 (line in Coconut source)
-                        _coconut_match_set_name_msg = _coconut_match_temp_32[0]  #634 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #634 (line in Coconut source)
-                            _coconut_match_check_6 = True  #634 (line in Coconut source)
-            if _coconut_match_check_6:  #634 (line in Coconut source)
-                log = _coconut_match_set_name_log  #634 (line in Coconut source)
-                stack = _coconut_match_set_name_stack  #634 (line in Coconut source)
-                msg = _coconut_match_set_name_msg  #634 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #651 (line in Coconut source)
+        if not _coconut_match_check_4:  #653 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("log" not in _coconut_match_kwargs) and ("stack" not in _coconut_match_kwargs):  #653 (line in Coconut source)
+                _coconut_match_set_name_log = _coconut_match_args[0]  #653 (line in Coconut source)
+                _coconut_match_set_name_stack = _coconut_match_args[1]  #653 (line in Coconut source)
+                _coconut_match_temp_31 = _coconut_match_args[2]  #653 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_31, Just):  #653 (line in Coconut source)
+                    _coconut_match_temp_32 = _coconut_match_fields(_coconut_match_temp_31, Just, 'Just', 1)  # type: _coconut_matched_fields  #653 (line in Coconut source)
+                    if _coconut_match_temp_32 is not None:  #653 (line in Coconut source)
+                        _coconut_match_set_name_msg = _coconut_match_temp_32[0]  #653 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #653 (line in Coconut source)
+                            _coconut_match_check_4 = True  #653 (line in Coconut source)
+            if _coconut_match_check_4:  #653 (line in Coconut source)
+                log = _coconut_match_set_name_log  #653 (line in Coconut source)
+                stack = _coconut_match_set_name_stack  #653 (line in Coconut source)
+                msg = _coconut_match_set_name_msg  #653 (line in Coconut source)
 
-                return _coconut_tail_call_of(log.log)(stack, msg)  #634 (line in Coconut source)
+                return _coconut_tail_call_of(log.log)(stack, msg)  #653 (line in Coconut source)
 
-        if not _coconut_match_check_6:  #635 (line in Coconut source)
-            if _coconut_match_args_len == 3:  #635 (line in Coconut source)
-                if not _coconut_match_kwargs:  #635 (line in Coconut source)
-                    _coconut_match_check_6 = True  #635 (line in Coconut source)
-            if _coconut_match_check_6:  #635 (line in Coconut source)
+        if not _coconut_match_check_4:  #654 (line in Coconut source)
+            if _coconut_match_args_len == 3:  #654 (line in Coconut source)
+                if not _coconut_match_kwargs:  #654 (line in Coconut source)
+                    _coconut_match_check_4 = True  #654 (line in Coconut source)
+            if _coconut_match_check_4:  #654 (line in Coconut source)
 
-                return _coconut_tail_call_of(IO.__pure__)(())  #635 (line in Coconut source)
-
-
+                return _coconut_tail_call_of(IO.__pure__)(())  #654 (line in Coconut source)
 
 
 
 
-        if _coconut_match_check_6 is False:  #632 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _log_maybe:', _coconut_match_args, _coconut_match_kwargs)  #632 (line in Coconut source)
+
+
+        if _coconut_match_check_4 is False:  #651 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _log_maybe', _coconut_match_args, _coconut_match_kwargs)  #651 (line in Coconut source)
 
 
 
 
-gLogFuncL: Lens = has(GLogFunc, "HasGLogFunc", "__gLogFuncL__")  #641 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #641 (line in Coconut source)
+gLogFuncL: Lens = has(GLogFunc, "HasGLogFunc", "__gLogFuncL__")  #660 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #660 (line in Coconut source)
 
 
-@_coconut_tco  #644 (line in Coconut source)
-def glog(msg: T.Any) -> T.Any:  #644 (line in Coconut source)
+@_coconut_tco  #663 (line in Coconut source)
+def glog(msg: T.Any) -> T.Any:  #663 (line in Coconut source)
     """
     glog :: (MonadIO m, HasCallStack, HasGLogFunc env, MonadReader env m) => GMsg env -> m ()
-    """  #647 (line in Coconut source)
-    stack = _here("glog")  #648 (line in Coconut source)
-    return _coconut_tail_call_of(view(gLogFuncL).__bind__)(lambda log: liftIO(log.log(stack, msg)))  #649 (line in Coconut source)
+    """  #666 (line in Coconut source)
+    stack = _here("glog")  #667 (line in Coconut source)
+    return _coconut_tail_call_of(view(gLogFuncL).__bind__)(lambda log: liftIO(log.log(stack, msg)))  #668 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(glog)  #644 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(glog)  #663 (line in Coconut source)
 
 
-@_coconut_tco  #652 (line in Coconut source)
-def getLogLevel(msg: T.Any) -> LogLevel:  #652 (line in Coconut source)
+@_coconut_tco  #671 (line in Coconut source)
+def getLogLevel(msg: T.Any) -> LogLevel:  #671 (line in Coconut source)
     """
     class HasLogLevel msg where
         getLogLevel :: msg -> LogLevel
     -- the __getLogLevel__ method
-    """  #657 (line in Coconut source)
-    return _coconut_tail_call_of(method(msg, "__getLogLevel__"))()  #658 (line in Coconut source)
+    """  #676 (line in Coconut source)
+    return _coconut_tail_call_of(method(msg, "__getLogLevel__"))()  #677 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getLogLevel)  #652 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getLogLevel)  #671 (line in Coconut source)
 
 
-@_coconut_tco  #661 (line in Coconut source)
-def getLogSource(msg: T.Any) -> LogSource:  #661 (line in Coconut source)
+@_coconut_tco  #680 (line in Coconut source)
+def getLogSource(msg: T.Any) -> LogSource:  #680 (line in Coconut source)
     """
     class HasLogSource msg where
         getLogSource :: msg -> LogSource
     -- the __getLogSource__ method (or "", for messages without one)
-    """  #666 (line in Coconut source)
-    if (defines)(msg, "__getLogSource__"):  #667 (line in Coconut source)
-        return _coconut_tail_call_of(method(msg, "__getLogSource__"))()  #667 (line in Coconut source)
-    return ""  #667 (line in Coconut source)
+    """  #685 (line in Coconut source)
+    if (defines)(msg, "__getLogSource__"):  #686 (line in Coconut source)
+        return _coconut_tail_call_of(method(msg, "__getLogSource__"))()  #686 (line in Coconut source)
+    return ""  #686 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getLogSource)  #661 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getLogSource)  #680 (line in Coconut source)
 
 
-def gLogFuncClassic(log: LogFunc) -> GLogFunc[T.Any]:  #670 (line in Coconut source)
+def gLogFuncClassic(log: LogFunc) -> GLogFunc[T.Any]:  #689 (line in Coconut source)
     """
     gLogFuncClassic :: (HasLogLevel msg, HasLogSource msg, Display msg) => LogFunc -> GLogFunc msg
     -- logs messages that know their level, and can be displayed, as text
-    """  #674 (line in Coconut source)
-    return GLogFunc(  #675 (line in Coconut source)
-        lambda stack, msg: log.unLogFunc(  #676 (line in Coconut source)
-            stack, getLogSource(msg), getLogLevel(msg), display(msg)))  #677 (line in Coconut source)
+    """  #693 (line in Coconut source)
+    return GLogFunc(  #694 (line in Coconut source)
+        lambda stack, msg: log.unLogFunc(  #695 (line in Coconut source)
+            stack, getLogSource(msg), getLogLevel(msg), display(msg)))  #696 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gLogFuncClassic)  #670 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gLogFuncClassic)  #689 (line in Coconut source)
 
 
-__all__ = [  #682 (line in Coconut source)
-    "LevelDebug",  #683 (line in Coconut source)
-    "LevelError",  #684 (line in Coconut source)
-    "LevelInfo",  #685 (line in Coconut source)
-    "LevelOther",  #686 (line in Coconut source)
-    "LevelWarn",  #687 (line in Coconut source)
-    "LogLevel",  #688 (line in Coconut source)
-    "LogSource",  #689 (line in Coconut source)
-    "CallStack",  #690 (line in Coconut source)
-    "LogColors",  #691 (line in Coconut source)
-    "LogOptions",  #692 (line in Coconut source)
-    "logOptionsMemory",  #693 (line in Coconut source)
-    "logOptionsHandle",  #694 (line in Coconut source)
-    "setLogMinLevel",  #695 (line in Coconut source)
-    "setLogMinLevelIO",  #696 (line in Coconut source)
-    "setLogVerboseFormat",  #697 (line in Coconut source)
-    "setLogVerboseFormatIO",  #698 (line in Coconut source)
-    "setLogTerminal",  #699 (line in Coconut source)
-    "setLogUseTime",  #700 (line in Coconut source)
-    "setLogUseColor",  #701 (line in Coconut source)
-    "setLogUseLoc",  #702 (line in Coconut source)
-    "setLogFormat",  #703 (line in Coconut source)
-    "setLogLevelColors",  #704 (line in Coconut source)
-    "setLogSecondaryColor",  #705 (line in Coconut source)
-    "setLogAccentColors",  #706 (line in Coconut source)
-    "LogFunc",  #707 (line in Coconut source)
-    "mkLogFunc",  #708 (line in Coconut source)
-    "logFuncL",  #709 (line in Coconut source)
-    "displayCallStack",  #710 (line in Coconut source)
-    "newLogFunc",  #711 (line in Coconut source)
-    "withLogFunc",  #712 (line in Coconut source)
-    "logGeneric",  #713 (line in Coconut source)
-    "logDebug",  #714 (line in Coconut source)
-    "logInfo",  #715 (line in Coconut source)
-    "logWarn",  #716 (line in Coconut source)
-    "logError",  #717 (line in Coconut source)
-    "logOther",  #718 (line in Coconut source)
-    "logDebugS",  #719 (line in Coconut source)
-    "logInfoS",  #720 (line in Coconut source)
-    "logWarnS",  #721 (line in Coconut source)
-    "logErrorS",  #722 (line in Coconut source)
-    "logOtherS",  #723 (line in Coconut source)
-    "logSticky",  #724 (line in Coconut source)
-    "logStickyDone",  #725 (line in Coconut source)
-    "noLogging",  #726 (line in Coconut source)
-    "logFuncUseColorL",  #727 (line in Coconut source)
-    "logFuncLogLevelColorsL",  #728 (line in Coconut source)
-    "logFuncSecondaryColorL",  #729 (line in Coconut source)
-    "logFuncAccentColorsL",  #730 (line in Coconut source)
-    "GLogFunc",  #731 (line in Coconut source)
-    "mkGLogFunc",  #732 (line in Coconut source)
-    "contramapGLogFunc",  #733 (line in Coconut source)
-    "contramapMaybeGLogFunc",  #734 (line in Coconut source)
-    "gLogFuncL",  #735 (line in Coconut source)
-    "glog",  #736 (line in Coconut source)
-    "getLogLevel",  #737 (line in Coconut source)
-    "getLogSource",  #738 (line in Coconut source)
-    "gLogFuncClassic"]  #739 (line in Coconut source)
+__all__ = [  #701 (line in Coconut source)
+    "LevelDebug",  #702 (line in Coconut source)
+    "LevelError",  #703 (line in Coconut source)
+    "LevelInfo",  #704 (line in Coconut source)
+    "LevelOther",  #705 (line in Coconut source)
+    "LevelWarn",  #706 (line in Coconut source)
+    "LogLevel",  #707 (line in Coconut source)
+    "LogSource",  #708 (line in Coconut source)
+    "CallStack",  #709 (line in Coconut source)
+    "LogColors",  #710 (line in Coconut source)
+    "LogOptions",  #711 (line in Coconut source)
+    "logOptionsMemory",  #712 (line in Coconut source)
+    "logOptionsHandle",  #713 (line in Coconut source)
+    "setLogMinLevel",  #714 (line in Coconut source)
+    "setLogMinLevelIO",  #715 (line in Coconut source)
+    "setLogVerboseFormat",  #716 (line in Coconut source)
+    "setLogVerboseFormatIO",  #717 (line in Coconut source)
+    "setLogTerminal",  #718 (line in Coconut source)
+    "setLogUseTime",  #719 (line in Coconut source)
+    "setLogUseColor",  #720 (line in Coconut source)
+    "setLogUseLoc",  #721 (line in Coconut source)
+    "setLogFormat",  #722 (line in Coconut source)
+    "setLogLevelColors",  #723 (line in Coconut source)
+    "setLogSecondaryColor",  #724 (line in Coconut source)
+    "setLogAccentColors",  #725 (line in Coconut source)
+    "LogFunc",  #726 (line in Coconut source)
+    "mkLogFunc",  #727 (line in Coconut source)
+    "logFuncL",  #728 (line in Coconut source)
+    "displayCallStack",  #729 (line in Coconut source)
+    "newLogFunc",  #730 (line in Coconut source)
+    "withLogFunc",  #731 (line in Coconut source)
+    "logGeneric",  #732 (line in Coconut source)
+    "logDebug",  #733 (line in Coconut source)
+    "logInfo",  #734 (line in Coconut source)
+    "logWarn",  #735 (line in Coconut source)
+    "logError",  #736 (line in Coconut source)
+    "logOther",  #737 (line in Coconut source)
+    "logDebugS",  #738 (line in Coconut source)
+    "logInfoS",  #739 (line in Coconut source)
+    "logWarnS",  #740 (line in Coconut source)
+    "logErrorS",  #741 (line in Coconut source)
+    "logOtherS",  #742 (line in Coconut source)
+    "logSticky",  #743 (line in Coconut source)
+    "logStickyDone",  #744 (line in Coconut source)
+    "noLogging",  #745 (line in Coconut source)
+    "logFuncUseColorL",  #746 (line in Coconut source)
+    "logFuncLogLevelColorsL",  #747 (line in Coconut source)
+    "logFuncSecondaryColorL",  #748 (line in Coconut source)
+    "logFuncAccentColorsL",  #749 (line in Coconut source)
+    "GLogFunc",  #750 (line in Coconut source)
+    "mkGLogFunc",  #751 (line in Coconut source)
+    "contramapGLogFunc",  #752 (line in Coconut source)
+    "contramapMaybeGLogFunc",  #753 (line in Coconut source)
+    "gLogFuncL",  #754 (line in Coconut source)
+    "glog",  #755 (line in Coconut source)
+    "getLogLevel",  #756 (line in Coconut source)
+    "getLogSource",  #757 (line in Coconut source)
+    "gLogFuncClassic"]  #758 (line in Coconut source)

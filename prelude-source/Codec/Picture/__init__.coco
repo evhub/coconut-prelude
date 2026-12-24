@@ -152,7 +152,9 @@ from prelude.Control.Exception import try_
 from prelude.Data.ByteString import readFile, writeFile
 
 
-def _true_color(decoder: bytes -> Either[str, (Image[T.Any]; Metadatas)]) -> bytes -> Either[str, (PalettedImage; Metadatas)] =
+def _true_color(
+    decoder: bytes -> Either[str, (Image[T.Any]; Metadatas)],
+) -> bytes -> Either[str, (PalettedImage; Metadatas)] =
     contents => decoder(contents).__fmap__(found => (TrueColorImage(found[0]), found[1]))
 
 
@@ -189,7 +191,9 @@ def decodeImageWithMetadata(contents: bytes) -> Either[str, (Image[T.Any]; Metad
 
 
 def decodeImageWithPaletteAndMetadata(
-    contents: bytes, _tried: int = 0, _problems: str = "Cannot load file\n"
+    contents: bytes,
+    _tried: int = 0,
+    _problems: str = "Cannot load file\n",
 ) -> Either[str, (PalettedImage; Metadatas)]:
     """
     decodeImageWithPaletteAndMetadata :: ByteString -> Either String (PalettedImage, Metadatas)

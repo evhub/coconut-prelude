@@ -61,7 +61,10 @@ def buildExpressionParser(table: Operator$[]$[], term: T.Any) -> Parsec =
 
 
 def _make_level(term: Parsec, ops: Operator$[]) -> Parsec =
-    (termP `_bind` (x => rassocP(x) `_alt` lassocP(x) `_alt` nassocP(x) `_alt` ret(x)) |> label$(?, "operator")) where:
+    (
+        termP `_bind` (x => rassocP(x) `_alt` lassocP(x) `_alt` nassocP(x) `_alt` ret(x))
+        |> label$(?, "operator")
+    ) where:
         ops_list = list(ops)
         rassoc = [
             op.op

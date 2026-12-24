@@ -129,7 +129,9 @@ def passes(a: Plucker[T.Any], b: Plucker[T.Any]) -> LinePass =
     passes :: (Epsilon a, Ord a) => Plucker a -> Plucker a -> LinePass
     -- which way around a the line b goes, or whether they're in one plane
     """
-    (Coplanar() if nearZero(side) else Counterclockwise() if side > 0 else Clockwise()) where:
+    (
+        Coplanar() if nearZero(side) else Counterclockwise() if side > 0 else Clockwise()
+    ) where:
         u1, v1 = _parts(a)
         u2, v2 = _parts(b)
         side = dot(u1, v2) + dot(u2, v1)

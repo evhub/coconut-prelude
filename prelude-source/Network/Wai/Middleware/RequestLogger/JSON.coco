@@ -74,7 +74,11 @@ def _line(
     )
 
 
-def _response(status: Status, size: Maybe[int], response: bytes) -> T.Dict[str, T.Any] = {
+def _response(
+    status: Status,
+    size: Maybe[int],
+    response: bytes,
+) -> T.Dict[str, T.Any] = {
     "status": status.statusCode,
     "size": size,
     "body": _text(response) if status.statusCode >= 400 else None,

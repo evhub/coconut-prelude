@@ -44,7 +44,11 @@ def expand(prk: PRK, info: ByteArrayAccess, size: int) -> bytes =
     expand :: (HashAlgorithm a, ByteArrayAccess info, ByteArray out) => PRK a -> info -> Int -> out
     -- size bytes that are for info, at most 255 times as many as a digest has
     """
-    error(f"HKDF: can't make {size} bytes") if count_ > 255 else b"".join(blocks)[: max(size, 0)] where:
+    (
+        error(f"HKDF: can't make {size} bytes")
+        if count_ > 255
+        else b"".join(blocks)[: max(size, 0)]
+    ) where:
         count_ = -(-size // hashDigestSize(prk.algorithm))
         after = def (block: bytes, i: int) => convert(
             hmac(prk.algorithm, prk, block + convert(info) + bytes([i]))

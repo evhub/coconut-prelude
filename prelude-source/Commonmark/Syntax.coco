@@ -20,7 +20,11 @@ from prelude.Text.Parsec import Parsec
 
 def _latest(specs: T.List[BlockSpec]) -> T.List[BlockSpec] =
     # (the first of each type stays, where the last of them is)
-    list(reversed({spec.blockType: first[spec.blockType] for spec in reversed(specs)}.values())) where:
+    list(
+        reversed(
+            {spec.blockType: first[spec.blockType] for spec in reversed(specs)}.values()
+        )
+    ) where:
         first = {spec.blockType: spec for spec in reversed(specs)}
 
 

@@ -212,7 +212,14 @@ case def _each:
     case(name, _, _, _, _, StringField(_)) = _expected(
         "list", "string", f"loop expr '{name}'"
     )
-    case(name, body, separator, context, item, ListField(inner, items)) = withErrorMessage(
+    case(
+        name,
+        body,
+        separator,
+        context,
+        item,
+        ListField(inner, items),
+    ) = withErrorMessage(
         f"In loop context of '$for({name})$'",
         (separator |> maybe$(Compiler.__pure__(""), _filled$(?, context, item))).__bind__(
             between => asCompiler(mapM(_filled$(body, inner), items)).__fmap__(

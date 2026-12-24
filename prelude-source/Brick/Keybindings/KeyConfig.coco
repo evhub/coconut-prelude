@@ -83,7 +83,9 @@ data KeyConfig[K](
 
 
 def newKeyConfig[K](
-    events: KeyEvents[K], defaults: (K; Binding[])$[], custom: (K; BindingState)$[]
+    events: KeyEvents[K],
+    defaults: (K; Binding[])$[],
+    custom: (K; BindingState)$[],
 ) -> KeyConfig[K] =
     """newKeyConfig :: Ord k => KeyEvents k -> [(k, [Binding])] -> [(k, BindingState)] -> KeyConfig k"""
     KeyConfig(events, tuple(defaults), tuple(custom))

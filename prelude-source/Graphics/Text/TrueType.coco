@@ -369,7 +369,13 @@ def _flags(raw: bytes, total: int, at: int) -> (int[]; int):
     )
 
 
-def _coordinates(raw: bytes, flags: int[], at: int, short: int, same: int) -> (int[]; int):
+def _coordinates(
+    raw: bytes,
+    flags: int[],
+    at: int,
+    short: int,
+    same: int,
+) -> (int[]; int):
     """The xs or ys of points, each of which is written as a difference from the last, and where they end."""
     sizes = [1 if flag & short else 0 if flag & same else 2 for flag in flags]
     places = scan((+), sizes, at) |> list
@@ -516,7 +522,11 @@ def _contours(font: Font, index: int) -> T.List[Contour]:
     return reduce((done, part) => done + _placed(font, done, part), parts, contours)
 
 
-def _placed(font: Font, before: T.List[Contour], part: (int; CompositeScaling; bool; int; int)) -> T.List[Contour]:
+def _placed(
+    font: Font,
+    before: T.List[Contour],
+    part: (int; CompositeScaling; bool; int; int),
+) -> T.List[Contour]:
     """
     A part of a glyph, which is moved by an offset, or so that one of its
     points is where one of the points before it is.
@@ -535,7 +545,11 @@ def _placed(font: Font, before: T.List[Contour], part: (int; CompositeScaling; b
     return [[(x + x1 - x0, y + y1 - y0) for x, y in contour] for contour in scaled]
 
 
-def getStringCurveAtPoint(dpi: Dpi, start: (float; float), texts: (Font; PointSize; str)[]) -> T.List[T.List[Contour]]:
+def getStringCurveAtPoint(
+    dpi: Dpi,
+    start: (float; float),
+    texts: (Font; PointSize; str)[],
+) -> T.List[T.List[Contour]]:
     """
     getStringCurveAtPoint
         :: Dpi -> (Float, Float) -> [(Font, PointSize, String)] -> [[Vector (Float, Float)]]
@@ -566,7 +580,10 @@ def _letter(font: Font, scale: float, index: int, x: float, y: float) -> T.List[
     ]
 
 
-def getGlyphForStrings(dpi: Dpi, texts: (Font; PointSize; str)[]) -> T.List[T.List[Contour]] =
+def getGlyphForStrings(
+    dpi: Dpi,
+    texts: (Font; PointSize; str)[],
+) -> T.List[T.List[Contour]] =
     """
     getGlyphForStrings :: Dpi -> [(Font, PointSize, String)] -> [[Vector (Float, Float)]]
     -- the contours of each letter, all of them at the origin

@@ -186,7 +186,12 @@ def _one_focus(name: str, n: int, l: Traversal) -> Lens =
     onFoci$(l, _run_one$(name, n))
 
 
-def _run_one(name: str, n: int, k: (T.Any, T.Any) -> T.Any, xs: (T.Any; T.Any)$[]) -> T.Any$[] =
+def _run_one(
+    name: str,
+    n: int,
+    k: (T.Any, T.Any) -> T.Any,
+    xs: (T.Any; T.Any)$[],
+) -> T.Any$[] =
     found = list(xs$[:1] if n == 0 else xs)
     [pure(x) for _, x in found[:-1]] + [
         k(*found[-1]) if found else _Unfocused(name, None)
@@ -355,7 +360,12 @@ def transposeOf(l: Traversal, s: T.Any) -> T.List[T.Any] =
     list(applied(l, ZipList, s).getZipList)
 
 
-def mapAccumLOf(l: Traversal, func: (T.Any, T.Any) -> (T.Any; T.Any), init: T.Any, s: T.Any) -> (T.Any; T.Any) =
+def mapAccumLOf(
+    l: Traversal,
+    func: (T.Any, T.Any) -> (T.Any; T.Any),
+    init: T.Any,
+    s: T.Any,
+) -> (T.Any; T.Any) =
     """
     mapAccumLOf :: Traversal s t a b -> (acc -> a -> (acc, b)) -> acc -> s -> (acc, t)
     -- updates the foci from left to right, passing along an accumulator
@@ -364,7 +374,12 @@ def mapAccumLOf(l: Traversal, func: (T.Any, T.Any) -> (T.Any; T.Any), init: T.An
         acc, new = mapAccumL(func, init, toListOf(l, s))
 
 
-def mapAccumROf(l: Traversal, func: (T.Any, T.Any) -> (T.Any; T.Any), init: T.Any, s: T.Any) -> (T.Any; T.Any) =
+def mapAccumROf(
+    l: Traversal,
+    func: (T.Any, T.Any) -> (T.Any; T.Any),
+    init: T.Any,
+    s: T.Any,
+) -> (T.Any; T.Any) =
     """
     mapAccumROf :: Traversal s t a b -> (acc -> a -> (acc, b)) -> acc -> s -> (acc, t)
     """
@@ -372,20 +387,34 @@ def mapAccumROf(l: Traversal, func: (T.Any, T.Any) -> (T.Any; T.Any), init: T.An
         acc, new = mapAccumR(func, init, toListOf(l, s))
 
 
-def imapAccumLOf(l: IndexedTraversal, func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any), init: T.Any, s: T.Any) -> (T.Any; T.Any) =
+def imapAccumLOf(
+    l: IndexedTraversal,
+    func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any),
+    init: T.Any,
+    s: T.Any,
+) -> (T.Any; T.Any) =
     """
     imapAccumLOf :: IndexedTraversal i s t a b -> (i -> acc -> a -> (acc, b)) -> acc -> s -> (acc, t)
     """
     (acc, refill(l, s, new)) where:
-        acc, new = mapAccumL((def (z, (i, x)) => func(i, z, x)), init, list(foci_from(l, (), s)))
+        acc, new = mapAccumL(
+            (def (z, (i, x)) => func(i, z, x)), init, list(foci_from(l, (), s))
+        )
 
 
-def imapAccumROf(l: IndexedTraversal, func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any), init: T.Any, s: T.Any) -> (T.Any; T.Any) =
+def imapAccumROf(
+    l: IndexedTraversal,
+    func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any),
+    init: T.Any,
+    s: T.Any,
+) -> (T.Any; T.Any) =
     """
     imapAccumROf :: IndexedTraversal i s t a b -> (i -> acc -> a -> (acc, b)) -> acc -> s -> (acc, t)
     """
     (acc, refill(l, s, new)) where:
-        acc, new = mapAccumR((def (z, (i, x)) => func(i, z, x)), init, list(foci_from(l, (), s)))
+        acc, new = mapAccumR(
+            (def (z, (i, x)) => func(i, z, x)), init, list(foci_from(l, (), s))
+        )
 
 
 def scanl1Of(l: Traversal, func: (T.Any, T.Any) -> T.Any, s: T.Any) -> T.Any =

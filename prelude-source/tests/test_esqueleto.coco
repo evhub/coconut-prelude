@@ -153,7 +153,10 @@ def run(\on_new_database: T.Any) -> T.Any =
     action => on_new_database(ready `seqM` action)
 
 
-def sql_of(run: T.Any, query: SqlQuery[T.Any]) -> str = run(renderQuerySelect(query))[0].replace(
+def sql_of(
+    run: T.Any,
+    query: SqlQuery[T.Any],
+) -> str = run(renderQuerySelect(query))[0].replace(
     '"', ""
 )
 
@@ -266,7 +269,9 @@ def test_expressions_are_not_bools(run: T.Any) -> None:
 
 @do
 async def with_posts(join: T.Any) -> SqlQuery[T.Any]:
-    p, b = await from_(table(Person) `join` table(BlogPost) `on` (def ((p, b)) => p.Id ==. b.authorId))
+    p, b = await from_(
+        table(Person) `join` table(BlogPost) `on` (def ((p, b)) => p.Id ==. b.authorId)
+    )
     await orderBy([asc(p.name), asc(b.title)])
     return pure((p.name, b.title))
 
@@ -284,7 +289,9 @@ def test_joins(run: T.Any) -> None:
     assert " RIGHT OUTER JOIN " in sql_of(run, with_posts(rightJoin)) and " FULL OUTER JOIN " in sql_of(run,
         with_posts(fullOuterJoin)
     )
-    crossed = from_(table(Person) `crossJoin` table(BlogPost)).__fmap__(def ((p, b)) => (p.name, b.title))
+    crossed = from_(table(Person) `crossJoin` table(BlogPost)).__fmap__(
+        def ((p, b)) => (p.name, b.title)
+    )
     assert len(run(select(crossed))) == 9
     assert raised(() => run(select(from_(table(Person) `innerJoin` table(BlogPost))))) `isinstance` (
         OnClauseWithoutMatchingJoinException
@@ -421,7 +428,11 @@ def test_queries_as_tables(run: T.Any) -> None:
 
 @do
 async def with_rows() -> SqlQuery[T.Any]:
-    p, b = await from_(table(Person) `leftJoin` table(BlogPost) `on` (def ((p, b)) => p.Id ==. b.authorId))
+    p, b = await from_(
+        table(Person)
+        `leftJoin` table(BlogPost)
+        `on` (def ((p, b)) => p.Id ==. b.authorId)
+    )
     await where_(p.name !=. "Ann")
     return pure((p, (b, val(1))))
 

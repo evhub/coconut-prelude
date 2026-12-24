@@ -1171,7 +1171,9 @@ case def _inner_query:
     type(source: T.Any) -> SqlQuery[(T.Any; Render)]
     case(source `isinstance` _QUERIES) = state(outer => _inner_select(source, outer))
     case(SetOperation(op, a, b)) = _operand(a).__bind__(def ((result, left)) => (
-        _operand(b).__fmap__(def ((_, right)) => (result, _all_of(f" {op} ", [left, right])))
+        _operand(b).__fmap__(
+            def ((_, right)) => (result, _all_of(f" {op} ", [left, right]))
+        )
     ))
     case(source):
         raise TypeError(f"not a query: {source!r}")
@@ -1188,7 +1190,9 @@ def _inner_select(query: SqlQuery[T.Any], outer: _Parts) -> ((T.Any; Render); _P
 def _operand(query: T.Any) -> SqlQuery[(T.Any; Render)] =
     """Part of a compound query, which in SQLite can't be compound, or have an order or a limit, unless it's in another."""
     _inner_query(query).__fmap__(def ((result, render)) => (
-        (result, render) if _is_simple(query) else (result, (ctx => _around("SELECT * FROM (", render(ctx), ")")))
+        (result, render)
+        if _is_simple(query)
+        else (result, (ctx => _around("SELECT * FROM (", render(ctx), ")")))
     ))
 
 
@@ -1206,7 +1210,14 @@ def selectQuery(query: T.Any) -> From =
     --  from_ does by itself
     """
     From(_new_name("q").__bind__(name => _inner_query(query).__fmap__(def ((result, render)) => (
-        ((_refs_to(name, result),), (def (ctx: Context) => _around("(", render(ctx), f") AS {ctx.conn.connEscape(name)}")))
+        (
+            (_refs_to(name, result),),
+            (
+                def (ctx: Context) => _around(
+                    "(", render(ctx), f") AS {ctx.conn.connEscape(name)}"
+                )
+            ),
+        )
     ))))
 
 

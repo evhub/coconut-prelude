@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5dd08b3c
+# __coconut_hash__ = 0x85db5cbe
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Diagrams/Backend/Rasterific/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -59,7 +59,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -347,7 +347,7 @@ if TYPE_CHECKING:  #199 (line in Coconut source)
         raise _coconut.NotImplementedError  #199 (line in Coconut source)
 else:  #199 (line in Coconut source)
     @_coconut_tco  #199 (line in Coconut source)
-    @_coconut_match_params('1 spread', {"spread": 'SpreadMethod', "return": 'Sampler'})  #200 (line in Coconut source)
+    @_coconut_match_params('1 spread', {"spread": 'SpreadMethod', "return": 'Sampler'})  #199 (line in Coconut source)
     def _sampler(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #199 (line in Coconut source)
 
         _coconut_match_check_0 = False  # type: _coconut.bool  #199 (line in Coconut source)
@@ -393,7 +393,7 @@ else:  #199 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #199 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _sampler:', _coconut_match_args, _coconut_match_kwargs)  #199 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _sampler', _coconut_match_args, _coconut_match_kwargs)  #199 (line in Coconut source)
 
 
 
@@ -475,6 +475,7 @@ if TYPE_CHECKING:  #206 (line in Coconut source)
             r1 = _coconut.fields_of(RGradient)(_coconut_case_item_3)[4]  #212 (line in Coconut source)
             _coconut_case_t_1 = _coconut.fields_of(RGradient)(_coconut_case_item_3)[5]  #212 (line in Coconut source)
             _coconut_case_spread_1 = _coconut.fields_of(RGradient)(_coconut_case_item_3)[6]  #212 (line in Coconut source)
+# (a gradient starts in the middle of the inner circle, which gets the first color)
             circles = [  #214 (line in Coconut source)
                 *(stop._replace(fraction=0.0) for stop in _coconut_case_stops_1[:1]), *(  #215 (line in Coconut source)
                     stop._replace(fraction=(r0 + stop.fraction * (r1 - r0)) / r1)  #217 (line in Coconut source)
@@ -487,7 +488,7 @@ if TYPE_CHECKING:  #206 (line in Coconut source)
         raise _coconut.NotImplementedError  #206 (line in Coconut source)
 else:  #206 (line in Coconut source)
     @_coconut_tco  #206 (line in Coconut source)
-    @_coconut_match_params('2 opacity, texture', {"opacity": 'float', "texture": 'Texture', "return": 'T.Any'})  #207 (line in Coconut source)
+    @_coconut_match_params('2 opacity, texture', {"opacity": 'float', "texture": 'Texture', "return": 'T.Any'})  #206 (line in Coconut source)
     def _texture(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #206 (line in Coconut source)
         """A color or a gradient, that can be seen through as much as the opacity says."""  #206 (line in Coconut source)
 
@@ -580,7 +581,7 @@ else:  #206 (line in Coconut source)
                 r1 = _coconut_match_set_name_r1  #212 (line in Coconut source)
                 t = _coconut_match_set_name_t  #212 (line in Coconut source)
                 spread = _coconut_match_set_name_spread  #212 (line in Coconut source)
-# (a gradient starts in the middle of the inner circle, which gets the first color)
+
                 circles = [  #214 (line in Coconut source)
                     *(stop._replace(fraction=0.0) for stop in stops[:1]), *(  #215 (line in Coconut source)
                         stop._replace(fraction=(r0 + stop.fraction * (r1 - r0)) / r1)  #217 (line in Coconut source)
@@ -593,7 +594,7 @@ else:  #206 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #206 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _texture:', _coconut_match_args, _coconut_match_kwargs)  #206 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _texture', _coconut_match_args, _coconut_match_kwargs)  #206 (line in Coconut source)
 
 
 
@@ -652,7 +653,7 @@ if TYPE_CHECKING:  #244 (line in Coconut source)
         raise _coconut.NotImplementedError  #244 (line in Coconut source)
 else:  #244 (line in Coconut source)
     @_coconut_tco  #244 (line in Coconut source)
-    @_coconut_match_params('1 cap', {"cap": 'LineCap', "return": 'Cap'})  #245 (line in Coconut source)
+    @_coconut_match_params('1 cap', {"cap": 'LineCap', "return": 'Cap'})  #244 (line in Coconut source)
     def _cap(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #244 (line in Coconut source)
 
         _coconut_match_check_2 = False  # type: _coconut.bool  #244 (line in Coconut source)
@@ -698,7 +699,7 @@ else:  #244 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #244 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _cap:', _coconut_match_args, _coconut_match_kwargs)  #244 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _cap', _coconut_match_args, _coconut_match_kwargs)  #244 (line in Coconut source)
 
 
 
@@ -732,7 +733,7 @@ if TYPE_CHECKING:  #251 (line in Coconut source)
         raise _coconut.NotImplementedError  #251 (line in Coconut source)
 else:  #251 (line in Coconut source)
     @_coconut_tco  #251 (line in Coconut source)
-    @_coconut_match_params('1 join, limit', {"join": 'LineJoin', "limit": 'float', "return": 'Join'})  #252 (line in Coconut source)
+    @_coconut_match_params('1 join, limit', {"join": 'LineJoin', "limit": 'float', "return": 'Join'})  #251 (line in Coconut source)
     def _join(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #251 (line in Coconut source)
 
         _coconut_match_check_3 = False  # type: _coconut.bool  #251 (line in Coconut source)
@@ -788,7 +789,7 @@ else:  #251 (line in Coconut source)
 
 
         if _coconut_match_check_3 is False:  #251 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _join:', _coconut_match_args, _coconut_match_kwargs)  #251 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _join', _coconut_match_args, _coconut_match_kwargs)  #251 (line in Coconut source)
 
 
 
@@ -843,7 +844,7 @@ if TYPE_CHECKING:  #264 (line in Coconut source)
         raise _coconut.NotImplementedError  #264 (line in Coconut source)
 else:  #264 (line in Coconut source)
     @_coconut_tco  #264 (line in Coconut source)
-    @_coconut_match_params('1 segment', {"segment": 'Located[Segment]', "return": 'Primitive'})  #265 (line in Coconut source)
+    @_coconut_match_params('1 segment', {"segment": 'Located[Segment]', "return": 'Primitive'})  #264 (line in Coconut source)
     def _primitive(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #264 (line in Coconut source)
 
         _coconut_match_check_4 = False  # type: _coconut.bool  #264 (line in Coconut source)
@@ -901,7 +902,7 @@ else:  #264 (line in Coconut source)
 
 
         if _coconut_match_check_4 is False:  #264 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _primitive:', _coconut_match_args, _coconut_match_kwargs)  #264 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _primitive', _coconut_match_args, _coconut_match_kwargs)  #264 (line in Coconut source)
 
 
 
@@ -1004,7 +1005,7 @@ if TYPE_CHECKING:  #310 (line in Coconut source)
 
 else:  #310 (line in Coconut source)
     @_coconut_tco  #310 (line in Coconut source)
-    @_coconut_match_params('2 style, prim', {"style": 'Style', "prim": 'T.Any', "return": 'Drawing[Unit]'})  #311 (line in Coconut source)
+    @_coconut_match_params('2 style, prim', {"style": 'Style', "prim": 'T.Any', "return": 'Drawing[Unit]'})  #310 (line in Coconut source)
     def _drawn_prim(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #310 (line in Coconut source)
 
         _coconut_match_check_5 = False  # type: _coconut.bool  #310 (line in Coconut source)
@@ -1140,7 +1141,7 @@ else:  #310 (line in Coconut source)
 
 
         if _coconut_match_check_5 is False:  #310 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _drawn_prim:', _coconut_match_args, _coconut_match_kwargs)  #310 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _drawn_prim', _coconut_match_args, _coconut_match_kwargs)  #310 (line in Coconut source)
 
 
 
@@ -1170,7 +1171,7 @@ if TYPE_CHECKING:  #347 (line in Coconut source)
         raise _coconut.NotImplementedError  #347 (line in Coconut source)
 else:  #347 (line in Coconut source)
     @_coconut_tco  #347 (line in Coconut source)
-    @_coconut_match_params('1 alignment, font, size, s', {"alignment": 'TextAlignment', "font": 'T.Any', "size": 'float', "s": 'str', "return": 'V2[float]'})  #348 (line in Coconut source)
+    @_coconut_match_params('1 alignment, font, size, s', {"alignment": 'TextAlignment', "font": 'T.Any', "size": 'float', "s": 'str', "return": 'V2[float]'})  #347 (line in Coconut source)
     def _start(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #347 (line in Coconut source)
         """Where a text's baseline starts, if its origin is somewhere in the box around it."""  #347 (line in Coconut source)
 
@@ -1219,7 +1220,7 @@ else:  #347 (line in Coconut source)
 
 
         if _coconut_match_check_6 is False:  #347 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _start:', _coconut_match_args, _coconut_match_kwargs)  #347 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _start', _coconut_match_args, _coconut_match_kwargs)  #347 (line in Coconut source)
 
 
 
@@ -1289,7 +1290,7 @@ if TYPE_CHECKING:  #356 (line in Coconut source)
         raise _coconut.NotImplementedError  #356 (line in Coconut source)
 else:  #356 (line in Coconut source)
     @_coconut_tco  #356 (line in Coconut source)
-    @_coconut_match_params('1 contents', {"contents": 'ImageData', "return": 'Image[PixelRGBA8]'})  #357 (line in Coconut source)
+    @_coconut_match_params('1 contents', {"contents": 'ImageData', "return": 'Image[PixelRGBA8]'})  #356 (line in Coconut source)
     def _pixels(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #356 (line in Coconut source)
         """An image, which is read now if it's only a link to a file."""  #356 (line in Coconut source)
         def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #356 (line in Coconut source)
@@ -1391,7 +1392,7 @@ else:  #356 (line in Coconut source)
 
 
             if _coconut_match_check_7 is False:  #356 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def _pixels:', _coconut_match_args, _coconut_match_kwargs)  #356 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def _pixels', _coconut_match_args, _coconut_match_kwargs)  #356 (line in Coconut source)
             return None  #356 (line in Coconut source)
 
     _coconut_recursive_func_0 = _pixels  #356 (line in Coconut source)
@@ -1435,6 +1436,7 @@ def _drawn(style: Style, tree: RTree) -> Drawing[Unit]:  #369 (line in Coconut s
         if _coconut_case_match_check_1:  #377 (line in Coconut source)
             inner = _coconut_match_set_name_inner  #377 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #377 (line in Coconut source)
+# (what clips is only in one place, however many things are in it)
             clips = _part(inner, Clip, ((lambda _coconut_obj: _coconut_obj.paths) if TYPE_CHECKING else _coconut.operator.attrgetter("paths")), ())  #379 (line in Coconut source)
             return reduce(  #380 (line in Coconut source)
                 lambda drawing, path: withClipping(fill(_primitives(path)), drawing),  #381 (line in Coconut source)
@@ -1471,166 +1473,171 @@ class Rasterific(Backend):  #391 (line in Coconut source)
     -- which gives an Image PixelRGBA8, from RasterificOptions
     """  #395 (line in Coconut source)
 
-    def __adjustDia__(self, options: RasterificOptions, d: QDiagram) -> (_coconut.typing.Tuple[RasterificOptions, Transformation, QDiagram]):  #397 (line in Coconut source)
-        size, t, adjusted = adjustDia2D(options.size, d.__transform__(reflectionY))  #398 (line in Coconut source)
-        return (RasterificOptions(size), t.__mappend__(reflectionY), adjusted)  #399 (line in Coconut source)
+    def __adjustDia__(  #397 (line in Coconut source)
+        self,  #398 (line in Coconut source)
+        options: RasterificOptions,  #399 (line in Coconut source)
+        d: QDiagram) -> (  #400 (line in Coconut source)
+        _coconut.typing.Tuple[RasterificOptions, Transformation, QDiagram]):  #401 (line in Coconut source)
+        size, t, adjusted = adjustDia2D(options.size, d.__transform__(reflectionY))  #402 (line in Coconut source)
+        return (RasterificOptions(size), t.__mappend__(reflectionY), adjusted)  #403 (line in Coconut source)
 
 
-    @_coconut_tco  #401 (line in Coconut source)
-    def __renderRTree__(  #401 (line in Coconut source)
-        self,  #402 (line in Coconut source)
-        options: RasterificOptions,  #403 (line in Coconut source)
-        tree: RTree  #404 (line in Coconut source)
-        ) -> Image[PixelRGBA8]:  #405 (line in Coconut source)
-        w, h = specToSize(100, options.size)  #406 (line in Coconut source)
-        return _coconut_tail_call_of(renderDrawingAtDpi)(  #407 (line in Coconut source)
-            max(1, round(w)),  #408 (line in Coconut source)
-            max(1, round(h)),  #409 (line in Coconut source)
-            _DPI,  #410 (line in Coconut source)
-            PixelRGBA8(0, 0, 0, 0),  #411 (line in Coconut source)
-            _drawn(Style(), tree))  #412 (line in Coconut source)
+    @_coconut_tco  #405 (line in Coconut source)
+    def __renderRTree__(  #405 (line in Coconut source)
+        self,  #406 (line in Coconut source)
+        options: RasterificOptions,  #407 (line in Coconut source)
+        tree: RTree  #408 (line in Coconut source)
+        ) -> Image[PixelRGBA8]:  #409 (line in Coconut source)
+        w, h = specToSize(100, options.size)  #410 (line in Coconut source)
+        return _coconut_tail_call_of(renderDrawingAtDpi)(  #411 (line in Coconut source)
+            max(1, round(w)),  #412 (line in Coconut source)
+            max(1, round(h)),  #413 (line in Coconut source)
+            _DPI,  #414 (line in Coconut source)
+            PixelRGBA8(0, 0, 0, 0),  #415 (line in Coconut source)
+            _drawn(Style(), tree))  #416 (line in Coconut source)
 
 
 #: type B = Rasterific
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #407 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #407 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #411 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #411 (line in Coconut source)
 
-B = Rasterific  #417 (line in Coconut source)
+B = Rasterific  #421 (line in Coconut source)
 
 
 # Files:
 
 
-@_coconut_tco  #423 (line in Coconut source)
-def renderRasterific(path: str, size: SizeSpec, d: QDiagram) -> IO[Unit]:  #423 (line in Coconut source)
+@_coconut_tco  #427 (line in Coconut source)
+def renderRasterific(path: str, size: SizeSpec, d: QDiagram) -> IO[Unit]:  #427 (line in Coconut source)
     """
     renderRasterific :: TypeableFloat n => FilePath -> SizeSpec V2 n -> QDiagram Rasterific V2 n Any -> IO ()
     -- as a PNG, a TIFF, a BMP, or a JPEG, by what the file's name ends in, or
     --  a PNG otherwise. (There are no PDFs.)
-    """  #428 (line in Coconut source)
-    if takeExtension(path).lower() == ".pdf":  #429 (line in Coconut source)
-        return _coconut_tail_call_of(ioError)(userError("renderRasterific: PDFs aren't supported"))  #430 (line in Coconut source)
-    img = renderDia(Rasterific(), RasterificOptions(size), d)  #431 (line in Coconut source)
-    _coconut_case_match_to_2 = takeExtension(path).lower()  #432 (line in Coconut source)
-    _coconut_case_match_check_2 = False  # type: _coconut.bool  #433 (line in Coconut source)
-    if TYPE_CHECKING:  #433 (line in Coconut source)
-        _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #433 (line in Coconut source)
-    _coconut_case_match_check_2 = True  #433 (line in Coconut source)
-    if _coconut_case_match_check_2:  #433 (line in Coconut source)
-        _coconut_case_match_check_2 = False  #433 (line in Coconut source)
-        if not _coconut_case_match_check_2:  #433 (line in Coconut source)
-            if _coconut_case_match_to_2 == ".tif":  #433 (line in Coconut source)
-                _coconut_case_match_check_2 = True  #433 (line in Coconut source)
+    """  #432 (line in Coconut source)
+    if takeExtension(path).lower() == ".pdf":  #433 (line in Coconut source)
+        return _coconut_tail_call_of(ioError)(userError("renderRasterific: PDFs aren't supported"))  #434 (line in Coconut source)
+    img = renderDia(Rasterific(), RasterificOptions(size), d)  #435 (line in Coconut source)
+    _coconut_case_match_to_2 = takeExtension(path).lower()  #436 (line in Coconut source)
+    _coconut_case_match_check_2 = False  # type: _coconut.bool  #437 (line in Coconut source)
+    if TYPE_CHECKING:  #437 (line in Coconut source)
+        _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #437 (line in Coconut source)
+    _coconut_case_match_check_2 = True  #437 (line in Coconut source)
+    if _coconut_case_match_check_2:  #437 (line in Coconut source)
+        _coconut_case_match_check_2 = False  #437 (line in Coconut source)
+        if not _coconut_case_match_check_2:  #437 (line in Coconut source)
+            if _coconut_case_match_to_2 == ".tif":  #437 (line in Coconut source)
+                _coconut_case_match_check_2 = True  #437 (line in Coconut source)
 
-        if not _coconut_case_match_check_2:  #433 (line in Coconut source)
-            if _coconut_case_match_to_2 == ".tiff":  #433 (line in Coconut source)
-                _coconut_case_match_check_2 = True  #433 (line in Coconut source)
+        if not _coconut_case_match_check_2:  #437 (line in Coconut source)
+            if _coconut_case_match_to_2 == ".tiff":  #437 (line in Coconut source)
+                _coconut_case_match_check_2 = True  #437 (line in Coconut source)
 
-
-    if _coconut_case_match_check_2 is True:  #433 (line in Coconut source)
-        return _coconut_tail_call_of(writeTiff)(path, img)  #434 (line in Coconut source)
-    if _coconut_case_match_check_2 is False:  #435 (line in Coconut source)
-        if TYPE_CHECKING:  #435 (line in Coconut source)
-            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #435 (line in Coconut source)
-        if _coconut_case_match_to_2 == ".bmp":  #435 (line in Coconut source)
-            _coconut_case_match_check_2 = True  #435 (line in Coconut source)
-        if _coconut_case_match_check_2 is True:  #435 (line in Coconut source)
-            return _coconut_tail_call_of(writeBitmap)(path, img)  #436 (line in Coconut source)
-    if _coconut_case_match_check_2 is False:  #437 (line in Coconut source)
-        if TYPE_CHECKING:  #437 (line in Coconut source)
-            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #437 (line in Coconut source)
-        _coconut_case_match_check_2 = True  #437 (line in Coconut source)
-        if _coconut_case_match_check_2:  #437 (line in Coconut source)
-            _coconut_case_match_check_2 = False  #437 (line in Coconut source)
-            if not _coconut_case_match_check_2:  #437 (line in Coconut source)
-                if _coconut_case_match_to_2 == ".jpg":  #437 (line in Coconut source)
-                    _coconut_case_match_check_2 = True  #437 (line in Coconut source)
-
-            if not _coconut_case_match_check_2:  #437 (line in Coconut source)
-                if _coconut_case_match_to_2 == ".jpeg":  #437 (line in Coconut source)
-                    _coconut_case_match_check_2 = True  #437 (line in Coconut source)
-
-
-        if _coconut_case_match_check_2 is True:  #437 (line in Coconut source)
-            return _coconut_tail_call_of(writeJpeg)(80, path, img)  #438 (line in Coconut source)
+    if _coconut_case_match_check_2 is True:  #437 (line in Coconut source)
+        return _coconut_tail_call_of(writeTiff)(path, img)  #438 (line in Coconut source)
     if _coconut_case_match_check_2 is False:  #439 (line in Coconut source)
-        return _coconut_tail_call_of(writePng)(path, img)  #440 (line in Coconut source)
+        if TYPE_CHECKING:  #439 (line in Coconut source)
+            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #439 (line in Coconut source)
+        if _coconut_case_match_to_2 == ".bmp":  #439 (line in Coconut source)
+            _coconut_case_match_check_2 = True  #439 (line in Coconut source)
+        if _coconut_case_match_check_2 is True:  #439 (line in Coconut source)
+            return _coconut_tail_call_of(writeBitmap)(path, img)  #440 (line in Coconut source)
+    if _coconut_case_match_check_2 is False:  #441 (line in Coconut source)
+        if TYPE_CHECKING:  #441 (line in Coconut source)
+            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #441 (line in Coconut source)
+        _coconut_case_match_check_2 = True  #441 (line in Coconut source)
+        if _coconut_case_match_check_2:  #441 (line in Coconut source)
+            _coconut_case_match_check_2 = False  #441 (line in Coconut source)
+            if not _coconut_case_match_check_2:  #441 (line in Coconut source)
+                if _coconut_case_match_to_2 == ".jpg":  #441 (line in Coconut source)
+                    _coconut_case_match_check_2 = True  #441 (line in Coconut source)
+
+            if not _coconut_case_match_check_2:  #441 (line in Coconut source)
+                if _coconut_case_match_to_2 == ".jpeg":  #441 (line in Coconut source)
+                    _coconut_case_match_check_2 = True  #441 (line in Coconut source)
+
+        if _coconut_case_match_check_2 is True:  #441 (line in Coconut source)
+            return _coconut_tail_call_of(writeJpeg)(80, path, img)  #442 (line in Coconut source)
+    if _coconut_case_match_check_2 is False:  #443 (line in Coconut source)
+        return _coconut_tail_call_of(writePng)(path, img)  #444 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderRasterific)  #423 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderRasterific)  #427 (line in Coconut source)
 
 
-@_coconut_tco  #443 (line in Coconut source)
-def writeJpeg(quality: int, path: str, img: Image[PixelRGBA8]) -> IO[Unit]:  #443 (line in Coconut source)
+@_coconut_tco  #447 (line in Coconut source)
+def writeJpeg(quality: int, path: str, img: Image[PixelRGBA8]) -> IO[Unit]:  #447 (line in Coconut source)
     """
     writeJpeg :: Word8 -> FilePath -> Result Rasterific V2 n -> IO ()
     -- with a quality from 0 to 100. What's transparent is white, since JPEGs
     --  can't be. (In Haskell, it's black.)
-    """  #448 (line in Coconut source)
-    return _coconut_tail_call_of(writeFile)(  #449 (line in Coconut source)
-        path, encodeJpegAtQuality(quality, convertImage(PixelYCbCr8, _opaque(img))))  #450 (line in Coconut source)
+    """  #452 (line in Coconut source)
+    return _coconut_tail_call_of(writeFile)(  #453 (line in Coconut source)
+        path, encodeJpegAtQuality(quality, convertImage(PixelYCbCr8, _opaque(img))))  #454 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeJpeg)  #443 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeJpeg)  #447 (line in Coconut source)
 
 
-@_coconut_tco  #454 (line in Coconut source)
-def _opaque(img: Image[PixelRGBA8]) -> Image[PixelRGB8]:  #454 (line in Coconut source)
-    """An image on something white."""  #455 (line in Coconut source)
-    width, height = img.imageWidth, img.imageHeight  #456 (line in Coconut source)
-    white = PixelRGB8(255, 255, 255)  #457 (line in Coconut source)
-    return _coconut_tail_call_of(renderDrawingAtDpi)(width, height, _DPI, white, drawImage(img, 0, V2(0, 0)))  #458 (line in Coconut source)
+@_coconut_tco  #458 (line in Coconut source)
+def _opaque(img: Image[PixelRGBA8]) -> Image[PixelRGB8]:  #458 (line in Coconut source)
+    """An image on something white."""  #459 (line in Coconut source)
+    width, height = img.imageWidth, img.imageHeight  #460 (line in Coconut source)
+    white = PixelRGB8(255, 255, 255)  #461 (line in Coconut source)
+    return _coconut_tail_call_of(renderDrawingAtDpi)(width, height, _DPI, white, drawImage(img, 0, V2(0, 0)))  #462 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_opaque)  #454 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_opaque)  #458 (line in Coconut source)
 
 
-@_coconut_tco  #461 (line in Coconut source)
-def rasterRgb8(size: SizeSpec, d: QDiagram) -> Image[PixelRGB8]:  #461 (line in Coconut source)
+@_coconut_tco  #465 (line in Coconut source)
+def rasterRgb8(size: SizeSpec, d: QDiagram) -> Image[PixelRGB8]:  #465 (line in Coconut source)
     """
     rasterRgb8 :: TypeableFloat n => SizeSpec V2 n -> QDiagram Rasterific V2 n Any -> Image PixelRGB8
     -- on something white, if it isn't on anything else
-    """  #465 (line in Coconut source)
-    return _coconut_tail_call_of(_opaque)(renderDia(Rasterific(), RasterificOptions(size), d))  #466 (line in Coconut source)
+    """  #469 (line in Coconut source)
+    return _coconut_tail_call_of(_opaque)(renderDia(Rasterific(), RasterificOptions(size), d))  #470 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rasterRgb8)  #461 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rasterRgb8)  #465 (line in Coconut source)
 
 
-@_coconut_tco  #469 (line in Coconut source)
-def rasterGif(  #469 (line in Coconut source)
-    size: SizeSpec, looping: GifLooping, options: PaletteOptions, frames: _coconut.typing.Iterable[(_coconut.typing.Tuple[QDiagram, GifDelay])]  #470 (line in Coconut source)
-    ) -> Either[str, bytes]:  #471 (line in Coconut source)
+@_coconut_tco  #473 (line in Coconut source)
+def rasterGif(  #473 (line in Coconut source)
+    size: SizeSpec,  #474 (line in Coconut source)
+    looping: GifLooping,  #475 (line in Coconut source)
+    options: PaletteOptions,  #476 (line in Coconut source)
+    frames: _coconut.typing.Iterable[(_coconut.typing.Tuple[QDiagram, GifDelay])]  #477 (line in Coconut source)
+    ) -> Either[str, bytes]:  #478 (line in Coconut source)
     """
     rasterGif
         :: TypeableFloat n
         => SizeSpec V2 n -> GifLooping -> PaletteOptions -> [(QDiagram Rasterific V2 n Any, Int)]
         -> Either String ByteString
     -- an animation, from diagrams and how long each is shown
-    """  #478 (line in Coconut source)
+    """  #485 (line in Coconut source)
 
-    def frame(d: QDiagram, delay: GifDelay) -> (_coconut.typing.Tuple[Image[T.Any], GifDelay, Image[T.Any]]):  #480 (line in Coconut source)
-        img, palette = palettize(options, rasterRgb8(size, d))  #481 (line in Coconut source)
-        return (palette, delay, img)  #482 (line in Coconut source)
+    def frame(d: QDiagram, delay: GifDelay) -> (_coconut.typing.Tuple[Image[T.Any], GifDelay, Image[T.Any]]):  #487 (line in Coconut source)
+        img, palette = palettize(options, rasterRgb8(size, d))  #488 (line in Coconut source)
+        return (palette, delay, img)  #489 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(frame, None, lambda: {"QDiagram": lambda: QDiagram, "GifDelay": lambda: GifDelay, "_coconut": lambda: _coconut, "Image": lambda: Image, "T": lambda: T})  #480 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(encodeGifImages)(looping, list(starmap(frame, frames)))  #484 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(frame, None, lambda: {"QDiagram": lambda: QDiagram, "GifDelay": lambda: GifDelay, "_coconut": lambda: _coconut, "Image": lambda: Image, "T": lambda: T})  #487 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rasterGif)  #469 (line in Coconut source)
+    return _coconut_tail_call_of(encodeGifImages)(looping, list(starmap(frame, frames)))  #491 (line in Coconut source)
 
 
-@_coconut_tco  #487 (line in Coconut source)
-def animatedGif(  #487 (line in Coconut source)
-    path: str,  #488 (line in Coconut source)
-    size: SizeSpec,  #489 (line in Coconut source)
-    looping: GifLooping,  #490 (line in Coconut source)
-    delay: GifDelay,  #491 (line in Coconut source)
-    ds: _coconut.typing.Iterable[QDiagram]  #492 (line in Coconut source)
-    ) -> IO[Unit]:  #493 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rasterGif)  #473 (line in Coconut source)
+
+
+@_coconut_tco  #494 (line in Coconut source)
+def animatedGif(  #494 (line in Coconut source)
+    path: str,  #495 (line in Coconut source)
+    size: SizeSpec,  #496 (line in Coconut source)
+    looping: GifLooping,  #497 (line in Coconut source)
+    delay: GifDelay,  #498 (line in Coconut source)
+    ds: _coconut.typing.Iterable[QDiagram]  #499 (line in Coconut source)
+    ) -> IO[Unit]:  #500 (line in Coconut source)
     """
     animatedGif
         :: TypeableFloat n
@@ -1638,66 +1645,66 @@ def animatedGif(  #487 (line in Coconut source)
     -- the frames of an animation come from Data.Active's simulate:
     --
     --     animatedGif("spin.gif", mkWidth(200), LoopingForever(), 4, simulate(25, spinning))
-    """  #501 (line in Coconut source)
-    _coconut_case_match_to_3 = rasterGif(size, looping, defaultPaletteOptions, ((d, delay) for d in ds))  #502 (line in Coconut source)
-    _coconut_case_match_check_3 = False  # type: _coconut.bool  #503 (line in Coconut source)
-    if TYPE_CHECKING:  #503 (line in Coconut source)
-        _coconut_case_match_to_3_orig = _coconut_case_match_to_3  #503 (line in Coconut source)
-        _coconut_match_set_name_contents = _coconut_sentinel  #503 (line in Coconut source)
-        contents = _coconut_sentinel  #503 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_3, Right):  #503 (line in Coconut source)
-        _coconut_match_temp_79 = _coconut_match_fields(_coconut_case_match_to_3, Right, 'Right', 1)  # type: _coconut_matched_fields  #503 (line in Coconut source)
-        if _coconut_match_temp_79 is not None:  #503 (line in Coconut source)
-            _coconut_match_set_name_contents = _coconut_match_temp_79[0]  #503 (line in Coconut source)
-            _coconut_case_match_check_3 = True  #503 (line in Coconut source)
-    if _coconut_case_match_check_3:  #503 (line in Coconut source)
-        contents = _coconut_match_set_name_contents  #503 (line in Coconut source)
-    if _coconut_case_match_check_3 is True:  #503 (line in Coconut source)
-        return _coconut_tail_call_of(writeFile)(path, contents)  #504 (line in Coconut source)
-    if _coconut_case_match_check_3 is False:  #505 (line in Coconut source)
-        if TYPE_CHECKING:  #505 (line in Coconut source)
-            _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #505 (line in Coconut source)
-            _coconut_match_set_name_e = _coconut_sentinel  #505 (line in Coconut source)
-            e = _coconut_sentinel  #505 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_3, Left):  #505 (line in Coconut source)
-            _coconut_match_temp_80 = _coconut_match_fields(_coconut_case_match_to_3, Left, 'Left', 1)  # type: _coconut_matched_fields  #505 (line in Coconut source)
-            if _coconut_match_temp_80 is not None:  #505 (line in Coconut source)
-                _coconut_match_set_name_e = _coconut_match_temp_80[0]  #505 (line in Coconut source)
-                _coconut_case_match_check_3 = True  #505 (line in Coconut source)
-        if _coconut_case_match_check_3:  #505 (line in Coconut source)
-            e = _coconut_match_set_name_e  #505 (line in Coconut source)
-        if _coconut_case_match_check_3 is True:  #505 (line in Coconut source)
-            return _coconut_tail_call_of(putStrLn)(e)  #506 (line in Coconut source)
+    """  #508 (line in Coconut source)
+    _coconut_case_match_to_3 = rasterGif(size, looping, defaultPaletteOptions, ((d, delay) for d in ds))  #509 (line in Coconut source)
+    _coconut_case_match_check_3 = False  # type: _coconut.bool  #510 (line in Coconut source)
+    if TYPE_CHECKING:  #510 (line in Coconut source)
+        _coconut_case_match_to_3_orig = _coconut_case_match_to_3  #510 (line in Coconut source)
+        _coconut_match_set_name_contents = _coconut_sentinel  #510 (line in Coconut source)
+        contents = _coconut_sentinel  #510 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_3, Right):  #510 (line in Coconut source)
+        _coconut_match_temp_79 = _coconut_match_fields(_coconut_case_match_to_3, Right, 'Right', 1)  # type: _coconut_matched_fields  #510 (line in Coconut source)
+        if _coconut_match_temp_79 is not None:  #510 (line in Coconut source)
+            _coconut_match_set_name_contents = _coconut_match_temp_79[0]  #510 (line in Coconut source)
+            _coconut_case_match_check_3 = True  #510 (line in Coconut source)
+    if _coconut_case_match_check_3:  #510 (line in Coconut source)
+        contents = _coconut_match_set_name_contents  #510 (line in Coconut source)
+    if _coconut_case_match_check_3 is True:  #510 (line in Coconut source)
+        return _coconut_tail_call_of(writeFile)(path, contents)  #511 (line in Coconut source)
+    if _coconut_case_match_check_3 is False:  #512 (line in Coconut source)
+        if TYPE_CHECKING:  #512 (line in Coconut source)
+            _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #512 (line in Coconut source)
+            _coconut_match_set_name_e = _coconut_sentinel  #512 (line in Coconut source)
+            e = _coconut_sentinel  #512 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_3, Left):  #512 (line in Coconut source)
+            _coconut_match_temp_80 = _coconut_match_fields(_coconut_case_match_to_3, Left, 'Left', 1)  # type: _coconut_matched_fields  #512 (line in Coconut source)
+            if _coconut_match_temp_80 is not None:  #512 (line in Coconut source)
+                _coconut_match_set_name_e = _coconut_match_temp_80[0]  #512 (line in Coconut source)
+                _coconut_case_match_check_3 = True  #512 (line in Coconut source)
+        if _coconut_case_match_check_3:  #512 (line in Coconut source)
+            e = _coconut_match_set_name_e  #512 (line in Coconut source)
+        if _coconut_case_match_check_3 is True:  #512 (line in Coconut source)
+            return _coconut_tail_call_of(putStrLn)(e)  #513 (line in Coconut source)
 
 
-    if _coconut_case_match_check_3 is False:  #502 (line in Coconut source)
-        if TYPE_CHECKING:  #502 (line in Coconut source)
-            _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #502 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_3, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #502 (line in Coconut source)
-                _coconut.match_already_handled()  #502 (line in Coconut source)
-            else:  #502 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_3)  #502 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_3)  #502 (line in Coconut source)
+    if _coconut_case_match_check_3 is False:  #509 (line in Coconut source)
+        if TYPE_CHECKING:  #509 (line in Coconut source)
+            _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #509 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_3, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(_coconut_case_match_to_3, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #509 (line in Coconut source)
+                _coconut.match_already_handled()  #509 (line in Coconut source)
+            else:  #509 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_3)  #509 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_3)  #509 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(animatedGif)  #487 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(animatedGif)  #494 (line in Coconut source)
 
 
-__all__ = [  #509 (line in Coconut source)
-    "Rasterific",  #510 (line in Coconut source)
-    "B",  #511 (line in Coconut source)
-    "RasterificOptions",  #512 (line in Coconut source)
-    "sizeSpec",  #513 (line in Coconut source)
-    "renderRasterific",  #514 (line in Coconut source)
-    "writeJpeg",  #515 (line in Coconut source)
-    "GifDelay",  #516 (line in Coconut source)
-    "GifLooping",  #517 (line in Coconut source)
-    "LoopingNever",  #518 (line in Coconut source)
-    "LoopingForever",  #519 (line in Coconut source)
-    "LoopingRepeat",  #520 (line in Coconut source)
-    "animatedGif",  #521 (line in Coconut source)
-    "texterific",  #522 (line in Coconut source)
-    "texterific_",  #523 (line in Coconut source)
-    "PaletteOptions",  #524 (line in Coconut source)
-    "defaultPaletteOptions",  #525 (line in Coconut source)
-    "rasterGif",  #526 (line in Coconut source)
-    "rasterRgb8"]  #527 (line in Coconut source)
+__all__ = [  #516 (line in Coconut source)
+    "Rasterific",  #517 (line in Coconut source)
+    "B",  #518 (line in Coconut source)
+    "RasterificOptions",  #519 (line in Coconut source)
+    "sizeSpec",  #520 (line in Coconut source)
+    "renderRasterific",  #521 (line in Coconut source)
+    "writeJpeg",  #522 (line in Coconut source)
+    "GifDelay",  #523 (line in Coconut source)
+    "GifLooping",  #524 (line in Coconut source)
+    "LoopingNever",  #525 (line in Coconut source)
+    "LoopingForever",  #526 (line in Coconut source)
+    "LoopingRepeat",  #527 (line in Coconut source)
+    "animatedGif",  #528 (line in Coconut source)
+    "texterific",  #529 (line in Coconut source)
+    "texterific_",  #530 (line in Coconut source)
+    "PaletteOptions",  #531 (line in Coconut source)
+    "defaultPaletteOptions",  #532 (line in Coconut source)
+    "rasterGif",  #533 (line in Coconut source)
+    "rasterRgb8"]  #534 (line in Coconut source)

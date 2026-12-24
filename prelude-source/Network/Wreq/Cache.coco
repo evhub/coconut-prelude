@@ -121,7 +121,9 @@ parseCacheResponse: Parser[CacheResponse[]] = sepBy1(
 )
 
 
-def _cache_control(header: bytes) -> CacheResponse[] = either(_ => [], ident, parseOnly(whole, header)) where:
+def _cache_control(header: bytes) -> CacheResponse[] = either(
+    _ => [], ident, parseOnly(whole, header)
+) where:
     whole = parseCacheResponse.__bind__(found => endOfInput |> fmap$(_ => found))
 
 

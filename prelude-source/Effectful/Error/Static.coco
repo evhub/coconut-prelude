@@ -53,7 +53,10 @@ def _handler_for(accepts: _Id -> bool, env: Env) -> _Id =
     )
 
 
-def _attempt(find: Env -> (Env; _Id), m: Action[T.Any]) -> Eff[Either[(CallStack; T.Any), T.Any]]:
+def _attempt(
+    find: Env -> (Env; _Id),
+    m: Action[T.Any],
+) -> Eff[Either[(CallStack; T.Any), T.Any]]:
     """The error that goes to a handler, or the result."""
 
     def attempting(env: Env) -> T.Any:

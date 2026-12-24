@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x23227de5
+# __coconut_hash__ = 0x7500b578
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Algebra/Heyting/Free/Expr.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -152,7 +152,7 @@ class _coconut_union_Expr(_coconut.union_base, Monadic[_coconut_typevar_A_0], _c
 #: a variable of the formula, or a new one
     else:  #30 (line in Coconut source)
         @_coconut_tco  #30 (line in Coconut source)
-        @_coconut_match_params('0 self, func')  #31 (line in Coconut source)
+        @_coconut_match_params('0 self, func')  #30 (line in Coconut source)
         def __bind__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #30 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #30 (line in Coconut source)
@@ -254,7 +254,7 @@ class _coconut_union_Expr(_coconut.union_base, Monadic[_coconut_typevar_A_0], _c
 
 
             if _coconut_match_check_0 is False:  #30 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __bind__[B]:', _coconut_match_args, _coconut_match_kwargs)  #30 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __bind__[B]', _coconut_match_args, _coconut_match_kwargs)  #30 (line in Coconut source)
 
 
 
@@ -629,6 +629,7 @@ if TYPE_CHECKING:  #62 (line in Coconut source)
             _coconut_case_y_6 = _coconut_case_item_17.left.right  #83 (line in Coconut source)
             _coconut_case_z_2 = _coconut_case_item_17.right  #83 (line in Coconut source)
             _coconut_case_rest_6 = _coconut.list(_coconut_case_item_16)[1:]  #83 (line in Coconut source)
+# (a new variable, so that z isn't written twice)
             either_ = Var(Left(known.fresh))  #85 (line in Coconut source)
             smaller = [Implies(either_, _coconut_case_z_2), Implies(_coconut_case_x_8, either_), Implies(_coconut_case_y_6, either_)]  #86 (line in Coconut source)
             return _proves(known._replace(fresh=known.fresh + 1), [*smaller, *_coconut_case_rest_6], goal)  #87 (line in Coconut source)
@@ -687,7 +688,7 @@ if TYPE_CHECKING:  #62 (line in Coconut source)
 
 else:  #62 (line in Coconut source)
     @_coconut_tco  #62 (line in Coconut source)
-    @_coconut_match_params('0 known, hypotheses, goal', {"known": '_Known', "hypotheses": '_coconut.typing.Sequence[_Formula]', "goal": '_Formula', "return": 'bool'})  #66 (line in Coconut source)
+    @_coconut_match_params('0 known, hypotheses, goal', {"known": '_Known', "hypotheses": '_coconut.typing.Sequence[_Formula]', "goal": '_Formula', "return": 'bool'})  #62 (line in Coconut source)
     def _proves(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #62 (line in Coconut source)
         """
     Whether a goal follows from what's known and the hypotheses: a search in
@@ -736,7 +737,7 @@ else:  #62 (line in Coconut source)
                     rest = _coconut_match_set_name_rest  #69 (line in Coconut source)
                     goal = _coconut_match_set_name_goal  #69 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_args[1], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[1], _coconut.list)) and (not _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_args[1], _coconut.str_like_types))):  #69 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #69 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #69 (line in Coconut source)
 
                     try:  #69 (line in Coconut source)
                         _coconut_tre_check_0 = _proves is _coconut_recursive_func_0  #69 (line in Coconut source)
@@ -763,7 +764,7 @@ else:  #62 (line in Coconut source)
                                         _coconut_match_check_1 = True  #70 (line in Coconut source)
                 if _coconut_match_check_1:  #70 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_args[1], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[1], _coconut.list)) and (not _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_args[1], _coconut.str_like_types))):  #70 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #70 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #70 (line in Coconut source)
 
                     return True  #70 (line in Coconut source)
 
@@ -784,7 +785,7 @@ else:  #62 (line in Coconut source)
                     a = _coconut_match_set_name_a  #71 (line in Coconut source)
                     if a in known.atoms:  #71 (line in Coconut source)
                         if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_22, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_22, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_22, _coconut.str_like_types)):  #71 (line in Coconut source)
-                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #71 (line in Coconut source)
+                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #71 (line in Coconut source)
 
                         return True  #71 (line in Coconut source)
                     else:  #71 (line in Coconut source)
@@ -806,7 +807,7 @@ else:  #62 (line in Coconut source)
                     goal = _coconut_match_set_name_goal  #72 (line in Coconut source)
                     if x == goal:  #72 (line in Coconut source)
                         if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_args[1], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[1], _coconut.list)) and (not _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_args[1], _coconut.str_like_types))):  #72 (line in Coconut source)
-                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #72 (line in Coconut source)
+                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #72 (line in Coconut source)
 
                         return True  #72 (line in Coconut source)
                     else:  #72 (line in Coconut source)
@@ -836,7 +837,7 @@ else:  #62 (line in Coconut source)
                     rest = _coconut_match_set_name_rest  #73 (line in Coconut source)
                     goal = _coconut_match_set_name_goal  #73 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_args[1], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[1], _coconut.list)) and (not _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_args[1], _coconut.str_like_types))):  #73 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #73 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #73 (line in Coconut source)
 
                     try:  #73 (line in Coconut source)
                         _coconut_tre_check_0 = _proves is _coconut_recursive_func_0  #73 (line in Coconut source)
@@ -907,7 +908,7 @@ else:  #62 (line in Coconut source)
                     rest = _coconut_match_set_name_rest  #77 (line in Coconut source)
                     goal = _coconut_match_set_name_goal  #77 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_args[1], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[1], _coconut.list)) and (not _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_args[1], _coconut.str_like_types))):  #77 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #77 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #77 (line in Coconut source)
 
                     try:  #77 (line in Coconut source)
                         _coconut_tre_check_0 = _proves is _coconut_recursive_func_0  #77 (line in Coconut source)
@@ -948,7 +949,7 @@ else:  #62 (line in Coconut source)
                     rest = _coconut_match_set_name_rest  #78 (line in Coconut source)
                     goal = _coconut_match_set_name_goal  #78 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_args[1], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[1], _coconut.list)) and (not _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_args[1], _coconut.str_like_types))):  #78 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #78 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #78 (line in Coconut source)
 
                     try:  #78 (line in Coconut source)
                         _coconut_tre_check_0 = _proves is _coconut_recursive_func_0  #78 (line in Coconut source)
@@ -987,7 +988,7 @@ else:  #62 (line in Coconut source)
                     rest = _coconut_match_set_name_rest  #79 (line in Coconut source)
                     goal = _coconut_match_set_name_goal  #79 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_args[1], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[1], _coconut.list)) and (not _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_args[1], _coconut.str_like_types))):  #79 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #79 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #79 (line in Coconut source)
 
                     try:  #79 (line in Coconut source)
                         _coconut_tre_check_0 = _proves is _coconut_recursive_func_0  #79 (line in Coconut source)
@@ -1032,7 +1033,7 @@ else:  #62 (line in Coconut source)
                     rest = _coconut_match_set_name_rest  #80 (line in Coconut source)
                     goal = _coconut_match_set_name_goal  #80 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_args[1], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[1], _coconut.list)) and (not _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_args[1], _coconut.str_like_types))):  #80 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #80 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #80 (line in Coconut source)
 
                     try:  #80 (line in Coconut source)
                         _coconut_tre_check_0 = _proves is _coconut_recursive_func_0  #80 (line in Coconut source)
@@ -1079,8 +1080,8 @@ else:  #62 (line in Coconut source)
                     rest = _coconut_match_set_name_rest  #83 (line in Coconut source)
                     goal = _coconut_match_set_name_goal  #83 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_args[1], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[1], _coconut.list)) and (not _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_args[1], _coconut.str_like_types))):  #83 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #83 (line in Coconut source)
-# (a new variable, so that z isn't written twice)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #83 (line in Coconut source)
+
                     either_ = Var(Left(known.fresh))  #85 (line in Coconut source)
                     smaller = [Implies(either_, z), Implies(x, either_), Implies(y, either_)]  #86 (line in Coconut source)
                     try:  #87 (line in Coconut source)
@@ -1126,7 +1127,7 @@ else:  #62 (line in Coconut source)
                     rest = _coconut_match_set_name_rest  #88 (line in Coconut source)
                     goal = _coconut_match_set_name_goal  #88 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_args[1], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[1], _coconut.list)) and (not _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_args[1], _coconut.str_like_types))):  #88 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #88 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #88 (line in Coconut source)
 
                     try:  #89 (line in Coconut source)
                         _coconut_tre_check_0 = _proves is _coconut_recursive_func_0  #89 (line in Coconut source)
@@ -1175,7 +1176,7 @@ else:  #62 (line in Coconut source)
                     rest = _coconut_match_set_name_rest  #96 (line in Coconut source)
                     goal = _coconut_match_set_name_goal  #96 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_args[1], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[1], _coconut.list)) and (not _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_args[1], _coconut.str_like_types))):  #96 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #96 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #96 (line in Coconut source)
 
                     try:  #97 (line in Coconut source)
                         _coconut_tre_check_0 = _proves is _coconut_recursive_func_0  #97 (line in Coconut source)
@@ -1215,7 +1216,7 @@ else:  #62 (line in Coconut source)
                     rest = _coconut_match_set_name_rest  #99 (line in Coconut source)
                     goal = _coconut_match_set_name_goal  #99 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_args[1], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[1], _coconut.list)) and (not _coconut.isinstance(_coconut_match_args[1], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_args[1], _coconut.str_like_types))):  #99 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #99 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _proves\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #99 (line in Coconut source)
 
                     if TYPE_CHECKING:  #99 (line in Coconut source)
                         return _proves(known, [x, *rest], goal) and _proves(  #99 (line in Coconut source)
@@ -1307,7 +1308,7 @@ else:  #62 (line in Coconut source)
 
 
             if _coconut_match_check_1 is False:  #62 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def _proves:', _coconut_match_args, _coconut_match_kwargs)  #62 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def _proves', _coconut_match_args, _coconut_match_kwargs)  #62 (line in Coconut source)
             return None  #62 (line in Coconut source)
 
     _coconut_recursive_func_0 = _proves  #62 (line in Coconut source)
@@ -1328,7 +1329,7 @@ if TYPE_CHECKING:  #117 (line in Coconut source)
 
 else:  #117 (line in Coconut source)
     @_coconut_tco  #117 (line in Coconut source)
-    @_coconut_match_params('2 known, goal', {"known": '_Known', "goal": '_Formula', "return": 'bool'})  #118 (line in Coconut source)
+    @_coconut_match_params('2 known, goal', {"known": '_Known', "goal": '_Formula', "return": 'bool'})  #117 (line in Coconut source)
     def _proves_side(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #117 (line in Coconut source)
         """Whether one side of an Or can be proved."""  #117 (line in Coconut source)
 
@@ -1372,48 +1373,52 @@ else:  #117 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #117 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _proves_side:', _coconut_match_args, _coconut_match_kwargs)  #117 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _proves_side', _coconut_match_args, _coconut_match_kwargs)  #117 (line in Coconut source)
 
 
 
 
 @_coconut_tco  #124 (line in Coconut source)
-def _proves_by(known: _Known, entry: (_coconut.typing.Tuple[_Formula, _Formula, _Formula]), goal: _Formula) -> bool:  #124 (line in Coconut source)
-    """Whether a goal follows from z, for a z that would follow if x implied y, which it does."""  #125 (line in Coconut source)
-    x, y, z = entry  #126 (line in Coconut source)
-    rest = known._replace(from_implications=_without(entry, known.from_implications))  #127 (line in Coconut source)
-    if TYPE_CHECKING:  #128 (line in Coconut source)
-        return _proves(rest, [x, Implies(y, z)], y) and _proves(rest, [z,], goal)  #128 (line in Coconut source)
-    else:  #128 (line in Coconut source)
-        _coconut_tail_operand_2 = _proves(rest, [x, Implies(y, z)], y)  #128 (line in Coconut source)
-        if not _coconut_tail_operand_2:  #128 (line in Coconut source)
-            return _coconut_tail_operand_2  #128 (line in Coconut source)
-        return _coconut_tail_call_of(_proves)(rest, [z,], goal)  #128 (line in Coconut source)
+def _proves_by(  #124 (line in Coconut source)
+    known: _Known,  #125 (line in Coconut source)
+    entry: (_coconut.typing.Tuple[_Formula, _Formula, _Formula]),  #126 (line in Coconut source)
+    goal: _Formula  #127 (line in Coconut source)
+    ) -> bool:  #128 (line in Coconut source)
+    """Whether a goal follows from z, for a z that would follow if x implied y, which it does."""  #129 (line in Coconut source)
+    x, y, z = entry  #130 (line in Coconut source)
+    rest = known._replace(from_implications=_without(entry, known.from_implications))  #131 (line in Coconut source)
+    if TYPE_CHECKING:  #132 (line in Coconut source)
+        return _proves(rest, [x, Implies(y, z)], y) and _proves(rest, [z,], goal)  #132 (line in Coconut source)
+    else:  #132 (line in Coconut source)
+        _coconut_tail_operand_2 = _proves(rest, [x, Implies(y, z)], y)  #132 (line in Coconut source)
+        if not _coconut_tail_operand_2:  #132 (line in Coconut source)
+            return _coconut_tail_operand_2  #132 (line in Coconut source)
+        return _coconut_tail_call_of(_proves)(rest, [z,], goal)  #132 (line in Coconut source)
 
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_proves_by)  #124 (line in Coconut source)
 
 
-@_coconut_tco  #131 (line in Coconut source)
-def proofSearch(goal: Expr[T.Any]) -> bool:  #131 (line in Coconut source)
+@_coconut_tco  #135 (line in Coconut source)
+def proofSearch(goal: Expr[T.Any]) -> bool:  #135 (line in Coconut source)
     """
     proofSearch :: Ord a => Expr a -> Bool
     -- whether a formula is true whatever its variables are, in every Heyting
     --  algebra
-    """  #136 (line in Coconut source)
-    return _coconut_tail_call_of(_proves)(_Known(), [], fmap(Right, goal))  #137 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return _coconut_tail_call_of(_proves)(_Known(), [], fmap(Right, goal))  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(proofSearch)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(proofSearch)  #135 (line in Coconut source)
 
 
-__all__ = [  #140 (line in Coconut source)
-    "Expr",  #141 (line in Coconut source)
-    "proofSearch",  #142 (line in Coconut source)
-    "Var",  #143 (line in Coconut source)
-    "Bottom",  #144 (line in Coconut source)
-    "Top",  #145 (line in Coconut source)
-    "And",  #146 (line in Coconut source)
-    "Or",  #147 (line in Coconut source)
-    "Implies"]  #148 (line in Coconut source)
+__all__ = [  #144 (line in Coconut source)
+    "Expr",  #145 (line in Coconut source)
+    "proofSearch",  #146 (line in Coconut source)
+    "Var",  #147 (line in Coconut source)
+    "Bottom",  #148 (line in Coconut source)
+    "Top",  #149 (line in Coconut source)
+    "And",  #150 (line in Coconut source)
+    "Or",  #151 (line in Coconut source)
+    "Implies"]  #152 (line in Coconut source)

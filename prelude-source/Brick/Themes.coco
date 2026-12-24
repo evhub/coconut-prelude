@@ -176,15 +176,31 @@ def applyCustomizations(
 # Files:
 
 _COLORS: T.Tuple[(Color; str), ...] = (
-    (black, "black"), (red, "red"), (green, "green"), (yellow, "yellow"), (blue, "blue"), (magenta, "magenta"),
-    (cyan, "cyan"), (white, "white"), (brightBlack, "brightBlack"), (brightRed, "brightRed"),
-    (brightGreen, "brightGreen"), (brightYellow, "brightYellow"), (brightBlue, "brightBlue"),
-    (brightMagenta, "brightMagenta"), (brightCyan, "brightCyan"), (brightWhite, "brightWhite"),
+    (black, "black"),
+    (red, "red"),
+    (green, "green"),
+    (yellow, "yellow"),
+    (blue, "blue"),
+    (magenta, "magenta"),
+    (cyan, "cyan"),
+    (white, "white"),
+    (brightBlack, "brightBlack"),
+    (brightRed, "brightRed"),
+    (brightGreen, "brightGreen"),
+    (brightYellow, "brightYellow"),
+    (brightBlue, "brightBlue"),
+    (brightMagenta, "brightMagenta"),
+    (brightCyan, "brightCyan"),
+    (brightWhite, "brightWhite"),
 )
 
 _STYLES: T.Tuple[(str; Style), ...] = (
     ("standout", standout), ("underline", underline), ("strikethrough", strikethrough),
-    ("reverseVideo", reverseVideo), ("blink", blink), ("dim", dim), ("bold", bold), ("italic", italic),
+    ("reverseVideo", reverseVideo),
+    ("blink", blink),
+    ("dim", dim),
+    ("bold", bold),
+    ("italic", italic),
 )
 
 

@@ -67,7 +67,11 @@ def _directories(path: str) -> T.List[str] =
 
 def _files(root: str, directory: str, found: Walk) -> T.List[str] =
     (
-        [path for path in map(inside, files) if _os.path.isfile(_os.path.join(root, path))]
+        [
+            path
+            for path in map(inside, files)
+            if _os.path.isfile(_os.path.join(root, path))
+        ]
         + [path for name, rest in directories if _os.path.isdir(_os.path.join(root, inside(name)))
            for path in _files(root, inside(name), rest)]
     ) where:
@@ -117,7 +121,9 @@ def _answered(
     old: Maybe[bytes],
     new: T.Any,
 ) -> RunResult[T.Any] =
-    RunResult(ChangedNothing() if old == Just(kept) else ChangedRecomputeDiff(), kept, new) where:
+    RunResult(
+        ChangedNothing() if old == Just(kept) else ChangedRecomputeDiff(), kept, new
+    ) where:
         kept = witness(new)
 
 

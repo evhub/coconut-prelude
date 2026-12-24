@@ -245,7 +245,11 @@ def drawTextsR(
         first = _first_line(vta, sizes[0], tallest * (len(lines) + (len(lines) - 1) / 2))
         # (with half a line in between lines)
         return zipWithM_(
-            (def ((i, size), line) => drawText(Point(_adjust_x(hta, size), first + i * 1.5 * tallest), line)),
+            (
+                def ((i, size), line) => drawText(
+                    Point(_adjust_x(hta, size), first + i * 1.5 * tallest), line
+                )
+            ),
             enumerate(sizes),
             lines,
         )

@@ -111,7 +111,9 @@ async def loans_of(title: str) -> SqlQuery[T.Any]:
     loan, book, member = await from_(
         table(Loan)
         `E.innerJoin` table(Book) `on` (def ((loan, book)) => loan.book ==. book.Id)
-        `E.innerJoin` table(Member) `on` (def ((loan, _, member)) => loan.member ==. member.Id)
+        `E.innerJoin` table(Member) `on` (
+            def ((loan, _, member)) => loan.member ==. member.Id
+        )
     )
     await where_(book.title ==. title, loan.returned ==. False)
     return pure(member.name)
@@ -130,7 +132,11 @@ def give_back(title: str) -> SqlPersistT[int] =
 @do
 async def books() -> SqlQuery[T.Any]:
     """Every book, how many times it was lent, and when it's due if it's out."""
-    book, loan = await from_(table(Book) `leftJoin` table(Loan) `on` (def ((book, loan)) => book.Id ==. loan.book))
+    book, loan = await from_(
+        table(Book)
+        `leftJoin` table(Loan)
+        `on` (def ((book, loan)) => book.Id ==. loan.book)
+    )
     await groupBy(book.Id)
     await orderBy([asc(book.title)])
     return pure(
@@ -149,7 +155,9 @@ async def late(today: Day) -> SqlQuery[T.Any]:
     loan, book, member = await from_(
         table(Loan)
         `E.innerJoin` table(Book) `on` (def ((loan, book)) => loan.book ==. book.Id)
-        `E.innerJoin` table(Member) `on` (def ((loan, _, member)) => loan.member ==. member.Id)
+        `E.innerJoin` table(Member) `on` (
+            def ((loan, _, member)) => loan.member ==. member.Id
+        )
     )
     await where_((loan.returned ==. False) &&. (loan.due <. today))
     await orderBy([asc(loan.due), asc(member.name)])

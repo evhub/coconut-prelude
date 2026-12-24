@@ -221,7 +221,10 @@ data Concurrently(runConcurrently: T.Any) from Wrapper:
     def __pure__(x: T.Any) -> Concurrently = Concurrently(pure(x))
 
     def __ap__(self, other: Concurrently) -> Concurrently =
-        Concurrently(concurrently(self.runConcurrently, other.runConcurrently) |> fmap$(def ((f, x)) => f(x)))
+        Concurrently(
+            concurrently(self.runConcurrently, other.runConcurrently)
+            |> fmap$(def ((f, x)) => f(x))
+        )
 
     def __alt__(self, other: Concurrently) -> Concurrently =
         Concurrently(race(self.runConcurrently, other.runConcurrently) |> fmap$(.x))
@@ -300,13 +303,28 @@ def _run_flat(ios: T.Tuple[IO[T.Any], ...], result: T.Any[] -> T.Any) -> IO[T.An
 
 case def _flat:
     """All of the actions that need to run, and a function that gets the result from all of theirs."""
-    type(run: T.Any -> T.Any, actions: Conc[T.Any]) -> (T.Tuple[IO[T.Any], ...]; T.Any[] -> T.Any)
+    type(
+        run: T.Any -> T.Any,
+        actions: Conc[T.Any],
+    ) -> (T.Tuple[IO[T.Any], ...]; T.Any[] -> T.Any)
     case(run, _Action(m)) = (run(m),), .[0]
     case(_, _Pure(x)) = (), _ => x
-    case(run, _Ap(func, arg)) = (func_ios + arg_ios), xs => func_of(xs[: len(func_ios)])(arg_of(xs[len(func_ios) :])) where:
+    case(run, _Ap(func, arg)) = (
+        (func_ios + arg_ios),
+        xs => func_of(xs[: len(func_ios)])(arg_of(xs[len(func_ios) :])),
+    ) where:
         func_ios, func_of = _flat(run, func)
         arg_ios, arg_of = _flat(run, arg)
-    case(run, actions) = (reduce((a, b) => fmap(.x, _Async.race(_unmasked(a), _unmasked(b))), options, first),), .[0] where:
+    case(run, actions) = (
+        (
+            reduce(
+                (a, b) => fmap(.x, _Async.race(_unmasked(a), _unmasked(b))),
+                options,
+                first,
+            ),
+        ),
+        .[0],
+    ) where:
         first, *options = [_run_flat(*_flat(run, option)) for option in _options(actions)] or [
             throwIO(EmptyWithNoAlternative)
         ]

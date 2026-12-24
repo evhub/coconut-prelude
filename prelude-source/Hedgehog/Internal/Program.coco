@@ -320,7 +320,12 @@ def _collect(after: _CollectA, at: _Level, afters: T.Any) -> Step[T.Any]:
 
 
 def _shrinks(drawn: T.Any) -> Tree[T.Any]$[] =
-    _items(drawn) |> tuple |> reversed |> flatmap$(def ((children, at)) => map(tree => _resumed$(at, tree), children()))
+    (
+        _items(drawn)
+        |> tuple
+        |> reversed
+        |> flatmap$(def ((children, at)) => map(tree => _resumed$(at, tree), children()))
+    )
 
 
 def _resumed(at: _Level, tree: Tree[T.Any]) -> Step[T.Any] =

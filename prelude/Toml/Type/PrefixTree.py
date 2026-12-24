@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x401ec9a5
+# __coconut_hash__ = 0xe285983f
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Toml/Type/PrefixTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -240,7 +240,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleT)  #40 (line in Coconut 
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #47 (line in Coconut source)
 
-@_coconut_tco  #47 (line in Coconut source)
+@_coconut_tco  #50 (line in Coconut source)
 def single(key: Key, x: _coconut_typevar_A_3) -> PrefixMap[_coconut_typevar_A_3]:  #47 (line in Coconut source)
     """
     single :: Key -> a -> PrefixMap a
@@ -327,7 +327,7 @@ else:  #54 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #54 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def addPrefixT[A]:', _coconut_match_args, _coconut_match_kwargs)  #54 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def addPrefixT[A]', _coconut_match_args, _coconut_match_kwargs)  #54 (line in Coconut source)
 
 
 
@@ -398,7 +398,7 @@ else:  #63 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #63 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _with_prefix[A]:', _coconut_match_args, _coconut_match_kwargs)  #63 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _with_prefix[A]', _coconut_match_args, _coconut_match_kwargs)  #63 (line in Coconut source)
 
 
 
@@ -468,14 +468,14 @@ else:  #70 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #70 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _own[A]:', _coconut_match_args, _coconut_match_kwargs)  #70 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _own[A]', _coconut_match_args, _coconut_match_kwargs)  #70 (line in Coconut source)
 
 
 
 
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #77 (line in Coconut source)
 
-@_coconut_tco  #77 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
 def insertT(key: Key, x: _coconut_typevar_A_7, tree: PrefixTree[_coconut_typevar_A_7]) -> PrefixTree[_coconut_typevar_A_7]:  #77 (line in Coconut source)
     """
     insertT :: Key -> a -> PrefixTree a -> PrefixTree a
@@ -570,313 +570,315 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertT)  #77 (line in Coconut 
 
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #93 (line in Coconut source)
 
-@_coconut_tco  #93 (line in Coconut source)
+@_coconut_tco  #96 (line in Coconut source)
 def insert(key: Key, x: _coconut_typevar_A_8, trees: PrefixMap[_coconut_typevar_A_8]) -> PrefixMap[_coconut_typevar_A_8]:  #93 (line in Coconut source)
     """
     insert :: Key -> a -> PrefixMap a -> PrefixMap a
     """  #96 (line in Coconut source)
-    _coconut_where_first_0 = key.unKey[0]  #98 (line in Coconut source)
+    _coconut_where_first_0 = key.unKey[0]  #103 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(frozendict)({**trees, _coconut_where_first_0: insertT(key, x, trees[_coconut_where_first_0]) if _coconut_where_first_0 in trees else Leaf(key, x)})  #97 (line in Coconut source)
+    return _coconut_tail_call_of(frozendict)({  #97 (line in Coconut source)
+            **trees,  #99 (line in Coconut source)
+            _coconut_where_first_0: insertT(key, x, trees[_coconut_where_first_0]) if _coconut_where_first_0 in trees else Leaf(key, x)})  #100 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #93 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #101 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #106 (line in Coconut source)
 
-@_coconut_tco  #101 (line in Coconut source)
-def lookupT(key: Key, tree: PrefixTree[_coconut_typevar_A_9]) -> Maybe[_coconut_typevar_A_9]:  #101 (line in Coconut source)
+@_coconut_tco  #109 (line in Coconut source)
+def lookupT(key: Key, tree: PrefixTree[_coconut_typevar_A_9]) -> Maybe[_coconut_typevar_A_9]:  #106 (line in Coconut source)
     """
     lookupT :: Key -> PrefixTree a -> Maybe a
-    """  #104 (line in Coconut source)
-    _coconut_case_match_to_1 = keysDiff(_own(tree)[0], key)  #105 (line in Coconut source)
-    _coconut_case_match_check_1 = False  # type: _coconut.bool  #106 (line in Coconut source)
-    if TYPE_CHECKING:  #106 (line in Coconut source)
-        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #106 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, Equal):  #106 (line in Coconut source)
-        _coconut_match_temp_17 = _coconut_match_fields(_coconut_case_match_to_1, Equal, 'Equal', 0)  # type: _coconut_matched_fields  #106 (line in Coconut source)
-        if _coconut_match_temp_17 is not None:  #106 (line in Coconut source)
-            _coconut_case_match_check_1 = True  #106 (line in Coconut source)
-    if _coconut_case_match_check_1 is True:  #106 (line in Coconut source)
-        return _own(tree)[1]  #106 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #107 (line in Coconut source)
-        if TYPE_CHECKING:  #107 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #107 (line in Coconut source)
-            _coconut_match_set_name_rest = _coconut_sentinel  #107 (line in Coconut source)
-            rest = _coconut_sentinel  #107 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_1, FstIsPref):  #107 (line in Coconut source)
-            _coconut_match_temp_18 = _coconut_match_fields(_coconut_case_match_to_1, FstIsPref, 'FstIsPref', 1)  # type: _coconut_matched_fields  #107 (line in Coconut source)
-            if _coconut_match_temp_18 is not None:  #107 (line in Coconut source)
-                _coconut_match_set_name_rest = _coconut_match_temp_18[0]  #107 (line in Coconut source)
-                _coconut_case_match_check_1 = True  #107 (line in Coconut source)
-        if _coconut_case_match_check_1:  #107 (line in Coconut source)
-            rest = _coconut_match_set_name_rest  #107 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #107 (line in Coconut source)
-            if (isinstance)(tree, Branch):  #107 (line in Coconut source)
-                return _coconut_tail_call_of(lookup)(rest, tree.children)  #107 (line in Coconut source)
-            return nothing  #107 (line in Coconut source)
-    return nothing  #108 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    _coconut_case_match_to_1 = keysDiff(_own(tree)[0], key)  #110 (line in Coconut source)
+    _coconut_case_match_check_1 = False  # type: _coconut.bool  #111 (line in Coconut source)
+    if TYPE_CHECKING:  #111 (line in Coconut source)
+        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #111 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, Equal):  #111 (line in Coconut source)
+        _coconut_match_temp_17 = _coconut_match_fields(_coconut_case_match_to_1, Equal, 'Equal', 0)  # type: _coconut_matched_fields  #111 (line in Coconut source)
+        if _coconut_match_temp_17 is not None:  #111 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #111 (line in Coconut source)
+    if _coconut_case_match_check_1 is True:  #111 (line in Coconut source)
+        return _own(tree)[1]  #111 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #112 (line in Coconut source)
+        if TYPE_CHECKING:  #112 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #112 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut_sentinel  #112 (line in Coconut source)
+            rest = _coconut_sentinel  #112 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, FstIsPref):  #112 (line in Coconut source)
+            _coconut_match_temp_18 = _coconut_match_fields(_coconut_case_match_to_1, FstIsPref, 'FstIsPref', 1)  # type: _coconut_matched_fields  #112 (line in Coconut source)
+            if _coconut_match_temp_18 is not None:  #112 (line in Coconut source)
+                _coconut_match_set_name_rest = _coconut_match_temp_18[0]  #112 (line in Coconut source)
+                _coconut_case_match_check_1 = True  #112 (line in Coconut source)
+        if _coconut_case_match_check_1:  #112 (line in Coconut source)
+            rest = _coconut_match_set_name_rest  #112 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #112 (line in Coconut source)
+            if (isinstance)(tree, Branch):  #112 (line in Coconut source)
+                return _coconut_tail_call_of(lookup)(rest, tree.children)  #112 (line in Coconut source)
+            return nothing  #112 (line in Coconut source)
+    return nothing  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupT)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupT)  #106 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #111 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #116 (line in Coconut source)
 
-@_coconut_tco  #111 (line in Coconut source)
-def lookup(key: Key, trees: PrefixMap[_coconut_typevar_A_10]) -> Maybe[_coconut_typevar_A_10]:  #111 (line in Coconut source)
+@_coconut_tco  #119 (line in Coconut source)
+def lookup(key: Key, trees: PrefixMap[_coconut_typevar_A_10]) -> Maybe[_coconut_typevar_A_10]:  #116 (line in Coconut source)
     """
     lookup :: Key -> PrefixMap a -> Maybe a
-    """  #114 (line in Coconut source)
-    if key.unKey[0] in trees:  #115 (line in Coconut source)
-        return _coconut_tail_call_of(lookupT)(key, trees[key.unKey[0]])  #115 (line in Coconut source)
-    return nothing  #115 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    if key.unKey[0] in trees:  #120 (line in Coconut source)
+        return _coconut_tail_call_of(lookupT)(key, trees[key.unKey[0]])  #120 (line in Coconut source)
+    return nothing  #120 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookup)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookup)  #116 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #118 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #123 (line in Coconut source)
 
-def fromList(items: _coconut.typing.Iterable[(_coconut.typing.Tuple[Key, _coconut_typevar_A_11])]) -> PrefixMap[_coconut_typevar_A_11]:  #118 (line in Coconut source)
+def fromList(items: _coconut.typing.Iterable[(_coconut.typing.Tuple[Key, _coconut_typevar_A_11])]) -> PrefixMap[_coconut_typevar_A_11]:  #123 (line in Coconut source)
     """
     fromList :: [(Key, a)] -> PrefixMap a
-    """  #121 (line in Coconut source)
-    return reduce(lambda trees, item: insert(item[0], item[1], trees), items, frozendict())  #122 (line in Coconut source)
+    """  #126 (line in Coconut source)
+    return reduce(lambda trees, item: insert(item[0], item[1], trees), items, frozendict())  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #123 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #125 (line in Coconut source)
-    _coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #125 (line in Coconut source)
-    def toListT(tree: PrefixTree[_coconut_typevar_A_12]) -> T.List[(_coconut.typing.Tuple[Key, _coconut_typevar_A_12])]:  #125 (line in Coconut source)
+if TYPE_CHECKING:  #130 (line in Coconut source)
+    _coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #130 (line in Coconut source)
+    def toListT(tree: PrefixTree[_coconut_typevar_A_12]) -> T.List[(_coconut.typing.Tuple[Key, _coconut_typevar_A_12])]:  #130 (line in Coconut source)
         """
     toListT :: PrefixTree a -> [(Key, a)]
-    """  #125 (line in Coconut source)
+    """  #130 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #125 (line in Coconut source)
-            if _coconut.isinstance(tree, Leaf) or _coconut.isinstance(tree, Branch):  #125 (line in Coconut source)
-                pass  #125 (line in Coconut source)
-            else:  #125 (line in Coconut source)
-                _coconut.match_must_be_total(tree)  #125 (line in Coconut source)
-        if _coconut.isinstance(tree, Leaf):  #130 (line in Coconut source)
-            _coconut_case_k_4 = tree.key  #130 (line in Coconut source)
-            _coconut_case_x_6 = tree.value  #130 (line in Coconut source)
-            return [(_coconut_case_k_4, _coconut_case_x_6),]  #130 (line in Coconut source)
-        if _coconut.isinstance(tree, Branch):  #131 (line in Coconut source)
-            prefix = tree.prefix  #131 (line in Coconut source)
-            own = tree.value  #131 (line in Coconut source)
-            children = tree.children  #131 (line in Coconut source)
-            return ([(prefix, own.x),] if (isinstance)(own, Just) else []) + [  #132 (line in Coconut source)
-                (prefix.__mappend__(k), x) for k, x in toList(children)]  #133 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #130 (line in Coconut source)
+            if _coconut.isinstance(tree, Leaf) or _coconut.isinstance(tree, Branch):  #130 (line in Coconut source)
+                pass  #130 (line in Coconut source)
+            else:  #130 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #130 (line in Coconut source)
+        if _coconut.isinstance(tree, Leaf):  #135 (line in Coconut source)
+            _coconut_case_k_4 = tree.key  #135 (line in Coconut source)
+            _coconut_case_x_6 = tree.value  #135 (line in Coconut source)
+            return [(_coconut_case_k_4, _coconut_case_x_6),]  #135 (line in Coconut source)
+        if _coconut.isinstance(tree, Branch):  #136 (line in Coconut source)
+            prefix = tree.prefix  #136 (line in Coconut source)
+            own = tree.value  #136 (line in Coconut source)
+            children = tree.children  #136 (line in Coconut source)
+            return ([(prefix, own.x),] if (isinstance)(own, Just) else []) + [  #137 (line in Coconut source)
+                (prefix.__mappend__(k), x) for k, x in toList(children)]  #138 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #125 (line in Coconut source)
-else:  #125 (line in Coconut source)
-    @_coconut_match_params('1 tree')  #125 (line in Coconut source)
-    def toListT(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #125 (line in Coconut source)
+        raise _coconut.NotImplementedError  #130 (line in Coconut source)
+else:  #130 (line in Coconut source)
+    @_coconut_match_params('1 tree')  #130 (line in Coconut source)
+    def toListT(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #130 (line in Coconut source)
         """
     toListT :: PrefixTree a -> [(Key, a)]
-    """  #125 (line in Coconut source)
+    """  #130 (line in Coconut source)
 
-        _coconut_match_check_3 = False  # type: _coconut.bool  #125 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #125 (line in Coconut source)
+        _coconut_match_check_3 = False  # type: _coconut.bool  #130 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #130 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #125 (line in Coconut source)
-        if not _coconut_match_check_3:  #130 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #130 (line in Coconut source)
-                _coconut_match_temp_19 = _coconut_match_args[0]  #130 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_19, Leaf):  #130 (line in Coconut source)
-                    _coconut_match_temp_20 = _coconut_match_temp_19 if _coconut_type(_coconut_match_temp_19) is Leaf and _coconut.len(_coconut_match_temp_19) == 2 else _coconut_match_data_fields(_coconut_match_temp_19, Leaf, 'Leaf', 2)  #130 (line in Coconut source)
-                    if _coconut_match_temp_20 is not None:  #130 (line in Coconut source)
-                        _coconut_match_set_name_k = _coconut_match_temp_20[0]  #130 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_20[1]  #130 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #130 (line in Coconut source)
-                            _coconut_match_check_3 = True  #130 (line in Coconut source)
-            if _coconut_match_check_3:  #130 (line in Coconut source)
-                k = _coconut_match_set_name_k  #130 (line in Coconut source)
-                x = _coconut_match_set_name_x  #130 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #130 (line in Coconut source)
+        if not _coconut_match_check_3:  #135 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #135 (line in Coconut source)
+                _coconut_match_temp_19 = _coconut_match_args[0]  #135 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_19, Leaf):  #135 (line in Coconut source)
+                    _coconut_match_temp_20 = _coconut_match_temp_19 if _coconut_type(_coconut_match_temp_19) is Leaf and _coconut.len(_coconut_match_temp_19) == 2 else _coconut_match_data_fields(_coconut_match_temp_19, Leaf, 'Leaf', 2)  #135 (line in Coconut source)
+                    if _coconut_match_temp_20 is not None:  #135 (line in Coconut source)
+                        _coconut_match_set_name_k = _coconut_match_temp_20[0]  #135 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_20[1]  #135 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #135 (line in Coconut source)
+                            _coconut_match_check_3 = True  #135 (line in Coconut source)
+            if _coconut_match_check_3:  #135 (line in Coconut source)
+                k = _coconut_match_set_name_k  #135 (line in Coconut source)
+                x = _coconut_match_set_name_x  #135 (line in Coconut source)
 
-                return [(k, x),]  #130 (line in Coconut source)
+                return [(k, x),]  #135 (line in Coconut source)
 
-        if not _coconut_match_check_3:  #131 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #131 (line in Coconut source)
-                _coconut_match_temp_21 = _coconut_match_args[0]  #131 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_21, Branch):  #131 (line in Coconut source)
-                    _coconut_match_temp_22 = _coconut_match_temp_21 if _coconut_type(_coconut_match_temp_21) is Branch and _coconut.len(_coconut_match_temp_21) == 3 else _coconut_match_data_fields(_coconut_match_temp_21, Branch, 'Branch', 3)  #131 (line in Coconut source)
-                    if _coconut_match_temp_22 is not None:  #131 (line in Coconut source)
-                        _coconut_match_set_name_prefix = _coconut_match_temp_22[0]  #131 (line in Coconut source)
-                        _coconut_match_set_name_own = _coconut_match_temp_22[1]  #131 (line in Coconut source)
-                        _coconut_match_set_name_children = _coconut_match_temp_22[2]  #131 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #131 (line in Coconut source)
-                            _coconut_match_check_3 = True  #131 (line in Coconut source)
-            if _coconut_match_check_3:  #131 (line in Coconut source)
-                prefix = _coconut_match_set_name_prefix  #131 (line in Coconut source)
-                own = _coconut_match_set_name_own  #131 (line in Coconut source)
-                children = _coconut_match_set_name_children  #131 (line in Coconut source)
+        if not _coconut_match_check_3:  #136 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #136 (line in Coconut source)
+                _coconut_match_temp_21 = _coconut_match_args[0]  #136 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_21, Branch):  #136 (line in Coconut source)
+                    _coconut_match_temp_22 = _coconut_match_temp_21 if _coconut_type(_coconut_match_temp_21) is Branch and _coconut.len(_coconut_match_temp_21) == 3 else _coconut_match_data_fields(_coconut_match_temp_21, Branch, 'Branch', 3)  #136 (line in Coconut source)
+                    if _coconut_match_temp_22 is not None:  #136 (line in Coconut source)
+                        _coconut_match_set_name_prefix = _coconut_match_temp_22[0]  #136 (line in Coconut source)
+                        _coconut_match_set_name_own = _coconut_match_temp_22[1]  #136 (line in Coconut source)
+                        _coconut_match_set_name_children = _coconut_match_temp_22[2]  #136 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #136 (line in Coconut source)
+                            _coconut_match_check_3 = True  #136 (line in Coconut source)
+            if _coconut_match_check_3:  #136 (line in Coconut source)
+                prefix = _coconut_match_set_name_prefix  #136 (line in Coconut source)
+                own = _coconut_match_set_name_own  #136 (line in Coconut source)
+                children = _coconut_match_set_name_children  #136 (line in Coconut source)
 
-                return ([(prefix, own.x),] if (isinstance)(own, Just) else []) + [  #132 (line in Coconut source)
-                    (prefix.__mappend__(k), x) for k, x in toList(children)]  #133 (line in Coconut source)
-
-
-
-        if _coconut_match_check_3 is False:  #125 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def toListT[A]:', _coconut_match_args, _coconut_match_kwargs)  #125 (line in Coconut source)
+                return ([(prefix, own.x),] if (isinstance)(own, Just) else []) + [  #137 (line in Coconut source)
+                    (prefix.__mappend__(k), x) for k, x in toList(children)]  #138 (line in Coconut source)
 
 
 
+        if _coconut_match_check_3 is False:  #130 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def toListT[A]', _coconut_match_args, _coconut_match_kwargs)  #130 (line in Coconut source)
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #137 (line in Coconut source)
 
-def toList(trees: PrefixMap[_coconut_typevar_A_13]) -> T.List[(_coconut.typing.Tuple[Key, _coconut_typevar_A_13])]:  #137 (line in Coconut source)
+
+
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #142 (line in Coconut source)
+
+def toList(trees: PrefixMap[_coconut_typevar_A_13]) -> T.List[(_coconut.typing.Tuple[Key, _coconut_typevar_A_13])]:  #142 (line in Coconut source)
     """
     toList :: PrefixMap a -> [(Key, a)]
-    """  #140 (line in Coconut source)
-    return [item for tree in trees.values() for item in toListT(tree)]  #141 (line in Coconut source)
+    """  #145 (line in Coconut source)
+    return [item for tree in trees.values() for item in toListT(tree)]  #146 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #142 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #144 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #144 (line in Coconut source)
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #149 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #149 (line in Coconut source)
 
-@_coconut_tco  #144 (line in Coconut source)
-def differenceWith(  #144 (line in Coconut source)
-    func: _coconut.typing.Callable[[_coconut_typevar_A_14, _coconut_typevar_B_0], Maybe[_coconut_typevar_A_14]],  #145 (line in Coconut source)
-    xs: PrefixMap[_coconut_typevar_A_14],  #146 (line in Coconut source)
-    ys: PrefixMap[_coconut_typevar_B_0]  #147 (line in Coconut source)
-    ) -> PrefixMap[_coconut_typevar_A_14]:  #148 (line in Coconut source)
+@_coconut_tco  #157 (line in Coconut source)
+def differenceWith(  #149 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_A_14, _coconut_typevar_B_0], Maybe[_coconut_typevar_A_14]],  #150 (line in Coconut source)
+    xs: PrefixMap[_coconut_typevar_A_14],  #151 (line in Coconut source)
+    ys: PrefixMap[_coconut_typevar_B_0]  #152 (line in Coconut source)
+    ) -> PrefixMap[_coconut_typevar_A_14]:  #153 (line in Coconut source)
     """
     differenceWith :: (a -> b -> Maybe a) -> PrefixMap a -> PrefixMap b -> PrefixMap a
     -- what's in both is as func says, or nowhere if that's Nothing
-    """  #152 (line in Coconut source)
-    return _coconut_tail_call_of(fromList)(  #153 (line in Coconut source)
-        ((k, kept.x) for k,  #154 (line in Coconut source)
-        kept in ((k, (_maybe_with)(func, x, lookup(k, ys))) for k, x in toList(xs))  #155 (line in Coconut source)
-        if (isinstance)(kept, Just)))  #156 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)(  #158 (line in Coconut source)
+        ((k, kept.x) for k,  #159 (line in Coconut source)
+        kept in ((k, (_maybe_with)(func, x, lookup(k, ys))) for k, x in toList(xs))  #160 (line in Coconut source)
+        if (isinstance)(kept, Just)))  #161 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(differenceWith)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(differenceWith)  #149 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #160 (line in Coconut source)
-    _coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #160 (line in Coconut source)
-    _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #160 (line in Coconut source)
-    @_coconut_tco  #160 (line in Coconut source)
-    def _maybe_with(func: _coconut.typing.Callable[[_coconut_typevar_A_15, _coconut_typevar_B_1], Maybe[_coconut_typevar_A_15]], x: _coconut_typevar_A_15, y: Maybe[_coconut_typevar_B_1]) -> Maybe[_coconut_typevar_A_15]:  #160 (line in Coconut source)
+if TYPE_CHECKING:  #165 (line in Coconut source)
+    _coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #165 (line in Coconut source)
+    _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #165 (line in Coconut source)
+    @_coconut_tco  #165 (line in Coconut source)
+    def _maybe_with(func: _coconut.typing.Callable[[_coconut_typevar_A_15, _coconut_typevar_B_1], Maybe[_coconut_typevar_A_15]], x: _coconut_typevar_A_15, y: Maybe[_coconut_typevar_B_1]) -> Maybe[_coconut_typevar_A_15]:  #165 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #160 (line in Coconut source)
-            if _coconut.isinstance(y, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(y, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #160 (line in Coconut source)
-                pass  #160 (line in Coconut source)
-            else:  #160 (line in Coconut source)
-                _coconut.match_must_be_total(y)  #160 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #162 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #163 (line in Coconut source)
-        if _coconut.isinstance(y, Just):  #162 (line in Coconut source)
-            _coconut_case_y_0 = _coconut.fields_of(Just)(y)[0]  #162 (line in Coconut source)
-            return func(x, _coconut_case_y_0)  #162 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #163 (line in Coconut source)
-        if _coconut.is_instance(y, _coconut_case_instance_0):  #163 (line in Coconut source)
-            return Just(x)  #163 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #160 (line in Coconut source)
-else:  #160 (line in Coconut source)
-    @_coconut_tco  #160 (line in Coconut source)
-    @_coconut_match_params('3 func, x, y')  #161 (line in Coconut source)
-    def _maybe_with(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #160 (line in Coconut source)
-
-        _coconut_match_check_4 = False  # type: _coconut.bool  #160 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #160 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #160 (line in Coconut source)
-        if not _coconut_match_check_4:  #162 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("func" not in _coconut_match_kwargs) and ("x" not in _coconut_match_kwargs):  #162 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_args[0]  #162 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_args[1]  #162 (line in Coconut source)
-                _coconut_match_temp_23 = _coconut_match_args[2]  #162 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_23, Just):  #162 (line in Coconut source)
-                    _coconut_match_temp_24 = _coconut_match_fields(_coconut_match_temp_23, Just, 'Just', 1)  # type: _coconut_matched_fields  #162 (line in Coconut source)
-                    if _coconut_match_temp_24 is not None:  #162 (line in Coconut source)
-                        _coconut_match_set_name_y = _coconut_match_temp_24[0]  #162 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #162 (line in Coconut source)
-                            _coconut_match_check_4 = True  #162 (line in Coconut source)
-            if _coconut_match_check_4:  #162 (line in Coconut source)
-                func = _coconut_match_set_name_func  #162 (line in Coconut source)
-                x = _coconut_match_set_name_x  #162 (line in Coconut source)
-                y = _coconut_match_set_name_y  #162 (line in Coconut source)
-
-                return _coconut_tail_call_of(func)(x, y)  #162 (line in Coconut source)
-
-        if not _coconut_match_check_4:  #163 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("x" not in _coconut_match_kwargs):  #163 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_args[1]  #163 (line in Coconut source)
-                _coconut_match_temp_25 = _coconut_match_args[2]  #163 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_25, Nothing):  #163 (line in Coconut source)
-                    _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #163 (line in Coconut source)
-                    if _coconut_match_temp_26 is not None:  #163 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #163 (line in Coconut source)
-                            _coconut_match_check_4 = True  #163 (line in Coconut source)
-            if _coconut_match_check_4:  #163 (line in Coconut source)
-                x = _coconut_match_set_name_x  #163 (line in Coconut source)
-
-                return _coconut_tail_call_of(Just)(x)  #163 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #165 (line in Coconut source)
+            if _coconut.isinstance(y, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(y, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #165 (line in Coconut source)
+                pass  #165 (line in Coconut source)
+            else:  #165 (line in Coconut source)
+                _coconut.match_must_be_total(y)  #165 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #167 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #168 (line in Coconut source)
+        if _coconut.isinstance(y, Just):  #167 (line in Coconut source)
+            _coconut_case_y_0 = _coconut.fields_of(Just)(y)[0]  #167 (line in Coconut source)
+            return func(x, _coconut_case_y_0)  #167 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #168 (line in Coconut source)
+        if _coconut.is_instance(y, _coconut_case_instance_0):  #168 (line in Coconut source)
+            return Just(x)  #168 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #165 (line in Coconut source)
+else:  #165 (line in Coconut source)
+    @_coconut_tco  #165 (line in Coconut source)
+    @_coconut_match_params('3 func, x, y')  #165 (line in Coconut source)
+    def _maybe_with(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #165 (line in Coconut source)
 
-        if _coconut_match_check_4 is False:  #160 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _maybe_with[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #160 (line in Coconut source)
+        _coconut_match_check_4 = False  # type: _coconut.bool  #165 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #165 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #165 (line in Coconut source)
+        if not _coconut_match_check_4:  #167 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("func" not in _coconut_match_kwargs) and ("x" not in _coconut_match_kwargs):  #167 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_args[0]  #167 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_args[1]  #167 (line in Coconut source)
+                _coconut_match_temp_23 = _coconut_match_args[2]  #167 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_23, Just):  #167 (line in Coconut source)
+                    _coconut_match_temp_24 = _coconut_match_fields(_coconut_match_temp_23, Just, 'Just', 1)  # type: _coconut_matched_fields  #167 (line in Coconut source)
+                    if _coconut_match_temp_24 is not None:  #167 (line in Coconut source)
+                        _coconut_match_set_name_y = _coconut_match_temp_24[0]  #167 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #167 (line in Coconut source)
+                            _coconut_match_check_4 = True  #167 (line in Coconut source)
+            if _coconut_match_check_4:  #167 (line in Coconut source)
+                func = _coconut_match_set_name_func  #167 (line in Coconut source)
+                x = _coconut_match_set_name_x  #167 (line in Coconut source)
+                y = _coconut_match_set_name_y  #167 (line in Coconut source)
+
+                return _coconut_tail_call_of(func)(x, y)  #167 (line in Coconut source)
+
+        if not _coconut_match_check_4:  #168 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("x" not in _coconut_match_kwargs):  #168 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_args[1]  #168 (line in Coconut source)
+                _coconut_match_temp_25 = _coconut_match_args[2]  #168 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_25, Nothing):  #168 (line in Coconut source)
+                    _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #168 (line in Coconut source)
+                    if _coconut_match_temp_26 is not None:  #168 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #168 (line in Coconut source)
+                            _coconut_match_check_4 = True  #168 (line in Coconut source)
+            if _coconut_match_check_4:  #168 (line in Coconut source)
+                x = _coconut_match_set_name_x  #168 (line in Coconut source)
+
+                return _coconut_tail_call_of(Just)(x)  #168 (line in Coconut source)
 
 
 
+        if _coconut_match_check_4 is False:  #165 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _maybe_with[A, B]', _coconut_match_args, _coconut_match_kwargs)  #165 (line in Coconut source)
 
-_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #166 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #166 (line in Coconut source)
 
-def differenceWithT(  #166 (line in Coconut source)
-    func: _coconut.typing.Callable[[_coconut_typevar_A_16, _coconut_typevar_B_2], Maybe[_coconut_typevar_A_16]],  #167 (line in Coconut source)
-    xs: PrefixTree[_coconut_typevar_A_16],  #168 (line in Coconut source)
-    ys: PrefixTree[_coconut_typevar_B_2]  #169 (line in Coconut source)
-    ) -> Maybe[PrefixTree[_coconut_typevar_A_16]]:  #170 (line in Coconut source)
+
+
+_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #171 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #171 (line in Coconut source)
+
+def differenceWithT(  #171 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_A_16, _coconut_typevar_B_2], Maybe[_coconut_typevar_A_16]],  #172 (line in Coconut source)
+    xs: PrefixTree[_coconut_typevar_A_16],  #173 (line in Coconut source)
+    ys: PrefixTree[_coconut_typevar_B_2]  #174 (line in Coconut source)
+    ) -> Maybe[PrefixTree[_coconut_typevar_A_16]]:  #175 (line in Coconut source)
     """
     differenceWithT :: (a -> b -> Maybe a) -> PrefixTree a -> PrefixTree b -> Maybe (PrefixTree a)
-    """  #173 (line in Coconut source)
-    _coconut_where_left_0 = differenceWith(func, _by_first(xs), _by_first(ys))  #175 (line in Coconut source)
+    """  #178 (line in Coconut source)
+    _coconut_where_left_0 = differenceWith(func, _by_first(xs), _by_first(ys))  #180 (line in Coconut source)
 
 
-    return next(map(Just, _coconut_where_left_0.values()), nothing)  #174 (line in Coconut source)
+    return next(map(Just, _coconut_where_left_0.values()), nothing)  #179 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(differenceWithT)  #166 (line in Coconut source)
-
-
-_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #178 (line in Coconut source)
-
-@_coconut_tco  #178 (line in Coconut source)
-def _by_first(tree: PrefixTree[_coconut_typevar_A_17]) -> PrefixMap[_coconut_typevar_A_17]:  #178 (line in Coconut source)
-    return _coconut_tail_call_of(frozendict)(  #178 (line in Coconut source)
-        {_own(tree)[0].unKey[0]: tree})  #179 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(differenceWithT)  #171 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_by_first)  #178 (line in Coconut source)
+_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #183 (line in Coconut source)
+
+@_coconut_tco  #183 (line in Coconut source)
+def _by_first(tree: PrefixTree[_coconut_typevar_A_17]) -> PrefixMap[_coconut_typevar_A_17]:  #183 (line in Coconut source)
+    return _coconut_tail_call_of(frozendict)(  #183 (line in Coconut source)
+        {_own(tree)[0].unKey[0]: tree})  #184 (line in Coconut source)
 
 
-__all__ = [  #183 (line in Coconut source)
-    "PrefixTree",  #184 (line in Coconut source)
-    "singleT",  #185 (line in Coconut source)
-    "single",  #186 (line in Coconut source)
-    "addPrefixT",  #187 (line in Coconut source)
-    "insertT",  #188 (line in Coconut source)
-    "insert",  #189 (line in Coconut source)
-    "lookupT",  #190 (line in Coconut source)
-    "lookup",  #191 (line in Coconut source)
-    "fromList",  #192 (line in Coconut source)
-    "toListT",  #193 (line in Coconut source)
-    "toList",  #194 (line in Coconut source)
-    "differenceWith",  #195 (line in Coconut source)
-    "differenceWithT",  #196 (line in Coconut source)
-    "PrefixMap",  #197 (line in Coconut source)
-    "Leaf",  #198 (line in Coconut source)
-    "Branch"]  #199 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_by_first)  #183 (line in Coconut source)
+
+
+__all__ = [  #188 (line in Coconut source)
+    "PrefixTree",  #189 (line in Coconut source)
+    "singleT",  #190 (line in Coconut source)
+    "single",  #191 (line in Coconut source)
+    "addPrefixT",  #192 (line in Coconut source)
+    "insertT",  #193 (line in Coconut source)
+    "insert",  #194 (line in Coconut source)
+    "lookupT",  #195 (line in Coconut source)
+    "lookup",  #196 (line in Coconut source)
+    "fromList",  #197 (line in Coconut source)
+    "toListT",  #198 (line in Coconut source)
+    "toList",  #199 (line in Coconut source)
+    "differenceWith",  #200 (line in Coconut source)
+    "differenceWithT",  #201 (line in Coconut source)
+    "PrefixMap",  #202 (line in Coconut source)
+    "Leaf",  #203 (line in Coconut source)
+    "Branch"]  #204 (line in Coconut source)

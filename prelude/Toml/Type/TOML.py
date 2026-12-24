@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5129ae89
+# __coconut_hash__ = 0x5c733138
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Toml/Type/TOML.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -52,7 +52,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -230,25 +230,23 @@ def byFirstPiece(ps: _coconut.typing.Iterable[Part]) -> T.Mapping[str, T.List[Pa
     else:  #84 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #84 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #84 (line in Coconut source)
-            _coconut_match_check_0 = False  #84 (line in Coconut source)
             if TYPE_CHECKING:  #84 (line in Coconut source)
                 _coconut_match_set_name_pieces = _coconut_sentinel  #84 (line in Coconut source)
                 pieces = _coconut_sentinel  #84 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #85 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #84 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #84 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #84 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #84 (line in Coconut source)
-                    _coconut_match_set_name_pieces = _coconut_match_temp_0[0]  #84 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #84 (line in Coconut source)
-                        _coconut_match_check_0 = True  #84 (line in Coconut source)
-            if _coconut_match_check_0:  #84 (line in Coconut source)
-                pieces = _coconut_match_set_name_pieces  #84 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #84 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((pieces, _)) => pieces[0]), ?, (def ((pieces, x)) => (pieces[1:], x))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #84 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #84 (line in Coconut source)
-                raise _coconut_FunctionMatchError('(def ((pieces, _)) => pieces[0]), ?, (def ((pieces, x)) => (pieces[1:], x))', _coconut_match_args, _coconut_match_kwargs)  #84 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #84 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((pieces, _))', _coconut_match_args, _coconut_match_kwargs)  #84 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #84 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #84 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((pieces, _))', _coconut_match_args, _coconut_match_kwargs)  #84 (line in Coconut source)
+            _coconut_match_set_name_pieces = _coconut_match_temp_0[0]  #84 (line in Coconut source)
+            if _coconut_match_kwargs:  #84 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((pieces, _))', _coconut_match_args, _coconut_match_kwargs)  #84 (line in Coconut source)
+            pieces = _coconut_match_set_name_pieces  #84 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #84 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((pieces, _))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #84 (line in Coconut source)
             return pieces[0]  #85 (line in Coconut source)
 
     if TYPE_CHECKING:  #84 (line in Coconut source)
@@ -256,7 +254,6 @@ def byFirstPiece(ps: _coconut.typing.Iterable[Part]) -> T.Mapping[str, T.List[Pa
     else:  #84 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #84 (line in Coconut source)
         def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #84 (line in Coconut source)
-            _coconut_match_check_1 = False  #84 (line in Coconut source)
             if TYPE_CHECKING:  #84 (line in Coconut source)
                 _coconut_match_set_name_pieces = _coconut_sentinel  #84 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_sentinel  #84 (line in Coconut source)
@@ -265,20 +262,19 @@ def byFirstPiece(ps: _coconut.typing.Iterable[Part]) -> T.Mapping[str, T.List[Pa
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #85 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #84 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #84 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0]  #84 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #84 (line in Coconut source)
-                    _coconut_match_set_name_pieces = _coconut_match_temp_1[0]  #84 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_1[1]  #84 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #84 (line in Coconut source)
-                        _coconut_match_check_1 = True  #84 (line in Coconut source)
-            if _coconut_match_check_1:  #84 (line in Coconut source)
-                pieces = _coconut_match_set_name_pieces  #84 (line in Coconut source)
-                x = _coconut_match_set_name_x  #84 (line in Coconut source)
-            if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #84 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((pieces, _)) => pieces[0]), ?, (def ((pieces, x)) => (pieces[1:], x))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #84 (line in Coconut source)
-            if _coconut_match_check_1 is False:  #84 (line in Coconut source)
-                raise _coconut_FunctionMatchError('(def ((pieces, _)) => pieces[0]), ?, (def ((pieces, x)) => (pieces[1:], x))', _coconut_match_args, _coconut_match_kwargs)  #84 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #84 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((pieces, x))', _coconut_match_args, _coconut_match_kwargs)  #84 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_args[0]  #84 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2)):  #84 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((pieces, x))', _coconut_match_args, _coconut_match_kwargs)  #84 (line in Coconut source)
+            _coconut_match_set_name_pieces = _coconut_match_temp_1[0]  #84 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_match_temp_1[1]  #84 (line in Coconut source)
+            if _coconut_match_kwargs:  #84 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((pieces, x))', _coconut_match_args, _coconut_match_kwargs)  #84 (line in Coconut source)
+            pieces = _coconut_match_set_name_pieces  #84 (line in Coconut source)
+            x = _coconut_match_set_name_x  #84 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #84 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((pieces, x))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #84 (line in Coconut source)
             return (pieces[1:], x)  #85 (line in Coconut source)
 
     return _coconut_tail_call_of((_coconut_complex_partial(collectby, {0:  #84 (line in Coconut source)
@@ -302,71 +298,77 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(nested)  #89 (line in Coconut s
 
 
 def _nested(ps: _coconut.typing.Iterable[Part]) -> TOML:  #97 (line in Coconut source)
-    _coconut_where_groups_0 = byFirstPiece(ps)  #105 (line in Coconut source)
-    _coconut_where_leaves_0 = {  #106 (line in Coconut source)
-        piece: x  #107 (line in Coconut source)
-        for piece, xs in _coconut_where_groups_0.items()  #108 (line in Coconut source)
-        for pieces, x in xs  #109 (line in Coconut source)
-        if not pieces and not (isinstance)(x, TOML)}  #110 (line in Coconut source)
+    _coconut_where_groups_0 = byFirstPiece(ps)  #115 (line in Coconut source)
+    _coconut_where_leaves_0 = {  #116 (line in Coconut source)
+        piece: x  #117 (line in Coconut source)
+        for piece, xs in _coconut_where_groups_0.items()  #118 (line in Coconut source)
+        for pieces, x in xs  #119 (line in Coconut source)
+        if not pieces and not (isinstance)(x, TOML)}  #120 (line in Coconut source)
 
 
     return TOML(  #98 (line in Coconut source)
-        frozendict({Key((piece,)): x for piece, x in _coconut_where_leaves_0.items() if (isinstance)(x, Value)}),  #99 (line in Coconut source)
-        frozendict({piece: Leaf(Key((piece,)), _nested(xs)) for piece, xs in _coconut_where_groups_0.items() if piece not in _coconut_where_leaves_0}),  #100 (line in Coconut source)
-        frozendict({  #101 (line in Coconut source)
-            Key((piece,)): tuple(map(nested, x)) for piece, x in _coconut_where_leaves_0.items() if not (isinstance)(x, Value)}))  #102 (line in Coconut source)
+        frozendict(  #99 (line in Coconut source)
+            {Key((piece,)): x for piece, x in _coconut_where_leaves_0.items() if (isinstance)(x, Value)}),  #100 (line in Coconut source)
+        frozendict({  #102 (line in Coconut source)
+                piece: Leaf(Key((piece,)), _nested(xs))  #104 (line in Coconut source)
+                for piece, xs in _coconut_where_groups_0.items()  #105 (line in Coconut source)
+                if piece not in _coconut_where_leaves_0}),  #106 (line in Coconut source)
+        frozendict({  #109 (line in Coconut source)
+            Key((piece,)): tuple(map(nested, x))  #110 (line in Coconut source)
+            for piece, x in _coconut_where_leaves_0.items()  #111 (line in Coconut source)
+            if not (isinstance)(x, Value)}))  #112 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nested)  #97 (line in Coconut source)
 
 
-def tomlDiff(toml1: TOML, toml2: TOML) -> TOML:  #114 (line in Coconut source)
+def tomlDiff(toml1: TOML, toml2: TOML) -> TOML:  #124 (line in Coconut source)
     """
     tomlDiff :: TOML -> TOML -> TOML
     -- what's in the first but not the second, by the names of things
-    """  #118 (line in Coconut source)
-    return TOML(  #119 (line in Coconut source)
-        frozendict(  #120 (line in Coconut source)
-            {k: v for k, v in toml1.tomlPairs.items() if k not in toml2.tomlPairs}),  #121 (line in Coconut source)
-        differenceWith(_table_diff, toml1.tomlTables, toml2.tomlTables),  #123 (line in Coconut source)
-        frozendict({  #124 (line in Coconut source)
-            k: left  #125 (line in Coconut source)
-            for k, tables in toml1.tomlTableArrays.items()  #126 (line in Coconut source)
-            for left in (_tables_diff(tables, toml2.tomlTableArrays.get(k, ())),)  #127 (line in Coconut source)
-            if left}))  #128 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return TOML(  #129 (line in Coconut source)
+        frozendict(  #130 (line in Coconut source)
+            {k: v for k, v in toml1.tomlPairs.items() if k not in toml2.tomlPairs}),  #131 (line in Coconut source)
+        differenceWith(_table_diff, toml1.tomlTables, toml2.tomlTables),  #133 (line in Coconut source)
+        frozendict({  #134 (line in Coconut source)
+            k: left  #135 (line in Coconut source)
+            for k, tables in toml1.tomlTableArrays.items()  #136 (line in Coconut source)
+            for left in (_tables_diff(tables, toml2.tomlTableArrays.get(k, ())),)  #137 (line in Coconut source)
+            if left}))  #138 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tomlDiff)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tomlDiff)  #124 (line in Coconut source)
 
 
-@_coconut_tco  #133 (line in Coconut source)
-def _table_diff(toml1: TOML, toml2: TOML) -> Maybe[TOML]:  #133 (line in Coconut source)
-    _coconut_where_diff_0 = tomlDiff(toml1, toml2)  #135 (line in Coconut source)
+@_coconut_tco  #143 (line in Coconut source)
+def _table_diff(toml1: TOML, toml2: TOML) -> Maybe[TOML]:  #143 (line in Coconut source)
+    _coconut_where_diff_0 = tomlDiff(toml1, toml2)  #145 (line in Coconut source)
 
 
-    if _coconut_where_diff_0 != TOML():  #134 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(_coconut_where_diff_0)  #134 (line in Coconut source)
-    return nothing  #134 (line in Coconut source)
+    if _coconut_where_diff_0 != TOML():  #144 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(_coconut_where_diff_0)  #144 (line in Coconut source)
+    return nothing  #144 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_table_diff)  #133 (line in Coconut source)
-
-
-def _tables_diff(  #138 (line in Coconut source)
-    tables1: T.Tuple[TOML, ...],  #139 (line in Coconut source)
-    tables2: T.Tuple[TOML, ...]  #140 (line in Coconut source)
-    ) -> T.Tuple[TOML, ...]:  #141 (line in Coconut source)
-    return (  #142 (line in Coconut source)
-        *(diff for diff in starmap(tomlDiff, zip(tables1, tables2)) if diff != TOML()),  #143 (line in Coconut source)
-        *tables1[len(tables2):])  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_table_diff)  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tables_diff)  #138 (line in Coconut source)
+def _tables_diff(  #148 (line in Coconut source)
+    tables1: T.Tuple[TOML, ...],  #149 (line in Coconut source)
+    tables2: T.Tuple[TOML, ...]  #150 (line in Coconut source)
+    ) -> T.Tuple[TOML, ...]:  #151 (line in Coconut source)
+    return (  #152 (line in Coconut source)
+        *(diff for diff in starmap(tomlDiff, zip(tables1, tables2)) if diff != TOML()),  #153 (line in Coconut source)
+        *tables1[len(tables2):])  #154 (line in Coconut source)
 
 
-__all__ = [  #148 (line in Coconut source)
-    "TOML",  #149 (line in Coconut source)
-    "insertKeyVal",  #150 (line in Coconut source)
-    "insertKeyAnyVal",  #151 (line in Coconut source)
-    "insertTable",  #152 (line in Coconut source)
-    "insertTableArrays",  #153 (line in Coconut source)
-    "nested",  #154 (line in Coconut source)
-    "tomlDiff"]  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tables_diff)  #148 (line in Coconut source)
+
+
+__all__ = [  #158 (line in Coconut source)
+    "TOML",  #159 (line in Coconut source)
+    "insertKeyVal",  #160 (line in Coconut source)
+    "insertKeyAnyVal",  #161 (line in Coconut source)
+    "insertTable",  #162 (line in Coconut source)
+    "insertTableArrays",  #163 (line in Coconut source)
+    "nested",  #164 (line in Coconut source)
+    "tomlDiff"]  #165 (line in Coconut source)

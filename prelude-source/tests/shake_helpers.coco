@@ -63,7 +63,11 @@ def logged() -> str:
     return text
 
 
-def attempt(rules: Rules[T.Any], *args: str, opts: ShakeOptions = shakeOptions) -> (BaseException?; T.List[str]):
+def attempt(
+    rules: Rules[T.Any],
+    *args: str,
+    opts: ShakeOptions = shakeOptions,
+) -> (BaseException?; T.List[str]):
     """What a build program with these arguments raises, and its messages."""
     messages: T.List[str] = []
     quiet = opts._replace(shakeOutput=((_, msg) => IO(() => messages.append(msg) ?? ())))

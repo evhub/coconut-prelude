@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9dcca3fd
+# __coconut_hash__ = 0xf827cb80
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/tests/test_uniplate.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -50,7 +50,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -545,123 +545,126 @@ def test_effects() -> None:  #157 (line in Coconut source)
 
 
     @_coconut_tco  #162 (line in Coconut source)
-    def seen(action: IO[T.Any]) -> T.Any:  #162 (line in Coconut source)
-        return _coconut_tail_call_of(unIO)((bind)((bind)(action, (lambda _: readIORef(ref))), (lambda xs:  #162 (line in Coconut source)
-            ((fmap)(lambda _: list(xs), modifyIORef(ref, const(())))))))  #163 (line in Coconut source)
+    def seen(  #162 (line in Coconut source)
+        action: IO[T.Any]  #163 (line in Coconut source)
+        ) -> T.Any:  #164 (line in Coconut source)
+        return _coconut_tail_call_of(unIO)((bind)((bind)(action, (lambda _: readIORef(ref))), (lambda xs:  #164 (line in Coconut source)
+            ((fmap)(lambda _: list(xs), modifyIORef(ref, const(())))))))  #165 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(seen, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #162 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(seen, None,  #162 (line in Coconut source)
+        lambda: {"IO": lambda: IO, "T": lambda: T})  #163 (line in Coconut source)
 
 
-    assert seen(transformBiM(int, visit, _stmt)) == [1, 2, 3]  #166 (line in Coconut source)
-    assert seen(transformM(visit, Neg(Val(1)))) == [Val(1), Neg(Val(1))]  #167 (line in Coconut source)
-    assert seen(descendM(visit, _expr)) == children(_expr)  #168 (line in Coconut source)
-    assert seen(descendBiM(Expr, visit, _stmt)) == childrenBi(Expr, _stmt)  #169 (line in Coconut source)
-    simplest = Neg(Neg(Add(Val(1), Neg(Val(1)))))  #170 (line in Coconut source)
-    assert unIO(rewriteM(_coconut_base_compose(_simplify, (IO.__pure__, 0, False)), simplest)) == Val(0)  #171 (line in Coconut source)
-    assert (  #172 (line in Coconut source)
-        unIO(rewriteBiM(Expr, _coconut_base_compose(_simplify, (IO.__pure__, 0, False)), Assign("a", simplest)))  #173 (line in Coconut source)
-        == Assign("a", Val(0)))  #174 (line in Coconut source)
+    assert seen(transformBiM(int, visit, _stmt)) == [1, 2, 3]  #168 (line in Coconut source)
+    assert seen(transformM(visit, Neg(Val(1)))) == [Val(1), Neg(Val(1))]  #169 (line in Coconut source)
+    assert seen(descendM(visit, _expr)) == children(_expr)  #170 (line in Coconut source)
+    assert seen(descendBiM(Expr, visit, _stmt)) == childrenBi(Expr, _stmt)  #171 (line in Coconut source)
+    simplest = Neg(Neg(Add(Val(1), Neg(Val(1)))))  #172 (line in Coconut source)
+    assert unIO(rewriteM(_coconut_base_compose(_simplify, (IO.__pure__, 0, False)), simplest)) == Val(0)  #173 (line in Coconut source)
+    assert (  #174 (line in Coconut source)
+        unIO(rewriteBiM(Expr, _coconut_base_compose(_simplify, (IO.__pure__, 0, False)), Assign("a", simplest)))  #175 (line in Coconut source)
+        == Assign("a", Val(0)))  #176 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_effects)  #157 (line in Coconut source)
 
 
-def test_transformBis() -> None:  #178 (line in Coconut source)
-    groups = [  #179 (line in Coconut source)
-        [transformer(int, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), transformer(str, ((lambda _coconut_obj: _coconut_obj.upper()) if TYPE_CHECKING else _coconut.operator.methodcaller("upper")))], [transformer(int, (_coconut_complex_partial(_coconut.operator.mul, {1: 10}, 2, ()))),]]  #180 (line in Coconut source)
-    assert transformBis(groups, Assign("a", Add(Val(1), Var("b")))) == Assign(  #182 (line in Coconut source)
-        "A", Add(Val(11), Var("B")))  #183 (line in Coconut source)
-    assert transformBis([], _stmt) == _stmt  #185 (line in Coconut source)
+def test_transformBis() -> None:  #180 (line in Coconut source)
+    groups = [  #181 (line in Coconut source)
+        [transformer(int, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), transformer(str, ((lambda _coconut_obj: _coconut_obj.upper()) if TYPE_CHECKING else _coconut.operator.methodcaller("upper")))], [transformer(int, (_coconut_complex_partial(_coconut.operator.mul, {1: 10}, 2, ()))),]]  #182 (line in Coconut source)
+    assert transformBis(groups, Assign("a", Add(Val(1), Var("b")))) == Assign(  #184 (line in Coconut source)
+        "A", Add(Val(11), Var("B")))  #185 (line in Coconut source)
+    assert transformBis([], _stmt) == _stmt  #187 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_transformBis)  #178 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_transformBis)  #180 (line in Coconut source)
 
 
-def test_deep() -> None:  #188 (line in Coconut source)
-    deep: Expr = reduce(lambda e, _: Neg(e), range(5000), Val(1))  #189 (line in Coconut source)
-    assert ((universe)(transform(_increment, deep)))[-1] == Val(2)  #190 (line in Coconut source)
+def test_deep() -> None:  #190 (line in Coconut source)
+    deep: Expr = reduce(lambda e, _: Neg(e), range(5000), Val(1))  #191 (line in Coconut source)
+    assert ((universe)(transform(_increment, deep)))[-1] == Val(2)  #192 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_deep)  #188 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_deep)  #190 (line in Coconut source)
 
 
-def test_zipper() -> None:  #193 (line in Coconut source)
-    @do  #194 (line in Coconut source)
-    async def moved() -> Maybe[Zipper[Expr, Expr]]:  #195 (line in Coconut source)
-        neg = await down(zipper(_expr))  #196 (line in Coconut source)
-        add = await right(neg)  #197 (line in Coconut source)
-        x = await down(add)  #198 (line in Coconut source)
-        two = await right(x)  #199 (line in Coconut source)
-        assert [hole(z) for z in (neg, add, x, two)] == [  #200 (line in Coconut source)
-            Neg(Val(1)), Add(Var("x"), Val(2)), Var("x"), Val(2)]  #201 (line in Coconut source)
-        assert (  #203 (line in Coconut source)
-            left(two) == Just(x)  #204 (line in Coconut source)
-            and up(x) == Just(add)  #205 (line in Coconut source)
-            and left(neg) == right(two) == down(two) == nothing)  #206 (line in Coconut source)
-        back = await up(replaceHole(Val(9), two))  #208 (line in Coconut source)
-        assert hole(back) == Add(Var("x"), Val(9))  #209 (line in Coconut source)
-        return Just(back)  #210 (line in Coconut source)
+def test_zipper() -> None:  #195 (line in Coconut source)
+    @do  #196 (line in Coconut source)
+    async def moved() -> Maybe[Zipper[Expr, Expr]]:  #197 (line in Coconut source)
+        neg = await down(zipper(_expr))  #198 (line in Coconut source)
+        add = await right(neg)  #199 (line in Coconut source)
+        x = await down(add)  #200 (line in Coconut source)
+        two = await right(x)  #201 (line in Coconut source)
+        assert [hole(z) for z in (neg, add, x, two)] == [  #202 (line in Coconut source)
+            Neg(Val(1)), Add(Var("x"), Val(2)), Var("x"), Val(2)]  #203 (line in Coconut source)
+        assert (  #205 (line in Coconut source)
+            left(two) == Just(x)  #206 (line in Coconut source)
+            and up(x) == Just(add)  #207 (line in Coconut source)
+            and left(neg) == right(two) == down(two) == nothing)  #208 (line in Coconut source)
+        back = await up(replaceHole(Val(9), two))  #210 (line in Coconut source)
+        assert hole(back) == Add(Var("x"), Val(9))  #211 (line in Coconut source)
+        return Just(back)  #212 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(moved, None, lambda: {"Maybe": lambda: Maybe, "Zipper": lambda: Zipper, "Expr": lambda: Expr})  #194 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(moved, None, lambda: {"Maybe": lambda: Maybe, "Zipper": lambda: Zipper, "Expr": lambda: Expr})  #196 (line in Coconut source)
 
 
-    _coconut_case_match_to_2 = moved()  #212 (line in Coconut source)
-    _coconut_case_match_check_2 = False  # type: _coconut.bool  #213 (line in Coconut source)
-    if TYPE_CHECKING:  #213 (line in Coconut source)
-        _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #213 (line in Coconut source)
-        _coconut_match_set_name_z = _coconut_sentinel  #213 (line in Coconut source)
-        z = _coconut_sentinel  #213 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_2, Just):  #213 (line in Coconut source)
-        _coconut_match_temp_15 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #213 (line in Coconut source)
-        if _coconut_match_temp_15 is not None:  #213 (line in Coconut source)
-            _coconut_match_set_name_z = _coconut_match_temp_15[0]  #213 (line in Coconut source)
-            _coconut_case_match_check_2 = True  #213 (line in Coconut source)
-    if _coconut_case_match_check_2:  #213 (line in Coconut source)
-        z = _coconut_match_set_name_z  #213 (line in Coconut source)
-    if _coconut_case_match_check_2 is True:  #213 (line in Coconut source)
-        assert fromZipper(z) == Add(Neg(Val(1)), Add(Var("x"), Val(9)))  #214 (line in Coconut source)
-    if _coconut_case_match_check_2 is False:  #215 (line in Coconut source)
-        if TYPE_CHECKING:  #215 (line in Coconut source)
-            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #215 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_2, Nothing):  #215 (line in Coconut source)
-            _coconut_match_temp_16 = _coconut_match_fields(_coconut_case_match_to_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #215 (line in Coconut source)
-            if _coconut_match_temp_16 is not None:  #215 (line in Coconut source)
-                _coconut_case_match_check_2 = True  #215 (line in Coconut source)
-        if _coconut_case_match_check_2 is True:  #215 (line in Coconut source)
-            pytest.fail("couldn't move")  #216 (line in Coconut source)
-    if _coconut_case_match_check_2 is False:  #212 (line in Coconut source)
-        if TYPE_CHECKING:  #212 (line in Coconut source)
-            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #212 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #212 (line in Coconut source)
-                _coconut.match_already_handled()  #212 (line in Coconut source)
-            else:  #212 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_2)  #212 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_2)  #212 (line in Coconut source)
+    _coconut_case_match_to_2 = moved()  #214 (line in Coconut source)
+    _coconut_case_match_check_2 = False  # type: _coconut.bool  #215 (line in Coconut source)
+    if TYPE_CHECKING:  #215 (line in Coconut source)
+        _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #215 (line in Coconut source)
+        _coconut_match_set_name_z = _coconut_sentinel  #215 (line in Coconut source)
+        z = _coconut_sentinel  #215 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_2, Just):  #215 (line in Coconut source)
+        _coconut_match_temp_15 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut_matched_fields  #215 (line in Coconut source)
+        if _coconut_match_temp_15 is not None:  #215 (line in Coconut source)
+            _coconut_match_set_name_z = _coconut_match_temp_15[0]  #215 (line in Coconut source)
+            _coconut_case_match_check_2 = True  #215 (line in Coconut source)
+    if _coconut_case_match_check_2:  #215 (line in Coconut source)
+        z = _coconut_match_set_name_z  #215 (line in Coconut source)
+    if _coconut_case_match_check_2 is True:  #215 (line in Coconut source)
+        assert fromZipper(z) == Add(Neg(Val(1)), Add(Var("x"), Val(9)))  #216 (line in Coconut source)
+    if _coconut_case_match_check_2 is False:  #217 (line in Coconut source)
+        if TYPE_CHECKING:  #217 (line in Coconut source)
+            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #217 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_2, Nothing):  #217 (line in Coconut source)
+            _coconut_match_temp_16 = _coconut_match_fields(_coconut_case_match_to_2, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #217 (line in Coconut source)
+            if _coconut_match_temp_16 is not None:  #217 (line in Coconut source)
+                _coconut_case_match_check_2 = True  #217 (line in Coconut source)
+        if _coconut_case_match_check_2 is True:  #217 (line in Coconut source)
+            pytest.fail("couldn't move")  #218 (line in Coconut source)
+    if _coconut_case_match_check_2 is False:  #214 (line in Coconut source)
+        if TYPE_CHECKING:  #214 (line in Coconut source)
+            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #214 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #214 (line in Coconut source)
+                _coconut.match_already_handled()  #214 (line in Coconut source)
+            else:  #214 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_2)  #214 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_2)  #214 (line in Coconut source)
 
-    assert up(zipper(_expr)) == nothing and fromZipper(zipper(_expr)) == _expr  #217 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zipper)  #193 (line in Coconut source)
+    assert up(zipper(_expr)) == nothing and fromZipper(zipper(_expr)) == _expr  #219 (line in Coconut source)
 
 
-def test_zipperBi() -> None:  #220 (line in Coconut source)
-    assert zipperBi(Expr, [1, 2]) == nothing  #221 (line in Coconut source)
-
-    @do  #223 (line in Coconut source)
-    async def moved() -> Maybe[T.Any]:  #224 (line in Coconut source)
-        first = await zipperBi(Expr, _stmt)  #225 (line in Coconut source)
-        second = await right(first)  #226 (line in Coconut source)
-        third = await right(replaceHole(Val(0), second))  #227 (line in Coconut source)
-        assert (hole(first), hole(second), hole(third)) == (_expr, Neg(Var("y")), Val(3))  #228 (line in Coconut source)
-        assert right(third) == up(third) == nothing and first != second  #229 (line in Coconut source)
-        return Just(fromZipper(third))  #230 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zipper)  #195 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(moved, None, lambda: {"Maybe": lambda: Maybe, "T": lambda: T})  #223 (line in Coconut source)
+def test_zipperBi() -> None:  #222 (line in Coconut source)
+    assert zipperBi(Expr, [1, 2]) == nothing  #223 (line in Coconut source)
+
+    @do  #225 (line in Coconut source)
+    async def moved() -> Maybe[T.Any]:  #226 (line in Coconut source)
+        first = await zipperBi(Expr, _stmt)  #227 (line in Coconut source)
+        second = await right(first)  #228 (line in Coconut source)
+        third = await right(replaceHole(Val(0), second))  #229 (line in Coconut source)
+        assert (hole(first), hole(second), hole(third)) == (_expr, Neg(Var("y")), Val(3))  #230 (line in Coconut source)
+        assert right(third) == up(third) == nothing and first != second  #231 (line in Coconut source)
+        return Just(fromZipper(third))  #232 (line in Coconut source)
 
 
-    assert moved() == Just(  #232 (line in Coconut source)
-        Block([Assign("a", _expr), While(Val(0), Block([Assign("b", Val(3)),]))]))  #233 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(moved, None, lambda: {"Maybe": lambda: Maybe, "T": lambda: T})  #225 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zipperBi)  #220 (line in Coconut source)
+
+    assert moved() == Just(  #234 (line in Coconut source)
+        Block([Assign("a", _expr), While(Val(0), Block([Assign("b", Val(3)),]))]))  #235 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_zipperBi)  #222 (line in Coconut source)

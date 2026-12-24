@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2e96e602
+# __coconut_hash__ = 0x20a58b8b
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Network/Wai/Handler/Warp.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -38,7 +38,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -73,7 +73,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -946,7 +946,7 @@ else:  #521 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #521 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _send_response:', _coconut_match_args, _coconut_match_kwargs)  #521 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _send_response', _coconut_match_args, _coconut_match_kwargs)  #521 (line in Coconut source)
 
 
 
@@ -1111,7 +1111,7 @@ else:  #613 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #613 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _range_of:', _coconut_match_args, _coconut_match_kwargs)  #613 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _range_of', _coconut_match_args, _coconut_match_kwargs)  #613 (line in Coconut source)
 
 
 
@@ -1235,6 +1235,7 @@ def _send_file(  #683 (line in Coconut source)
             if _coconut_match_temp_20 is not None:  #701 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #701 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #701 (line in Coconut source)
+# (what the client has only matters if this would have been a success)
             answer, chosen = (  #703 (line in Coconut source)
                 _answer_file(turn.request, stat.st_size, modified) if status == ok200  #704 (line in Coconut source)
                 else (status, FilePart(0, stat.st_size, stat.st_size)))  #705 (line in Coconut source)
@@ -1607,7 +1608,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(openFreePort)  #979 (line in Co
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #989 (line in Coconut source)
 
-@_coconut_tco  #989 (line in Coconut source)
+@_coconut_tco  #996 (line in Coconut source)
 def withApplicationSettings(  #989 (line in Coconut source)
     settings: Settings,  #990 (line in Coconut source)
     make_app: IO[Application],  #991 (line in Coconut source)
@@ -1631,7 +1632,6 @@ def _serving(  #1000 (line in Coconut source)
     @_coconut_tco  #1005 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #1005 (line in Coconut source)
     def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1005 (line in Coconut source)
-        _coconut_match_check_2 = False  #1005 (line in Coconut source)
         if TYPE_CHECKING:  #1005 (line in Coconut source)
             _coconut_match_set_name_port = _coconut_sentinel  #1005 (line in Coconut source)
             _coconut_match_set_name_sock = _coconut_sentinel  #1005 (line in Coconut source)
@@ -1640,181 +1640,177 @@ def _serving(  #1000 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1007 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1005 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #1005 (line in Coconut source)
-            _coconut_match_temp_21 = _coconut_match_args[0]  #1005 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_21, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_21, _coconut.list) or _coconut.isinstance(_coconut_match_temp_21, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_21) == 2):  #1005 (line in Coconut source)
-                _coconut_match_set_name_port = _coconut_match_temp_21[0]  #1005 (line in Coconut source)
-                _coconut_match_set_name_sock = _coconut_match_temp_21[1]  #1005 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1005 (line in Coconut source)
-                    _coconut_match_check_2 = True  #1005 (line in Coconut source)
-        if _coconut_match_check_2:  #1005 (line in Coconut source)
-            port = _coconut_match_set_name_port  #1005 (line in Coconut source)
-            sock = _coconut_match_set_name_sock  #1005 (line in Coconut source)
-        if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_21, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_21, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_21, _coconut.str_like_types)):  #1005 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'openFreePort() `bind` (def ((port, sock)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #1005 (line in Coconut source)
-        if _coconut_match_check_2 is False:  #1005 (line in Coconut source)
-            raise _coconut_FunctionMatchError('openFreePort() `bind` (def ((port, sock)) => (', _coconut_match_args, _coconut_match_kwargs)  #1005 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(lambda thread: (port, thread), forkIO(runSettingsSocket(settings, sock, app)))  #1007 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #1005 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((port, sock))', _coconut_match_args, _coconut_match_kwargs)  #1005 (line in Coconut source)
+        _coconut_match_temp_21 = _coconut_match_args[0]  #1005 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_21, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_21, _coconut.list) or _coconut.isinstance(_coconut_match_temp_21, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_21) == 2)):  #1005 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((port, sock))', _coconut_match_args, _coconut_match_kwargs)  #1005 (line in Coconut source)
+        _coconut_match_set_name_port = _coconut_match_temp_21[0]  #1005 (line in Coconut source)
+        _coconut_match_set_name_sock = _coconut_match_temp_21[1]  #1005 (line in Coconut source)
+        if _coconut_match_kwargs:  #1005 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((port, sock))', _coconut_match_args, _coconut_match_kwargs)  #1005 (line in Coconut source)
+        port = _coconut_match_set_name_port  #1005 (line in Coconut source)
+        sock = _coconut_match_set_name_sock  #1005 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_21, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_21, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_21, _coconut.str_like_types)):  #1005 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((port, sock))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #1005 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(  #1007 (line in Coconut source)
+                    lambda thread: (port, thread), forkIO(runSettingsSocket(settings, sock, app)))  #1008 (line in Coconut source)
 
     if TYPE_CHECKING:  #1005 (line in Coconut source)
-        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(killThread(thread)) for [_coconut_wildcard, thread] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #1009 (line in Coconut source)
+        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(killThread(thread)) for [_coconut_wildcard, thread] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #1011 (line in Coconut source)
     else:  #1005 (line in Coconut source)
         @_coconut_tco  #1005 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #1005 (line in Coconut source)
         def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1005 (line in Coconut source)
-            _coconut_match_check_3 = False  #1005 (line in Coconut source)
             if TYPE_CHECKING:  #1005 (line in Coconut source)
                 _coconut_match_set_name_thread = _coconut_sentinel  #1005 (line in Coconut source)
                 thread = _coconut_sentinel  #1005 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1009 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1011 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1005 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #1005 (line in Coconut source)
-                _coconut_match_temp_22 = _coconut_match_args[0]  #1005 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_22, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_22, _coconut.list) or _coconut.isinstance(_coconut_match_temp_22, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_22) == 2):  #1005 (line in Coconut source)
-                    _coconut_match_set_name_thread = _coconut_match_temp_22[1]  #1005 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #1005 (line in Coconut source)
-                        _coconut_match_check_3 = True  #1005 (line in Coconut source)
-            if _coconut_match_check_3:  #1005 (line in Coconut source)
-                thread = _coconut_match_set_name_thread  #1005 (line in Coconut source)
-            if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_22, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_22, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_22, _coconut.str_like_types)):  #1005 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((_, thread)) => killThread(thread)),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #1005 (line in Coconut source)
-            if _coconut_match_check_3 is False:  #1005 (line in Coconut source)
-                raise _coconut_FunctionMatchError('(def ((_, thread)) => killThread(thread)),', _coconut_match_args, _coconut_match_kwargs)  #1005 (line in Coconut source)
-            return _coconut_tail_call_of(killThread)(thread)  #1009 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #1005 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((_, thread))', _coconut_match_args, _coconut_match_kwargs)  #1005 (line in Coconut source)
+            _coconut_match_temp_22 = _coconut_match_args[0]  #1005 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_22, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_22, _coconut.list) or _coconut.isinstance(_coconut_match_temp_22, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_22) == 2)):  #1005 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((_, thread))', _coconut_match_args, _coconut_match_kwargs)  #1005 (line in Coconut source)
+            _coconut_match_set_name_thread = _coconut_match_temp_22[1]  #1005 (line in Coconut source)
+            if _coconut_match_kwargs:  #1005 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((_, thread))', _coconut_match_args, _coconut_match_kwargs)  #1005 (line in Coconut source)
+            thread = _coconut_match_set_name_thread  #1005 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_22, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_22, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_22, _coconut.str_like_types)):  #1005 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((_, thread))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #1005 (line in Coconut source)
+            return _coconut_tail_call_of(killThread)(thread)  #1011 (line in Coconut source)
 
     if TYPE_CHECKING:  #1005 (line in Coconut source)
-        _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(action(port)) for [port, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #1010 (line in Coconut source)
+        _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(action(port)) for [port, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #1012 (line in Coconut source)
     else:  #1005 (line in Coconut source)
         @_coconut_tco  #1005 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #1005 (line in Coconut source)
         def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1005 (line in Coconut source)
-            _coconut_match_check_4 = False  #1005 (line in Coconut source)
             if TYPE_CHECKING:  #1005 (line in Coconut source)
                 _coconut_match_set_name_port = _coconut_sentinel  #1005 (line in Coconut source)
                 port = _coconut_sentinel  #1005 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1010 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1012 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1005 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #1005 (line in Coconut source)
-                _coconut_match_temp_23 = _coconut_match_args[0]  #1005 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_23, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_23, _coconut.list) or _coconut.isinstance(_coconut_match_temp_23, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_23) == 2):  #1005 (line in Coconut source)
-                    _coconut_match_set_name_port = _coconut_match_temp_23[0]  #1005 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #1005 (line in Coconut source)
-                        _coconut_match_check_4 = True  #1005 (line in Coconut source)
-            if _coconut_match_check_4:  #1005 (line in Coconut source)
-                port = _coconut_match_set_name_port  #1005 (line in Coconut source)
-            if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_23, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_23, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_23, _coconut.str_like_types)):  #1005 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((port, _)) => action(port)),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #1005 (line in Coconut source)
-            if _coconut_match_check_4 is False:  #1005 (line in Coconut source)
-                raise _coconut_FunctionMatchError('(def ((port, _)) => action(port)),', _coconut_match_args, _coconut_match_kwargs)  #1005 (line in Coconut source)
-            return _coconut_tail_call_of(action)(port)  #1010 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #1005 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((port, _))', _coconut_match_args, _coconut_match_kwargs)  #1005 (line in Coconut source)
+            _coconut_match_temp_23 = _coconut_match_args[0]  #1005 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_23, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_23, _coconut.list) or _coconut.isinstance(_coconut_match_temp_23, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_23) == 2)):  #1005 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((port, _))', _coconut_match_args, _coconut_match_kwargs)  #1005 (line in Coconut source)
+            _coconut_match_set_name_port = _coconut_match_temp_23[0]  #1005 (line in Coconut source)
+            if _coconut_match_kwargs:  #1005 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((port, _))', _coconut_match_args, _coconut_match_kwargs)  #1005 (line in Coconut source)
+            port = _coconut_match_set_name_port  #1005 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_23, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_23, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_23, _coconut.str_like_types)):  #1005 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((port, _))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #1005 (line in Coconut source)
+            return _coconut_tail_call_of(action)(port)  #1012 (line in Coconut source)
 
     return _coconut_tail_call_of(bracket)(  #1005 (line in Coconut source)
         (bind)  #1006 (line in Coconut source)
         (  #1005 (line in Coconut source)
         openFreePort(), (_coconut_lambda_0)),  #1006 (line in Coconut source)
-        (((lambda _coconut_lambda_arg_0: ([(killThread(thread)) for [_coconut_wildcard, thread] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)),  #1009 (line in Coconut source)
-        (((lambda _coconut_lambda_arg_0: ([(action(port)) for [port, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)))  #1010 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([(killThread(thread)) for [_coconut_wildcard, thread] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1)),  #1011 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([(action(port)) for [port, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)))  #1012 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_serving)  #1000 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #1014 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #1016 (line in Coconut source)
 
-@_coconut_tco  #1014 (line in Coconut source)
-def withApplication(make_app: IO[Application], action: _coconut.typing.Callable[[Port], IO[_coconut_typevar_A_1]]) -> IO[_coconut_typevar_A_1]:  #1014 (line in Coconut source)
+@_coconut_tco  #1020 (line in Coconut source)
+def withApplication(make_app: IO[Application], action: _coconut.typing.Callable[[Port], IO[_coconut_typevar_A_1]]) -> IO[_coconut_typevar_A_1]:  #1016 (line in Coconut source)
     """
     withApplication :: IO Application -> (Port -> IO a) -> IO a
     -- runs the action with a server for the application on a free port
-    """  #1018 (line in Coconut source)
-    return _coconut_tail_call_of(withApplicationSettings)(defaultSettings, make_app, action)  #1019 (line in Coconut source)
+    """  #1020 (line in Coconut source)
+    return _coconut_tail_call_of(withApplicationSettings)(defaultSettings, make_app, action)  #1021 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withApplication)  #1014 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withApplication)  #1016 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #1022 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #1024 (line in Coconut source)
 
-@_coconut_tco  #1022 (line in Coconut source)
-def testWithApplicationSettings(  #1022 (line in Coconut source)
-    settings: Settings,  #1023 (line in Coconut source)
-    make_app: IO[Application],  #1024 (line in Coconut source)
-    action: _coconut.typing.Callable[[Port], IO[_coconut_typevar_A_2]]  #1025 (line in Coconut source)
-    ) -> IO[_coconut_typevar_A_2]:  #1026 (line in Coconut source)
+@_coconut_tco  #1031 (line in Coconut source)
+def testWithApplicationSettings(  #1024 (line in Coconut source)
+    settings: Settings,  #1025 (line in Coconut source)
+    make_app: IO[Application],  #1026 (line in Coconut source)
+    action: _coconut.typing.Callable[[Port], IO[_coconut_typevar_A_2]]  #1027 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_2]:  #1028 (line in Coconut source)
     """
     testWithApplicationSettings :: Settings -> IO Application -> (Port -> IO a) -> IO a
-    """  #1029 (line in Coconut source)
-    return _coconut_tail_call_of(T.cast)(  #1030 (line in Coconut source)
-        IO[_coconut_typevar_A_2],  #1031 (line in Coconut source)
-        (bind)(myThreadId,  #1032 (line in Coconut source)
-            (lambda caller: withApplicationSettings(  #1033 (line in Coconut source)
-                _throwing_to(caller, settings), make_app, action))))  #1034 (line in Coconut source)
+    """  #1031 (line in Coconut source)
+    return _coconut_tail_call_of(T.cast)(  #1032 (line in Coconut source)
+        IO[_coconut_typevar_A_2],  #1033 (line in Coconut source)
+        (bind)(myThreadId,  #1034 (line in Coconut source)
+            (lambda caller: withApplicationSettings(  #1035 (line in Coconut source)
+                _throwing_to(caller, settings), make_app, action))))  #1036 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(testWithApplicationSettings)  #1022 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(testWithApplicationSettings)  #1024 (line in Coconut source)
 
 
-@_coconut_tco  #1040 (line in Coconut source)
-def _throwing_to(caller: ThreadId, settings: Settings) -> Settings:  #1040 (line in Coconut source)
-    return _coconut_tail_call_of((setOnException))(  #1041 (line in Coconut source)
-        lambda _req, exc: throwTo(caller, exc) if defaultShouldDisplayException(  #1042 (line in Coconut source)
-            exc  #1043 (line in Coconut source)
-        ) else IO.__pure__(()), settings)  #1044 (line in Coconut source)
+@_coconut_tco  #1042 (line in Coconut source)
+def _throwing_to(caller: ThreadId, settings: Settings) -> Settings:  #1042 (line in Coconut source)
+    return _coconut_tail_call_of((setOnException))(  #1043 (line in Coconut source)
+        lambda _req, exc: throwTo(caller, exc) if defaultShouldDisplayException(  #1044 (line in Coconut source)
+            exc  #1045 (line in Coconut source)
+        ) else IO.__pure__(()), settings)  #1046 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throwing_to)  #1040 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throwing_to)  #1042 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #1048 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #1050 (line in Coconut source)
 
-@_coconut_tco  #1048 (line in Coconut source)
-def testWithApplication(make_app: IO[Application], action: _coconut.typing.Callable[[Port], IO[_coconut_typevar_A_3]]) -> IO[_coconut_typevar_A_3]:  #1048 (line in Coconut source)
+@_coconut_tco  #1054 (line in Coconut source)
+def testWithApplication(make_app: IO[Application], action: _coconut.typing.Callable[[Port], IO[_coconut_typevar_A_3]]) -> IO[_coconut_typevar_A_3]:  #1050 (line in Coconut source)
     """
     testWithApplication :: IO Application -> (Port -> IO a) -> IO a
     -- withApplication, for tests: what the application throws, this does too
-    """  #1052 (line in Coconut source)
-    return _coconut_tail_call_of(testWithApplicationSettings)(defaultSettings, make_app, action)  #1053 (line in Coconut source)
+    """  #1054 (line in Coconut source)
+    return _coconut_tail_call_of(testWithApplicationSettings)(defaultSettings, make_app, action)  #1055 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(testWithApplication)  #1048 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(testWithApplication)  #1050 (line in Coconut source)
 
 
-__all__ = [  #1056 (line in Coconut source)
-    "Port",  #1057 (line in Coconut source)
-    "HostPreference",  #1058 (line in Coconut source)
-    "warpVersion",  #1059 (line in Coconut source)
-    "InvalidRequest",  #1060 (line in Coconut source)
-    "defaultShouldDisplayException",  #1061 (line in Coconut source)
-    "defaultOnException",  #1062 (line in Coconut source)
-    "defaultOnExceptionResponse",  #1063 (line in Coconut source)
-    "exceptionResponseForDebug",  #1064 (line in Coconut source)
-    "Settings",  #1065 (line in Coconut source)
-    "defaultSettings",  #1066 (line in Coconut source)
-    "setPort",  #1067 (line in Coconut source)
-    "setHost",  #1068 (line in Coconut source)
-    "setOnException",  #1069 (line in Coconut source)
-    "setOnExceptionResponse",  #1070 (line in Coconut source)
-    "setOnOpen",  #1071 (line in Coconut source)
-    "setOnClose",  #1072 (line in Coconut source)
-    "setTimeout",  #1073 (line in Coconut source)
-    "setBeforeMainLoop",  #1074 (line in Coconut source)
-    "setNoParsePath",  #1075 (line in Coconut source)
-    "setInstallShutdownHandler",  #1076 (line in Coconut source)
-    "setGracefulShutdownTimeout",  #1077 (line in Coconut source)
-    "setServerName",  #1078 (line in Coconut source)
-    "setMaximumBodyFlush",  #1079 (line in Coconut source)
-    "setLogger",  #1080 (line in Coconut source)
-    "setAltSvc",  #1081 (line in Coconut source)
-    "getPort",  #1082 (line in Coconut source)
-    "getHost",  #1083 (line in Coconut source)
-    "runSettingsSocket",  #1084 (line in Coconut source)
-    "runSettings",  #1085 (line in Coconut source)
-    "run",  #1086 (line in Coconut source)
-    "runEnv",  #1087 (line in Coconut source)
-    "openFreePort",  #1088 (line in Coconut source)
-    "withApplicationSettings",  #1089 (line in Coconut source)
-    "withApplication",  #1090 (line in Coconut source)
-    "testWithApplicationSettings",  #1091 (line in Coconut source)
-    "testWithApplication"]  #1092 (line in Coconut source)
+__all__ = [  #1058 (line in Coconut source)
+    "Port",  #1059 (line in Coconut source)
+    "HostPreference",  #1060 (line in Coconut source)
+    "warpVersion",  #1061 (line in Coconut source)
+    "InvalidRequest",  #1062 (line in Coconut source)
+    "defaultShouldDisplayException",  #1063 (line in Coconut source)
+    "defaultOnException",  #1064 (line in Coconut source)
+    "defaultOnExceptionResponse",  #1065 (line in Coconut source)
+    "exceptionResponseForDebug",  #1066 (line in Coconut source)
+    "Settings",  #1067 (line in Coconut source)
+    "defaultSettings",  #1068 (line in Coconut source)
+    "setPort",  #1069 (line in Coconut source)
+    "setHost",  #1070 (line in Coconut source)
+    "setOnException",  #1071 (line in Coconut source)
+    "setOnExceptionResponse",  #1072 (line in Coconut source)
+    "setOnOpen",  #1073 (line in Coconut source)
+    "setOnClose",  #1074 (line in Coconut source)
+    "setTimeout",  #1075 (line in Coconut source)
+    "setBeforeMainLoop",  #1076 (line in Coconut source)
+    "setNoParsePath",  #1077 (line in Coconut source)
+    "setInstallShutdownHandler",  #1078 (line in Coconut source)
+    "setGracefulShutdownTimeout",  #1079 (line in Coconut source)
+    "setServerName",  #1080 (line in Coconut source)
+    "setMaximumBodyFlush",  #1081 (line in Coconut source)
+    "setLogger",  #1082 (line in Coconut source)
+    "setAltSvc",  #1083 (line in Coconut source)
+    "getPort",  #1084 (line in Coconut source)
+    "getHost",  #1085 (line in Coconut source)
+    "runSettingsSocket",  #1086 (line in Coconut source)
+    "runSettings",  #1087 (line in Coconut source)
+    "run",  #1088 (line in Coconut source)
+    "runEnv",  #1089 (line in Coconut source)
+    "openFreePort",  #1090 (line in Coconut source)
+    "withApplicationSettings",  #1091 (line in Coconut source)
+    "withApplication",  #1092 (line in Coconut source)
+    "testWithApplicationSettings",  #1093 (line in Coconut source)
+    "testWithApplication"]  #1094 (line in Coconut source)

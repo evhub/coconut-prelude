@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x29e1f66
+# __coconut_hash__ = 0xb4c2e4a5
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Hakyll/Web/Template/Context.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -58,7 +58,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -298,8 +298,8 @@ class Context(_coconut_data_fields_Context[_coconut_typevar_A_0], _coconut.typin
 
 
 
-        def _coconut_lambda_1(x: _coconut_typevar_C_0):  #76 (line in Coconut source)
-            return func(x)[1]  #76 (line in Coconut source)
+        def _coconut_lambda_1(x: _coconut_typevar_C_0):  #74 (line in Coconut source)
+            return func(x)[1]  #74 (line in Coconut source)
         if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"_coconut_typevar_C_0": lambda: _coconut_typevar_C_0})  #73 (line in Coconut source)
 
 
@@ -309,589 +309,591 @@ class Context(_coconut_data_fields_Context[_coconut_typevar_A_0], _coconut.typin
 
 
     def __choose__(  #77 (line in Coconut source)
-            self,  #79 (line in Coconut source)
-        func: _coconut.typing.Callable[[_coconut_typevar_C_1], Either[_coconut_typevar_A_0, _coconut_typevar_B_2]],  #78 (line in Coconut source)
-            other:  #80 (line in Coconut source)
-        Context[_coconut_typevar_B_2]) -> Context[_coconut_typevar_C_1]:  #77 (line in Coconut source)
-        return Context(  #77 (line in Coconut source)
-            lambda key, args, item: (either)(  #78 (line in Coconut source)
-                lambda body: self.unContext(key, args, Item(item.itemIdentifier, body)),  #79 (line in Coconut source)
-                lambda body: other.unContext(key, args, Item(item.itemIdentifier, body)),  #80 (line in Coconut source)
-            func(item.itemBody)))  #78 (line in Coconut source)
+            self,  #83 (line in Coconut source)
+        func: _coconut.typing.Callable[[_coconut_typevar_C_1], Either[_coconut_typevar_A_0, _coconut_typevar_B_2]],  #82 (line in Coconut source)
+            other:  #84 (line in Coconut source)
+        Context[_coconut_typevar_B_2]) -> Context[_coconut_typevar_C_1]:  #81 (line in Coconut source)
+        return Context(  #81 (line in Coconut source)
+            lambda key, args, item: (either)(  #82 (line in Coconut source)
+                lambda body: self.unContext(key, args, Item(item.itemIdentifier, body)),  #83 (line in Coconut source)
+                lambda body: other.unContext(key, args, Item(item.itemIdentifier, body)),  #84 (line in Coconut source)
+            func(item.itemBody)))  #82 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #84 (line in Coconut source)
-        return "<Context>"  #84 (line in Coconut source)
+    def __repr__(self) -> str:  #88 (line in Coconut source)
+        return "<Context>"  #88 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unContext',))  #84 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unContext',))  #88 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #87 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #91 (line in Coconut source)
 
-def _field(key: str, value: _coconut.typing.Callable[[Item[_coconut_typevar_A_1]], Compiler[ContextField]]) -> Context[_coconut_typevar_A_1]:  #87 (line in Coconut source)
-    return Context(  #87 (line in Coconut source)
-        lambda name, _, item: value(item) if name == key else noResult(f"Tried field {key}"))  #88 (line in Coconut source)
+def _field(  #91 (line in Coconut source)
+    key: str,  #92 (line in Coconut source)
+    value: _coconut.typing.Callable[[Item[_coconut_typevar_A_1]], Compiler[ContextField]]) -> Context[_coconut_typevar_A_1]:  #93 (line in Coconut source)
+    return Context(  #94 (line in Coconut source)
+        lambda name, _, item: value(item) if name == key else noResult(f"Tried field {key}"))  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_field)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_field)  #91 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #92 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #99 (line in Coconut source)
 
-@_coconut_tco  #92 (line in Coconut source)
-def field(key: str, value: _coconut.typing.Callable[[Item[_coconut_typevar_A_2]], Compiler[str]]) -> Context[_coconut_typevar_A_2]:  #92 (line in Coconut source)
+@_coconut_tco  #102 (line in Coconut source)
+def field(key: str, value: _coconut.typing.Callable[[Item[_coconut_typevar_A_2]], Compiler[str]]) -> Context[_coconut_typevar_A_2]:  #99 (line in Coconut source)
     """
     field :: String -> (Item a -> Compiler String) -> Context a
-    """  #95 (line in Coconut source)
-    return _coconut_tail_call_of(_field)(key, lambda item: asCompiler(value(item)).__fmap__(StringField))  #96 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return _coconut_tail_call_of(_field)(key, lambda item: asCompiler(value(item)).__fmap__(StringField))  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(field)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(field)  #99 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #99 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #106 (line in Coconut source)
 
-@_coconut_tco  #99 (line in Coconut source)
-def boolField(key: str, check: _coconut.typing.Callable[[Item[_coconut_typevar_A_3]], bool]) -> Context[_coconut_typevar_A_3]:  #99 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def boolField(key: str, check: _coconut.typing.Callable[[Item[_coconut_typevar_A_3]], bool]) -> Context[_coconut_typevar_A_3]:  #106 (line in Coconut source)
     """
     boolField :: String -> (Item a -> Bool) -> Context a
     -- for $if(key)$
-    """  #103 (line in Coconut source)
-    return _coconut_tail_call_of(boolFieldM)(key, _coconut_base_compose(check, (Compiler.__pure__, 0, False)))  #104 (line in Coconut source)
+    """  #110 (line in Coconut source)
+    return _coconut_tail_call_of(boolFieldM)(key, _coconut_base_compose(check, (Compiler.__pure__, 0, False)))  #111 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(boolField)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(boolField)  #106 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #107 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #114 (line in Coconut source)
 
-@_coconut_tco  #107 (line in Coconut source)
-def boolFieldM(key: str, check: _coconut.typing.Callable[[Item[_coconut_typevar_A_4]], Compiler[bool]]) -> Context[_coconut_typevar_A_4]:  #107 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def boolFieldM(key: str, check: _coconut.typing.Callable[[Item[_coconut_typevar_A_4]], Compiler[bool]]) -> Context[_coconut_typevar_A_4]:  #114 (line in Coconut source)
     """
     boolFieldM :: String -> (Item a -> Compiler Bool) -> Context a
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(_field)(key, lambda item: asCompiler(check(item)).__bind__(  #111 (line in Coconut source)
-        lambda is_true: pure(EmptyField()) if is_true else noResult(f"Field {key} is false")))  #112 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    return _coconut_tail_call_of(_field)(key, lambda item: asCompiler(check(item)).__bind__(  #118 (line in Coconut source)
+        lambda is_true: pure(EmptyField()) if is_true else noResult(f"Field {key} is false")))  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(boolFieldM)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(boolFieldM)  #114 (line in Coconut source)
 
-
-@_coconut_tco  #116 (line in Coconut source)
-def constField(key: str, value: str) -> Context[T.Any]:  #116 (line in Coconut source)
-    """
-    constField :: String -> String -> Context a
-    """  #119 (line in Coconut source)
-    return _coconut_tail_call_of(field)(key, lambda _: Compiler.__pure__(value))  #120 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(constField)  #116 (line in Coconut source)
-
-
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #123 (line in Coconut source)
 
 @_coconut_tco  #123 (line in Coconut source)
-def listField(  #123 (line in Coconut source)
-    key: str,  #124 (line in Coconut source)
-    context: Context[_coconut_typevar_A_5],  #125 (line in Coconut source)
-    items: Compiler[_coconut.typing.Sequence[Item[_coconut_typevar_A_5]]]  #126 (line in Coconut source)
-    ) -> Context[T.Any]:  #127 (line in Coconut source)
+def constField(key: str, value: str) -> Context[T.Any]:  #123 (line in Coconut source)
+    """
+    constField :: String -> String -> Context a
+    """  #126 (line in Coconut source)
+    return _coconut_tail_call_of(field)(key, lambda _: Compiler.__pure__(value))  #127 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(constField)  #123 (line in Coconut source)
+
+
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #130 (line in Coconut source)
+
+@_coconut_tco  #138 (line in Coconut source)
+def listField(  #130 (line in Coconut source)
+    key: str,  #131 (line in Coconut source)
+    context: Context[_coconut_typevar_A_5],  #132 (line in Coconut source)
+    items: Compiler[_coconut.typing.Sequence[Item[_coconut_typevar_A_5]]]  #133 (line in Coconut source)
+    ) -> Context[T.Any]:  #134 (line in Coconut source)
     """
     listField :: String -> Context a -> Compiler [Item a] -> Context b
     -- for $for(key)$, where the names inside of it are the context's
-    """  #131 (line in Coconut source)
-    return _coconut_tail_call_of(listFieldWith)(key, context, lambda _: items)  #132 (line in Coconut source)
+    """  #138 (line in Coconut source)
+    return _coconut_tail_call_of(listFieldWith)(key, context, lambda _: items)  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listField)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listField)  #130 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #135 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #135 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #142 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #142 (line in Coconut source)
 
-@_coconut_tco  #135 (line in Coconut source)
-def listFieldWith(  #135 (line in Coconut source)
-    key: str,  #136 (line in Coconut source)
-    context: Context[_coconut_typevar_A_6],  #137 (line in Coconut source)
-    items: _coconut.typing.Callable[[Item[_coconut_typevar_B_3]], Compiler[_coconut.typing.Sequence[Item[_coconut_typevar_A_6]]]]  #138 (line in Coconut source)
-    ) -> Context[_coconut_typevar_B_3]:  #139 (line in Coconut source)
+@_coconut_tco  #149 (line in Coconut source)
+def listFieldWith(  #142 (line in Coconut source)
+    key: str,  #143 (line in Coconut source)
+    context: Context[_coconut_typevar_A_6],  #144 (line in Coconut source)
+    items: _coconut.typing.Callable[[Item[_coconut_typevar_B_3]], Compiler[_coconut.typing.Sequence[Item[_coconut_typevar_A_6]]]]  #145 (line in Coconut source)
+    ) -> Context[_coconut_typevar_B_3]:  #146 (line in Coconut source)
     """
     listFieldWith :: String -> Context a -> (Item b -> Compiler [Item a]) -> Context b
-    """  #142 (line in Coconut source)
-    return _coconut_tail_call_of(_field)(key, lambda item: asCompiler(items(item)).__fmap__(_coconut_partial(ListField, context)))  #143 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    return _coconut_tail_call_of(_field)(key, lambda item: asCompiler(items(item)).__fmap__(_coconut_partial(ListField, context)))  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listFieldWith)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listFieldWith)  #142 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #146 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #153 (line in Coconut source)
 
-def functionField(name: str, func: _coconut.typing.Callable[[_coconut.typing.Sequence[str], Item[_coconut_typevar_A_7]], Compiler[str]]) -> Context[_coconut_typevar_A_7]:  #146 (line in Coconut source)
+def functionField(name: str, func: _coconut.typing.Callable[[_coconut.typing.Sequence[str], Item[_coconut_typevar_A_7]], Compiler[str]]) -> Context[_coconut_typevar_A_7]:  #153 (line in Coconut source)
     """
     functionField :: String -> ([String] -> Item a -> Compiler String) -> Context a
     -- for $name("argument")$
-    """  #150 (line in Coconut source)
-    return Context(lambda key, args, item: (  #151 (line in Coconut source)
-        asCompiler(func(args, item)).__fmap__(StringField) if key == name  #152 (line in Coconut source)
-        else noResult(f"Tried function field {name}")))  #153 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return Context(lambda key, args, item: (  #158 (line in Coconut source)
+        asCompiler(func(args, item)).__fmap__(StringField) if key == name  #159 (line in Coconut source)
+        else noResult(f"Tried function field {name}")))  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(functionField)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(functionField)  #153 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #157 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #164 (line in Coconut source)
 
-@_coconut_tco  #157 (line in Coconut source)
-def mapContext(func: _coconut.typing.Callable[[str], str], context: Context[_coconut_typevar_A_8]) -> Context[_coconut_typevar_A_8]:  #157 (line in Coconut source)
+@_coconut_tco  #168 (line in Coconut source)
+def mapContext(func: _coconut.typing.Callable[[str], str], context: Context[_coconut_typevar_A_8]) -> Context[_coconut_typevar_A_8]:  #164 (line in Coconut source)
     """
     mapContext :: (String -> String) -> Context a -> Context a
     -- with each field's text changed
-    """  #161 (line in Coconut source)
-    return _coconut_tail_call_of(mapContextBy)(lambda _: True, func, context)  #162 (line in Coconut source)
+    """  #168 (line in Coconut source)
+    return _coconut_tail_call_of(mapContextBy)(lambda _: True, func, context)  #169 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapContext)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapContext)  #164 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #165 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #172 (line in Coconut source)
 
-def mapContextBy(  #165 (line in Coconut source)
-    check: _coconut.typing.Callable[[str], bool],  #166 (line in Coconut source)
-    func: _coconut.typing.Callable[[str], str],  #167 (line in Coconut source)
-    context: Context[_coconut_typevar_A_9]  #168 (line in Coconut source)
-    ) -> Context[_coconut_typevar_A_9]:  #169 (line in Coconut source)
+def mapContextBy(  #172 (line in Coconut source)
+    check: _coconut.typing.Callable[[str], bool],  #173 (line in Coconut source)
+    func: _coconut.typing.Callable[[str], str],  #174 (line in Coconut source)
+    context: Context[_coconut_typevar_A_9]  #175 (line in Coconut source)
+    ) -> Context[_coconut_typevar_A_9]:  #176 (line in Coconut source)
     """
     mapContextBy :: (String -> Bool) -> (String -> String) -> Context a -> Context a
     -- for the names that a function says yes to
-    """  #173 (line in Coconut source)
-    return Context(lambda key, args, item: asCompiler(context.unContext(key, args, item)).__bind__(  #174 (line in Coconut source)
-        _coconut_partial(_mapped, func if check(key) else ident)))  #175 (line in Coconut source)
+    """  #180 (line in Coconut source)
+    return Context(lambda key, args, item: asCompiler(context.unContext(key, args, item)).__bind__(  #181 (line in Coconut source)
+        _coconut_partial(_mapped, func if check(key) else ident)))  #182 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapContextBy)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapContextBy)  #172 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #179 (line in Coconut source)
-    @_coconut_tco  #179 (line in Coconut source)
-    def _mapped(func: _coconut.typing.Callable[[str], str], value: ContextField) -> Compiler[ContextField]:  #179 (line in Coconut source)
+if TYPE_CHECKING:  #186 (line in Coconut source)
+    @_coconut_tco  #186 (line in Coconut source)
+    def _mapped(func: _coconut.typing.Callable[[str], str], value: ContextField) -> Compiler[ContextField]:  #186 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #179 (line in Coconut source)
-            if _coconut.isinstance(value, StringField) or _coconut.isinstance(value, EmptyField) or _coconut.isinstance(value, ListField):  #179 (line in Coconut source)
-                pass  #179 (line in Coconut source)
-            else:  #179 (line in Coconut source)
-                _coconut.match_must_be_total(value)  #179 (line in Coconut source)
-        if _coconut.isinstance(value, StringField):  #181 (line in Coconut source)
-            text = value.text  #181 (line in Coconut source)
-            return Compiler.__pure__(StringField(func(text)))  #181 (line in Coconut source)
-        if _coconut.isinstance(value, EmptyField):  #182 (line in Coconut source)
-            return _cannot_map("boolField")  #182 (line in Coconut source)
-        if _coconut.isinstance(value, ListField):  #183 (line in Coconut source)
-            return _cannot_map("ListField")  #183 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #179 (line in Coconut source)
-else:  #179 (line in Coconut source)
-    @_coconut_tco  #179 (line in Coconut source)
-    @_coconut_match_params('2 func, value', {"func": '_coconut.typing.Callable[[str], str]', "value": 'ContextField', "return": 'Compiler[ContextField]'})  #180 (line in Coconut source)
-    def _mapped(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #179 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #179 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #179 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #179 (line in Coconut source)
-        if not _coconut_match_check_0:  #181 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("func" not in _coconut_match_kwargs):  #181 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_match_args[0]  #181 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[1]  #181 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, StringField):  #181 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is StringField and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, StringField, 'StringField', 1)  #181 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #181 (line in Coconut source)
-                        _coconut_match_set_name_text = _coconut_match_temp_1[0]  #181 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #181 (line in Coconut source)
-                            _coconut_match_check_0 = True  #181 (line in Coconut source)
-            if _coconut_match_check_0:  #181 (line in Coconut source)
-                func = _coconut_match_set_name_func  #181 (line in Coconut source)
-                text = _coconut_match_set_name_text  #181 (line in Coconut source)
-
-                return _coconut_tail_call_of(Compiler.__pure__)(StringField(func(text)))  #181 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #182 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #182 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[1]  #182 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, EmptyField):  #182 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is EmptyField and _coconut.len(_coconut_match_temp_2) == 0 else _coconut_match_data_fields(_coconut_match_temp_2, EmptyField, 'EmptyField', 0)  #182 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #182 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #182 (line in Coconut source)
-                            _coconut_match_check_0 = True  #182 (line in Coconut source)
-            if _coconut_match_check_0:  #182 (line in Coconut source)
-
-                return _coconut_tail_call_of(_cannot_map)("boolField")  #182 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #183 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #183 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1]  #183 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, ListField):  #183 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is ListField and _coconut.len(_coconut_match_temp_4) == 2 else _coconut_match_data_fields(_coconut_match_temp_4, ListField, 'ListField', 2)  #183 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #183 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #183 (line in Coconut source)
-                            _coconut_match_check_0 = True  #183 (line in Coconut source)
-            if _coconut_match_check_0:  #183 (line in Coconut source)
-
-                return _coconut_tail_call_of(_cannot_map)("ListField")  #183 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #186 (line in Coconut source)
+            if _coconut.isinstance(value, StringField) or _coconut.isinstance(value, EmptyField) or _coconut.isinstance(value, ListField):  #186 (line in Coconut source)
+                pass  #186 (line in Coconut source)
+            else:  #186 (line in Coconut source)
+                _coconut.match_must_be_total(value)  #186 (line in Coconut source)
+        if _coconut.isinstance(value, StringField):  #188 (line in Coconut source)
+            text = value.text  #188 (line in Coconut source)
+            return Compiler.__pure__(StringField(func(text)))  #188 (line in Coconut source)
+        if _coconut.isinstance(value, EmptyField):  #189 (line in Coconut source)
+            return _cannot_map("boolField")  #189 (line in Coconut source)
+        if _coconut.isinstance(value, ListField):  #190 (line in Coconut source)
+            return _cannot_map("ListField")  #190 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #186 (line in Coconut source)
+else:  #186 (line in Coconut source)
+    @_coconut_tco  #186 (line in Coconut source)
+    @_coconut_match_params('2 func, value', {"func": '_coconut.typing.Callable[[str], str]', "value": 'ContextField', "return": 'Compiler[ContextField]'})  #186 (line in Coconut source)
+    def _mapped(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #186 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #179 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _mapped:', _coconut_match_args, _coconut_match_kwargs)  #179 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #186 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #186 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #186 (line in Coconut source)
+        if not _coconut_match_check_0:  #188 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("func" not in _coconut_match_kwargs):  #188 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_args[0]  #188 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[1]  #188 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, StringField):  #188 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is StringField and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, StringField, 'StringField', 1)  #188 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #188 (line in Coconut source)
+                        _coconut_match_set_name_text = _coconut_match_temp_1[0]  #188 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #188 (line in Coconut source)
+                            _coconut_match_check_0 = True  #188 (line in Coconut source)
+            if _coconut_match_check_0:  #188 (line in Coconut source)
+                func = _coconut_match_set_name_func  #188 (line in Coconut source)
+                text = _coconut_match_set_name_text  #188 (line in Coconut source)
+
+                return _coconut_tail_call_of(Compiler.__pure__)(StringField(func(text)))  #188 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #189 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #189 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[1]  #189 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, EmptyField):  #189 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is EmptyField and _coconut.len(_coconut_match_temp_2) == 0 else _coconut_match_data_fields(_coconut_match_temp_2, EmptyField, 'EmptyField', 0)  #189 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #189 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #189 (line in Coconut source)
+                            _coconut_match_check_0 = True  #189 (line in Coconut source)
+            if _coconut_match_check_0:  #189 (line in Coconut source)
+
+                return _coconut_tail_call_of(_cannot_map)("boolField")  #189 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #190 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #190 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1]  #190 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, ListField):  #190 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is ListField and _coconut.len(_coconut_match_temp_4) == 2 else _coconut_match_data_fields(_coconut_match_temp_4, ListField, 'ListField', 2)  #190 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #190 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #190 (line in Coconut source)
+                            _coconut_match_check_0 = True  #190 (line in Coconut source)
+            if _coconut_match_check_0:  #190 (line in Coconut source)
+
+                return _coconut_tail_call_of(_cannot_map)("ListField")  #190 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #186 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _mapped', _coconut_match_args, _coconut_match_kwargs)  #186 (line in Coconut source)
 
-@_coconut_tco  #186 (line in Coconut source)
-def _cannot_map(what: str) -> Compiler[T.Any]:  #186 (line in Coconut source)
-    return _coconut_tail_call_of(Compiler.__fail__)(  #186 (line in Coconut source)
-        f"Hakyll.Web.Template.Context.mapContext: can't map over a {what}!")  #187 (line in Coconut source)
+
+
+
+@_coconut_tco  #193 (line in Coconut source)
+def _cannot_map(what: str) -> Compiler[T.Any]:  #193 (line in Coconut source)
+    return _coconut_tail_call_of(Compiler.__fail__)(  #193 (line in Coconut source)
+        f"Hakyll.Web.Template.Context.mapContext: can't map over a {what}!")  #194 (line in Coconut source)
 
 
 #: missingField :: Context a
 #: -- says that there's no field with a name
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cannot_map)  #186 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cannot_map)  #193 (line in Coconut source)
 
 
-missingField: Context[T.Any] = Context(  #193 (line in Coconut source)
-    lambda key, _, _item: noResult(f"Missing field '{key}' in context"))  #194 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #193 (line in Coconut source)
+missingField: Context[T.Any] = Context(  #200 (line in Coconut source)
+    lambda key, _, _item: noResult(f"Missing field '{key}' in context"))  #201 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #200 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #198 (line in Coconut source)
-    @_coconut_tco  #198 (line in Coconut source)
-    def _snippet(paths: _coconut.typing.Sequence[str]) -> Compiler[str]:  #198 (line in Coconut source)
+if TYPE_CHECKING:  #205 (line in Coconut source)
+    @_coconut_tco  #205 (line in Coconut source)
+    def _snippet(paths: _coconut.typing.Sequence[str]) -> Compiler[str]:  #205 (line in Coconut source)
 
-        if _coconut.isinstance(paths, _coconut.abc.Sequence) and not _coconut.isinstance(paths, (_coconut.str, _coconut.bytes)) and _coconut.len(paths) == 1:  #200 (line in Coconut source)
-            path = paths[0]  # pyright: ignore[reportGeneralTypeIssues]  #200 (line in Coconut source)
-            return loadBody(path)  #200 (line in Coconut source)
-        if _coconut.isinstance(paths, _coconut.abc.Sequence) and not _coconut.isinstance(paths, (_coconut.str, _coconut.bytes)) and _coconut.len(paths) == 0:  #201 (line in Coconut source)
-            return Compiler.__fail__("No argument to function 'snippet()'")  #201 (line in Coconut source)
-        return Compiler.__fail__("Too many arguments to function 'snippet()'")  #202 (line in Coconut source)
+        if _coconut.isinstance(paths, _coconut.abc.Sequence) and not _coconut.isinstance(paths, (_coconut.str, _coconut.bytes)) and _coconut.len(paths) == 1:  #207 (line in Coconut source)
+            path = paths[0]  # pyright: ignore[reportGeneralTypeIssues]  #207 (line in Coconut source)
+            return loadBody(path)  #207 (line in Coconut source)
+        if _coconut.isinstance(paths, _coconut.abc.Sequence) and not _coconut.isinstance(paths, (_coconut.str, _coconut.bytes)) and _coconut.len(paths) == 0:  #208 (line in Coconut source)
+            return Compiler.__fail__("No argument to function 'snippet()'")  #208 (line in Coconut source)
+        return Compiler.__fail__("Too many arguments to function 'snippet()'")  #209 (line in Coconut source)
 
 
 #: snippetField :: Context String
 #: -- $snippet("path")$ is the body of another item
-else:  #198 (line in Coconut source)
-    @_coconut_tco  #198 (line in Coconut source)
-    @_coconut_match_params('1 paths', {"paths": '_coconut.typing.Sequence[str]', "return": 'Compiler[str]'})  #199 (line in Coconut source)
-    def _snippet(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #198 (line in Coconut source)
+else:  #205 (line in Coconut source)
+    @_coconut_tco  #205 (line in Coconut source)
+    @_coconut_match_params('1 paths', {"paths": '_coconut.typing.Sequence[str]', "return": 'Compiler[str]'})  #205 (line in Coconut source)
+    def _snippet(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #205 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #198 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #198 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #205 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #205 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #198 (line in Coconut source)
-        if not _coconut_match_check_1:  #200 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #200 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0]  #200 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 1):  #200 (line in Coconut source)
-                    _coconut_match_set_name_path = _coconut_match_temp_6[0]  #200 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #200 (line in Coconut source)
-                        _coconut_match_check_1 = True  #200 (line in Coconut source)
-            if _coconut_match_check_1:  #200 (line in Coconut source)
-                path = _coconut_match_set_name_path  #200 (line in Coconut source)
-                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #200 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _snippet:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #200 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #205 (line in Coconut source)
+        if not _coconut_match_check_1:  #207 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #207 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0]  #207 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 1):  #207 (line in Coconut source)
+                    _coconut_match_set_name_path = _coconut_match_temp_6[0]  #207 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #207 (line in Coconut source)
+                        _coconut_match_check_1 = True  #207 (line in Coconut source)
+            if _coconut_match_check_1:  #207 (line in Coconut source)
+                path = _coconut_match_set_name_path  #207 (line in Coconut source)
+                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #207 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _snippet\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #207 (line in Coconut source)
 
-                return _coconut_tail_call_of(loadBody)(path)  #200 (line in Coconut source)
+                return _coconut_tail_call_of(loadBody)(path)  #207 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #201 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #201 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[0]  #201 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_7) == 0):  #201 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #201 (line in Coconut source)
-                        _coconut_match_check_1 = True  #201 (line in Coconut source)
-            if _coconut_match_check_1:  #201 (line in Coconut source)
-                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #201 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _snippet:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #201 (line in Coconut source)
+        if not _coconut_match_check_1:  #208 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #208 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[0]  #208 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_7) == 0):  #208 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #208 (line in Coconut source)
+                        _coconut_match_check_1 = True  #208 (line in Coconut source)
+            if _coconut_match_check_1:  #208 (line in Coconut source)
+                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #208 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _snippet\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #208 (line in Coconut source)
 
-                return _coconut_tail_call_of(Compiler.__fail__)("No argument to function 'snippet()'")  #201 (line in Coconut source)
+                return _coconut_tail_call_of(Compiler.__fail__)("No argument to function 'snippet()'")  #208 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #202 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #202 (line in Coconut source)
-                if not _coconut_match_kwargs:  #202 (line in Coconut source)
-                    _coconut_match_check_1 = True  #202 (line in Coconut source)
-            if _coconut_match_check_1:  #202 (line in Coconut source)
+        if not _coconut_match_check_1:  #209 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #209 (line in Coconut source)
+                if not _coconut_match_kwargs:  #209 (line in Coconut source)
+                    _coconut_match_check_1 = True  #209 (line in Coconut source)
+            if _coconut_match_check_1:  #209 (line in Coconut source)
 
-                return _coconut_tail_call_of(Compiler.__fail__)("Too many arguments to function 'snippet()'")  #202 (line in Coconut source)
-
-
-
-
-
-        if _coconut_match_check_1 is False:  #198 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _snippet:', _coconut_match_args, _coconut_match_kwargs)  #198 (line in Coconut source)
+                return _coconut_tail_call_of(Compiler.__fail__)("Too many arguments to function 'snippet()'")  #209 (line in Coconut source)
 
 
 
 
-snippetField: Context[str] = functionField("snippet", lambda paths, _: _snippet(paths))  #207 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #207 (line in Coconut source)
+
+        if _coconut_match_check_1 is False:  #205 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _snippet', _coconut_match_args, _coconut_match_kwargs)  #205 (line in Coconut source)
 
 
-@_coconut_tco  #210 (line in Coconut source)
-def bodyField(key: str) -> Context[str]:  #210 (line in Coconut source)
-    """
-    bodyField :: String -> Context String
-    """  #213 (line in Coconut source)
-    return _coconut_tail_call_of(field)(key, lambda item: Compiler.__pure__(item.itemBody))  #214 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bodyField)  #210 (line in Coconut source)
+snippetField: Context[str] = functionField("snippet", lambda paths, _: _snippet(paths))  #214 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #214 (line in Coconut source)
 
 
 @_coconut_tco  #217 (line in Coconut source)
-def _metadata_field(key: str, name: Identifier) -> Compiler[ContextField]:  #217 (line in Coconut source)
-    return _coconut_tail_call_of(Compiler.__getMetadata__(name).__bind__)(lambda metadata: (maybe)(  #218 (line in Coconut source)
-        noResult(f"No '{key}' field in metadata of item {show(name)}"),  #219 (line in Coconut source)
-        _coconut_base_compose(StringField, (pure, 0, False)),  #220 (line in Coconut source)
-        lookupString(key, metadata)))  #218 (line in Coconut source)
+def bodyField(key: str) -> Context[str]:  #217 (line in Coconut source)
+    """
+    bodyField :: String -> Context String
+    """  #220 (line in Coconut source)
+    return _coconut_tail_call_of(field)(key, lambda item: Compiler.__pure__(item.itemBody))  #221 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bodyField)  #217 (line in Coconut source)
+
+
+@_coconut_tco  #224 (line in Coconut source)
+def _metadata_field(key: str, name: Identifier) -> Compiler[ContextField]:  #224 (line in Coconut source)
+    return _coconut_tail_call_of(Compiler.__getMetadata__(name).__bind__)(lambda metadata: (maybe)(  #225 (line in Coconut source)
+        noResult(f"No '{key}' field in metadata of item {show(name)}"),  #226 (line in Coconut source)
+        _coconut_base_compose(StringField, (pure, 0, False)),  #227 (line in Coconut source)
+        lookupString(key, metadata)))  #225 (line in Coconut source)
 
 
 #: metadataField :: Context a
 #: -- whatever is in the item's metadata
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_metadata_field)  #217 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_metadata_field)  #224 (line in Coconut source)
 
 
-metadataField: Context[T.Any] = Context(  #226 (line in Coconut source)
-    lambda key, _, item: _metadata_field(key, item.itemIdentifier))  #227 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #226 (line in Coconut source)
+metadataField: Context[T.Any] = Context(  #233 (line in Coconut source)
+    lambda key, _, item: _metadata_field(key, item.itemIdentifier))  #234 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #233 (line in Coconut source)
 
 
-@_coconut_tco  #231 (line in Coconut source)
-def urlField(key: str) -> Context[T.Any]:  #231 (line in Coconut source)
+@_coconut_tco  #238 (line in Coconut source)
+def urlField(key: str) -> Context[T.Any]:  #238 (line in Coconut source)
     """
     urlField :: String -> Context a
-    """  #234 (line in Coconut source)
-    return _coconut_tail_call_of(field)(key, lambda item: getRoute(item.itemIdentifier).__bind__(_coconut_partial(maybe,  #235 (line in Coconut source)
-        fail(f"No route url found for item {show(item.itemIdentifier)}"), _coconut_base_compose(toUrl, (pure, 0, False)))))  #236 (line in Coconut source)
+    """  #241 (line in Coconut source)
+    return _coconut_tail_call_of(field)(key, lambda item: getRoute(item.itemIdentifier).__bind__(_coconut_partial(maybe,  #242 (line in Coconut source)
+        fail(f"No route url found for item {show(item.itemIdentifier)}"), _coconut_base_compose(toUrl, (pure, 0, False)))))  #243 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(urlField)  #231 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(urlField)  #238 (line in Coconut source)
 
 
-@_coconut_tco  #240 (line in Coconut source)
-def pathField(key: str) -> Context[T.Any]:  #240 (line in Coconut source)
+@_coconut_tco  #247 (line in Coconut source)
+def pathField(key: str) -> Context[T.Any]:  #247 (line in Coconut source)
     """
     pathField :: String -> Context a
     -- the path of the file that it's from
-    """  #244 (line in Coconut source)
-    return _coconut_tail_call_of(field)(key, lambda item: Compiler.__pure__(toFilePath(item.itemIdentifier)))  #245 (line in Coconut source)
+    """  #251 (line in Coconut source)
+    return _coconut_tail_call_of(field)(key, lambda item: Compiler.__pure__(toFilePath(item.itemIdentifier)))  #252 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathField)  #240 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathField)  #247 (line in Coconut source)
 
 
-@_coconut_tco  #248 (line in Coconut source)
-def titleField(key: str) -> Context[T.Any]:  #248 (line in Coconut source)
+@_coconut_tco  #255 (line in Coconut source)
+def titleField(key: str) -> Context[T.Any]:  #255 (line in Coconut source)
     """
     titleField :: String -> Context a
     -- the name of that file, for an item without a title
-    """  #252 (line in Coconut source)
-    return _coconut_tail_call_of(mapContext)(takeBaseName, pathField(key))  #253 (line in Coconut source)
+    """  #259 (line in Coconut source)
+    return _coconut_tail_call_of(mapContext)(takeBaseName, pathField(key))  #260 (line in Coconut source)
 
 
 #: defaultContext :: Context String
 #: -- $body$, what's in the metadata, $url$, $path$, and $title$
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(titleField)  #248 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(titleField)  #255 (line in Coconut source)
 
 
-defaultContext: Context[str] = reduce(lambda x, y: x.__mappend__(y), [  #258 (line in Coconut source)
-    bodyField("body"),  #259 (line in Coconut source)
-    metadataField,  #260 (line in Coconut source)
-    urlField("url"),  #261 (line in Coconut source)
-    pathField("path"),  #262 (line in Coconut source)
-    titleField("title")])  #263 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #258 (line in Coconut source)
+defaultContext: Context[str] = reduce(lambda x, y: x.__mappend__(y), [  #265 (line in Coconut source)
+    bodyField("body"),  #266 (line in Coconut source)
+    metadataField,  #267 (line in Coconut source)
+    urlField("url"),  #268 (line in Coconut source)
+    pathField("path"),  #269 (line in Coconut source)
+    titleField("title")])  #270 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #265 (line in Coconut source)
 
 
-@_coconut_tco  #267 (line in Coconut source)
-def dateField(key: str, fmt: str) -> Context[T.Any]:  #267 (line in Coconut source)
+@_coconut_tco  #274 (line in Coconut source)
+def dateField(key: str, fmt: str) -> Context[T.Any]:  #274 (line in Coconut source)
     """
     dateField :: String -> String -> Context a
     -- see getItemUTC, and prelude.Data.Time.Format for the format
-    """  #271 (line in Coconut source)
-    return _coconut_tail_call_of(dateFieldWith)(defaultTimeLocale, key, fmt)  #272 (line in Coconut source)
+    """  #278 (line in Coconut source)
+    return _coconut_tail_call_of(dateFieldWith)(defaultTimeLocale, key, fmt)  #279 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dateField)  #267 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dateField)  #274 (line in Coconut source)
 
 
-@_coconut_tco  #275 (line in Coconut source)
-def dateFieldWith(locale: TimeLocale, key: str, fmt: str) -> Context[T.Any]:  #275 (line in Coconut source)
+@_coconut_tco  #282 (line in Coconut source)
+def dateFieldWith(locale: TimeLocale, key: str, fmt: str) -> Context[T.Any]:  #282 (line in Coconut source)
     """
     dateFieldWith :: TimeLocale -> String -> String -> Context a
-    """  #278 (line in Coconut source)
-    return _coconut_tail_call_of(field)(key, lambda item: asCompiler(getItemUTC(locale, item.itemIdentifier)).__fmap__(  #279 (line in Coconut source)
-        _coconut_partial(formatTime, locale, fmt)))  #280 (line in Coconut source)
+    """  #285 (line in Coconut source)
+    return _coconut_tail_call_of(field)(key, lambda item: asCompiler(getItemUTC(locale, item.itemIdentifier)).__fmap__(  #286 (line in Coconut source)
+        _coconut_partial(formatTime, locale, fmt)))  #287 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dateFieldWith)  #275 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dateFieldWith)  #282 (line in Coconut source)
 
 
-@_coconut_tco  #284 (line in Coconut source)
-def getItemUTC(locale: TimeLocale, name: _coconut.typing.Union[Identifier, str]) -> T.Any:  #284 (line in Coconut source)
+@_coconut_tco  #291 (line in Coconut source)
+def getItemUTC(locale: TimeLocale, name: _coconut.typing.Union[Identifier, str]) -> T.Any:  #291 (line in Coconut source)
     """
     getItemUTC :: (MonadMetadata m, MonadFail m) => TimeLocale -> Identifier -> m UTCTime
     -- from published or date in its metadata, or from its path, such as
     --  posts/2024-05-01-title.md or 2024/05/01/title.md
-    """  #289 (line in Coconut source)
-    return _coconut_tail_call_of(getMetadata(name).__bind__)(lambda metadata: (maybe)(  #290 (line in Coconut source)
-        fail(  #291 (line in Coconut source)
-            "Hakyll.Web.Template.Context.getItemUTC: could not parse time for "  #292 (line in Coconut source)
-            + show(asIdentifier(name))),  #293 (line in Coconut source)
-        pure,  #295 (line in Coconut source)
-        _item_time(locale, asIdentifier(name), metadata)))  #290 (line in Coconut source)
+    """  #296 (line in Coconut source)
+    return _coconut_tail_call_of(getMetadata(name).__bind__)(lambda metadata: (maybe)(  #297 (line in Coconut source)
+        fail(  #298 (line in Coconut source)
+            "Hakyll.Web.Template.Context.getItemUTC: could not parse time for "  #299 (line in Coconut source)
+            + show(asIdentifier(name))),  #300 (line in Coconut source)
+        pure,  #302 (line in Coconut source)
+        _item_time(locale, asIdentifier(name), metadata)))  #297 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getItemUTC)  #284 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getItemUTC)  #291 (line in Coconut source)
 
 
-_FORMATS = [  #299 (line in Coconut source)
-    "%a, %d %b %Y %H:%M:%S %Z",  #300 (line in Coconut source)
-    "%a, %d %b %Y %H:%M:%S",  #301 (line in Coconut source)
-    "%Y-%m-%dT%H:%M:%S%Z",  #302 (line in Coconut source)
-    "%Y-%m-%dT%H:%M:%S",  #303 (line in Coconut source)
-    "%Y-%m-%d %H:%M:%S%Z",  #304 (line in Coconut source)
-    "%Y-%m-%d %H:%M:%S",  #305 (line in Coconut source)
-    "%Y-%m-%d",  #306 (line in Coconut source)
-    "%d.%m.%Y",  #307 (line in Coconut source)
-    "%B %e, %Y %l:%M %p",  #308 (line in Coconut source)
-    "%B %e, %Y",  #309 (line in Coconut source)
-    "%b %d, %Y"]  #310 (line in Coconut source)
+_FORMATS = [  #306 (line in Coconut source)
+    "%a, %d %b %Y %H:%M:%S %Z",  #307 (line in Coconut source)
+    "%a, %d %b %Y %H:%M:%S",  #308 (line in Coconut source)
+    "%Y-%m-%dT%H:%M:%S%Z",  #309 (line in Coconut source)
+    "%Y-%m-%dT%H:%M:%S",  #310 (line in Coconut source)
+    "%Y-%m-%d %H:%M:%S%Z",  #311 (line in Coconut source)
+    "%Y-%m-%d %H:%M:%S",  #312 (line in Coconut source)
+    "%Y-%m-%d",  #313 (line in Coconut source)
+    "%d.%m.%Y",  #314 (line in Coconut source)
+    "%B %e, %Y %l:%M %p",  #315 (line in Coconut source)
+    "%B %e, %Y",  #316 (line in Coconut source)
+    "%b %d, %Y"]  #317 (line in Coconut source)
 
 
-def _item_time(  #314 (line in Coconut source)
-    locale: TimeLocale,  #315 (line in Coconut source)
-    name: Identifier,  #316 (line in Coconut source)
-    metadata: Metadata  #317 (line in Coconut source)
-    ) -> Maybe[UTCTime]:  #318 (line in Coconut source)
-    fields = [lookupString(key, metadata) for key in ("published", "date")]  #319 (line in Coconut source)
-    parts = splitDirectories(dropExtension(toFilePath(name)))  #320 (line in Coconut source)
-    tries = _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (  #321 (line in Coconut source)
-        (fmt, text.x) for text in fields if (isinstance)(text, Just) for fmt in _FORMATS),  #322 (line in Coconut source)
-        lambda: (  #323 (line in Coconut source)
-        ("%Y-%m-%d", "-".join(splitAll("-", part)[:3])) for part in reversed(parts)),  #324 (line in Coconut source)
-        lambda: (  #325 (line in Coconut source)
-        ("%Y-%m-%d", "-".join(parts[i:i + 3])) for i in reversed(range(len(parts)))))))  #326 (line in Coconut source)
-    return next(filter(  #328 (line in Coconut source)
-        (_coconut_complex_partial(isinstance, {1: Just}, 2, ())),  #329 (line in Coconut source)
-        (_parsed(locale, fmt, text) for fmt, text in tries))  #330 (line in Coconut source)
-        , Nothing())  #331 (line in Coconut source)
+def _item_time(  #321 (line in Coconut source)
+    locale: TimeLocale,  #322 (line in Coconut source)
+    name: Identifier,  #323 (line in Coconut source)
+    metadata: Metadata  #324 (line in Coconut source)
+    ) -> Maybe[UTCTime]:  #325 (line in Coconut source)
+    fields = [lookupString(key, metadata) for key in ("published", "date")]  #326 (line in Coconut source)
+    parts = splitDirectories(dropExtension(toFilePath(name)))  #327 (line in Coconut source)
+    tries = _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (  #328 (line in Coconut source)
+        (fmt, text.x) for text in fields if (isinstance)(text, Just) for fmt in _FORMATS),  #329 (line in Coconut source)
+        lambda: (  #330 (line in Coconut source)
+        ("%Y-%m-%d", "-".join(splitAll("-", part)[:3])) for part in reversed(parts)),  #331 (line in Coconut source)
+        lambda: (  #332 (line in Coconut source)
+        ("%Y-%m-%d", "-".join(parts[i:i + 3])) for i in reversed(range(len(parts)))))))  #333 (line in Coconut source)
+    return next(filter(  #335 (line in Coconut source)
+        (_coconut_complex_partial(isinstance, {1: Just}, 2, ())),  #336 (line in Coconut source)
+        (_parsed(locale, fmt, text) for fmt, text in tries))  #337 (line in Coconut source)
+        , Nothing())  #338 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_item_time)  #314 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_item_time)  #321 (line in Coconut source)
 
 
-@_coconut_tco  #334 (line in Coconut source)
-def _parsed(locale: TimeLocale, fmt: str, text: str) -> Maybe[UTCTime]:  #334 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(parseTimeM(UTCTime, True, locale, fmt, text), nothing)  #335 (line in Coconut source)
+@_coconut_tco  #341 (line in Coconut source)
+def _parsed(locale: TimeLocale, fmt: str, text: str) -> Maybe[UTCTime]:  #341 (line in Coconut source)
+    return _coconut_tail_call_of((asTypeOf))(parseTimeM(UTCTime, True, locale, fmt, text), nothing)  #342 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parsed)  #334 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parsed)  #341 (line in Coconut source)
 
 
-@_coconut_tco  #338 (line in Coconut source)
-def getItemModificationTime(name: _coconut.typing.Union[Identifier, str]) -> Compiler[_datetime.datetime]:  #338 (line in Coconut source)
+@_coconut_tco  #345 (line in Coconut source)
+def getItemModificationTime(name: _coconut.typing.Union[Identifier, str]) -> Compiler[_datetime.datetime]:  #345 (line in Coconut source)
     """
     getItemModificationTime :: Identifier -> Compiler UTCTime
     -- when its file was changed
-    """  #342 (line in Coconut source)
-    return _coconut_tail_call_of(compilerAsk.__fmap__)(lambda read: resourceModificationTime(read.compilerProvider, name))  #343 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getItemModificationTime)  #338 (line in Coconut source)
-
-
-@_coconut_tco  #346 (line in Coconut source)
-def modificationTimeField(key: str, fmt: str) -> Context[T.Any]:  #346 (line in Coconut source)
-    """
-    modificationTimeField :: String -> String -> Context a
     """  #349 (line in Coconut source)
-    return _coconut_tail_call_of(modificationTimeFieldWith)(defaultTimeLocale, key, fmt)  #350 (line in Coconut source)
+    return _coconut_tail_call_of(compilerAsk.__fmap__)(lambda read: resourceModificationTime(read.compilerProvider, name))  #350 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modificationTimeField)  #346 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getItemModificationTime)  #345 (line in Coconut source)
 
 
 @_coconut_tco  #353 (line in Coconut source)
-def modificationTimeFieldWith(locale: TimeLocale, key: str, fmt: str) -> Context[T.Any]:  #353 (line in Coconut source)
+def modificationTimeField(key: str, fmt: str) -> Context[T.Any]:  #353 (line in Coconut source)
+    """
+    modificationTimeField :: String -> String -> Context a
+    """  #356 (line in Coconut source)
+    return _coconut_tail_call_of(modificationTimeFieldWith)(defaultTimeLocale, key, fmt)  #357 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modificationTimeField)  #353 (line in Coconut source)
+
+
+@_coconut_tco  #360 (line in Coconut source)
+def modificationTimeFieldWith(locale: TimeLocale, key: str, fmt: str) -> Context[T.Any]:  #360 (line in Coconut source)
     """
     modificationTimeFieldWith :: TimeLocale -> String -> String -> Context a
-    """  #356 (line in Coconut source)
-    return _coconut_tail_call_of(field)(key, lambda item: getItemModificationTime(item.itemIdentifier).__fmap__(  #357 (line in Coconut source)
-        _coconut_partial(formatTime, locale, fmt)))  #358 (line in Coconut source)
+    """  #363 (line in Coconut source)
+    return _coconut_tail_call_of(field)(key, lambda item: getItemModificationTime(item.itemIdentifier).__fmap__(  #364 (line in Coconut source)
+        _coconut_partial(formatTime, locale, fmt)))  #365 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modificationTimeFieldWith)  #353 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modificationTimeFieldWith)  #360 (line in Coconut source)
 
 
-@_coconut_tco  #362 (line in Coconut source)
-def teaserField(key: str, snapshot: Snapshot) -> Context[str]:  #362 (line in Coconut source)
+@_coconut_tco  #369 (line in Coconut source)
+def teaserField(key: str, snapshot: Snapshot) -> Context[str]:  #369 (line in Coconut source)
     """
     teaserField :: String -> Snapshot -> Context String
     -- what's before <!--more--> in a snapshot of the item
-    """  #366 (line in Coconut source)
-    return _coconut_tail_call_of(teaserFieldWithSeparator)("<!--more-->", key, snapshot)  #367 (line in Coconut source)
+    """  #373 (line in Coconut source)
+    return _coconut_tail_call_of(teaserFieldWithSeparator)("<!--more-->", key, snapshot)  #374 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(teaserField)  #362 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(teaserField)  #369 (line in Coconut source)
 
 
-@_coconut_tco  #370 (line in Coconut source)
-def teaserFieldWithSeparator(  #370 (line in Coconut source)
-    separator: str,  #371 (line in Coconut source)
-    key: str,  #372 (line in Coconut source)
-    snapshot: Snapshot  #373 (line in Coconut source)
-    ) -> Context[str]:  #374 (line in Coconut source)
+@_coconut_tco  #377 (line in Coconut source)
+def teaserFieldWithSeparator(  #377 (line in Coconut source)
+    separator: str,  #378 (line in Coconut source)
+    key: str,  #379 (line in Coconut source)
+    snapshot: Snapshot  #380 (line in Coconut source)
+    ) -> Context[str]:  #381 (line in Coconut source)
     """
     teaserFieldWithSeparator :: String -> String -> Snapshot -> Context String
-    """  #377 (line in Coconut source)
-    return _coconut_tail_call_of(field)(key, lambda item: loadSnapshot(item.itemIdentifier, snapshot).__bind__(  #378 (line in Coconut source)
-        lambda loaded: (maybe)(  #379 (line in Coconut source)
-            fail(  #380 (line in Coconut source)
-                f"Hakyll.Web.Template.Context: no teaser defined for {show(item.itemIdentifier)}"),  #381 (line in Coconut source)
-            pure,  #383 (line in Coconut source)
-        needlePrefix(separator, loaded.itemBody))))  #379 (line in Coconut source)
+    """  #384 (line in Coconut source)
+    return _coconut_tail_call_of(field)(key, lambda item: loadSnapshot(item.itemIdentifier, snapshot).__bind__(  #385 (line in Coconut source)
+        lambda loaded: (maybe)(  #386 (line in Coconut source)
+            fail(  #387 (line in Coconut source)
+                f"Hakyll.Web.Template.Context: no teaser defined for {show(item.itemIdentifier)}"),  #388 (line in Coconut source)
+            pure,  #390 (line in Coconut source)
+        needlePrefix(separator, loaded.itemBody))))  #386 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(teaserFieldWithSeparator)  #370 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(teaserFieldWithSeparator)  #377 (line in Coconut source)
 
 
-__all__ = [  #388 (line in Coconut source)
-    "ContextField",  #389 (line in Coconut source)
-    "EmptyField",  #390 (line in Coconut source)
-    "StringField",  #391 (line in Coconut source)
-    "ListField",  #392 (line in Coconut source)
-    "Context",  #393 (line in Coconut source)
-    "field",  #394 (line in Coconut source)
-    "boolField",  #395 (line in Coconut source)
-    "boolFieldM",  #396 (line in Coconut source)
-    "constField",  #397 (line in Coconut source)
-    "listField",  #398 (line in Coconut source)
-    "listFieldWith",  #399 (line in Coconut source)
-    "functionField",  #400 (line in Coconut source)
-    "mapContext",  #401 (line in Coconut source)
-    "mapContextBy",  #402 (line in Coconut source)
-    "missingField",  #403 (line in Coconut source)
-    "snippetField",  #404 (line in Coconut source)
-    "bodyField",  #405 (line in Coconut source)
-    "metadataField",  #406 (line in Coconut source)
-    "urlField",  #407 (line in Coconut source)
-    "pathField",  #408 (line in Coconut source)
-    "titleField",  #409 (line in Coconut source)
-    "defaultContext",  #410 (line in Coconut source)
-    "dateField",  #411 (line in Coconut source)
-    "dateFieldWith",  #412 (line in Coconut source)
-    "getItemUTC",  #413 (line in Coconut source)
-    "getItemModificationTime",  #414 (line in Coconut source)
-    "modificationTimeField",  #415 (line in Coconut source)
-    "modificationTimeFieldWith",  #416 (line in Coconut source)
-    "teaserField",  #417 (line in Coconut source)
-    "teaserFieldWithSeparator"]  #418 (line in Coconut source)
+__all__ = [  #395 (line in Coconut source)
+    "ContextField",  #396 (line in Coconut source)
+    "EmptyField",  #397 (line in Coconut source)
+    "StringField",  #398 (line in Coconut source)
+    "ListField",  #399 (line in Coconut source)
+    "Context",  #400 (line in Coconut source)
+    "field",  #401 (line in Coconut source)
+    "boolField",  #402 (line in Coconut source)
+    "boolFieldM",  #403 (line in Coconut source)
+    "constField",  #404 (line in Coconut source)
+    "listField",  #405 (line in Coconut source)
+    "listFieldWith",  #406 (line in Coconut source)
+    "functionField",  #407 (line in Coconut source)
+    "mapContext",  #408 (line in Coconut source)
+    "mapContextBy",  #409 (line in Coconut source)
+    "missingField",  #410 (line in Coconut source)
+    "snippetField",  #411 (line in Coconut source)
+    "bodyField",  #412 (line in Coconut source)
+    "metadataField",  #413 (line in Coconut source)
+    "urlField",  #414 (line in Coconut source)
+    "pathField",  #415 (line in Coconut source)
+    "titleField",  #416 (line in Coconut source)
+    "defaultContext",  #417 (line in Coconut source)
+    "dateField",  #418 (line in Coconut source)
+    "dateFieldWith",  #419 (line in Coconut source)
+    "getItemUTC",  #420 (line in Coconut source)
+    "getItemModificationTime",  #421 (line in Coconut source)
+    "modificationTimeField",  #422 (line in Coconut source)
+    "modificationTimeFieldWith",  #423 (line in Coconut source)
+    "teaserField",  #424 (line in Coconut source)
+    "teaserFieldWithSeparator"]  #425 (line in Coconut source)

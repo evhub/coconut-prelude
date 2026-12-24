@@ -937,17 +937,30 @@ def systemStrict(cp: _P.CreateProcess, s: Shell[Line]) -> IO[(ExitCode; str)] =
     _io(() => _with_command(_piped(cp), s, _read_all))
 
 
-def _read_all(out: T.Any, _: T.Any, feeder: Async[Unit], ph: _P.ProcessHandle) -> (ExitCode; str):
+def _read_all(
+    out: T.Any,
+    _: T.Any,
+    feeder: Async[Unit],
+    ph: _P.ProcessHandle,
+) -> (ExitCode; str):
     text = out.x.read()
     return (_finished(feeder, ph), text)
 
 
-def systemStrictWithErr(cp: _P.CreateProcess, s: Shell[Line]) -> IO[(ExitCode; str; str)] =
+def systemStrictWithErr(
+    cp: _P.CreateProcess,
+    s: Shell[Line],
+) -> IO[(ExitCode; str; str)] =
     """systemStrictWithErr :: MonadIO io => CreateProcess -> Shell Line -> io (ExitCode, Text, Text)"""
     _io(() => _with_command(_piped(cp, errors=True), s, _read_both))
 
 
-def _read_both(out: T.Any, errors: T.Any, feeder: Async[Unit], ph: _P.ProcessHandle) -> (ExitCode; str; str):
+def _read_both(
+    out: T.Any,
+    errors: T.Any,
+    feeder: Async[Unit],
+    ph: _P.ProcessHandle,
+) -> (ExitCode; str; str):
     reader = unIO(async_(IO(errors.x.read)))
     code, text = _read_all(out, errors, feeder, ph)
     return (code, text, unIO(_wait(reader)))
@@ -1064,7 +1077,11 @@ def shellStrict(line: str, s: Shell[Line]) -> IO[(ExitCode; str)] =
     systemStrict(_shells(line), s)
 
 
-def procStrictWithErr(command: str, args: str$[], s: Shell[Line]) -> IO[(ExitCode; str; str)] =
+def procStrictWithErr(
+    command: str,
+    args: str$[],
+    s: Shell[Line],
+) -> IO[(ExitCode; str; str)] =
     """procStrictWithErr :: MonadIO io => Text -> [Text] -> Shell Line -> io (ExitCode, Text, Text)"""
     systemStrictWithErr(_procs(command, args), s)
 

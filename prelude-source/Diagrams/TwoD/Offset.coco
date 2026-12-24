@@ -108,7 +108,12 @@ def offsetSegment(epsilon: float, r: float, segment: Segment) -> Located[Trail]:
 
 
 case def _offset:
-    type(epsilon: float, r: float, tries: int, segment: Segment) -> (Vector; T.List[Segment])
+    type(
+        epsilon: float,
+        r: float,
+        tries: int,
+        segment: Segment,
+    ) -> (Vector; T.List[Segment])
     case(_, r, _, Linear(v) as segment) = (_right(v) * r, [segment])
     case(epsilon, r, tries, Cubic(a, b, c) as segment):
         start, end = _right(a, b, c) * r, _right(c - b, c - a, c) * r
@@ -206,7 +211,10 @@ def _offset_trail(
     ]
     _, first, _ = parts[0]
 
-    def connected(part: (Point; Vector; T.List[Segment]), after: (Point; Vector; T.List[Segment])) -> T.List[Segment]:
+    def connected(
+        part: (Point; Vector; T.List[Segment]),
+        after: (Point; Vector; T.List[Segment]),
+    ) -> T.List[Segment]:
         _, start, pieces = part
         corner, target, _ = after
         end = start + sum((atEnd(piece) for piece in pieces), V2(0, 0))

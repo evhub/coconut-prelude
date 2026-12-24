@@ -60,7 +60,9 @@ def fallbackCompletion(first: CompletionFunc, second: CompletionFunc) -> Complet
     fallbackCompletion :: Monad m => CompletionFunc m -> CompletionFunc m -> CompletionFunc m
     -- what second gives, if first gives nothing
     """
-    line => first(line) `bind` (def ((rest, found)) => pure((rest, found)) if found else second(line))
+    line => first(line) `bind` (
+        def ((rest, found)) => pure((rest, found)) if found else second(line)
+    )
 
 
 # Words:
@@ -68,7 +70,12 @@ def fallbackCompletion(first: CompletionFunc, second: CompletionFunc) -> Complet
 
 case def _escaped_break:
     """The word that the reversed line starts with, still reversed, without its escapes, and the rest of the line."""
-    type(esc: Maybe[str], is_space: str -> bool, line: str, found: str = ...) -> (str; str)
+    type(
+        esc: Maybe[str],
+        is_space: str -> bool,
+        line: str,
+        found: str = ...,
+    ) -> (str; str)
     case(
         Just(e),
         is_space,

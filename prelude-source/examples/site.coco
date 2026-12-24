@@ -108,7 +108,12 @@ async def rules() -> Rules[Unit]:
         await need(["public/" + page_ for page_ in pages])
         titles = await askOracles([Title("pages/" + note) for note in notes])
         layout = await template("template.html")
-        links = ul_(foldMap((def ((path, name)) => li_(a_([href_(path)], name))), list(zip(pages, titles))))
+        links = ul_(
+            foldMap(
+                (def ((path, name)) => li_(a_([href_(path)], name))),
+                list(zip(pages, titles)),
+            )
+        )
         return writeFileChanged(
             out, substitute(layout, {"title": "Notes", "body": renderText(links)})
         )

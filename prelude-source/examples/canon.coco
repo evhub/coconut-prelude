@@ -74,7 +74,9 @@ melody: Music[Pitch] = line([
 ])
 
 #: each voice's instrument, and how many half steps it's moved by
-voices: (InstrumentName; AbsPitch)[] = [(Flute, 12), (Vibraphone, 0), (TenorSax, 0), (Marimba, -12)]
+voices: (InstrumentName; AbsPitch)[] = [
+    (Flute, 12), (Vibraphone, 0), (TenorSax, 0), (Marimba, -12)
+]
 
 
 def canon(rounds: int) -> Music[Pitch] =

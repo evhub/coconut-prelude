@@ -110,7 +110,9 @@ data Series[A](unSeries: int -> Logic[A]) from Monadic[A]:
 
     def __msplit__(self) -> Series = Series(
         # (what's left was found at this depth, whatever depth it's used at)
-        d => msplit(self.unSeries(d)) |> fmap$(fmap$(def ((x, rest)) => (x, Series(_ => rest))))
+        d => msplit(self.unSeries(d)) |> fmap$(
+            fmap$(def ((x, rest)) => (x, Series(_ => rest)))
+        )
     )
 
 
@@ -374,7 +376,11 @@ type _ComplexParts = (float; float)
 
 def _float_parts(x: float) -> (int; int) =
     """x as an odd number times a power of 2."""
-    (0, 0) if x == 0 or not _math.isfinite(x) else (n if two == 0 else n >> two, exp - 53 + two) where:
+    (
+        (0, 0)
+        if x == 0 or not _math.isfinite(x)
+        else (n if two == 0 else n >> two, exp - 53 + two)
+    ) where:
         mantissa, exp = _math.frexp(x)
         n = int(mantissa * 2**53)
         two = ((n & -n).bit_length() - 1)
@@ -382,7 +388,12 @@ def _float_parts(x: float) -> (int; int) =
 
 def _shown_ascending(xs: T.Any$[]) -> bool =
     """Whether each of xs comes after the ones before it, so that each set is found in only one order."""
-    shown |> windowsof$(2) |> _builtins.map$(def ((a, b)) => a < b) |> all where:
+    (
+        shown
+        |> windowsof$(2)
+        |> _builtins.map$(def ((a, b)) => a < b)
+        |> all
+    ) where:
         shown = _builtins.list(_builtins.map(show, xs))
 
 
@@ -508,7 +519,10 @@ case def _show_function:
     case(value, []) = show(value)
     case(func, [param] + rest) = (
         "{" + ";".join(f"{x}->{y}" for x, y in rows) + "}" if short
-        else "".join(f"{x}->\n" + "".join(f"  {line}\n" for line in y.splitlines()) for x, y in rows)
+        else "".join(
+            f"{x}->\n" + "".join(f"  {line}\n" for line in y.splitlines())
+            for x, y in rows
+        )
     ) where:
         rows = [
             (show(x), _show_function(func(x), rest))
@@ -724,7 +738,9 @@ class _FixedIntSerial(FixedInt):
 @instance(_Fraction)
 class _FractionSerial(_Fraction):
     @staticmethod
-    def __series__() -> Series = series(_Ratio) |> fmap$(def ((n, d)) => _Fraction(n, d.getPositive))
+    def __series__() -> Series = series(_Ratio) |> fmap$(
+        def ((n, d)) => _Fraction(n, d.getPositive)
+    )
 
     @staticmethod
     def __coseries__(rs: Series) -> Series = _via(
@@ -735,7 +751,9 @@ class _FractionSerial(_Fraction):
 @instance(complex)
 class _ComplexSerial(complex):
     @staticmethod
-    def __series__() -> Series = series(_ComplexParts) |> fmap$(def ((x, y)) => complex(x, y))
+    def __series__() -> Series = series(_ComplexParts) |> fmap$(
+        def ((x, y)) => complex(x, y)
+    )
 
     @staticmethod
     def __coseries__(rs: Series) -> Series = _via(

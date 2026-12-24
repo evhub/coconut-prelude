@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4af956f8
+# __coconut_hash__ = 0x918ae88f
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Data/Active.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -59,7 +59,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -269,7 +269,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkDynamic)  #82 (line in Coconu
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #89 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #89 (line in Coconut source)
 
-@_coconut_tco  #89 (line in Coconut source)
+@_coconut_tco  #92 (line in Coconut source)
 def onDynamic(func: _coconut.typing.Callable[[Time, Time, _coconut.typing.Callable[[Time], _coconut_typevar_A_2]], _coconut_typevar_B_1], d: Dynamic[_coconut_typevar_A_2]) -> _coconut_typevar_B_1:  #89 (line in Coconut source)
     """
     onDynamic :: (Time Rational -> Time Rational -> (Time Rational -> a) -> b) -> Dynamic a -> b
@@ -282,7 +282,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(onDynamic)  #89 (line in Coconu
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #96 (line in Coconut source)
 
-@_coconut_tco  #96 (line in Coconut source)
+@_coconut_tco  #99 (line in Coconut source)
 def shiftDynamic(by: Duration, d: Dynamic[_coconut_typevar_A_3]) -> Dynamic[_coconut_typevar_A_3]:  #96 (line in Coconut source)
     """
     shiftDynamic :: Duration Rational -> Dynamic a -> Dynamic a
@@ -374,7 +374,7 @@ class _coconut_union_Active(_coconut.union_base, _coconut.typing.Generic[_coconu
 
 
             if _coconut_match_check_0 is False:  #112 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __fmap__[B]:', _coconut_match_args, _coconut_match_kwargs)  #112 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __fmap__[B]', _coconut_match_args, _coconut_match_kwargs)  #112 (line in Coconut source)
 
 
 
@@ -510,7 +510,7 @@ if TYPE_CHECKING:  #129 (line in Coconut source)
         raise _coconut.NotImplementedError  #129 (line in Coconut source)
 else:  #129 (line in Coconut source)
     @_coconut_tco  #129 (line in Coconut source)
-    @_coconut_match_params('0 func, x, y', {"func": '_coconut.typing.Callable[[T.Any, T.Any], T.Any]', "x": 'Active[T.Any]', "y": 'Active[T.Any]', "return": 'Active[T.Any]'})  #130 (line in Coconut source)
+    @_coconut_match_params('0 func, x, y', {"func": '_coconut.typing.Callable[[T.Any, T.Any], T.Any]', "x": 'Active[T.Any]', "y": 'Active[T.Any]', "return": 'Active[T.Any]'})  #129 (line in Coconut source)
     def _together(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #129 (line in Coconut source)
 
         _coconut_match_check_1 = False  # type: _coconut.bool  #129 (line in Coconut source)
@@ -581,7 +581,7 @@ else:  #129 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #129 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _together:', _coconut_match_args, _coconut_match_kwargs)  #129 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _together', _coconut_match_args, _coconut_match_kwargs)  #129 (line in Coconut source)
 
 
 
@@ -635,7 +635,7 @@ if TYPE_CHECKING:  #155 (line in Coconut source)
         raise _coconut.NotImplementedError  #155 (line in Coconut source)
 else:  #155 (line in Coconut source)
     @_coconut_tco  #155 (line in Coconut source)
-    @_coconut_match_params('3 constant, dynamic, a')  #158 (line in Coconut source)
+    @_coconut_match_params('3 constant, dynamic, a')  #155 (line in Coconut source)
     def onActive(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #155 (line in Coconut source)
         """
     onActive :: (a -> b) -> (Dynamic a -> b) -> Active a -> b
@@ -680,7 +680,7 @@ else:  #155 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #155 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def onActive[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #155 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def onActive[A, B]', _coconut_match_args, _coconut_match_kwargs)  #155 (line in Coconut source)
 
 
 
@@ -753,14 +753,14 @@ else:  #164 (line in Coconut source)
 
 
         if _coconut_match_check_3 is False:  #164 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def modActive[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #164 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def modActive[A, B]', _coconut_match_args, _coconut_match_kwargs)  #164 (line in Coconut source)
 
 
 
 
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #173 (line in Coconut source)
 
-@_coconut_tco  #173 (line in Coconut source)
+@_coconut_tco  #176 (line in Coconut source)
 def runActive(a: Active[_coconut_typevar_A_9], t: Time) -> _coconut_typevar_A_9:  #173 (line in Coconut source)
     """
     runActive :: Active a -> Time Rational -> a
@@ -773,7 +773,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(runActive)  #173 (line in Cocon
 
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #180 (line in Coconut source)
 
-@_coconut_tco  #180 (line in Coconut source)
+@_coconut_tco  #184 (line in Coconut source)
 def activeStart(a: Active[_coconut_typevar_A_10]) -> _coconut_typevar_A_10:  #180 (line in Coconut source)
     """
     activeStart :: Active a -> a
@@ -787,7 +787,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(activeStart)  #180 (line in Coc
 
 _coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #188 (line in Coconut source)
 
-@_coconut_tco  #188 (line in Coconut source)
+@_coconut_tco  #191 (line in Coconut source)
 def activeEnd(a: Active[_coconut_typevar_A_11]) -> _coconut_typevar_A_11:  #188 (line in Coconut source)
     """
     activeEnd :: Active a -> a
@@ -863,7 +863,7 @@ ui = interval(0, 1)  #233 (line in Coconut source)
 
 _coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #239 (line in Coconut source)
 
-@_coconut_tco  #239 (line in Coconut source)
+@_coconut_tco  #243 (line in Coconut source)
 def stretch(by: float, a: Active[_coconut_typevar_A_13]) -> Active[_coconut_typevar_A_13]:  #239 (line in Coconut source)
     """
     stretch :: Rational -> Active a -> Active a
@@ -898,7 +898,7 @@ if TYPE_CHECKING:  #253 (line in Coconut source)
 
 else:  #253 (line in Coconut source)
     @_coconut_tco  #253 (line in Coconut source)
-    @_coconut_match_params('0 length, a', {"length": 'Duration'})  #256 (line in Coconut source)
+    @_coconut_match_params('0 length, a', {"length": 'Duration'})  #253 (line in Coconut source)
     def stretchTo(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #253 (line in Coconut source)
         """
     stretchTo :: Duration Rational -> Active a -> Active a
@@ -947,7 +947,7 @@ else:  #253 (line in Coconut source)
 
 
         if _coconut_match_check_4 is False:  #253 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def stretchTo[A]:', _coconut_match_args, _coconut_match_kwargs)  #253 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def stretchTo[A]', _coconut_match_args, _coconut_match_kwargs)  #253 (line in Coconut source)
 
 
 
@@ -969,7 +969,7 @@ if TYPE_CHECKING:  #265 (line in Coconut source)
 
 else:  #265 (line in Coconut source)
     @_coconut_tco  #265 (line in Coconut source)
-    @_coconut_match_params('2 a, other', {"other": 'Active[T.Any]'})  #269 (line in Coconut source)
+    @_coconut_match_params('2 a, other', {"other": 'Active[T.Any]'})  #265 (line in Coconut source)
     def during(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #265 (line in Coconut source)
         """
     during :: Active a -> Active a -> Active a
@@ -1009,14 +1009,14 @@ else:  #265 (line in Coconut source)
 
 
         if _coconut_match_check_5 is False:  #265 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def during[A]:', _coconut_match_args, _coconut_match_kwargs)  #265 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def during[A]', _coconut_match_args, _coconut_match_kwargs)  #265 (line in Coconut source)
 
 
 
 
 _coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #275 (line in Coconut source)
 
-@_coconut_tco  #275 (line in Coconut source)
+@_coconut_tco  #278 (line in Coconut source)
 def shift(by: Duration, a: Active[_coconut_typevar_A_16]) -> Active[_coconut_typevar_A_16]:  #275 (line in Coconut source)
     """
     shift :: Duration Rational -> Active a -> Active a
@@ -1029,7 +1029,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(shift)  #275 (line in Coconut s
 
 _coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #282 (line in Coconut source)
 
-@_coconut_tco  #282 (line in Coconut source)
+@_coconut_tco  #285 (line in Coconut source)
 def backwards(a: Active[_coconut_typevar_A_17]) -> Active[_coconut_typevar_A_17]:  #282 (line in Coconut source)
     """
     backwards :: Active a -> Active a
@@ -1056,7 +1056,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(snapshot)  #291 (line in Coconu
 
 _coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #299 (line in Coconut source)
 
-@_coconut_tco  #299 (line in Coconut source)
+@_coconut_tco  #303 (line in Coconut source)
 def clamp(a: Active[_coconut_typevar_A_19]) -> Active[_coconut_typevar_A_19]:  #299 (line in Coconut source)
     """
     clamp :: Active a -> Active a
@@ -1070,7 +1070,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(clamp)  #299 (line in Coconut s
 
 _coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #307 (line in Coconut source)
 
-@_coconut_tco  #307 (line in Coconut source)
+@_coconut_tco  #310 (line in Coconut source)
 def clampBefore(a: Active[_coconut_typevar_A_20]) -> Active[_coconut_typevar_A_20]:  #307 (line in Coconut source)
     """
     clampBefore :: Active a -> Active a
@@ -1083,7 +1083,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(clampBefore)  #307 (line in Coc
 
 _coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #314 (line in Coconut source)
 
-@_coconut_tco  #314 (line in Coconut source)
+@_coconut_tco  #317 (line in Coconut source)
 def clampAfter(a: Active[_coconut_typevar_A_21]) -> Active[_coconut_typevar_A_21]:  #314 (line in Coconut source)
     """
     clampAfter :: Active a -> Active a
@@ -1136,7 +1136,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(trimAfter)  #340 (line in Cocon
 
 _coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #351 (line in Coconut source)
 
-@_coconut_tco  #351 (line in Coconut source)
+@_coconut_tco  #355 (line in Coconut source)
 def atTime(t: Time, a: Active[_coconut_typevar_A_22]) -> Active[_coconut_typevar_A_22]:  #351 (line in Coconut source)
     """
     atTime :: Time Rational -> Active a -> Active a
@@ -1167,7 +1167,7 @@ if TYPE_CHECKING:  #359 (line in Coconut source)
 
 else:  #359 (line in Coconut source)
     @_coconut_tco  #359 (line in Coconut source)
-    @_coconut_match_params('2 a, other', {"other": 'Active[T.Any]'})  #363 (line in Coconut source)
+    @_coconut_match_params('2 a, other', {"other": 'Active[T.Any]'})  #359 (line in Coconut source)
     def after(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #359 (line in Coconut source)
         """
     after :: Active a -> Active a -> Active a
@@ -1209,7 +1209,7 @@ else:  #359 (line in Coconut source)
 
 
         if _coconut_match_check_6 is False:  #359 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def after[A]:', _coconut_match_args, _coconut_match_kwargs)  #359 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def after[A]', _coconut_match_args, _coconut_match_kwargs)  #359 (line in Coconut source)
 
 
 
@@ -1330,7 +1330,7 @@ else:  #381 (line in Coconut source)
 
 
         if _coconut_match_check_7 is False:  #381 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _then:', _coconut_match_args, _coconut_match_kwargs)  #381 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _then', _coconut_match_args, _coconut_match_kwargs)  #381 (line in Coconut source)
 
 
 
@@ -1362,7 +1362,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(movie)  #399 (line in Coconut s
 
 _coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #407 (line in Coconut source)
 
-@_coconut_tco  #407 (line in Coconut source)
+@_coconut_tco  #411 (line in Coconut source)
 def discrete(xs: _coconut.typing.Iterable[_coconut_typevar_A_25]) -> Active[_coconut_typevar_A_25]:  #407 (line in Coconut source)
     """
     discrete :: [a] -> Active a
@@ -1378,7 +1378,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(discrete)  #407 (line in Coconu
 
 _coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #417 (line in Coconut source)
 
-@_coconut_tco  #417 (line in Coconut source)
+@_coconut_tco  #422 (line in Coconut source)
 def simulate(rate: float, a: Active[_coconut_typevar_A_26]) -> T.List[_coconut_typevar_A_26]:  #417 (line in Coconut source)
     """
     simulate :: Rational -> Active a -> [a]

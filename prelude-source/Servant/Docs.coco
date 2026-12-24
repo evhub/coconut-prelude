@@ -255,7 +255,10 @@ data ExtraInfo(endpoints: _Endpoints = frozendict()):
 type Description = DocCapture | DocQueryParam | DocFragment | DocAuthentication
 
 
-data DocOptions(maxSamples: int = 5, described: (Api[T.Any, T.Any] | _A.Combinator[T.Any, T.Any]; Description)[] = ()):
+data DocOptions(
+    maxSamples: int = 5,
+    described: (Api[T.Any, T.Any] | _A.Combinator[T.Any, T.Any]; Description)[] = (),
+):
     """
     data DocOptions = DocOptions {_maxSamples :: Int}
     -- maxSamples is how many examples there can be of each body, and described
@@ -297,7 +300,11 @@ def toSamples[A](tp: TypeForm[A]) -> Samples[A] =
 
 def _samples(tp: T.Any, within: T.Tuple[T.Any, ...]) -> T.Any =
     # (a type that's inside of itself has to end somewhere)
-    [] if within.count(tp) > 1 else _samples_of(origin, args, tp, _samples$(?, (*within, tp))) where:
+    (
+        []
+        if within.count(tp) > 1
+        else _samples_of(origin, args, tp, _samples$(?, (*within, tp)))
+    ) where:
         origin, args = type_parts(tp)
 
 
@@ -524,7 +531,11 @@ def _method_of(end: Api[T.Any, T.Any]) -> bytes =
     )
 
 
-def docsFor(api: Api[T.Any, T.Any], start: (Endpoint; Action), options: DocOptions) -> API =
+def docsFor(
+    api: Api[T.Any, T.Any],
+    start: (Endpoint; Action),
+    options: DocOptions,
+) -> API =
     """
     docsFor :: HasDocs api => Proxy api -> (Endpoint, Action) -> DocOptions -> API
     -- for an API that comes after something else
@@ -535,15 +546,28 @@ def docsFor(api: Api[T.Any, T.Any], start: (Endpoint; Action), options: DocOptio
 
 
 def _docs_of(route: _A.Route, start: (Endpoint; Action), options: DocOptions) -> API =
-    single(endpoint._replace(method=_method_of(route.endpoint)), _finished(route.endpoint, action, options)) where:
+    single(
+        endpoint._replace(method=_method_of(route.endpoint)),
+        _finished(route.endpoint, action, options),
+    ) where:
         endpoint, action = reduce(
             (so_far, part) => _after_part(part, *so_far, options), route.parts, start
         )
 
 
 case def _after_part:
-    type(part: T.Any, endpoint: Endpoint, action: Action, options: DocOptions) -> (Endpoint; Action)
-    case(part, endpoint, action, options if part `defines` "__docsFor__") = method(part, "__docsFor__")(
+    type(
+        part: T.Any,
+        endpoint: Endpoint,
+        action: Action,
+        options: DocOptions,
+    ) -> (Endpoint; Action)
+    case(
+        part,
+        endpoint,
+        action,
+        options if part `defines` "__docsFor__"
+    ) = method(part, "__docsFor__")(
         endpoint, action, options
     )
     case(
@@ -621,14 +645,22 @@ case def _about_part:
     case(part `isinstance` _A.StreamBody, action, _) = action._replace(
         rqtypes=allMime([part.contentType])
     )
-    case(part `isinstance` _A.BasicAuth, action, options) = _adding(action, authInfo=[_described(
+    case(
+        part `isinstance` _A.BasicAuth,
+        action,
+        options,
+    ) = _adding(action, authInfo=[_described(
         part,
         options,
         DocAuthentication(
             f"HTTP basic authentication, for {part.realm}.", "A name and a password"
         ),
     )])
-    case(part `isinstance` _A.AuthProtect, action, options) = _adding(action, authInfo=[_described(
+    case(
+        part `isinstance` _A.AuthProtect,
+        action,
+        options,
+    ) = _adding(action, authInfo=[_described(
         part,
         options,
         DocAuthentication(
@@ -666,7 +698,11 @@ case def _finished:
                 for code, tp in others
             ],
         )
-    case(end `isinstance` _A.StreamOf, action, _) = action._replace(response=action.response._replace(
+    case(
+        end `isinstance` _A.StreamOf,
+        action,
+        _,
+    ) = action._replace(response=action.response._replace(
         respStatus=end.status, respTypes=allMime([end.contentType])
     ))
     case(_, action, _) = action
@@ -803,13 +839,23 @@ def _endpoint(options: RenderingOptions, endpoint: Endpoint, action: Action) -> 
     "",
     *_notes(options, action.notes),
     *_auth(action.authInfo),
-    *_section_of("### Captures:", [f"- *{cap.capSymbol}*: {cap.capDesc}" for cap in action.captures]),
+    *_section_of(
+        "### Captures:",
+        [f"- *{cap.capSymbol}*: {cap.capDesc}" for cap in action.captures],
+    ),
     *_section_of("### Headers:", [
         f"- This endpoint is sensitive to the value of the **{name.original.decode()}** HTTP header."
         for name, _ in action.headers
     ]),
-    *_section_of(f"### {verb} Parameters:", [line for param in action.params for line in _param(verb, param)]),
-    *maybe([], frag => _section("### Fragment:", [f"- *{frag.fragSymbol}*: {frag.fragDesc}"]), action.fragment),
+    *_section_of(
+        f"### {verb} Parameters:",
+        [line for param in action.params for line in _param(verb, param)],
+    ),
+    *maybe(
+        [],
+        frag => _section("### Fragment:", [f"- *{frag.fragSymbol}*: {frag.fragDesc}"]),
+        action.fragment,
+    ),
     *_request(options, action),
     *_response(options, action.response),
     *maybe([], base => _curl(base, endpoint, action), options.renderCurlBasePath),
@@ -818,7 +864,9 @@ def _endpoint(options: RenderingOptions, endpoint: Endpoint, action: Action) -> 
 
 
 def _notes(options: RenderingOptions, notes: DocNote[]) -> str[] = maybe(
-    lines("###"), heading => [f"### {heading}", "", *lines("####")] if notes else [], options.notesHeading
+    lines("###"),
+    heading => [f"### {heading}", "", *lines("####")] if notes else [],
+    options.notesHeading,
 ) where:
     lines = level => [
         line
@@ -867,7 +915,7 @@ def _response(options: RenderingOptions, res: Response) -> str[] = [
     "### Response:",
     "",
     f"- Status code {res.respStatus}",
-    f"- Headers: {\show([(name.original.decode(), given.decode()) for name, given in res.respHeaders])}",
+    rf"- Headers: {\show([(name.original.decode(), given.decode()) for name, given in res.respHeaders])}",
     "",
     *_format_types(res.respTypes),
     *_format_body_of(options, res.respBody),
@@ -933,7 +981,11 @@ def _contents(media: MediaType, body: bytes) -> str[] = [
 ]
 
 
-def _curl(base: str, endpoint: Endpoint, action: Action) -> str[] = _section("### Sample Request:", [
+def _curl(
+    base: str,
+    endpoint: Endpoint,
+    action: Action,
+) -> str[] = _section("### Sample Request:", [
     "```bash",
     " \\\n".join([
         f"curl -X{endpoint.method.decode()}",

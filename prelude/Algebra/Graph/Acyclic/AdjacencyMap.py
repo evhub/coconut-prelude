@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa88a7d73
+# __coconut_hash__ = 0x6ad262b8
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Algebra/Graph/Acyclic/AdjacencyMap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -61,7 +61,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -192,7 +192,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromAcyclic)  #45 (line in Coco
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #50 (line in Coconut source)
 
-@_coconut_tco  #50 (line in Coconut source)
+@_coconut_tco  #51 (line in Coconut source)
 def toAcyclic(g: _AM.AdjacencyMap[_coconut_typevar_A_2]) -> Maybe[AdjacencyMap[_coconut_typevar_A_2]]:  #50 (line in Coconut source)
     """toAcyclic :: Ord a => AM.AdjacencyMap a -> Maybe (AdjacencyMap a)"""  #51 (line in Coconut source)
     if _A.isAcyclic(g):  #52 (line in Coconut source)
@@ -205,7 +205,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(toAcyclic)  #50 (line in Coconu
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #55 (line in Coconut source)
 
-@_coconut_tco  #55 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
 def toAcyclicOrd(g: _AM.AdjacencyMap[_coconut_typevar_A_3]) -> AdjacencyMap[_coconut_typevar_A_3]:  #55 (line in Coconut source)
     """toAcyclicOrd :: Ord a => AM.AdjacencyMap a -> AdjacencyMap a -- with only the edges to a greater vertex"""  #56 (line in Coconut source)
     return _coconut_tail_call_of(AdjacencyMap)(_AM.AdjacencyMap(frozendict({x: _coconut.frozenset([*(y for y in ys if x < y)]) for x, ys in g.adjacencyMap.items()})))  # type: ignore  #57 (line in Coconut source)
@@ -216,7 +216,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(toAcyclicOrd)  #55 (line in Coc
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #62 (line in Coconut source)
 
-@_coconut_tco  #62 (line in Coconut source)
+@_coconut_tco  #66 (line in Coconut source)
 def shrink(g: _AM.AdjacencyMap[_coconut_typevar_A_4]) -> AdjacencyMap[_coconut_typevar_A_4]:  #62 (line in Coconut source)
     """
     shrink :: Ord a => AM.AdjacencyMap a -> AdjacencyMap a
@@ -230,7 +230,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(shrink)  #62 (line in Coconut s
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #70 (line in Coconut source)
 
-@_coconut_tco  #70 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
 def scc(g: _AM.AdjacencyMap[_coconut_typevar_A_5]) -> AdjacencyMap[_NonEmptyMap[_coconut_typevar_A_5]]:  #70 (line in Coconut source)
     """scc :: Ord a => AM.AdjacencyMap a -> AdjacencyMap (NonEmpty.AdjacencyMap a)"""  #71 (line in Coconut source)
     return _coconut_tail_call_of(AdjacencyMap)(_A.scc(g))  #72 (line in Coconut source)
@@ -241,7 +241,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(scc)  #70 (line in Coconut sour
 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #75 (line in Coconut source)
 
-@_coconut_tco  #75 (line in Coconut source)
+@_coconut_tco  #76 (line in Coconut source)
 def vertex(x: _coconut_typevar_A_6) -> AdjacencyMap[_coconut_typevar_A_6]:  #75 (line in Coconut source)
     """vertex :: a -> AdjacencyMap a"""  #76 (line in Coconut source)
     return _coconut_tail_call_of(AdjacencyMap)(_AM.vertex(x))  #77 (line in Coconut source)
@@ -252,7 +252,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertex)  #75 (line in Coconut s
 
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #80 (line in Coconut source)
 
-@_coconut_tco  #80 (line in Coconut source)
+@_coconut_tco  #81 (line in Coconut source)
 def vertices(xs: _coconut.typing.Iterable[_coconut_typevar_A_7]) -> AdjacencyMap[_coconut_typevar_A_7]:  #80 (line in Coconut source)
     """vertices :: Ord a => [a] -> AdjacencyMap a"""  #81 (line in Coconut source)
     return _coconut_tail_call_of(AdjacencyMap)(_AM.vertices(xs))  #82 (line in Coconut source)
@@ -264,7 +264,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertices)  #80 (line in Coconut
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #85 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #85 (line in Coconut source)
 
-@_coconut_tco  #85 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
 def union(x: AdjacencyMap[_coconut_typevar_A_8], y: AdjacencyMap[_coconut_typevar_B_0]) -> AdjacencyMap[Either[_coconut_typevar_A_8, _coconut_typevar_B_0]]:  #85 (line in Coconut source)
     """union :: (Ord a, Ord b) => AdjacencyMap a -> AdjacencyMap b -> AdjacencyMap (Either a b)"""  #86 (line in Coconut source)
     return _coconut_tail_call_of(AdjacencyMap)(_AM.overlay(*_sides(x, y)))  #87 (line in Coconut source)
@@ -276,7 +276,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(union)  #85 (line in Coconut so
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #90 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #90 (line in Coconut source)
 
-@_coconut_tco  #90 (line in Coconut source)
+@_coconut_tco  #94 (line in Coconut source)
 def join(x: AdjacencyMap[_coconut_typevar_A_9], y: AdjacencyMap[_coconut_typevar_B_1]) -> AdjacencyMap[Either[_coconut_typevar_A_9, _coconut_typevar_B_1]]:  #90 (line in Coconut source)
     """
     join :: (Ord a, Ord b) => AdjacencyMap a -> AdjacencyMap b -> AdjacencyMap (Either a b)
@@ -288,281 +288,284 @@ def join(x: AdjacencyMap[_coconut_typevar_A_9], y: AdjacencyMap[_coconut_typevar
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(join)  #90 (line in Coconut source)
 
 
-def _sides(x: AdjacencyMap[T.Any], y: AdjacencyMap[T.Any]) -> (_coconut.typing.Tuple[_AM.AdjacencyMap[T.Any], _AM.AdjacencyMap[T.Any]]):  #98 (line in Coconut source)
-    return (_AM.gmap(Left, x.fromAcyclic), _AM.gmap(Right, y.fromAcyclic))  #99 (line in Coconut source)
+def _sides(  #98 (line in Coconut source)
+    x: AdjacencyMap[T.Any],  #99 (line in Coconut source)
+    y: AdjacencyMap[T.Any]) -> (  #100 (line in Coconut source)
+    _coconut.typing.Tuple[_AM.AdjacencyMap[T.Any], _AM.AdjacencyMap[T.Any]]):  #101 (line in Coconut source)
+    return (_AM.gmap(Left, x.fromAcyclic), _AM.gmap(Right, y.fromAcyclic))  #102 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sides)  #98 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #102 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #105 (line in Coconut source)
 
-@_coconut_tco  #102 (line in Coconut source)
-def isSubgraphOf(x: AdjacencyMap[_coconut_typevar_A_10], y: AdjacencyMap[_coconut_typevar_A_10]) -> bool:  #102 (line in Coconut source)
-    """isSubgraphOf :: Ord a => AdjacencyMap a -> AdjacencyMap a -> Bool"""  #103 (line in Coconut source)
-    return _coconut_tail_call_of(_AM.isSubgraphOf)(x.fromAcyclic, y.fromAcyclic)  #104 (line in Coconut source)
+@_coconut_tco  #106 (line in Coconut source)
+def isSubgraphOf(x: AdjacencyMap[_coconut_typevar_A_10], y: AdjacencyMap[_coconut_typevar_A_10]) -> bool:  #105 (line in Coconut source)
+    """isSubgraphOf :: Ord a => AdjacencyMap a -> AdjacencyMap a -> Bool"""  #106 (line in Coconut source)
+    return _coconut_tail_call_of(_AM.isSubgraphOf)(x.fromAcyclic, y.fromAcyclic)  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSubgraphOf)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSubgraphOf)  #105 (line in Coconut source)
 
 
-@_coconut_tco  #107 (line in Coconut source)
-def isEmpty(g: AdjacencyMap[T.Any]) -> bool:  #107 (line in Coconut source)
-    """isEmpty :: AdjacencyMap a -> Bool"""  #108 (line in Coconut source)
-    return _coconut_tail_call_of(_AM.isEmpty)(g.fromAcyclic)  #109 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def isEmpty(g: AdjacencyMap[T.Any]) -> bool:  #110 (line in Coconut source)
+    """isEmpty :: AdjacencyMap a -> Bool"""  #111 (line in Coconut source)
+    return _coconut_tail_call_of(_AM.isEmpty)(g.fromAcyclic)  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmpty)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmpty)  #110 (line in Coconut source)
 
 
-@_coconut_tco  #112 (line in Coconut source)
-def hasVertex(x: T.Any, g: AdjacencyMap[T.Any]) -> bool:  #112 (line in Coconut source)
-    """hasVertex :: Ord a => a -> AdjacencyMap a -> Bool"""  #113 (line in Coconut source)
-    return _coconut_tail_call_of(_AM.hasVertex)(x, g.fromAcyclic)  #114 (line in Coconut source)
+@_coconut_tco  #115 (line in Coconut source)
+def hasVertex(x: T.Any, g: AdjacencyMap[T.Any]) -> bool:  #115 (line in Coconut source)
+    """hasVertex :: Ord a => a -> AdjacencyMap a -> Bool"""  #116 (line in Coconut source)
+    return _coconut_tail_call_of(_AM.hasVertex)(x, g.fromAcyclic)  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasVertex)  #112 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasVertex)  #115 (line in Coconut source)
 
 
-@_coconut_tco  #117 (line in Coconut source)
-def hasEdge(x: T.Any, y: T.Any, g: AdjacencyMap[T.Any]) -> bool:  #117 (line in Coconut source)
-    """hasEdge :: Ord a => a -> a -> AdjacencyMap a -> Bool"""  #118 (line in Coconut source)
-    return _coconut_tail_call_of(_AM.hasEdge)(x, y, g.fromAcyclic)  #119 (line in Coconut source)
+@_coconut_tco  #120 (line in Coconut source)
+def hasEdge(x: T.Any, y: T.Any, g: AdjacencyMap[T.Any]) -> bool:  #120 (line in Coconut source)
+    """hasEdge :: Ord a => a -> a -> AdjacencyMap a -> Bool"""  #121 (line in Coconut source)
+    return _coconut_tail_call_of(_AM.hasEdge)(x, y, g.fromAcyclic)  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasEdge)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hasEdge)  #120 (line in Coconut source)
 
 
-@_coconut_tco  #122 (line in Coconut source)
-def vertexCount(g: AdjacencyMap[T.Any]) -> int:  #122 (line in Coconut source)
-    """vertexCount :: AdjacencyMap a -> Int"""  #123 (line in Coconut source)
-    return _coconut_tail_call_of(_AM.vertexCount)(g.fromAcyclic)  #124 (line in Coconut source)
+@_coconut_tco  #125 (line in Coconut source)
+def vertexCount(g: AdjacencyMap[T.Any]) -> int:  #125 (line in Coconut source)
+    """vertexCount :: AdjacencyMap a -> Int"""  #126 (line in Coconut source)
+    return _coconut_tail_call_of(_AM.vertexCount)(g.fromAcyclic)  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertexCount)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertexCount)  #125 (line in Coconut source)
 
 
-@_coconut_tco  #127 (line in Coconut source)
-def edgeCount(g: AdjacencyMap[T.Any]) -> int:  #127 (line in Coconut source)
-    """edgeCount :: AdjacencyMap a -> Int"""  #128 (line in Coconut source)
-    return _coconut_tail_call_of(_AM.edgeCount)(g.fromAcyclic)  #129 (line in Coconut source)
+@_coconut_tco  #130 (line in Coconut source)
+def edgeCount(g: AdjacencyMap[T.Any]) -> int:  #130 (line in Coconut source)
+    """edgeCount :: AdjacencyMap a -> Int"""  #131 (line in Coconut source)
+    return _coconut_tail_call_of(_AM.edgeCount)(g.fromAcyclic)  #132 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(edgeCount)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(edgeCount)  #130 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #132 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #135 (line in Coconut source)
 
-@_coconut_tco  #132 (line in Coconut source)
-def vertexList(g: AdjacencyMap[_coconut_typevar_A_11]) -> T.List[_coconut_typevar_A_11]:  #132 (line in Coconut source)
-    """vertexList :: AdjacencyMap a -> [a]"""  #133 (line in Coconut source)
-    return _coconut_tail_call_of(_AM.vertexList)(g.fromAcyclic)  #134 (line in Coconut source)
+@_coconut_tco  #136 (line in Coconut source)
+def vertexList(g: AdjacencyMap[_coconut_typevar_A_11]) -> T.List[_coconut_typevar_A_11]:  #135 (line in Coconut source)
+    """vertexList :: AdjacencyMap a -> [a]"""  #136 (line in Coconut source)
+    return _coconut_tail_call_of(_AM.vertexList)(g.fromAcyclic)  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertexList)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertexList)  #135 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #137 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #140 (line in Coconut source)
 
-@_coconut_tco  #137 (line in Coconut source)
-def edgeList(g: AdjacencyMap[_coconut_typevar_A_12]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_12, _coconut_typevar_A_12])]:  #137 (line in Coconut source)
-    """edgeList :: AdjacencyMap a -> [(a, a)]"""  #138 (line in Coconut source)
-    return _coconut_tail_call_of(_AM.edgeList)(g.fromAcyclic)  #139 (line in Coconut source)
+@_coconut_tco  #141 (line in Coconut source)
+def edgeList(g: AdjacencyMap[_coconut_typevar_A_12]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_12, _coconut_typevar_A_12])]:  #140 (line in Coconut source)
+    """edgeList :: AdjacencyMap a -> [(a, a)]"""  #141 (line in Coconut source)
+    return _coconut_tail_call_of(_AM.edgeList)(g.fromAcyclic)  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(edgeList)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(edgeList)  #140 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #142 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #145 (line in Coconut source)
 
-@_coconut_tco  #142 (line in Coconut source)
-def adjacencyList(g: AdjacencyMap[_coconut_typevar_A_13]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_13, T.List[_coconut_typevar_A_13]])]:  #142 (line in Coconut source)
-    """adjacencyList :: AdjacencyMap a -> [(a, [a])]"""  #143 (line in Coconut source)
-    return _coconut_tail_call_of(_AM.adjacencyList)(g.fromAcyclic)  #144 (line in Coconut source)
+@_coconut_tco  #146 (line in Coconut source)
+def adjacencyList(g: AdjacencyMap[_coconut_typevar_A_13]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_13, T.List[_coconut_typevar_A_13]])]:  #145 (line in Coconut source)
+    """adjacencyList :: AdjacencyMap a -> [(a, [a])]"""  #146 (line in Coconut source)
+    return _coconut_tail_call_of(_AM.adjacencyList)(g.fromAcyclic)  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjacencyList)  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjacencyList)  #145 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #147 (line in Coconut source)
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #150 (line in Coconut source)
 
-@_coconut_tco  #147 (line in Coconut source)
-def vertexSet(g: AdjacencyMap[_coconut_typevar_A_14]) -> T.FrozenSet[_coconut_typevar_A_14]:  #147 (line in Coconut source)
-    """vertexSet :: AdjacencyMap a -> Set a"""  #148 (line in Coconut source)
-    return _coconut_tail_call_of(_AM.vertexSet)(g.fromAcyclic)  #149 (line in Coconut source)
+@_coconut_tco  #151 (line in Coconut source)
+def vertexSet(g: AdjacencyMap[_coconut_typevar_A_14]) -> T.FrozenSet[_coconut_typevar_A_14]:  #150 (line in Coconut source)
+    """vertexSet :: AdjacencyMap a -> Set a"""  #151 (line in Coconut source)
+    return _coconut_tail_call_of(_AM.vertexSet)(g.fromAcyclic)  #152 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertexSet)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(vertexSet)  #150 (line in Coconut source)
 
 
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #152 (line in Coconut source)
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #155 (line in Coconut source)
 
-@_coconut_tco  #152 (line in Coconut source)
-def edgeSet(g: AdjacencyMap[_coconut_typevar_A_15]) -> T.FrozenSet[(_coconut.typing.Tuple[_coconut_typevar_A_15, _coconut_typevar_A_15])]:  #152 (line in Coconut source)
-    """edgeSet :: Eq a => AdjacencyMap a -> Set (a, a)"""  #153 (line in Coconut source)
-    return _coconut_tail_call_of(_AM.edgeSet)(g.fromAcyclic)  #154 (line in Coconut source)
+@_coconut_tco  #156 (line in Coconut source)
+def edgeSet(g: AdjacencyMap[_coconut_typevar_A_15]) -> T.FrozenSet[(_coconut.typing.Tuple[_coconut_typevar_A_15, _coconut_typevar_A_15])]:  #155 (line in Coconut source)
+    """edgeSet :: Eq a => AdjacencyMap a -> Set (a, a)"""  #156 (line in Coconut source)
+    return _coconut_tail_call_of(_AM.edgeSet)(g.fromAcyclic)  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(edgeSet)  #152 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(edgeSet)  #155 (line in Coconut source)
 
 
-_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #157 (line in Coconut source)
+_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #160 (line in Coconut source)
 
-@_coconut_tco  #157 (line in Coconut source)
-def preSet(x: _coconut_typevar_A_16, g: AdjacencyMap[_coconut_typevar_A_16]) -> T.FrozenSet[_coconut_typevar_A_16]:  #157 (line in Coconut source)
-    """preSet :: Ord a => a -> AdjacencyMap a -> Set a"""  #158 (line in Coconut source)
-    return _coconut_tail_call_of(_AM.preSet)(x, g.fromAcyclic)  #159 (line in Coconut source)
+@_coconut_tco  #161 (line in Coconut source)
+def preSet(x: _coconut_typevar_A_16, g: AdjacencyMap[_coconut_typevar_A_16]) -> T.FrozenSet[_coconut_typevar_A_16]:  #160 (line in Coconut source)
+    """preSet :: Ord a => a -> AdjacencyMap a -> Set a"""  #161 (line in Coconut source)
+    return _coconut_tail_call_of(_AM.preSet)(x, g.fromAcyclic)  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(preSet)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(preSet)  #160 (line in Coconut source)
 
 
-_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #162 (line in Coconut source)
+_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #165 (line in Coconut source)
 
-@_coconut_tco  #162 (line in Coconut source)
-def postSet(x: _coconut_typevar_A_17, g: AdjacencyMap[_coconut_typevar_A_17]) -> T.FrozenSet[_coconut_typevar_A_17]:  #162 (line in Coconut source)
-    """postSet :: Ord a => a -> AdjacencyMap a -> Set a"""  #163 (line in Coconut source)
-    return _coconut_tail_call_of(_AM.postSet)(x, g.fromAcyclic)  #164 (line in Coconut source)
+@_coconut_tco  #166 (line in Coconut source)
+def postSet(x: _coconut_typevar_A_17, g: AdjacencyMap[_coconut_typevar_A_17]) -> T.FrozenSet[_coconut_typevar_A_17]:  #165 (line in Coconut source)
+    """postSet :: Ord a => a -> AdjacencyMap a -> Set a"""  #166 (line in Coconut source)
+    return _coconut_tail_call_of(_AM.postSet)(x, g.fromAcyclic)  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(postSet)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(postSet)  #165 (line in Coconut source)
 
 
-_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #167 (line in Coconut source)
+_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #170 (line in Coconut source)
 
-def topSort(g: AdjacencyMap[_coconut_typevar_A_18]) -> T.List[_coconut_typevar_A_18]:  #167 (line in Coconut source)
-    """topSort :: Ord a => AdjacencyMap a -> [a] -- each vertex before those that it has edges to"""  #168 (line in Coconut source)
-    return _A.topSort(g.fromAcyclic).x  # type: ignore  #169 (line in Coconut source)
+def topSort(g: AdjacencyMap[_coconut_typevar_A_18]) -> T.List[_coconut_typevar_A_18]:  #170 (line in Coconut source)
+    """topSort :: Ord a => AdjacencyMap a -> [a] -- each vertex before those that it has edges to"""  #171 (line in Coconut source)
+    return _A.topSort(g.fromAcyclic).x  # type: ignore  #172 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(topSort)  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(topSort)  #170 (line in Coconut source)
 
 
-_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #172 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #172 (line in Coconut source)
+_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #175 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #175 (line in Coconut source)
 
-@_coconut_tco  #172 (line in Coconut source)
-def box(x: AdjacencyMap[_coconut_typevar_A_19], y: AdjacencyMap[_coconut_typevar_B_2]) -> AdjacencyMap[(_coconut.typing.Tuple[_coconut_typevar_A_19, _coconut_typevar_B_2])]:  #172 (line in Coconut source)
-    """box :: (Ord a, Ord b) => AdjacencyMap a -> AdjacencyMap b -> AdjacencyMap (a, b)"""  #173 (line in Coconut source)
-    return _coconut_tail_call_of(AdjacencyMap)(_AM.box(x.fromAcyclic, y.fromAcyclic))  #174 (line in Coconut source)
+@_coconut_tco  #176 (line in Coconut source)
+def box(x: AdjacencyMap[_coconut_typevar_A_19], y: AdjacencyMap[_coconut_typevar_B_2]) -> AdjacencyMap[(_coconut.typing.Tuple[_coconut_typevar_A_19, _coconut_typevar_B_2])]:  #175 (line in Coconut source)
+    """box :: (Ord a, Ord b) => AdjacencyMap a -> AdjacencyMap b -> AdjacencyMap (a, b)"""  #176 (line in Coconut source)
+    return _coconut_tail_call_of(AdjacencyMap)(_AM.box(x.fromAcyclic, y.fromAcyclic))  #177 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(box)  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(box)  #175 (line in Coconut source)
 
 
-_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #177 (line in Coconut source)
+_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #180 (line in Coconut source)
 
-@_coconut_tco  #177 (line in Coconut source)
-def removeVertex(x: _coconut_typevar_A_20, g: AdjacencyMap[_coconut_typevar_A_20]) -> AdjacencyMap[_coconut_typevar_A_20]:  #177 (line in Coconut source)
-    """removeVertex :: Ord a => a -> AdjacencyMap a -> AdjacencyMap a"""  #178 (line in Coconut source)
-    return _coconut_tail_call_of(AdjacencyMap)(_AM.removeVertex(x, g.fromAcyclic))  #179 (line in Coconut source)
+@_coconut_tco  #181 (line in Coconut source)
+def removeVertex(x: _coconut_typevar_A_20, g: AdjacencyMap[_coconut_typevar_A_20]) -> AdjacencyMap[_coconut_typevar_A_20]:  #180 (line in Coconut source)
+    """removeVertex :: Ord a => a -> AdjacencyMap a -> AdjacencyMap a"""  #181 (line in Coconut source)
+    return _coconut_tail_call_of(AdjacencyMap)(_AM.removeVertex(x, g.fromAcyclic))  #182 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeVertex)  #177 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeVertex)  #180 (line in Coconut source)
 
 
-_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #182 (line in Coconut source)
+_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #185 (line in Coconut source)
 
-@_coconut_tco  #182 (line in Coconut source)
-def removeEdge(x: _coconut_typevar_A_21, y: _coconut_typevar_A_21, g: AdjacencyMap[_coconut_typevar_A_21]) -> AdjacencyMap[_coconut_typevar_A_21]:  #182 (line in Coconut source)
-    """removeEdge :: Ord a => a -> a -> AdjacencyMap a -> AdjacencyMap a"""  #183 (line in Coconut source)
-    return _coconut_tail_call_of(AdjacencyMap)(_AM.removeEdge(x, y, g.fromAcyclic))  #184 (line in Coconut source)
+@_coconut_tco  #186 (line in Coconut source)
+def removeEdge(x: _coconut_typevar_A_21, y: _coconut_typevar_A_21, g: AdjacencyMap[_coconut_typevar_A_21]) -> AdjacencyMap[_coconut_typevar_A_21]:  #185 (line in Coconut source)
+    """removeEdge :: Ord a => a -> a -> AdjacencyMap a -> AdjacencyMap a"""  #186 (line in Coconut source)
+    return _coconut_tail_call_of(AdjacencyMap)(_AM.removeEdge(x, y, g.fromAcyclic))  #187 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeEdge)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeEdge)  #185 (line in Coconut source)
 
 
-_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #187 (line in Coconut source)
+_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #190 (line in Coconut source)
 
-@_coconut_tco  #187 (line in Coconut source)
-def transpose(g: AdjacencyMap[_coconut_typevar_A_22]) -> AdjacencyMap[_coconut_typevar_A_22]:  #187 (line in Coconut source)
-    """transpose :: Ord a => AdjacencyMap a -> AdjacencyMap a"""  #188 (line in Coconut source)
-    return _coconut_tail_call_of(AdjacencyMap)(_AM.transpose(g.fromAcyclic))  #189 (line in Coconut source)
+@_coconut_tco  #191 (line in Coconut source)
+def transpose(g: AdjacencyMap[_coconut_typevar_A_22]) -> AdjacencyMap[_coconut_typevar_A_22]:  #190 (line in Coconut source)
+    """transpose :: Ord a => AdjacencyMap a -> AdjacencyMap a"""  #191 (line in Coconut source)
+    return _coconut_tail_call_of(AdjacencyMap)(_AM.transpose(g.fromAcyclic))  #192 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transpose)  #187 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transpose)  #190 (line in Coconut source)
 
 
-_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #192 (line in Coconut source)
+_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #195 (line in Coconut source)
 
-@_coconut_tco  #192 (line in Coconut source)
-def induce(pred: _coconut.typing.Callable[[_coconut_typevar_A_23], bool], g: AdjacencyMap[_coconut_typevar_A_23]) -> AdjacencyMap[_coconut_typevar_A_23]:  #192 (line in Coconut source)
-    """induce :: (a -> Bool) -> AdjacencyMap a -> AdjacencyMap a"""  #193 (line in Coconut source)
-    return _coconut_tail_call_of(AdjacencyMap)(_AM.induce(pred, g.fromAcyclic))  #194 (line in Coconut source)
+@_coconut_tco  #196 (line in Coconut source)
+def induce(pred: _coconut.typing.Callable[[_coconut_typevar_A_23], bool], g: AdjacencyMap[_coconut_typevar_A_23]) -> AdjacencyMap[_coconut_typevar_A_23]:  #195 (line in Coconut source)
+    """induce :: (a -> Bool) -> AdjacencyMap a -> AdjacencyMap a"""  #196 (line in Coconut source)
+    return _coconut_tail_call_of(AdjacencyMap)(_AM.induce(pred, g.fromAcyclic))  #197 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(induce)  #192 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(induce)  #195 (line in Coconut source)
 
 
-_coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #197 (line in Coconut source)
+_coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #200 (line in Coconut source)
 
-@_coconut_tco  #197 (line in Coconut source)
-def induceJust(g: AdjacencyMap[Maybe[_coconut_typevar_A_24]]) -> AdjacencyMap[_coconut_typevar_A_24]:  #197 (line in Coconut source)
-    """induceJust :: Ord a => AdjacencyMap (Maybe a) -> AdjacencyMap a"""  #198 (line in Coconut source)
-    return _coconut_tail_call_of(AdjacencyMap)(_AM.induceJust(g.fromAcyclic))  #199 (line in Coconut source)
+@_coconut_tco  #201 (line in Coconut source)
+def induceJust(g: AdjacencyMap[Maybe[_coconut_typevar_A_24]]) -> AdjacencyMap[_coconut_typevar_A_24]:  #200 (line in Coconut source)
+    """induceJust :: Ord a => AdjacencyMap (Maybe a) -> AdjacencyMap a"""  #201 (line in Coconut source)
+    return _coconut_tail_call_of(AdjacencyMap)(_AM.induceJust(g.fromAcyclic))  #202 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(induceJust)  #197 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(induceJust)  #200 (line in Coconut source)
 
 
-_coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #202 (line in Coconut source)
+_coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #205 (line in Coconut source)
 
-@_coconut_tco  #202 (line in Coconut source)
-def transitiveClosure(g: AdjacencyMap[_coconut_typevar_A_25]) -> AdjacencyMap[_coconut_typevar_A_25]:  #202 (line in Coconut source)
-    """transitiveClosure :: Ord a => AdjacencyMap a -> AdjacencyMap a"""  #203 (line in Coconut source)
-    return _coconut_tail_call_of(AdjacencyMap)(_AM.transitiveClosure(g.fromAcyclic))  #204 (line in Coconut source)
+@_coconut_tco  #206 (line in Coconut source)
+def transitiveClosure(g: AdjacencyMap[_coconut_typevar_A_25]) -> AdjacencyMap[_coconut_typevar_A_25]:  #205 (line in Coconut source)
+    """transitiveClosure :: Ord a => AdjacencyMap a -> AdjacencyMap a"""  #206 (line in Coconut source)
+    return _coconut_tail_call_of(AdjacencyMap)(_AM.transitiveClosure(g.fromAcyclic))  #207 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transitiveClosure)  #202 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transitiveClosure)  #205 (line in Coconut source)
 
 
-@_coconut_tco  #207 (line in Coconut source)
-def consistent(g: AdjacencyMap[T.Any]) -> bool:  #207 (line in Coconut source)
-    """consistent :: Ord a => AdjacencyMap a -> Bool"""  #208 (line in Coconut source)
-    if TYPE_CHECKING:  #209 (line in Coconut source)
-        return _AM.consistent(g.fromAcyclic) and _A.isAcyclic(g.fromAcyclic)  #209 (line in Coconut source)
-    else:  #209 (line in Coconut source)
-        _coconut_tail_operand_0 = _AM.consistent(g.fromAcyclic)  #209 (line in Coconut source)
-        if not _coconut_tail_operand_0:  #209 (line in Coconut source)
-            return _coconut_tail_operand_0  #209 (line in Coconut source)
-        return _coconut_tail_call_of(_A.isAcyclic)(g.fromAcyclic)  #209 (line in Coconut source)
+@_coconut_tco  #210 (line in Coconut source)
+def consistent(g: AdjacencyMap[T.Any]) -> bool:  #210 (line in Coconut source)
+    """consistent :: Ord a => AdjacencyMap a -> Bool"""  #211 (line in Coconut source)
+    if TYPE_CHECKING:  #212 (line in Coconut source)
+        return _AM.consistent(g.fromAcyclic) and _A.isAcyclic(g.fromAcyclic)  #212 (line in Coconut source)
+    else:  #212 (line in Coconut source)
+        _coconut_tail_operand_0 = _AM.consistent(g.fromAcyclic)  #212 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #212 (line in Coconut source)
+            return _coconut_tail_operand_0  #212 (line in Coconut source)
+        return _coconut_tail_call_of(_A.isAcyclic)(g.fromAcyclic)  #212 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(consistent)  #207 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(consistent)  #210 (line in Coconut source)
 
 
-__all__ = [  #212 (line in Coconut source)
-    "fromAcyclic",  #213 (line in Coconut source)
-    "AdjacencyMap",  #214 (line in Coconut source)
-    "empty",  #215 (line in Coconut source)
-    "toAcyclic",  #216 (line in Coconut source)
-    "toAcyclicOrd",  #217 (line in Coconut source)
-    "shrink",  #218 (line in Coconut source)
-    "scc",  #219 (line in Coconut source)
-    "vertex",  #220 (line in Coconut source)
-    "vertices",  #221 (line in Coconut source)
-    "union",  #222 (line in Coconut source)
-    "join",  #223 (line in Coconut source)
-    "isSubgraphOf",  #224 (line in Coconut source)
-    "isEmpty",  #225 (line in Coconut source)
-    "hasVertex",  #226 (line in Coconut source)
-    "hasEdge",  #227 (line in Coconut source)
-    "vertexCount",  #228 (line in Coconut source)
-    "edgeCount",  #229 (line in Coconut source)
-    "vertexList",  #230 (line in Coconut source)
-    "edgeList",  #231 (line in Coconut source)
-    "adjacencyList",  #232 (line in Coconut source)
-    "vertexSet",  #233 (line in Coconut source)
-    "edgeSet",  #234 (line in Coconut source)
-    "preSet",  #235 (line in Coconut source)
-    "postSet",  #236 (line in Coconut source)
-    "topSort",  #237 (line in Coconut source)
-    "box",  #238 (line in Coconut source)
-    "removeVertex",  #239 (line in Coconut source)
-    "removeEdge",  #240 (line in Coconut source)
-    "transpose",  #241 (line in Coconut source)
-    "induce",  #242 (line in Coconut source)
-    "induceJust",  #243 (line in Coconut source)
-    "transitiveClosure",  #244 (line in Coconut source)
-    "consistent"]  #245 (line in Coconut source)
+__all__ = [  #215 (line in Coconut source)
+    "fromAcyclic",  #216 (line in Coconut source)
+    "AdjacencyMap",  #217 (line in Coconut source)
+    "empty",  #218 (line in Coconut source)
+    "toAcyclic",  #219 (line in Coconut source)
+    "toAcyclicOrd",  #220 (line in Coconut source)
+    "shrink",  #221 (line in Coconut source)
+    "scc",  #222 (line in Coconut source)
+    "vertex",  #223 (line in Coconut source)
+    "vertices",  #224 (line in Coconut source)
+    "union",  #225 (line in Coconut source)
+    "join",  #226 (line in Coconut source)
+    "isSubgraphOf",  #227 (line in Coconut source)
+    "isEmpty",  #228 (line in Coconut source)
+    "hasVertex",  #229 (line in Coconut source)
+    "hasEdge",  #230 (line in Coconut source)
+    "vertexCount",  #231 (line in Coconut source)
+    "edgeCount",  #232 (line in Coconut source)
+    "vertexList",  #233 (line in Coconut source)
+    "edgeList",  #234 (line in Coconut source)
+    "adjacencyList",  #235 (line in Coconut source)
+    "vertexSet",  #236 (line in Coconut source)
+    "edgeSet",  #237 (line in Coconut source)
+    "preSet",  #238 (line in Coconut source)
+    "postSet",  #239 (line in Coconut source)
+    "topSort",  #240 (line in Coconut source)
+    "box",  #241 (line in Coconut source)
+    "removeVertex",  #242 (line in Coconut source)
+    "removeEdge",  #243 (line in Coconut source)
+    "transpose",  #244 (line in Coconut source)
+    "induce",  #245 (line in Coconut source)
+    "induceJust",  #246 (line in Coconut source)
+    "transitiveClosure",  #247 (line in Coconut source)
+    "consistent"]  #248 (line in Coconut source)

@@ -586,7 +586,11 @@ case def _best:
     case(r, w, None, _Nest(k, p)) = _Nest(k, _Later(=> _best(r, w - k, None, _force(p))))
     case(r, w, used, _Nest(_, p)) = _best(r, w, used, _force(p))
     case(r, w, used, _Union(p, q)) =
-        wide if _fits(min(w, r) - (used ?? 0), wide) else _best(r, w, used, _force(q)) where:
+        (
+            wide
+            if _fits(min(w, r) - (used ?? 0), wide)
+            else _best(r, w, used, _force(q))
+        ) where:
             wide = _best(r, w, used, _force(p))
     case(_, _, _, d) = d
 
@@ -710,7 +714,9 @@ case def _pieces:
     type(m: Mode, line: int, ribbons: float, d: Doc) -> _Pieces
     case(OneLineMode(), _, _, d) = _lay_easily(Chr(" "), True, _reduce(d), None)
     case(LeftMode(), _, _, d) = _lay_easily(_newline, False, _reduce(d), None)
-    case(m, line, ribbons, d) = _lay(zigzag, 0, True, _best(ribbon, width, None, _reduce(d)), None) where:
+    case(m, line, ribbons, d) = _lay(
+        zigzag, 0, True, _best(ribbon, width, None, _reduce(d)), None
+    ) where:
         ribbon = round(line / ribbons)
         zigzag = (
             (line - ribbon, (line - ribbon) // 2) if m `isinstance` ZigZagMode else None

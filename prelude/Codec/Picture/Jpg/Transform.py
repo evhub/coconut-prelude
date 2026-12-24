@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc9651408
+# __coconut_hash__ = 0x19f3d17e
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Codec/Picture/Jpg/Transform.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -50,7 +50,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -94,80 +94,94 @@ else:  #3 (line in Coconut source)
 
 
 def _forward_line(  #8 (line in Coconut source)
-    a: int, b: int, c: int, d: int, e: int, f: int, g: int, h: int  #9 (line in Coconut source)
-    ) -> (_coconut.typing.Tuple[int, int, int, int, int, int, int, int]):  #10 (line in Coconut source)
-    s0, s1, s2, s3 = a + h, b + g, c + f, d + e  #11 (line in Coconut source)
-    d0, d1, d2, d3 = a - h, b - g, c - f, d - e  #12 (line in Coconut source)
-    even = (s1 - s2 + s0 - s3) * 4433  #13 (line in Coconut source)
-    z1, z2 = (d3 + d0) * -7373, (d2 + d1) * -20995  #14 (line in Coconut source)
-    z5 = (d3 + d1 + d2 + d0) * 9633  #15 (line in Coconut source)
-    z3, z4 = (d3 + d1) * -16069 + z5, (d2 + d0) * -3196 + z5  #16 (line in Coconut source)
-    return (  #17 (line in Coconut source)
-        s0 + s1 + s2 + s3 << 13,  #18 (line in Coconut source)
-        d0 * 12299 + z1 + z4,  #19 (line in Coconut source)
-        even + (s0 - s3) * 6270,  #20 (line in Coconut source)
-        d1 * 25172 + z2 + z3,  #21 (line in Coconut source)
-        s0 - s1 - s2 + s3 << 13,  #22 (line in Coconut source)
-        d2 * 16819 + z2 + z4,  #23 (line in Coconut source)
-        even - (s1 - s2) * 15137,  #24 (line in Coconut source)
-        d3 * 2446 + z1 + z3)  #25 (line in Coconut source)
+    a: int,  #9 (line in Coconut source)
+    b: int,  #10 (line in Coconut source)
+    c: int,  #11 (line in Coconut source)
+    d: int,  #12 (line in Coconut source)
+    e: int,  #13 (line in Coconut source)
+    f: int,  #14 (line in Coconut source)
+    g: int,  #15 (line in Coconut source)
+    h: int) -> (  #16 (line in Coconut source)
+    _coconut.typing.Tuple[int, int, int, int, int, int, int, int]):  #17 (line in Coconut source)
+    s0, s1, s2, s3 = a + h, b + g, c + f, d + e  #18 (line in Coconut source)
+    d0, d1, d2, d3 = a - h, b - g, c - f, d - e  #19 (line in Coconut source)
+    even = (s1 - s2 + s0 - s3) * 4433  #20 (line in Coconut source)
+    z1, z2 = (d3 + d0) * -7373, (d2 + d1) * -20995  #21 (line in Coconut source)
+    z5 = (d3 + d1 + d2 + d0) * 9633  #22 (line in Coconut source)
+    z3, z4 = (d3 + d1) * -16069 + z5, (d2 + d0) * -3196 + z5  #23 (line in Coconut source)
+    return (  #24 (line in Coconut source)
+        s0 + s1 + s2 + s3 << 13,  #25 (line in Coconut source)
+        d0 * 12299 + z1 + z4,  #26 (line in Coconut source)
+        even + (s0 - s3) * 6270,  #27 (line in Coconut source)
+        d1 * 25172 + z2 + z3,  #28 (line in Coconut source)
+        s0 - s1 - s2 + s3 << 13,  #29 (line in Coconut source)
+        d2 * 16819 + z2 + z4,  #30 (line in Coconut source)
+        even - (s1 - s2) * 15137,  #31 (line in Coconut source)
+        d3 * 2446 + z1 + z3)  #32 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_forward_line)  #8 (line in Coconut source)
 
 
-def _inverse_line(  #29 (line in Coconut source)
-    a: int, b: int, c: int, d: int, e: int, f: int, g: int, h: int  #30 (line in Coconut source)
-    ) -> (_coconut.typing.Tuple[int, int, int, int, int, int, int, int]):  #31 (line in Coconut source)
-    even = (c + g) * 4433  #32 (line in Coconut source)
-    e2, e3 = even - g * 15137, even + c * 6270  #33 (line in Coconut source)
-    e0, e1 = a + e << 13, a - e << 13  #34 (line in Coconut source)
-    z1, z2 = (h + b) * -7373, (f + d) * -20995  #35 (line in Coconut source)
-    z5 = (h + d + f + b) * 9633  #36 (line in Coconut source)
-    z3, z4 = (h + d) * -16069 + z5, (f + b) * -3196 + z5  #37 (line in Coconut source)
-    o0, o1, o2, o3 = (  #38 (line in Coconut source)
-        h * 2446 + z1 + z3, f * 16819 + z2 + z4, d * 25172 + z2 + z3, b * 12299 + z1 + z4)  #39 (line in Coconut source)
-    s0, s1, s2, s3 = e0 + e3, e1 + e2, e1 - e2, e0 - e3  #41 (line in Coconut source)
-    return (s0 + o3, s1 + o2, s2 + o1, s3 + o0, s3 - o0, s2 - o1, s1 - o2, s0 - o3)  #42 (line in Coconut source)
+def _inverse_line(  #36 (line in Coconut source)
+    a: int,  #37 (line in Coconut source)
+    b: int,  #38 (line in Coconut source)
+    c: int,  #39 (line in Coconut source)
+    d: int,  #40 (line in Coconut source)
+    e: int,  #41 (line in Coconut source)
+    f: int,  #42 (line in Coconut source)
+    g: int,  #43 (line in Coconut source)
+    h: int) -> (  #44 (line in Coconut source)
+    _coconut.typing.Tuple[int, int, int, int, int, int, int, int]):  #45 (line in Coconut source)
+    even = (c + g) * 4433  #46 (line in Coconut source)
+    e2, e3 = even - g * 15137, even + c * 6270  #47 (line in Coconut source)
+    e0, e1 = a + e << 13, a - e << 13  #48 (line in Coconut source)
+    z1, z2 = (h + b) * -7373, (f + d) * -20995  #49 (line in Coconut source)
+    z5 = (h + d + f + b) * 9633  #50 (line in Coconut source)
+    z3, z4 = (h + d) * -16069 + z5, (f + b) * -3196 + z5  #51 (line in Coconut source)
+    o0, o1, o2, o3 = (  #52 (line in Coconut source)
+        h * 2446 + z1 + z3, f * 16819 + z2 + z4, d * 25172 + z2 + z3, b * 12299 + z1 + z4)  #53 (line in Coconut source)
+    s0, s1, s2, s3 = e0 + e3, e1 + e2, e1 - e2, e0 - e3  #55 (line in Coconut source)
+    return (s0 + o3, s1 + o2, s2 + o1, s3 + o0, s3 - o0, s2 - o1, s1 - o2, s0 - o3)  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inverse_line)  #29 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inverse_line)  #36 (line in Coconut source)
 
 
-def forward(block: _coconut.typing.Sequence[int]) -> T.List[int]:  #45 (line in Coconut source)
-    """The coefficients of 64 samples (from -128 to 127), row by row, multiplied by 8."""  #46 (line in Coconut source)
-    rows = [_forward_line(*block[i:i + 8]) for i in range(0, 64, 8)]  #47 (line in Coconut source)
-    columns = [_forward_line(*[x + 1024 >> 11 for x in column]) for column in zip(*rows)]  #48 (line in Coconut source)
-    return [x + 16384 >> 15 for row in zip(*columns) for x in row]  #49 (line in Coconut source)
+def forward(block: _coconut.typing.Sequence[int]) -> T.List[int]:  #59 (line in Coconut source)
+    """The coefficients of 64 samples (from -128 to 127), row by row, multiplied by 8."""  #60 (line in Coconut source)
+    rows = [_forward_line(*block[i:i + 8]) for i in range(0, 64, 8)]  #61 (line in Coconut source)
+    columns = [_forward_line(*[x + 1024 >> 11 for x in column]) for column in zip(*rows)]  #62 (line in Coconut source)
+    return [x + 16384 >> 15 for row in zip(*columns) for x in row]  #63 (line in Coconut source)
 
 
 # a sample for each number (from -512 to 511, but what's negative is at the end), with those that are out of range moved in
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forward)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forward)  #59 (line in Coconut source)
 
 
-_SAMPLES = bytes(range(128, 256)) + b"\xff" * 384 + bytes(384) + bytes(range(128))  #53 (line in Coconut source)
+_SAMPLES = bytes(range(128, 256)) + b"\xff" * 384 + bytes(384) + bytes(range(128))  #67 (line in Coconut source)
 
 
-def inverse(block: _coconut.typing.Sequence[int], scale: _coconut.typing.Sequence[int]) -> _coconut.typing.Sequence[bytes]:  #56 (line in Coconut source)
-    """The rows of samples that coefficients stand for, once they're multiplied by scale."""  #57 (line in Coconut source)
-    if not any(block[1:]):  #58 (line in Coconut source)
-        return [_SAMPLES[(block[0] * scale[0] + 4 >> 3) & 1023:][:1] * 8,] * 8  #59 (line in Coconut source)
-    coefficients = [x * by for x, by in zip(block, scale)]  #60 (line in Coconut source)
-    columns = [  #61 (line in Coconut source)
-        _inverse_line(*coefficients[i::8]) if any(coefficients[i + 8::8]) else (  #62 (line in Coconut source)
-            coefficients[i] << 13,  #63 (line in Coconut source)
-        ) * 8  #64 (line in Coconut source)
-        for i in range(8)]  #65 (line in Coconut source)
-    return [  #67 (line in Coconut source)
-        bytes([  #68 (line in Coconut source)
-                _SAMPLES[(x + 131072 >> 18) & 1023]  #70 (line in Coconut source)
-                for x in _inverse_line(*[x + 1024 >> 11 for x in row])])  #71 (line in Coconut source)
-        for row in zip(*columns)]  #74 (line in Coconut source)
+def inverse(block: _coconut.typing.Sequence[int], scale: _coconut.typing.Sequence[int]) -> _coconut.typing.Sequence[bytes]:  #70 (line in Coconut source)
+    """The rows of samples that coefficients stand for, once they're multiplied by scale."""  #71 (line in Coconut source)
+    if not any(block[1:]):  #72 (line in Coconut source)
+        return [_SAMPLES[(block[0] * scale[0] + 4 >> 3) & 1023:][:1] * 8,] * 8  #73 (line in Coconut source)
+    coefficients = [x * by for x, by in zip(block, scale)]  #74 (line in Coconut source)
+    columns = [  #75 (line in Coconut source)
+        _inverse_line(*coefficients[i::8]) if any(coefficients[i + 8::8]) else (  #76 (line in Coconut source)
+            coefficients[i] << 13,  #77 (line in Coconut source)
+        ) * 8  #78 (line in Coconut source)
+        for i in range(8)]  #79 (line in Coconut source)
+    return [  #81 (line in Coconut source)
+        bytes([  #82 (line in Coconut source)
+                _SAMPLES[(x + 131072 >> 18) & 1023]  #84 (line in Coconut source)
+                for x in _inverse_line(*[x + 1024 >> 11 for x in row])])  #85 (line in Coconut source)
+        for row in zip(*columns)]  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inverse)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inverse)  #70 (line in Coconut source)
 
 
-__all__ = [  #78 (line in Coconut source)
-    "forward",  #79 (line in Coconut source)
-    "inverse"]  #80 (line in Coconut source)
+__all__ = [  #92 (line in Coconut source)
+    "forward",  #93 (line in Coconut source)
+    "inverse"]  #94 (line in Coconut source)

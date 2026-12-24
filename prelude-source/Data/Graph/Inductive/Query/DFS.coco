@@ -280,7 +280,14 @@ def condensation(g: _Graph) -> Gr[T.List[int], Unit] =
     condensation :: Graph gr => gr a b -> gr [Node] ()
     -- the graph of the strongly connected components, numbered from 1
     """
-    mkGraph(vs, [(c, d, ()) for c, d in dict.fromkeys((number[v], number[w]) for v, w in edges(g)) if c != d]) where:
+    mkGraph(
+        vs,
+        [
+            (c, d, ())
+            for c, d in dict.fromkeys((number[v], number[w]) for v, w in edges(g))
+            if c != d
+        ],
+    ) where:
         vs = enumerate(scc(g), 1) |> list
         number = {v: n for n, component in vs for v in component}
 

@@ -55,7 +55,9 @@ def migrate(entity: type) -> Migration =
     )
 
 
-def _in_database(action: SqlPersistT[T.Any]) -> WriterT[T.List[str], WriterT, T.Any] = T.cast(T.Any, WriterT).__lift__(
+def _in_database(
+    action: SqlPersistT[T.Any],
+) -> WriterT[T.List[str], WriterT, T.Any] = T.cast(T.Any, WriterT).__lift__(
     \lift(action)
 )
 

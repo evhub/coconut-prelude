@@ -224,7 +224,11 @@ def defaultCommands(config: Configuration) -> T.List[(str; Parser[Command]; T.An
         )).__fmap__(Check), _described("Validate the site output")),
         ("clean", _only(Clean()), _described("Clean up and remove cache")),
         ("deploy", _only(Deploy()), _described("Upload/deploy your site")),
-        ("preview", port.__fmap__(Preview), _described("[DEPRECATED] Please use the watch command")),
+        (
+            "preview",
+            port.__fmap__(Preview),
+            _described("[DEPRECATED] Please use the watch command"),
+        ),
         ("rebuild", _only(Rebuild()), _described("Clean and build again")),
         ("server", liftA2(Server, host, port), _described("Start a preview server")),
         (

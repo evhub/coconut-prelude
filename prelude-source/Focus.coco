@@ -74,7 +74,11 @@ def _run_on(element: Maybe[T.Any], focus: Focus[T.Any, T.Any]) -> T.Any =
     focus.present(element.x) if element `isinstance` Just else focus.absent
 
 
-def _then(found: (T.Any; Change[T.Any]), func: T.Any -> T.Any, element: Maybe[T.Any]) -> T.Any =
+def _then(
+    found: (T.Any; Change[T.Any]),
+    func: T.Any -> T.Any,
+    element: Maybe[T.Any],
+) -> T.Any =
     """The rest of a focus, on what the first part of it has left of the element."""
     _run_on(
         _changed(element, found[1]), func(found[0]) `asTypeOf` _nothing_to_do
@@ -88,7 +92,10 @@ case def _changed:
     case(_, Set(x)) = Just(x)
 
 
-def _changing(func: (Maybe[T.Any], T.Any, Change[T.Any]) -> (T.Any; Change[T.Any]), focus: Focus[T.Any, T.Any]) -> Focus[T.Any, T.Any] =
+def _changing(
+    func: (Maybe[T.Any], T.Any, Change[T.Any]) -> (T.Any; Change[T.Any]),
+    focus: Focus[T.Any, T.Any],
+) -> Focus[T.Any, T.Any] =
     """A focus with func called on the element, result, and change."""
     Focus(
         focus.absent |> fmap$(found => func(nothing, *found)),
@@ -111,7 +118,10 @@ def focusMaybe(focus: Focus[T.Any, T.Any], element: Maybe[T.Any]) -> T.Any =
 # Making focuses out of functions:
 
 
-def cases(absent: (T.Any; Change[T.Any]), present: T.Any -> (T.Any; Change[T.Any])) -> Focus[T.Any, T.Any] =
+def cases(
+    absent: (T.Any; Change[T.Any]),
+    present: T.Any -> (T.Any; Change[T.Any]),
+) -> Focus[T.Any, T.Any] =
     """
     cases :: Monad m => (b, Change a) -> (a -> (b, Change a)) -> Focus a m b
     """
@@ -342,7 +352,11 @@ def testingIfInserts(focus: Focus[T.Any, T.Any]) -> Focus[T.Any, (T.Any; bool)] 
 
 
 case def _size_change:
-    type(sizes: (T.Any; T.Any; T.Any), element: Maybe[T.Any], change: Change[T.Any]) -> T.Any
+    type(
+        sizes: (T.Any; T.Any; T.Any),
+        element: Maybe[T.Any],
+        change: Change[T.Any],
+    ) -> T.Any
     case((_, _, more), Nothing(), Set(_)) = more
     case((fewer, _, _), Just(_), Remove()) = fewer
     case((_, same, _), _, _) = same

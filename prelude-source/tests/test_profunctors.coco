@@ -191,8 +191,18 @@ def halve(e: Either[int, int]) -> Either[int, int] = (
 
 
 def test_costrong_and_cochoice() -> None:
-    assert unfirst(def ((n, rec)) => (() => rec()(n), k => k * rec()(k - 1) if k else 1))(5)() == 120
-    assert unsecond(def ((rec, n)) => (k => k * rec()(k - 1) if k else 1, () => rec()(n)))(5)() == 120
+    assert (
+        unfirst(def ((n, rec)) => (() => rec()(n), k => k * rec()(k - 1) if k else 1))(
+            5
+        )()
+        == 120
+    )
+    assert (
+        unsecond(def ((rec, n)) => (k => k * rec()(k - 1) if k else 1, () => rec()(n)))(
+            5
+        )()
+        == 120
+    )
     # goes around while it's even
     assert [unleft(halve)(n) for n in (3, 12, 80)] == [3, 3, 5]
     assert unright(halve ..> either$(Right, Left))(80) == 5

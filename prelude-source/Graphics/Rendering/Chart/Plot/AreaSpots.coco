@@ -50,7 +50,8 @@ data AreaSpots[Z, X, Y](
         radii = _radii(self.max_radius, [z for _, _, z in self.values])
         return Plot(
             place => mapM_(
-                (def ((radius, (x, y, _))) => spot(radius, mapXY(place, x, y))), list(zip(radii, self.values))
+                (def ((radius, (x, y, _))) => spot(radius, mapXY(place, x, y))),
+                list(zip(radii, self.values)),
             ),
             [(self.title, _in_legend$(spot))],
             ([x for x, _, _ in self.values], [y for _, y, _ in self.values]),
@@ -105,7 +106,9 @@ data AreaSpots4D[Z, C, X, Y](
     title: str = "",
     values: (X; Y; Z; C)[] = (),
     linethick: float = 0.1,
-    palette: Colour[] = tuple(map(sRGB24read, ("#84b9f3", "#519ced", "#257de0", "#1b64be", "#0f4a96"))),
+    palette: Colour[] = tuple(
+        map(sRGB24read, ("#84b9f3", "#519ced", "#257de0", "#1b64be", "#0f4a96"))
+    ),
     opacity: float = 0.2,
     max_radius: float = 20.0,
 ):
@@ -123,7 +126,11 @@ data AreaSpots4D[Z, C, X, Y](
         )
         return Plot(
             place => mapM_(
-                (def ((colour, radius, (x, y, _x, _y))) => spot(colour, radius, mapXY(place, x, y))),
+                (
+                    def ((colour, radius, (x, y, _x, _y))) => spot(
+                        colour, radius, mapXY(place, x, y)
+                    )
+                ),
                 list(zip(colours, radii, self.values)),
             ),
             [(self.title, _in_legend$(spot$(self.palette[0])))],

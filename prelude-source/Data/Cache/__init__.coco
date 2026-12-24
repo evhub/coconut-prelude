@@ -88,7 +88,9 @@ async def copyCacheSTM[K, V](cache: Cache[K, V]) -> STM[Cache[K, V]]:
     )
 
 
-def _entries[K, V](cache: Cache[K, V]) -> STM[T.List[(K; CacheItem[V])]] = ListT_.toList(StmMap.listT(cache.container))
+def _entries[K, V](cache: Cache[K, V]) -> STM[T.List[(K; CacheItem[V])]] = ListT_.toList(
+    StmMap.listT(cache.container)
+)
 
 
 def copyCache[K, V](cache: Cache[K, V]) -> IO[Cache[K, V]] =

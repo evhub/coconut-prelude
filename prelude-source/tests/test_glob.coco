@@ -55,7 +55,8 @@ a/**/d|a/b/.c/d ; [[:digit:]]|x ; <7->|6 ; <-7>|8
 
 def _cases(text: str) -> T.List[(str; str)] = [
     (pattern.strip(), path.strip())
-    for case_ in text.strip().replace("\n", ";").split(";") for pattern, path in [case_.split("|")]
+    for case_ in text.strip().replace("\n", ";").split(";") for pattern,
+    path in [case_.split("|")]
 ]
 
 

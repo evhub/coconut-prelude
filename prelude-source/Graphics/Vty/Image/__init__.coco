@@ -130,13 +130,21 @@ def pad(left: int, top: int, right: int, bottom: int, image: Image) -> Image =
 case def _pad:
     type(left: int, top: int, right: int, bottom: int, image: Image) -> Image
     case(0, 0, 0, 0, image) = image
-    case(0, 0, 0, b, image) = VertJoin(image, BGFill(w, b), w, imageHeight(image) + b) where:
+    case(0, 0, 0, b, image) = VertJoin(
+        image, BGFill(w, b), w, imageHeight(image) + b
+    ) where:
         w = imageWidth(image)
-    case(0, 0, r, b, image) = _pad(0, 0, 0, b, HorizJoin(image, BGFill(r, h), imageWidth(image) + r, h)) where:
+    case(0, 0, r, b, image) = _pad(
+        0, 0, 0, b, HorizJoin(image, BGFill(r, h), imageWidth(image) + r, h)
+    ) where:
         h = imageHeight(image)
-    case(0, t, r, b, image) = _pad(0, 0, r, b, VertJoin(BGFill(w, t), image, w, imageHeight(image) + t)) where:
+    case(0, t, r, b, image) = _pad(
+        0, 0, r, b, VertJoin(BGFill(w, t), image, w, imageHeight(image) + t)
+    ) where:
         w = imageWidth(image)
-    case(l, t, r, b, image) = _pad(0, t, r, b, HorizJoin(BGFill(l, h), image, imageWidth(image) + l, h)) where:
+    case(l, t, r, b, image) = _pad(
+        0, t, r, b, HorizJoin(BGFill(l, h), image, imageWidth(image) + l, h)
+    ) where:
         h = imageHeight(image)
 
 

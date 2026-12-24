@@ -68,7 +68,10 @@ def errorNoRuleToBuildType(tp: str, key: str) -> ErrorCall = errorStructured(
 )
 
 
-def errorRuleDefinedMultipleTimes(tp: str, locations: str[]) -> ErrorCall = errorStructured(
+def errorRuleDefinedMultipleTimes(
+    tp: str,
+    locations: str[],
+) -> ErrorCall = errorStructured(
     "Build system error - rule defined twice at one key type",
     [
         ("Key type", Just(tp)),
@@ -78,7 +81,11 @@ def errorRuleDefinedMultipleTimes(tp: str, locations: str[]) -> ErrorCall = erro
 )
 
 
-def errorMultipleRulesMatch(tp: str, key: str, names: Maybe[str][]) -> ErrorCall = errorStructured(
+def errorMultipleRulesMatch(
+    tp: str,
+    key: str,
+    names: Maybe[str][],
+) -> ErrorCall = errorStructured(
     f"Build system error - key matches {'multiple' if names else 'no'} rules",
     [
         ("Key type", Just(tp)),

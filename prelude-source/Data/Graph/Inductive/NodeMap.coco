@@ -131,7 +131,11 @@ def mkEdges[A, B](m: NodeMap[A], es: (A; A; B)$[]) -> Maybe[T.List[LEdge[B]]] =
     traverse(mkEdge$(m), list(es))
 
 
-def _edges[B](name: str, m: NodeMap[T.Any], es: (T.Any; T.Any; B)$[]) -> T.List[LEdge[B]]:
+def _edges[B](
+    name: str,
+    m: NodeMap[T.Any],
+    es: (T.Any; T.Any; B)$[],
+) -> T.List[LEdge[B]]:
     match mkEdges(m, es):
         case Just(edges):
             return edges
@@ -142,7 +146,11 @@ def _edges[B](name: str, m: NodeMap[T.Any], es: (T.Any; T.Any; B)$[]) -> T.List[
 # Changing graphs:
 
 
-def insMapLookupNode[A, B](m: NodeMap[A], x: A, g: Gr[A, B]) -> (bool; Gr[A, B]; NodeMap[A]; LNode[A]) =
+def insMapLookupNode[A, B](
+    m: NodeMap[A],
+    x: A,
+    g: Gr[A, B],
+) -> (bool; Gr[A, B]; NodeMap[A]; LNode[A]) =
     """
     insMapLookupNode :: (Ord a, DynGraph g) => NodeMap a -> a -> g a b -> (Bool, g a b, NodeMap a, LNode a)
     -- like insMapNode, with whether the label already had a node
@@ -151,7 +159,11 @@ def insMapLookupNode[A, B](m: NodeMap[A], x: A, g: Gr[A, B]) -> (bool; Gr[A, B];
         known, node, after = mkLookupNode(m, x)
 
 
-def insMapNode[A, B](m: NodeMap[A], x: A, g: Gr[A, B]) -> (Gr[A, B]; NodeMap[A]; LNode[A]) =
+def insMapNode[A, B](
+    m: NodeMap[A],
+    x: A,
+    g: Gr[A, B],
+) -> (Gr[A, B]; NodeMap[A]; LNode[A]) =
     """
     insMapNode :: (Ord a, DynGraph g) => NodeMap a -> a -> g a b -> (g a b, NodeMap a, LNode a)
     """
@@ -165,7 +177,11 @@ def insMapNode_[A, B](m: NodeMap[A], x: A, g: Gr[A, B]) -> Gr[A, B] =
     insMapNode(m, x, g)[0]
 
 
-def insMapNodes[A, B](m: NodeMap[A], xs: A$[], g: Gr[A, B]) -> (Gr[A, B]; NodeMap[A]; T.List[LNode[A]]) =
+def insMapNodes[A, B](
+    m: NodeMap[A],
+    xs: A$[],
+    g: Gr[A, B],
+) -> (Gr[A, B]; NodeMap[A]; T.List[LNode[A]]) =
     """
     insMapNodes :: (Ord a, DynGraph g) => NodeMap a -> [a] -> g a b -> (g a b, NodeMap a, [LNode a])
     """
@@ -263,7 +279,9 @@ def _making[R](make: NodeMap[T.Any] -> (R; NodeMap[T.Any])) -> NodeMapM[R]:
     return get `bind` then
 
 
-def _changing[R](change: (NodeMap[T.Any], Gr[T.Any, T.Any]) -> (Gr[T.Any, T.Any]; NodeMap[T.Any]; R)) -> NodeMapM[R]:
+def _changing[R](
+    change: (NodeMap[T.Any], Gr[T.Any, T.Any]) -> (Gr[T.Any, T.Any]; NodeMap[T.Any]; R),
+) -> NodeMapM[R]:
     """An action that changes the graph."""
 
     def then(state: T.Any) -> T.Any =

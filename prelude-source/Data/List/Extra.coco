@@ -372,7 +372,11 @@ def concatUnzip3(triples: (T.Any; T.Any; T.Any)$[]) -> (T.Any; T.Any; T.Any) =
     """
     concatUnzip3 :: [([a], [b], [c])] -> ([a], [b], [c])
     """
-    (_joined([t[0] for t in items]), _joined([t[1] for t in items]), _joined([t[2] for t in items])) where:
+    (
+        _joined([t[0] for t in items]),
+        _joined([t[1] for t in items]),
+        _joined([t[2] for t in items]),
+    ) where:
         items = list(triples)
 
 
@@ -546,7 +550,9 @@ def mergeBy(cmp: (T.Any, T.Any) -> T.Any, xs: T.Any$[], ys: T.Any$[]) -> T.Any =
         right = _seq(ys)
         def smallest((i, j)) = (
             None if i == len(left) and j == len(right)
-            else (left[i], (i + 1, j)) if j == len(right) or (i < len(left) and cmp(left[i], right[j]) != gt)
+            else (left[i], (i + 1, j)) if j == len(right) or (
+                i < len(left) and cmp(left[i], right[j]) != gt
+            )
             else (right[j], (i, j + 1))
         )
 
@@ -569,7 +575,9 @@ def comparingLength(xs: T.Any$[], ys: T.Any$[]) -> T.Any =
     comparingLength :: [a] -> [b] -> Ordering
     -- lazily, so one of them can be infinite
     """
-    next((lt if x is _end else gt for x, y in pairs if x is _end or y is _end), eq) where:
+    next(
+        (lt if x is _end else gt for x, y in pairs if x is _end or y is _end), eq
+    ) where:
         pairs = zip_longest(xs, ys, fillvalue=_end)
 
 

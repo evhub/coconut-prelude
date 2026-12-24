@@ -32,7 +32,9 @@ data WeibullDistribution(wdShape: float, wdLambda: float) from ContDistr:
         (
             -_math.inf if x < 0 or x == 0 and k > 1
             else _math.inf if x == 0 and k < 1
-            else _math.log(k / scale) + (0.0 if k == 1 else (k - 1) * _math.log(x / scale)) - (x / scale) ** k
+            else _math.log(k / scale) + (
+                0.0 if k == 1 else (k - 1) * _math.log(x / scale)
+            ) - (x / scale) ** k
         ) where:
             k, scale = self.wdShape, self.wdLambda
 
@@ -58,7 +60,11 @@ data WeibullDistribution(wdShape: float, wdLambda: float) from ContDistr:
 
     @staticmethod
     def __fromSample__(xs: float[]) -> Maybe[WeibullDistribution] =
-        eitherToMaybe(weibullDistrApproxMeanStddevErr(m, _math.sqrt(v))) if len(xs) > 1 and m != 0 != v else nothing where:
+        (
+            eitherToMaybe(weibullDistrApproxMeanStddevErr(m, _math.sqrt(v)))
+            if len(xs) > 1 and m != 0 != v
+            else nothing
+        ) where:
             m, v = meanVarianceUnb(xs) if xs else (0.0, 0.0)
 
     def __showsPrec__(self, d: int) -> ShowS = shown("weibullDistr", *self)(d)
@@ -102,7 +108,9 @@ def weibullDistrApproxMeanStddevErr(
     """
     (
         weibullDistrErr(shape, m / _math.gamma(1 + 1 / shape)) if 0.033 <= s / m <= 1.45
-        else Left(f"weibullDistr: stddev-mean ratio outside approximation accuracy range [0.033, 1.45]. Got stddev {s} and mean {m}")
+        else Left(
+            f"weibullDistr: stddev-mean ratio outside approximation accuracy range [0.033, 1.45]. Got stddev {s} and mean {m}"
+        )
     ) where:
         shape = (s / m) ** (-1.086)
 

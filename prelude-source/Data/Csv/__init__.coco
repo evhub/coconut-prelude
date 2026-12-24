@@ -257,7 +257,9 @@ def _first_that_fits(tps: T.List[T.Any], s: str) -> Either =
 
 def _collect(results: Either$[]) -> Either =
     """Right of the list of the values, or the first Left."""
-    next((r for r in items if r `isinstance` Left), None) ?? Right([r.x for r in items]) where:
+    next((r for r in items if r `isinstance` Left), None) ?? Right(
+        [r.x for r in items]
+    ) where:
         items = tuple(results)
 
 
@@ -419,7 +421,8 @@ def genericParseNamedRecord[A](
     -- (a field that isn't there gets its default, if it has one)
     """
     _collect(
-        Right(origin._field_defaults[name]) if label not in rec and name in origin._field_defaults
+        Right(origin._field_defaults[name])
+        if label not in rec and name in origin._field_defaults
         else field(rec, label, tp2)
         for name, label, tp2 in labels
     ) |> fmap$(fields => origin(*fields)) where:
@@ -601,11 +604,16 @@ def decodeWithP(
     """
     decodeWithP :: (Record -> Parser a) -> DecodeOptions -> HasHeader -> ByteString -> Either String (Vector a)
     """
-    _all_records(opts, s) `bind` (recs => _collect(starmap(_converted$(parser), enumerate(recs[skipped:], 1)))) where:
+    _all_records(opts, s) `bind` (
+        recs => _collect(starmap(_converted$(parser), enumerate(recs[skipped:], 1)))
+    ) where:
         skipped = 0 if hasHeader `isinstance` NoHeader else 1
 
 
-def decodeByName[A](tp: TypeForm[A], s: str | bytes) -> Either[str, (T.List[str]; T.List[A])] =
+def decodeByName[A](
+    tp: TypeForm[A],
+    s: str | bytes,
+) -> Either[str, (T.List[str]; T.List[A])] =
     """
     decodeByName :: FromNamedRecord a => ByteString -> Either String (Header, Vector a)
     -- s as its header and a list of tps
@@ -614,7 +622,9 @@ def decodeByName[A](tp: TypeForm[A], s: str | bytes) -> Either[str, (T.List[str]
 
 
 def decodeByNameWith(
-    opts: DecodeOptions, tp: T.Any, s: str | bytes
+    opts: DecodeOptions,
+    tp: T.Any,
+    s: str | bytes,
 ) -> Either[str, (T.List[str]; T.List[T.Any])] =
     """
     decodeByNameWith :: FromNamedRecord a => DecodeOptions -> ByteString -> Either String (Header, Vector a)
@@ -623,7 +633,9 @@ def decodeByNameWith(
 
 
 def decodeByNameWithP(
-    parser: NamedRecord -> Either[str, T.Any], opts: DecodeOptions, s: str | bytes
+    parser: NamedRecord -> Either[str, T.Any],
+    opts: DecodeOptions,
+    s: str | bytes,
 ) -> Either[str, (T.List[str]; T.List[T.Any])] =
     """
     decodeByNameWithP :: (NamedRecord -> Parser a) -> DecodeOptions -> ByteString -> Either String (Header, Vector a)
@@ -693,7 +705,9 @@ def encodeByNameWith(opts: EncodeOptions, names: Header, rows: T.Any$[]) -> byte
     """
     encodeByNameWith :: ToNamedRecord a => EncodeOptions -> Header -> [a] -> ByteString
     """
-    "".join(first :: (_line(opts, _in_order(names, toNamedRecord(row))) for row in rows)).encode(errors="surrogateescape") where:
+    "".join(
+        first :: (_line(opts, _in_order(names, toNamedRecord(row))) for row in rows)
+    ).encode(errors="surrogateescape") where:
         first = [_line(opts, names)] if opts.encIncludeHeader else []
 
 
@@ -723,7 +737,13 @@ def encodeDefaultOrderedByNameWith(
     """
     encodeDefaultOrderedByNameWith :: (DefaultOrdered a, ToNamedRecord a) => EncodeOptions -> [a] -> ByteString
     """
-    encodeByNameWith(opts, headerOrder(type_parts(tp)[0] if tp is not None else items[0]), items) if items or tp is not None else b"" where:
+    (
+        encodeByNameWith(
+            opts, headerOrder(type_parts(tp)[0] if tp is not None else items[0]), items
+        )
+        if items or tp is not None
+        else b""
+    ) where:
         items = list(rows)
 
 

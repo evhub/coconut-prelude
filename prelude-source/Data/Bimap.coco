@@ -423,7 +423,10 @@ def _from_unique(pairs: (T.Any; T.Any)$[]) -> Bimap =
         items = list(pairs)
 
 
-def partition[A, B](pred: (A, B) -> bool, bi: Bimap[A, B]) -> (Bimap[A, B]; Bimap[A, B]) =
+def partition[A, B](
+    pred: (A, B) -> bool,
+    bi: Bimap[A, B],
+) -> (Bimap[A, B]; Bimap[A, B]) =
     """
     partition :: (a -> b -> Bool) -> Bimap a b -> (Bimap a b, Bimap a b)
     """
@@ -472,9 +475,16 @@ def fromList[A, B](pairs: (A; B)$[]) -> Bimap[A, B] =
     _from_list((bi, pair) => insert(*pair, bi), list(pairs))
 
 
-def _from_list(step: (Bimap, (T.Any; T.Any)) -> Bimap, pairs: T.List[(T.Any; T.Any)]) -> Bimap =
+def _from_list(
+    step: (Bimap, (T.Any; T.Any)) -> Bimap,
+    pairs: T.List[(T.Any; T.Any)],
+) -> Bimap =
     """Inserts the pairs one by one, but only if some of them share a key, as that takes quadratic time."""
-    _from_unique(pairs) if len(set(lefts)) == len(pairs) == len(set(rights)) else reduce(step, pairs, empty) where:
+    (
+        _from_unique(pairs)
+        if len(set(lefts)) == len(pairs) == len(set(rights))
+        else reduce(step, pairs, empty)
+    ) where:
         lefts = [x for x, _ in pairs]
         rights = [y for _, y in pairs]
 

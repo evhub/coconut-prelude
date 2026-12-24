@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd19923a3
+# __coconut_hash__ = 0xe6f0f47f
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Text/Parsec/Perm.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -61,7 +61,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -115,7 +115,7 @@ class PermParser(_coconut.typing.NamedTuple("PermParser", [("func", '_coconut.ty
     data PermParser tok st a
     -- a function, and the parsers (with their results if they're left out,
     --  for the ones that can be) that parse its arguments
-    """  #25 (line in Coconut source)
+    """  #28 (line in Coconut source)
     __slots__ = ()  #20 (line in Coconut source)
     _coconut_is_data = True  #20 (line in Coconut source)
     __match_args__ = ('func', 'items')  #20 (line in Coconut source)
@@ -137,131 +137,132 @@ class PermParser(_coconut.typing.NamedTuple("PermParser", [("func", '_coconut.ty
         if _coconut.namedtuple_fields_use_overrides: (func, items,) = _coconut.data_field_getters(2)  #20 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
 
-    def __repr__(self) -> str:  #26 (line in Coconut source)
-        return f"<PermParser of {len(self.items)} parsers>"  #26 (line in Coconut source)
+    def __repr__(self) -> str:  #29 (line in Coconut source)
+        return f"<PermParser of {len(self.items)} parsers>"  #29 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('func', 'items'))  #26 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('func', 'items'))  #29 (line in Coconut source)
 
-StreamPermParser = PermParser  #29 (line in Coconut source)
+StreamPermParser = PermParser  #32 (line in Coconut source)
 
 
-@_coconut_tco  #32 (line in Coconut source)
-def permute(perm: PermParser) -> Parsec[T.Any]:  #32 (line in Coconut source)
+@_coconut_tco  #35 (line in Coconut source)
+def permute(perm: PermParser) -> Parsec[T.Any]:  #35 (line in Coconut source)
     """
     permute :: PermParser tok st a -> GenParser tok st a
     -- runs perm's parsers in whichever order their input comes in
-    """  #36 (line in Coconut source)
-    return _coconut_tail_call_of(_permute)(perm.func, perm.items, {})  #37 (line in Coconut source)
+    """  #39 (line in Coconut source)
+    return _coconut_tail_call_of(_permute)(perm.func, perm.items, {})  #40 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(permute)  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(permute)  #35 (line in Coconut source)
 
 
-@_coconut_tco  #40 (line in Coconut source)
-def _permute(  #40 (line in Coconut source)
-    func: _coconut.typing.Callable[..., T.Any],  #41 (line in Coconut source)
-    items: T.Tuple[T.Any, ...],  #42 (line in Coconut source)
-    results: T.Dict[int, T.Any]  #43 (line in Coconut source)
-    ) -> Parsec[T.Any]:  #44 (line in Coconut source)
-    _coconut_where_remaining_0 = [(i, item) for i, item in enumerate(items) if i not in results]  #46 (line in Coconut source)
+@_coconut_tco  #43 (line in Coconut source)
+def _permute(  #43 (line in Coconut source)
+    func: _coconut.typing.Callable[..., T.Any],  #44 (line in Coconut source)
+    items: T.Tuple[T.Any, ...],  #45 (line in Coconut source)
+    results: T.Dict[int, T.Any]  #46 (line in Coconut source)
+    ) -> Parsec[T.Any]:  #47 (line in Coconut source)
+    _coconut_where_remaining_0 = [(i, item) for i, item in enumerate(items) if i not in results]  #52 (line in Coconut source)
 # (the results are finished if every parser that hasn't run has a default)
-    _coconut_where_finished_0 = [  #48 (line in Coconut source)
-        parserReturn(  #49 (line in Coconut source)
-            func(*(  #50 (line in Coconut source)
-                    results[i] if i in results else default.x  #52 (line in Coconut source)
-                    for i, (_, default) in enumerate(items)))),  #53 (line in Coconut source)
-        ] if all(((isinstance)(default, Just) for _, (_, default) in _coconut_where_remaining_0)) else []  #57 (line in Coconut source)
+    _coconut_where_finished_0 = [  #54 (line in Coconut source)
+        parserReturn(  #55 (line in Coconut source)
+            func(*(  #56 (line in Coconut source)
+                    results[i] if i in results else default.x  #58 (line in Coconut source)
+                    for i, (_, default) in enumerate(items)))),  #59 (line in Coconut source)
+        ] if all(((isinstance)(default, Just) for _, (_, default) in _coconut_where_remaining_0)) else []  #63 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(choice)([p.__bind__(_coconut_partial(_with_result, func, items, results, i)) for i, (p, _) in _coconut_where_remaining_0] + _coconut_where_finished_0)  #45 (line in Coconut source)
+    return _coconut_tail_call_of(choice)(  #48 (line in Coconut source)
+        [p.__bind__(_coconut_partial(_with_result, func, items, results, i)) for i, (p, _) in _coconut_where_remaining_0] + _coconut_where_finished_0)  #49 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_permute)  #40 (line in Coconut source)
-
-
-@_coconut_tco  #60 (line in Coconut source)
-def _with_result(  #60 (line in Coconut source)
-    func: _coconut.typing.Callable[..., T.Any],  #61 (line in Coconut source)
-    items: T.Any,  #62 (line in Coconut source)
-    results: T.Dict[int, T.Any],  #63 (line in Coconut source)
-    i: int,  #64 (line in Coconut source)
-    x: T.Any  #65 (line in Coconut source)
-    ) -> Parsec[T.Any]:  #66 (line in Coconut source)
-    return _coconut_tail_call_of(_permute)(func, items, results | {i: x})  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_permute)  #43 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_result)  #60 (line in Coconut source)
+@_coconut_tco  #66 (line in Coconut source)
+def _with_result(  #66 (line in Coconut source)
+    func: _coconut.typing.Callable[..., T.Any],  #67 (line in Coconut source)
+    items: T.Any,  #68 (line in Coconut source)
+    results: T.Dict[int, T.Any],  #69 (line in Coconut source)
+    i: int,  #70 (line in Coconut source)
+    x: T.Any  #71 (line in Coconut source)
+    ) -> Parsec[T.Any]:  #72 (line in Coconut source)
+    return _coconut_tail_call_of(_permute)(func, items, results | {i: x})  #73 (line in Coconut source)
 
 
-@_coconut_tco  #70 (line in Coconut source)
-def _add(perm: PermParser, p: Parsec[T.Any], default: Maybe[T.Any]) -> PermParser:  #70 (line in Coconut source)
-    return _coconut_tail_call_of(perm._replace)(items=perm.items + ((asParsec(p), default),))  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_result)  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add)  #70 (line in Coconut source)
+@_coconut_tco  #76 (line in Coconut source)
+def _add(perm: PermParser, p: Parsec[T.Any], default: Maybe[T.Any]) -> PermParser:  #76 (line in Coconut source)
+    return _coconut_tail_call_of(perm._replace)(items=perm.items + ((asParsec(p), default),))  #77 (line in Coconut source)
 
 
-def newperm(func: _coconut.typing.Callable[..., T.Any]) -> PermParser:  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add)  #76 (line in Coconut source)
+
+
+def newperm(func: _coconut.typing.Callable[..., T.Any]) -> PermParser:  #80 (line in Coconut source)
     """
     newperm :: (a -> b) -> PermParser tok st (a -> b)
-    """  #77 (line in Coconut source)
-    return PermParser(func, ())  #78 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    return PermParser(func, ())  #84 (line in Coconut source)
 
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newperm)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newperm)  #80 (line in Coconut source)
 
 
-@_coconut_tco  #87 (line in Coconut source)
-def _coconut_op_U3c_U7c_U7c_U3e(perm: PermParser, p: Parsec[T.Any]) -> PermParser:  #87 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def _coconut_op_U3c_U7c_U7c_U3e(perm: PermParser, p: Parsec[T.Any]) -> PermParser:  #93 (line in Coconut source)
     """
     (<||>) :: PermParser tok st (a -> b) -> GenParser tok st a -> PermParser tok st b
     -- adds a parser that has to succeed
-    """  #91 (line in Coconut source)
-    return _coconut_tail_call_of(_add)(perm, p, nothing)  #92 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    return _coconut_tail_call_of(_add)(perm, p, nothing)  #98 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7c_U7c_U3e)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7c_U7c_U3e)  #93 (line in Coconut source)
 
 
-@_coconut_tco  #95 (line in Coconut source)
-def _coconut_op_U3c_U24_U24_U3e(func: _coconut.typing.Callable[..., T.Any], p: Parsec[T.Any]) -> PermParser:  #95 (line in Coconut source)
+@_coconut_tco  #101 (line in Coconut source)
+def _coconut_op_U3c_U24_U24_U3e(func: _coconut.typing.Callable[..., T.Any], p: Parsec[T.Any]) -> PermParser:  #101 (line in Coconut source)
     """
     (<$$>) :: (a -> b) -> GenParser tok st a -> PermParser tok st b
-    """  #98 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3c_U7c_U7c_U3e))(newperm(func), p)  #99 (line in Coconut source)
+    """  #104 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3c_U7c_U7c_U3e))(newperm(func), p)  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U24_U24_U3e)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U24_U24_U3e)  #101 (line in Coconut source)
 
 
-@_coconut_tco  #102 (line in Coconut source)
-def _coconut_op_U3c_U7c_U3f_U3e(perm: PermParser, optional: (_coconut.typing.Tuple[T.Any, Parsec[T.Any]])) -> PermParser:  #102 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
+def _coconut_op_U3c_U7c_U3f_U3e(perm: PermParser, optional: (_coconut.typing.Tuple[T.Any, Parsec[T.Any]])) -> PermParser:  #108 (line in Coconut source)
     """
     (<|?>) :: PermParser tok st (a -> b) -> (a, GenParser tok st a) -> PermParser tok st b
     -- adds a parser that can be left out, with what its result is if it is
-    """  #106 (line in Coconut source)
-    return _coconut_tail_call_of(_add)(perm, optional[1], Just(optional[0]))  #107 (line in Coconut source)
+    """  #112 (line in Coconut source)
+    return _coconut_tail_call_of(_add)(perm, optional[1], Just(optional[0]))  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7c_U3f_U3e)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U7c_U3f_U3e)  #108 (line in Coconut source)
 
 
-@_coconut_tco  #110 (line in Coconut source)
-def _coconut_op_U3c_U24_U3f_U3e(func: _coconut.typing.Callable[..., T.Any], optional: (_coconut.typing.Tuple[T.Any, Parsec[T.Any]])) -> PermParser:  #110 (line in Coconut source)
+@_coconut_tco  #116 (line in Coconut source)
+def _coconut_op_U3c_U24_U3f_U3e(func: _coconut.typing.Callable[..., T.Any], optional: (_coconut.typing.Tuple[T.Any, Parsec[T.Any]])) -> PermParser:  #116 (line in Coconut source)
     """
     (<$?>) :: (a -> b) -> (a, GenParser tok st a) -> PermParser tok st b
-    """  #113 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_op_U3c_U7c_U3f_U3e))(newperm(func), optional)  #114 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_op_U3c_U7c_U3f_U3e))(newperm(func), optional)  #120 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U24_U3f_U3e)  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U24_U3f_U3e)  #116 (line in Coconut source)
 
 
-__all__ = [  #117 (line in Coconut source)
-    "PermParser",  #118 (line in Coconut source)
-    "StreamPermParser",  #119 (line in Coconut source)
-    "permute",  #120 (line in Coconut source)
-    "newperm", "_coconut_op_U3c_U7c_U7c_U3e", "_coconut_op_U3c_U24_U24_U3e", "_coconut_op_U3c_U7c_U3f_U3e", "_coconut_op_U3c_U24_U3f_U3e"]  #121 (line in Coconut source)
+__all__ = [  #123 (line in Coconut source)
+    "PermParser",  #124 (line in Coconut source)
+    "StreamPermParser",  #125 (line in Coconut source)
+    "permute",  #126 (line in Coconut source)
+    "newperm", "_coconut_op_U3c_U7c_U7c_U3e", "_coconut_op_U3c_U24_U24_U3e", "_coconut_op_U3c_U7c_U3f_U3e", "_coconut_op_U3c_U24_U3f_U3e"]  #127 (line in Coconut source)

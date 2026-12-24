@@ -17,7 +17,11 @@ def minMax(xs: float$[]) -> (float; float) =
     minMax :: Vector v Double => v Double -> (Double, Double)
     -- the least and the greatest, in one pass
     """
-    reduce((def ((low, high), x) => (min(low, x), max(high, x))), xs, (_math.inf, -_math.inf))
+    reduce(
+        (def ((low, high), x) => (min(low, x), max(high, x))),
+        xs,
+        (_math.inf, -_math.inf),
+    )
 
 
 def \sort(xs: T.Any$[]) -> Vector[T.Any] =

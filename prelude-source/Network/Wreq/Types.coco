@@ -104,7 +104,11 @@ data Options(
     -- change defaults with the lenses of the same names, or with _replace
     """
 
-    def __show__(self) -> str = "Options { " + ", ".join(f"{name} = {show(value)}" for name, value in shown) + " }" where:
+    def __show__(self) -> str = (
+        "Options { "
+        + ", ".join(f"{name} = {show(value)}" for name, value in shown)
+        + " }"
+    ) where:
         shown = (
             ("proxy", self.proxy),
             ("auth", self.auth),

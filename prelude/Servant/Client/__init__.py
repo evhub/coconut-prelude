@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc429f183
+# __coconut_hash__ = 0x69efb972
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Servant/Client/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -70,7 +70,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -159,7 +159,7 @@ from prelude.Servant.Internal import UnsupportedContentType  # NOQA (re-exported
 _coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #73 (line in Coconut source)
 _coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #73 (line in Coconut source)
 
-@_coconut_tco  #73 (line in Coconut source)
+@_coconut_tco  #76 (line in Coconut source)
 def client(api: Api[_coconut_typevar_S_0, _coconut_typevar_C_0]) -> _coconut_typevar_C_0:  #73 (line in Coconut source)
     """
     client :: HasClient ClientM api => Proxy api -> Client ClientM api
@@ -202,7 +202,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkClientEnv)  #95 (line in Coco
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #103 (line in Coconut source)
 
-@_coconut_tco  #103 (line in Coconut source)
+@_coconut_tco  #106 (line in Coconut source)
 def runClientM(m: ClientM[_coconut_typevar_A_0], env: ClientEnv) -> IO[Either[ClientError, _coconut_typevar_A_0]]:  #103 (line in Coconut source)
     """
     runClientM :: ClientM a -> ClientEnv -> IO (Either ClientError a)
@@ -227,7 +227,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(runRequest)  #110 (line in Coco
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #118 (line in Coconut source)
 
-@_coconut_tco  #118 (line in Coconut source)
+@_coconut_tco  #126 (line in Coconut source)
 def mkAuthenticatedRequest(  #118 (line in Coconut source)
     x: _coconut_typevar_A_1,  #119 (line in Coconut source)
     authenticate: _coconut.typing.Callable[[_coconut_typevar_A_1, Request], Request]  #120 (line in Coconut source)
@@ -263,80 +263,82 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_base_url)  #139 (line in Cocon
 
 @_coconut_tco  #145 (line in Coconut source)
 def _with_port(uri: T.Any, auth: T.Any, port: str) -> Maybe[BaseUrl]:  #145 (line in Coconut source)
-    _coconut_where_scheme_0, _coconut_where_default_0 = (Https(), 443) if uri.uriScheme == "https:" else (Http(), 80)  #147 (line in Coconut source)
-    _coconut_where_fits_0 = auth.uriRegName and not (  #148 (line in Coconut source)
-        uri.uriQuery or uri.uriFragment or auth.uriUserInfo)  #149 (line in Coconut source)
+    _coconut_where_scheme_0, _coconut_where_default_0 = (Https(), 443) if uri.uriScheme == "https:" else (Http(), 80)  #155 (line in Coconut source)
+    _coconut_where_fits_0 = auth.uriRegName and not (  #156 (line in Coconut source)
+        uri.uriQuery or uri.uriFragment or auth.uriUserInfo)  #157 (line in Coconut source)
 
 
-    if _coconut_where_fits_0:  #146 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(BaseUrl(_coconut_where_scheme_0, auth.uriRegName, int(port or _coconut_where_default_0), uri.uriPath.rstrip("/")))  #146 (line in Coconut source)
-    return nothing  #146 (line in Coconut source)
+    if _coconut_where_fits_0:  #147 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(  #147 (line in Coconut source)
+                BaseUrl(  #148 (line in Coconut source)
+                    _coconut_where_scheme_0, auth.uriRegName, int(port or _coconut_where_default_0), uri.uriPath.rstrip("/")))  #149 (line in Coconut source)
+    return nothing  #153 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_port)  #145 (line in Coconut source)
 
 
-@_coconut_tco  #153 (line in Coconut source)
-def parseBaseUrl(url: str) -> T.Any:  #153 (line in Coconut source)
+@_coconut_tco  #161 (line in Coconut source)
+def parseBaseUrl(url: str) -> T.Any:  #161 (line in Coconut source)
     """
     parseBaseUrl :: MonadThrow m => String -> m BaseUrl
     -- "https://a.com/v1", or "a.com:8080", which is http
-    """  #157 (line in Coconut source)
-    return _coconut_tail_call_of(maybe)(  #158 (line in Coconut source)
-        throwM(InvalidBaseUrlException(f"Invalid base URL: {url}")),  #159 (line in Coconut source)
-        pure,  #160 (line in Coconut source)
-        _base_url(url))  #161 (line in Coconut source)
+    """  #165 (line in Coconut source)
+    return _coconut_tail_call_of(maybe)(  #166 (line in Coconut source)
+        throwM(InvalidBaseUrlException(f"Invalid base URL: {url}")),  #167 (line in Coconut source)
+        pure,  #168 (line in Coconut source)
+        _base_url(url))  #169 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseBaseUrl)  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseBaseUrl)  #161 (line in Coconut source)
 
 
-def showBaseUrl(url: BaseUrl) -> str:  #165 (line in Coconut source)
+def showBaseUrl(url: BaseUrl) -> str:  #173 (line in Coconut source)
     """
     showBaseUrl :: BaseUrl -> String
-    """  #168 (line in Coconut source)
-    name, default = ("https", 443) if url.baseUrlScheme == Https() else ("http", 80)  #169 (line in Coconut source)
-    port = "" if url.baseUrlPort == default else f":{url.baseUrlPort}"  #170 (line in Coconut source)
-    path = f"/{url.baseUrlPath.lstrip('/')}" if url.baseUrlPath else ""  #171 (line in Coconut source)
-    return f"{name}://{url.baseUrlHost}{port}{path}"  #172 (line in Coconut source)
+    """  #176 (line in Coconut source)
+    name, default = ("https", 443) if url.baseUrlScheme == Https() else ("http", 80)  #177 (line in Coconut source)
+    port = "" if url.baseUrlPort == default else f":{url.baseUrlPort}"  #178 (line in Coconut source)
+    path = f"/{url.baseUrlPath.lstrip('/')}" if url.baseUrlPath else ""  #179 (line in Coconut source)
+    return f"{name}://{url.baseUrlHost}{port}{path}"  #180 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showBaseUrl)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showBaseUrl)  #173 (line in Coconut source)
 
 
-__all__ = [  #175 (line in Coconut source)
-    "EmptyClient",  #176 (line in Coconut source)
-    "addHeader",  #177 (line in Coconut source)
-    "addToRequest",  #178 (line in Coconut source)
-    "appendToPath",  #179 (line in Coconut source)
-    "appendToQueryString",  #180 (line in Coconut source)
-    "basicAuthReq",  #181 (line in Coconut source)
-    "decodedAs",  #182 (line in Coconut source)
-    "defaultMakeClientRequest",  #183 (line in Coconut source)
-    "runEndpoint",  #184 (line in Coconut source)
-    "runRequestAcceptStatus",  #185 (line in Coconut source)
-    "setRequestBody",  #186 (line in Coconut source)
-    "BaseUrl",  #187 (line in Coconut source)
-    "ClientApplication",  #188 (line in Coconut source)
-    "ClientEnv",  #189 (line in Coconut source)
-    "ClientError",  #190 (line in Coconut source)
-    "ClientM",  #191 (line in Coconut source)
-    "ClientMiddleware",  #192 (line in Coconut source)
-    "ConnectionError",  #193 (line in Coconut source)
-    "DecodeFailure",  #194 (line in Coconut source)
-    "FailureResponse",  #195 (line in Coconut source)
-    "Http",  #196 (line in Coconut source)
-    "Https",  #197 (line in Coconut source)
-    "InvalidContentTypeHeader",  #198 (line in Coconut source)
-    "Request",  #199 (line in Coconut source)
-    "Response",  #200 (line in Coconut source)
-    "Scheme",  #201 (line in Coconut source)
-    "UnsupportedContentType",  #202 (line in Coconut source)
-    "client",  #203 (line in Coconut source)
-    "hoistClient",  #204 (line in Coconut source)
-    "mkClientEnv",  #205 (line in Coconut source)
-    "runClientM",  #206 (line in Coconut source)
-    "runRequest",  #207 (line in Coconut source)
-    "mkAuthenticatedRequest",  #208 (line in Coconut source)
-    "InvalidBaseUrlException",  #209 (line in Coconut source)
-    "parseBaseUrl",  #210 (line in Coconut source)
-    "showBaseUrl"]  #211 (line in Coconut source)
+__all__ = [  #183 (line in Coconut source)
+    "EmptyClient",  #184 (line in Coconut source)
+    "addHeader",  #185 (line in Coconut source)
+    "addToRequest",  #186 (line in Coconut source)
+    "appendToPath",  #187 (line in Coconut source)
+    "appendToQueryString",  #188 (line in Coconut source)
+    "basicAuthReq",  #189 (line in Coconut source)
+    "decodedAs",  #190 (line in Coconut source)
+    "defaultMakeClientRequest",  #191 (line in Coconut source)
+    "runEndpoint",  #192 (line in Coconut source)
+    "runRequestAcceptStatus",  #193 (line in Coconut source)
+    "setRequestBody",  #194 (line in Coconut source)
+    "BaseUrl",  #195 (line in Coconut source)
+    "ClientApplication",  #196 (line in Coconut source)
+    "ClientEnv",  #197 (line in Coconut source)
+    "ClientError",  #198 (line in Coconut source)
+    "ClientM",  #199 (line in Coconut source)
+    "ClientMiddleware",  #200 (line in Coconut source)
+    "ConnectionError",  #201 (line in Coconut source)
+    "DecodeFailure",  #202 (line in Coconut source)
+    "FailureResponse",  #203 (line in Coconut source)
+    "Http",  #204 (line in Coconut source)
+    "Https",  #205 (line in Coconut source)
+    "InvalidContentTypeHeader",  #206 (line in Coconut source)
+    "Request",  #207 (line in Coconut source)
+    "Response",  #208 (line in Coconut source)
+    "Scheme",  #209 (line in Coconut source)
+    "UnsupportedContentType",  #210 (line in Coconut source)
+    "client",  #211 (line in Coconut source)
+    "hoistClient",  #212 (line in Coconut source)
+    "mkClientEnv",  #213 (line in Coconut source)
+    "runClientM",  #214 (line in Coconut source)
+    "runRequest",  #215 (line in Coconut source)
+    "mkAuthenticatedRequest",  #216 (line in Coconut source)
+    "InvalidBaseUrlException",  #217 (line in Coconut source)
+    "parseBaseUrl",  #218 (line in Coconut source)
+    "showBaseUrl"]  #219 (line in Coconut source)

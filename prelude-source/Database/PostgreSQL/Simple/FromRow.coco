@@ -97,7 +97,8 @@ def _converted_rows(
     """Each row of a result."""
     [
         convert_row(_postgres, parser, [
-            (f, nothing if value is None else Just(value)) for f, value in zip(fields, row)
+            (f, nothing if value is None else Just(value))
+            for f, value in zip(fields, row)
         ])
         for row in result.rows
     ] where:

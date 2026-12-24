@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8fa7df96
+# __coconut_hash__ = 0x555926c3
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Data/Generics/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -61,7 +61,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -181,7 +181,7 @@ extM = extT  #72 (line in Coconut source)
 
 _coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #75 (line in Coconut source)
 
-@_coconut_tco  #75 (line in Coconut source)
+@_coconut_tco  #80 (line in Coconut source)
 def mkQ(default: _coconut_typevar_R_0, func: _coconut.typing.Callable[..., _coconut_typevar_R_0]) -> _coconut.typing.Callable[[T.Any], _coconut_typevar_R_0]:  #75 (line in Coconut source)
     """
     mkQ :: (Typeable a, Typeable b) => r -> (b -> r) -> a -> r
@@ -271,7 +271,6 @@ def somewhere(func: _coconut.typing.Callable[[T.Any], Maybe], x: T.Any) -> Maybe
     @_coconut_tco  #135 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #135 (line in Coconut source)
     def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #135 (line in Coconut source)
-        _coconut_match_check_0 = False  #135 (line in Coconut source)
         if TYPE_CHECKING:  #135 (line in Coconut source)
             _coconut_match_set_name_changed = _coconut_sentinel  #135 (line in Coconut source)
             _coconut_match_set_name_y = _coconut_sentinel  #135 (line in Coconut source)
@@ -280,20 +279,19 @@ def somewhere(func: _coconut.typing.Callable[[T.Any], Maybe], x: T.Any) -> Maybe
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #135 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #135 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #135 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_args[0]  #135 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #135 (line in Coconut source)
-                _coconut_match_set_name_changed = _coconut_match_temp_0[0]  #135 (line in Coconut source)
-                _coconut_match_set_name_y = _coconut_match_temp_0[1]  #135 (line in Coconut source)
-                if not _coconut_match_kwargs:  #135 (line in Coconut source)
-                    _coconut_match_check_0 = True  #135 (line in Coconut source)
-        if _coconut_match_check_0:  #135 (line in Coconut source)
-            changed = _coconut_match_set_name_changed  #135 (line in Coconut source)
-            y = _coconut_match_set_name_y  #135 (line in Coconut source)
-        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #135 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_somewhere(func, x) |> (def ((changed, y)) => Just(y) if changed else nothing)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #135 (line in Coconut source)
-        if _coconut_match_check_0 is False:  #135 (line in Coconut source)
-            raise _coconut_FunctionMatchError('_somewhere(func, x) |> (def ((changed, y)) => Just(y) if changed else nothing)', _coconut_match_args, _coconut_match_kwargs)  #135 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #135 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((changed, y))', _coconut_match_args, _coconut_match_kwargs)  #135 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_args[0]  #135 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #135 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((changed, y))', _coconut_match_args, _coconut_match_kwargs)  #135 (line in Coconut source)
+        _coconut_match_set_name_changed = _coconut_match_temp_0[0]  #135 (line in Coconut source)
+        _coconut_match_set_name_y = _coconut_match_temp_0[1]  #135 (line in Coconut source)
+        if _coconut_match_kwargs:  #135 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((changed, y))', _coconut_match_args, _coconut_match_kwargs)  #135 (line in Coconut source)
+        changed = _coconut_match_set_name_changed  #135 (line in Coconut source)
+        y = _coconut_match_set_name_y  #135 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #135 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((changed, y))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #135 (line in Coconut source)
         if changed:  #135 (line in Coconut source)
             return _coconut_tail_call_of(Just)(y)  #135 (line in Coconut source)
         return nothing  #135 (line in Coconut source)
@@ -306,199 +304,202 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(somewhere)  #129 (line in Cocon
 
 def _somewhere(func: _coconut.typing.Callable[[T.Any], Maybe], x: T.Any) -> (_coconut.typing.Tuple[bool, T.Any]):  #138 (line in Coconut source)
     """Whether func succeeded anywhere in x, and the result."""  #139 (line in Coconut source)
-    _coconut_where_changes_and_results_0 = [_somewhere(func, child) for child in _children(x)]  #141 (line in Coconut source)
-    _coconut_where_changes_0 = [changed for changed, _ in _coconut_where_changes_and_results_0]  #142 (line in Coconut source)
-    _coconut_where_results_0 = [y for _, y in _coconut_where_changes_and_results_0]  #143 (line in Coconut source)
+    _coconut_where_changes_and_results_0 = [_somewhere(func, child) for child in _children(x)]  #145 (line in Coconut source)
+    _coconut_where_changes_0 = [changed for changed, _ in _coconut_where_changes_and_results_0]  #146 (line in Coconut source)
+    _coconut_where_results_0 = [y for _, y in _coconut_where_changes_and_results_0]  #147 (line in Coconut source)
 
 
-    return (True, result.x) if (isinstance)((result := func(x)), Just) else (any(_coconut_where_changes_0), _refill(x, _coconut_where_results_0))  #140 (line in Coconut source)
+    return (  #140 (line in Coconut source)
+        (True, result.x)  #141 (line in Coconut source)
+        if (isinstance)((result := func(x)), Just)  #142 (line in Coconut source)
+        else (any(_coconut_where_changes_0), _refill(x, _coconut_where_results_0)))  #143 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_somewhere)  #138 (line in Coconut source)
 
 
-@_coconut_tco  #146 (line in Coconut source)
-def _refill(x: T.Any, children: T.List[T.Any]) -> T.Any:  #146 (line in Coconut source)
-    """x with the given children."""  #147 (line in Coconut source)
-    _coconut_where_left_0 = iter(children)  #149 (line in Coconut source)
+@_coconut_tco  #150 (line in Coconut source)
+def _refill(x: T.Any, children: T.List[T.Any]) -> T.Any:  #150 (line in Coconut source)
+    """x with the given children."""  #151 (line in Coconut source)
+    _coconut_where_left_0 = iter(children)  #153 (line in Coconut source)
 
 
 # Queries:
 
 
-    return _coconut_tail_call_of(gmapT)(lambda _: next(_coconut_where_left_0), x)  #148 (line in Coconut source)
+    return _coconut_tail_call_of(gmapT)(lambda _: next(_coconut_where_left_0), x)  #152 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_refill)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_refill)  #150 (line in Coconut source)
 
 
-_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #155 (line in Coconut source)
+_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #159 (line in Coconut source)
 
-@_coconut_tco  #155 (line in Coconut source)
-def everything(op: _coconut.typing.Callable[[_coconut_typevar_R_1, _coconut_typevar_R_1], _coconut_typevar_R_1], query: _coconut.typing.Callable[[T.Any], _coconut_typevar_R_1], x: T.Any) -> _coconut_typevar_R_1:  #155 (line in Coconut source)
+@_coconut_tco  #164 (line in Coconut source)
+def everything(op: _coconut.typing.Callable[[_coconut_typevar_R_1, _coconut_typevar_R_1], _coconut_typevar_R_1], query: _coconut.typing.Callable[[T.Any], _coconut_typevar_R_1], x: T.Any) -> _coconut_typevar_R_1:  #159 (line in Coconut source)
     """
     everything :: (r -> r -> r) -> GenericQ r -> GenericQ r
     -- combines the results of query on x and on everything inside it, from
     --  the top down and left to right
-    """  #160 (line in Coconut source)
-    return _coconut_tail_call_of(gmapQl)(op, query(x), _coconut_partial(everything, op, query), x)  #161 (line in Coconut source)
+    """  #164 (line in Coconut source)
+    return _coconut_tail_call_of(gmapQl)(op, query(x), _coconut_partial(everything, op, query), x)  #165 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(everything)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(everything)  #159 (line in Coconut source)
 
 
-_coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #164 (line in Coconut source)
+_coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #168 (line in Coconut source)
 
-@_coconut_tco  #164 (line in Coconut source)
-def everythingBut(op: _coconut.typing.Callable[[_coconut_typevar_R_2, _coconut_typevar_R_2], _coconut_typevar_R_2], query: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[_coconut_typevar_R_2, bool])], x: T.Any) -> _coconut_typevar_R_2:  #164 (line in Coconut source)
+@_coconut_tco  #173 (line in Coconut source)
+def everythingBut(op: _coconut.typing.Callable[[_coconut_typevar_R_2, _coconut_typevar_R_2], _coconut_typevar_R_2], query: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[_coconut_typevar_R_2, bool])], x: T.Any) -> _coconut_typevar_R_2:  #168 (line in Coconut source)
     """
     everythingBut :: (r -> r -> r) -> GenericQ (r, Bool) -> GenericQ r
     -- everything, where query also says whether to stop there rather than
     --  going further inside
-    """  #169 (line in Coconut source)
-    _coconut_where_result_0, _coconut_where_stop_0 = query(x)  #171 (line in Coconut source)
+    """  #173 (line in Coconut source)
+    _coconut_where_result_0, _coconut_where_stop_0 = query(x)  #175 (line in Coconut source)
 
 
-    if _coconut_where_stop_0:  #170 (line in Coconut source)
-        return _coconut_where_result_0  #170 (line in Coconut source)
-    return _coconut_tail_call_of(gmapQl)(op, _coconut_where_result_0, _coconut_partial(everythingBut, op, query), x)  #170 (line in Coconut source)
+    if _coconut_where_stop_0:  #174 (line in Coconut source)
+        return _coconut_where_result_0  #174 (line in Coconut source)
+    return _coconut_tail_call_of(gmapQl)(op, _coconut_where_result_0, _coconut_partial(everythingBut, op, query), x)  #174 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(everythingBut)  #164 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(everythingBut)  #168 (line in Coconut source)
 
 
-@_coconut_tco  #174 (line in Coconut source)
-def listify(pred: _coconut.typing.Callable[..., bool], x: T.Any) -> T.List[T.Any]:  #174 (line in Coconut source)
+@_coconut_tco  #178 (line in Coconut source)
+def listify(pred: _coconut.typing.Callable[..., bool], x: T.Any) -> T.List[T.Any]:  #178 (line in Coconut source)
     """
     listify :: Typeable r => (r -> Bool) -> GenericQ [r]
     -- everything in x of the type that pred takes for which it's True
-    """  #178 (line in Coconut source)
-    _coconut_where_applies_1 = _applies(pred)  #180 (line in Coconut source)
+    """  #182 (line in Coconut source)
+    _coconut_where_applies_1 = _applies(pred)  #184 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(everything)((_coconut.operator.add), extT(lambda _: [], lambda y: [y,] if _coconut_where_applies_1(y) and pred(y) else []), x)  #179 (line in Coconut source)
+    return _coconut_tail_call_of(everything)((_coconut.operator.add), extT(lambda _: [], lambda y: [y,] if _coconut_where_applies_1(y) and pred(y) else []), x)  #183 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listify)  #174 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listify)  #178 (line in Coconut source)
 
 
-@_coconut_tco  #183 (line in Coconut source)
-def something(query: _coconut.typing.Callable[[T.Any], Maybe], x: T.Any) -> Maybe:  #183 (line in Coconut source)
+@_coconut_tco  #187 (line in Coconut source)
+def something(query: _coconut.typing.Callable[[T.Any], Maybe], x: T.Any) -> Maybe:  #187 (line in Coconut source)
     """
     something :: GenericQ (Maybe u) -> GenericQ (Maybe u)
     -- the first Just that query gives, from the top down and left to right
-    """  #187 (line in Coconut source)
-    return _coconut_tail_call_of(((lambda r: r if (isinstance)(r, Just) else _first(query, _children(x)))))(query(x))  #188 (line in Coconut source)
+    """  #191 (line in Coconut source)
+    return _coconut_tail_call_of(((lambda r: r if (isinstance)(r, Just) else _first(query, _children(x)))))(query(x))  #192 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(something)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(something)  #187 (line in Coconut source)
 
 
-def _first(query: _coconut.typing.Callable[[T.Any], Maybe], xs: _coconut.typing.Iterable[T.Any]) -> Maybe:  #191 (line in Coconut source)
-    return next(  #192 (line in Coconut source)
-        (r for r in (something(query, child) for child in xs) if (isinstance)(r, Just)),  #193 (line in Coconut source)
-        nothing)  #194 (line in Coconut source)
+def _first(query: _coconut.typing.Callable[[T.Any], Maybe], xs: _coconut.typing.Iterable[T.Any]) -> Maybe:  #195 (line in Coconut source)
+    return next(  #196 (line in Coconut source)
+        (r for r in (something(query, child) for child in xs) if (isinstance)(r, Just)),  #197 (line in Coconut source)
+        nothing)  #198 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first)  #191 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first)  #195 (line in Coconut source)
 
 
-_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #198 (line in Coconut source)
-_coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #198 (line in Coconut source)
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #202 (line in Coconut source)
+_coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #202 (line in Coconut source)
 
-@_coconut_tco  #198 (line in Coconut source)
-def synthesize(init: _coconut_typevar_S_0, op: _coconut.typing.Callable[[_coconut_typevar_R_3, _coconut_typevar_S_0], _coconut_typevar_S_0], func: _coconut.typing.Callable[[T.Any, _coconut_typevar_S_0], _coconut_typevar_R_3], x: T.Any) -> _coconut_typevar_R_3:  #198 (line in Coconut source)
+@_coconut_tco  #207 (line in Coconut source)
+def synthesize(init: _coconut_typevar_S_0, op: _coconut.typing.Callable[[_coconut_typevar_R_3, _coconut_typevar_S_0], _coconut_typevar_S_0], func: _coconut.typing.Callable[[T.Any, _coconut_typevar_S_0], _coconut_typevar_R_3], x: T.Any) -> _coconut_typevar_R_3:  #202 (line in Coconut source)
     """
     synthesize :: s -> (t -> s -> s) -> GenericQ (s -> t) -> GenericQ t
     -- computes a value for each node from those of its children, combined
     --  with op
-    """  #203 (line in Coconut source)
-    return _coconut_tail_call_of(func)(x, gmapQr(op, init, _coconut_partial(synthesize, init, op, func), x))  #204 (line in Coconut source)
+    """  #207 (line in Coconut source)
+    return _coconut_tail_call_of(func)(x, gmapQr(op, init, _coconut_partial(synthesize, init, op, func), x))  #208 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(synthesize)  #198 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(synthesize)  #202 (line in Coconut source)
 
 
-def gsize(x: T.Any) -> int:  #207 (line in Coconut source)
+def gsize(x: T.Any) -> int:  #211 (line in Coconut source)
     """
     gsize :: Data a => a -> Int
     -- the number of nodes in x
-    """  #211 (line in Coconut source)
-    return 1 + sum(gmapQ(gsize, x))  #212 (line in Coconut source)
+    """  #215 (line in Coconut source)
+    return 1 + sum(gmapQ(gsize, x))  #216 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gsize)  #207 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gsize)  #211 (line in Coconut source)
 
 
-def gdepth(x: T.Any) -> int:  #215 (line in Coconut source)
+def gdepth(x: T.Any) -> int:  #219 (line in Coconut source)
     """
     gdepth :: GenericQ Int
-    """  #218 (line in Coconut source)
-    return 1 + max(gmapQ(gdepth, x), default=0)  #219 (line in Coconut source)
+    """  #222 (line in Coconut source)
+    return 1 + max(gmapQ(gdepth, x), default=0)  #223 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gdepth)  #215 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gdepth)  #219 (line in Coconut source)
 
 
-@_coconut_tco  #222 (line in Coconut source)
-def gcount(pred: _coconut.typing.Callable[[T.Any], bool], x: T.Any) -> int:  #222 (line in Coconut source)
+@_coconut_tco  #226 (line in Coconut source)
+def gcount(pred: _coconut.typing.Callable[[T.Any], bool], x: T.Any) -> int:  #226 (line in Coconut source)
     """
     gcount :: GenericQ Bool -> GenericQ Int
     -- how many nodes in x satisfy pred
-    """  #226 (line in Coconut source)
-    return _coconut_tail_call_of(everything)((_coconut.operator.add), _coconut_base_compose(pred, (int, 0, False)), x)  #227 (line in Coconut source)
+    """  #230 (line in Coconut source)
+    return _coconut_tail_call_of(everything)((_coconut.operator.add), _coconut_base_compose(pred, (int, 0, False)), x)  #231 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gcount)  #222 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gcount)  #226 (line in Coconut source)
 
 
-def gshow(x: T.Any) -> str:  #230 (line in Coconut source)
+def gshow(x: T.Any) -> str:  #234 (line in Coconut source)
     """
     gshow :: Data a => a -> String
     -- x's constructors in prefix form, all parenthesized
-    """  #234 (line in Coconut source)
-    return "(" + " ".join([showConstr(toConstr(x)),] + gmapQ(gshow, x)) + ")"  #235 (line in Coconut source)
+    """  #238 (line in Coconut source)
+    return "(" + " ".join([showConstr(toConstr(x)),] + gmapQ(gshow, x)) + ")"  #239 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gshow)  #230 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gshow)  #234 (line in Coconut source)
 
 
-def geq(x: T.Any, y: T.Any) -> bool:  #238 (line in Coconut source)
+def geq(x: T.Any, y: T.Any) -> bool:  #242 (line in Coconut source)
     """
     geq :: Data a => a -> a -> Bool
     -- generic equality: the same constructors all the way down
-    """  #242 (line in Coconut source)
-    return toConstr(x) == toConstr(y) and glength(x) == glength(y) and all(  #243 (line in Coconut source)
-        (geq(a, b) for a, b in zip(gmapQ(ident, x), gmapQ(ident, y))))  #244 (line in Coconut source)
+    """  #246 (line in Coconut source)
+    return toConstr(x) == toConstr(y) and glength(x) == glength(y) and all(  #247 (line in Coconut source)
+        (geq(a, b) for a, b in zip(gmapQ(ident, x), gmapQ(ident, y))))  #248 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(geq)  #238 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(geq)  #242 (line in Coconut source)
 
 
-__all__ = [  #248 (line in Coconut source)
-    "extT",  #249 (line in Coconut source)
-    "extQ",  #250 (line in Coconut source)
-    "extM",  #251 (line in Coconut source)
-    "mkT",  #252 (line in Coconut source)
-    "mkQ",  #253 (line in Coconut source)
-    "mkM",  #254 (line in Coconut source)
-    "everywhere",  #255 (line in Coconut source)
-    "everywhere_",  #256 (line in Coconut source)
-    "everywhereBut",  #257 (line in Coconut source)
-    "everywhereM",  #258 (line in Coconut source)
-    "somewhere",  #259 (line in Coconut source)
-    "everything",  #260 (line in Coconut source)
-    "everythingBut",  #261 (line in Coconut source)
-    "listify",  #262 (line in Coconut source)
-    "something",  #263 (line in Coconut source)
-    "synthesize",  #264 (line in Coconut source)
-    "gsize",  #265 (line in Coconut source)
-    "gdepth",  #266 (line in Coconut source)
-    "gcount",  #267 (line in Coconut source)
-    "gshow",  #268 (line in Coconut source)
-    "geq",  #269 (line in Coconut source)
-    "gmapT",  #270 (line in Coconut source)
-    "gmapQ",  #271 (line in Coconut source)
-    "gmapM",  #272 (line in Coconut source)
-    "gmapQl",  #273 (line in Coconut source)
-    "gmapQr",  #274 (line in Coconut source)
-    "gmapQi",  #275 (line in Coconut source)
-    "glength",  #276 (line in Coconut source)
-    "toConstr",  #277 (line in Coconut source)
-    "showConstr"]  #278 (line in Coconut source)
+__all__ = [  #252 (line in Coconut source)
+    "extT",  #253 (line in Coconut source)
+    "extQ",  #254 (line in Coconut source)
+    "extM",  #255 (line in Coconut source)
+    "mkT",  #256 (line in Coconut source)
+    "mkQ",  #257 (line in Coconut source)
+    "mkM",  #258 (line in Coconut source)
+    "everywhere",  #259 (line in Coconut source)
+    "everywhere_",  #260 (line in Coconut source)
+    "everywhereBut",  #261 (line in Coconut source)
+    "everywhereM",  #262 (line in Coconut source)
+    "somewhere",  #263 (line in Coconut source)
+    "everything",  #264 (line in Coconut source)
+    "everythingBut",  #265 (line in Coconut source)
+    "listify",  #266 (line in Coconut source)
+    "something",  #267 (line in Coconut source)
+    "synthesize",  #268 (line in Coconut source)
+    "gsize",  #269 (line in Coconut source)
+    "gdepth",  #270 (line in Coconut source)
+    "gcount",  #271 (line in Coconut source)
+    "gshow",  #272 (line in Coconut source)
+    "geq",  #273 (line in Coconut source)
+    "gmapT",  #274 (line in Coconut source)
+    "gmapQ",  #275 (line in Coconut source)
+    "gmapM",  #276 (line in Coconut source)
+    "gmapQl",  #277 (line in Coconut source)
+    "gmapQr",  #278 (line in Coconut source)
+    "gmapQi",  #279 (line in Coconut source)
+    "glength",  #280 (line in Coconut source)
+    "toConstr",  #281 (line in Coconut source)
+    "showConstr"]  #282 (line in Coconut source)

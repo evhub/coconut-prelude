@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd7fc48df
+# __coconut_hash__ = 0xd5aa588
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/FRP/Yampa/Event.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -170,7 +170,7 @@ class _coconut_union_MaybeEvent(_coconut.union_base, Monadic[_coconut_typevar_A_
 
 
             if _coconut_match_check_0 is False:  #25 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __fmap__[B]:', _coconut_match_args, _coconut_match_kwargs)  #25 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __fmap__[B]', _coconut_match_args, _coconut_match_kwargs)  #25 (line in Coconut source)
 
 
 
@@ -191,7 +191,7 @@ class _coconut_union_MaybeEvent(_coconut.union_base, Monadic[_coconut_typevar_A_
 
     else:  #33 (line in Coconut source)
         @_coconut_tco  #33 (line in Coconut source)
-        @_coconut_match_params('1 self, other', {"other": 'MaybeEvent[T.Any]', "return": 'MaybeEvent[T.Any]'}, classdict=_coconut.locals())  #34 (line in Coconut source)
+        @_coconut_match_params('1 self, other', {"other": 'MaybeEvent[T.Any]', "return": 'MaybeEvent[T.Any]'}, classdict=_coconut.locals())  #33 (line in Coconut source)
         def __ap__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #33 (line in Coconut source)
 
             _coconut_match_check_1 = False  # type: _coconut.bool  #33 (line in Coconut source)
@@ -229,7 +229,7 @@ class _coconut_union_MaybeEvent(_coconut.union_base, Monadic[_coconut_typevar_A_
 
 
             if _coconut_match_check_1 is False:  #33 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __ap__:', _coconut_match_args, _coconut_match_kwargs)  #33 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __ap__', _coconut_match_args, _coconut_match_kwargs)  #33 (line in Coconut source)
 
 
 
@@ -245,7 +245,7 @@ class _coconut_union_MaybeEvent(_coconut.union_base, Monadic[_coconut_typevar_A_
 
     else:  #38 (line in Coconut source)
         @_coconut_tco  #38 (line in Coconut source)
-        @_coconut_match_params('1 self, func')  #39 (line in Coconut source)
+        @_coconut_match_params('1 self, func')  #38 (line in Coconut source)
         def __bind__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #38 (line in Coconut source)
 
             _coconut_match_check_2 = False  # type: _coconut.bool  #38 (line in Coconut source)
@@ -283,7 +283,7 @@ class _coconut_union_MaybeEvent(_coconut.union_base, Monadic[_coconut_typevar_A_
 
 
             if _coconut_match_check_2 is False:  #38 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __bind__[B]:', _coconut_match_args, _coconut_match_kwargs)  #38 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __bind__[B]', _coconut_match_args, _coconut_match_kwargs)  #38 (line in Coconut source)
 
 
 
@@ -349,7 +349,7 @@ class _coconut_union_MaybeEvent(_coconut.union_base, Monadic[_coconut_typevar_A_
 
 
             if _coconut_match_check_3 is False:  #49 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __alt__[B]:', _coconut_match_args, _coconut_match_kwargs)  #49 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __alt__[B]', _coconut_match_args, _coconut_match_kwargs)  #49 (line in Coconut source)
 
 
 
@@ -471,7 +471,7 @@ if TYPE_CHECKING:  #73 (line in Coconut source)
         raise _coconut.NotImplementedError  #73 (line in Coconut source)
 else:  #73 (line in Coconut source)
     @_coconut_tco  #73 (line in Coconut source)
-    @_coconut_match_params('3 default, func, e')  #77 (line in Coconut source)
+    @_coconut_match_params('3 default, func, e')  #73 (line in Coconut source)
     def event(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #73 (line in Coconut source)
         """
     event :: a -> (b -> a) -> Event b -> a
@@ -515,7 +515,7 @@ else:  #73 (line in Coconut source)
 
 
         if _coconut_match_check_4 is False:  #73 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def event[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #73 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def event[A, B]', _coconut_match_args, _coconut_match_kwargs)  #73 (line in Coconut source)
 
 
 
@@ -580,7 +580,7 @@ else:  #83 (line in Coconut source)
 
 
         if _coconut_match_check_5 is False:  #83 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def fromEvent[A]:', _coconut_match_args, _coconut_match_kwargs)  #83 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def fromEvent[A]', _coconut_match_args, _coconut_match_kwargs)  #83 (line in Coconut source)
 
 
 
@@ -607,7 +607,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(isNoEvent)  #100 (line in Cocon
 
 _coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #107 (line in Coconut source)
 
-@_coconut_tco  #107 (line in Coconut source)
+@_coconut_tco  #111 (line in Coconut source)
 def tag(e: MaybeEvent[T.Any], x: _coconut_typevar_B_7) -> MaybeEvent[_coconut_typevar_B_7]:  #107 (line in Coconut source)
     """
     tag :: Event a -> b -> Event b
@@ -621,7 +621,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(tag)  #107 (line in Coconut sou
 
 _coconut_typevar_B_8 = _coconut.typing.TypeVar("_coconut_typevar_B_8", infer_variance=True)  #115 (line in Coconut source)
 
-@_coconut_tco  #115 (line in Coconut source)
+@_coconut_tco  #118 (line in Coconut source)
 def tagWith(x: _coconut_typevar_B_8, e: MaybeEvent[T.Any]) -> MaybeEvent[_coconut_typevar_B_8]:  #115 (line in Coconut source)
     """
     tagWith :: b -> Event a -> Event b
@@ -635,7 +635,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagWith)  #115 (line in Coconut
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #122 (line in Coconut source)
 _coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #122 (line in Coconut source)
 
-@_coconut_tco  #122 (line in Coconut source)
+@_coconut_tco  #125 (line in Coconut source)
 def attach(e: MaybeEvent[_coconut_typevar_A_5], y: _coconut_typevar_B_9) -> MaybeEvent[(_coconut.typing.Tuple[_coconut_typevar_A_5, _coconut_typevar_B_9])]:  #122 (line in Coconut source)
     """
     attach :: Event a -> b -> Event (a, b)
@@ -649,7 +649,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(attach)  #122 (line in Coconut 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #129 (line in Coconut source)
 _coconut_typevar_B_10 = _coconut.typing.TypeVar("_coconut_typevar_B_10", infer_variance=True)  #129 (line in Coconut source)
 
-@_coconut_tco  #129 (line in Coconut source)
+@_coconut_tco  #133 (line in Coconut source)
 def lMerge(e1: MaybeEvent[_coconut_typevar_A_6], e2: MaybeEvent[_coconut_typevar_B_10]) -> MaybeEvent[_coconut.typing.Union[_coconut_typevar_A_6, _coconut_typevar_B_10]]:  #129 (line in Coconut source)
     """
     lMerge :: Event a -> Event a -> Event a
@@ -664,7 +664,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(lMerge)  #129 (line in Coconut 
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #137 (line in Coconut source)
 _coconut_typevar_B_11 = _coconut.typing.TypeVar("_coconut_typevar_B_11", infer_variance=True)  #137 (line in Coconut source)
 
-@_coconut_tco  #137 (line in Coconut source)
+@_coconut_tco  #140 (line in Coconut source)
 def rMerge(e1: MaybeEvent[_coconut_typevar_A_7], e2: MaybeEvent[_coconut_typevar_B_11]) -> MaybeEvent[_coconut.typing.Union[_coconut_typevar_A_7, _coconut_typevar_B_11]]:  #137 (line in Coconut source)
     """
     rMerge :: Event a -> Event a -> Event a
@@ -677,7 +677,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(rMerge)  #137 (line in Coconut 
 
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #144 (line in Coconut source)
 
-@_coconut_tco  #144 (line in Coconut source)
+@_coconut_tco  #148 (line in Coconut source)
 def merge(e1: MaybeEvent[_coconut_typevar_A_8], e2: MaybeEvent[_coconut_typevar_A_8]) -> MaybeEvent[_coconut_typevar_A_8]:  #144 (line in Coconut source)
     """
     merge :: Event a -> Event a -> Event a
@@ -698,7 +698,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(merge)  #144 (line in Coconut s
 
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #156 (line in Coconut source)
 
-@_coconut_tco  #156 (line in Coconut source)
+@_coconut_tco  #163 (line in Coconut source)
 def mergeBy(  #156 (line in Coconut source)
     resolve: _coconut.typing.Callable[[_coconut_typevar_A_9, _coconut_typevar_A_9], _coconut_typevar_A_9],  #157 (line in Coconut source)
     e1: MaybeEvent[_coconut_typevar_A_9],  #158 (line in Coconut source)
@@ -837,7 +837,7 @@ else:  #167 (line in Coconut source)
 
 
         if _coconut_match_check_6 is False:  #167 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def mapMerge[A, B, C]:', _coconut_match_args, _coconut_match_kwargs)  #167 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def mapMerge[A, B, C]', _coconut_match_args, _coconut_match_kwargs)  #167 (line in Coconut source)
 
 
 
@@ -872,7 +872,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(catEvents)  #193 (line in Cocon
 _coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #201 (line in Coconut source)
 _coconut_typevar_B_13 = _coconut.typing.TypeVar("_coconut_typevar_B_13", infer_variance=True)  #201 (line in Coconut source)
 
-@_coconut_tco  #201 (line in Coconut source)
+@_coconut_tco  #205 (line in Coconut source)
 def joinE(e1: MaybeEvent[_coconut_typevar_A_13], e2: MaybeEvent[_coconut_typevar_B_13]) -> MaybeEvent[(_coconut.typing.Tuple[_coconut_typevar_A_13, _coconut_typevar_B_13])]:  #201 (line in Coconut source)
     """
     joinE :: Event a -> Event b -> Event (a, b)
@@ -899,7 +899,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitE)  #209 (line in Coconut 
 
 _coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #216 (line in Coconut source)
 
-@_coconut_tco  #216 (line in Coconut source)
+@_coconut_tco  #219 (line in Coconut source)
 def filterE(pred: _coconut.typing.Callable[[_coconut_typevar_A_15], bool], e: MaybeEvent[_coconut_typevar_A_15]) -> MaybeEvent[_coconut_typevar_A_15]:  #216 (line in Coconut source)
     """
     filterE :: (a -> Bool) -> Event a -> Event a
@@ -913,7 +913,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterE)  #216 (line in Coconut
 _coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #223 (line in Coconut source)
 _coconut_typevar_B_15 = _coconut.typing.TypeVar("_coconut_typevar_B_15", infer_variance=True)  #223 (line in Coconut source)
 
-@_coconut_tco  #223 (line in Coconut source)
+@_coconut_tco  #226 (line in Coconut source)
 def mapFilterE(func: _coconut.typing.Callable[[_coconut_typevar_A_16], Maybe[_coconut_typevar_B_15]], e: MaybeEvent[_coconut_typevar_A_16]) -> MaybeEvent[_coconut_typevar_B_15]:  #223 (line in Coconut source)
     """
     mapFilterE :: (a -> Maybe b) -> Event a -> Event b
@@ -939,7 +939,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(gate)  #230 (line in Coconut so
 
 _coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #238 (line in Coconut source)
 
-@_coconut_tco  #238 (line in Coconut source)
+@_coconut_tco  #241 (line in Coconut source)
 def maybeToEvent(m: Maybe[_coconut_typevar_A_18]) -> MaybeEvent[_coconut_typevar_A_18]:  #238 (line in Coconut source)
     """
     maybeToEvent :: Maybe a -> Event a

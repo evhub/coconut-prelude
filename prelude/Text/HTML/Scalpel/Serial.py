@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcbc65640
+# __coconut_hash__ = 0x65e2e5a0
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Text/HTML/Scalpel/Serial.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -165,7 +165,7 @@ else:  #28 (line in Coconut source)
 _coconut_typevar_M_1 = _coconut.typing.TypeVar("_coconut_typevar_M_1", infer_variance=True)  #31 (line in Coconut source)
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #31 (line in Coconut source)
 
-@_coconut_tco  #31 (line in Coconut source)
+@_coconut_tco  #36 (line in Coconut source)
 def inSerial(scraper: ScraperT[Siblings, _coconut_typevar_M_1, _coconut_typevar_A_2]) -> ScraperT[TagSpec, _coconut_typevar_M_1, _coconut_typevar_A_2]:  #31 (line in Coconut source)
     """
     inSerial :: (StringLike str, Monad m) => SerialScraperT str m a -> ScraperT str m a
@@ -195,7 +195,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_siblings)  #44 (line in Coconu
 _coconut_typevar_M_2 = _coconut.typing.TypeVar("_coconut_typevar_M_2", infer_variance=True)  #49 (line in Coconut source)
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #49 (line in Coconut source)
 
-@_coconut_tco  #49 (line in Coconut source)
+@_coconut_tco  #50 (line in Coconut source)
 def _step(by: int, scraper: ScraperT[TagSpec, _coconut_typevar_M_2, _coconut_typevar_A_3]) -> ScraperT[Siblings, _coconut_typevar_M_2, _coconut_typevar_A_3]:  #49 (line in Coconut source)
     if TYPE_CHECKING:  #50 (line in Coconut source)
         _coconut_lambda_0 = (lambda here: (_at(here.at(here.i + by), scraper)))  #50 (line in Coconut source)
@@ -224,7 +224,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at)  #53 (line in Coconut sour
 _coconut_typevar_M_3 = _coconut.typing.TypeVar("_coconut_typevar_M_3", infer_variance=True)  #62 (line in Coconut source)
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #62 (line in Coconut source)
 
-@_coconut_tco  #62 (line in Coconut source)
+@_coconut_tco  #66 (line in Coconut source)
 def stepNext(scraper: ScraperT[TagSpec, _coconut_typevar_M_3, _coconut_typevar_A_4]) -> ScraperT[Siblings, _coconut_typevar_M_3, _coconut_typevar_A_4]:  #62 (line in Coconut source)
     """
     stepNext :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m a
@@ -239,7 +239,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(stepNext)  #62 (line in Coconut
 _coconut_typevar_M_4 = _coconut.typing.TypeVar("_coconut_typevar_M_4", infer_variance=True)  #70 (line in Coconut source)
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #70 (line in Coconut source)
 
-@_coconut_tco  #70 (line in Coconut source)
+@_coconut_tco  #73 (line in Coconut source)
 def stepBack(scraper: ScraperT[TagSpec, _coconut_typevar_M_4, _coconut_typevar_A_5]) -> ScraperT[Siblings, _coconut_typevar_M_4, _coconut_typevar_A_5]:  #70 (line in Coconut source)
     """
     stepBack :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m a
@@ -253,7 +253,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(stepBack)  #70 (line in Coconut
 _coconut_typevar_M_5 = _coconut.typing.TypeVar("_coconut_typevar_M_5", infer_variance=True)  #77 (line in Coconut source)
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #77 (line in Coconut source)
 
-@_coconut_tco  #77 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
 def _seek(by: int, scraper: ScraperT[TagSpec, _coconut_typevar_M_5, _coconut_typevar_A_6]) -> ScraperT[Siblings, _coconut_typevar_M_5, _coconut_typevar_A_6]:  #77 (line in Coconut source)
     return _coconut_tail_call_of(_scraper)(_coconut_complex_partial(_sought, {0: by, 2: scraper}, 3, ()))  #78 (line in Coconut source)
 
@@ -276,7 +276,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sought)  #81 (line in Coconut 
 _coconut_typevar_M_6 = _coconut.typing.TypeVar("_coconut_typevar_M_6", infer_variance=True)  #89 (line in Coconut source)
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #89 (line in Coconut source)
 
-@_coconut_tco  #89 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
 def seekNext(scraper: ScraperT[TagSpec, _coconut_typevar_M_6, _coconut_typevar_A_7]) -> ScraperT[Siblings, _coconut_typevar_M_6, _coconut_typevar_A_7]:  #89 (line in Coconut source)
     """
     seekNext :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m a
@@ -291,7 +291,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(seekNext)  #89 (line in Coconut
 _coconut_typevar_M_7 = _coconut.typing.TypeVar("_coconut_typevar_M_7", infer_variance=True)  #97 (line in Coconut source)
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #97 (line in Coconut source)
 
-@_coconut_tco  #97 (line in Coconut source)
+@_coconut_tco  #100 (line in Coconut source)
 def seekBack(scraper: ScraperT[TagSpec, _coconut_typevar_M_7, _coconut_typevar_A_8]) -> ScraperT[Siblings, _coconut_typevar_M_7, _coconut_typevar_A_8]:  #97 (line in Coconut source)
     """
     seekBack :: (StringLike str, Monad m) => ScraperT str m a -> SerialScraperT str m a
@@ -334,31 +334,29 @@ def _between(by: int, here: Siblings, found: T.Any, scraper: T.Any) -> T.Any:  #
         Siblings(here.specs[_coconut_where_end_0 + 1:here.i], here.i - _coconut_where_end_0 - 1))  #123 (line in Coconut source)
 
 
-    if TYPE_CHECKING:  #127 (line in Coconut source)
-        _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([((a, here.at(_coconut_where_end_0 - by))) for [a, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #127 (line in Coconut source)
-    else:  #127 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #127 (line in Coconut source)
-        def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #127 (line in Coconut source)
-            _coconut_match_check_0 = False  #127 (line in Coconut source)
-            if TYPE_CHECKING:  #127 (line in Coconut source)
-                _coconut_match_set_name_a = _coconut_sentinel  #127 (line in Coconut source)
-                a = _coconut_sentinel  #127 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #127 (line in Coconut source)
+    if TYPE_CHECKING:  #114 (line in Coconut source)
+        _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([((a, here.at(_coconut_where_end_0 - by))) for [a, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #114 (line in Coconut source)
+    else:  #114 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #114 (line in Coconut source)
+        def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #114 (line in Coconut source)
+            if TYPE_CHECKING:  #114 (line in Coconut source)
+                _coconut_match_set_name_a = _coconut_sentinel  #114 (line in Coconut source)
+                a = _coconut_sentinel  #114 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #114 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #127 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #127 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #127 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #127 (line in Coconut source)
-                    _coconut_match_set_name_a = _coconut_match_temp_0[0]  #127 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #127 (line in Coconut source)
-                        _coconut_match_check_0 = True  #127 (line in Coconut source)
-            if _coconut_match_check_0:  #127 (line in Coconut source)
-                a = _coconut_match_set_name_a  #127 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #127 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_run(scraper, inner) |> fmap$(fmap$(def ((a, _)) => (a, here.at(end - by)))) where:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #127 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #127 (line in Coconut source)
-                raise _coconut_FunctionMatchError('_run(scraper, inner) |> fmap$(fmap$(def ((a, _)) => (a, here.at(end - by)))) where:', _coconut_match_args, _coconut_match_kwargs)  #127 (line in Coconut source)
-            return (a, here.at(_coconut_where_end_0 - by))  #127 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #114 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #114 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((a, _))', _coconut_match_args, _coconut_match_kwargs)  #114 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #114 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #114 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((a, _))', _coconut_match_args, _coconut_match_kwargs)  #114 (line in Coconut source)
+            _coconut_match_set_name_a = _coconut_match_temp_0[0]  #114 (line in Coconut source)
+            if _coconut_match_kwargs:  #114 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((a, _))', _coconut_match_args, _coconut_match_kwargs)  #114 (line in Coconut source)
+            a = _coconut_match_set_name_a  #114 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #114 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((a, _))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #114 (line in Coconut source)
+            return (a, here.at(_coconut_where_end_0 - by))  #114 (line in Coconut source)
 
     return _coconut_tail_call_of((fmap))(_coconut_lambda_partial(fmap, ((lambda _coconut_lambda_arg_0: ([((a, here.at(_coconut_where_end_0 - by))) for [a, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)), _run(scraper, _coconut_where_inner_0))  #114 (line in Coconut source)
 
@@ -368,7 +366,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_between)  #112 (line in Coconu
 _coconut_typevar_M_8 = _coconut.typing.TypeVar("_coconut_typevar_M_8", infer_variance=True)  #127 (line in Coconut source)
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #127 (line in Coconut source)
 
-@_coconut_tco  #127 (line in Coconut source)
+@_coconut_tco  #135 (line in Coconut source)
 def untilNext(  #127 (line in Coconut source)
     stop: ScraperT[TagSpec, _coconut_typevar_M_8, T.Any],  #128 (line in Coconut source)
     scraper: ScraperT[Siblings, _coconut_typevar_M_8, _coconut_typevar_A_9]  #129 (line in Coconut source)
@@ -387,7 +385,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(untilNext)  #127 (line in Cocon
 _coconut_typevar_M_9 = _coconut.typing.TypeVar("_coconut_typevar_M_9", infer_variance=True)  #139 (line in Coconut source)
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #139 (line in Coconut source)
 
-@_coconut_tco  #139 (line in Coconut source)
+@_coconut_tco  #146 (line in Coconut source)
 def untilBack(  #139 (line in Coconut source)
     stop: ScraperT[TagSpec, _coconut_typevar_M_9, T.Any],  #140 (line in Coconut source)
     scraper: ScraperT[Siblings, _coconut_typevar_M_9, _coconut_typevar_A_10]  #141 (line in Coconut source)

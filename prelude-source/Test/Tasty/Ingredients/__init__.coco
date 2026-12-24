@@ -55,7 +55,14 @@ def tryIngredients(
     tryIngredients :: [Ingredient] -> OptionSet -> TestTree -> Maybe (IO Bool)
     -- runs the first ingredient that agrees to
     """
-    next((Just(io) for ingredient in ingredients for io in _try_ingredient(top, inside, ingredient)), nothing) where:
+    next(
+        (
+            Just(io)
+            for ingredient in ingredients
+            for io in _try_ingredient(top, inside, ingredient)
+        ),
+        nothing,
+    ) where:
         top, inside = applyTopLevelPlusTestOptions(options, tree)
 
 
@@ -97,7 +104,10 @@ case def composeReporters:
     -- reports in both ways at once
     """
     type(first: Ingredient, second: Ingredient) -> Ingredient
-    case(TestReporter(options1, report1), TestReporter(options2, report2)) = TestReporter(
+    case(
+        TestReporter(options1, report1),
+        TestReporter(options2, report2),
+    ) = TestReporter(
         [*options1, *options2],
         (options, tree) => _both(report1(options, tree), report2(options, tree)),
     )

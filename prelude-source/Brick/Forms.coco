@@ -120,7 +120,9 @@ data Form[S, E, N](
 
 def newForm[S, E, N](fields: _MakeField[S, E, N]$[], state: S) -> Form[S, E, N] =
     """newForm :: [s -> FormFieldState s e n] -> s -> Form s e n"""
-    Form(state, focusRing([name for made in states for name in _names(made)]), states) where:
+    Form(
+        state, focusRing([name for made in states for name in _names(made)]), states
+    ) where:
         states = tuple(make(state) for make in fields)
 
 
@@ -130,7 +132,7 @@ def _names[N](made: FormFieldState[T.Any, T.Any, N]) -> T.List[N] = [
 
 
 def (
-    helper: Widget[T.Any] -> Widget[T.Any]
+    helper: Widget[T.Any] -> Widget[T.Any],
 ) @@= (make: _MakeField[T.Any, T.Any, T.Any]) -> _MakeField[T.Any, T.Any, T.Any] =
     """
     (@@=) :: (Widget n -> Widget n) -> (s -> FormFieldState s e n) -> s -> FormFieldState s e n
@@ -295,7 +297,10 @@ def checkboxCustomField[N](
     ),))
 
 
-def radioField[N](part: Lens, options: (T.Any; N; str)$[]) -> _MakeField[T.Any, T.Any, N] =
+def radioField[N](
+    part: Lens,
+    options: (T.Any; N; str)$[],
+) -> _MakeField[T.Any, T.Any, N] =
     """
     radioField :: (Ord n, Show n, Eq a) => Lens' s a -> [(a, n, Text)] -> s -> FormFieldState s e n
     -- each value, with a name and a label
@@ -304,13 +309,21 @@ def radioField[N](part: Lens, options: (T.Any; N; str)$[]) -> _MakeField[T.Any, 
 
 
 def radioCustomField[N](
-    left: str, check: str, right: str, part: Lens, options: (T.Any; N; str)$[]
+    left: str,
+    check: str,
+    right: str,
+    part: Lens,
+    options: (T.Any; N; str)$[],
 ) -> _MakeField[T.Any, T.Any, N]:
     """
     radioCustomField :: (Ord n, Show n, Eq a) =>
         Char -> Char -> Char -> Lens' s a -> [(a, n, Text)] -> s -> FormFieldState s e n
     """
-    def option(value: T.Any, name: N, label: str) -> FormField[T.Any, T.Any, T.Any, N] = FormField(
+    def option(
+        value: T.Any,
+        name: N,
+        label: str,
+    ) -> FormField[T.Any, T.Any, T.Any, N] = FormField(
         name,
         Just,
         True,
@@ -339,7 +352,9 @@ def listField[S, A, N](
     def selecting(chosen: Maybe[A], entries: List[N, A]) -> List[N, A] =
         listMoveToElement(chosen.x, entries) if chosen `isinstance` Just else entries
 
-    def selected(entries: List[N, A]) -> Maybe[A] = listSelectedElement(entries).__fmap__((def ((_, x)) => x))
+    def selected(entries: List[N, A]) -> Maybe[A] = listSelectedElement(
+        entries
+    ).__fmap__((def ((_, x)) => x))
 
     def make(state: S) -> FormFieldState[S, T.Any, N]:
         everything = list_(name, options(state), item_height)
@@ -379,7 +394,11 @@ def editField[A, N](
     """
 
     def updated(new: A, e: T.Any) -> T.Any =
-        e if text == "\n".join(getEditContents(e)) else applyEdit(clearZipper ..> insertMany$(text), e) where:
+        (
+            e
+            if text == "\n".join(getEditContents(e))
+            else applyEdit(clearZipper ..> insertMany$(text), e)
+        ) where:
             text = shown(new)
 
     return state => FormFieldState(

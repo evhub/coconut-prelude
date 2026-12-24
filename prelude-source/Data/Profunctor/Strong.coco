@@ -123,7 +123,9 @@ data Pastro(after: T.Any -> T.Any, inner: T.Any, before: T.Any -> T.Any) from Rm
         Pastro(
             (def ((d, (f, g))) => self.after((inside.after((d, g)), f))),
             inside.inner,
-            a => (def (b, f) => (def (c, g) => (c, (f, g)))(*inside.before(b)))(*self.before(a)),
+            a => (def (b, f) => (def (c, g) => (c, (f, g)))(*inside.before(b)))(
+                *self.before(a)
+            ),
         ) where:
             inside = func(self.inner)
 

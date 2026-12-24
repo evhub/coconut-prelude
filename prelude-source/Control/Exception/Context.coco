@@ -229,7 +229,14 @@ def displayExceptionWithInfo(exc: BaseException) -> str =
     displayExceptionWithInfo :: SomeException -> String
     -- the exception's type, its message, and its context
     """
-    "\n".join([f"{type(exc).__module__}.{type(exc).__qualname__}:", "", displayException(exc), *context]) where:
+    "\n".join(
+        [
+            f"{type(exc).__module__}.{type(exc).__qualname__}:",
+            "",
+            displayException(exc),
+            *context,
+        ]
+    ) where:
         shown = displayExceptionContext(
             ExceptionContext(tuple(whileHandling(exc)))
             `mappend` someExceptionContext(exc)

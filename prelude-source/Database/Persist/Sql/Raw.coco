@@ -85,7 +85,10 @@ def _parsed_rows[A](parser: Row -> Either[str, A], rows: T.List[Row]) -> IO[T.Li
         case (err, row) = _parsed(Left(err), row)
 
 
-def queryRows[A](parser: Row -> Either[str, A], sql: SqlBackend -> (str; PersistValue[])) -> SqlPersistT[T.List[A]] =
+def queryRows[A](
+    parser: Row -> Either[str, A],
+    sql: SqlBackend -> (str; PersistValue[]),
+) -> SqlPersistT[T.List[A]] =
     """
     -- (not in Haskell) the results of a query, which can depend on the
     --  connection (for its names, for example), as what parser makes of each
@@ -130,7 +133,8 @@ def rawQuery(sql: str, values: PersistValue[]) -> ConduitT[T.Any, Row, Unit] =
 
 
 def conduitQuery[A](
-    parser: Row -> Either[str, A], sql: SqlBackend -> (str; PersistValue[])
+    parser: Row -> Either[str, A],
+    sql: SqlBackend -> (str; PersistValue[]),
 ) -> ConduitT[T.Any, A, Unit] =
     """
     -- (not in Haskell) queryRows, but as a conduit
@@ -144,7 +148,8 @@ def conduitQuery[A](
         ))
 
     lift(ask) `bind` (conn => (
-        lift(lift(_acquired(conn, *sql(conn)))) `bind` (def ((key, rows)) => rest(key, rows))
+        lift(lift(_acquired(conn, *sql(conn))))
+        `bind` (def ((key, rows)) => rest(key, rows))
     )) |> _as_conduit
 
 

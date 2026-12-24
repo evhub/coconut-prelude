@@ -24,7 +24,9 @@ case def maskPayload:
     type(mask: Maybe[bytes], payload: bytes) -> bytes
     case(Just(mask), payload) =
         # (xoring two large numbers is much quicker than one byte at a time)
-        (int.from_bytes(payload, "big") ^ int.from_bytes(repeated, "big")).to_bytes(len(payload), "big") where:
+        (int.from_bytes(payload, "big") ^ int.from_bytes(repeated, "big")).to_bytes(
+            len(payload), "big"
+        ) where:
             repeated = (mask * (len(payload) // 4 + 1))[: len(payload)]
     case(Nothing(), payload) = payload
 

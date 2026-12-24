@@ -40,7 +40,11 @@ data ArithmeticFunction[N, A](
     """
     def __call__(self, n: N) -> A = runFunction(self, n)
 
-    def __fmap__[B](self, func: A -> B, /) -> ArithmeticFunction[N, B] = ArithmeticFunction(
+    def __fmap__[B](
+        self,
+        func: A -> B,
+        /,
+    ) -> ArithmeticFunction[N, B] = ArithmeticFunction(
         self.onFactor, self.finish ..> func, self.empty
     )
 
@@ -135,7 +139,8 @@ def runFunction[N, A](func: ArithmeticFunction[N, A], n: N) -> A =
 
 
 def runFunctionOnFactors[N, A](
-    func: ArithmeticFunction[N, A], factors: (Prime[N]; int)$[]
+    func: ArithmeticFunction[N, A],
+    factors: (Prime[N]; int)$[],
 ) -> A =
     """
     runFunctionOnFactors :: ArithmeticFunction n a -> [(Prime n, Word)] -> a

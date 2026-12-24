@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x84b3dc15
+# __coconut_hash__ = 0x408e5a5e
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Numeric/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -54,7 +54,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -207,7 +207,7 @@ else:  #34 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #34 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def showIntAtBase:', _coconut_match_args, _coconut_match_kwargs)  #34 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def showIntAtBase', _coconut_match_args, _coconut_match_kwargs)  #34 (line in Coconut source)
 
 
 
@@ -386,7 +386,7 @@ else:  #123 (line in Coconut source)
             if _coconut_match_check_1:  #126 (line in Coconut source)
                 n = _coconut_match_set_name_n  #126 (line in Coconut source)
                 if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #126 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _round_digits:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #126 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _round_digits\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #126 (line in Coconut source)
 
                 return (0, [0,] * n)  #126 (line in Coconut source)
 
@@ -410,7 +410,7 @@ else:  #123 (line in Coconut source)
                 rest = _coconut_match_set_name_rest  #128 (line in Coconut source)
                 if x == base // 2 and even_prev and all((r == 0 for r in rest)):  #132 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #128 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _round_digits:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #128 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _round_digits\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #128 (line in Coconut source)
 
                     return (0, [])  #128 (line in Coconut source)
                 else:  #132 (line in Coconut source)
@@ -429,7 +429,7 @@ else:  #123 (line in Coconut source)
                 base = _coconut_match_set_name_base  #134 (line in Coconut source)
                 x = _coconut_match_set_name_x  #134 (line in Coconut source)
                 if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #134 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _round_digits:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #134 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _round_digits\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #134 (line in Coconut source)
 
                 return (1 if x >= base // 2 else 0, [])  #134 (line in Coconut source)
 
@@ -450,7 +450,7 @@ else:  #123 (line in Coconut source)
                 i = _coconut_match_set_name_i  #135 (line in Coconut source)
                 rest = _coconut_match_set_name_rest  #135 (line in Coconut source)
                 if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_8, _coconut.str_like_types)):  #135 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _round_digits:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #135 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _round_digits\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #135 (line in Coconut source)
 
                 c, rest_digits = _round_digits(base, n - 1, i % 2 == 0, rest)  #136 (line in Coconut source)
                 return (1, [0,] + rest_digits) if c + i == base else (0, [c + i,] + rest_digits)  #137 (line in Coconut source)
@@ -458,7 +458,7 @@ else:  #123 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #123 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _round_digits:', _coconut_match_args, _coconut_match_kwargs)  #123 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _round_digits', _coconut_match_args, _coconut_match_kwargs)  #123 (line in Coconut source)
 
 
 
@@ -558,7 +558,7 @@ else:  #157 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #157 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _show_special:', _coconut_match_args, _coconut_match_kwargs)  #157 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _show_special', _coconut_match_args, _coconut_match_kwargs)  #157 (line in Coconut source)
 
 
 
@@ -655,7 +655,7 @@ else:  #165 (line in Coconut source)
                             _coconut_match_check_3 = True  #168 (line in Coconut source)
             if _coconut_match_check_3:  #168 (line in Coconut source)
                 if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_12, _coconut.str_like_types)):  #168 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _fmt_exponent:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #168 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _fmt_exponent\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #168 (line in Coconut source)
 
                 return "0.0e0"  #168 (line in Coconut source)
 
@@ -690,7 +690,7 @@ else:  #165 (line in Coconut source)
                 n = _coconut_match_set_name_n  #172 (line in Coconut source)
                 if n <= 0:  #172 (line in Coconut source)
                     if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_17, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_17, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_17, _coconut.str_like_types)):  #172 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _fmt_exponent:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #172 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _fmt_exponent\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #172 (line in Coconut source)
 
                     return "0e0"  #172 (line in Coconut source)
                 else:  #172 (line in Coconut source)
@@ -731,7 +731,7 @@ else:  #165 (line in Coconut source)
             if _coconut_match_check_3:  #176 (line in Coconut source)
                 n = _coconut_match_set_name_n  #176 (line in Coconut source)
                 if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_22, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_22, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_22, _coconut.str_like_types)):  #176 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _fmt_exponent:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #176 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _fmt_exponent\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #176 (line in Coconut source)
 
                 return "0." + "0" * n + "e0"  #176 (line in Coconut source)
 
@@ -758,7 +758,7 @@ else:  #165 (line in Coconut source)
 
 
         if _coconut_match_check_3 is False:  #165 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _fmt_exponent:', _coconut_match_args, _coconut_match_kwargs)  #165 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _fmt_exponent', _coconut_match_args, _coconut_match_kwargs)  #165 (line in Coconut source)
 
 
 
@@ -889,7 +889,7 @@ else:  #183 (line in Coconut source)
 
 
         if _coconut_match_check_4 is False:  #183 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _fmt_fixed:', _coconut_match_args, _coconut_match_kwargs)  #183 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _fmt_fixed', _coconut_match_args, _coconut_match_kwargs)  #183 (line in Coconut source)
 
 
 
@@ -915,7 +915,7 @@ if TYPE_CHECKING:  #200 (line in Coconut source)
 
 else:  #200 (line in Coconut source)
     @_coconut_tco  #200 (line in Coconut source)
-    @_coconut_match_params('0 fmt, decs, alt, x', {"fmt": 'str', "decs": 'Maybe[int]', "alt": 'bool', "x": 'float', "return": 'str'})  #201 (line in Coconut source)
+    @_coconut_match_params('0 fmt, decs, alt, x', {"fmt": 'str', "decs": 'Maybe[int]', "alt": 'bool', "x": 'float', "return": 'str'})  #200 (line in Coconut source)
     def _format_real_float(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #200 (line in Coconut source)
         """Format x in fmt ("exponent", "fixed", or "generic"), with decs digits after the point, and always a point if alt."""  #200 (line in Coconut source)
         def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #200 (line in Coconut source)
@@ -1031,7 +1031,7 @@ else:  #200 (line in Coconut source)
 
 
             if _coconut_match_check_5 is False:  #200 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def _format_real_float:', _coconut_match_args, _coconut_match_kwargs)  #200 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def _format_real_float', _coconut_match_args, _coconut_match_kwargs)  #200 (line in Coconut source)
             return None  #200 (line in Coconut source)
 
     _coconut_recursive_func_1 = _format_real_float  #200 (line in Coconut source)
@@ -1142,7 +1142,7 @@ if TYPE_CHECKING:  #273 (line in Coconut source)
 
 else:  #273 (line in Coconut source)
     @_coconut_tco  #273 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'float', "return": 'str'})  #274 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'float', "return": 'str'})  #273 (line in Coconut source)
     def _hfloat(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #273 (line in Coconut source)
 
         _coconut_match_check_6 = False  # type: _coconut.bool  #273 (line in Coconut source)
@@ -1215,7 +1215,7 @@ else:  #273 (line in Coconut source)
 
 
         if _coconut_match_check_6 is False:  #273 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _hfloat:', _coconut_match_args, _coconut_match_kwargs)  #273 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _hfloat', _coconut_match_args, _coconut_match_kwargs)  #273 (line in Coconut source)
 
 
 
@@ -1233,176 +1233,180 @@ def fromRat(x: _Fraction) -> float:  #291 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromRat)  #291 (line in Coconut source)
 
 
-def readInt(base: int, is_digit: _coconut.typing.Callable[[str], bool], digit_value: _coconut.typing.Callable[[str], int], s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str])]:  #301 (line in Coconut source)
+def readInt(  #301 (line in Coconut source)
+    base: int,  #302 (line in Coconut source)
+    is_digit: _coconut.typing.Callable[[str], bool],  #303 (line in Coconut source)
+    digit_value: _coconut.typing.Callable[[str], int],  #304 (line in Coconut source)
+    s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str])]:  #305 (line in Coconut source)
     """
     readInt :: Num a => a -> (Char -> Bool) -> (Char -> Int) -> ReadS a
-    """  #304 (line in Coconut source)
-    n = next((i for i, c in enumerate(s) if not is_digit(c)), len(s))  #305 (line in Coconut source)
-    if n == 0:  #306 (line in Coconut source)
-        return []  #307 (line in Coconut source)
-    return [((reduce)(lambda acc, c: acc * base + digit_value(c), s[:n], 0), s[n:]),]  #308 (line in Coconut source)
+    """  #309 (line in Coconut source)
+    n = next((i for i, c in enumerate(s) if not is_digit(c)), len(s))  #310 (line in Coconut source)
+    if n == 0:  #311 (line in Coconut source)
+        return []  #312 (line in Coconut source)
+    return [((reduce)(lambda acc, c: acc * base + digit_value(c), s[:n], 0), s[n:]),]  #313 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readInt)  #301 (line in Coconut source)
 
 
-@_coconut_tco  #311 (line in Coconut source)
-def readDec(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str])]:  #311 (line in Coconut source)
+@_coconut_tco  #316 (line in Coconut source)
+def readDec(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str])]:  #316 (line in Coconut source)
     """
     readDec :: (Eq a, Num a) => ReadS a
-    """  #314 (line in Coconut source)
-    return _coconut_tail_call_of(readInt)(10, isDigit, digitToInt, s)  #315 (line in Coconut source)
+    """  #319 (line in Coconut source)
+    return _coconut_tail_call_of(readInt)(10, isDigit, digitToInt, s)  #320 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readDec)  #311 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readDec)  #316 (line in Coconut source)
 
 
-@_coconut_tco  #318 (line in Coconut source)
-def readOct(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str])]:  #318 (line in Coconut source)
+@_coconut_tco  #323 (line in Coconut source)
+def readOct(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str])]:  #323 (line in Coconut source)
     """
     readOct :: (Eq a, Num a) => ReadS a
-    """  #321 (line in Coconut source)
-    return _coconut_tail_call_of(readInt)(8, isOctDigit, digitToInt, s)  #322 (line in Coconut source)
+    """  #326 (line in Coconut source)
+    return _coconut_tail_call_of(readInt)(8, isOctDigit, digitToInt, s)  #327 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readOct)  #318 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readOct)  #323 (line in Coconut source)
 
 
-@_coconut_tco  #325 (line in Coconut source)
-def readHex(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str])]:  #325 (line in Coconut source)
+@_coconut_tco  #330 (line in Coconut source)
+def readHex(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str])]:  #330 (line in Coconut source)
     """
     readHex :: (Eq a, Num a) => ReadS a
     -- e.g. readHex("ff rest") == [(255, " rest")]
-    """  #329 (line in Coconut source)
-    return _coconut_tail_call_of(readInt)(16, isHexDigit, digitToInt, s)  #330 (line in Coconut source)
+    """  #334 (line in Coconut source)
+    return _coconut_tail_call_of(readInt)(16, isHexDigit, digitToInt, s)  #335 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readHex)  #325 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readHex)  #330 (line in Coconut source)
 
 
-@_coconut_tco  #333 (line in Coconut source)
-def readBin(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str])]:  #333 (line in Coconut source)
+@_coconut_tco  #338 (line in Coconut source)
+def readBin(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[int, str])]:  #338 (line in Coconut source)
     """
     readBin :: (Eq a, Num a) => ReadS a
-    """  #336 (line in Coconut source)
-    return _coconut_tail_call_of(readInt)(2, lambda c: c in "01", digitToInt, s)  #337 (line in Coconut source)
+    """  #341 (line in Coconut source)
+    return _coconut_tail_call_of(readInt)(2, lambda c: c in "01", digitToInt, s)  #342 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readBin)  #333 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readBin)  #338 (line in Coconut source)
 
 
-def readSigned(read_pos: _coconut.typing.Callable[[str], _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]]) -> _coconut.typing.Callable[[str], _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]]:  #340 (line in Coconut source)
+def readSigned(read_pos: _coconut.typing.Callable[[str], _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]]) -> _coconut.typing.Callable[[str], _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]]:  #345 (line in Coconut source)
     """
     readSigned :: Real a => ReadS a -> ReadS a
-    """  #343 (line in Coconut source)
+    """  #348 (line in Coconut source)
 
-    @_coconut_tco  #345 (line in Coconut source)
-    def go(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]:  #345 (line in Coconut source)
-        stripped = s.lstrip()  #346 (line in Coconut source)
-        if stripped.startswith("-"):  #347 (line in Coconut source)
-            return [(-x, t) for x, t in read_pos(stripped[1:].lstrip())]  #348 (line in Coconut source)
-        return _coconut_tail_call_of(read_pos)(stripped)  #349 (line in Coconut source)
+    @_coconut_tco  #350 (line in Coconut source)
+    def go(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]:  #350 (line in Coconut source)
+        stripped = s.lstrip()  #351 (line in Coconut source)
+        if stripped.startswith("-"):  #352 (line in Coconut source)
+            return [(-x, t) for x, t in read_pos(stripped[1:].lstrip())]  #353 (line in Coconut source)
+        return _coconut_tail_call_of(read_pos)(stripped)  #354 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"str": lambda: str, "_coconut": lambda: _coconut, "T": lambda: T})  #345 (line in Coconut source)
-
-
-    return go  #351 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"str": lambda: str, "_coconut": lambda: _coconut, "T": lambda: T})  #350 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readSigned)  #340 (line in Coconut source)
+    return go  #356 (line in Coconut source)
 
 
-def readFloat(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[float, str])]:  #354 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readSigned)  #345 (line in Coconut source)
+
+
+def readFloat(s: str) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[float, str])]:  #359 (line in Coconut source)
     """
     readFloat :: RealFrac a => ReadS a
     -- reads an unsigned decimal number (or NaN/Infinity) as a float
-    """  #358 (line in Coconut source)
-    return [  #359 (line in Coconut source)
-        (float(x), t)  #360 (line in Coconut source)
-        for x, t in readsPrec(11, s)  #361 (line in Coconut source)
-        if (isinstance)(x, (int, float)) and not (isinstance)(x, bool) and x >= 0]  #362 (line in Coconut source)
+    """  #363 (line in Coconut source)
+    return [  #364 (line in Coconut source)
+        (float(x), t)  #365 (line in Coconut source)
+        for x, t in readsPrec(11, s)  #366 (line in Coconut source)
+        if (isinstance)(x, (int, float)) and not (isinstance)(x, bool) and x >= 0]  #367 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFloat)  #354 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFloat)  #359 (line in Coconut source)
 
 
-@_coconut_tco  #366 (line in Coconut source)
-def log1p(x: float) -> float:  #366 (line in Coconut source)
+@_coconut_tco  #371 (line in Coconut source)
+def log1p(x: float) -> float:  #371 (line in Coconut source)
     """
     log1p :: Floating a => a -> a
     -- log(1 + x), accurate for x near 0
-    """  #370 (line in Coconut source)
-    return _coconut_tail_call_of(_math.log1p)(x)  #371 (line in Coconut source)
+    """  #375 (line in Coconut source)
+    return _coconut_tail_call_of(_math.log1p)(x)  #376 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(log1p)  #366 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(log1p)  #371 (line in Coconut source)
 
 
-@_coconut_tco  #374 (line in Coconut source)
-def expm1(x: float) -> float:  #374 (line in Coconut source)
+@_coconut_tco  #379 (line in Coconut source)
+def expm1(x: float) -> float:  #379 (line in Coconut source)
     """
     expm1 :: Floating a => a -> a
     -- exp(x) - 1, accurate for x near 0
-    """  #378 (line in Coconut source)
-    return _coconut_tail_call_of(_math.expm1)(x)  #379 (line in Coconut source)
+    """  #383 (line in Coconut source)
+    return _coconut_tail_call_of(_math.expm1)(x)  #384 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(expm1)  #374 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(expm1)  #379 (line in Coconut source)
 
 
-@_coconut_tco  #382 (line in Coconut source)
-def log1pexp(x: float) -> float:  #382 (line in Coconut source)
+@_coconut_tco  #387 (line in Coconut source)
+def log1pexp(x: float) -> float:  #387 (line in Coconut source)
     """
     log1pexp :: Floating a => a -> a
     -- log(1 + exp(x))
-    """  #386 (line in Coconut source)
-    if x <= 0:  #387 (line in Coconut source)
-        return _coconut_tail_call_of(_math.log1p)(_math.exp(x))  #387 (line in Coconut source)
-    return x + _math.log1p(_math.exp(-x))  #387 (line in Coconut source)
+    """  #391 (line in Coconut source)
+    if x <= 0:  #392 (line in Coconut source)
+        return _coconut_tail_call_of(_math.log1p)(_math.exp(x))  #392 (line in Coconut source)
+    return x + _math.log1p(_math.exp(-x))  #392 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(log1pexp)  #382 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(log1pexp)  #387 (line in Coconut source)
 
 
-@_coconut_tco  #390 (line in Coconut source)
-def log1mexp(x: float) -> float:  #390 (line in Coconut source)
+@_coconut_tco  #395 (line in Coconut source)
+def log1mexp(x: float) -> float:  #395 (line in Coconut source)
     """
     log1mexp :: Floating a => a -> a
     -- log(1 - exp(x)), for x < 0
-    """  #394 (line in Coconut source)
-    if x > -_math.log(2):  #395 (line in Coconut source)
-        return _coconut_tail_call_of(_math.log)(-_math.expm1(x))  #395 (line in Coconut source)
-    return _coconut_tail_call_of(_math.log1p)(-_math.exp(x))  #395 (line in Coconut source)
+    """  #399 (line in Coconut source)
+    if x > -_math.log(2):  #400 (line in Coconut source)
+        return _coconut_tail_call_of(_math.log)(-_math.expm1(x))  #400 (line in Coconut source)
+    return _coconut_tail_call_of(_math.log1p)(-_math.exp(x))  #400 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(log1mexp)  #390 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(log1mexp)  #395 (line in Coconut source)
 
 
-__all__ = [  #398 (line in Coconut source)
-    "showSigned",  #399 (line in Coconut source)
-    "showIntAtBase",  #400 (line in Coconut source)
-    "showInt",  #401 (line in Coconut source)
-    "showHex",  #402 (line in Coconut source)
-    "showOct",  #403 (line in Coconut source)
-    "showBin",  #404 (line in Coconut source)
-    "floatToDigits",  #405 (line in Coconut source)
-    "showEFloat",  #406 (line in Coconut source)
-    "showFFloat",  #407 (line in Coconut source)
-    "showGFloat",  #408 (line in Coconut source)
-    "showFFloatAlt",  #409 (line in Coconut source)
-    "showGFloatAlt",  #410 (line in Coconut source)
-    "showFloat",  #411 (line in Coconut source)
-    "showHFloat",  #412 (line in Coconut source)
-    "fromRat",  #413 (line in Coconut source)
-    "readInt",  #414 (line in Coconut source)
-    "readDec",  #415 (line in Coconut source)
-    "readOct",  #416 (line in Coconut source)
-    "readHex",  #417 (line in Coconut source)
-    "readBin",  #418 (line in Coconut source)
-    "readSigned",  #419 (line in Coconut source)
-    "readFloat",  #420 (line in Coconut source)
-    "lexDigits",  #421 (line in Coconut source)
-    "log1p",  #422 (line in Coconut source)
-    "expm1",  #423 (line in Coconut source)
-    "log1pexp",  #424 (line in Coconut source)
-    "log1mexp"]  #425 (line in Coconut source)
+__all__ = [  #403 (line in Coconut source)
+    "showSigned",  #404 (line in Coconut source)
+    "showIntAtBase",  #405 (line in Coconut source)
+    "showInt",  #406 (line in Coconut source)
+    "showHex",  #407 (line in Coconut source)
+    "showOct",  #408 (line in Coconut source)
+    "showBin",  #409 (line in Coconut source)
+    "floatToDigits",  #410 (line in Coconut source)
+    "showEFloat",  #411 (line in Coconut source)
+    "showFFloat",  #412 (line in Coconut source)
+    "showGFloat",  #413 (line in Coconut source)
+    "showFFloatAlt",  #414 (line in Coconut source)
+    "showGFloatAlt",  #415 (line in Coconut source)
+    "showFloat",  #416 (line in Coconut source)
+    "showHFloat",  #417 (line in Coconut source)
+    "fromRat",  #418 (line in Coconut source)
+    "readInt",  #419 (line in Coconut source)
+    "readDec",  #420 (line in Coconut source)
+    "readOct",  #421 (line in Coconut source)
+    "readHex",  #422 (line in Coconut source)
+    "readBin",  #423 (line in Coconut source)
+    "readSigned",  #424 (line in Coconut source)
+    "readFloat",  #425 (line in Coconut source)
+    "lexDigits",  #426 (line in Coconut source)
+    "log1p",  #427 (line in Coconut source)
+    "expm1",  #428 (line in Coconut source)
+    "log1pexp",  #429 (line in Coconut source)
+    "log1mexp"]  #430 (line in Coconut source)

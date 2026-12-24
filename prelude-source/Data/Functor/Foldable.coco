@@ -141,7 +141,9 @@ data _Done(value):
 
 
 def _unroll(
-    coalg: T.Any -> T.Any, seed: T.Any, expand: T.Any -> bool = const(True)
+    coalg: T.Any -> T.Any,
+    seed: T.Any,
+    expand: T.Any -> bool = const(True),
 ) -> (T.List[T.Any]; T.List[T.Any]):
     """
     Unroll seed with coalg into (seeds, layers), where layers[i] is
@@ -222,7 +224,9 @@ def para(alg: T.Any -> T.Any, t: T.Any) -> T.Any =
     -- like cata, but alg also sees each original child: its children are
     --  (subtree, folded result) pairs
     """
-    _fold_table(layers, (i, layer, result) => alg(_fill(j => (seeds[j], result(j)), layer))) where:
+    _fold_table(
+        layers, (i, layer, result) => alg(_fill(j => (seeds[j], result(j)), layer))
+    ) where:
         seeds, layers = _unroll(project, t)
 
 
@@ -354,7 +358,9 @@ def coelgot(alg: T.Any -> T.Any, coalg: T.Any -> T.Any, seed: T.Any) -> T.Any =
     coelgot :: Functor f => ((a, f b) -> b) -> (a -> f a) -> a -> b
     -- like hylo, but alg also sees the seed that each layer came from
     """
-    _fold_table(layers, (i, layer, result) => alg((seeds[i], _fill(result, layer)))) where:
+    _fold_table(
+        layers, (i, layer, result) => alg((seeds[i], _fill(result, layer)))
+    ) where:
         seeds, layers = _unroll(coalg, seed)
 
 

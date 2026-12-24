@@ -298,7 +298,9 @@ def transitiveClosure[E, A](g: AdjacencyMap[E, A]) -> AdjacencyMap[E, A]:
     if edgeCount(g) == 0:
         return g
 
-    def _onwards(e: T.Any, after: T.Mapping[T.Any, T.Any]) -> (T.Any; T.Any)$[] = ((y, times(e, f)) for y, f in after.items())
+    def _onwards(e: T.Any, after: T.Mapping[T.Any, T.Any]) -> (T.Any; T.Any)$[] = (
+        (y, times(e, f)) for y, f in after.items()
+    )
 
     def through(labels: _Labels, k: A) -> _Labels:
         """With the paths that go through k as well."""

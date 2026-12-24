@@ -80,7 +80,9 @@ def resolve(
 type Options = (SocketOption; SockOptValue)[]
 
 
-def _set_all(s: Socket, options: Options) -> IO[Unit] = mapM_((def ((option, x)) => setSockOpt(s, option, x)), options)
+def _set_all(s: Socket, options: Options) -> IO[Unit] = mapM_(
+    (def ((option, x)) => setSockOpt(s, option, x)), options
+)
 
 
 def openClientSocket(info: AddrInfo) -> IO[Socket] =
@@ -327,7 +329,11 @@ def forkConnection(
     return forked()
 
 
-def nextConnection(settings: ServerSettings, stop: STM[Unit], s: Socket) -> IO[Maybe[(Socket; SockAddr)]]:
+def nextConnection(
+    settings: ServerSettings,
+    stop: STM[Unit],
+    s: Socket,
+) -> IO[Maybe[(Socket; SockAddr)]]:
     """The next connection, or nothing if the server's told to stop, or its socket is closed."""
 
     @do

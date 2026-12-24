@@ -37,7 +37,8 @@ def solveQuadratic(factors: SFactors, a: Mod, b: Mod, c: Mod) -> Mod[]:
     -- every x with a*x**2 + b*x + c == 0, for the factors of the modulus
     """
     def both(
-        xs: (int[]; int), ys: (int[]; int)
+        xs: (int[]; int),
+        ys: (int[]; int),
     ) -> (int[]; int) = (
         [together((x, xs[1]), (y, ys[1])) for x in xs[0] for y in ys[0]],
         xs[1] * ys[1],

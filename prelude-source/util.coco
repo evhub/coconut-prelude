@@ -203,7 +203,10 @@ def type_parts(tp: T.Any) -> (T.Any; T.Tuple[T.Any, ...]) =
     type_parts(T.List[int]) == (list, (int,)) and type_parts(int) == (int, ()).
     The origin of a union is T.Union, even if it's written as int | str.
     """
-    (T.Union if getattr(origin, "__name__", None) == "UnionType" else origin or u, args) where:
+    (
+        T.Union if getattr(origin, "__name__", None) == "UnionType" else origin or u,
+        args,
+    ) where:
         u = unalias(tp)
         origin = T.get_origin(u)
         args = (
@@ -254,7 +257,9 @@ def field_types(
     {"x": int, "ys": list[int]}. For a variant of a union, args are those
     of the union, which is given as owner.
     """
-    {name: _substitute(unalias(hints.get(name, T.Any)), known) for name in cls._fields} where:
+    {
+        name: _substitute(unalias(hints.get(name, T.Any)), known) for name in cls._fields
+    } where:
         hints = T.get_type_hints(cls) if cls `hasattr` "__annotations__" else {}
         known: T.Dict[str, T.Any] = {
             param.__name__: arg

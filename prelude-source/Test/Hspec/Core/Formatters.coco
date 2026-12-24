@@ -289,7 +289,9 @@ def _indent_by(indentation: str, message: str) -> FormatM[T.Any] =
 
 
 def _times(duration: float) -> FormatM[str] =
-    getConfigValue(.printTimes) |> fmap$(wanted => f" ({ms}ms)" if wanted and ms else "") where:
+    getConfigValue(.printTimes) |> fmap$(
+        wanted => f" ({ms}ms)" if wanted and ms else ""
+    ) where:
         ms = int(duration * 1000)
 
 
@@ -351,7 +353,14 @@ def formatRequirement(path: Path) -> str =
     -- a path as a sentence: (("reverse",), "works") is "reverse works", and
     --  names without spaces are joined with dots
     """
-    (groups[0] + " " if len(groups) == 1 else "".join(group + ", " for group in groups)) + path[1] where:
+    (
+        (
+            groups[0] + " "
+            if len(groups) == 1
+            else "".join(group + ", " for group in groups)
+        )
+        + path[1]
+    ) where:
         n = next(
             (i for i, group in enumerate(path[0]) if any(map(str.isspace, group))),
             len(path[0]),
@@ -399,7 +408,12 @@ case def _with_context:
         last: bool,
         lines: T.List[str],
     ) -> T.List[FormatM[T.Any]]
-    case(Just(n), first, last, lines if len(lines) - (0 if first else n) - (0 if last else n) >= 3) = (
+    case(
+        Just(n),
+        first,
+        last,
+        lines if len(lines) - (0 if first else n) - (0 if last else n) >= 3
+    ) = (
         [write(line) for line in lines[:start]]
         + [withInfoColor(write(f"@@ {end - start} lines omitted @@"))]
         + [write(line) for line in lines[end:]]
@@ -409,7 +423,11 @@ case def _with_context:
     case(_, _, _, lines) = [write(line) for line in lines]
 
 
-def _diff_lines(context: Maybe[int], expected: str, actual: str) -> (T.List[FormatM[T.Any]]; T.List[FormatM[T.Any]]):
+def _diff_lines(
+    context: Maybe[int],
+    expected: str,
+    actual: str,
+) -> (T.List[FormatM[T.Any]]; T.List[FormatM[T.Any]]):
     """How to write each line of what's expected, and of what there was."""
     runs = getGroupedDiff(expected.split("\n"), actual.split("\n"))
     # (a line that changed is shown with only what changed in it colored)
@@ -455,7 +473,11 @@ _margin = " " * 7
 
 def _write_side(label: str, lines: T.List[FormatM[T.Any]]) -> FormatM[T.Any] =
     withFailColor(write(_margin + label)) `seqM` mapM_(
-        (def ((i, line)) => write("" if i == 0 else _margin + " " * len(label)) `seqM` line `seqM` write("\n")),
+        (
+            def ((i, line)) => write(
+                "" if i == 0 else _margin + " " * len(label)
+            ) `seqM` line `seqM` write("\n")
+        ),
         list(enumerate(lines)),
     ) `asTypeOf` _none
 
@@ -514,7 +536,10 @@ async def _failed_formatter() -> FormatM[T.Any]:
     await writeLine("")
     return _none if not failures else (
         writeLine("Failures:\n")
-        `seqM` mapM_((def ((n, record)) => _write_failure(n, record)), list(enumerate(failures, 1)))
+        `seqM` mapM_(
+            (def ((n, record)) => _write_failure(n, record)),
+            list(enumerate(failures, 1)),
+        )
         `seqM` writeLine(f"Randomized with seed {seed}\n")
     )
 

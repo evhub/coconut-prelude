@@ -313,7 +313,10 @@ def test_analysis() -> None:
     assert report.reportOutliers.samplesSeen == len(
         [n for n in range(1, 60) if 0.002 * n + 0.001 >= threshold]
     )
-    def regression(predictors: str[], responder: str) -> T.Any = unIO(withConfig(quick, runExceptT(
+    def regression(
+        predictors: str[],
+        responder: str,
+    ) -> T.Any = unIO(withConfig(quick, runExceptT(
         getGen_then(gen => regress(gen, predictors, responder, report.reportMeasured))
     )))
     assert regression(["iters"], "cycles") == Left('no data available for "cycles"')

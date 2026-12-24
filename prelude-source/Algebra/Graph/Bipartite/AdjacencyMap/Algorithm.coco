@@ -150,7 +150,10 @@ type VertexCover[A, B] = (T.FrozenSet[A]; T.FrozenSet[B])
 type IndependentSet[A, B] = (T.FrozenSet[A]; T.FrozenSet[B])
 
 
-def isVertexCoverOf[A, B](cover: (T.AbstractSet[A]; T.AbstractSet[B]), g: AdjacencyMap[A, B]) -> bool:
+def isVertexCoverOf[A, B](
+    cover: (T.AbstractSet[A]; T.AbstractSet[B]),
+    g: AdjacencyMap[A, B],
+) -> bool:
     """isVertexCoverOf :: (Ord a, Ord b) => (Set a, Set b) -> AdjacencyMap a b -> Bool -- whether every edge is at one of these"""
     xs, ys = cover
     return (
@@ -170,7 +173,10 @@ def minVertexCover[A, B](g: AdjacencyMap[A, B]) -> (T.FrozenSet[A]; T.FrozenSet[
     augmentingPath(maxMatching(g), g).x  # type: ignore
 
 
-def isIndependentSetOf[A, B](chosen: (T.AbstractSet[A]; T.AbstractSet[B]), g: AdjacencyMap[A, B]) -> bool:
+def isIndependentSetOf[A, B](
+    chosen: (T.AbstractSet[A]; T.AbstractSet[B]),
+    g: AdjacencyMap[A, B],
+) -> bool:
     """isIndependentSetOf :: (Ord a, Ord b) => (Set a, Set b) -> AdjacencyMap a b -> Bool -- whether there's no edge between these"""
     xs, ys = chosen
     return (
@@ -192,7 +198,8 @@ def maxIndependentSet[A, B](g: AdjacencyMap[A, B]) -> (T.FrozenSet[A]; T.FrozenS
 
 
 def augmentingPath[A, B](
-    m: Matching[A, B], g: AdjacencyMap[A, B]
+    m: Matching[A, B],
+    g: AdjacencyMap[A, B],
 ) -> Either[(T.FrozenSet[A]; T.FrozenSet[B]), T.List[A | B]]:
     """
     augmentingPath :: (Ord a, Ord b) => Matching a b -> AdjacencyMap a b -> Either (VertexCover a b) (List a b)

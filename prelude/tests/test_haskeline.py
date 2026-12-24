@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe3bad4a5
+# __coconut_hash__ = 0xc180181f
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/tests/test_haskeline.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -50,7 +50,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -290,7 +290,7 @@ if TYPE_CHECKING:  #123 (line in Coconut source)
 
 else:  #123 (line in Coconut source)
     @_coconut_tco  #123 (line in Coconut source)
-    @_coconut_match_params('2 screen, item', {"screen": 'Screen', "item": 'str', "return": 'Screen'})  #124 (line in Coconut source)
+    @_coconut_match_params('2 screen, item', {"screen": 'Screen', "item": 'str', "return": 'Screen'})  #123 (line in Coconut source)
     def show_item(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #123 (line in Coconut source)
 
         _coconut_match_check_0 = False  # type: _coconut.bool  #123 (line in Coconut source)
@@ -456,7 +456,7 @@ else:  #123 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #123 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def show_item:', _coconut_match_args, _coconut_match_kwargs)  #123 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def show_item', _coconut_match_args, _coconut_match_kwargs)  #123 (line in Coconut source)
 
 
 
@@ -572,475 +572,479 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(session)  #217 (line in Coconut
 
 
 def typed(  #226 (line in Coconut source)
-    text: str, history: _coconut.typing.Iterable[str]=(), prefs: Prefs=defaultPrefs, complete: T.Any=noCompletion, width: int=80) -> (  #227 (line in Coconut source)
-    _coconut.typing.Tuple[T.Any, Screen]):  #228 (line in Coconut source)
-    """The line that comes from typing something, and what's on the screen when it's done."""  #229 (line in Coconut source)
+    text: str,  #227 (line in Coconut source)
+    history: _coconut.typing.Iterable[str]=(),  #228 (line in Coconut source)
+    prefs: Prefs=defaultPrefs,  #229 (line in Coconut source)
+    complete: T.Any=noCompletion,  #230 (line in Coconut source)
+    width: int=80) -> (  #231 (line in Coconut source)
+    _coconut.typing.Tuple[T.Any, Screen]):  #232 (line in Coconut source)
+    """The line that comes from typing something, and what's on the screen when it's done."""  #233 (line in Coconut source)
 
-    @do  #231 (line in Coconut source)
-    async def ask() -> InputT[IO, T.Any]:  #232 (line in Coconut source)
-        await mapM_(lambda line: modifyHistory(_coconut_partial(addHistory, line)), list(history))  #233 (line in Coconut source)
-        return getInputLine("> ")  #234 (line in Coconut source)
+    @do  #235 (line in Coconut source)
+    async def ask() -> InputT[IO, T.Any]:  #236 (line in Coconut source)
+        await mapM_(lambda line: modifyHistory(_coconut_partial(addHistory, line)), list(history))  #237 (line in Coconut source)
+        return getInputLine("> ")  #238 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #231 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #235 (line in Coconut source)
 
 
-    running = session(ask(), prefs, Settings(complete), width)  #236 (line in Coconut source)
-    running.expect("> ")  #237 (line in Coconut source)
-    running.type(text)  #238 (line in Coconut source)
-    line = running.finish()  #239 (line in Coconut source)
-    return (line, show_all(running.shown.replace("\r\n", "\n\r"), width))  #240 (line in Coconut source)
+    running = session(ask(), prefs, Settings(complete), width)  #240 (line in Coconut source)
+    running.expect("> ")  #241 (line in Coconut source)
+    running.type(text)  #242 (line in Coconut source)
+    line = running.finish()  #243 (line in Coconut source)
+    return (line, show_all(running.shown.replace("\r\n", "\n\r"), width))  #244 (line in Coconut source)
 
 
 # (control-] is for escape, which, with a key right after it, is meta and that key)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(typed)  #226 (line in Coconut source)
 
 
-vi = defaultPrefs._replace(  #244 (line in Coconut source)
-    editMode=Vi(), customBindings=frozendict({ctrlChar("]"): (simpleChar("\x1b"),)}))  #245 (line in Coconut source)
+vi = defaultPrefs._replace(  #248 (line in Coconut source)
+    editMode=Vi(), customBindings=frozendict({ctrlChar("]"): (simpleChar("\x1b"),)}))  #249 (line in Coconut source)
 
 
-def lines_typed(cases: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, str])], history: _coconut.typing.Iterable[str]=(), prefs: Prefs=defaultPrefs) -> T.List[(_coconut.typing.Tuple[str, T.Any])]:  #249 (line in Coconut source)
-    """The cases that go wrong, each with what's typed in them, and the line that it should make."""  #250 (line in Coconut source)
-    return (lambda results: [  #251 (line in Coconut source)
-        result for result, (_, line) in zip(results, cases) if result[1] != Just(line)])(  #252 (line in Coconut source)
-        [(keys, typed(keys + "\n", history, prefs)[0]) for keys, _ in cases])  #251 (line in Coconut source)
+def lines_typed(cases: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, str])], history: _coconut.typing.Iterable[str]=(), prefs: Prefs=defaultPrefs) -> T.List[(_coconut.typing.Tuple[str, T.Any])]:  #253 (line in Coconut source)
+    """The cases that go wrong, each with what's typed in them, and the line that it should make."""  #254 (line in Coconut source)
+    return (lambda results: [  #255 (line in Coconut source)
+        result for result, (_, line) in zip(results, cases) if result[1] != Just(line)])(  #256 (line in Coconut source)
+        [(keys, typed(keys + "\n", history, prefs)[0]) for keys, _ in cases])  #255 (line in Coconut source)
 
 
 # Tests:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lines_typed)  #249 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lines_typed)  #253 (line in Coconut source)
 
 
-def test_emacs() -> None:  #259 (line in Coconut source)
-    assert lines_typed([  #260 (line in Coconut source)
-        ("hello", "hello"),  #261 (line in Coconut source)
-        ("hello\x7f\x7fp", "help"),  #262 (line in Coconut source)
-        ("world\x01hello \x05!", "hello world!"),  #263 (line in Coconut source)
-        ("ac\x1b[Db", "abc"),  #264 (line in Coconut source)
-        ("ac\x1bODb", "abc"),  #265 (line in Coconut source)
-        ("bc\x1b[Ha\x1b[Fd", "abcd"),  #266 (line in Coconut source)
-        ("abc\x02\x02\x04", "ac"),  #267 (line in Coconut source)
-        ("one two\x1bbzero ", "one zero two"),  #268 (line in Coconut source)
-        ("one two\x01\x1bf,", "one, two"),  #269 (line in Coconut source)
-        ("one two\x1b[1;5D\x0b", "one "),  #270 (line in Coconut source)
-        ("one two\x17", "one "),  #271 (line in Coconut source)
-        ("one two\x15", ""),  #272 (line in Coconut source)
-        ("one two\x17\x19\x19", "one twotwo"),  #273 (line in Coconut source)
-        ("one two\x17three\x17\x19", "one three"),  #274 (line in Coconut source)
-        ("one two\x17three\x17\x19\x1by", "one two"),  #275 (line in Coconut source)
-        ("ab\x14", "ba"),  #276 (line in Coconut source)
-        ("one two\x01\x1bu", "ONE two"),  #277 (line in Coconut source)
-        ("one two\x01\x1bc\x1bc", "One Two"),  #278 (line in Coconut source)
-        ("one two\x17\x1f", "one two"),  #279 (line in Coconut source)
-        ("one two\x1b\x7f", "one "),  #280 (line in Coconut source)
-        ("one two\x01\x1bd", " two"),  #281 (line in Coconut source)
-        ("e\u0301a\x7f\x7f", ""),  #282 (line in Coconut source)
-        ("日本語\x02\x7f", "日語")  #283 (line in Coconut source)
-        ]) == []  #284 (line in Coconut source)
+def test_emacs() -> None:  #263 (line in Coconut source)
+    assert lines_typed([  #264 (line in Coconut source)
+        ("hello", "hello"),  #265 (line in Coconut source)
+        ("hello\x7f\x7fp", "help"),  #266 (line in Coconut source)
+        ("world\x01hello \x05!", "hello world!"),  #267 (line in Coconut source)
+        ("ac\x1b[Db", "abc"),  #268 (line in Coconut source)
+        ("ac\x1bODb", "abc"),  #269 (line in Coconut source)
+        ("bc\x1b[Ha\x1b[Fd", "abcd"),  #270 (line in Coconut source)
+        ("abc\x02\x02\x04", "ac"),  #271 (line in Coconut source)
+        ("one two\x1bbzero ", "one zero two"),  #272 (line in Coconut source)
+        ("one two\x01\x1bf,", "one, two"),  #273 (line in Coconut source)
+        ("one two\x1b[1;5D\x0b", "one "),  #274 (line in Coconut source)
+        ("one two\x17", "one "),  #275 (line in Coconut source)
+        ("one two\x15", ""),  #276 (line in Coconut source)
+        ("one two\x17\x19\x19", "one twotwo"),  #277 (line in Coconut source)
+        ("one two\x17three\x17\x19", "one three"),  #278 (line in Coconut source)
+        ("one two\x17three\x17\x19\x1by", "one two"),  #279 (line in Coconut source)
+        ("ab\x14", "ba"),  #280 (line in Coconut source)
+        ("one two\x01\x1bu", "ONE two"),  #281 (line in Coconut source)
+        ("one two\x01\x1bc\x1bc", "One Two"),  #282 (line in Coconut source)
+        ("one two\x17\x1f", "one two"),  #283 (line in Coconut source)
+        ("one two\x1b\x7f", "one "),  #284 (line in Coconut source)
+        ("one two\x01\x1bd", " two"),  #285 (line in Coconut source)
+        ("e\u0301a\x7f\x7f", ""),  #286 (line in Coconut source)
+        ("日本語\x02\x7f", "日語")  #287 (line in Coconut source)
+        ]) == []  #288 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_emacs)  #259 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_emacs)  #263 (line in Coconut source)
 
 
-def test_end() -> None:  #287 (line in Coconut source)
-    assert typed("\x04")[0] == Nothing()  #288 (line in Coconut source)
-    assert typed("a\x02\x04\x04\n")[0] == Just("")  #289 (line in Coconut source)
+def test_end() -> None:  #291 (line in Coconut source)
+    assert typed("\x04")[0] == Nothing()  #292 (line in Coconut source)
+    assert typed("a\x02\x04\x04\n")[0] == Just("")  #293 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_end)  #287 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_end)  #291 (line in Coconut source)
 
 
-def test_history() -> None:  #292 (line in Coconut source)
-    history = ["git log", "ls", "git commit"]  #293 (line in Coconut source)
-    assert lines_typed([  #294 (line in Coconut source)
-        ("\x1b[A", "git commit"),  #295 (line in Coconut source)
-        ("\x10\x10", "ls"),  #296 (line in Coconut source)
-        ("\x10\x10\x0e", "git commit"),  #297 (line in Coconut source)
-        ("new\x10\x0e", "new"),  #298 (line in Coconut source)
-        ("\x1b<", "git log"),  #299 (line in Coconut source)
-        ("draft\x1b<\x1b>", "draft"),  #300 (line in Coconut source)
-        ("\x12log\x05 -p", "git log -p"),  #301 (line in Coconut source)
-        ("\x12git\x12\x05", "git log"),  #302 (line in Coconut source)
-        ("\x12git\x12\x13\x05", "git commit"),  #303 (line in Coconut source)
-        ("git\x1bk\x1bk", "git log")],  #304 (line in Coconut source)
-        history) == []  #305 (line in Coconut source)
+def test_history() -> None:  #296 (line in Coconut source)
+    history = ["git log", "ls", "git commit"]  #297 (line in Coconut source)
+    assert lines_typed([  #298 (line in Coconut source)
+        ("\x1b[A", "git commit"),  #299 (line in Coconut source)
+        ("\x10\x10", "ls"),  #300 (line in Coconut source)
+        ("\x10\x10\x0e", "git commit"),  #301 (line in Coconut source)
+        ("new\x10\x0e", "new"),  #302 (line in Coconut source)
+        ("\x1b<", "git log"),  #303 (line in Coconut source)
+        ("draft\x1b<\x1b>", "draft"),  #304 (line in Coconut source)
+        ("\x12log\x05 -p", "git log -p"),  #305 (line in Coconut source)
+        ("\x12git\x12\x05", "git log"),  #306 (line in Coconut source)
+        ("\x12git\x12\x13\x05", "git commit"),  #307 (line in Coconut source)
+        ("git\x1bk\x1bk", "git log")],  #308 (line in Coconut source)
+        history) == []  #309 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_history)  #292 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_history)  #296 (line in Coconut source)
 
 
-def test_vi() -> None:  #308 (line in Coconut source)
-    assert lines_typed([  #309 (line in Coconut source)
-        ("hello\x1d0iO \x1dA!", "O hello!"),  #310 (line in Coconut source)
-        ("one two three\x1dbbx", "one wo three"),  #311 (line in Coconut source)
-        ("one two three\x1d0dw", "two three"),  #312 (line in Coconut source)
-        ("one two three\x1d02dw", "three"),  #313 (line in Coconut source)
-        ("one two three\x1d0d2w", "three"),  #314 (line in Coconut source)
-        ("one two three\x1d0dw.", "three"),  #315 (line in Coconut source)
-        ("one two three\x1d0wcwTWO\x1dA.", "one TWO three."),  #316 (line in Coconut source)
-        ("one two\x1dddp", "one two"),  #317 (line in Coconut source)
-        ("one two\x1dcchi", "hi"),  #318 (line in Coconut source)
-        ("one two\x1d0yw$p", "one twoone "),  #319 (line in Coconut source)
-        ("abc\x1drx", "abx"),  #320 (line in Coconut source)
-        ("abc\x1d0Rxy", "xyc"),  #321 (line in Coconut source)
-        ("abc\x1d0~~", "ABc"),  #322 (line in Coconut source)
-        ("abc\x1d3X", "c"),  #323 (line in Coconut source)
-        ("f(a, b)\x1d0f(%x", "f(a, b"),  #324 (line in Coconut source)
-        ("f(a, b)c\x1d0f(d%", "fc"),  #325 (line in Coconut source)
-        ("a,b,c\x1d0f,;x", "a,bc"),  #326 (line in Coconut source)
-        ("a,b,c\x1d0dt,", ",b,c"),  #327 (line in Coconut source)
-        ("a,b,c\x1d0df,", "b,c"),  #328 (line in Coconut source)
-        ("abc\x1dxxu", "ab"),  #329 (line in Coconut source)
-        ("abc\x1dxxuu\x12", "ab"),  #330 (line in Coconut source)
-        ("abc\x1dS", ""),  #331 (line in Coconut source)
-        ("one two\x1d0C1", "1"),  #332 (line in Coconut source)
-        ("ab\x1d0D", ""),  #333 (line in Coconut source)
-        ("ab\x1d0sx", "xb"),  #334 (line in Coconut source)
-        ("a b\x1d0ea.", "a b."),  #335 (line in Coconut source)
-        ("  ab\x1d^x", "  b")],  #336 (line in Coconut source)
-        prefs=vi) == []  #337 (line in Coconut source)
+def test_vi() -> None:  #312 (line in Coconut source)
+    assert lines_typed([  #313 (line in Coconut source)
+        ("hello\x1d0iO \x1dA!", "O hello!"),  #314 (line in Coconut source)
+        ("one two three\x1dbbx", "one wo three"),  #315 (line in Coconut source)
+        ("one two three\x1d0dw", "two three"),  #316 (line in Coconut source)
+        ("one two three\x1d02dw", "three"),  #317 (line in Coconut source)
+        ("one two three\x1d0d2w", "three"),  #318 (line in Coconut source)
+        ("one two three\x1d0dw.", "three"),  #319 (line in Coconut source)
+        ("one two three\x1d0wcwTWO\x1dA.", "one TWO three."),  #320 (line in Coconut source)
+        ("one two\x1dddp", "one two"),  #321 (line in Coconut source)
+        ("one two\x1dcchi", "hi"),  #322 (line in Coconut source)
+        ("one two\x1d0yw$p", "one twoone "),  #323 (line in Coconut source)
+        ("abc\x1drx", "abx"),  #324 (line in Coconut source)
+        ("abc\x1d0Rxy", "xyc"),  #325 (line in Coconut source)
+        ("abc\x1d0~~", "ABc"),  #326 (line in Coconut source)
+        ("abc\x1d3X", "c"),  #327 (line in Coconut source)
+        ("f(a, b)\x1d0f(%x", "f(a, b"),  #328 (line in Coconut source)
+        ("f(a, b)c\x1d0f(d%", "fc"),  #329 (line in Coconut source)
+        ("a,b,c\x1d0f,;x", "a,bc"),  #330 (line in Coconut source)
+        ("a,b,c\x1d0dt,", ",b,c"),  #331 (line in Coconut source)
+        ("a,b,c\x1d0df,", "b,c"),  #332 (line in Coconut source)
+        ("abc\x1dxxu", "ab"),  #333 (line in Coconut source)
+        ("abc\x1dxxuu\x12", "ab"),  #334 (line in Coconut source)
+        ("abc\x1dS", ""),  #335 (line in Coconut source)
+        ("one two\x1d0C1", "1"),  #336 (line in Coconut source)
+        ("ab\x1d0D", ""),  #337 (line in Coconut source)
+        ("ab\x1d0sx", "xb"),  #338 (line in Coconut source)
+        ("a b\x1d0ea.", "a b."),  #339 (line in Coconut source)
+        ("  ab\x1d^x", "  b")],  #340 (line in Coconut source)
+        prefs=vi) == []  #341 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_vi)  #308 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_vi)  #312 (line in Coconut source)
 
 
-def test_vi_history() -> None:  #340 (line in Coconut source)
-    assert lines_typed([  #341 (line in Coconut source)
-        ("\x1dk", "git commit"),  #342 (line in Coconut source)
-        ("\x1dkkj", "git commit"),  #343 (line in Coconut source)
-        ("\x1d/log\nA -p", "git log -p"),  #344 (line in Coconut source)
-        ("\x1d/git\nn", "git log"),  #345 (line in Coconut source)
-        ("\x1d/git\nnN", "git commit")],  #346 (line in Coconut source)
-        ["git log", "ls", "git commit"], vi) == []  #347 (line in Coconut source)
+def test_vi_history() -> None:  #344 (line in Coconut source)
+    assert lines_typed([  #345 (line in Coconut source)
+        ("\x1dk", "git commit"),  #346 (line in Coconut source)
+        ("\x1dkkj", "git commit"),  #347 (line in Coconut source)
+        ("\x1d/log\nA -p", "git log -p"),  #348 (line in Coconut source)
+        ("\x1d/git\nn", "git log"),  #349 (line in Coconut source)
+        ("\x1d/git\nnN", "git commit")],  #350 (line in Coconut source)
+        ["git log", "ls", "git commit"], vi) == []  #351 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_vi_history)  #340 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_vi_history)  #344 (line in Coconut source)
 
 
-def test_insert_again() -> None:  #350 (line in Coconut source)
+def test_insert_again() -> None:  #354 (line in Coconut source)
 # (. repeats what was typed last)
-    assert typed("ab\x1d0ixy\x1d.\n", prefs=vi)[0] == Just("xxyyab")  #352 (line in Coconut source)
+    assert typed("ab\x1d0ixy\x1d.\n", prefs=vi)[0] == Just("xxyyab")  #356 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_insert_again)  #350 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_insert_again)  #354 (line in Coconut source)
 
 
-names = ["alpha", "alphabet", "beta"]  #355 (line in Coconut source)
+names = ["alpha", "alphabet", "beta"]  #359 (line in Coconut source)
 
 
-@_coconut_tco  #358 (line in Coconut source)
-def complete_name(word: str) -> T.Any:  #358 (line in Coconut source)
-    return _coconut_tail_call_of(pure)(  #358 (line in Coconut source)
-        [simpleCompletion(name) for name in names if name.startswith(word)])  #359 (line in Coconut source)
+@_coconut_tco  #362 (line in Coconut source)
+def complete_name(word: str) -> T.Any:  #362 (line in Coconut source)
+    return _coconut_tail_call_of(pure)(  #362 (line in Coconut source)
+        [simpleCompletion(name) for name in names if name.startswith(word)])  #363 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(complete_name)  #358 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(complete_name)  #362 (line in Coconut source)
 
 
-def test_completion() -> None:  #363 (line in Coconut source)
-    complete = completeWord(Nothing(), " ", complete_name)  #364 (line in Coconut source)
-    line, screen = typed("b\tand al\t\t\x7f!\n", complete=complete)  #365 (line in Coconut source)
-    assert line == Just("beta and alph!")  #366 (line in Coconut source)
-    assert screen.rows == (  #367 (line in Coconut source)
-        "> beta and alpha", "alpha     alphabet", "> beta and alph!", "")  #368 (line in Coconut source)
-    menu = defaultPrefs._replace(completionType=MenuCompletion())  #370 (line in Coconut source)
-    assert [typed(f"al{tabs}\n", complete=complete, prefs=menu)[0] for tabs in ("\t", "\t\t", "\t\t\t", "\t\t\t\t")] == [  #371 (line in Coconut source)
-        Just("alpha "), Just("alphabet "), Just("al"), Just("alpha ")]  #372 (line in Coconut source)
-    assert (  #374 (line in Coconut source)
-        typed("x\t\n", complete=fallbackCompletion(complete, lambda line: pure((line[0], [Completion("!", "!", False),]))))[  #375 (line in Coconut source)
-            0]  #376 (line in Coconut source)
-        == Just("x!"))  #378 (line in Coconut source)
+def test_completion() -> None:  #367 (line in Coconut source)
+    complete = completeWord(Nothing(), " ", complete_name)  #368 (line in Coconut source)
+    line, screen = typed("b\tand al\t\t\x7f!\n", complete=complete)  #369 (line in Coconut source)
+    assert line == Just("beta and alph!")  #370 (line in Coconut source)
+    assert screen.rows == (  #371 (line in Coconut source)
+        "> beta and alpha", "alpha     alphabet", "> beta and alph!", "")  #372 (line in Coconut source)
+    menu = defaultPrefs._replace(completionType=MenuCompletion())  #374 (line in Coconut source)
+    assert [typed(f"al{tabs}\n", complete=complete, prefs=menu)[0] for tabs in ("\t", "\t\t", "\t\t\t", "\t\t\t\t")] == [  #375 (line in Coconut source)
+        Just("alpha "), Just("alphabet "), Just("al"), Just("alpha ")]  #376 (line in Coconut source)
+    assert (  #378 (line in Coconut source)
+        typed("x\t\n", complete=fallbackCompletion(complete, lambda line: pure((line[0], [Completion("!", "!", False),]))))[  #379 (line in Coconut source)
+            0]  #380 (line in Coconut source)
+        == Just("x!"))  #382 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_completion)  #363 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_completion)  #367 (line in Coconut source)
 
 
-def test_paging() -> None:  #382 (line in Coconut source)
-    many = Settings(  #383 (line in Coconut source)
-        completeWord(  #384 (line in Coconut source)
-            Nothing(), " ", lambda _: pure([simpleCompletion(f"{c}" * 30) for c in "abcdefg"])))  #385 (line in Coconut source)
-    prefs = defaultPrefs._replace(completionPromptLimit=Just(5))  #388 (line in Coconut source)
-    running = session(getInputLine("> "), prefs, many, 40)  #389 (line in Coconut source)
-    running.type("\t")  #390 (line in Coconut source)
-    running.expect("Display all 7 possibilities? (y or n)")  #391 (line in Coconut source)
-    running.type("y")  #392 (line in Coconut source)
-    running.expect("g" * 30)  #393 (line in Coconut source)
-    running.type("ok\n")  #394 (line in Coconut source)
-    assert running.finish() == Just("ok")  #395 (line in Coconut source)
+def test_paging() -> None:  #386 (line in Coconut source)
+    many = Settings(  #387 (line in Coconut source)
+        completeWord(  #388 (line in Coconut source)
+            Nothing(), " ", lambda _: pure([simpleCompletion(f"{c}" * 30) for c in "abcdefg"])))  #389 (line in Coconut source)
+    prefs = defaultPrefs._replace(completionPromptLimit=Just(5))  #392 (line in Coconut source)
+    running = session(getInputLine("> "), prefs, many, 40)  #393 (line in Coconut source)
+    running.type("\t")  #394 (line in Coconut source)
+    running.expect("Display all 7 possibilities? (y or n)")  #395 (line in Coconut source)
+    running.type("y")  #396 (line in Coconut source)
+    running.expect("g" * 30)  #397 (line in Coconut source)
+    running.type("ok\n")  #398 (line in Coconut source)
+    assert running.finish() == Just("ok")  #399 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_paging)  #382 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_paging)  #386 (line in Coconut source)
 
 
-def test_completing_files(tmp_path) -> None:  #398 (line in Coconut source)
-    (tmp_path / "some file.txt").write_text("")  #399 (line in Coconut source)
-    (tmp_path / "folder").mkdir()  #400 (line in Coconut source)
-    keys = [f"{tmp_path}/so\t\n", f"{tmp_path}/fo\t\n", f"\"{tmp_path}/so\t\n"]  #401 (line in Coconut source)
-    assert [typed(key, complete=completeFilename)[0] for key in keys] == [  #402 (line in Coconut source)
-        Just(f"{tmp_path}/some\\ file.txt "),  #403 (line in Coconut source)
-        Just(f"{tmp_path}/folder/"),  #404 (line in Coconut source)
-        Just(f"\"{tmp_path}/some file.txt\" ")]  #405 (line in Coconut source)
+def test_completing_files(tmp_path) -> None:  #402 (line in Coconut source)
+    (tmp_path / "some file.txt").write_text("")  #403 (line in Coconut source)
+    (tmp_path / "folder").mkdir()  #404 (line in Coconut source)
+    keys = [f"{tmp_path}/so\t\n", f"{tmp_path}/fo\t\n", f"\"{tmp_path}/so\t\n"]  #405 (line in Coconut source)
+    assert [typed(key, complete=completeFilename)[0] for key in keys] == [  #406 (line in Coconut source)
+        Just(f"{tmp_path}/some\\ file.txt "),  #407 (line in Coconut source)
+        Just(f"{tmp_path}/folder/"),  #408 (line in Coconut source)
+        Just(f"\"{tmp_path}/some file.txt\" ")]  #409 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_completing_files)  #398 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_completing_files)  #402 (line in Coconut source)
 
 
-def test_drawing() -> None:  #409 (line in Coconut source)
+def test_drawing() -> None:  #413 (line in Coconut source)
 # typing, moving, and deleting, in a terminal that's narrower than the line:
-    line, screen = typed(  #411 (line in Coconut source)
-        "abcdefghijklmnop\x02\x02\x02\x02\x02\x02\x02\x02\x7f\x7f-\n", width=8)  #412 (line in Coconut source)
-    assert line == Just("abcdef-ijklmnop")  #414 (line in Coconut source)
-    assert screen.rows == ("> abcdef", "-ijklmno", "p", "")  #415 (line in Coconut source)
+    line, screen = typed(  #415 (line in Coconut source)
+        "abcdefghijklmnop\x02\x02\x02\x02\x02\x02\x02\x02\x7f\x7f-\n", width=8)  #416 (line in Coconut source)
+    assert line == Just("abcdef-ijklmnop")  #418 (line in Coconut source)
+    assert screen.rows == ("> abcdef", "-ijklmno", "p", "")  #419 (line in Coconut source)
 # for all lines and cursors, one in place of another shows what it would on an empty screen:
-    lines = [  #417 (line in Coconut source)
-        (tuple(text[:i]), tuple(text[i:]))  #418 (line in Coconut source)
-        for text in (  #419 (line in Coconut source)
-            "", "a", "abc", "abcd", "abcde", "abcdefgh", "abXdefghijkl"  #420 (line in Coconut source)
-        ) for i in range(0, len(text) + 1, 2)]  #421 (line in Coconut source)
-    @_coconut_tco  #423 (line in Coconut source)
-    def drawn(screen: Screen, old: T.Any, new: T.Any) -> Screen:  #423 (line in Coconut source)
-        return _coconut_tail_call_of(show_all)(  #423 (line in Coconut source)
-            drawLineDiff(4, old, new), 4, screen)  #424 (line in Coconut source)
+    lines = [  #421 (line in Coconut source)
+        (tuple(text[:i]), tuple(text[i:]))  #422 (line in Coconut source)
+        for text in (  #423 (line in Coconut source)
+            "", "a", "abc", "abcd", "abcde", "abcdefgh", "abXdefghijkl"  #424 (line in Coconut source)
+        ) for i in range(0, len(text) + 1, 2)]  #425 (line in Coconut source)
+    @_coconut_tco  #427 (line in Coconut source)
+    def drawn(screen: Screen, old: T.Any, new: T.Any) -> Screen:  #427 (line in Coconut source)
+        return _coconut_tail_call_of(show_all)(  #427 (line in Coconut source)
+            drawLineDiff(4, old, new), 4, screen)  #428 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(drawn, None, lambda: {"Screen": lambda: Screen, "T": lambda: T})  #423 (line in Coconut source)
-
-
-    def seen(screen: Screen) -> T.Any:  #426 (line in Coconut source)
-        return ("\n".join((row.rstrip() for row in screen.rows)).rstrip(),  #427 (line in Coconut source)
-            screen.row,  #428 (line in Coconut source)
-            screen.column)  #429 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(seen, None, lambda: {"Screen": lambda: Screen, "T": lambda: T})  #426 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(drawn, None, lambda: {"Screen": lambda: Screen, "T": lambda: T})  #427 (line in Coconut source)
 
 
-    empty_ = Screen(4, 24)  #431 (line in Coconut source)
-    assert [  #432 (line in Coconut source)
-        (old, new) for old in lines for new in lines  #433 (line in Coconut source)
-        if seen(drawn(drawn(empty_, ((), ()), old), old, new)) != seen(  #434 (line in Coconut source)
-            drawn(empty_, ((), ()), new))  #435 (line in Coconut source)
-        ] == []  #437 (line in Coconut source)
+    def seen(screen: Screen) -> T.Any:  #430 (line in Coconut source)
+        return ("\n".join((row.rstrip() for row in screen.rows)).rstrip(),  #431 (line in Coconut source)
+            screen.row,  #432 (line in Coconut source)
+            screen.column)  #433 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(seen, None, lambda: {"Screen": lambda: Screen, "T": lambda: T})  #430 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_drawing)  #409 (line in Coconut source)
+    empty_ = Screen(4, 24)  #435 (line in Coconut source)
+    assert [  #436 (line in Coconut source)
+        (old, new) for old in lines for new in lines  #437 (line in Coconut source)
+        if seen(drawn(drawn(empty_, ((), ()), old), old, new)) != seen(  #438 (line in Coconut source)
+            drawn(empty_, ((), ()), new))  #439 (line in Coconut source)
+        ] == []  #441 (line in Coconut source)
 
 
-def test_wide_characters() -> None:  #440 (line in Coconut source)
-    assert [graphemeWidth(x) for x in ("a", "日", "e\u0301", "\x1b[1m")] == [1, 2, 1, 0]  #441 (line in Coconut source)
-    assert stringToGraphemes("ae\u0301\x1b[1m\x02b") == ("a", "e\u0301", "\x1b[1m", "b")  #442 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_drawing)  #413 (line in Coconut source)
+
+
+def test_wide_characters() -> None:  #444 (line in Coconut source)
+    assert [graphemeWidth(x) for x in ("a", "日", "e\u0301", "\x1b[1m")] == [1, 2, 1, 0]  #445 (line in Coconut source)
+    assert stringToGraphemes("ae\u0301\x1b[1m\x02b") == ("a", "e\u0301", "\x1b[1m", "b")  #446 (line in Coconut source)
 # one that doesn't fit at the end of a row goes on the next:
-    assert drawLineDiff(4, (("a", "b", "c"), ()), (("a", "b", "c", "日"), ())) == "日"  #444 (line in Coconut source)
-    assert (  #445 (line in Coconut source)
-        drawLineDiff(4, (("a", "b", "c", "日"), ()), (("a", "b", "c"), ("日",)))  #446 (line in Coconut source)
-        == "\r\x1b[1A\x1b[3C")  #447 (line in Coconut source)
+    assert drawLineDiff(4, (("a", "b", "c"), ()), (("a", "b", "c", "日"), ())) == "日"  #448 (line in Coconut source)
+    assert (  #449 (line in Coconut source)
+        drawLineDiff(4, (("a", "b", "c", "日"), ()), (("a", "b", "c"), ("日",)))  #450 (line in Coconut source)
+        == "\r\x1b[1A\x1b[3C")  #451 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_wide_characters)  #440 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_wide_characters)  #444 (line in Coconut source)
 
 
-def test_several_lines() -> None:  #451 (line in Coconut source)
-    @do  #452 (line in Coconut source)
-    async def ask() -> InputT[IO, T.Any]:  #453 (line in Coconut source)
-        first = await getInputLine("first\nname? ")  #454 (line in Coconut source)
-        initial = await getInputLineWithInitial("again? ", ("left ", "right"))  #455 (line in Coconut source)
-        char = await getInputChar("char? ")  #456 (line in Coconut source)
-        await waitForAnyKey("key? ")  #457 (line in Coconut source)
-        password = await getPassword(Just("*"), "password? ")  #458 (line in Coconut source)
-        terminal = await haveTerminalUI  #459 (line in Coconut source)
-        await outputStrLn("done")  #460 (line in Coconut source)
-        history = await getHistory  #461 (line in Coconut source)
-        return pure((first, initial, char, password, terminal, historyLines(history)))  #462 (line in Coconut source)
+def test_several_lines() -> None:  #455 (line in Coconut source)
+    @do  #456 (line in Coconut source)
+    async def ask() -> InputT[IO, T.Any]:  #457 (line in Coconut source)
+        first = await getInputLine("first\nname? ")  #458 (line in Coconut source)
+        initial = await getInputLineWithInitial("again? ", ("left ", "right"))  #459 (line in Coconut source)
+        char = await getInputChar("char? ")  #460 (line in Coconut source)
+        await waitForAnyKey("key? ")  #461 (line in Coconut source)
+        password = await getPassword(Just("*"), "password? ")  #462 (line in Coconut source)
+        terminal = await haveTerminalUI  #463 (line in Coconut source)
+        await outputStrLn("done")  #464 (line in Coconut source)
+        history = await getHistory  #465 (line in Coconut source)
+        return pure((first, initial, char, password, terminal, historyLines(history)))  #466 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #452 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #456 (line in Coconut source)
 
 
-    running = session(ask())  #464 (line in Coconut source)
-    running.expect("name? ")  #465 (line in Coconut source)
+    running = session(ask())  #468 (line in Coconut source)
+    running.expect("name? ")  #469 (line in Coconut source)
 # (keys that are typed early are kept for later)
-    running.type("Ada\n-\ny.secrex\x7ft\n")  #467 (line in Coconut source)
-    assert running.finish() == (  #468 (line in Coconut source)
-        Just("Ada"),  #469 (line in Coconut source)
-        Just("left -right"),  #470 (line in Coconut source)
-        Just("y"),  #471 (line in Coconut source)
-        Just("secret"),  #472 (line in Coconut source)
-        True,  #473 (line in Coconut source)
-        ["left -right", "Ada"])  #474 (line in Coconut source)
-    assert "password? ******" in show_all(running.shown).rows  #476 (line in Coconut source)
-    assert "secret" not in running.shown, _coconut_assert_msg('"secret" not in running.shown', 'running.shown', running.shown)  #477 (line in Coconut source)
+    running.type("Ada\n-\ny.secrex\x7ft\n")  #471 (line in Coconut source)
+    assert running.finish() == (  #472 (line in Coconut source)
+        Just("Ada"),  #473 (line in Coconut source)
+        Just("left -right"),  #474 (line in Coconut source)
+        Just("y"),  #475 (line in Coconut source)
+        Just("secret"),  #476 (line in Coconut source)
+        True,  #477 (line in Coconut source)
+        ["left -right", "Ada"])  #478 (line in Coconut source)
+    assert "password? ******" in show_all(running.shown).rows  #480 (line in Coconut source)
+    assert "secret" not in running.shown, _coconut_assert_msg('"secret" not in running.shown', 'running.shown', running.shown)  #481 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_several_lines)  #451 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_several_lines)  #455 (line in Coconut source)
 
 
-def test_transformer() -> None:  #480 (line in Coconut source)
-    @do  #481 (line in Coconut source)
-    async def total() -> InputT[T.Any, Unit]:  #482 (line in Coconut source)
-        line = await getInputLine("+ ")  #483 (line in Coconut source)
-        _coconut_case_match_to_0 = line  #484 (line in Coconut source)
-        _coconut_case_match_check_0 = False  # type: _coconut.bool  #485 (line in Coconut source)
-        if TYPE_CHECKING:  #485 (line in Coconut source)
-            _coconut_match_set_name_n = _coconut_sentinel  #485 (line in Coconut source)
-            n = _coconut_sentinel  #485 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Just):  #485 (line in Coconut source)
-            _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #485 (line in Coconut source)
-            if _coconut_match_temp_7 is not None:  #485 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_match_temp_7[0]  #485 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #485 (line in Coconut source)
-        if _coconut_case_match_check_0:  #485 (line in Coconut source)
-            n = _coconut_match_set_name_n  #485 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #485 (line in Coconut source)
-            await lift(modifyState(_coconut_complex_partial(_coconut.operator.add, {1: int(n)}, 2, ())))  #486 (line in Coconut source)
-            return total()  #487 (line in Coconut source)
-        if _coconut_case_match_check_0 is False:  #488 (line in Coconut source)
-            return pure(())  #489 (line in Coconut source)
+def test_transformer() -> None:  #484 (line in Coconut source)
+    @do  #485 (line in Coconut source)
+    async def total() -> InputT[T.Any, Unit]:  #486 (line in Coconut source)
+        line = await getInputLine("+ ")  #487 (line in Coconut source)
+        _coconut_case_match_to_0 = line  #488 (line in Coconut source)
+        _coconut_case_match_check_0 = False  # type: _coconut.bool  #489 (line in Coconut source)
+        if TYPE_CHECKING:  #489 (line in Coconut source)
+            _coconut_match_set_name_n = _coconut_sentinel  #489 (line in Coconut source)
+            n = _coconut_sentinel  #489 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Just):  #489 (line in Coconut source)
+            _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #489 (line in Coconut source)
+            if _coconut_match_temp_7 is not None:  #489 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_match_temp_7[0]  #489 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #489 (line in Coconut source)
+        if _coconut_case_match_check_0:  #489 (line in Coconut source)
+            n = _coconut_match_set_name_n  #489 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #489 (line in Coconut source)
+            await lift(modifyState(_coconut_complex_partial(_coconut.operator.add, {1: int(n)}, 2, ())))  #490 (line in Coconut source)
+            return total()  #491 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #492 (line in Coconut source)
+            return pure(())  #493 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(total, None, lambda: {"InputT": lambda: InputT, "T": lambda: T, "Unit": lambda: Unit})  #481 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(total, None, lambda: {"InputT": lambda: InputT, "T": lambda: T, "Unit": lambda: Unit})  #485 (line in Coconut source)
 
 
-    running = session(total(), base=(lambda m: execStateT(m, 0)))  #491 (line in Coconut source)
-    running.expect("+ ")  #492 (line in Coconut source)
-    running.type("1\n2\n39\n\x04")  #493 (line in Coconut source)
-    assert running.finish() == 42  #494 (line in Coconut source)
+    running = session(total(), base=(lambda m: execStateT(m, 0)))  #495 (line in Coconut source)
+    running.expect("+ ")  #496 (line in Coconut source)
+    running.type("1\n2\n39\n\x04")  #497 (line in Coconut source)
+    assert running.finish() == 42  #498 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_transformer)  #480 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_transformer)  #484 (line in Coconut source)
 
 
-def test_external_print() -> None:  #497 (line in Coconut source)
-    @do  #498 (line in Coconut source)
-    async def ask() -> InputT[IO, T.Any]:  #499 (line in Coconut source)
-        tell = await getExternalPrint  #500 (line in Coconut source)
-        await liftIO(forkIO(tell("news")))  #501 (line in Coconut source)
-        return getInputLine("> ")  #502 (line in Coconut source)
+def test_external_print() -> None:  #501 (line in Coconut source)
+    @do  #502 (line in Coconut source)
+    async def ask() -> InputT[IO, T.Any]:  #503 (line in Coconut source)
+        tell = await getExternalPrint  #504 (line in Coconut source)
+        await liftIO(forkIO(tell("news")))  #505 (line in Coconut source)
+        return getInputLine("> ")  #506 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #498 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #502 (line in Coconut source)
 
 
-    running = session(ask())  #504 (line in Coconut source)
-    running.expect("news")  #505 (line in Coconut source)
-    running.type("ok\n")  #506 (line in Coconut source)
-    assert running.finish() == Just("ok")  #507 (line in Coconut source)
-    assert show_all(running.shown.replace("\r\n", "\n\r")).rows == ("news", "> ok", "")  #508 (line in Coconut source)
+    running = session(ask())  #508 (line in Coconut source)
+    running.expect("news")  #509 (line in Coconut source)
+    running.type("ok\n")  #510 (line in Coconut source)
+    assert running.finish() == Just("ok")  #511 (line in Coconut source)
+    assert show_all(running.shown.replace("\r\n", "\n\r")).rows == ("news", "> ok", "")  #512 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_external_print)  #497 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_external_print)  #501 (line in Coconut source)
 
 
-def test_waiting(monkeypatch: pytest.MonkeyPatch) -> None:  #511 (line in Coconut source)
+def test_waiting(monkeypatch: pytest.MonkeyPatch) -> None:  #515 (line in Coconut source)
 # (however long it takes, waiting for a key doesn't use the stack)
-    asked = IORef(0)  #513 (line in Coconut source)
+    asked = IORef(0)  #517 (line in Coconut source)
 
-    @_coconut_tco  #515 (line in Coconut source)
-    def ready(self: Terminal, timeout: _coconut.typing.Optional[float]) -> T.List[int]:  #515 (line in Coconut source)
-        unsafePerformIO(modifyIORef(asked, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))  #516 (line in Coconut source)
-        if unsafePerformIO(readIORef(asked)) > 5000:  #518 (line in Coconut source)
-            return _coconut_tail_call_of(original)(self, timeout)  #518 (line in Coconut source)
-        return []  #518 (line in Coconut source)
+    @_coconut_tco  #519 (line in Coconut source)
+    def ready(self: Terminal, timeout: _coconut.typing.Optional[float]) -> T.List[int]:  #519 (line in Coconut source)
+        unsafePerformIO(modifyIORef(asked, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))  #520 (line in Coconut source)
+        if unsafePerformIO(readIORef(asked)) > 5000:  #522 (line in Coconut source)
+            return _coconut_tail_call_of(original)(self, timeout)  #522 (line in Coconut source)
+        return []  #522 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ready, None, lambda: {"Terminal": lambda: Terminal, "_coconut": lambda: _coconut, "float": lambda: float, "T": lambda: T, "int": lambda: int})  #515 (line in Coconut source)
-
-
-    original = Terminal._ready  #521 (line in Coconut source)
-    monkeypatch.setattr(Terminal, "_ready", ready)  #522 (line in Coconut source)
-    assert typed("ok\n")[0] == Just("ok")  #523 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ready, None, lambda: {"Terminal": lambda: Terminal, "_coconut": lambda: _coconut, "float": lambda: float, "T": lambda: T, "int": lambda: int})  #519 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_waiting)  #511 (line in Coconut source)
+    original = Terminal._ready  #525 (line in Coconut source)
+    monkeypatch.setattr(Terminal, "_ready", ready)  #526 (line in Coconut source)
+    assert typed("ok\n")[0] == Just("ok")  #527 (line in Coconut source)
 
 
-def test_unhandled() -> None:  #526 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_waiting)  #515 (line in Coconut source)
+
+
+def test_unhandled() -> None:  #530 (line in Coconut source)
 # the terminal is as it was, even if there's an exception
-    @_coconut_tco  #528 (line in Coconut source)
-    def failing(line: T.Any) -> T.Any:  #528 (line in Coconut source)
-        return _coconut_tail_call_of(liftIO)(ioError(userError("oops")))  #528 (line in Coconut source)
+    @_coconut_tco  #532 (line in Coconut source)
+    def failing(line: T.Any) -> T.Any:  #532 (line in Coconut source)
+        return _coconut_tail_call_of(liftIO)(ioError(userError("oops")))  #532 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(failing, None, lambda: {"T": lambda: T})  #528 (line in Coconut source)
-
-
-    running = session(getInputLine("> "), settings=Settings(failing))  #529 (line in Coconut source)
-    before = termios.tcgetattr(running.main)  #530 (line in Coconut source)
-    running.expect("> ")  #531 (line in Coconut source)
-    assert (  #532 (line in Coconut source)
-        termios.tcgetattr(running.main)[3] != before[3] or not before[3] & termios.ICANON)  #533 (line in Coconut source)
-    running.type("a\t")  #535 (line in Coconut source)
-    assert (isinstance)(running.finish(), OSError)  #536 (line in Coconut source)
-    assert termios.tcgetattr(running.main)[3] & termios.ICANON  #537 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(failing, None, lambda: {"T": lambda: T})  #532 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_unhandled)  #526 (line in Coconut source)
+    running = session(getInputLine("> "), settings=Settings(failing))  #533 (line in Coconut source)
+    before = termios.tcgetattr(running.main)  #534 (line in Coconut source)
+    running.expect("> ")  #535 (line in Coconut source)
+    assert (  #536 (line in Coconut source)
+        termios.tcgetattr(running.main)[3] != before[3] or not before[3] & termios.ICANON)  #537 (line in Coconut source)
+    running.type("a\t")  #539 (line in Coconut source)
+    assert (isinstance)(running.finish(), OSError)  #540 (line in Coconut source)
+    assert termios.tcgetattr(running.main)[3] & termios.ICANON  #541 (line in Coconut source)
 
 
-def test_files(tmp_path) -> None:  #540 (line in Coconut source)
-    @do  #541 (line in Coconut source)
-    async def ask() -> InputT[IO, T.Any]:  #542 (line in Coconut source)
-        char = await getInputChar("")  #543 (line in Coconut source)
-        first = await getInputLine("")  #544 (line in Coconut source)
-        password = await getPassword(Nothing(), "")  #545 (line in Coconut source)
-        anything = await waitForAnyKey("")  #546 (line in Coconut source)
-        rest = await getInputLine("")  #547 (line in Coconut source)
-        end = await getInputLine("")  #548 (line in Coconut source)
-        terminal = await haveTerminalUI  #549 (line in Coconut source)
-        return pure((char, first, password, anything, rest, end, terminal))  #550 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_unhandled)  #530 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #541 (line in Coconut source)
+def test_files(tmp_path) -> None:  #544 (line in Coconut source)
+    @do  #545 (line in Coconut source)
+    async def ask() -> InputT[IO, T.Any]:  #546 (line in Coconut source)
+        char = await getInputChar("")  #547 (line in Coconut source)
+        first = await getInputLine("")  #548 (line in Coconut source)
+        password = await getPassword(Nothing(), "")  #549 (line in Coconut source)
+        anything = await waitForAnyKey("")  #550 (line in Coconut source)
+        rest = await getInputLine("")  #551 (line in Coconut source)
+        end = await getInputLine("")  #552 (line in Coconut source)
+        terminal = await haveTerminalUI  #553 (line in Coconut source)
+        return pure((char, first, password, anything, rest, end, terminal))  #554 (line in Coconut source)
 
 
-    text = "\tc\nline one\nsecret\nxyz"  #552 (line in Coconut source)
-    expected = (  #553 (line in Coconut source)
-        Just("c"), Just("line one"), Just("secret"), True, Just("yz"), Nothing(), False)  #554 (line in Coconut source)
-    path = tmp_path / "input"  #556 (line in Coconut source)
-    path.write_text(text)  #557 (line in Coconut source)
-    assert (  #558 (line in Coconut source)
-        unsafePerformIO(runInputTBehavior(useFile(str(path)), defaultSettings, ask()))  #559 (line in Coconut source)
-        == expected)  #560 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #545 (line in Coconut source)
+
+
+    text = "\tc\nline one\nsecret\nxyz"  #556 (line in Coconut source)
+    expected = (  #557 (line in Coconut source)
+        Just("c"), Just("line one"), Just("secret"), True, Just("yz"), Nothing(), False)  #558 (line in Coconut source)
+    path = tmp_path / "input"  #560 (line in Coconut source)
+    path.write_text(text)  #561 (line in Coconut source)
     assert (  #562 (line in Coconut source)
-        unsafePerformIO(  #563 (line in Coconut source)
-            runInputTBehavior(useFileHandle(io.StringIO(text)), defaultSettings, ask()))  #564 (line in Coconut source)
-        == expected)  #566 (line in Coconut source)
+        unsafePerformIO(runInputTBehavior(useFile(str(path)), defaultSettings, ask()))  #563 (line in Coconut source)
+        == expected)  #564 (line in Coconut source)
+    assert (  #566 (line in Coconut source)
+        unsafePerformIO(  #567 (line in Coconut source)
+            runInputTBehavior(useFileHandle(io.StringIO(text)), defaultSettings, ask()))  #568 (line in Coconut source)
+        == expected)  #570 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_files)  #540 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_files)  #544 (line in Coconut source)
 
 
-def test_history_file(tmp_path) -> None:  #570 (line in Coconut source)
-    path = str(tmp_path / "history")  #571 (line in Coconut source)
-    settings = Settings(noCompletion, Just(path))  #572 (line in Coconut source)
+def test_history_file(tmp_path) -> None:  #574 (line in Coconut source)
+    path = str(tmp_path / "history")  #575 (line in Coconut source)
+    settings = Settings(noCompletion, Just(path))  #576 (line in Coconut source)
 
-    def enter(line: str) -> None:  #574 (line in Coconut source)
-        running = session(getInputLine("> "), settings=settings)  #575 (line in Coconut source)
-        running.type(line + "\n")  #576 (line in Coconut source)
-        running.finish()  #577 (line in Coconut source)
+    def enter(line: str) -> None:  #578 (line in Coconut source)
+        running = session(getInputLine("> "), settings=settings)  #579 (line in Coconut source)
+        running.type(line + "\n")  #580 (line in Coconut source)
+        running.finish()  #581 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(enter, None, lambda: {"str": lambda: str})  #574 (line in Coconut source)
-
-
-    enter("one")  #579 (line in Coconut source)
-    enter("two")  #580 (line in Coconut source)
-    enter("  ")  #581 (line in Coconut source)
-    assert historyLines(unsafePerformIO(readHistory(path))) == ["two", "one"]  #582 (line in Coconut source)
-    assert historyLines(unsafePerformIO(readHistory(path + "?"))) == []  #583 (line in Coconut source)
-    kept = (  #584 (line in Coconut source)
-        (addHistory)("c",  #588 (line in Coconut source)
-        (addHistory)("b",  #587 (line in Coconut source)
-        (addHistory)("a",  #586 (line in Coconut source)
-        stifleHistory(Just(2), emptyHistory)))))  #585 (line in Coconut source)
-    assert historyLines(kept) == ["c", "b"]  #590 (line in Coconut source)
-    assert historyLines(addHistoryUnlessConsecutiveDupe("c", kept)) == ["c", "b"]  #591 (line in Coconut source)
-    assert historyLines(addHistoryRemovingAllDupes("b", kept)) == ["b", "c"]  #592 (line in Coconut source)
-    unsafePerformIO(writeHistory(path, kept))  #593 (line in Coconut source)
-    assert (tmp_path / "history").read_text() == "c\nb\n"  #594 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(enter, None, lambda: {"str": lambda: str})  #578 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_history_file)  #570 (line in Coconut source)
+    enter("one")  #583 (line in Coconut source)
+    enter("two")  #584 (line in Coconut source)
+    enter("  ")  #585 (line in Coconut source)
+    assert historyLines(unsafePerformIO(readHistory(path))) == ["two", "one"]  #586 (line in Coconut source)
+    assert historyLines(unsafePerformIO(readHistory(path + "?"))) == []  #587 (line in Coconut source)
+    kept = (  #588 (line in Coconut source)
+        (addHistory)("c",  #592 (line in Coconut source)
+        (addHistory)("b",  #591 (line in Coconut source)
+        (addHistory)("a",  #590 (line in Coconut source)
+        stifleHistory(Just(2), emptyHistory)))))  #589 (line in Coconut source)
+    assert historyLines(kept) == ["c", "b"]  #594 (line in Coconut source)
+    assert historyLines(addHistoryUnlessConsecutiveDupe("c", kept)) == ["c", "b"]  #595 (line in Coconut source)
+    assert historyLines(addHistoryRemovingAllDupes("b", kept)) == ["b", "c"]  #596 (line in Coconut source)
+    unsafePerformIO(writeHistory(path, kept))  #597 (line in Coconut source)
+    assert (tmp_path / "history").read_text() == "c\nb\n"  #598 (line in Coconut source)
 
 
-def test_preferences(tmp_path) -> None:  #597 (line in Coconut source)
-    path = tmp_path / ".haskeline"  #598 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_history_file)  #574 (line in Coconut source)
+
+
+def test_preferences(tmp_path) -> None:  #601 (line in Coconut source)
+    path = tmp_path / ".haskeline"  #602 (line in Coconut source)
     path.write_text("""
         editMode: Vi
         completionType: MenuCompletion
@@ -1053,142 +1057,142 @@ def test_preferences(tmp_path) -> None:  #597 (line in Coconut source)
         bind: ctrl-o up return
         keyseq: xterm "\\\\ESC[9;5D" ctrl-left
         keyseq: "\\\\ESC[1;9D" meta-left
-    """.replace("\\\\", "\\"))  #611 (line in Coconut source)
-    prefs = unsafePerformIO(readPrefs(str(path)))  #612 (line in Coconut source)
-    assert prefs == defaultPrefs._replace(  #613 (line in Coconut source)
-        editMode=Vi(),  #614 (line in Coconut source)
-        completionType=MenuCompletion(),  #615 (line in Coconut source)
-        maxHistorySize=Just(5),  #616 (line in Coconut source)
-        historyDuplicates=IgnoreAll(),  #617 (line in Coconut source)
-        bellStyle=VisualBell(), completionPaging=False,  #618 (line in Coconut source)
-        customBindings=frozendict(  #619 (line in Coconut source)
-            {ctrlChar("o"): (fromJust(parseKey("up")), simpleChar("\n"))}),  #620 (line in Coconut source)
-        customKeySequences=(  #622 (line in Coconut source)
-            (Nothing(), "\x1b[1;9D", metaKey(simpleKey(LeftKey()))),  #623 (line in Coconut source)
-            (Just("xterm"), "\x1b[9;5D", ctrlKey(simpleKey(LeftKey())))))  #624 (line in Coconut source)
-    assert unsafePerformIO(readPrefs(str(path) + "?")) == defaultPrefs  #627 (line in Coconut source)
+    """.replace("\\\\", "\\"))  #615 (line in Coconut source)
+    prefs = unsafePerformIO(readPrefs(str(path)))  #616 (line in Coconut source)
+    assert prefs == defaultPrefs._replace(  #617 (line in Coconut source)
+        editMode=Vi(),  #618 (line in Coconut source)
+        completionType=MenuCompletion(),  #619 (line in Coconut source)
+        maxHistorySize=Just(5),  #620 (line in Coconut source)
+        historyDuplicates=IgnoreAll(),  #621 (line in Coconut source)
+        bellStyle=VisualBell(), completionPaging=False,  #622 (line in Coconut source)
+        customBindings=frozendict(  #623 (line in Coconut source)
+            {ctrlChar("o"): (fromJust(parseKey("up")), simpleChar("\n"))}),  #624 (line in Coconut source)
+        customKeySequences=(  #626 (line in Coconut source)
+            (Nothing(), "\x1b[1;9D", metaKey(simpleKey(LeftKey()))),  #627 (line in Coconut source)
+            (Just("xterm"), "\x1b[9;5D", ctrlKey(simpleKey(LeftKey())))))  #628 (line in Coconut source)
+    assert unsafePerformIO(readPrefs(str(path) + "?")) == defaultPrefs  #631 (line in Coconut source)
 # a key that stands for others:
-    assert (  #629 (line in Coconut source)
-        typed(  #630 (line in Coconut source)
-            "\x0f", ["again",], defaultPrefs._replace(customBindings=prefs.customBindings)  #631 (line in Coconut source)
-        )[0]  #632 (line in Coconut source)
-        == Just("again"))  #633 (line in Coconut source)
+    assert (  #633 (line in Coconut source)
+        typed(  #634 (line in Coconut source)
+            "\x0f", ["again",], defaultPrefs._replace(customBindings=prefs.customBindings)  #635 (line in Coconut source)
+        )[0]  #636 (line in Coconut source)
+        == Just("again"))  #637 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_preferences)  #597 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_preferences)  #601 (line in Coconut source)
 
 
-def test_duplicates() -> None:  #637 (line in Coconut source)
-    @do  #638 (line in Coconut source)
-    async def ask() -> InputT[IO, T.Any]:  #639 (line in Coconut source)
-        await mapM_(lambda _: getInputLine("> "), range(4))  #640 (line in Coconut source)
-        history = await getHistory  #641 (line in Coconut source)
-        return pure(historyLines(history))  #642 (line in Coconut source)
+def test_duplicates() -> None:  #641 (line in Coconut source)
+    @do  #642 (line in Coconut source)
+    async def ask() -> InputT[IO, T.Any]:  #643 (line in Coconut source)
+        await mapM_(lambda _: getInputLine("> "), range(4))  #644 (line in Coconut source)
+        history = await getHistory  #645 (line in Coconut source)
+        return pure(historyLines(history))  #646 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #638 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #642 (line in Coconut source)
 
 
-    @_coconut_tco  #644 (line in Coconut source)
-    def kept(prefs: Prefs) -> T.Any:  #644 (line in Coconut source)
-        running = session(ask(), prefs)  #645 (line in Coconut source)
-        running.expect("> ")  #646 (line in Coconut source)
-        running.type("a\nb\nb\na\n")  #647 (line in Coconut source)
-        return _coconut_tail_call_of(running.finish)()  #648 (line in Coconut source)
+    @_coconut_tco  #648 (line in Coconut source)
+    def kept(prefs: Prefs) -> T.Any:  #648 (line in Coconut source)
+        running = session(ask(), prefs)  #649 (line in Coconut source)
+        running.expect("> ")  #650 (line in Coconut source)
+        running.type("a\nb\nb\na\n")  #651 (line in Coconut source)
+        return _coconut_tail_call_of(running.finish)()  #652 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(kept, None, lambda: {"Prefs": lambda: Prefs, "T": lambda: T})  #644 (line in Coconut source)
-
-
-    assert kept(defaultPrefs) == ["a", "b", "b", "a"]  #650 (line in Coconut source)
-    assert kept(defaultPrefs._replace(historyDuplicates=IgnoreConsecutive())) == [  #651 (line in Coconut source)
-        "a", "b", "a"]  #652 (line in Coconut source)
-    assert kept(defaultPrefs._replace(historyDuplicates=IgnoreAll())) == ["a", "b"]  #654 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(kept, None, lambda: {"Prefs": lambda: Prefs, "T": lambda: T})  #648 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_duplicates)  #637 (line in Coconut source)
+    assert kept(defaultPrefs) == ["a", "b", "b", "a"]  #654 (line in Coconut source)
+    assert kept(defaultPrefs._replace(historyDuplicates=IgnoreConsecutive())) == [  #655 (line in Coconut source)
+        "a", "b", "a"]  #656 (line in Coconut source)
+    assert kept(defaultPrefs._replace(historyDuplicates=IgnoreAll())) == ["a", "b"]  #658 (line in Coconut source)
 
 
-def test_keys() -> None:  #657 (line in Coconut source)
-    names_ = [  #658 (line in Coconut source)
-        "a",  #659 (line in Coconut source)
-        "ctrl-a",  #660 (line in Coconut source)
-        "meta-x",  #661 (line in Coconut source)
-        "shift-a",  #662 (line in Coconut source)
-        "ctrl-left",  #663 (line in Coconut source)
-        "f12",  #664 (line in Coconut source)
-        "Backspace",  #665 (line in Coconut source)
-        "ctrl-meta-a",  #666 (line in Coconut source)
-        "",  #667 (line in Coconut source)
-        "nope",  #668 (line in Coconut source)
-        "meta-"]  #669 (line in Coconut source)
-    assert [parseKey(name) for name in names_] == [  #671 (line in Coconut source)
-        Just(simpleChar("a")),  #672 (line in Coconut source)
-        Just(ctrlChar("a")),  #673 (line in Coconut source)
-        Just(metaChar("x")),  #674 (line in Coconut source)
-        Just(simpleChar("A")),  #675 (line in Coconut source)
-        Just(ctrlKey(simpleKey(LeftKey()))),  #676 (line in Coconut source)
-        Just(simpleKey(FunKey(12))),  #677 (line in Coconut source)
-        Just(simpleKey(Backspace())),  #678 (line in Coconut source)
-        Just(metaKey(ctrlChar("a"))), Nothing(), Nothing(), Nothing()]  #679 (line in Coconut source)
-    assert [show(key) for key in (ctrlChar("a"), metaChar("b"), simpleKey(LeftKey()), simpleChar("\n"), simpleKey(FunKey(3)))] == [  #681 (line in Coconut source)
-        "ctrl-a", "meta-b", "Left", "Return", "f3"]  #682 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_duplicates)  #641 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_keys)  #657 (line in Coconut source)
+def test_keys() -> None:  #661 (line in Coconut source)
+    names_ = [  #662 (line in Coconut source)
+        "a",  #663 (line in Coconut source)
+        "ctrl-a",  #664 (line in Coconut source)
+        "meta-x",  #665 (line in Coconut source)
+        "shift-a",  #666 (line in Coconut source)
+        "ctrl-left",  #667 (line in Coconut source)
+        "f12",  #668 (line in Coconut source)
+        "Backspace",  #669 (line in Coconut source)
+        "ctrl-meta-a",  #670 (line in Coconut source)
+        "",  #671 (line in Coconut source)
+        "nope",  #672 (line in Coconut source)
+        "meta-"]  #673 (line in Coconut source)
+    assert [parseKey(name) for name in names_] == [  #675 (line in Coconut source)
+        Just(simpleChar("a")),  #676 (line in Coconut source)
+        Just(ctrlChar("a")),  #677 (line in Coconut source)
+        Just(metaChar("x")),  #678 (line in Coconut source)
+        Just(simpleChar("A")),  #679 (line in Coconut source)
+        Just(ctrlKey(simpleKey(LeftKey()))),  #680 (line in Coconut source)
+        Just(simpleKey(FunKey(12))),  #681 (line in Coconut source)
+        Just(simpleKey(Backspace())),  #682 (line in Coconut source)
+        Just(metaKey(ctrlChar("a"))), Nothing(), Nothing(), Nothing()]  #683 (line in Coconut source)
+    assert [show(key) for key in (ctrlChar("a"), metaChar("b"), simpleKey(LeftKey()), simpleChar("\n"), simpleKey(FunKey(3)))] == [  #685 (line in Coconut source)
+        "ctrl-a", "meta-b", "Left", "Return", "f3"]  #686 (line in Coconut source)
 
 
-def test_interrupt() -> None:  #686 (line in Coconut source)
-    @do  #687 (line in Coconut source)
-    async def ask() -> InputT[IO, T.Any]:  #688 (line in Coconut source)
-        await liftIO(IO(lambda: signal.raise_signal(signal.SIGINT)))  #689 (line in Coconut source)
-        return getInputLine("")  #690 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_keys)  #661 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #687 (line in Coconut source)
+def test_interrupt() -> None:  #690 (line in Coconut source)
+    @do  #691 (line in Coconut source)
+    async def ask() -> InputT[IO, T.Any]:  #692 (line in Coconut source)
+        await liftIO(IO(lambda: signal.raise_signal(signal.SIGINT)))  #693 (line in Coconut source)
+        return getInputLine("")  #694 (line in Coconut source)
 
 
-    m = handleInterrupt(pure("interrupted"), withInterrupt(ask()))  #692 (line in Coconut source)
-    before = signal.getsignal(signal.SIGINT)  #693 (line in Coconut source)
-    assert (  #694 (line in Coconut source)
-        unsafePerformIO(  #695 (line in Coconut source)
-            runInputTBehavior(useFileHandle(io.StringIO("line")), defaultSettings, m))  #696 (line in Coconut source)
-        == "interrupted")  #698 (line in Coconut source)
-    assert signal.getsignal(signal.SIGINT) is before  #700 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(ask, None, lambda: {"InputT": lambda: InputT, "IO": lambda: IO, "T": lambda: T})  #691 (line in Coconut source)
+
+
+    m = handleInterrupt(pure("interrupted"), withInterrupt(ask()))  #696 (line in Coconut source)
+    before = signal.getsignal(signal.SIGINT)  #697 (line in Coconut source)
+    assert (  #698 (line in Coconut source)
+        unsafePerformIO(  #699 (line in Coconut source)
+            runInputTBehavior(useFileHandle(io.StringIO("line")), defaultSettings, m))  #700 (line in Coconut source)
+        == "interrupted")  #702 (line in Coconut source)
+    assert signal.getsignal(signal.SIGINT) is before  #704 (line in Coconut source)
 # it's an exception like any other otherwise:
-    assert (isinstance)(raised(lambda: unsafePerformIO(  #702 (line in Coconut source)
-        runInputTBehavior(  #703 (line in Coconut source)
-            useFileHandle(io.StringIO("line")), defaultSettings, withInterrupt(ask())))),  #704 (line in Coconut source)
-        Interrupt)  #706 (line in Coconut source)
+    assert (isinstance)(raised(lambda: unsafePerformIO(  #706 (line in Coconut source)
+        runInputTBehavior(  #707 (line in Coconut source)
+            useFileHandle(io.StringIO("line")), defaultSettings, withInterrupt(ask())))),  #708 (line in Coconut source)
+        Interrupt)  #710 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interrupt)  #686 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interrupt)  #690 (line in Coconut source)
 
 
-def test_from_io(monkeypatch) -> None:  #709 (line in Coconut source)
-    monkeypatch.setattr("sys.stdin", io.StringIO("Ada\nLovelace\n"))  #710 (line in Coconut source)
+def test_from_io(monkeypatch) -> None:  #713 (line in Coconut source)
+    monkeypatch.setattr("sys.stdin", io.StringIO("Ada\nLovelace\n"))  #714 (line in Coconut source)
 
-    @do  #712 (line in Coconut source)
-    async def names_() -> IO[T.Any]:  #713 (line in Coconut source)
-        inputs = await initializeInput(defaultSettings)  #714 (line in Coconut source)
-        first = await queryInput(inputs, getInputLine(""))  #715 (line in Coconut source)
-        last = await queryInput(inputs, getInputLine(""))  #716 (line in Coconut source)
-        await closeInput(inputs)  #717 (line in Coconut source)
-        others = await initializeInput(defaultSettings)  #718 (line in Coconut source)
-        await cancelInput(others)  #719 (line in Coconut source)
-        return pure((first, last))  #720 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(names_, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #712 (line in Coconut source)
+    @do  #716 (line in Coconut source)
+    async def names_() -> IO[T.Any]:  #717 (line in Coconut source)
+        inputs = await initializeInput(defaultSettings)  #718 (line in Coconut source)
+        first = await queryInput(inputs, getInputLine(""))  #719 (line in Coconut source)
+        last = await queryInput(inputs, getInputLine(""))  #720 (line in Coconut source)
+        await closeInput(inputs)  #721 (line in Coconut source)
+        others = await initializeInput(defaultSettings)  #722 (line in Coconut source)
+        await cancelInput(others)  #723 (line in Coconut source)
+        return pure((first, last))  #724 (line in Coconut source)
 
 
-    assert unsafePerformIO(names_()) == (Just("Ada"), Just("Lovelace"))  #722 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(names_, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #716 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_from_io)  #709 (line in Coconut source)
+    assert unsafePerformIO(names_()) == (Just("Ada"), Just("Lovelace"))  #726 (line in Coconut source)
 
 
-def test_from_stdin(monkeypatch) -> None:  #725 (line in Coconut source)
-    monkeypatch.setattr("sys.stdin", io.StringIO("Ada\n"))  #726 (line in Coconut source)
-    assert unsafePerformIO(runInputT(defaultSettings, getInputLine(""))) == Just("Ada")  #727 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_from_io)  #713 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_from_stdin)  #725 (line in Coconut source)
+
+def test_from_stdin(monkeypatch) -> None:  #729 (line in Coconut source)
+    monkeypatch.setattr("sys.stdin", io.StringIO("Ada\n"))  #730 (line in Coconut source)
+    assert unsafePerformIO(runInputT(defaultSettings, getInputLine(""))) == Just("Ada")  #731 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_from_stdin)  #729 (line in Coconut source)

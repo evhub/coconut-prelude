@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbf0a98fa
+# __coconut_hash__ = 0x28f2c244
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Data/Bitraversable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -52,7 +52,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -125,19 +125,16 @@ if TYPE_CHECKING:  #19 (line in Coconut source)
         if (defines)(_coconut_case_x_0, "__bitraverse__"):  #24 (line in Coconut source)
             return method(_coconut_case_x_0, "__bitraverse__")(f, g)  #24 (line in Coconut source)
         if _coconut.isinstance(x, Left):  #25 (line in Coconut source)
-            a = _coconut.fields_of(Left)(x)[0]  #25 (line in Coconut source)
+            a = _coconut_sentinel  #25 (line in Coconut source)
             return fmap(Left, f(a))  #25 (line in Coconut source)
         if _coconut.isinstance(x, Right):  #26 (line in Coconut source)
-            b = _coconut.fields_of(Right)(x)[0]  #26 (line in Coconut source)
+            b = _coconut_sentinel  #26 (line in Coconut source)
             return fmap(Right, g(b))  #26 (line in Coconut source)
         _coconut_case_item_0 = x  #27 (line in Coconut source)
-        if _coconut.bool():  #27 (line in Coconut source)
-            _coconut_case_x_1 = _coconut_sentinel  #27 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_0, (_coconut.str, _coconut.bytes))  #27 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_0) >= 2  #27 (line in Coconut source)
-            p = _coconut_case_item_0[-2]  # pyright: ignore[reportGeneralTypeIssues]  #27 (line in Coconut source)
-            q = _coconut_case_item_0[-1]  # pyright: ignore[reportGeneralTypeIssues]  #27 (line in Coconut source)
-            init = _coconut.list(_coconut_case_item_0)[0:-2]  #30 (line in Coconut source)
+        if _coconut.bool():  #30 (line in Coconut source)
+            _coconut_case_x_1 = init = p = q = _coconut_sentinel  #27 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_0, (_coconut.str, _coconut.bytes))  #30 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_0) >= 2  #30 (line in Coconut source)
             if _is_plain_tuple(_coconut_case_x_1):  #30 (line in Coconut source)
                 return liftA2(lambda c, d: (*init, c, d), f(p), g(q))  #31 (line in Coconut source)
         _coconut_case_x_2 = _coconut_sentinel  #32 (line in Coconut source)
@@ -146,7 +143,7 @@ if TYPE_CHECKING:  #19 (line in Coconut source)
 
 else:  #19 (line in Coconut source)
     @_coconut_tco  #19 (line in Coconut source)
-    @_coconut_match_params('0 f, g, x', {"f": '_coconut.typing.Callable[[T.Any], T.Any]', "g": '_coconut.typing.Callable[[T.Any], T.Any]', "x": 'T.Any', "return": 'T.Any'})  #22 (line in Coconut source)
+    @_coconut_match_params('0 f, g, x', {"f": '_coconut.typing.Callable[[T.Any], T.Any]', "g": '_coconut.typing.Callable[[T.Any], T.Any]', "x": 'T.Any', "return": 'T.Any'})  #19 (line in Coconut source)
     def bitraverse(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #19 (line in Coconut source)
         """
     bitraverse :: Applicative f => (a -> f c) -> (b -> f d) -> t a b -> f (t c d)
@@ -239,7 +236,7 @@ else:  #19 (line in Coconut source)
                 init = _coconut_match_set_name_init  #27 (line in Coconut source)
                 if _is_plain_tuple(x):  #30 (line in Coconut source)
                     if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list)) and (not _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_temp_9, _coconut.str_like_types))):  #27 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def bitraverse:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #27 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def bitraverse\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #27 (line in Coconut source)
 
                     return _coconut_tail_call_of(liftA2)(lambda c, d: (*init, c, d), f(p), g(q))  #31 (line in Coconut source)
                 else:  #30 (line in Coconut source)
@@ -260,7 +257,7 @@ else:  #19 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #19 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def bitraverse:', _coconut_match_args, _coconut_match_kwargs)  #19 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def bitraverse', _coconut_match_args, _coconut_match_kwargs)  #19 (line in Coconut source)
 
 
 
@@ -320,6 +317,7 @@ def bimapAccumR(f: _Step, g: _Step, init: T.Any, x: T.Any) -> (_coconut.typing.T
     """
     bimapAccumR :: Bitraversable t => (a -> b -> (a, c)) -> (a -> d -> (a, e)) -> a -> t b d -> (a, t c e)
     """  #74 (line in Coconut source)
+# the results are found from right to left, then put back in place
     _coconut_where_acc_1, _coconut_where_results_0 = mapAccumR(  #77 (line in Coconut source)
         lambda s, e: (f if (isinstance)(e, Left) else g)(s, e.x), init, _bitoList(x))  #78 (line in Coconut source)
     _coconut_where_put_back_0 = lambda rest, _: (rest[1:], rest[0])  #80 (line in Coconut source)
@@ -341,87 +339,90 @@ def bimapAccumM(  #84 (line in Coconut source)
     """
     bimapAccumM :: (Monad m, Bitraversable t) => (a -> b -> m (a, c)) -> (a -> d -> m (a, e)) -> a -> t b d -> m (a, t c e)
     """  #92 (line in Coconut source)
-    _coconut_where_step_1 = (lambda h: (lambda a: StateT(lambda s: (fmap)(_coconut.operator.itemgetter((_coconut.slice(None, None, -1))), h(s, a)))))  #94 (line in Coconut source)
+    _coconut_where_step_1 = (lambda h: (lambda a: StateT(lambda s: (fmap)(_coconut.operator.itemgetter((_coconut.slice(None, None, -1))), h(s, a)))))  #98 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((fmap))(_coconut.operator.itemgetter((_coconut.slice(None, None, -1))), (runStateT)(bitraverse(_coconut_where_step_1(f), _coconut_where_step_1(g), x), init))  #93 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_coconut.operator.itemgetter((_coconut.slice(None, None, -1))),  #93 (line in Coconut source)
+        (runStateT)(  #95 (line in Coconut source)
+        bitraverse(_coconut_where_step_1(f), _coconut_where_step_1(g), x)  #94 (line in Coconut source)
+        , init))  #95 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(bimapAccumM)  #84 (line in Coconut source)
 
 
-@_coconut_tco  #97 (line in Coconut source)
-def biforAccumM(  #97 (line in Coconut source)
-    init: T.Any,  #98 (line in Coconut source)
-    x: T.Any,  #99 (line in Coconut source)
-    f: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #100 (line in Coconut source)
-    g: _coconut.typing.Callable[[T.Any, T.Any], T.Any]  #101 (line in Coconut source)
-    ) -> T.Any:  #102 (line in Coconut source)
+@_coconut_tco  #101 (line in Coconut source)
+def biforAccumM(  #101 (line in Coconut source)
+    init: T.Any,  #102 (line in Coconut source)
+    x: T.Any,  #103 (line in Coconut source)
+    f: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #104 (line in Coconut source)
+    g: _coconut.typing.Callable[[T.Any, T.Any], T.Any]  #105 (line in Coconut source)
+    ) -> T.Any:  #106 (line in Coconut source)
     """
     biforAccumM :: (Monad m, Bitraversable t) => a -> t b d -> (a -> b -> m (a, c)) -> (a -> d -> m (a, e)) -> m (a, t c e)
-    """  #105 (line in Coconut source)
-    return _coconut_tail_call_of(bimapAccumM)(f, g, init, x)  #106 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    return _coconut_tail_call_of(bimapAccumM)(f, g, init, x)  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(biforAccumM)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(biforAccumM)  #101 (line in Coconut source)
 
 
-@_coconut_tco  #109 (line in Coconut source)
-def bimapDefault(f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #109 (line in Coconut source)
+@_coconut_tco  #113 (line in Coconut source)
+def bimapDefault(f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #113 (line in Coconut source)
     """
     bimapDefault :: Bitraversable t => (a -> b) -> (c -> d) -> t a c -> t b d
     -- a __bimap__ for types that define __bitraverse__
-    """  #113 (line in Coconut source)
-    return _coconut_tail_call_of((runIdentity))(bitraverse(_coconut_base_compose(f, (Identity, 0, False)), _coconut_base_compose(g, (Identity, 0, False)), x))  #114 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    return _coconut_tail_call_of((runIdentity))(bitraverse(_coconut_base_compose(f, (Identity, 0, False)), _coconut_base_compose(g, (Identity, 0, False)), x))  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bimapDefault)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bimapDefault)  #113 (line in Coconut source)
 
 
-@_coconut_tco  #117 (line in Coconut source)
-def bifoldMapDefault(f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #117 (line in Coconut source)
+@_coconut_tco  #121 (line in Coconut source)
+def bifoldMapDefault(f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #121 (line in Coconut source)
     """
     bifoldMapDefault :: (Bitraversable t, Monoid m) => (a -> m) -> (b -> m) -> t a b -> m
-    """  #120 (line in Coconut source)
-    return _coconut_tail_call_of((getConst))(bitraverse(_coconut_base_compose(f, (Const, 0, False)), _coconut_base_compose(g, (Const, 0, False)), x))  #121 (line in Coconut source)
+    """  #124 (line in Coconut source)
+    return _coconut_tail_call_of((getConst))(bitraverse(_coconut_base_compose(f, (Const, 0, False)), _coconut_base_compose(g, (Const, 0, False)), x))  #125 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bifoldMapDefault)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bifoldMapDefault)  #121 (line in Coconut source)
 
 
-@_coconut_tco  #124 (line in Coconut source)
-def firstA(f: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #124 (line in Coconut source)
+@_coconut_tco  #128 (line in Coconut source)
+def firstA(f: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #128 (line in Coconut source)
     """
     firstA :: (Bitraversable t, Applicative f) => (a -> f c) -> t a b -> f (t c b)
-    """  #127 (line in Coconut source)
-    return _coconut_tail_call_of(bitraverse)(f, pure, x)  #128 (line in Coconut source)
+    """  #131 (line in Coconut source)
+    return _coconut_tail_call_of(bitraverse)(f, pure, x)  #132 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(firstA)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(firstA)  #128 (line in Coconut source)
 
 
-@_coconut_tco  #131 (line in Coconut source)
-def secondA(g: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #131 (line in Coconut source)
+@_coconut_tco  #135 (line in Coconut source)
+def secondA(g: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #135 (line in Coconut source)
     """
     secondA :: (Bitraversable t, Applicative f) => (b -> f c) -> t a b -> f (t a c)
-    """  #134 (line in Coconut source)
-    return _coconut_tail_call_of(bitraverse)(pure, g, x)  #135 (line in Coconut source)
+    """  #138 (line in Coconut source)
+    return _coconut_tail_call_of(bitraverse)(pure, g, x)  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(secondA)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(secondA)  #135 (line in Coconut source)
 
 
-__all__ = [  #138 (line in Coconut source)
-    "bitraverse",  #139 (line in Coconut source)
-    "bisequenceA",  #140 (line in Coconut source)
-    "bisequence",  #141 (line in Coconut source)
-    "bimapM",  #142 (line in Coconut source)
-    "bifor",  #143 (line in Coconut source)
-    "biforM",  #144 (line in Coconut source)
-    "bimapAccumL",  #145 (line in Coconut source)
-    "bimapAccumR",  #146 (line in Coconut source)
-    "bimapAccumM",  #147 (line in Coconut source)
-    "biforAccumM",  #148 (line in Coconut source)
-    "bimapDefault",  #149 (line in Coconut source)
-    "bifoldMapDefault",  #150 (line in Coconut source)
-    "firstA",  #151 (line in Coconut source)
-    "secondA"]  #152 (line in Coconut source)
+__all__ = [  #142 (line in Coconut source)
+    "bitraverse",  #143 (line in Coconut source)
+    "bisequenceA",  #144 (line in Coconut source)
+    "bisequence",  #145 (line in Coconut source)
+    "bimapM",  #146 (line in Coconut source)
+    "bifor",  #147 (line in Coconut source)
+    "biforM",  #148 (line in Coconut source)
+    "bimapAccumL",  #149 (line in Coconut source)
+    "bimapAccumR",  #150 (line in Coconut source)
+    "bimapAccumM",  #151 (line in Coconut source)
+    "biforAccumM",  #152 (line in Coconut source)
+    "bimapDefault",  #153 (line in Coconut source)
+    "bifoldMapDefault",  #154 (line in Coconut source)
+    "firstA",  #155 (line in Coconut source)
+    "secondA"]  #156 (line in Coconut source)

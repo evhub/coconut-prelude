@@ -120,7 +120,9 @@ def up[S, A](z: Zipper[S, A]) -> Maybe[Zipper[S, A]] =
     Just(_up(z)) if len(z.levels) > 1 else nothing
 
 
-def _up[S, A](z: Zipper[S, A]) -> Zipper[S, A] = Zipper((*outer, level._replace(focus=inner.close()))) where:
+def _up[S, A](z: Zipper[S, A]) -> Zipper[S, A] = Zipper(
+    (*outer, level._replace(focus=inner.close()))
+) where:
     *outer, level, inner = z.levels
 
 

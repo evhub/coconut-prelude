@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x71f1856c
+# __coconut_hash__ = 0xc8657755
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/tests/test_toml.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -50,7 +50,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -228,7 +228,7 @@ if TYPE_CHECKING:  #51 (line in Coconut source)
 
 else:  #51 (line in Coconut source)
     @_coconut_tco  #51 (line in Coconut source)
-    @_coconut_match_params('0 v', {"v": 'Toml.Value', "return": 'T.Any'})  #52 (line in Coconut source)
+    @_coconut_match_params('0 v', {"v": 'Toml.Value', "return": 'T.Any'})  #51 (line in Coconut source)
     def plain_value(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #51 (line in Coconut source)
         """What tomllib gives for this."""  #51 (line in Coconut source)
 
@@ -342,7 +342,7 @@ else:  #51 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #51 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def plain_value:', _coconut_match_args, _coconut_match_kwargs)  #51 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def plain_value', _coconut_match_args, _coconut_match_kwargs)  #51 (line in Coconut source)
 
 
 
@@ -1129,77 +1129,77 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_token)  #543 (line in Coconut 
 
 @_coconut_tco  #548 (line in Coconut source)
 def _login(auth: Auth) -> Maybe[(_coconut.typing.Tuple[str, str])]:  #548 (line in Coconut source)
-    if (isinstance)(auth, Login):  #548 (line in Coconut source)
-        return _coconut_tail_call_of(Just)((auth.user, auth.password))  #548 (line in Coconut source)
-    return nothing  #548 (line in Coconut source)
+    if (isinstance)(auth, Login):  #549 (line in Coconut source)
+        return _coconut_tail_call_of(Just)((auth.user, auth.password))  #549 (line in Coconut source)
+    return nothing  #549 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_login)  #548 (line in Coconut source)
 
 
-def test_written_codecs() -> None:  #551 (line in Coconut source)
-    server = liftA2(  #552 (line in Coconut source)
-        Server,  #553 (line in Coconut source)
-        Toml.getting(Toml.text("host"), ((lambda _coconut_obj: _coconut_obj.host) if TYPE_CHECKING else _coconut.operator.attrgetter("host"))),  #554 (line in Coconut source)
-        Toml.getting(Toml.int("port"), ((lambda _coconut_obj: _coconut_obj.port) if TYPE_CHECKING else _coconut.operator.attrgetter("port"))))  #555 (line in Coconut source)
-    assert Toml.encode(server, Server("a", 1)) == 'host = "a"\nport = 1\n'  #557 (line in Coconut source)
-    assert Toml.decode(server, 'port = 1\nhost = "a"') == Right(Server("a", 1))  #558 (line in Coconut source)
-    assert len(Toml.decode(server, "").x) == 2  #559 (line in Coconut source)
-    if TYPE_CHECKING:  #560 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(Login(user, password)) for [user, password] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #561 (line in Coconut source)
-    else:  #560 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #560 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #560 (line in Coconut source)
-            _coconut_match_check_1 = False  #560 (line in Coconut source)
-            if TYPE_CHECKING:  #560 (line in Coconut source)
-                _coconut_match_set_name_user = _coconut_sentinel  #560 (line in Coconut source)
-                _coconut_match_set_name_password = _coconut_sentinel  #560 (line in Coconut source)
-                user = _coconut_sentinel  #560 (line in Coconut source)
-                password = _coconut_sentinel  #560 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #561 (line in Coconut source)
+def test_written_codecs() -> None:  #553 (line in Coconut source)
+    server = liftA2(  #554 (line in Coconut source)
+        Server,  #555 (line in Coconut source)
+        Toml.getting(Toml.text("host"), ((lambda _coconut_obj: _coconut_obj.host) if TYPE_CHECKING else _coconut.operator.attrgetter("host"))),  #556 (line in Coconut source)
+        Toml.getting(Toml.int("port"), ((lambda _coconut_obj: _coconut_obj.port) if TYPE_CHECKING else _coconut.operator.attrgetter("port"))))  #557 (line in Coconut source)
+    assert Toml.encode(server, Server("a", 1)) == 'host = "a"\nport = 1\n'  #559 (line in Coconut source)
+    assert Toml.decode(server, 'port = 1\nhost = "a"') == Right(Server("a", 1))  #560 (line in Coconut source)
+    assert len(Toml.decode(server, "").x) == 2  #561 (line in Coconut source)
+    if TYPE_CHECKING:  #562 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(Login(user, password)) for [user, password] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #564 (line in Coconut source)
+    else:  #562 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #562 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #562 (line in Coconut source)
+            if TYPE_CHECKING:  #562 (line in Coconut source)
+                _coconut_match_set_name_user = _coconut_sentinel  #562 (line in Coconut source)
+                _coconut_match_set_name_password = _coconut_sentinel  #562 (line in Coconut source)
+                user = _coconut_sentinel  #562 (line in Coconut source)
+                password = _coconut_sentinel  #562 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #564 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #560 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #560 (line in Coconut source)
-                _coconut_match_temp_19 = _coconut_match_args[0]  #560 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list) or _coconut.isinstance(_coconut_match_temp_19, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_19) == 2):  #560 (line in Coconut source)
-                    _coconut_match_set_name_user = _coconut_match_temp_19[0]  #560 (line in Coconut source)
-                    _coconut_match_set_name_password = _coconut_match_temp_19[1]  #560 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #560 (line in Coconut source)
-                        _coconut_match_check_1 = True  #560 (line in Coconut source)
-            if _coconut_match_check_1:  #560 (line in Coconut source)
-                user = _coconut_match_set_name_user  #560 (line in Coconut source)
-                password = _coconut_match_set_name_password  #560 (line in Coconut source)
-            if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_19, _coconut.str_like_types)):  #560 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_login, (def ((user, password)) => Login(user, password)), Toml.pair(Toml.text("user"), Toml.text("password"))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #560 (line in Coconut source)
-            if _coconut_match_check_1 is False:  #560 (line in Coconut source)
-                raise _coconut_FunctionMatchError('_login, (def ((user, password)) => Login(user, password)), Toml.pair(Toml.text("user"), Toml.text("password"))', _coconut_match_args, _coconut_match_kwargs)  #560 (line in Coconut source)
-            return Login(user, password)  #561 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #562 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #562 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((user, password))', _coconut_match_args, _coconut_match_kwargs)  #562 (line in Coconut source)
+            _coconut_match_temp_19 = _coconut_match_args[0]  #562 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list) or _coconut.isinstance(_coconut_match_temp_19, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_19) == 2)):  #562 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((user, password))', _coconut_match_args, _coconut_match_kwargs)  #562 (line in Coconut source)
+            _coconut_match_set_name_user = _coconut_match_temp_19[0]  #562 (line in Coconut source)
+            _coconut_match_set_name_password = _coconut_match_temp_19[1]  #562 (line in Coconut source)
+            if _coconut_match_kwargs:  #562 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((user, password))', _coconut_match_args, _coconut_match_kwargs)  #562 (line in Coconut source)
+            user = _coconut_match_set_name_user  #562 (line in Coconut source)
+            password = _coconut_match_set_name_password  #562 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_19, _coconut.str_like_types)):  #562 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((user, password))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #562 (line in Coconut source)
+            return Login(user, password)  #564 (line in Coconut source)
 
-    auth = (_coconut_op_U3c_U7c_U3e)(Toml.dimatch(_token, Token, Toml.text("token")), Toml.dimatch(  #560 (line in Coconut source)
-        _login, (((lambda _coconut_lambda_arg_0: ([(Login(user, password)) for [user, password] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), Toml.pair(Toml.text("user"), Toml.text("password"))))  #561 (line in Coconut source)
-    values = [Token("t"), Login("u", "p")]  #563 (line in Coconut source)
-    assert [Toml.encode(auth, x) for x in values] == [  #564 (line in Coconut source)
-        'token = "t"\n', 'password = "p"\nuser = "u"\n']  #565 (line in Coconut source)
-    assert roundtrip(auth, values) == [Right(x) for x in values]  #567 (line in Coconut source)
-    doubled = Toml.dimap(lambda x: x // 2, lambda x: x * 2, Toml.int("k"))  #568 (line in Coconut source)
-    assert (  #569 (line in Coconut source)
-        Toml.encode(doubled, 6) == "k = 3\n"  #570 (line in Coconut source)
-        and Toml.decode(doubled, "k = 3") == Right(6))  #571 (line in Coconut source)
-    assert Toml.encode(Toml.diwrap(Sum, Toml.int("k")), Sum(6)) == "k = 6\n"  #573 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_written_codecs)  #551 (line in Coconut source)
+    auth = (_coconut_op_U3c_U7c_U3e)(Toml.dimatch(_token, Token, Toml.text("token")), Toml.dimatch(  #562 (line in Coconut source)
+        _login,  #563 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([(Login(user, password)) for [user, password] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #564 (line in Coconut source)
+        Toml.pair(Toml.text("user"), Toml.text("password"))))  #565 (line in Coconut source)
+    values = [Token("t"), Login("u", "p")]  #567 (line in Coconut source)
+    assert [Toml.encode(auth, x) for x in values] == [  #568 (line in Coconut source)
+        'token = "t"\n', 'password = "p"\nuser = "u"\n']  #569 (line in Coconut source)
+    assert roundtrip(auth, values) == [Right(x) for x in values]  #571 (line in Coconut source)
+    doubled = Toml.dimap(lambda x: x // 2, lambda x: x * 2, Toml.int("k"))  #572 (line in Coconut source)
+    assert (  #573 (line in Coconut source)
+        Toml.encode(doubled, 6) == "k = 3\n"  #574 (line in Coconut source)
+        and Toml.decode(doubled, "k = 3") == Right(6))  #575 (line in Coconut source)
+    assert Toml.encode(Toml.diwrap(Sum, Toml.int("k")), Sum(6)) == "k = 6\n"  #577 (line in Coconut source)
 
 
-def test_files(tmp_path: T.Any) -> None:  #576 (line in Coconut source)
-    path = str(tmp_path / "config.toml")  #577 (line in Coconut source)
-    codec = Toml.genericCodec(Config)  #578 (line in Coconut source)
-    assert unIO(Toml.encodeToFile(codec, path, CONFIG)) == CONFIG_TEXT  #579 (line in Coconut source)
-    assert unIO(Toml.decodeFile(codec, path)) == CONFIG  #580 (line in Coconut source)
-    assert unIO(Toml.decodeFileEither(codec, path)) == Right(CONFIG)  #581 (line in Coconut source)
-    assert unIO(Toml.decodeFileExact(codec, path)) == Right(CONFIG)  #582 (line in Coconut source)
-    err = raised(lambda: unIO(Toml.decodeFile(Toml.int("nope"), path)))  #583 (line in Coconut source)
-    assert (isinstance)(err, Toml.LoadTomlException) and "Key nope is not found" in str(  #584 (line in Coconut source)
-        err)  #585 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_written_codecs)  #553 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_files)  #576 (line in Coconut source)
+
+def test_files(tmp_path: T.Any) -> None:  #580 (line in Coconut source)
+    path = str(tmp_path / "config.toml")  #581 (line in Coconut source)
+    codec = Toml.genericCodec(Config)  #582 (line in Coconut source)
+    assert unIO(Toml.encodeToFile(codec, path, CONFIG)) == CONFIG_TEXT  #583 (line in Coconut source)
+    assert unIO(Toml.decodeFile(codec, path)) == CONFIG  #584 (line in Coconut source)
+    assert unIO(Toml.decodeFileEither(codec, path)) == Right(CONFIG)  #585 (line in Coconut source)
+    assert unIO(Toml.decodeFileExact(codec, path)) == Right(CONFIG)  #586 (line in Coconut source)
+    err = raised(lambda: unIO(Toml.decodeFile(Toml.int("nope"), path)))  #587 (line in Coconut source)
+    assert (isinstance)(err, Toml.LoadTomlException) and "Key nope is not found" in str(  #588 (line in Coconut source)
+        err)  #589 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_files)  #580 (line in Coconut source)

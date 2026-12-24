@@ -26,7 +26,12 @@ def kde(points: int, xs: float[]) -> (Vector[float]; Vector[float]) =
         size = high - low if high > low else 1.0
 
 
-def kde_(points: int, low: float, high: float, xs: float[]) -> (Vector[float]; Vector[float]):
+def kde_(
+    points: int,
+    low: float,
+    high: float,
+    xs: float[],
+) -> (Vector[float]; Vector[float]):
     """
     kde_ :: (Vector v CD, Vector v Double, Vector v Int) => Int -> Double -> Double -> v Double -> (v Double, v Double)
     -- between two bounds
@@ -64,7 +69,11 @@ def _bandwidth(count_: int, waves: float[]) -> float:
             k0 = _math.prod(range(1, 2 * s, 2)) / m_sqrt_2_pi
 
     def error_at(t: float) -> float =
-        t - (count_ * 2 * _math.sqrt(_math.pi) * h) ** (-0.4) if h > 0 else -_math.inf where:
+        (
+            t - (count_ * 2 * _math.sqrt(_math.pi) * h) ** (-0.4)
+            if h > 0
+            else -_math.inf
+        ) where:
             h = reduce(
                 (h1, s) => next_roughness(h1, s) if h1 > 0 else 0.0,
                 range(6, 1, -1),

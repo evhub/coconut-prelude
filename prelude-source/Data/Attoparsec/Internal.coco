@@ -521,7 +521,10 @@ def _scan(
             return Right(((buf[start : start + seen], state), start + seen))
 
 
-def _scanner(state: T.Any, func: (T.Any, T.Any) -> Maybe[T.Any]) -> Parser[(T.Any; T.Any)] =
+def _scanner(
+    state: T.Any,
+    func: (T.Any, T.Any) -> Maybe[T.Any],
+) -> Parser[(T.Any; T.Any)] =
     _reader(_scan$(func, state, 0))
 
 

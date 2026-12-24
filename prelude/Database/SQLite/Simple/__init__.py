@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb57414f7
+# __coconut_hash__ = 0x5d5679d5
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -42,7 +42,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -77,7 +77,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -227,7 +227,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(close)  #104 (line in Coconut s
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #111 (line in Coconut source)
 
-@_coconut_tco  #111 (line in Coconut source)
+@_coconut_tco  #114 (line in Coconut source)
 def withConnection(path: str, action: _coconut.typing.Callable[[Connection], IO[_coconut_typevar_A_0]]) -> IO[_coconut_typevar_A_0]:  #111 (line in Coconut source)
     """
     withConnection :: String -> (Connection -> IO a) -> IO a
@@ -384,7 +384,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(closeStatement)  #209 (line in 
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #216 (line in Coconut source)
 
-@_coconut_tco  #216 (line in Coconut source)
+@_coconut_tco  #219 (line in Coconut source)
 def withStatement(conn: Connection, sql: Query, action: _coconut.typing.Callable[[Statement], IO[_coconut_typevar_A_1]]) -> IO[_coconut_typevar_A_1]:  #216 (line in Coconut source)
     """
     withStatement :: Connection -> Query -> (Statement -> IO a) -> IO a
@@ -445,7 +445,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(reset)  #245 (line in Coconut s
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #258 (line in Coconut source)
 
-@_coconut_tco  #258 (line in Coconut source)
+@_coconut_tco  #262 (line in Coconut source)
 def withBind(stmt: Statement, params: T.Any, action: IO[_coconut_typevar_A_2]) -> IO[_coconut_typevar_A_2]:  #258 (line in Coconut source)
     """
     withBind :: ToRow params => Statement -> params -> IO a -> IO a
@@ -525,7 +525,7 @@ if TYPE_CHECKING:  #304 (line in Coconut source)
 
 else:  #304 (line in Coconut source)
     @_coconut_tco  #304 (line in Coconut source)
-    @_coconut_match_params('0 tp, stmt', {"stmt": 'Statement'})  #308 (line in Coconut source)
+    @_coconut_match_params('0 tp, stmt', {"stmt": 'Statement'})  #304 (line in Coconut source)
     def nextRow(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #304 (line in Coconut source)
         """
     nextRow :: FromRow r => Statement -> IO (Maybe r)
@@ -553,14 +553,14 @@ else:  #304 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #304 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def nextRow[A]:', _coconut_match_args, _coconut_match_kwargs)  #304 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def nextRow[A]', _coconut_match_args, _coconut_match_kwargs)  #304 (line in Coconut source)
 
 
 
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #313 (line in Coconut source)
 
-@_coconut_tco  #313 (line in Coconut source)
+@_coconut_tco  #316 (line in Coconut source)
 def nextRowWith(parser: RowParser[_coconut_typevar_A_4], stmt: Statement) -> IO[Maybe[_coconut_typevar_A_4]]:  #313 (line in Coconut source)
     """
     nextRowWith :: RowParser r -> Statement -> IO (Maybe r)
@@ -588,7 +588,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_from)  #320 (line in Coco
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #328 (line in Coconut source)
 
-@_coconut_tco  #328 (line in Coconut source)
+@_coconut_tco  #334 (line in Coconut source)
 def _with_params(  #328 (line in Coconut source)
     conn: Connection,  #329 (line in Coconut source)
     sql: str,  #330 (line in Coconut source)
@@ -603,7 +603,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_params)  #328 (line in Co
 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #337 (line in Coconut source)
 
-@_coconut_tco  #337 (line in Coconut source)
+@_coconut_tco  #338 (line in Coconut source)
 def _all_rows(parser: RowParser[_coconut_typevar_A_6], stmt: Statement) -> IO[T.List[_coconut_typevar_A_6]]:  #337 (line in Coconut source)
     return _coconut_tail_call_of((bind))(_started(stmt),  #338 (line in Coconut source)
         (lambda cursor: IO(  #339 (line in Coconut source)
@@ -627,7 +627,7 @@ if TYPE_CHECKING:  #345 (line in Coconut source)
 
 else:  #345 (line in Coconut source)
     @_coconut_tco  #345 (line in Coconut source)
-    @_coconut_match_params('0 tp, conn, sql, params', {"conn": 'Connection', "sql": 'Query', "params": 'T.Any'})  #349 (line in Coconut source)
+    @_coconut_match_params('0 tp, conn, sql, params', {"conn": 'Connection', "sql": 'Query', "params": 'T.Any'})  #345 (line in Coconut source)
     def query(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #345 (line in Coconut source)
         """
     query :: (ToRow q, FromRow r) => Connection -> Query -> q -> IO [r]
@@ -661,7 +661,7 @@ else:  #345 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #345 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def query[A]:', _coconut_match_args, _coconut_match_kwargs)  #345 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def query[A]', _coconut_match_args, _coconut_match_kwargs)  #345 (line in Coconut source)
 
 
 
@@ -680,7 +680,7 @@ if TYPE_CHECKING:  #354 (line in Coconut source)
 
 else:  #354 (line in Coconut source)
     @_coconut_tco  #354 (line in Coconut source)
-    @_coconut_match_params('0 tp, conn, sql', {"conn": 'Connection', "sql": 'Query'})  #358 (line in Coconut source)
+    @_coconut_match_params('0 tp, conn, sql', {"conn": 'Connection', "sql": 'Query'})  #354 (line in Coconut source)
     def query_(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #354 (line in Coconut source)
         """
     query_ :: FromRow r => Connection -> Query -> IO [r]
@@ -711,7 +711,7 @@ else:  #354 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #354 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def query_[A]:', _coconut_match_args, _coconut_match_kwargs)  #354 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def query_[A]', _coconut_match_args, _coconut_match_kwargs)  #354 (line in Coconut source)
 
 
 
@@ -730,7 +730,7 @@ if TYPE_CHECKING:  #363 (line in Coconut source)
 
 else:  #363 (line in Coconut source)
     @_coconut_tco  #363 (line in Coconut source)
-    @_coconut_match_params('0 tp, conn, sql, params', {"conn": 'Connection', "sql": 'Query', "params": 'NamedParams'})  #366 (line in Coconut source)
+    @_coconut_match_params('0 tp, conn, sql, params', {"conn": 'Connection', "sql": 'Query', "params": 'NamedParams'})  #363 (line in Coconut source)
     def queryNamed(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #363 (line in Coconut source)
         """
     queryNamed :: FromRow r => Connection -> Query -> [NamedParam] -> IO [r]
@@ -764,14 +764,14 @@ else:  #363 (line in Coconut source)
 
 
         if _coconut_match_check_3 is False:  #363 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def queryNamed[A]:', _coconut_match_args, _coconut_match_kwargs)  #363 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def queryNamed[A]', _coconut_match_args, _coconut_match_kwargs)  #363 (line in Coconut source)
 
 
 
 
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #378 (line in Coconut source)
 
-@_coconut_tco  #378 (line in Coconut source)
+@_coconut_tco  #386 (line in Coconut source)
 def queryWith(  #378 (line in Coconut source)
     parser: RowParser[_coconut_typevar_A_10],  #379 (line in Coconut source)
     conn: Connection,  #380 (line in Coconut source)
@@ -789,7 +789,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(queryWith)  #378 (line in Cocon
 
 _coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #390 (line in Coconut source)
 
-@_coconut_tco  #390 (line in Coconut source)
+@_coconut_tco  #393 (line in Coconut source)
 def queryWith_(parser: RowParser[_coconut_typevar_A_11], conn: Connection, sql: Query) -> IO[T.List[_coconut_typevar_A_11]]:  #390 (line in Coconut source)
     """
     queryWith_ :: RowParser r -> Connection -> Query -> IO [r]
@@ -803,7 +803,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(queryWith_)  #390 (line in Coco
 _coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #397 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #397 (line in Coconut source)
 
-@_coconut_tco  #397 (line in Coconut source)
+@_coconut_tco  #408 (line in Coconut source)
 def fold(  #397 (line in Coconut source)
     tp: TypeForm[_coconut_typevar_A_12],  #398 (line in Coconut source)
     conn: Connection,  #399 (line in Coconut source)
@@ -825,7 +825,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold)  #397 (line in Coconut so
 _coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #412 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #412 (line in Coconut source)
 
-@_coconut_tco  #412 (line in Coconut source)
+@_coconut_tco  #421 (line in Coconut source)
 def fold_(  #412 (line in Coconut source)
     tp: TypeForm[_coconut_typevar_A_13],  #413 (line in Coconut source)
     conn: Connection,  #414 (line in Coconut source)
@@ -844,7 +844,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold_)  #412 (line in Coconut s
 
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #425 (line in Coconut source)
 
-@_coconut_tco  #425 (line in Coconut source)
+@_coconut_tco  #435 (line in Coconut source)
 def foldNamed(  #425 (line in Coconut source)
     tp: T.Any,  #426 (line in Coconut source)
     conn: Connection,  #427 (line in Coconut source)
@@ -978,7 +978,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #514 (line in Coconut
 
 _coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #522 (line in Coconut source)
 
-@_coconut_tco  #522 (line in Coconut source)
+@_coconut_tco  #529 (line in Coconut source)
 def _transaction(  #522 (line in Coconut source)
     conn: Connection,  #523 (line in Coconut source)
     begin: str,  #524 (line in Coconut source)
@@ -986,153 +986,160 @@ def _transaction(  #522 (line in Coconut source)
     rollback: _coconut.typing.Sequence[str],  #526 (line in Coconut source)
     action: IO[_coconut_typevar_A_14]  #527 (line in Coconut source)
     ) -> IO[_coconut_typevar_A_14]:  #528 (line in Coconut source)
-    _coconut_where_undo_0 = (bind)(IO(lambda: conn.connectionHandle.in_transaction),  #533 (line in Coconut source)
-        (lambda still_open: mapM_(_coconut_partial(execute_, conn), rollback if still_open else [])))  #534 (line in Coconut source)
+# (some errors have already rolled everything back)
+    _coconut_where_undo_0 = (bind)(IO(lambda: conn.connectionHandle.in_transaction),  #534 (line in Coconut source)
+        (lambda still_open: mapM_(_coconut_partial(execute_, conn), rollback if still_open else [])))  #535 (line in Coconut source)
 
 
     return _coconut_tail_call_of(mask)(lambda restore: (seqM)(execute_(conn, begin),  #529 (line in Coconut source)
-        ((onException)(((bind)(restore(action), (lambda x: (fmap)(const(x), execute_(conn, commit))))), _coconut_where_undo_0))))  #530 (line in Coconut source)
+        ((onException)(  #531 (line in Coconut source)
+        ((bind)(restore(action), (lambda x: (fmap)(const(x), execute_(conn, commit))))), _coconut_where_undo_0))))  #530 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_transaction)  #522 (line in Coconut source)
 
 
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #538 (line in Coconut source)
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #539 (line in Coconut source)
 
-@_coconut_tco  #538 (line in Coconut source)
-def withTransaction(conn: Connection, action: IO[_coconut_typevar_A_15]) -> IO[_coconut_typevar_A_15]:  #538 (line in Coconut source)
+@_coconut_tco  #544 (line in Coconut source)
+def withTransaction(conn: Connection, action: IO[_coconut_typevar_A_15]) -> IO[_coconut_typevar_A_15]:  #539 (line in Coconut source)
     """
     withTransaction :: Connection -> IO a -> IO a
     -- does all of action or, if it raises an exception, none of it; for one
     --  inside of another, use withSavepoint
-    """  #543 (line in Coconut source)
-    return _coconut_tail_call_of(_transaction)(  #544 (line in Coconut source)
-        conn, "BEGIN TRANSACTION", "COMMIT TRANSACTION", ["ROLLBACK TRANSACTION",], action)  #545 (line in Coconut source)
+    """  #544 (line in Coconut source)
+    return _coconut_tail_call_of(_transaction)(  #545 (line in Coconut source)
+        conn, "BEGIN TRANSACTION", "COMMIT TRANSACTION", ["ROLLBACK TRANSACTION",], action)  #546 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTransaction)  #538 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTransaction)  #539 (line in Coconut source)
 
 
-_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #549 (line in Coconut source)
+_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #550 (line in Coconut source)
 
-@_coconut_tco  #549 (line in Coconut source)
-def withImmediateTransaction(conn: Connection, action: IO[_coconut_typevar_A_16]) -> IO[_coconut_typevar_A_16]:  #549 (line in Coconut source)
+@_coconut_tco  #554 (line in Coconut source)
+def withImmediateTransaction(conn: Connection, action: IO[_coconut_typevar_A_16]) -> IO[_coconut_typevar_A_16]:  #550 (line in Coconut source)
     """
     withImmediateTransaction :: Connection -> IO a -> IO a
     -- nothing else can write to the database from the start
-    """  #553 (line in Coconut source)
-    return _coconut_tail_call_of(_transaction)(  #554 (line in Coconut source)
-        conn,  #555 (line in Coconut source)
-        "BEGIN IMMEDIATE TRANSACTION",  #556 (line in Coconut source)
-        "COMMIT TRANSACTION",  #557 (line in Coconut source)
-        ["ROLLBACK TRANSACTION",],  #558 (line in Coconut source)
-        action)  #559 (line in Coconut source)
+    """  #554 (line in Coconut source)
+    return _coconut_tail_call_of(_transaction)(  #555 (line in Coconut source)
+        conn,  #556 (line in Coconut source)
+        "BEGIN IMMEDIATE TRANSACTION",  #557 (line in Coconut source)
+        "COMMIT TRANSACTION",  #558 (line in Coconut source)
+        ["ROLLBACK TRANSACTION",],  #559 (line in Coconut source)
+        action)  #560 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withImmediateTransaction)  #549 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withImmediateTransaction)  #550 (line in Coconut source)
 
 
-_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #563 (line in Coconut source)
+_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #564 (line in Coconut source)
 
-@_coconut_tco  #563 (line in Coconut source)
-def withExclusiveTransaction(conn: Connection, action: IO[_coconut_typevar_A_17]) -> IO[_coconut_typevar_A_17]:  #563 (line in Coconut source)
+@_coconut_tco  #568 (line in Coconut source)
+def withExclusiveTransaction(conn: Connection, action: IO[_coconut_typevar_A_17]) -> IO[_coconut_typevar_A_17]:  #564 (line in Coconut source)
     """
     withExclusiveTransaction :: Connection -> IO a -> IO a
     -- nor read from it
-    """  #567 (line in Coconut source)
-    return _coconut_tail_call_of(_transaction)(  #568 (line in Coconut source)
-        conn,  #569 (line in Coconut source)
-        "BEGIN EXCLUSIVE TRANSACTION",  #570 (line in Coconut source)
-        "COMMIT TRANSACTION",  #571 (line in Coconut source)
-        ["ROLLBACK TRANSACTION",],  #572 (line in Coconut source)
-        action)  #573 (line in Coconut source)
+    """  #568 (line in Coconut source)
+    return _coconut_tail_call_of(_transaction)(  #569 (line in Coconut source)
+        conn,  #570 (line in Coconut source)
+        "BEGIN EXCLUSIVE TRANSACTION",  #571 (line in Coconut source)
+        "COMMIT TRANSACTION",  #572 (line in Coconut source)
+        ["ROLLBACK TRANSACTION",],  #573 (line in Coconut source)
+        action)  #574 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withExclusiveTransaction)  #563 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withExclusiveTransaction)  #564 (line in Coconut source)
 
 
-_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #577 (line in Coconut source)
+_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #578 (line in Coconut source)
 
-@_coconut_tco  #577 (line in Coconut source)
-def withSavepoint(conn: Connection, action: IO[_coconut_typevar_A_18]) -> IO[_coconut_typevar_A_18]:  #577 (line in Coconut source)
+@_coconut_tco  #582 (line in Coconut source)
+def withSavepoint(conn: Connection, action: IO[_coconut_typevar_A_18]) -> IO[_coconut_typevar_A_18]:  #578 (line in Coconut source)
     """
     withSavepoint :: Connection -> IO a -> IO a
     -- like withTransaction, but can be nested
-    """  #581 (line in Coconut source)
-    return _coconut_tail_call_of(atomicModifyIORef(conn.connectionTempNameCounter, lambda n: (n + 1, n)).__bind__)(_coconut_partial(  #582 (line in Coconut source)
-        _savepoint, conn, action))  #583 (line in Coconut source)
+    """  #582 (line in Coconut source)
+    return _coconut_tail_call_of(atomicModifyIORef(conn.connectionTempNameCounter, lambda n: (n + 1, n)).__bind__)(_coconut_partial(  #583 (line in Coconut source)
+        _savepoint, conn, action))  #584 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSavepoint)  #577 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSavepoint)  #578 (line in Coconut source)
 
 
-_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #587 (line in Coconut source)
+_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #588 (line in Coconut source)
 
-@_coconut_tco  #587 (line in Coconut source)
-def _savepoint(conn: Connection, action: IO[_coconut_typevar_A_19], n: int) -> IO[_coconut_typevar_A_19]:  #587 (line in Coconut source)
-    _coconut_where_name_0 = f"sqlite_simple_savepoint_{n}"  #589 (line in Coconut source)
-
-
-    return _coconut_tail_call_of(_transaction)(conn, f"SAVEPOINT {_coconut_where_name_0}", f"RELEASE {_coconut_where_name_0}", [f"ROLLBACK TO {_coconut_where_name_0}", f"RELEASE {_coconut_where_name_0}"], action)  #588 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_savepoint)  #587 (line in Coconut source)
+@_coconut_tco  #589 (line in Coconut source)
+def _savepoint(conn: Connection, action: IO[_coconut_typevar_A_19], n: int) -> IO[_coconut_typevar_A_19]:  #588 (line in Coconut source)
+    _coconut_where_name_0 = f"sqlite_simple_savepoint_{n}"  #596 (line in Coconut source)
 
 
-__all__ = [  #592 (line in Coconut source)
-    "Connection",  #593 (line in Coconut source)
-    "NamedParam",  #594 (line in Coconut source)
-    "Only",  #595 (line in Coconut source)
-    "fromOnly",  #596 (line in Coconut source)
-    "Query",  #597 (line in Coconut source)
-    "SQLData",  #598 (line in Coconut source)
-    "SQLInteger",  #599 (line in Coconut source)
-    "SQLFloat",  #600 (line in Coconut source)
-    "SQLText",  #601 (line in Coconut source)
-    "SQLBlob",  #602 (line in Coconut source)
-    "SQLNull",  #603 (line in Coconut source)
-    "ResultError",  #604 (line in Coconut source)
-    "Incompatible",  #605 (line in Coconut source)
-    "UnexpectedNull",  #606 (line in Coconut source)
-    "ConversionFailed",  #607 (line in Coconut source)
-    "RowParser",  #608 (line in Coconut source)
-    "field",  #609 (line in Coconut source)
-    "fromRow",  #610 (line in Coconut source)
-    "toRow",  #611 (line in Coconut source)
-    "SQLError",  #612 (line in Coconut source)
-    "ColumnIndex",  #613 (line in Coconut source)
-    "NamedParams",  #614 (line in Coconut source)
-    "FormatError",  #615 (line in Coconut source)
-    "open",  #616 (line in Coconut source)
-    "close",  #617 (line in Coconut source)
-    "withConnection",  #618 (line in Coconut source)
-    "setTrace",  #619 (line in Coconut source)
-    "Statement",  #620 (line in Coconut source)
-    "openStatement",  #621 (line in Coconut source)
-    "closeStatement",  #622 (line in Coconut source)
-    "withStatement",  #623 (line in Coconut source)
-    "bindParams",  #624 (line in Coconut source)
-    "bindNamed",  #625 (line in Coconut source)
-    "reset",  #626 (line in Coconut source)
-    "withBind",  #627 (line in Coconut source)
-    "columnCount",  #628 (line in Coconut source)
-    "columnName",  #629 (line in Coconut source)
-    "nextRow",  #630 (line in Coconut source)
-    "nextRowWith",  #631 (line in Coconut source)
-    "query",  #632 (line in Coconut source)
-    "query_",  #633 (line in Coconut source)
-    "queryNamed",  #634 (line in Coconut source)
-    "queryWith",  #635 (line in Coconut source)
-    "queryWith_",  #636 (line in Coconut source)
-    "fold",  #637 (line in Coconut source)
-    "fold_",  #638 (line in Coconut source)
-    "foldNamed",  #639 (line in Coconut source)
-    "execute",  #640 (line in Coconut source)
-    "execute_",  #641 (line in Coconut source)
-    "executeMany",  #642 (line in Coconut source)
-    "executeNamed",  #643 (line in Coconut source)
-    "lastInsertRowId",  #644 (line in Coconut source)
-    "changes",  #645 (line in Coconut source)
-    "totalChanges",  #646 (line in Coconut source)
-    "withTransaction",  #647 (line in Coconut source)
-    "withImmediateTransaction",  #648 (line in Coconut source)
-    "withExclusiveTransaction",  #649 (line in Coconut source)
-    "withSavepoint"]  #650 (line in Coconut source)
+    return _coconut_tail_call_of(_transaction)(  #589 (line in Coconut source)
+        conn,  #590 (line in Coconut source)
+        f"SAVEPOINT {_coconut_where_name_0}",  #591 (line in Coconut source)
+        f"RELEASE {_coconut_where_name_0}",  #592 (line in Coconut source)
+        [f"ROLLBACK TO {_coconut_where_name_0}", f"RELEASE {_coconut_where_name_0}"],  #593 (line in Coconut source)
+        action)  #594 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_savepoint)  #588 (line in Coconut source)
+
+
+__all__ = [  #599 (line in Coconut source)
+    "Connection",  #600 (line in Coconut source)
+    "NamedParam",  #601 (line in Coconut source)
+    "Only",  #602 (line in Coconut source)
+    "fromOnly",  #603 (line in Coconut source)
+    "Query",  #604 (line in Coconut source)
+    "SQLData",  #605 (line in Coconut source)
+    "SQLInteger",  #606 (line in Coconut source)
+    "SQLFloat",  #607 (line in Coconut source)
+    "SQLText",  #608 (line in Coconut source)
+    "SQLBlob",  #609 (line in Coconut source)
+    "SQLNull",  #610 (line in Coconut source)
+    "ResultError",  #611 (line in Coconut source)
+    "Incompatible",  #612 (line in Coconut source)
+    "UnexpectedNull",  #613 (line in Coconut source)
+    "ConversionFailed",  #614 (line in Coconut source)
+    "RowParser",  #615 (line in Coconut source)
+    "field",  #616 (line in Coconut source)
+    "fromRow",  #617 (line in Coconut source)
+    "toRow",  #618 (line in Coconut source)
+    "SQLError",  #619 (line in Coconut source)
+    "ColumnIndex",  #620 (line in Coconut source)
+    "NamedParams",  #621 (line in Coconut source)
+    "FormatError",  #622 (line in Coconut source)
+    "open",  #623 (line in Coconut source)
+    "close",  #624 (line in Coconut source)
+    "withConnection",  #625 (line in Coconut source)
+    "setTrace",  #626 (line in Coconut source)
+    "Statement",  #627 (line in Coconut source)
+    "openStatement",  #628 (line in Coconut source)
+    "closeStatement",  #629 (line in Coconut source)
+    "withStatement",  #630 (line in Coconut source)
+    "bindParams",  #631 (line in Coconut source)
+    "bindNamed",  #632 (line in Coconut source)
+    "reset",  #633 (line in Coconut source)
+    "withBind",  #634 (line in Coconut source)
+    "columnCount",  #635 (line in Coconut source)
+    "columnName",  #636 (line in Coconut source)
+    "nextRow",  #637 (line in Coconut source)
+    "nextRowWith",  #638 (line in Coconut source)
+    "query",  #639 (line in Coconut source)
+    "query_",  #640 (line in Coconut source)
+    "queryNamed",  #641 (line in Coconut source)
+    "queryWith",  #642 (line in Coconut source)
+    "queryWith_",  #643 (line in Coconut source)
+    "fold",  #644 (line in Coconut source)
+    "fold_",  #645 (line in Coconut source)
+    "foldNamed",  #646 (line in Coconut source)
+    "execute",  #647 (line in Coconut source)
+    "execute_",  #648 (line in Coconut source)
+    "executeMany",  #649 (line in Coconut source)
+    "executeNamed",  #650 (line in Coconut source)
+    "lastInsertRowId",  #651 (line in Coconut source)
+    "changes",  #652 (line in Coconut source)
+    "totalChanges",  #653 (line in Coconut source)
+    "withTransaction",  #654 (line in Coconut source)
+    "withImmediateTransaction",  #655 (line in Coconut source)
+    "withExclusiveTransaction",  #656 (line in Coconut source)
+    "withSavepoint"]  #657 (line in Coconut source)

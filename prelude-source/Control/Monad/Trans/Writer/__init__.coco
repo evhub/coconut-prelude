@@ -88,7 +88,9 @@ def _run(m: WriterT, acc: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:
     next_cont, rest = conts
     match Pure((a, w)) in result:
         return _run(asWriterT(next_cont(a)), mappend(acc, w), rest)
-    return result `bind` (def ((a2, w2)) => _run(asWriterT(next_cont(a2)), mappend(acc, w2), rest))
+    return result `bind` (
+        def ((a2, w2)) => _run(asWriterT(next_cont(a2)), mappend(acc, w2), rest)
+    )
 
 
 def runWriterT(m: T.Any) -> T.Any =

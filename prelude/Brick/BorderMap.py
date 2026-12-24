@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8f70aab2
+# __coconut_hash__ = 0xcc6aff2
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Brick/BorderMap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -190,7 +190,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #46 (l
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #49 (line in Coconut source)
 
-@_coconut_tco  #49 (line in Coconut source)
+@_coconut_tco  #50 (line in Coconut source)
 def singleton(at: Location, x: _coconut_typevar_A_1) -> BorderMap[_coconut_typevar_A_1]:  #49 (line in Coconut source)
     """singleton :: Location -> a -> BorderMap a"""  #50 (line in Coconut source)
     return _coconut_tail_call_of(translate)(at, insert(origin, x, emptyCoordinates(Edges(0, 0, 0, 0))))  #51 (line in Coconut source)
@@ -238,241 +238,260 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_neighbors)  #69 (line in Cocon
 
 
 @_coconut_tco  #75 (line in Coconut source)
-def _along(here: int, bound: (_coconut.typing.Tuple[int, int]), row: int, start: int, run: Run[T.Any], runs: IMap[T.Any]) -> IMap[T.Any]:  #75 (line in Coconut source)
-    """Onto an edge that goes the same way."""  #76 (line in Coconut source)
-    _coconut_where_first_0 = max(start, bound[0])  #78 (line in Coconut source)
-    _coconut_where_last_0 = min(start + run.len - 1, bound[1])  #79 (line in Coconut source)
+def _along(  #75 (line in Coconut source)
+    here: int,  #76 (line in Coconut source)
+    bound: (_coconut.typing.Tuple[int, int]),  #77 (line in Coconut source)
+    row: int,  #78 (line in Coconut source)
+    start: int,  #79 (line in Coconut source)
+    run: Run[T.Any],  #80 (line in Coconut source)
+    runs: IMap[T.Any]  #81 (line in Coconut source)
+    ) -> IMap[T.Any]:  #82 (line in Coconut source)
+    """Onto an edge that goes the same way."""  #83 (line in Coconut source)
+    _coconut_where_first_0 = max(start, bound[0])  #89 (line in Coconut source)
+    _coconut_where_last_0 = min(start + run.len - 1, bound[1])  #90 (line in Coconut source)
 
 
-    if row != here or _coconut_where_last_0 < _coconut_where_first_0:  #77 (line in Coconut source)
-        return runs  #77 (line in Coconut source)
-    return _coconut_tail_call_of(_insert_run)(_coconut_where_first_0, Run(_coconut_where_last_0 - _coconut_where_first_0 + 1, run.val), runs)  #77 (line in Coconut source)
+    if row != here or _coconut_where_last_0 < _coconut_where_first_0:  #86 (line in Coconut source)
+        return runs  #86 (line in Coconut source)
+    return _coconut_tail_call_of(_insert_run)(_coconut_where_first_0, Run(_coconut_where_last_0 - _coconut_where_first_0 + 1, run.val), runs)  #87 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_along)  #75 (line in Coconut source)
 
 
-@_coconut_tco  #82 (line in Coconut source)
-def _across(here: int, bound: (_coconut.typing.Tuple[int, int]), row: int, start: int, run: Run[T.Any], runs: IMap[T.Any]) -> IMap[T.Any]:  #82 (line in Coconut source)
-    """Onto an edge that it crosses."""  #83 (line in Coconut source)
-    if (bound[0] <= row <= bound[1] and start <= here <= start + run.len - 1):  #85 (line in Coconut source)
-        return _coconut_tail_call_of(_insert_run)(row, Run(1, run.val), runs)  #84 (line in Coconut source)
-    return runs  #86 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def _across(  #93 (line in Coconut source)
+    here: int,  #94 (line in Coconut source)
+    bound: (_coconut.typing.Tuple[int, int]),  #95 (line in Coconut source)
+    row: int,  #96 (line in Coconut source)
+    start: int,  #97 (line in Coconut source)
+    run: Run[T.Any],  #98 (line in Coconut source)
+    runs: IMap[T.Any]  #99 (line in Coconut source)
+    ) -> IMap[T.Any]:  #100 (line in Coconut source)
+    """Onto an edge that it crosses."""  #101 (line in Coconut source)
+    if (bound[0] <= row <= bound[1] and start <= here <= start + run.len - 1):  #103 (line in Coconut source)
+        return _coconut_tail_call_of(_insert_run)(row, Run(1, run.val), runs)  #102 (line in Coconut source)
+    return runs  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_across)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_across)  #93 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #89 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #107 (line in Coconut source)
 
-def insertH(at: Location, run: Run[_coconut_typevar_A_3], m: BorderMap[_coconut_typevar_A_3]) -> BorderMap[_coconut_typevar_A_3]:  #89 (line in Coconut source)
-    """insertH :: Location -> Run a -> BorderMap a -> BorderMap a -- going right; only where it meets an edge"""  #90 (line in Coconut source)
-    return BorderMap(m.coordinates, zipEdges(  #91 (line in Coconut source)
-        lambda add, here, bound, runs: add(here, bound, at.row, at.column, run, runs),  #92 (line in Coconut source)
-        Edges(_along, _along, _across, _across),  #93 (line in Coconut source)
-        m.coordinates,  #94 (line in Coconut source)
-        bounds(m),  #95 (line in Coconut source)
-        m.values))  #96 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertH)  #89 (line in Coconut source)
+def insertH(at: Location, run: Run[_coconut_typevar_A_3], m: BorderMap[_coconut_typevar_A_3]) -> BorderMap[_coconut_typevar_A_3]:  #107 (line in Coconut source)
+    """insertH :: Location -> Run a -> BorderMap a -> BorderMap a -- going right; only where it meets an edge"""  #108 (line in Coconut source)
+    return BorderMap(m.coordinates, zipEdges(  #109 (line in Coconut source)
+        lambda add, here, bound, runs: add(here, bound, at.row, at.column, run, runs),  #110 (line in Coconut source)
+        Edges(_along, _along, _across, _across),  #111 (line in Coconut source)
+        m.coordinates,  #112 (line in Coconut source)
+        bounds(m),  #113 (line in Coconut source)
+        m.values))  #114 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #100 (line in Coconut source)
-
-def insertV(at: Location, run: Run[_coconut_typevar_A_4], m: BorderMap[_coconut_typevar_A_4]) -> BorderMap[_coconut_typevar_A_4]:  #100 (line in Coconut source)
-    """insertV :: Location -> Run a -> BorderMap a -> BorderMap a -- going down"""  #101 (line in Coconut source)
-    return BorderMap(m.coordinates, zipEdges(  #102 (line in Coconut source)
-        lambda add, here, bound, runs: add(here, bound, at.column, at.row, run, runs),  #103 (line in Coconut source)
-        Edges(_across, _across, _along, _along),  #104 (line in Coconut source)
-        m.coordinates,  #105 (line in Coconut source)
-        bounds(m),  #106 (line in Coconut source)
-        m.values))  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertH)  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertV)  #100 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #118 (line in Coconut source)
+
+def insertV(at: Location, run: Run[_coconut_typevar_A_4], m: BorderMap[_coconut_typevar_A_4]) -> BorderMap[_coconut_typevar_A_4]:  #118 (line in Coconut source)
+    """insertV :: Location -> Run a -> BorderMap a -> BorderMap a -- going down"""  #119 (line in Coconut source)
+    return BorderMap(m.coordinates, zipEdges(  #120 (line in Coconut source)
+        lambda add, here, bound, runs: add(here, bound, at.column, at.row, run, runs),  #121 (line in Coconut source)
+        Edges(_across, _across, _along, _along),  #122 (line in Coconut source)
+        m.coordinates,  #123 (line in Coconut source)
+        bounds(m),  #124 (line in Coconut source)
+        m.values))  #125 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #111 (line in Coconut source)
-
-@_coconut_tco  #111 (line in Coconut source)
-def insert(at: Location, x: _coconut_typevar_A_5, m: BorderMap[_coconut_typevar_A_5]) -> BorderMap[_coconut_typevar_A_5]:  #111 (line in Coconut source)
-    """insert :: Location -> a -> BorderMap a -> BorderMap a"""  #112 (line in Coconut source)
-    return _coconut_tail_call_of(insertV)(at, Run(1, x), m)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertV)  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #111 (line in Coconut source)
-
-
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #116 (line in Coconut source)
-
-@_coconut_tco  #116 (line in Coconut source)
-def lookupRow(row: int, m: BorderMap[_coconut_typevar_A_6]) -> IMap[_coconut_typevar_A_6]:  #116 (line in Coconut source)
-    """lookupRow :: Int -> BorderMap a -> IMap a"""  #117 (line in Coconut source)
-    return _coconut_tail_call_of(_look_up)(row, m.coordinates.eTop, m.coordinates.eBottom, m.values.eTop, m.values.eBottom, [  #118 (line in Coconut source)
-        (m.coordinates.eLeft, m.values.eLeft), (m.coordinates.eRight, m.values.eRight)])  #119 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupRow)  #116 (line in Coconut source)
-
-
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #123 (line in Coconut source)
-
-@_coconut_tco  #123 (line in Coconut source)
-def lookupCol(column: int, m: BorderMap[_coconut_typevar_A_7]) -> IMap[_coconut_typevar_A_7]:  #123 (line in Coconut source)
-    """lookupCol :: Int -> BorderMap a -> IMap a"""  #124 (line in Coconut source)
-    return _coconut_tail_call_of(_look_up)(column, m.coordinates.eLeft, m.coordinates.eRight, m.values.eLeft, m.values.eRight, [  #125 (line in Coconut source)
-        (m.coordinates.eTop, m.values.eTop), (m.coordinates.eBottom, m.values.eBottom)])  #126 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupCol)  #123 (line in Coconut source)
-
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #129 (line in Coconut source)
 
 @_coconut_tco  #130 (line in Coconut source)
-def _look_up(  #130 (line in Coconut source)
-    here: int, first: int, second: int, on_first: IMap[T.Any], on_second: IMap[T.Any], crossing: _coconut.typing.Sequence[(_coconut.typing.Tuple[int, IMap[T.Any]])]  #131 (line in Coconut source)
-    ) -> IMap[T.Any]:  #132 (line in Coconut source)
-    if here == first:  #133 (line in Coconut source)
-        return on_first  #133 (line in Coconut source)
-    if here == second:  #133 (line in Coconut source)
-        return on_second  #133 (line in Coconut source)
-    return _coconut_tail_call_of(fromList)(  #133 (line in Coconut source)
-        ((key, Run(1, found.x))  #134 (line in Coconut source)
-        for key, runs in crossing  #135 (line in Coconut source)
-        for found in [_lookup_key(here, runs),] if  #136 (line in Coconut source)
-        (isinstance)(found, Just)))  #137 (line in Coconut source)
+def insert(at: Location, x: _coconut_typevar_A_5, m: BorderMap[_coconut_typevar_A_5]) -> BorderMap[_coconut_typevar_A_5]:  #129 (line in Coconut source)
+    """insert :: Location -> a -> BorderMap a -> BorderMap a"""  #130 (line in Coconut source)
+    return _coconut_tail_call_of(insertV)(at, Run(1, x), m)  #131 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_look_up)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #129 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #141 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #134 (line in Coconut source)
 
-@_coconut_tco  #141 (line in Coconut source)
-def lookupH(at: Location, run: Run[T.Any], m: BorderMap[_coconut_typevar_A_8]) -> IMap[_coconut_typevar_A_8]:  #141 (line in Coconut source)
-    """lookupH :: Location -> Run ignored -> BorderMap a -> IMap a"""  #142 (line in Coconut source)
-    return _coconut_tail_call_of(restrict)(at.column, run, lookupRow(at.row, m))  #143 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupH)  #141 (line in Coconut source)
+@_coconut_tco  #135 (line in Coconut source)
+def lookupRow(row: int, m: BorderMap[_coconut_typevar_A_6]) -> IMap[_coconut_typevar_A_6]:  #134 (line in Coconut source)
+    """lookupRow :: Int -> BorderMap a -> IMap a"""  #135 (line in Coconut source)
+    return _coconut_tail_call_of(_look_up)(row, m.coordinates.eTop, m.coordinates.eBottom, m.values.eTop, m.values.eBottom, [  #136 (line in Coconut source)
+        (m.coordinates.eLeft, m.values.eLeft), (m.coordinates.eRight, m.values.eRight)])  #137 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #146 (line in Coconut source)
-
-@_coconut_tco  #146 (line in Coconut source)
-def lookupV(at: Location, run: Run[T.Any], m: BorderMap[_coconut_typevar_A_9]) -> IMap[_coconut_typevar_A_9]:  #146 (line in Coconut source)
-    """lookupV :: Location -> Run ignored -> BorderMap a -> IMap a"""  #147 (line in Coconut source)
-    return _coconut_tail_call_of(restrict)(at.row, run, lookupCol(at.column, m))  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupRow)  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupV)  #146 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #141 (line in Coconut source)
+
+@_coconut_tco  #142 (line in Coconut source)
+def lookupCol(column: int, m: BorderMap[_coconut_typevar_A_7]) -> IMap[_coconut_typevar_A_7]:  #141 (line in Coconut source)
+    """lookupCol :: Int -> BorderMap a -> IMap a"""  #142 (line in Coconut source)
+    return _coconut_tail_call_of(_look_up)(column, m.coordinates.eLeft, m.coordinates.eRight, m.values.eLeft, m.values.eRight, [  #143 (line in Coconut source)
+        (m.coordinates.eTop, m.values.eTop), (m.coordinates.eBottom, m.values.eBottom)])  #144 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #151 (line in Coconut source)
-
-@_coconut_tco  #151 (line in Coconut source)
-def lookup(at: Location, m: BorderMap[_coconut_typevar_A_10]) -> Maybe[_coconut_typevar_A_10]:  #151 (line in Coconut source)
-    """lookup :: Location -> BorderMap a -> Maybe a"""  #152 (line in Coconut source)
-    return _coconut_tail_call_of(_lookup_key)(at.row, lookupCol(at.column, m))  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupCol)  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookup)  #151 (line in Coconut source)
+@_coconut_tco  #148 (line in Coconut source)
+def _look_up(  #148 (line in Coconut source)
+    here: int,  #149 (line in Coconut source)
+    first: int,  #150 (line in Coconut source)
+    second: int,  #151 (line in Coconut source)
+    on_first: IMap[T.Any],  #152 (line in Coconut source)
+    on_second: IMap[T.Any],  #153 (line in Coconut source)
+    crossing: _coconut.typing.Sequence[(_coconut.typing.Tuple[int, IMap[T.Any]])]  #154 (line in Coconut source)
+    ) -> IMap[T.Any]:  #155 (line in Coconut source)
+    if here == first:  #156 (line in Coconut source)
+        return on_first  #156 (line in Coconut source)
+    if here == second:  #156 (line in Coconut source)
+        return on_second  #156 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)(  #156 (line in Coconut source)
+        ((key, Run(1, found.x))  #157 (line in Coconut source)
+        for key, runs in crossing  #158 (line in Coconut source)
+        for found in [_lookup_key(here, runs),] if  #159 (line in Coconut source)
+        (isinstance)(found, Just)))  #160 (line in Coconut source)
 
 
-def isEmpty(m: BorderMap[T.Any]) -> bool:  #156 (line in Coconut source)
-    """Is there nothing on any of the edges?"""  #157 (line in Coconut source)
-    return not any((runs.runs for runs in m.values))  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_look_up)  #148 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmpty)  #156 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #164 (line in Coconut source)
+
+@_coconut_tco  #165 (line in Coconut source)
+def lookupH(at: Location, run: Run[T.Any], m: BorderMap[_coconut_typevar_A_8]) -> IMap[_coconut_typevar_A_8]:  #164 (line in Coconut source)
+    """lookupH :: Location -> Run ignored -> BorderMap a -> IMap a"""  #165 (line in Coconut source)
+    return _coconut_tail_call_of(restrict)(at.column, run, lookupRow(at.row, m))  #166 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #161 (line in Coconut source)
-
-@_coconut_tco  #161 (line in Coconut source)
-def setCoordinates(edges: Edges[int], m: BorderMap[_coconut_typevar_A_11]) -> BorderMap[_coconut_typevar_A_11]:  #161 (line in Coconut source)
-    """setCoordinates :: Edges Int -> BorderMap a -> BorderMap a -- what's known of the edges of another rectangle"""  #162 (line in Coconut source)
-    if edges == m.coordinates:  #163 (line in Coconut source)
-        return m  #164 (line in Coconut source)
-    if isEmpty(m):  #165 (line in Coconut source)
-        return _coconut_tail_call_of(emptyCoordinates)(edges)  #166 (line in Coconut source)
-    return BorderMap(edges, zipEdges(  #167 (line in Coconut source)
-        lambda old, new, bound, runs, look: restrict(  #168 (line in Coconut source)
-            bound[0], Run(bound[1] - bound[0] + 1, ()), runs  #169 (line in Coconut source)
-        ) if old == new else look(new, m),  #170 (line in Coconut source)
-        m.coordinates,  #171 (line in Coconut source)
-        edges,  #172 (line in Coconut source)
-        _neighbors(edges),  #173 (line in Coconut source)
-        m.values,  #174 (line in Coconut source)
-        Edges(lookupRow, lookupRow, lookupCol, lookupCol)))  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupH)  #164 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setCoordinates)  #161 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #169 (line in Coconut source)
+
+@_coconut_tco  #170 (line in Coconut source)
+def lookupV(at: Location, run: Run[T.Any], m: BorderMap[_coconut_typevar_A_9]) -> IMap[_coconut_typevar_A_9]:  #169 (line in Coconut source)
+    """lookupV :: Location -> Run ignored -> BorderMap a -> IMap a"""  #170 (line in Coconut source)
+    return _coconut_tail_call_of(restrict)(at.row, run, lookupCol(at.column, m))  #171 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #179 (line in Coconut source)
-
-@_coconut_tco  #179 (line in Coconut source)
-def crop(edges: Edges[int], m: BorderMap[_coconut_typevar_A_12]) -> BorderMap[_coconut_typevar_A_12]:  #179 (line in Coconut source)
-    """crop :: Edges Int -> BorderMap a -> BorderMap a -- to no more than this"""  #180 (line in Coconut source)
-    return _coconut_tail_call_of(setCoordinates)(zipEdges(call, Edges(max, min, max, min), edges, m.coordinates), m)  #181 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupV)  #169 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(crop)  #179 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #174 (line in Coconut source)
+
+@_coconut_tco  #175 (line in Coconut source)
+def lookup(at: Location, m: BorderMap[_coconut_typevar_A_10]) -> Maybe[_coconut_typevar_A_10]:  #174 (line in Coconut source)
+    """lookup :: Location -> BorderMap a -> Maybe a"""  #175 (line in Coconut source)
+    return _coconut_tail_call_of(_lookup_key)(at.row, lookupCol(at.column, m))  #176 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #184 (line in Coconut source)
-
-@_coconut_tco  #184 (line in Coconut source)
-def expand(edges: Edges[int], m: BorderMap[_coconut_typevar_A_13]) -> BorderMap[_coconut_typevar_A_13]:  #184 (line in Coconut source)
-    """expand :: Edges Int -> BorderMap a -> BorderMap a -- to no less than this"""  #185 (line in Coconut source)
-    return _coconut_tail_call_of(setCoordinates)(zipEdges(call, Edges(min, max, min, max), edges, m.coordinates), m)  #186 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookup)  #174 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(expand)  #184 (line in Coconut source)
+def isEmpty(m: BorderMap[T.Any]) -> bool:  #179 (line in Coconut source)
+    """Is there nothing on any of the edges?"""  #180 (line in Coconut source)
+    return not any((runs.runs for runs in m.values))  #181 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #189 (line in Coconut source)
-
-def translate(by: Location, m: BorderMap[_coconut_typevar_A_14]) -> BorderMap[_coconut_typevar_A_14]:  #189 (line in Coconut source)
-    """translate :: Location -> BorderMap a -> BorderMap a"""  #190 (line in Coconut source)
-    return m if by == origin else BorderMap(  #191 (line in Coconut source)
-        zipEdges((_coconut.operator.add), Edges(by.row, by.row, by.column, by.column), m.coordinates),  #192 (line in Coconut source)
-        zipEdges(addToKeys, Edges(by.column, by.column, by.row, by.row), m.values))  #193 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmpty)  #179 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(translate)  #189 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #184 (line in Coconut source)
+
+@_coconut_tco  #185 (line in Coconut source)
+def setCoordinates(edges: Edges[int], m: BorderMap[_coconut_typevar_A_11]) -> BorderMap[_coconut_typevar_A_11]:  #184 (line in Coconut source)
+    """setCoordinates :: Edges Int -> BorderMap a -> BorderMap a -- what's known of the edges of another rectangle"""  #185 (line in Coconut source)
+    if edges == m.coordinates:  #186 (line in Coconut source)
+        return m  #187 (line in Coconut source)
+    if isEmpty(m):  #188 (line in Coconut source)
+        return _coconut_tail_call_of(emptyCoordinates)(edges)  #189 (line in Coconut source)
+    return BorderMap(edges, zipEdges(  #190 (line in Coconut source)
+        lambda old, new, bound, runs, look: restrict(  #191 (line in Coconut source)
+            bound[0], Run(bound[1] - bound[0] + 1, ()), runs  #192 (line in Coconut source)
+        ) if old == new else look(new, m),  #193 (line in Coconut source)
+        m.coordinates,  #194 (line in Coconut source)
+        edges,  #195 (line in Coconut source)
+        _neighbors(edges),  #196 (line in Coconut source)
+        m.values,  #197 (line in Coconut source)
+        Edges(lookupRow, lookupRow, lookupCol, lookupCol)))  #198 (line in Coconut source)
 
 
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #197 (line in Coconut source)
-
-def unsafeUnion(xs: BorderMap[_coconut_typevar_A_15], ys: BorderMap[_coconut_typevar_A_15]) -> BorderMap[_coconut_typevar_A_15]:  #197 (line in Coconut source)
-    """unsafeUnion :: BorderMap a -> BorderMap a -> BorderMap a -- of the same rectangle"""  #198 (line in Coconut source)
-    return BorderMap(xs.coordinates, zipEdges(_union_runs, xs.values, ys.values))  #199 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setCoordinates)  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeUnion)  #197 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #202 (line in Coconut source)
+
+@_coconut_tco  #203 (line in Coconut source)
+def crop(edges: Edges[int], m: BorderMap[_coconut_typevar_A_12]) -> BorderMap[_coconut_typevar_A_12]:  #202 (line in Coconut source)
+    """crop :: Edges Int -> BorderMap a -> BorderMap a -- to no more than this"""  #203 (line in Coconut source)
+    return _coconut_tail_call_of(setCoordinates)(zipEdges(call, Edges(max, min, max, min), edges, m.coordinates), m)  #204 (line in Coconut source)
 
 
-__all__ = [  #202 (line in Coconut source)
-    "BorderMap",  #203 (line in Coconut source)
-    "emptyCoordinates",  #204 (line in Coconut source)
-    "clear",  #205 (line in Coconut source)
-    "empty",  #206 (line in Coconut source)
-    "singleton",  #207 (line in Coconut source)
-    "coordinates",  #208 (line in Coconut source)
-    "bounds",  #209 (line in Coconut source)
-    "values",  #210 (line in Coconut source)
-    "insertH",  #211 (line in Coconut source)
-    "insertV",  #212 (line in Coconut source)
-    "insert",  #213 (line in Coconut source)
-    "lookupRow",  #214 (line in Coconut source)
-    "lookupCol",  #215 (line in Coconut source)
-    "lookupH",  #216 (line in Coconut source)
-    "lookupV",  #217 (line in Coconut source)
-    "lookup",  #218 (line in Coconut source)
-    "isEmpty",  #219 (line in Coconut source)
-    "setCoordinates",  #220 (line in Coconut source)
-    "crop",  #221 (line in Coconut source)
-    "expand",  #222 (line in Coconut source)
-    "translate",  #223 (line in Coconut source)
-    "unsafeUnion"]  #224 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(crop)  #202 (line in Coconut source)
+
+
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #207 (line in Coconut source)
+
+@_coconut_tco  #208 (line in Coconut source)
+def expand(edges: Edges[int], m: BorderMap[_coconut_typevar_A_13]) -> BorderMap[_coconut_typevar_A_13]:  #207 (line in Coconut source)
+    """expand :: Edges Int -> BorderMap a -> BorderMap a -- to no less than this"""  #208 (line in Coconut source)
+    return _coconut_tail_call_of(setCoordinates)(zipEdges(call, Edges(min, max, min, max), edges, m.coordinates), m)  #209 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(expand)  #207 (line in Coconut source)
+
+
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #212 (line in Coconut source)
+
+def translate(by: Location, m: BorderMap[_coconut_typevar_A_14]) -> BorderMap[_coconut_typevar_A_14]:  #212 (line in Coconut source)
+    """translate :: Location -> BorderMap a -> BorderMap a"""  #213 (line in Coconut source)
+    return m if by == origin else BorderMap(  #214 (line in Coconut source)
+        zipEdges((_coconut.operator.add), Edges(by.row, by.row, by.column, by.column), m.coordinates),  #215 (line in Coconut source)
+        zipEdges(addToKeys, Edges(by.column, by.column, by.row, by.row), m.values))  #216 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(translate)  #212 (line in Coconut source)
+
+
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #220 (line in Coconut source)
+
+def unsafeUnion(xs: BorderMap[_coconut_typevar_A_15], ys: BorderMap[_coconut_typevar_A_15]) -> BorderMap[_coconut_typevar_A_15]:  #220 (line in Coconut source)
+    """unsafeUnion :: BorderMap a -> BorderMap a -> BorderMap a -- of the same rectangle"""  #221 (line in Coconut source)
+    return BorderMap(xs.coordinates, zipEdges(_union_runs, xs.values, ys.values))  #222 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsafeUnion)  #220 (line in Coconut source)
+
+
+__all__ = [  #225 (line in Coconut source)
+    "BorderMap",  #226 (line in Coconut source)
+    "emptyCoordinates",  #227 (line in Coconut source)
+    "clear",  #228 (line in Coconut source)
+    "empty",  #229 (line in Coconut source)
+    "singleton",  #230 (line in Coconut source)
+    "coordinates",  #231 (line in Coconut source)
+    "bounds",  #232 (line in Coconut source)
+    "values",  #233 (line in Coconut source)
+    "insertH",  #234 (line in Coconut source)
+    "insertV",  #235 (line in Coconut source)
+    "insert",  #236 (line in Coconut source)
+    "lookupRow",  #237 (line in Coconut source)
+    "lookupCol",  #238 (line in Coconut source)
+    "lookupH",  #239 (line in Coconut source)
+    "lookupV",  #240 (line in Coconut source)
+    "lookup",  #241 (line in Coconut source)
+    "isEmpty",  #242 (line in Coconut source)
+    "setCoordinates",  #243 (line in Coconut source)
+    "crop",  #244 (line in Coconut source)
+    "expand",  #245 (line in Coconut source)
+    "translate",  #246 (line in Coconut source)
+    "unsafeUnion"]  #247 (line in Coconut source)

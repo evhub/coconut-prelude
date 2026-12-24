@@ -34,7 +34,12 @@ def undir[A, B](g: Gr[A, B]) -> Gr[A, B] =
 
 def _distinct[B](es: T.List[LEdge[B]]) -> T.List[LEdge[B]] =
     # (labels might not be hashable)
-    [(v, w, l) for (v, w), ls in by_nodes.items() for i, l in enumerate(ls) if l not in ls[:i]] where:
+    [
+        (v, w, l)
+        for (v, w), ls in by_nodes.items()
+        for i, l in enumerate(ls)
+        if l not in ls[:i]
+    ] where:
         by_nodes: T.Any = collectby(.[:2], es, value_func=.[2])
 
 

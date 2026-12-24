@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd9f39c71
+# __coconut_hash__ = 0xa1b1d1bc
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/tests/test_servant.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -50,7 +50,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -324,291 +324,301 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #161 (
 
 @_coconut_tco  #164 (line in Coconut source)
 def fetch(  #164 (line in Coconut source)
-    app: Application, path: str, method: str="GET", body: bytes=b"", headers: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, str])]=()  #165 (line in Coconut source)
-    ) -> SResponse:  #166 (line in Coconut source)
-    """What an application answers, without a server for it."""  #167 (line in Coconut source)
-    req = setPath(defaultRequest._replace(  #168 (line in Coconut source)
-        requestMethod=method.encode(),  #169 (line in Coconut source)
-        requestHeaders=[(mk(name.encode()), value.encode()) for name, value in headers]),  #170 (line in Coconut source)
-        path)  #171 (line in Coconut source)
-    return _coconut_tail_call_of(unIO)(runSession(srequest(SRequest(req, body)), app))  #172 (line in Coconut source)
+    app: Application,  #165 (line in Coconut source)
+    path: str,  #166 (line in Coconut source)
+    method: str="GET",  #167 (line in Coconut source)
+    body: bytes=b"",  #168 (line in Coconut source)
+    headers: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, str])]=()  #169 (line in Coconut source)
+    ) -> SResponse:  #170 (line in Coconut source)
+    """What an application answers, without a server for it."""  #171 (line in Coconut source)
+    req = setPath(defaultRequest._replace(  #172 (line in Coconut source)
+        requestMethod=method.encode(),  #173 (line in Coconut source)
+        requestHeaders=[(mk(name.encode()), value.encode()) for name, value in headers]),  #174 (line in Coconut source)
+        path)  #175 (line in Coconut source)
+    return _coconut_tail_call_of(unIO)(runSession(srequest(SRequest(req, body)), app))  #176 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fetch)  #164 (line in Coconut source)
 
 
-def said(app: Application, path: str, method: str="GET", body: bytes=b"", headers: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, str])]=()) -> (_coconut.typing.Tuple[int, bytes]):  #175 (line in Coconut source)
-    _coconut_where_res_0 = fetch(app, path, method, body, headers)  #177 (line in Coconut source)
+def said(  #179 (line in Coconut source)
+    app: Application,  #180 (line in Coconut source)
+    path: str,  #181 (line in Coconut source)
+    method: str="GET",  #182 (line in Coconut source)
+    body: bytes=b"",  #183 (line in Coconut source)
+    headers: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, str])]=()) -> (  #184 (line in Coconut source)
+    _coconut.typing.Tuple[int, bytes]):  #185 (line in Coconut source)
+    _coconut_where_res_0 = fetch(app, path, method, body, headers)  #187 (line in Coconut source)
 
 
-    return (_coconut_where_res_0.simpleStatus.statusCode, _coconut_where_res_0.simpleBody)  #176 (line in Coconut source)
+    return (_coconut_where_res_0.simpleStatus.statusCode, _coconut_where_res_0.simpleBody)  #186 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(said)  #175 (line in Coconut source)
-
-
-json = ("Content-Type", "application/json")  #180 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(said)  #179 (line in Coconut source)
 
 
-def test_routes() -> None:  #183 (line in Coconut source)
-    assert said(app, "/users") == (  #184 (line in Coconut source)
-        200, b'[{"id":1,"name":"Ada"},{"id":2,"name":"Grace"}]')  #185 (line in Coconut source)
-    assert said(app, "/users/?min=2") == (200, b'[{"id":2,"name":"Grace"}]')  #187 (line in Coconut source)
-    assert said(app, "/users/1") == (200, b'{"id":1,"name":"Ada"}')  #188 (line in Coconut source)
-    assert said(app, "/users/7") == (404, b"nobody")  #189 (line in Coconut source)
-    assert said(app, "/users", "POST", b'{"id":3,"name":"alan"}', [json,]) == (  #190 (line in Coconut source)
-        201, b'{"id":3,"name":"Alan"}')  #191 (line in Coconut source)
-    assert said(app, "/users/1", "DELETE", headers=[("X-Reason", "left"),]) == (204, b"")  #193 (line in Coconut source)
-    assert said(app, "/users/1", "DELETE")[0] == 403  #194 (line in Coconut source)
+json = ("Content-Type", "application/json")  #190 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_routes)  #183 (line in Coconut source)
+def test_routes() -> None:  #193 (line in Coconut source)
+    assert said(app, "/users") == (  #194 (line in Coconut source)
+        200, b'[{"id":1,"name":"Ada"},{"id":2,"name":"Grace"}]')  #195 (line in Coconut source)
+    assert said(app, "/users/?min=2") == (200, b'[{"id":2,"name":"Grace"}]')  #197 (line in Coconut source)
+    assert said(app, "/users/1") == (200, b'{"id":1,"name":"Ada"}')  #198 (line in Coconut source)
+    assert said(app, "/users/7") == (404, b"nobody")  #199 (line in Coconut source)
+    assert said(app, "/users", "POST", b'{"id":3,"name":"alan"}', [json,]) == (  #200 (line in Coconut source)
+        201, b'{"id":3,"name":"Alan"}')  #201 (line in Coconut source)
+    assert said(app, "/users/1", "DELETE", headers=[("X-Reason", "left"),]) == (204, b"")  #203 (line in Coconut source)
+    assert said(app, "/users/1", "DELETE")[0] == 403  #204 (line in Coconut source)
 
 
-def test_errors() -> None:  #197 (line in Coconut source)
-    assert said(app, "/")[0] == 404  #198 (line in Coconut source)
-    assert said(app, "/users/1/2")[0] == 404  #199 (line in Coconut source)
-    assert said(app, "/users/ada")[0] == 400  #200 (line in Coconut source)
-    assert said(app, "/users", "PATCH")[0] == 405  #201 (line in Coconut source)
-    assert said(app, "/users/1", "PUT")[0] == 405  #202 (line in Coconut source)
-    assert said(app, "/users?min=x") == (  #203 (line in Coconut source)
-        400,  #204 (line in Coconut source)
-        b"Error parsing query parameter min failed: could not parse: `x' (input does not start with a digit)")  #205 (line in Coconut source)
-    assert said(app, "/users", headers=[("Accept", "text/html"),])[0] == 406  #207 (line in Coconut source)
-    assert said(app, "/users", "POST", b"{}", [("Content-Type", "text/plain"),])[0] == 415  #208 (line in Coconut source)
-    assert said(app, "/users", "POST", b"{", [json,])[0] == 400  #209 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_routes)  #193 (line in Coconut source)
+
+
+def test_errors() -> None:  #207 (line in Coconut source)
+    assert said(app, "/")[0] == 404  #208 (line in Coconut source)
+    assert said(app, "/users/1/2")[0] == 404  #209 (line in Coconut source)
+    assert said(app, "/users/ada")[0] == 400  #210 (line in Coconut source)
+    assert said(app, "/users", "PATCH")[0] == 405  #211 (line in Coconut source)
+    assert said(app, "/users/1", "PUT")[0] == 405  #212 (line in Coconut source)
+    assert said(app, "/users?min=x") == (  #213 (line in Coconut source)
+        400,  #214 (line in Coconut source)
+        b"Error parsing query parameter min failed: could not parse: `x' (input does not start with a digit)")  #215 (line in Coconut source)
+    assert said(app, "/users", headers=[("Accept", "text/html"),])[0] == 406  #217 (line in Coconut source)
+    assert said(app, "/users", "POST", b"{}", [("Content-Type", "text/plain"),])[0] == 415  #218 (line in Coconut source)
+    assert said(app, "/users", "POST", b"{", [json,])[0] == 400  #219 (line in Coconut source)
 # the method is looked at before the body
-    assert said(app, "/users/1", "POST", b"{", [json,])[0] == 405  #211 (line in Coconut source)
-    assert said(app, "/users", "HEAD") == (200, b"")  #212 (line in Coconut source)
-    assert fetch(app, "/users").simpleHeaders == [  #213 (line in Coconut source)
-        (mk(b"Content-Type"), b"application/json;charset=utf-8"),]  #214 (line in Coconut source)
+    assert said(app, "/users/1", "POST", b"{", [json,])[0] == 405  #221 (line in Coconut source)
+    assert said(app, "/users", "HEAD") == (200, b"")  #222 (line in Coconut source)
+    assert fetch(app, "/users").simpleHeaders == [  #223 (line in Coconut source)
+        (mk(b"Content-Type"), b"application/json;charset=utf-8"),]  #224 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_errors)  #197 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_errors)  #207 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #218 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #228 (line in Coconut source)
 
-@_coconut_tco  #218 (line in Coconut source)
-def handling(x: _coconut_typevar_A_0) -> Handler[_coconut_typevar_A_0]:  #218 (line in Coconut source)
-    return _coconut_tail_call_of(return_)(x)  #218 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(handling)  #218 (line in Coconut source)
+@_coconut_tco  #228 (line in Coconut source)
+def handling(x: _coconut_typevar_A_0) -> Handler[_coconut_typevar_A_0]:  #228 (line in Coconut source)
+    return _coconut_tail_call_of(return_)(x)  #228 (line in Coconut source)
 
 
-def test_request_parts() -> None:  #221 (line in Coconut source)
-    parts = (  #222 (line in Coconut source)
-        "all" / CaptureAll("xs", int) / Get([JSON,], T.List[int])  #223 (line in Coconut source)
-        | "params" / QueryParams("x", int) / Get([JSON,], T.List[int])  #224 (line in Coconut source)
-        | "flag" / QueryFlag("on") / Get([JSON,], bool)  #225 (line in Coconut source)
-        | "query" / QueryString() / Get([PlainText,], str)  #226 (line in Coconut source)
-        | "required" / QueryParam_([Required,], "x", int) / Get([JSON,], int)  #227 (line in Coconut source)
-        | "lenient" / QueryParam_([Optional, Lenient], "x", int) / Get([JSON,], bool)  #228 (line in Coconut source)
-        | "lenient" / Capture_([Lenient,], "x", int) / Get([JSON,], bool)  #229 (line in Coconut source)
-        | "header" / Header_([Required,], "X-Num", int) / Get([JSON,], int)  #230 (line in Coconut source)
-        | "body" / ReqBody_([Lenient,], [JSON, FormUrlEncoded], User) / Post(  #231 (line in Coconut source)
-            [PlainText,], str)  #232 (line in Coconut source)
-        | "about" / Summary("What it is") / Description("...") / HttpVersion() / IsSecure() / RemoteHost() / Get(  #234 (line in Coconut source)
-            [PlainText,], str)  #235 (line in Coconut source)
-        | "host" / Host("a.com") / Get([PlainText,], str))  #237 (line in Coconut source)
-    app = serve(parts, (  #239 (line in Coconut source)
-        lambda xs: handling(list(xs)),  #240 (line in Coconut source)
-        lambda xs: handling(list(xs)),  #241 (line in Coconut source)
-        handling,  #242 (line in Coconut source)
-        lambda query: handling(repr(query)),  #243 (line in Coconut source)
-        handling,  #244 (line in Coconut source)
-        lambda x: handling(  #245 (line in Coconut source)
-            x == Just(Left("could not parse: `a' (input does not start with a digit)"))),  #246 (line in Coconut source)
-        lambda x: handling((isinstance)(x, Left)),  #248 (line in Coconut source)
-        handling,  #249 (line in Coconut source)
-        lambda user: handling(user.x.name if (isinstance)(user, Right) else "bad"),  #250 (line in Coconut source)
-        lambda version, secure, host: handling(f"{version.httpMajor} {secure}"),  #251 (line in Coconut source)
-        lambda: handling("a")))  #252 (line in Coconut source)
-    assert said(app, "/all/1/2/3") == (200, b"[1,2,3]")  #254 (line in Coconut source)
-    assert said(app, "/all") == (200, b"[]")  #255 (line in Coconut source)
-    assert said(app, "/all/1/b")[0] == 400  #256 (line in Coconut source)
-    assert said(app, "/params?x=1&x[]=2") == (200, b"[1,2]")  #257 (line in Coconut source)
-    assert said(app, "/params?x=1&x=b")[0] == 400  #258 (line in Coconut source)
-    assert [said(app, "/flag" + q)[1] for q in ("", "?on", "?on=true", "?on=0")] == [  #259 (line in Coconut source)
-        b"false", b"true", b"true", b"false"]  #260 (line in Coconut source)
-    assert said(app, "/query?a=1&b")[1] == b"[(b'a', Just(x=b'1')), (b'b', Nothing())]"  #262 (line in Coconut source)
-    assert said(app, "/required?x=3") == (200, b"3")  #263 (line in Coconut source)
-    assert said(app, "/required") == (400, b"Query parameter x is required")  #264 (line in Coconut source)
-    assert said(app, "/lenient?x=a") == (200, b"true")  #265 (line in Coconut source)
-    assert said(app, "/lenient/a") == (200, b"true")  #266 (line in Coconut source)
-    assert said(app, "/header", headers=[("X-Num", "4"),]) == (200, b"4")  #267 (line in Coconut source)
-    assert (  #268 (line in Coconut source)
-        said(app, "/header", headers=[("X-Num", "b"),])[1]  #269 (line in Coconut source)
-        == b"Error parsing header X-Num failed: could not parse: `b' (input does not start with a digit)")  #270 (line in Coconut source)
-    assert said(app, "/header") == (400, b"Header X-Num is required")  #272 (line in Coconut source)
-    assert said(app, "/body", "POST", b"id=1&name=Ada", [("Content-Type", "application/x-www-form-urlencoded"),]) == (  #273 (line in Coconut source)
-        200, b"Ada")  #274 (line in Coconut source)
-    assert said(app, "/body", "POST", b"nope", [json,]) == (200, b"bad")  #276 (line in Coconut source)
-    assert said(app, "/about") == (200, b"1 False")  #277 (line in Coconut source)
-    assert said(app, "/host")[0] == 400  #278 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(handling)  #228 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_request_parts)  #221 (line in Coconut source)
+def test_request_parts() -> None:  #231 (line in Coconut source)
+    parts = (  #232 (line in Coconut source)
+        "all" / CaptureAll("xs", int) / Get([JSON,], T.List[int])  #233 (line in Coconut source)
+        | "params" / QueryParams("x", int) / Get([JSON,], T.List[int])  #234 (line in Coconut source)
+        | "flag" / QueryFlag("on") / Get([JSON,], bool)  #235 (line in Coconut source)
+        | "query" / QueryString() / Get([PlainText,], str)  #236 (line in Coconut source)
+        | "required" / QueryParam_([Required,], "x", int) / Get([JSON,], int)  #237 (line in Coconut source)
+        | "lenient" / QueryParam_([Optional, Lenient], "x", int) / Get([JSON,], bool)  #238 (line in Coconut source)
+        | "lenient" / Capture_([Lenient,], "x", int) / Get([JSON,], bool)  #239 (line in Coconut source)
+        | "header" / Header_([Required,], "X-Num", int) / Get([JSON,], int)  #240 (line in Coconut source)
+        | "body" / ReqBody_([Lenient,], [JSON, FormUrlEncoded], User) / Post(  #241 (line in Coconut source)
+            [PlainText,], str)  #242 (line in Coconut source)
+        | "about" / Summary("What it is") / Description("...") / HttpVersion() / IsSecure() / RemoteHost() / Get(  #244 (line in Coconut source)
+            [PlainText,], str)  #245 (line in Coconut source)
+        | "host" / Host("a.com") / Get([PlainText,], str))  #247 (line in Coconut source)
+    app = serve(parts, (  #249 (line in Coconut source)
+        lambda xs: handling(list(xs)),  #250 (line in Coconut source)
+        lambda xs: handling(list(xs)),  #251 (line in Coconut source)
+        handling,  #252 (line in Coconut source)
+        lambda query: handling(repr(query)),  #253 (line in Coconut source)
+        handling,  #254 (line in Coconut source)
+        lambda x: handling(  #255 (line in Coconut source)
+            x == Just(Left("could not parse: `a' (input does not start with a digit)"))),  #256 (line in Coconut source)
+        lambda x: handling((isinstance)(x, Left)),  #258 (line in Coconut source)
+        handling,  #259 (line in Coconut source)
+        lambda user: handling(user.x.name if (isinstance)(user, Right) else "bad"),  #260 (line in Coconut source)
+        lambda version, secure, host: handling(f"{version.httpMajor} {secure}"),  #261 (line in Coconut source)
+        lambda: handling("a")))  #262 (line in Coconut source)
+    assert said(app, "/all/1/2/3") == (200, b"[1,2,3]")  #264 (line in Coconut source)
+    assert said(app, "/all") == (200, b"[]")  #265 (line in Coconut source)
+    assert said(app, "/all/1/b")[0] == 400  #266 (line in Coconut source)
+    assert said(app, "/params?x=1&x[]=2") == (200, b"[1,2]")  #267 (line in Coconut source)
+    assert said(app, "/params?x=1&x=b")[0] == 400  #268 (line in Coconut source)
+    assert [said(app, "/flag" + q)[1] for q in ("", "?on", "?on=true", "?on=0")] == [  #269 (line in Coconut source)
+        b"false", b"true", b"true", b"false"]  #270 (line in Coconut source)
+    assert said(app, "/query?a=1&b")[1] == b"[(b'a', Just(x=b'1')), (b'b', Nothing())]"  #272 (line in Coconut source)
+    assert said(app, "/required?x=3") == (200, b"3")  #273 (line in Coconut source)
+    assert said(app, "/required") == (400, b"Query parameter x is required")  #274 (line in Coconut source)
+    assert said(app, "/lenient?x=a") == (200, b"true")  #275 (line in Coconut source)
+    assert said(app, "/lenient/a") == (200, b"true")  #276 (line in Coconut source)
+    assert said(app, "/header", headers=[("X-Num", "4"),]) == (200, b"4")  #277 (line in Coconut source)
+    assert (  #278 (line in Coconut source)
+        said(app, "/header", headers=[("X-Num", "b"),])[1]  #279 (line in Coconut source)
+        == b"Error parsing header X-Num failed: could not parse: `b' (input does not start with a digit)")  #280 (line in Coconut source)
+    assert said(app, "/header") == (400, b"Header X-Num is required")  #282 (line in Coconut source)
+    assert said(app, "/body", "POST", b"id=1&name=Ada", [("Content-Type", "application/x-www-form-urlencoded"),]) == (  #283 (line in Coconut source)
+        200, b"Ada")  #284 (line in Coconut source)
+    assert said(app, "/body", "POST", b"nope", [json,]) == (200, b"bad")  #286 (line in Coconut source)
+    assert said(app, "/about") == (200, b"1 False")  #287 (line in Coconut source)
+    assert said(app, "/host")[0] == 400  #288 (line in Coconut source)
 
 
-def test_response_headers() -> None:  #281 (line in Coconut source)
-    counted = (  #282 (line in Coconut source)
-        "n"  #283 (line in Coconut source)
-        / Capture("n", int)  #284 (line in Coconut source)
-        / Get([JSON,], WithHeaders([Header("X-Total", int), Header("X-Next", str)], int)))  #285 (line in Coconut source)
-    app = serve(counted, lambda n: handling(addHeader(n * 2, noHeader(n))))  #287 (line in Coconut source)
-    res = fetch(app, "/n/4")  #288 (line in Coconut source)
-    assert (res.simpleBody, dict(res.simpleHeaders)[mk(b"x-total")]) == (b"4", b"8")  #289 (line in Coconut source)
-    assert mk(b"x-next") not in dict(res.simpleHeaders)  #290 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_request_parts)  #231 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_response_headers)  #281 (line in Coconut source)
+def test_response_headers() -> None:  #291 (line in Coconut source)
+    counted = (  #292 (line in Coconut source)
+        "n"  #293 (line in Coconut source)
+        / Capture("n", int)  #294 (line in Coconut source)
+        / Get([JSON,], WithHeaders([Header("X-Total", int), Header("X-Next", str)], int)))  #295 (line in Coconut source)
+    app = serve(counted, lambda n: handling(addHeader(n * 2, noHeader(n))))  #297 (line in Coconut source)
+    res = fetch(app, "/n/4")  #298 (line in Coconut source)
+    assert (res.simpleBody, dict(res.simpleHeaders)[mk(b"x-total")]) == (b"4", b"8")  #299 (line in Coconut source)
+    assert mk(b"x-next") not in dict(res.simpleHeaders)  #300 (line in Coconut source)
 
 
-def test_auth() -> None:  #293 (line in Coconut source)
-    @_coconut_tco  #294 (line in Coconut source)
-    def check(login: BasicAuthData) -> IO[BasicAuthResult[User]]:  #294 (line in Coconut source)
-        return _coconut_tail_call_of(IO)(lambda: (  #294 (line in Coconut source)
-            NoSuchUser() if login.basicAuthUsername != b"ada"  #295 (line in Coconut source)
-            else Authorized(ada) if login.basicAuthPassword == b"pw" else Unauthorized()))  #296 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, lambda: {"BasicAuthData": lambda: BasicAuthData, "IO": lambda: IO, "BasicAuthResult": lambda: BasicAuthResult, "User": lambda: User})  #294 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_response_headers)  #291 (line in Coconut source)
 
 
-    secret = (  #299 (line in Coconut source)
-        "secret" / BasicAuth("here", User) / Get([PlainText,], str)  #300 (line in Coconut source)
-        | "token" / AuthProtect("token", User) / Get([PlainText,], str)  #301 (line in Coconut source)
-        | "inner" / WithNamedContext("strict") / BasicAuth("there", User) / Get(  #302 (line in Coconut source)
-            [PlainText,], str))  #303 (line in Coconut source)
-    byToken = AuthHandler(  #306 (line in Coconut source)
-        lambda req: handling(grace) if dict(req.requestHeaders).get(  #307 (line in Coconut source)
-            mk(b"token")  #308 (line in Coconut source)
-        ) == b"t" else throwError(err403))  #309 (line in Coconut source)
-    app = serveWithContext(  #311 (line in Coconut source)
-        secret, [  #312 (line in Coconut source)
-            BasicAuthCheck(check),  #314 (line in Coconut source)
-            byToken,  #315 (line in Coconut source)
-            NamedContext("strict", [BasicAuthCheck(const(IO.__pure__(Unauthorized()))),])], (  #316 (line in Coconut source)
-            lambda user: handling(user.name),  #319 (line in Coconut source)
-            lambda user: handling(user.name),  #320 (line in Coconut source)
-            lambda user: handling(user.name)))  #321 (line in Coconut source)
-    right = ("Authorization", "Basic YWRhOnB3")  #324 (line in Coconut source)
-    wrong = ("Authorization", "Basic YWRhOng=")  #325 (line in Coconut source)
-    assert said(app, "/secret", headers=[right,]) == (200, b"Ada")  #326 (line in Coconut source)
-    assert said(app, "/secret", headers=[wrong,])[0] == 403  #327 (line in Coconut source)
-    asked = fetch(app, "/secret")  #328 (line in Coconut source)
-    assert (asked.simpleStatus.statusCode, dict(asked.simpleHeaders)[mk(b"WWW-Authenticate")]) == (  #329 (line in Coconut source)
-        401, b'Basic realm="here"')  #330 (line in Coconut source)
-    assert said(app, "/token", headers=[("token", "t"),]) == (200, b"Grace")  #332 (line in Coconut source)
-    assert said(app, "/token")[0] == 403  #333 (line in Coconut source)
-    assert said(app, "/inner", headers=[right,])[0] == 403  #334 (line in Coconut source)
-    missing = raised(lambda: serveWithContext(secret, [], (error, error, error)))  #335 (line in Coconut source)
-    assert type(missing) is LookupError and "BasicAuthCheck" in str(missing)  #336 (line in Coconut source)
+def test_auth() -> None:  #303 (line in Coconut source)
+    @_coconut_tco  #304 (line in Coconut source)
+    def check(login: BasicAuthData) -> IO[BasicAuthResult[User]]:  #304 (line in Coconut source)
+        return _coconut_tail_call_of(IO)(lambda: (  #304 (line in Coconut source)
+            NoSuchUser() if login.basicAuthUsername != b"ada"  #305 (line in Coconut source)
+            else Authorized(ada) if login.basicAuthPassword == b"pw" else Unauthorized()))  #306 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, lambda: {"BasicAuthData": lambda: BasicAuthData, "IO": lambda: IO, "BasicAuthResult": lambda: BasicAuthResult, "User": lambda: User})  #304 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_auth)  #293 (line in Coconut source)
+    secret = (  #309 (line in Coconut source)
+        "secret" / BasicAuth("here", User) / Get([PlainText,], str)  #310 (line in Coconut source)
+        | "token" / AuthProtect("token", User) / Get([PlainText,], str)  #311 (line in Coconut source)
+        | "inner" / WithNamedContext("strict") / BasicAuth("there", User) / Get(  #312 (line in Coconut source)
+            [PlainText,], str))  #313 (line in Coconut source)
+    byToken = AuthHandler(  #316 (line in Coconut source)
+        lambda req: handling(grace) if dict(req.requestHeaders).get(  #317 (line in Coconut source)
+            mk(b"token")  #318 (line in Coconut source)
+        ) == b"t" else throwError(err403))  #319 (line in Coconut source)
+    app = serveWithContext(  #321 (line in Coconut source)
+        secret, [  #322 (line in Coconut source)
+            BasicAuthCheck(check),  #324 (line in Coconut source)
+            byToken,  #325 (line in Coconut source)
+            NamedContext("strict", [BasicAuthCheck(const(IO.__pure__(Unauthorized()))),])], (  #326 (line in Coconut source)
+            lambda user: handling(user.name),  #329 (line in Coconut source)
+            lambda user: handling(user.name),  #330 (line in Coconut source)
+            lambda user: handling(user.name)))  #331 (line in Coconut source)
+    right = ("Authorization", "Basic YWRhOnB3")  #334 (line in Coconut source)
+    wrong = ("Authorization", "Basic YWRhOng=")  #335 (line in Coconut source)
+    assert said(app, "/secret", headers=[right,]) == (200, b"Ada")  #336 (line in Coconut source)
+    assert said(app, "/secret", headers=[wrong,])[0] == 403  #337 (line in Coconut source)
+    asked = fetch(app, "/secret")  #338 (line in Coconut source)
+    assert (asked.simpleStatus.statusCode, dict(asked.simpleHeaders)[mk(b"WWW-Authenticate")]) == (  #339 (line in Coconut source)
+        401, b'Basic realm="here"')  #340 (line in Coconut source)
+    assert said(app, "/token", headers=[("token", "t"),]) == (200, b"Grace")  #342 (line in Coconut source)
+    assert said(app, "/token")[0] == 403  #343 (line in Coconut source)
+    assert said(app, "/inner", headers=[right,])[0] == 403  #344 (line in Coconut source)
+    missing = raised(lambda: serveWithContext(secret, [], (error, error, error)))  #345 (line in Coconut source)
+    assert type(missing) is LookupError and "BasicAuthCheck" in str(missing)  #346 (line in Coconut source)
 
 
-def error(_: T.Any) -> T.Any:  #339 (line in Coconut source)
-    raise AssertionError  #340 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_auth)  #303 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(error)  #339 (line in Coconut source)
+def error(_: T.Any) -> T.Any:  #349 (line in Coconut source)
+    raise AssertionError  #350 (line in Coconut source)
 
 
-def test_context() -> None:  #343 (line in Coconut source)
-    log = unIO(newIORef([]))  #344 (line in Coconut source)
-    opened = mkAcquire(IO.__pure__("db"), lambda x: modifyIORef(log, lambda xs: [*xs, x]))  #345 (line in Coconut source)
-    api = "db" / WithResource(str) / QueryParam("fail", bool) / Get([PlainText,], str)  #346 (line in Coconut source)
-    app = serveWithContext(api, [  #347 (line in Coconut source)
-        Resource(str, opened),  #348 (line in Coconut source)
-        ErrorFormatters(  #349 (line in Coconut source)
-            urlParseErrorFormatter=lambda _, _req, message: err400._replace(  #350 (line in Coconut source)
-                errBody=b"custom"))]  #351 (line in Coconut source)
-        , lambda db, fail: throwError(err404) if fail == Just(True) else handling(db + "!"))  #354 (line in Coconut source)
-    assert said(app, "/db") == (200, b"db!")  #355 (line in Coconut source)
-    assert said(app, "/db?fail=true")[0] == 404  #356 (line in Coconut source)
-    assert said(app, "/db?fail=x") == (400, b"custom")  #357 (line in Coconut source)
-    assert unIO(readIORef(log)) == ["db",] * 3  #358 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(error)  #349 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_context)  #343 (line in Coconut source)
+def test_context() -> None:  #353 (line in Coconut source)
+    log = unIO(newIORef([]))  #354 (line in Coconut source)
+    opened = mkAcquire(IO.__pure__("db"), lambda x: modifyIORef(log, lambda xs: [*xs, x]))  #355 (line in Coconut source)
+    api = "db" / WithResource(str) / QueryParam("fail", bool) / Get([PlainText,], str)  #356 (line in Coconut source)
+    app = serveWithContext(api, [  #357 (line in Coconut source)
+        Resource(str, opened),  #358 (line in Coconut source)
+        ErrorFormatters(  #359 (line in Coconut source)
+            urlParseErrorFormatter=lambda _, _req, message: err400._replace(  #360 (line in Coconut source)
+                errBody=b"custom"))]  #361 (line in Coconut source)
+        , lambda db, fail: throwError(err404) if fail == Just(True) else handling(db + "!"))  #364 (line in Coconut source)
+    assert said(app, "/db") == (200, b"db!")  #365 (line in Coconut source)
+    assert said(app, "/db?fail=true")[0] == 404  #366 (line in Coconut source)
+    assert said(app, "/db?fail=x") == (400, b"custom")  #367 (line in Coconut source)
+    assert unIO(readIORef(log)) == ["db",] * 3  #368 (line in Coconut source)
 
 
-def test_raw_and_nested() -> None:  #361 (line in Coconut source)
-    raw: Application = lambda req, respond: respond(  #362 (line in Coconut source)
-        responseLBS(status200, [], "/".join(req.pathInfo).encode()))  #363 (line in Coconut source)
-    inner = Get([JSON,], int) | "next" / Get([JSON,], int)  #365 (line in Coconut source)
-    api = "n" / Capture("n", int) / inner | "files" / Raw() | "none" / EmptyAPI()  #366 (line in Coconut source)
-    app = serve(api, (lambda n: (lambda: handling(n), lambda: handling(n + 1)), raw, emptyServer))  #367 (line in Coconut source)
-    assert [said(app, path) for path in ("/n/3", "/n/3/next", "/files/a/b", "/none")] == [  #368 (line in Coconut source)
-        (200, b"3"), (200, b"4"), (200, b"a/b"), (404, b"")]  #369 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_context)  #353 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_raw_and_nested)  #361 (line in Coconut source)
+def test_raw_and_nested() -> None:  #371 (line in Coconut source)
+    raw: Application = lambda req, respond: respond(  #372 (line in Coconut source)
+        responseLBS(status200, [], "/".join(req.pathInfo).encode()))  #373 (line in Coconut source)
+    inner = Get([JSON,], int) | "next" / Get([JSON,], int)  #375 (line in Coconut source)
+    api = "n" / Capture("n", int) / inner | "files" / Raw() | "none" / EmptyAPI()  #376 (line in Coconut source)
+    app = serve(api, (lambda n: (lambda: handling(n), lambda: handling(n + 1)), raw, emptyServer))  #377 (line in Coconut source)
+    assert [said(app, path) for path in ("/n/3", "/n/3/next", "/files/a/b", "/none")] == [  #378 (line in Coconut source)
+        (200, b"3"), (200, b"4"), (200, b"a/b"), (404, b"")]  #379 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #373 (line in Coconut source)
-if TYPE_CHECKING:  #373 (line in Coconut source)
-    App = _coconut.TypeAliasType("App", 'ReaderT[int, T.Any, _coconut_typevar_A_1]', type_params=(_coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #373 (line in Coconut source)
-else:  #373 (line in Coconut source)
-    App = _coconut_type_alias('App', 'ReaderT[int, T.Any, _coconut_typevar_A_1]', _coconut.globals(), None, None, (_coconut_typevar_A_1,))  #373 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_raw_and_nested)  #371 (line in Coconut source)
 
 
-
-def test_hoist() -> None:  #376 (line in Coconut source)
-    @_coconut_tco  #377 (line in Coconut source)
-    def scaled(n: int) -> App[int]:  #377 (line in Coconut source)
-        return _coconut_tail_call_of(asks)(_coconut_partial((_coconut.operator.mul), n))  #377 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaled, None, lambda: {"int": lambda: int, "App": lambda: App})  #377 (line in Coconut source)
-
-
-    api = "x" / Capture("n", int) / Get([JSON,], int) | Get([JSON,], int)  #379 (line in Coconut source)
-    app = serve(api, hoistServer(api, lambda m: runReaderT(m, 10), (scaled, lambda: scaled(1))))  #380 (line in Coconut source)
-    assert (said(app, "/x/4"), said(app, "/")) == ((200, b"40"), (200, b"10"))  #381 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_hoist)  #376 (line in Coconut source)
-
-
-class People():  #384 (line in Coconut source)
-    """The routes of a service, by name."""  #385 (line in Coconut source)
-    every = Get([JSON,], Users)  #386 (line in Coconut source)
-    one = Capture("id", int) / Get([JSON,], User)  #387 (line in Coconut source)
-
-
-class handlers():  #390 (line in Coconut source)
-    """What does them."""  #391 (line in Coconut source)
-
-    @staticmethod  #393 (line in Coconut source)
-    @_coconut_tco  #394 (line in Coconut source)
-    def every() -> Handler[Users]:  #394 (line in Coconut source)
-        return _coconut_tail_call_of(handling)([ada, grace])  #394 (line in Coconut source)
-
-
-    @staticmethod  #396 (line in Coconut source)
-    @_coconut_tco  #397 (line in Coconut source)
-    def one(uid: int) -> Handler[User]:  #397 (line in Coconut source)
-        return _coconut_tail_call_of(found)(uid)  #397 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #383 (line in Coconut source)
+if TYPE_CHECKING:  #383 (line in Coconut source)
+    App = _coconut.TypeAliasType("App", 'ReaderT[int, T.Any, _coconut_typevar_A_1]', type_params=(_coconut_typevar_A_1,))  # type: _coconut.typing.TypeAlias  #383 (line in Coconut source)
+else:  #383 (line in Coconut source)
+    App = _coconut_type_alias('App', 'ReaderT[int, T.Any, _coconut_typevar_A_1]', _coconut.globals(), None, None, (_coconut_typevar_A_1,))  #383 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #397 (line in Coconut source)
+def test_hoist() -> None:  #386 (line in Coconut source)
+    @_coconut_tco  #387 (line in Coconut source)
+    def scaled(n: int) -> App[int]:  #387 (line in Coconut source)
+        return _coconut_tail_call_of(asks)(_coconut_partial((_coconut.operator.mul), n))  #387 (line in Coconut source)
 
-named = "people" / NamedRoutes(People)  #400 (line in Coconut source)
-
-
-def test_named_routes() -> None:  #403 (line in Coconut source)
-    app = serve(named, handlers)  #404 (line in Coconut source)
-    assert said(app, "/people/2") == (200, b'{"id":2,"name":"Grace"}')  #405 (line in Coconut source)
-    assert said(app, "/people")[1].count(b"id") == 2  #406 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaled, None, lambda: {"int": lambda: int, "App": lambda: App})  #387 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_named_routes)  #403 (line in Coconut source)
+    api = "x" / Capture("n", int) / Get([JSON,], int) | Get([JSON,], int)  #389 (line in Coconut source)
+    app = serve(api, hoistServer(api, lambda m: runReaderT(m, 10), (scaled, lambda: scaled(1))))  #390 (line in Coconut source)
+    assert (said(app, "/x/4"), said(app, "/")) == ((200, b"40"), (200, b"10"))  #391 (line in Coconut source)
 
 
-def test_layout() -> None:  #409 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_hoist)  #386 (line in Coconut source)
+
+
+class People():  #394 (line in Coconut source)
+    """The routes of a service, by name."""  #395 (line in Coconut source)
+    every = Get([JSON,], Users)  #396 (line in Coconut source)
+    one = Capture("id", int) / Get([JSON,], User)  #397 (line in Coconut source)
+
+
+class handlers():  #400 (line in Coconut source)
+    """What does them."""  #401 (line in Coconut source)
+
+    @staticmethod  #403 (line in Coconut source)
+    @_coconut_tco  #404 (line in Coconut source)
+    def every() -> Handler[Users]:  #404 (line in Coconut source)
+        return _coconut_tail_call_of(handling)([ada, grace])  #404 (line in Coconut source)
+
+
+    @staticmethod  #406 (line in Coconut source)
+    @_coconut_tco  #407 (line in Coconut source)
+    def one(uid: int) -> Handler[User]:  #407 (line in Coconut source)
+        return _coconut_tail_call_of(found)(uid)  #407 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #407 (line in Coconut source)
+
+named = "people" / NamedRoutes(People)  #410 (line in Coconut source)
+
+
+def test_named_routes() -> None:  #413 (line in Coconut source)
+    app = serve(named, handlers)  #414 (line in Coconut source)
+    assert said(app, "/people/2") == (200, b'{"id":2,"name":"Grace"}')  #415 (line in Coconut source)
+    assert said(app, "/people")[1].count(b"id") == 2  #416 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_named_routes)  #413 (line in Coconut source)
+
+
+def test_layout() -> None:  #419 (line in Coconut source)
     assert layout(getUser | addUser | "a/b" / Raw() | "a" / CaptureAll("xs", str) / Get([JSON,], int)) == """/
 ├─ a/
 │  ├─ b/
@@ -621,365 +631,365 @@ def test_layout() -> None:  #409 (line in Coconut source)
    │  └─•
    ┆
    └─•
-"""  #422 (line in Coconut source)
+"""  #432 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_layout)  #409 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_layout)  #419 (line in Coconut source)
 
 
-def test_links() -> None:  #425 (line in Coconut source)
-    assert toUrlPiece(safeLink(api, getUser)(3)) == "users/3"  #426 (line in Coconut source)
-    assert toUrlPiece(safeLink(api, getUsers)(Just(2))) == "users?min=2"  #427 (line in Coconut source)
-    assert toUrlPiece(safeLink(api, getUsers)(nothing)) == "users"  #428 (line in Coconut source)
-    assert type(raised(lambda: safeLink(api, "users" / Get([JSON,], int)))) is ValueError  #429 (line in Coconut source)
-    mixed = (  #430 (line in Coconut source)
-        "a b" / CaptureAll("xs", str) / QueryFlag("f") / QueryParams(  #431 (line in Coconut source)
-            "q", str  #432 (line in Coconut source)
-        ) / Fragment(int) / Get([JSON,], int)  #433 (line in Coconut source)
-        | "z" / Get([JSON,], int))  #434 (line in Coconut source)
-    first, second = allLinks(mixed)  #436 (line in Coconut source)
-    assert (  #437 (line in Coconut source)
-        toUrlPiece((first(["x/y", "z"], True, ["1", "&"], 7)))  #438 (line in Coconut source)
-        == "a%20b/x%2Fy/z?f&q[]=1&q[]=%26#7")  #439 (line in Coconut source)
-    assert toUrlPiece(second) == "z"  #441 (line in Coconut source)
-    assert toUrlPiece(allLinks(named).one(4)) == "people/4"  #442 (line in Coconut source)
+def test_links() -> None:  #435 (line in Coconut source)
+    assert toUrlPiece(safeLink(api, getUser)(3)) == "users/3"  #436 (line in Coconut source)
+    assert toUrlPiece(safeLink(api, getUsers)(Just(2))) == "users?min=2"  #437 (line in Coconut source)
+    assert toUrlPiece(safeLink(api, getUsers)(nothing)) == "users"  #438 (line in Coconut source)
+    assert type(raised(lambda: safeLink(api, "users" / Get([JSON,], int)))) is ValueError  #439 (line in Coconut source)
+    mixed = (  #440 (line in Coconut source)
+        "a b" / CaptureAll("xs", str) / QueryFlag("f") / QueryParams(  #441 (line in Coconut source)
+            "q", str  #442 (line in Coconut source)
+        ) / Fragment(int) / Get([JSON,], int)  #443 (line in Coconut source)
+        | "z" / Get([JSON,], int))  #444 (line in Coconut source)
+    first, second = allLinks(mixed)  #446 (line in Coconut source)
+    assert (  #447 (line in Coconut source)
+        toUrlPiece((first(["x/y", "z"], True, ["1", "&"], 7)))  #448 (line in Coconut source)
+        == "a%20b/x%2Fy/z?f&q[]=1&q[]=%26#7")  #449 (line in Coconut source)
+    assert toUrlPiece(second) == "z"  #451 (line in Coconut source)
+    assert toUrlPiece(allLinks(named).one(4)) == "people/4"  #452 (line in Coconut source)
 
 
 # Clients:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_links)  #425 (line in Coconut source)
-
-
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #448 (line in Coconut source)
-
-@_coconut_tco  #448 (line in Coconut source)
-def running(app: Application, use: _coconut.typing.Callable[[ClientEnv], IO[_coconut_typevar_A_2]]) -> _coconut_typevar_A_2:  #448 (line in Coconut source)
-    """Does something with a server that's running, on a real connection."""  #449 (line in Coconut source)
-    manager = unIO(newManager(defaultManagerSettings))  #450 (line in Coconut source)
-    return _coconut_tail_call_of(unIO)(withApplication(  #451 (line in Coconut source)
-        IO.__pure__(app),  #452 (line in Coconut source)
-        lambda port: use(mkClientEnv(manager, BaseUrl(Http(), "127.0.0.1", port)))))  #453 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(running)  #448 (line in Coconut source)
-
-
-def test_client() -> None:  #457 (line in Coconut source)
-    askUsers, askUser, askAdd, askRemove = client(api)  #458 (line in Coconut source)
-
-    @do  #460 (line in Coconut source)
-    async def session() -> ClientM[(_coconut.typing.Tuple[Users, User, User])]:  #461 (line in Coconut source)
-        some = await askUsers(Just(2))  #462 (line in Coconut source)
-        one = await askUser(some[0].id)  #463 (line in Coconut source)
-        new = await askAdd(one._replace(name="alan"))  #464 (line in Coconut source)
-        await askRemove(1, Just("left"))  #465 (line in Coconut source)
-        return return_((some, one, new))  #466 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(session, None, lambda: {"ClientM": lambda: ClientM, "_coconut": lambda: _coconut, "Users": lambda: Users, "User": lambda: User})  #460 (line in Coconut source)
-
-
-    assert running(app, lambda env: runClientM(session(), env)) == Right(  #468 (line in Coconut source)
-        ([grace,], grace, User(2, "Alan")))  #469 (line in Coconut source)
-    failed = running(app, lambda env: runClientM(askUser(9), env))  #471 (line in Coconut source)
-    _coconut_case_match_to_0 = failed  #472 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #473 (line in Coconut source)
-    if TYPE_CHECKING:  #473 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #473 (line in Coconut source)
-        _coconut_match_set_name_req = _coconut_sentinel  #473 (line in Coconut source)
-        _coconut_match_set_name_res = _coconut_sentinel  #473 (line in Coconut source)
-        req = _coconut_sentinel  #473 (line in Coconut source)
-        res = _coconut_sentinel  #473 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Left):  #473 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #473 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #473 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_temp_0[0]  #473 (line in Coconut source)
-            if _coconut.isinstance(_coconut_match_temp_1, FailureResponse):  #473 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, FailureResponse, 'FailureResponse', 2)  # type: _coconut_matched_fields  #473 (line in Coconut source)
-                if _coconut_match_temp_2 is not None:  #473 (line in Coconut source)
-                    _coconut_match_set_name_req = _coconut_match_temp_2[0]  #473 (line in Coconut source)
-                    _coconut_match_set_name_res = _coconut_match_temp_2[1]  #473 (line in Coconut source)
-                    _coconut_case_match_check_0 = True  #473 (line in Coconut source)
-    if _coconut_case_match_check_0:  #473 (line in Coconut source)
-        req = _coconut_match_set_name_req  #473 (line in Coconut source)
-        res = _coconut_match_set_name_res  #473 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #473 (line in Coconut source)
-        if TYPE_CHECKING:  #473 (line in Coconut source)
-            try: assert _coconut.isinstance(failed, Left)  #473 (line in Coconut source)
-            finally: pass  #473 (line in Coconut source)
-        assert (req.requestPath, res.responseStatusCode.statusCode, res.responseBody) == (  #474 (line in Coconut source)
-            b"/users/9", 404, b"nobody")  #475 (line in Coconut source)
-    else:  #477 (line in Coconut source)
-        if TYPE_CHECKING:  #477 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #477 (line in Coconut source)
-        other = _coconut_case_match_to_0  #477 (line in Coconut source)
-        raise AssertionError(other)  #478 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_client)  #457 (line in Coconut source)
-
-
-def test_client_errors() -> None:  #481 (line in Coconut source)
-    wrong = "users" / Get([JSON,], int) | "users" / Get([PlainText,], str)  #482 (line in Coconut source)
-    asNumber, asText = client(wrong)  #483 (line in Coconut source)
-    assert (isinstance)(running(app, lambda env: runClientM(asNumber(), env)).x, DecodeFailure)  #484 (line in Coconut source)
-    assert (isinstance)(running(app, lambda env: runClientM(asText(), env)).x, FailureResponse)  #485 (line in Coconut source)
-    plain = "users" / Get([JSON,], str)  #486 (line in Coconut source)
-    html = serve("users" / Get([PlainText,], str), lambda: handling("hi"))  #487 (line in Coconut source)
-    lying: Application = lambda req, respond: respond(  #488 (line in Coconut source)
-        responseLBS(status200, [(mk(b"Content-Type"), b"text/html"),], b"hi"))  #489 (line in Coconut source)
-    assert (  #491 (line in Coconut source)
-        (isinstance)(  #493 (line in Coconut source)
-        running(lying, lambda env: runClientM(client(plain)(), env)).x,  #492 (line in Coconut source)
-        UnsupportedContentType))  #493 (line in Coconut source)
-    assert (  #495 (line in Coconut source)
-        (isinstance)(  #497 (line in Coconut source)
-        running(html, lambda env: runClientM(client(plain)(), env)).x,  #496 (line in Coconut source)
-        FailureResponse))  #497 (line in Coconut source)
-    manager = unIO(newManager(defaultManagerSettings))  #499 (line in Coconut source)
-    nowhere = mkClientEnv(manager, BaseUrl(Http(), "127.0.0.1", 1))  #500 (line in Coconut source)
-    assert (isinstance)(unIO(runClientM(asText(), nowhere)).x, Client.ConnectionError)  #501 (line in Coconut source)
-    unknown: T.Any = client(api)[1]  #502 (line in Coconut source)
-    assert type(raised(lambda: unknown())) is TypeError  #503 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_client_errors)  #481 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #506 (line in Coconut source)
-    Flags = _coconut.TypeAliasType("Flags", '(_coconut.typing.Tuple[bool, T.List[int]])')  # type: _coconut.typing.TypeAlias  #506 (line in Coconut source)
-else:  #506 (line in Coconut source)
-    Flags = _coconut_type_alias('Flags', '(_coconut.typing.Tuple[bool, T.List[int]])', _coconut.globals())  #506 (line in Coconut source)
-
-
-
-def test_client_parts() -> None:  #509 (line in Coconut source)
-    parts = (  #510 (line in Coconut source)
-        "echo" / CaptureAll("xs", str) / QueryString() / Get([PlainText,], str)  #511 (line in Coconut source)
-        | "flags" / QueryFlag("on") / QueryParams("x", int) / Get([JSON,], Flags)  #512 (line in Coconut source)
-        | "auth" / BasicAuth("r", bytes) / Get([OctetStream,], bytes)  #513 (line in Coconut source)
-        | "token" / AuthProtect("t", str) / Get([PlainText,], str)  #514 (line in Coconut source)
-        | "counted" / Get(  #515 (line in Coconut source)
-            [JSON,], WithHeaders([Header("X-Total", int), Header("X-Next", str)], int))  #516 (line in Coconut source)
-        | "raw" / Raw()  #518 (line in Coconut source)
-        | "either" / Capture("n", int) / UVerb(GET(), [JSON,], {200: int, 404: str}))  #519 (line in Coconut source)
-    app = serveWithContext(parts, [  #521 (line in Coconut source)
-        BasicAuthCheck(lambda login: IO.__pure__(Authorized(login.basicAuthPassword))),  #522 (line in Coconut source)
-        AuthHandler(lambda req: handling(dict(req.requestHeaders)[mk(b"token")].decode()))], (  #523 (line in Coconut source)
-        lambda xs, query: handling(f"{list(xs)} {query}"),  #525 (line in Coconut source)
-        lambda on, xs: handling((on, list(xs))),  #526 (line in Coconut source)
-        handling,  #527 (line in Coconut source)
-        handling,  #528 (line in Coconut source)
-        lambda: handling(addHeader(5, noHeader(1))),  #529 (line in Coconut source)
-        lambda req, respond: respond(responseLBS(status200, [], req.requestMethod)),  #530 (line in Coconut source)
-        lambda n: handling(WithStatus(200, n) if n else WithStatus(404, "none"))))  #531 (line in Coconut source)
-    echo, flags, auth, token, counted, raw, either_ = client(parts)  #533 (line in Coconut source)
-
-    @do  #535 (line in Coconut source)
-    async def session() -> ClientM[T.Any]:  #536 (line in Coconut source)
-        echoed = await echo(["a b", "c/d", "é"], [(b"k", Just(b"&=")), (b"z", nothing)])  #537 (line in Coconut source)
-        flagged = await flags(True, [1, 2])  #538 (line in Coconut source)
-        password = await auth(BasicAuthData(b"me", b"p:w"))  #539 (line in Coconut source)
-        named = await token(  #540 (line in Coconut source)
-            mkAuthenticatedRequest("tok", lambda t, req: Client.addHeader("token", t, req)))  #541 (line in Coconut source)
-        total = await counted()  #543 (line in Coconut source)
-        method = await raw(b"PATCH")  #544 (line in Coconut source)
-        good = await either_(3)  #545 (line in Coconut source)
-        bad = await either_(0)  #546 (line in Coconut source)
-        return return_((  #547 (line in Coconut source)
-            echoed,  #548 (line in Coconut source)
-            flagged,  #549 (line in Coconut source)
-            password,  #550 (line in Coconut source)
-            named,  #551 (line in Coconut source)
-            total.getResponse,  #552 (line in Coconut source)
-            total.getHeadersHList,  #553 (line in Coconut source)
-            method.responseBody,  #554 (line in Coconut source)
-            good,  #555 (line in Coconut source)
-            bad))  #556 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_links)  #435 (line in Coconut source)
+
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #458 (line in Coconut source)
+
+@_coconut_tco  #459 (line in Coconut source)
+def running(app: Application, use: _coconut.typing.Callable[[ClientEnv], IO[_coconut_typevar_A_2]]) -> _coconut_typevar_A_2:  #458 (line in Coconut source)
+    """Does something with a server that's running, on a real connection."""  #459 (line in Coconut source)
+    manager = unIO(newManager(defaultManagerSettings))  #460 (line in Coconut source)
+    return _coconut_tail_call_of(unIO)(withApplication(  #461 (line in Coconut source)
+        IO.__pure__(app),  #462 (line in Coconut source)
+        lambda port: use(mkClientEnv(manager, BaseUrl(Http(), "127.0.0.1", port)))))  #463 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(running)  #458 (line in Coconut source)
+
+
+def test_client() -> None:  #467 (line in Coconut source)
+    askUsers, askUser, askAdd, askRemove = client(api)  #468 (line in Coconut source)
+
+    @do  #470 (line in Coconut source)
+    async def session() -> ClientM[(_coconut.typing.Tuple[Users, User, User])]:  #471 (line in Coconut source)
+        some = await askUsers(Just(2))  #472 (line in Coconut source)
+        one = await askUser(some[0].id)  #473 (line in Coconut source)
+        new = await askAdd(one._replace(name="alan"))  #474 (line in Coconut source)
+        await askRemove(1, Just("left"))  #475 (line in Coconut source)
+        return return_((some, one, new))  #476 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(session, None, lambda: {"ClientM": lambda: ClientM, "_coconut": lambda: _coconut, "Users": lambda: Users, "User": lambda: User})  #470 (line in Coconut source)
+
+
+    assert running(app, lambda env: runClientM(session(), env)) == Right(  #478 (line in Coconut source)
+        ([grace,], grace, User(2, "Alan")))  #479 (line in Coconut source)
+    failed = running(app, lambda env: runClientM(askUser(9), env))  #481 (line in Coconut source)
+    _coconut_case_match_to_0 = failed  #482 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #483 (line in Coconut source)
+    if TYPE_CHECKING:  #483 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #483 (line in Coconut source)
+        _coconut_match_set_name_req = _coconut_sentinel  #483 (line in Coconut source)
+        _coconut_match_set_name_res = _coconut_sentinel  #483 (line in Coconut source)
+        req = _coconut_sentinel  #483 (line in Coconut source)
+        res = _coconut_sentinel  #483 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Left):  #483 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #483 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #483 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_temp_0[0]  #483 (line in Coconut source)
+            if _coconut.isinstance(_coconut_match_temp_1, FailureResponse):  #483 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, FailureResponse, 'FailureResponse', 2)  # type: _coconut_matched_fields  #483 (line in Coconut source)
+                if _coconut_match_temp_2 is not None:  #483 (line in Coconut source)
+                    _coconut_match_set_name_req = _coconut_match_temp_2[0]  #483 (line in Coconut source)
+                    _coconut_match_set_name_res = _coconut_match_temp_2[1]  #483 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #483 (line in Coconut source)
+    if _coconut_case_match_check_0:  #483 (line in Coconut source)
+        req = _coconut_match_set_name_req  #483 (line in Coconut source)
+        res = _coconut_match_set_name_res  #483 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #483 (line in Coconut source)
+        if TYPE_CHECKING:  #483 (line in Coconut source)
+            try: assert _coconut.isinstance(failed, Left)  #483 (line in Coconut source)
+            finally: pass  #483 (line in Coconut source)
+        assert (req.requestPath, res.responseStatusCode.statusCode, res.responseBody) == (  #484 (line in Coconut source)
+            b"/users/9", 404, b"nobody")  #485 (line in Coconut source)
+    else:  #487 (line in Coconut source)
+        if TYPE_CHECKING:  #487 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #487 (line in Coconut source)
+        other = _coconut_case_match_to_0  #487 (line in Coconut source)
+        raise AssertionError(other)  #488 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_client)  #467 (line in Coconut source)
+
+
+def test_client_errors() -> None:  #491 (line in Coconut source)
+    wrong = "users" / Get([JSON,], int) | "users" / Get([PlainText,], str)  #492 (line in Coconut source)
+    asNumber, asText = client(wrong)  #493 (line in Coconut source)
+    assert (isinstance)(running(app, lambda env: runClientM(asNumber(), env)).x, DecodeFailure)  #494 (line in Coconut source)
+    assert (isinstance)(running(app, lambda env: runClientM(asText(), env)).x, FailureResponse)  #495 (line in Coconut source)
+    plain = "users" / Get([JSON,], str)  #496 (line in Coconut source)
+    html = serve("users" / Get([PlainText,], str), lambda: handling("hi"))  #497 (line in Coconut source)
+    lying: Application = lambda req, respond: respond(  #498 (line in Coconut source)
+        responseLBS(status200, [(mk(b"Content-Type"), b"text/html"),], b"hi"))  #499 (line in Coconut source)
+    assert (  #501 (line in Coconut source)
+        (isinstance)(  #503 (line in Coconut source)
+        running(lying, lambda env: runClientM(client(plain)(), env)).x,  #502 (line in Coconut source)
+        UnsupportedContentType))  #503 (line in Coconut source)
+    assert (  #505 (line in Coconut source)
+        (isinstance)(  #507 (line in Coconut source)
+        running(html, lambda env: runClientM(client(plain)(), env)).x,  #506 (line in Coconut source)
+        FailureResponse))  #507 (line in Coconut source)
+    manager = unIO(newManager(defaultManagerSettings))  #509 (line in Coconut source)
+    nowhere = mkClientEnv(manager, BaseUrl(Http(), "127.0.0.1", 1))  #510 (line in Coconut source)
+    assert (isinstance)(unIO(runClientM(asText(), nowhere)).x, Client.ConnectionError)  #511 (line in Coconut source)
+    unknown: T.Any = client(api)[1]  #512 (line in Coconut source)
+    assert type(raised(lambda: unknown())) is TypeError  #513 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_client_errors)  #491 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #516 (line in Coconut source)
+    Flags = _coconut.TypeAliasType("Flags", '(_coconut.typing.Tuple[bool, T.List[int]])')  # type: _coconut.typing.TypeAlias  #516 (line in Coconut source)
+else:  #516 (line in Coconut source)
+    Flags = _coconut_type_alias('Flags', '(_coconut.typing.Tuple[bool, T.List[int]])', _coconut.globals())  #516 (line in Coconut source)
+
+
+
+def test_client_parts() -> None:  #519 (line in Coconut source)
+    parts = (  #520 (line in Coconut source)
+        "echo" / CaptureAll("xs", str) / QueryString() / Get([PlainText,], str)  #521 (line in Coconut source)
+        | "flags" / QueryFlag("on") / QueryParams("x", int) / Get([JSON,], Flags)  #522 (line in Coconut source)
+        | "auth" / BasicAuth("r", bytes) / Get([OctetStream,], bytes)  #523 (line in Coconut source)
+        | "token" / AuthProtect("t", str) / Get([PlainText,], str)  #524 (line in Coconut source)
+        | "counted" / Get(  #525 (line in Coconut source)
+            [JSON,], WithHeaders([Header("X-Total", int), Header("X-Next", str)], int))  #526 (line in Coconut source)
+        | "raw" / Raw()  #528 (line in Coconut source)
+        | "either" / Capture("n", int) / UVerb(GET(), [JSON,], {200: int, 404: str}))  #529 (line in Coconut source)
+    app = serveWithContext(parts, [  #531 (line in Coconut source)
+        BasicAuthCheck(lambda login: IO.__pure__(Authorized(login.basicAuthPassword))),  #532 (line in Coconut source)
+        AuthHandler(lambda req: handling(dict(req.requestHeaders)[mk(b"token")].decode()))], (  #533 (line in Coconut source)
+        lambda xs, query: handling(f"{list(xs)} {query}"),  #535 (line in Coconut source)
+        lambda on, xs: handling((on, list(xs))),  #536 (line in Coconut source)
+        handling,  #537 (line in Coconut source)
+        handling,  #538 (line in Coconut source)
+        lambda: handling(addHeader(5, noHeader(1))),  #539 (line in Coconut source)
+        lambda req, respond: respond(responseLBS(status200, [], req.requestMethod)),  #540 (line in Coconut source)
+        lambda n: handling(WithStatus(200, n) if n else WithStatus(404, "none"))))  #541 (line in Coconut source)
+    echo, flags, auth, token, counted, raw, either_ = client(parts)  #543 (line in Coconut source)
+
+    @do  #545 (line in Coconut source)
+    async def session() -> ClientM[T.Any]:  #546 (line in Coconut source)
+        echoed = await echo(["a b", "c/d", "é"], [(b"k", Just(b"&=")), (b"z", nothing)])  #547 (line in Coconut source)
+        flagged = await flags(True, [1, 2])  #548 (line in Coconut source)
+        password = await auth(BasicAuthData(b"me", b"p:w"))  #549 (line in Coconut source)
+        named = await token(  #550 (line in Coconut source)
+            mkAuthenticatedRequest("tok", lambda t, req: Client.addHeader("token", t, req)))  #551 (line in Coconut source)
+        total = await counted()  #553 (line in Coconut source)
+        method = await raw(b"PATCH")  #554 (line in Coconut source)
+        good = await either_(3)  #555 (line in Coconut source)
+        bad = await either_(0)  #556 (line in Coconut source)
+        return return_((  #557 (line in Coconut source)
+            echoed,  #558 (line in Coconut source)
+            flagged,  #559 (line in Coconut source)
+            password,  #560 (line in Coconut source)
+            named,  #561 (line in Coconut source)
+            total.getResponse,  #562 (line in Coconut source)
+            total.getHeadersHList,  #563 (line in Coconut source)
+            method.responseBody,  #564 (line in Coconut source)
+            good,  #565 (line in Coconut source)
+            bad))  #566 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(session, None, lambda: {"ClientM": lambda: ClientM, "T": lambda: T})  #535 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(session, None, lambda: {"ClientM": lambda: ClientM, "T": lambda: T})  #545 (line in Coconut source)
 
 
-    assert running(app, lambda env: runClientM(session(), env)) == Right((  #559 (line in Coconut source)
-        "['a b', 'c/d', 'é'] [(b'k', Just(x=b'&=')), (b'z', Nothing())]",  #560 (line in Coconut source)
-        (True, [1, 2]),  #561 (line in Coconut source)
-        b"p:w",  #562 (line in Coconut source)
-        "tok",  #563 (line in Coconut source)
-        1,  #564 (line in Coconut source)
-        (HeaderValue(5), MissingHeader()),  #565 (line in Coconut source)
-        b"PATCH",  #566 (line in Coconut source)
-        WithStatus(200, 3),  #567 (line in Coconut source)
-        WithStatus(404, "none")))  #568 (line in Coconut source)
+    assert running(app, lambda env: runClientM(session(), env)) == Right((  #569 (line in Coconut source)
+        "['a b', 'c/d', 'é'] [(b'k', Just(x=b'&=')), (b'z', Nothing())]",  #570 (line in Coconut source)
+        (True, [1, 2]),  #571 (line in Coconut source)
+        b"p:w",  #572 (line in Coconut source)
+        "tok",  #573 (line in Coconut source)
+        1,  #574 (line in Coconut source)
+        (HeaderValue(5), MissingHeader()),  #575 (line in Coconut source)
+        b"PATCH",  #576 (line in Coconut source)
+        WithStatus(200, 3),  #577 (line in Coconut source)
+        WithStatus(404, "none")))  #578 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_client_parts)  #509 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_client_parts)  #519 (line in Coconut source)
 
 
-@pytest.mark.parametrize("framing", [NewlineFraming, NetstringFraming])  #572 (line in Coconut source)
-def test_streams(framing: T.Any) -> None:  #573 (line in Coconut source)
-    streams = (  #574 (line in Coconut source)
-        "numbers" / Capture("n", int) / StreamGet(framing, JSON, int)  #575 (line in Coconut source)
-        | "sum" / StreamBody(framing, JSON, int) / Post([JSON,], int))  #576 (line in Coconut source)
+@pytest.mark.parametrize("framing", [NewlineFraming, NetstringFraming])  #582 (line in Coconut source)
+def test_streams(framing: T.Any) -> None:  #583 (line in Coconut source)
+    streams = (  #584 (line in Coconut source)
+        "numbers" / Capture("n", int) / StreamGet(framing, JSON, int)  #585 (line in Coconut source)
+        | "sum" / StreamBody(framing, JSON, int) / Post([JSON,], int))  #586 (line in Coconut source)
 
-    @do  #579 (line in Coconut source)
-    async def total(xs: Source[int]) -> Handler[int]:  #580 (line in Coconut source)
-        got = await liftIO(runConduitRes(fuse(xs, sinkList)))  #581 (line in Coconut source)
-        return return_(sum(got))  #582 (line in Coconut source)
+    @do  #589 (line in Coconut source)
+    async def total(xs: Source[int]) -> Handler[int]:  #590 (line in Coconut source)
+        got = await liftIO(runConduitRes(fuse(xs, sinkList)))  #591 (line in Coconut source)
+        return return_(sum(got))  #592 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(total, None, lambda: {"Source": lambda: Source, "int": lambda: int, "Handler": lambda: Handler})  #579 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(total, None, lambda: {"Source": lambda: Source, "int": lambda: int, "Handler": lambda: Handler})  #589 (line in Coconut source)
 
 
-    app = serve(streams, (lambda n: handling(yieldMany(range(n))), total))  #584 (line in Coconut source)
-    numbers, add = client(streams)  #585 (line in Coconut source)
+    app = serve(streams, (lambda n: handling(yieldMany(range(n))), total))  #594 (line in Coconut source)
+    numbers, add = client(streams)  #595 (line in Coconut source)
 
-    @do  #587 (line in Coconut source)
-    async def session() -> ClientM[(_coconut.typing.Tuple[_coconut.typing.Sequence[int], int])]:  #588 (line in Coconut source)
-        source = await numbers(1000)  #589 (line in Coconut source)
-        got = await liftIO(runConduitRes(fuse(source, sinkList)))  #590 (line in Coconut source)
-        summed = await add(yieldMany(range(100)))  #591 (line in Coconut source)
-        return return_((got, summed))  #592 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(session, None, lambda: {"ClientM": lambda: ClientM, "_coconut": lambda: _coconut, "int": lambda: int})  #587 (line in Coconut source)
-
-
-    assert running(app, lambda env: runClientM(session(), env)) == Right(  #594 (line in Coconut source)
-        (list(range(1000)), 4950))  #595 (line in Coconut source)
-    failed = running(serve(EmptyAPI(), emptyServer), lambda env: runClientM(numbers(1), env))  #597 (line in Coconut source)
-    assert (isinstance)(failed.x, FailureResponse)  #598 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_streams)  #572 (line in Coconut source)
-
-
-def test_client_cookies_and_middleware() -> None:  #601 (line in Coconut source)
-    setting = "set" / Get([JSON,], WithHeaders([Header("Set-Cookie", str),], int)) | "get" / Header("Cookie", str) / Get(  #602 (line in Coconut source)
-        [PlainText,], str)  #603 (line in Coconut source)
-    app = serve(  #605 (line in Coconut source)
-        setting, (  #606 (line in Coconut source)
-            lambda: handling(addHeader("a=1; Path=/", 1)),  #608 (line in Coconut source)
-            lambda cookie: handling(fromMaybe("none", cookie))))  #609 (line in Coconut source)
-    set_, get_ = client(setting)  #612 (line in Coconut source)
-
-    @do  #614 (line in Coconut source)
-    async def session() -> ClientM[(_coconut.typing.Tuple[str, str])]:  #615 (line in Coconut source)
-        before = await get_(nothing)  #616 (line in Coconut source)
-        await set_()  #617 (line in Coconut source)
-        after = await get_(nothing)  #618 (line in Coconut source)
-        return return_((before, after))  #619 (line in Coconut source)
+    @do  #597 (line in Coconut source)
+    async def session() -> ClientM[(_coconut.typing.Tuple[_coconut.typing.Sequence[int], int])]:  #598 (line in Coconut source)
+        source = await numbers(1000)  #599 (line in Coconut source)
+        got = await liftIO(runConduitRes(fuse(source, sinkList)))  #600 (line in Coconut source)
+        summed = await add(yieldMany(range(100)))  #601 (line in Coconut source)
+        return return_((got, summed))  #602 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(session, None, lambda: {"ClientM": lambda: ClientM, "_coconut": lambda: _coconut, "int": lambda: int})  #597 (line in Coconut source)
+
+
+    assert running(app, lambda env: runClientM(session(), env)) == Right(  #604 (line in Coconut source)
+        (list(range(1000)), 4950))  #605 (line in Coconut source)
+    failed = running(serve(EmptyAPI(), emptyServer), lambda env: runClientM(numbers(1), env))  #607 (line in Coconut source)
+    assert (isinstance)(failed.x, FailureResponse)  #608 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_streams)  #582 (line in Coconut source)
+
+
+def test_client_cookies_and_middleware() -> None:  #611 (line in Coconut source)
+    setting = "set" / Get([JSON,], WithHeaders([Header("Set-Cookie", str),], int)) | "get" / Header("Cookie", str) / Get(  #612 (line in Coconut source)
+        [PlainText,], str)  #613 (line in Coconut source)
+    app = serve(  #615 (line in Coconut source)
+        setting, (  #616 (line in Coconut source)
+            lambda: handling(addHeader("a=1; Path=/", 1)),  #618 (line in Coconut source)
+            lambda cookie: handling(fromMaybe("none", cookie))))  #619 (line in Coconut source)
+    set_, get_ = client(setting)  #622 (line in Coconut source)
+
+    @do  #624 (line in Coconut source)
+    async def session() -> ClientM[(_coconut.typing.Tuple[str, str])]:  #625 (line in Coconut source)
+        before = await get_(nothing)  #626 (line in Coconut source)
+        await set_()  #627 (line in Coconut source)
+        after = await get_(nothing)  #628 (line in Coconut source)
+        return return_((before, after))  #629 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(session, None, lambda: {"ClientM": lambda: ClientM, "_coconut": lambda: _coconut, "str": lambda: str})  #614 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(session, None, lambda: {"ClientM": lambda: ClientM, "_coconut": lambda: _coconut, "str": lambda: str})  #624 (line in Coconut source)
 
 
-    jar = unIO(newTVarIO(createCookieJar([])))  #621 (line in Coconut source)
-    seen = unIO(newIORef([]))  #622 (line in Coconut source)
+    jar = unIO(newTVarIO(createCookieJar([])))  #631 (line in Coconut source)
+    seen = unIO(newIORef([]))  #632 (line in Coconut source)
 
-    def logged(app: Client.ClientApplication) -> Client.ClientApplication:  #624 (line in Coconut source)
-        return lambda req: (bind)(liftIO(modifyIORef(seen, lambda paths: [*paths, req.requestPath])),  #625 (line in Coconut source)
-            (lambda _: app(req)))  #626 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged, None, lambda: {"Client": lambda: Client})  #624 (line in Coconut source)
+    def logged(app: Client.ClientApplication) -> Client.ClientApplication:  #634 (line in Coconut source)
+        return lambda req: (bind)(liftIO(modifyIORef(seen, lambda paths: [*paths, req.requestPath])),  #635 (line in Coconut source)
+            (lambda _: app(req)))  #636 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(logged, None, lambda: {"Client": lambda: Client})  #634 (line in Coconut source)
 
 
-    assert running(app, lambda env: runClientM(  #629 (line in Coconut source)
-        session(), env._replace(cookieJar=Just(jar), middleware=logged)  #630 (line in Coconut source)
-        )) == Right(("none", "a=1"))  #631 (line in Coconut source)
-    assert unIO(readIORef(seen)) == [b"/get", b"/set", b"/get"]  #632 (line in Coconut source)
-    assert len(destroyCookieJar(unIO(readTVarIO(jar)))) == 1  #633 (line in Coconut source)
+    assert running(app, lambda env: runClientM(  #639 (line in Coconut source)
+        session(), env._replace(cookieJar=Just(jar), middleware=logged)  #640 (line in Coconut source)
+        )) == Right(("none", "a=1"))  #641 (line in Coconut source)
+    assert unIO(readIORef(seen)) == [b"/get", b"/set", b"/get"]  #642 (line in Coconut source)
+    assert len(destroyCookieJar(unIO(readTVarIO(jar)))) == 1  #643 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_client_cookies_and_middleware)  #601 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_client_cookies_and_middleware)  #611 (line in Coconut source)
 
 
-def test_named_client() -> None:  #636 (line in Coconut source)
-    found_ = running(  #637 (line in Coconut source)
-        serve(named, handlers), lambda env: runClientM(client(named).one(2), env))  #638 (line in Coconut source)
-    assert found_ == Right(grace)  #640 (line in Coconut source)
-    inIO = running(  #641 (line in Coconut source)
-        app, lambda env: hoistClient(api, lambda m: runClientM(m, env), client(api))[1](1))  #642 (line in Coconut source)
-    assert inIO == Right(ada)  #644 (line in Coconut source)
+def test_named_client() -> None:  #646 (line in Coconut source)
+    found_ = running(  #647 (line in Coconut source)
+        serve(named, handlers), lambda env: runClientM(client(named).one(2), env))  #648 (line in Coconut source)
+    assert found_ == Right(grace)  #650 (line in Coconut source)
+    inIO = running(  #651 (line in Coconut source)
+        app, lambda env: hoistClient(api, lambda m: runClientM(m, env), client(api))[1](1))  #652 (line in Coconut source)
+    assert inIO == Right(ada)  #654 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_named_client)  #636 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_named_client)  #646 (line in Coconut source)
 
 
-def test_base_urls() -> None:  #647 (line in Coconut source)
-    urls = ["a.com", "http://a.com:8080/v1/", "https://a.com", "https://a.com:80"]  #648 (line in Coconut source)
-    parsed = [fromJust(asTypeOf(parseBaseUrl(url), nothing)) for url in urls]  #649 (line in Coconut source)
-    assert parsed == [  #650 (line in Coconut source)
-        BaseUrl(Http(), "a.com", 80),  #651 (line in Coconut source)
-        BaseUrl(Http(), "a.com", 8080, "/v1"),  #652 (line in Coconut source)
-        BaseUrl(Https(), "a.com", 443),  #653 (line in Coconut source)
-        BaseUrl(Https(), "a.com", 80)]  #654 (line in Coconut source)
-    assert [showBaseUrl(url) for url in parsed] == [  #656 (line in Coconut source)
-        "http://a.com", "http://a.com:8080/v1", "https://a.com", "https://a.com:80"]  #657 (line in Coconut source)
-    assert asTypeOf(parseBaseUrl("http://a.com/?x=1"), nothing) == nothing  #659 (line in Coconut source)
+def test_base_urls() -> None:  #657 (line in Coconut source)
+    urls = ["a.com", "http://a.com:8080/v1/", "https://a.com", "https://a.com:80"]  #658 (line in Coconut source)
+    parsed = [fromJust(asTypeOf(parseBaseUrl(url), nothing)) for url in urls]  #659 (line in Coconut source)
+    assert parsed == [  #660 (line in Coconut source)
+        BaseUrl(Http(), "a.com", 80),  #661 (line in Coconut source)
+        BaseUrl(Http(), "a.com", 8080, "/v1"),  #662 (line in Coconut source)
+        BaseUrl(Https(), "a.com", 443),  #663 (line in Coconut source)
+        BaseUrl(Https(), "a.com", 80)]  #664 (line in Coconut source)
+    assert [showBaseUrl(url) for url in parsed] == [  #666 (line in Coconut source)
+        "http://a.com", "http://a.com:8080/v1", "https://a.com", "https://a.com:80"]  #667 (line in Coconut source)
+    assert asTypeOf(parseBaseUrl("http://a.com/?x=1"), nothing) == nothing  #669 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_base_urls)  #647 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_base_urls)  #657 (line in Coconut source)
 
 
-class Page(_coconut.typing.NamedTuple("Page", [("size", 'int')]), Combinator[T.Tuple[int], T.Tuple[int]]):  #662 (line in Coconut source)
-    """A combinator of our own: ?page=3, as how many things to skip."""  #663 (line in Coconut source)
-    __slots__ = ()  #662 (line in Coconut source)
-    _coconut_is_data = True  #662 (line in Coconut source)
-    __match_args__ = ('size',)  #662 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #662 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #662 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #662 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #662 (line in Coconut source)
-    def __eq__(self, other):  #662 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #662 (line in Coconut source)
-    def __hash__(self):  #662 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #662 (line in Coconut source)
-    if not TYPE_CHECKING:  #662 (line in Coconut source)
-        size: int  #662 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #662 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #662 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #662 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #662 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #662 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (size,) = _coconut.data_field_getters(1)  #662 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #662 (line in Coconut source)
-    linkArgs = 1  #664 (line in Coconut source)
+class Page(_coconut.typing.NamedTuple("Page", [("size", 'int')]), Combinator[T.Tuple[int], T.Tuple[int]]):  #672 (line in Coconut source)
+    """A combinator of our own: ?page=3, as how many things to skip."""  #673 (line in Coconut source)
+    __slots__ = ()  #672 (line in Coconut source)
+    _coconut_is_data = True  #672 (line in Coconut source)
+    __match_args__ = ('size',)  #672 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #672 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #672 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #672 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #672 (line in Coconut source)
+    def __eq__(self, other):  #672 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #672 (line in Coconut source)
+    def __hash__(self):  #672 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #672 (line in Coconut source)
+    if not TYPE_CHECKING:  #672 (line in Coconut source)
+        size: int  #672 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #672 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #672 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #672 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #672 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #672 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (size,) = _coconut.data_field_getters(1)  #672 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #672 (line in Coconut source)
+    linkArgs = 1  #674 (line in Coconut source)
 
-    def __checks__(self, _: T.Any) -> T.List[Check]:  #666 (line in Coconut source)
-        return [Check(ParamStage, lambda asked: IO.__pure__(self.skipped(asked.request))),]  #667 (line in Coconut source)
+    def __checks__(self, _: T.Any) -> T.List[Check]:  #676 (line in Coconut source)
+        return [Check(ParamStage, lambda asked: IO.__pure__(self.skipped(asked.request))),]  #677 (line in Coconut source)
 
 
-    @_coconut_tco  #670 (line in Coconut source)
-    def skipped(self, req: Request) -> RouteResult[int]:  #670 (line in Coconut source)
-        given = dict(req.queryString).get(b"page", Just(b"1"))  #671 (line in Coconut source)
-        if (isinstance)(given, Just) and given.x.isdigit():  #674 (line in Coconut source)
-            return _coconut_tail_call_of(Matched)((int(given.x) - 1) * self.size)  #673 (line in Coconut source)
-        return _coconut_tail_call_of(Fail)(err400)  #675 (line in Coconut source)
+    @_coconut_tco  #680 (line in Coconut source)
+    def skipped(self, req: Request) -> RouteResult[int]:  #680 (line in Coconut source)
+        given = dict(req.queryString).get(b"page", Just(b"1"))  #681 (line in Coconut source)
+        if (isinstance)(given, Just) and given.x.isdigit():  #684 (line in Coconut source)
+            return _coconut_tail_call_of(Matched)((int(given.x) - 1) * self.size)  #683 (line in Coconut source)
+        return _coconut_tail_call_of(Fail)(err400)  #685 (line in Coconut source)
 
 
-    @_coconut_tco  #678 (line in Coconut source)
-    def __addToRequest__(self, req: Client.Request, page: int) -> Client.Request:  #678 (line in Coconut source)
-        return _coconut_tail_call_of(Client.appendToQueryString)("page", Just(str(page)), req)  #679 (line in Coconut source)
+    @_coconut_tco  #688 (line in Coconut source)
+    def __addToRequest__(self, req: Client.Request, page: int) -> Client.Request:  #688 (line in Coconut source)
+        return _coconut_tail_call_of(Client.appendToQueryString)("page", Just(str(page)), req)  #689 (line in Coconut source)
 
 
-    @_coconut_tco  #681 (line in Coconut source)
-    def __addToLink__(self, link: Link, page: int) -> Link:  #681 (line in Coconut source)
-        return _coconut_tail_call_of(link._replace)(  #682 (line in Coconut source)
-            linkQueryParams=(*link.linkQueryParams, SingleParam("page", str(page))))  #683 (line in Coconut source)
+    @_coconut_tco  #691 (line in Coconut source)
+    def __addToLink__(self, link: Link, page: int) -> Link:  #691 (line in Coconut source)
+        return _coconut_tail_call_of(link._replace)(  #692 (line in Coconut source)
+            linkQueryParams=(*link.linkQueryParams, SingleParam("page", str(page))))  #693 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('size',))  #682 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('size',))  #692 (line in Coconut source)
 
-def test_own_combinator() -> None:  #687 (line in Coconut source)
-    paged = "items" / Page(10) / Get([JSON,], int)  #688 (line in Coconut source)
-    app = serve(paged, handling)  #689 (line in Coconut source)
-    assert [said(app, path) for path in ("/items", "/items?page=3")] == [  #690 (line in Coconut source)
-        (200, b"0"), (200, b"20")]  #691 (line in Coconut source)
-    assert said(app, "/items?page=x")[0] == 400  #693 (line in Coconut source)
-    assert running(app, lambda env: runClientM(client(paged)(5), env)) == Right(40)  #694 (line in Coconut source)
-    assert toUrlPiece(safeLink(paged, paged)(5)) == "items?page=5"  #695 (line in Coconut source)
+def test_own_combinator() -> None:  #697 (line in Coconut source)
+    paged = "items" / Page(10) / Get([JSON,], int)  #698 (line in Coconut source)
+    app = serve(paged, handling)  #699 (line in Coconut source)
+    assert [said(app, path) for path in ("/items", "/items?page=3")] == [  #700 (line in Coconut source)
+        (200, b"0"), (200, b"20")]  #701 (line in Coconut source)
+    assert said(app, "/items?page=x")[0] == 400  #703 (line in Coconut source)
+    assert running(app, lambda env: runClientM(client(paged)(5), env)) == Right(40)  #704 (line in Coconut source)
+    assert toUrlPiece(safeLink(paged, paged)(5)) == "items?page=5"  #705 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_own_combinator)  #687 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_own_combinator)  #697 (line in Coconut source)

@@ -49,7 +49,9 @@ data Point(x: int, y: int):
     def __parseJSON__(v: A.Value) -> Either =
         A.withArray(
             "Point",
-            xs => traverse(A.parseJSON$(int), xs) |> fmap$(def ((x, y)) => Point(x, y)) if len(xs) == 2 else Left("expected 2 numbers"),
+            xs => traverse(A.parseJSON$(int), xs) |> fmap$(
+                def ((x, y)) => Point(x, y)
+            ) if len(xs) == 2 else Left("expected 2 numbers"),
             v,
         )
 

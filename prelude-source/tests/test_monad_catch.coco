@@ -338,7 +338,9 @@ def test_callCC_in_transformers() -> None:
     by_lift = liftCallCC(callCC, k => put(5) `seqM` k("out"))
     assert evalCont(St.runStateT(by_lift, 0)) == ("out", 0)
     # label and label_ make loops
-    count_to = n => label(0) `bind` (def ((again, i)) => again(i + 1) if i < n else pure(i))
+    count_to = n => label(0) `bind` (
+        def ((again, i)) => again(i + 1) if i < n else pure(i)
+    )
     assert evalCont(count_to(5000)) == 5000
     ref = unIO(newIORef(0))
     loop = label_ `bind` (

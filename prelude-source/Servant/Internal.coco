@@ -18,7 +18,12 @@ from prelude.Network.HTTP.Types.Version import HttpVersion, http11
 # Servers:
 
 
-data ServerError(errHTTPCode: int, errReasonPhrase: str = "", errBody: bytes = b"", errHeaders: (T.Any; bytes | str)[] = []):
+data ServerError(
+    errHTTPCode: int,
+    errReasonPhrase: str = "",
+    errBody: bytes = b"",
+    errHeaders: (T.Any; bytes | str)[] = [],
+):
     """
     data ServerError = ServerError {errHTTPCode :: Int, errReasonPhrase :: String, errBody :: ByteString, errHeaders :: [Header]}
     -- what a handler fails with: throwError(err404._replace(errBody=b"There's no such user."))
@@ -70,7 +75,9 @@ data Request(
 
     def __repr__(self) -> str =
         "Request(" + ", ".join(f"{name}={x!r}" for name, x in shown) + ")" where:
-            hide = def ((name, value)) => (name, b"<REDACTED>" if name == hAuthorization else value)
+            hide = def ((name, value)) => (
+                name, b"<REDACTED>" if name == hAuthorization else value
+            )
             shown = [
                 (name, x |> map$(hide) |> tuple if name == "requestHeaders" else x)
                 for name, x in zip(self._fields, self)

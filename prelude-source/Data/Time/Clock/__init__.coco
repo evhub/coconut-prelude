@@ -175,7 +175,9 @@ data UTCTime(utctDay: Day, utctDayTime: DiffTime):
     """
     __record_syntax__ = True
 
-    def __show__(self) -> str = showGregorian(self.utctDay) + " " + _show_hms(h, m, DiffTime(s)) + " UTC" where:
+    def __show__(self) -> str = (
+        showGregorian(self.utctDay) + " " + _show_hms(h, m, DiffTime(s)) + " UTC"
+    ) where:
         h, m, s = _hms(self.utctDayTime._pico())
 
 
@@ -191,7 +193,9 @@ case def _hms:
 
 def _show_hms(h: int, m: int, seconds: T.Any) -> str =
     """HH:MM:SS[.sss], with seconds a number or a length of time."""
-    f"{h:02d}:{m:02d}:{zero}{showFixed(True, _Fraction(_to_pico(seconds), _PICO))}" where:
+    (
+        f"{h:02d}:{m:02d}:{zero}{showFixed(True, _Fraction(_to_pico(seconds), _PICO))}"
+    ) where:
         zero = "0" if _to_pico(seconds) < 10 * _PICO else ""
 
 

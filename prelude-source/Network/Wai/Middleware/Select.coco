@@ -16,7 +16,10 @@ data MiddlewareSelection(applySelectedMiddleware: Request -> Maybe[Middleware]):
     -- (<>) is the first's choice, or else the second's
     """
 
-    def __mappend__(self, other: MiddlewareSelection) -> MiddlewareSelection = MiddlewareSelection(
+    def __mappend__(
+        self,
+        other: MiddlewareSelection,
+    ) -> MiddlewareSelection = MiddlewareSelection(
         req => self.applySelectedMiddleware(req) `alt` other.applySelectedMiddleware(req)
     )
 

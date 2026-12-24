@@ -83,7 +83,9 @@ def parseDuration(text: str) -> Maybe[int] =
     parseDuration :: String -> Maybe Integer
     -- the microseconds in something like 10, 1.5s, 200ms, 3m, or 1h
     """
-    Just(round(float(found[1]) * _seconds[found[2]] * 10**6)) if found else nothing where:
+    (
+        Just(round(float(found[1]) * _seconds[found[2]] * 10**6)) if found else nothing
+    ) where:
         found = _re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*(ms|s|m|h|)", text)
 
 

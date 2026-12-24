@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xae0304c
+# __coconut_hash__ = 0x7d65a5fa
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Statistics/Sample/KernelDensity/Simple.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -213,66 +213,70 @@ def estimatePDF(kernel: Kernel, h: float, xs: _coconut.typing.Sequence[float], p
     """
     estimatePDF :: Vector v Double => Kernel -> Bandwidth -> v Double -> Points -> Vector Double
     """  #80 (line in Coconut source)
-    _coconut_where_f_0 = 1 / (h * len(xs)) if xs and h else _math.inf  #85 (line in Coconut source)
+    _coconut_where_f_0 = 1 / (h * len(xs)) if xs and h else _math.inf  #86 (line in Coconut source)
 
 
-    if len(xs) > 1:  #82 (line in Coconut source)
+    if len(xs) > 1:  #83 (line in Coconut source)
         return tuple((sum((kernel(_coconut_where_f_0, h, p, x) for x in xs)) for p in points.fromPoints))  #82 (line in Coconut source)
-    return _coconut_tail_call_of(error)("estimatePDF: at least two points required")  #83 (line in Coconut source)
+    return _coconut_tail_call_of(error)("estimatePDF: at least two points required")  #84 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(estimatePDF)  #77 (line in Coconut source)
 
 
-def simplePDF(  #88 (line in Coconut source)
-    func: _coconut.typing.Callable[[float], float], kernel: Kernel, k: float, n: int, xs: _coconut.typing.Sequence[float]) -> (  #89 (line in Coconut source)
-    _coconut.typing.Tuple[Points, Vector[float]]):  #90 (line in Coconut source)
+def simplePDF(  #89 (line in Coconut source)
+    func: _coconut.typing.Callable[[float], float],  #90 (line in Coconut source)
+    kernel: Kernel,  #91 (line in Coconut source)
+    k: float,  #92 (line in Coconut source)
+    n: int,  #93 (line in Coconut source)
+    xs: _coconut.typing.Sequence[float]) -> (  #94 (line in Coconut source)
+    _coconut.typing.Tuple[Points, Vector[float]]):  #95 (line in Coconut source)
     """
     simplePDF :: Vector v Double => (Double -> Double) -> Kernel -> Double -> Int -> v Double -> (Points, Vector Double)
     -- given a bandwidth's function, a kernel, how many bandwidths to go on
     --  for past the sample, and how many points to estimate at
-    """  #95 (line in Coconut source)
-    _coconut_where_h_0 = bandwidth(func, xs)  #97 (line in Coconut source)
-    _coconut_where_points_0 = choosePoints(n, _coconut_where_h_0 * k, xs)  #98 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    _coconut_where_h_0 = bandwidth(func, xs)  #102 (line in Coconut source)
+    _coconut_where_points_0 = choosePoints(n, _coconut_where_h_0 * k, xs)  #103 (line in Coconut source)
 
 
-    return (_coconut_where_points_0, estimatePDF(kernel, _coconut_where_h_0, xs, _coconut_where_points_0))  #96 (line in Coconut source)
+    return (_coconut_where_points_0, estimatePDF(kernel, _coconut_where_h_0, xs, _coconut_where_points_0))  #101 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(simplePDF)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(simplePDF)  #89 (line in Coconut source)
 
 
-@_coconut_tco  #101 (line in Coconut source)
-def epanechnikovPDF(n: int, xs: _coconut.typing.Sequence[float]) -> (_coconut.typing.Tuple[Points, Vector[float]]):  #101 (line in Coconut source)
+@_coconut_tco  #106 (line in Coconut source)
+def epanechnikovPDF(n: int, xs: _coconut.typing.Sequence[float]) -> (_coconut.typing.Tuple[Points, Vector[float]]):  #106 (line in Coconut source)
     """
     epanechnikovPDF :: Vector v Double => Int -> v Double -> (Points, Vector Double)
-    """  #104 (line in Coconut source)
-    return _coconut_tail_call_of(simplePDF)(epanechnikovBW, epanechnikovKernel, 1, n, xs)  #105 (line in Coconut source)
+    """  #109 (line in Coconut source)
+    return _coconut_tail_call_of(simplePDF)(epanechnikovBW, epanechnikovKernel, 1, n, xs)  #110 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(epanechnikovPDF)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(epanechnikovPDF)  #106 (line in Coconut source)
 
 
-@_coconut_tco  #108 (line in Coconut source)
-def gaussianPDF(n: int, xs: _coconut.typing.Sequence[float]) -> (_coconut.typing.Tuple[Points, Vector[float]]):  #108 (line in Coconut source)
+@_coconut_tco  #113 (line in Coconut source)
+def gaussianPDF(n: int, xs: _coconut.typing.Sequence[float]) -> (_coconut.typing.Tuple[Points, Vector[float]]):  #113 (line in Coconut source)
     """
     gaussianPDF :: Vector v Double => Int -> v Double -> (Points, Vector Double)
-    """  #111 (line in Coconut source)
-    return _coconut_tail_call_of(simplePDF)(gaussianBW, gaussianKernel, 3, n, xs)  #112 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    return _coconut_tail_call_of(simplePDF)(gaussianBW, gaussianKernel, 3, n, xs)  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gaussianPDF)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gaussianPDF)  #113 (line in Coconut source)
 
 
-__all__ = [  #115 (line in Coconut source)
-    "Points",  #116 (line in Coconut source)
-    "epanechnikovBW",  #117 (line in Coconut source)
-    "gaussianBW",  #118 (line in Coconut source)
-    "bandwidth",  #119 (line in Coconut source)
-    "choosePoints",  #120 (line in Coconut source)
-    "epanechnikovKernel",  #121 (line in Coconut source)
-    "gaussianKernel",  #122 (line in Coconut source)
-    "estimatePDF",  #123 (line in Coconut source)
-    "simplePDF",  #124 (line in Coconut source)
-    "epanechnikovPDF",  #125 (line in Coconut source)
-    "gaussianPDF",  #126 (line in Coconut source)
-    "Bandwidth",  #127 (line in Coconut source)
-    "Kernel"]  #128 (line in Coconut source)
+__all__ = [  #120 (line in Coconut source)
+    "Points",  #121 (line in Coconut source)
+    "epanechnikovBW",  #122 (line in Coconut source)
+    "gaussianBW",  #123 (line in Coconut source)
+    "bandwidth",  #124 (line in Coconut source)
+    "choosePoints",  #125 (line in Coconut source)
+    "epanechnikovKernel",  #126 (line in Coconut source)
+    "gaussianKernel",  #127 (line in Coconut source)
+    "estimatePDF",  #128 (line in Coconut source)
+    "simplePDF",  #129 (line in Coconut source)
+    "epanechnikovPDF",  #130 (line in Coconut source)
+    "gaussianPDF",  #131 (line in Coconut source)
+    "Bandwidth",  #132 (line in Coconut source)
+    "Kernel"]  #133 (line in Coconut source)

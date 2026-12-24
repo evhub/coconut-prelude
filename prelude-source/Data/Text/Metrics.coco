@@ -56,7 +56,11 @@ def _levenshtein_rows(a: str, b: str) -> _Row$[] =
 
 def _levenshtein_row(row: _Row, x: str, b: str) -> _Row =
     scan(
-        (def (left, (y, corner, above)) => corner if x == y else 1 + min(left, above, corner)),
+        (
+            def (left, (y, corner, above)) => corner if x == y else 1 + min(
+                left, above, corner
+            )
+        ),
         zip(b, row, row[1:]),
         row[0] + 1,
     ) |> list
@@ -120,7 +124,9 @@ def indelWithin(limit: int, a: str, b: str) -> Maybe[int] =
 def _damerau_rows(a: str, b: str) -> _Row$[]:
     # with the row before each, for swapping the last two characters
     rows = scan(
-        (def ((before, row), (last, x)) => (row, _damerau_row(before, row, last, x, b))), zip([None] :: a, a), ([], _start(b))
+        (def ((before, row), (last, x)) => (row, _damerau_row(before, row, last, x, b))),
+        zip([None] :: a, a),
+        ([], _start(b)),
     )
     return map(.[1], rows)
 
@@ -343,7 +349,11 @@ def jaroWinkler(a: str, b: str) -> Fraction:
     -- jaro, but higher the more of their first four characters are the same
     """
     similarity = jaro(a, b)
-    in_common = takewhile((def ((x, y)) => x == y), zip(a[:4], b[:4])) |> list |> len
+    in_common = (
+        takewhile((def ((x, y)) => x == y), zip(a[:4], b[:4]))
+        |> list
+        |> len
+    )
     return similarity + Fraction(1, 10) * in_common * (1 - similarity)
 
 

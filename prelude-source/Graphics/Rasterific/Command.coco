@@ -81,7 +81,14 @@ union DrawCommand:
     """
     data Fill(method: FillMethod, prims: Primitive[])
     data Stroke(width: float, join: Join, caps: (Cap; Cap), prims: Primitive[])
-    data DashedStroke(offset: float, pattern: DashPattern, width: float, join: Join, caps: (Cap; Cap), prims: Primitive[])
+    data DashedStroke(
+        offset: float,
+        pattern: DashPattern,
+        width: float,
+        join: Join,
+        caps: (Cap; Cap),
+        prims: Primitive[],
+    )
     data TextFill(point: Point, texts: TextRange[])
     data SetTexture(texture: Texture[T.Any], drawing: Drawing[T.Any])
     data WithGlobalOpacity(opacity: int, drawing: Drawing[T.Any])

@@ -191,7 +191,10 @@ def initCaching(strategy: CachingStrategy) -> IO[CacheContainer] =
     )
 
 
-def _meta_for(remembered: (str, int, int) -> FileMeta, path: str) -> FileMeta = remembered(path, info.st_mtime_ns, info.st_size) where:
+def _meta_for(
+    remembered: (str, int, int) -> FileMeta,
+    path: str,
+) -> FileMeta = remembered(path, info.st_mtime_ns, info.st_size) where:
     info = _os.stat(path)
 
 

@@ -59,7 +59,10 @@ data Routes(alternatives: T.Tuple[(Identifier -> bool; _Route), ...]):
 
 
 def _first(
-    routes: T.Tuple[(Identifier -> bool; _Route), ...], read: RoutesRead, name: Identifier, start: int = 0
+    routes: T.Tuple[(Identifier -> bool; _Route), ...],
+    read: RoutesRead,
+    name: Identifier,
+    start: int = 0,
 ) -> IO[(Maybe[str]; UsedMetadata)] =
     routes[at][1](read, name).__bind__(
         found => (
@@ -72,7 +75,11 @@ def _first(
         )
 
 
-def runRoutes(routes: Routes, provider: Provider, name: Identifier | str) -> IO[(Maybe[str]; UsedMetadata)] =
+def runRoutes(
+    routes: Routes,
+    provider: Provider,
+    name: Identifier | str,
+) -> IO[(Maybe[str]; UsedMetadata)] =
     """
     runRoutes :: Routes -> Provider -> Identifier -> IO (Maybe FilePath, UsedMetadata)
     """
@@ -145,7 +152,10 @@ def metadataRoute(func: Metadata -> Routes) -> Routes:
     """
 
     @do
-    async def route(read: RoutesRead, name: Identifier) -> IO[(Maybe[str]; UsedMetadata)]:
+    async def route(
+        read: RoutesRead,
+        name: Identifier,
+    ) -> IO[(Maybe[str]; UsedMetadata)]:
         metadata = await resourceMetadata(read.routesProvider, read.routesUnderlying)
         path, _ = await _first(func(metadata).alternatives, read, name)
         return pure((path, True))
@@ -161,7 +171,10 @@ def composeRoutes(first: Routes, second: Routes) -> Routes:
     """
 
     @do
-    async def route(read: RoutesRead, name: Identifier) -> IO[(Maybe[str]; UsedMetadata)]:
+    async def route(
+        read: RoutesRead,
+        name: Identifier,
+    ) -> IO[(Maybe[str]; UsedMetadata)]:
         path, used = await _first(first.alternatives, read, name)
         if not (path `isinstance` Just):
             return pure((path, used))

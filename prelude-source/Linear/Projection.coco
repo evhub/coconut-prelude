@@ -17,7 +17,12 @@ def lookAt(eye: V3[T.Any], center: V3[T.Any], up: V3[T.Any]) -> M44[T.Any] =
     lookAt :: (Epsilon a, Floating a) => V3 a -> V3 a -> V3 a -> M44 a
     -- looks from eye towards center, with up at the top
     """
-    V4(_extended(x, -dot(x, eye)), _extended(y, -dot(y, eye)), _extended(-z, dot(z, eye)), V4(0, 0, 0, 1)) where:
+    V4(
+        _extended(x, -dot(x, eye)),
+        _extended(y, -dot(y, eye)),
+        _extended(-z, dot(z, eye)),
+        V4(0, 0, 0, 1),
+    ) where:
         z = normalize(center - eye)
         x = normalize(cross(z, up))
         y = cross(x, z)
@@ -61,7 +66,12 @@ def infinitePerspective(fovy: T.Any, aspect: T.Any, near: T.Any) -> M44[T.Any] =
     infinitePerspective :: Floating a => a -> a -> a -> M44 a
     -- perspective, where there's no end to how far can be seen
     """
-    V4(V4(1 / (aspect * half), 0, 0, 0), V4(0, 1 / half, 0, 0), V4(0, 0, -1, -2 * near), V4(0, 0, -1, 0)) where:
+    V4(
+        V4(1 / (aspect * half), 0, 0, 0),
+        V4(0, 1 / half, 0, 0),
+        V4(0, 0, -1, -2 * near),
+        V4(0, 0, -1, 0),
+    ) where:
         half = tan(fovy / 2)
 
 

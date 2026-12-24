@@ -153,7 +153,9 @@ def test_operators(\on_new_postgres: T.Any) -> None:
     async def found() -> SqlPersistT[T.Any]:
         await runMigrationQuiet(migrateModels([Document]))
         await insertMany([Document(toJSON(x)) for x in VALUES.values()])
-        return mapM((def ((condition, _)) => selectList(Document, [condition], [])), CASES)
+        return mapM(
+            (def ((condition, _)) => selectList(Document, [condition], [])), CASES
+        )
 
     names = {Key(Document, n): name for n, name in enumerate(VALUES, 1)}
     results = [

@@ -267,7 +267,10 @@ def test_logins(server: T.Any) -> None:
 
 @needs_postgres
 def test_certificates(server: T.Any) -> None:
-    def connects(host: str, mode: str) -> bool = raised(() => unIO(PQ.finish(unIO(PQ.connectdb(
+    def connects(
+        host: str,
+        mode: str,
+    ) -> bool = raised(() => unIO(PQ.finish(unIO(PQ.connectdb(
         f"host={host} hostaddr=127.0.0.1 port={server.port} user=postgres sslmode={mode} "
         + f"sslrootcert={server.folder}/root.crt"
     ))))) is None

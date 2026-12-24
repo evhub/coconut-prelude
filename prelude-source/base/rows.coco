@@ -71,7 +71,9 @@ data RowParser[A](run: (T.Any, int) -> Result[T.Any]) from Monadic[A]:
         RowParser((row, i) => self.run(row, i).__fmap__(def ((x, j)) => (func(x), j)))
 
     def __bind__[B](self, func: A -> RowParser[B]) -> RowParser[B] = RowParser(
-        (row, i) => self.run(row, i).__bind__(def ((x, j)) => (func(x) `asTypeOf` self).run(row, j))
+        (row, i) => self.run(row, i).__bind__(
+            def ((x, j)) => (func(x) `asTypeOf` self).run(row, j)
+        )
     )
 
     def __alt__[B](self, other: RowParser[B]) -> RowParser[A | B] =
@@ -219,7 +221,11 @@ def _sequence(
     make: T.Any -> T.Any,
 ) -> RowParser[T.Any] =
     """Each of parsers in turn."""
-    RowParser((row, i) => _in_turn(parsers, row, i, ()) |> fmap$(def ((xs, j)) => (make(xs), j)))
+    RowParser(
+        (row, i) => _in_turn(parsers, row, i, ()) |> fmap$(
+            def ((xs, j)) => (make(xs), j)
+        )
+    )
 
 
 def _in_turn(
@@ -245,7 +251,8 @@ def _rest(db: Dialect, tp: T.Any, make: T.Any -> T.Any) -> RowParser[T.Any]:
 
 def _unless_null(db: Dialect, width: int, parser: RowParser[T.Any]) -> RowParser[T.Any] =
     RowParser((row, i) => (
-        Ok((nothing, i + width)) if all(map(db.is_null, row[i : i + width])) and i + width <= len(row)
+        Ok((nothing, i + width))
+        if all(map(db.is_null, row[i : i + width])) and i + width <= len(row)
         else parser.run(row, i) |> fmap$(def ((x, j)) => (Just(x), j))
     ))
 

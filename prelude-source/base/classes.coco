@@ -544,7 +544,10 @@ case def \fmap[A, B, R, F]:
     # (what a dict's keys(), values(), and items() give can't be made from anything else)
     case(func, obj `isinstance` _MappingView) = list(map(func, obj))
     # (Coconut's fmap maps a Mapping's items and rebuilds it; Haskell's maps its values)
-    case(func, obj `isinstance` _Mapping if not obj `defines` "__fmap__") = _builtin_fmap((def ((k, v)) => (k, func(v))), obj)
+    case(
+        func,
+        obj `isinstance` _Mapping if not obj `defines` "__fmap__"
+    ) = _builtin_fmap((def ((k, v)) => (k, func(v))), obj)
     case(func, obj) = _builtin_fmap(func, obj)
 
 

@@ -173,7 +173,9 @@ def unfoldrM(func: T.Any -> T.Any, x: T.Any) -> T.Any =
     unfoldrM :: Monad m => (a -> m (Maybe (b, a))) -> a -> m [b]
     """
     loopM(step, (x, ())) where:
-        def step((seed, acc)) = func(seed) |> fmap$(maybe$(Right(_pushed(acc)), (def ((y, new)) => Left((new, _push(acc, y))))))
+        def step((seed, acc)) = func(seed) |> fmap$(
+            maybe$(Right(_pushed(acc)), (def ((y, new)) => Left((new, _push(acc, y)))))
+        )
 
 
 def concatM(funcs: (T.Any -> T.Any)$[]) -> T.Any -> T.Any =
@@ -215,7 +217,12 @@ def dropWhileM(pred: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
     """
     dropWhileM :: Monad m => (a -> m Bool) -> [a] -> m [a]
     """
-    _fold_until((i, x) => pred(x) |> fmap$(ok => Left(i + 1) if ok else Right(items[i:])), _ => pure([]), 0, items) where:
+    _fold_until(
+        (i, x) => pred(x) |> fmap$(ok => Left(i + 1) if ok else Right(items[i:])),
+        _ => pure([]),
+        0,
+        items,
+    ) where:
         items = list(xs)
 
 

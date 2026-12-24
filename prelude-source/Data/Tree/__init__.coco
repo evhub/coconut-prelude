@@ -109,7 +109,9 @@ def _push[A](trees: Node[A]$[], stack: T.Any) -> T.Any =
 
 def _walk[A](tree: Node[A], children_order: T.Any) -> T.Iterator[Node[A]] =
     (
-        iterate((def ((t, rest)) => _push(children_order(t.subForest), rest)), (tree, ()))
+        iterate(
+            (def ((t, rest)) => _push(children_order(t.subForest), rest)), (tree, ())
+        )
         |> takewhile$(bool)
         |> map$(.[0])
     )
@@ -197,7 +199,9 @@ def unfoldTreeM(func: T.Any -> T.Any, seed: T.Any) -> T.Any =
     """
     unfoldTreeM :: Monad m => (b -> m (a, [b])) -> b -> m (Tree a)
     """
-    func(seed) `bind` (def ((label, seeds)) => fmap(Node$(label), unfoldForestM(func, seeds)))
+    func(seed) `bind` (
+        def ((label, seeds)) => fmap(Node$(label), unfoldForestM(func, seeds))
+    )
 
 
 def unfoldForestM(func: T.Any -> T.Any, seeds: T.Any$[]) -> T.Any =
@@ -219,13 +223,17 @@ def unfoldForestM_BF(func: T.Any -> T.Any, seeds: T.Any$[]) -> T.Any =
     """
     unfoldForestM_BF :: Monad m => (b -> m (a, [b])) -> [b] -> m [Tree a]
     """
-    traverse(func, level) `bind` (rows => _grow(func, rows)) if level else pure([]) where:
+    (
+        traverse(func, level) `bind` (rows => _grow(func, rows)) if level else pure([])
+    ) where:
         level = list(seeds)
 
 
 def _grow(func: T.Any -> T.Any, rows: (T.Any; T.Any$[])$[]) -> T.Any =
     """Unfolds the next level, and gives each label in rows its share of the trees."""
-    unfoldForestM_BF(func, [b for _, bs in level for b in bs]) |> fmap$(_adopt$([(x, len(bs)) for x, bs in level])) where:
+    unfoldForestM_BF(func, [b for _, bs in level for b in bs]) |> fmap$(
+        _adopt$([(x, len(bs)) for x, bs in level])
+    ) where:
         level = [(x, list(bs)) for x, bs in rows]
 
 
@@ -256,7 +264,12 @@ def pathsToRoot[A](tree: Node[A]) -> Node[NonEmpty[A]] =
     -- labels each node with the path from it up to the root
     """
     unfoldTree(
-        (def ((t, up)) => (NonEmpty(t.rootLabel, up), [(child, [t.rootLabel] + up) for child in t.subForest])),
+        (
+            def ((t, up)) => (
+                NonEmpty(t.rootLabel, up),
+                [(child, [t.rootLabel] + up) for child in t.subForest],
+            )
+        ),
         (tree, []),
     )
 

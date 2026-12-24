@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb843b991
+# __coconut_hash__ = 0x171aa1e4
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Graphics/Rasterific/Rasterize.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -60,7 +60,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -179,150 +179,155 @@ def rasterize(  #46 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(rasterize)  #46 (line in Coconut source)
 
 
-def coverage(method: FillMethod, curves: _coconut.typing.Iterable[Curve], width: int, height: int) -> T.List[(_coconut.typing.Tuple[int, T.List[Run]])]:  #63 (line in Coconut source)
-    """The runs of each row that has some."""  #64 (line in Coconut source)
-    cells = [  #65 (line in Coconut source)
-        cell  #66 (line in Coconut source)
-        for run in subpaths(curves)  #67 (line in Coconut source)
-        for points in [  #68 (line in Coconut source)
-            [point for curve in run for point in flattened(curve)[:-1]] + [run[-1][-1],],]  #69 (line in Coconut source)
-        for before, after in zip(points, [*points[1:], points[0]])  #72 (line in Coconut source)
-        if before.imag != after.imag  #73 (line in Coconut source)
-        for cell in _cells(before, after, width, height)]  #74 (line in Coconut source)
-    rows = (  #76 (line in Coconut source)
-        (y, _runs(_level(method), width, row))  #77 (line in Coconut source)
-        for y, row in groupby(sorted(cells), itemgetter(0)))  #78 (line in Coconut source)
-    return [(y, runs) for y, runs in rows if runs]  #80 (line in Coconut source)
+def coverage(  #63 (line in Coconut source)
+    method: FillMethod,  #64 (line in Coconut source)
+    curves: _coconut.typing.Iterable[Curve],  #65 (line in Coconut source)
+    width: int,  #66 (line in Coconut source)
+    height: int  #67 (line in Coconut source)
+    ) -> T.List[(_coconut.typing.Tuple[int, T.List[Run]])]:  #68 (line in Coconut source)
+    """The runs of each row that has some."""  #69 (line in Coconut source)
+    cells = [  #70 (line in Coconut source)
+        cell  #71 (line in Coconut source)
+        for run in subpaths(curves)  #72 (line in Coconut source)
+        for points in [  #73 (line in Coconut source)
+            [point for curve in run for point in flattened(curve)[:-1]] + [run[-1][-1],],]  #74 (line in Coconut source)
+        for before, after in zip(points, [*points[1:], points[0]])  #77 (line in Coconut source)
+        if before.imag != after.imag  #78 (line in Coconut source)
+        for cell in _cells(before, after, width, height)]  #79 (line in Coconut source)
+    rows = (  #81 (line in Coconut source)
+        (y, _runs(_level(method), width, row))  #82 (line in Coconut source)
+        for y, row in groupby(sorted(cells), itemgetter(0)))  #83 (line in Coconut source)
+    return [(y, runs) for y, runs in rows if runs]  #85 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(coverage)  #63 (line in Coconut source)
 
 
-def _cells(before: complex, after: complex, width: int, height: int) -> _coconut.typing.Iterable[Cell]:  #83 (line in Coconut source)
-    """The cells of a line."""  #84 (line in Coconut source)
-    is_down = after.imag > before.imag  #85 (line in Coconut source)
-    top, bottom = (before, after) if is_down else (after, before)  #86 (line in Coconut source)
-    low, high = max(top.imag, 0.0), min(bottom.imag, float(height))  #87 (line in Coconut source)
-    if low >= high:  #88 (line in Coconut source)
-        return ()  #89 (line in Coconut source)
-    slope = (bottom.real - top.real) / (bottom.imag - top.imag)  #90 (line in Coconut source)
-    start = top.real - top.imag * slope  #91 (line in Coconut source)
-    return (  #92 (line in Coconut source)
-        cell  #93 (line in Coconut source)
-        for y in range(int(low), ceil(high))  #94 (line in Coconut source)
-        for upper, lower in [(max(y, low), min(y + 1, high)),]  #95 (line in Coconut source)
-        for cell in _row(  #96 (line in Coconut source)
-            y,  #97 (line in Coconut source)
-            start + upper * slope,  #98 (line in Coconut source)
-            start + lower * slope,  #99 (line in Coconut source)
-            lower - upper if is_down else upper - lower,  #100 (line in Coconut source)
-            width))  #101 (line in Coconut source)
+def _cells(before: complex, after: complex, width: int, height: int) -> _coconut.typing.Iterable[Cell]:  #88 (line in Coconut source)
+    """The cells of a line."""  #89 (line in Coconut source)
+    is_down = after.imag > before.imag  #90 (line in Coconut source)
+    top, bottom = (before, after) if is_down else (after, before)  #91 (line in Coconut source)
+    low, high = max(top.imag, 0.0), min(bottom.imag, float(height))  #92 (line in Coconut source)
+    if low >= high:  #93 (line in Coconut source)
+        return ()  #94 (line in Coconut source)
+    slope = (bottom.real - top.real) / (bottom.imag - top.imag)  #95 (line in Coconut source)
+    start = top.real - top.imag * slope  #96 (line in Coconut source)
+    return (  #97 (line in Coconut source)
+        cell  #98 (line in Coconut source)
+        for y in range(int(low), ceil(high))  #99 (line in Coconut source)
+        for upper, lower in [(max(y, low), min(y + 1, high)),]  #100 (line in Coconut source)
+        for cell in _row(  #101 (line in Coconut source)
+            y,  #102 (line in Coconut source)
+            start + upper * slope,  #103 (line in Coconut source)
+            start + lower * slope,  #104 (line in Coconut source)
+            lower - upper if is_down else upper - lower,  #105 (line in Coconut source)
+            width))  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cells)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cells)  #88 (line in Coconut source)
 
 
-def _row(y: int, one: float, other: float, tall: float, width: int) -> _coconut.typing.Sequence[Cell]:  #106 (line in Coconut source)
-    """The cells of a line that's in one row, from the x that it's at above to the one below."""  #107 (line in Coconut source)
-    left, right = (one, other) if one <= other else (other, one)  #108 (line in Coconut source)
-    if right <= 0:  #109 (line in Coconut source)
-        return ((y, 0, tall, tall),)  #110 (line in Coconut source)
-    elif left >= width:  #111 (line in Coconut source)
-        return ()  #112 (line in Coconut source)
-    column = int(left)  #113 (line in Coconut source)
-    if left >= 0 and right <= column + 1:  #114 (line in Coconut source)
-        return ((y, column, tall * (column + 1 - (left + right) / 2), tall),)  #115 (line in Coconut source)
+def _row(y: int, one: float, other: float, tall: float, width: int) -> _coconut.typing.Sequence[Cell]:  #111 (line in Coconut source)
+    """The cells of a line that's in one row, from the x that it's at above to the one below."""  #112 (line in Coconut source)
+    left, right = (one, other) if one <= other else (other, one)  #113 (line in Coconut source)
+    if right <= 0:  #114 (line in Coconut source)
+        return ((y, 0, tall, tall),)  #115 (line in Coconut source)
+    elif left >= width:  #116 (line in Coconut source)
+        return ()  #117 (line in Coconut source)
+    column = int(left)  #118 (line in Coconut source)
+    if left >= 0 and right <= column + 1:  #119 (line in Coconut source)
+        return ((y, column, tall * (column + 1 - (left + right) / 2), tall),)  #120 (line in Coconut source)
 # (it's in many columns, each of which has as much of its height as of its width)
-    per = tall / (right - left)  #117 (line in Coconut source)
-    first, last = max(left, 0.0), min(right, float(width))  #118 (line in Coconut source)
-    before = [(y, 0, -left * per, -left * per),] if left < 0 else []  #119 (line in Coconut source)
-    return before + [  #120 (line in Coconut source)
-        (y, x, (stop - start) * per * (x + 1 - (start + stop) / 2), (stop - start) * per)  #121 (line in Coconut source)
-        for x in range(int(first), ceil(last))  #122 (line in Coconut source)
-        for start, stop in [(max(x, first), min(x + 1, last)),]]  #123 (line in Coconut source)
+    per = tall / (right - left)  #122 (line in Coconut source)
+    first, last = max(left, 0.0), min(right, float(width))  #123 (line in Coconut source)
+    before = [(y, 0, -left * per, -left * per),] if left < 0 else []  #124 (line in Coconut source)
+    return before + [  #125 (line in Coconut source)
+        (y, x, (stop - start) * per * (x + 1 - (start + stop) / 2), (stop - start) * per)  #126 (line in Coconut source)
+        for x in range(int(first), ceil(last))  #127 (line in Coconut source)
+        for start, stop in [(max(x, first), min(x + 1, last)),]]  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_row)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_row)  #111 (line in Coconut source)
 
 
-def _runs(level: _coconut.typing.Callable[[float], int], width: int, row: _coconut.typing.Iterable[Cell]) -> T.List[Run]:  #127 (line in Coconut source)
-    """The runs of a row, from its cells, which are in order."""  #128 (line in Coconut source)
-    pixels = [  #129 (line in Coconut source)
-        (x, sum((cell[2] for cell in same)), sum((cell[3] for cell in same)))  #130 (line in Coconut source)
-        for x, cells in groupby(row, itemgetter(1))  #131 (line in Coconut source)
-        for same in [list(cells),]]  #132 (line in Coconut source)
-    befores = scan((_coconut.operator.add), map(_coconut.operator.itemgetter((2)), pixels), 0.0)  #134 (line in Coconut source)
-    ends = [*(x for x, _, _ in pixels[1:]), width]  #135 (line in Coconut source)
-    return [  #136 (line in Coconut source)
-        run  #137 (line in Coconut source)
-        for (x, inside, change), before, end in zip(pixels, befores, ends)  #138 (line in Coconut source)
-        for run in (  #139 (line in Coconut source)
-            (x, 1, level(before + inside)), (x + 1, end - x - 1, level(before + change)))  #140 (line in Coconut source)
-        if run[1] and run[2]]  #142 (line in Coconut source)
+def _runs(level: _coconut.typing.Callable[[float], int], width: int, row: _coconut.typing.Iterable[Cell]) -> T.List[Run]:  #132 (line in Coconut source)
+    """The runs of a row, from its cells, which are in order."""  #133 (line in Coconut source)
+    pixels = [  #134 (line in Coconut source)
+        (x, sum((cell[2] for cell in same)), sum((cell[3] for cell in same)))  #135 (line in Coconut source)
+        for x, cells in groupby(row, itemgetter(1))  #136 (line in Coconut source)
+        for same in [list(cells),]]  #137 (line in Coconut source)
+    befores = scan((_coconut.operator.add), map(_coconut.operator.itemgetter((2)), pixels), 0.0)  #139 (line in Coconut source)
+    ends = [*(x for x, _, _ in pixels[1:]), width]  #140 (line in Coconut source)
+    return [  #141 (line in Coconut source)
+        run  #142 (line in Coconut source)
+        for (x, inside, change), before, end in zip(pixels, befores, ends)  #143 (line in Coconut source)
+        for run in (  #144 (line in Coconut source)
+            (x, 1, level(before + inside)), (x + 1, end - x - 1, level(before + change)))  #145 (line in Coconut source)
+        if run[1] and run[2]]  #147 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_runs)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_runs)  #132 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #146 (line in Coconut source)
-    def _level(method: FillMethod) -> _coconut.typing.Callable[[float], int]:  #146 (line in Coconut source)
-        """How much of a pixel is covered, from 0 to 255, by how many times it's gone around."""  #146 (line in Coconut source)
+if TYPE_CHECKING:  #151 (line in Coconut source)
+    def _level(method: FillMethod) -> _coconut.typing.Callable[[float], int]:  #151 (line in Coconut source)
+        """How much of a pixel is covered, from 0 to 255, by how many times it's gone around."""  #151 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #146 (line in Coconut source)
-            if _coconut.isinstance(method, _coconut.unhandled_data_type(FillWinding, 0)[0] or FillWinding) or _coconut.isinstance(method, _coconut.unhandled_data_type(FillEvenOdd, 0)[0] or FillEvenOdd):  #146 (line in Coconut source)
-                pass  #146 (line in Coconut source)
-            else:  #146 (line in Coconut source)
-                _coconut.match_must_be_total(method)  #146 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, FillWinding, 'FillWinding', 0)  # type: _coconut_matched_fields  #149 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, FillEvenOdd, 'FillEvenOdd', 0)  # type: _coconut_matched_fields  #150 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(FillWinding, _coconut.typing.cast(FillWinding, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #149 (line in Coconut source)
-        if _coconut.is_instance(method, _coconut_case_instance_0):  #149 (line in Coconut source)
-            return lambda times: int(min(1.0, abs(times)) * 255 + 0.5)  #149 (line in Coconut source)
-        _coconut_case_instance_1 = _coconut.instance_of(FillEvenOdd, _coconut.typing.cast(FillEvenOdd, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #150 (line in Coconut source)
-        if _coconut.is_instance(method, _coconut_case_instance_1):  #150 (line in Coconut source)
-            return lambda times: int((1 - abs(abs(times) % 2 - 1)) * 255 + 0.5)  #150 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #146 (line in Coconut source)
-else:  #146 (line in Coconut source)
-    @_coconut_match_params('1 method', {"method": 'FillMethod', "return": '_coconut.typing.Callable[[float], int]'})  #146 (line in Coconut source)
-    def _level(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #146 (line in Coconut source)
-        """How much of a pixel is covered, from 0 to 255, by how many times it's gone around."""  #146 (line in Coconut source)
-
-        _coconut_match_check_0 = False  # type: _coconut.bool  #146 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #146 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #146 (line in Coconut source)
-        if not _coconut_match_check_0:  #149 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #149 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #149 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, FillWinding):  #149 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, FillWinding, 'FillWinding', 0)  # type: _coconut_matched_fields  #149 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #149 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #149 (line in Coconut source)
-                            _coconut_match_check_0 = True  #149 (line in Coconut source)
-            if _coconut_match_check_0:  #149 (line in Coconut source)
-
-                return lambda times: int(min(1.0, abs(times)) * 255 + 0.5)  #149 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #150 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #150 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #150 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, FillEvenOdd):  #150 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, FillEvenOdd, 'FillEvenOdd', 0)  # type: _coconut_matched_fields  #150 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #150 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #150 (line in Coconut source)
-                            _coconut_match_check_0 = True  #150 (line in Coconut source)
-            if _coconut_match_check_0:  #150 (line in Coconut source)
-
-                return lambda times: int((1 - abs(abs(times) % 2 - 1)) * 255 + 0.5)  #150 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #151 (line in Coconut source)
+            if _coconut.isinstance(method, _coconut.unhandled_data_type(FillWinding, 0)[0] or FillWinding) or _coconut.isinstance(method, _coconut.unhandled_data_type(FillEvenOdd, 0)[0] or FillEvenOdd):  #151 (line in Coconut source)
+                pass  #151 (line in Coconut source)
+            else:  #151 (line in Coconut source)
+                _coconut.match_must_be_total(method)  #151 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, FillWinding, 'FillWinding', 0)  # type: _coconut_matched_fields  #154 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, FillEvenOdd, 'FillEvenOdd', 0)  # type: _coconut_matched_fields  #155 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(FillWinding, _coconut.typing.cast(FillWinding, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #154 (line in Coconut source)
+        if _coconut.is_instance(method, _coconut_case_instance_0):  #154 (line in Coconut source)
+            return lambda times: int(min(1.0, abs(times)) * 255 + 0.5)  #154 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(FillEvenOdd, _coconut.typing.cast(FillEvenOdd, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #155 (line in Coconut source)
+        if _coconut.is_instance(method, _coconut_case_instance_1):  #155 (line in Coconut source)
+            return lambda times: int((1 - abs(abs(times) % 2 - 1)) * 255 + 0.5)  #155 (line in Coconut source)
 
 
+        raise _coconut.NotImplementedError  #151 (line in Coconut source)
+else:  #151 (line in Coconut source)
+    @_coconut_match_params('1 method', {"method": 'FillMethod', "return": '_coconut.typing.Callable[[float], int]'})  #151 (line in Coconut source)
+    def _level(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #151 (line in Coconut source)
+        """How much of a pixel is covered, from 0 to 255, by how many times it's gone around."""  #151 (line in Coconut source)
 
-        if _coconut_match_check_0 is False:  #146 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _level:', _coconut_match_args, _coconut_match_kwargs)  #146 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #151 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #151 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #151 (line in Coconut source)
+        if not _coconut_match_check_0:  #154 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #154 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #154 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, FillWinding):  #154 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, FillWinding, 'FillWinding', 0)  # type: _coconut_matched_fields  #154 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #154 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #154 (line in Coconut source)
+                            _coconut_match_check_0 = True  #154 (line in Coconut source)
+            if _coconut_match_check_0:  #154 (line in Coconut source)
+
+                return lambda times: int(min(1.0, abs(times)) * 255 + 0.5)  #154 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #155 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #155 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #155 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, FillEvenOdd):  #155 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, FillEvenOdd, 'FillEvenOdd', 0)  # type: _coconut_matched_fields  #155 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #155 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #155 (line in Coconut source)
+                            _coconut_match_check_0 = True  #155 (line in Coconut source)
+            if _coconut_match_check_0:  #155 (line in Coconut source)
+
+                return lambda times: int((1 - abs(abs(times) % 2 - 1)) * 255 + 0.5)  #155 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #151 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _level', _coconut_match_args, _coconut_match_kwargs)  #151 (line in Coconut source)
 
-__all__ = ["Cell", "Run", "CoverageSpan", "rasterize", "coverage"]  #153 (line in Coconut source)
+
+
+
+__all__ = ["Cell", "Run", "CoverageSpan", "rasterize", "coverage"]  #158 (line in Coconut source)

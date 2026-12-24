@@ -312,7 +312,11 @@ def displayCallStack(stack: CallStack) -> Utf8Builder =
     displayCallStack :: CallStack -> Utf8Builder
     -- the file and line of the outermost call
     """
-    f"{calls[-1][1].srcLocFile}:{calls[-1][1].srcLocStartLine}" if calls else "<no call stack found>" where:
+    (
+        f"{calls[-1][1].srcLocFile}:{calls[-1][1].srcLocStartLine}"
+        if calls
+        else "<no call stack found>"
+    ) where:
         calls = getCallStack(stack)
 
 
@@ -335,11 +339,15 @@ def _line(
 ) -> str =
     "".join([
         color(options.logColors.logColorSecondary) + time if time else "",
-        color(options.logColors.logColorLogLevels(level)) + f"[{_level_name(level)}] " if verbose else "",
+        color(
+            options.logColors.logColorLogLevels(level)
+        ) + f"[{_level_name(level)}] " if verbose else "",
         color(_reset),
         f"({src}) " if src else "",
         options.logFormat(msg),
-        color(options.logColors.logColorSecondary) + f"\n@({displayCallStack(stack)})" if options.logUseLoc else "",
+        color(
+            options.logColors.logColorSecondary
+        ) + f"\n@({displayCallStack(stack)})" if options.logUseLoc else "",
         color(_reset),
         "\n",
     ]) where:
@@ -370,7 +378,14 @@ def _erase(options: LogOptions, n: int) -> IO[Unit] = options.logSend(
 
 case def _log_above:
     """Logs a message, given what's stuck at the bottom, for what's stuck there then."""
-    type(options: LogOptions, stack: CallStack, src: LogSource, level: LogLevel, msg: str, stuck: _Sticky) -> IO[
+    type(
+        options: LogOptions,
+        stack: CallStack,
+        src: LogSource,
+        level: LogLevel,
+        msg: str,
+        stuck: _Sticky,
+    ) -> IO[
         _Sticky
     ]
     case(options, stack, src, LevelOther("sticky-done"), msg, (_, n)) =
@@ -416,12 +431,16 @@ def newLogFunc(options: LogOptions) -> IO[(LogFunc; IO[Unit])] =
     (
         newMVar(_nothing_stuck).__fmap__(var => (
             _sticky_log_func(options, var),
-            takeMVar(var).__bind__((def ((sticky, _)) => when(bool(sticky), options.logSend("\n")))),
+            takeMVar(var).__bind__(
+                (def ((sticky, _)) => when(bool(sticky), options.logSend("\n")))
+            ),
         ))
         if options.logTerminal
         else IO.__pure__((
             LogFunc(
-                (stack, src, level, msg) => _log_simply(options)(stack, src, _not_sticky(level), msg),
+                (stack, src, level, msg) => _log_simply(options)(
+                    stack, src, _not_sticky(level), msg
+                ),
                 options,
             ),
             IO.__pure__(()),

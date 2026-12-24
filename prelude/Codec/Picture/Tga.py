@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x88abeca7
+# __coconut_hash__ = 0xc5fc232b
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Codec/Picture/Tga.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -54,7 +54,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -178,6 +178,7 @@ if TYPE_CHECKING:  #75 (line in Coconut source)
         if bits == 32:  #90 (line in Coconut source)
             return Image(  #90 (line in Coconut source)
                 width, height, reordered(contents, 4, [2, 1, 0, 3]), PixelRGBA8)  #91 (line in Coconut source)
+# five bits for each component, of which the largest is 255
         numbers = [high << 8 | low for low, high in zip(contents[::2], contents[1::2])]  #95 (line in Coconut source)
         planes = [  #96 (line in Coconut source)
             [(n >> shift & 31) * 255 // 31 for n in numbers] for shift in (10, 5, 0)]  #97 (line in Coconut source)
@@ -187,7 +188,7 @@ if TYPE_CHECKING:  #75 (line in Coconut source)
 
 else:  #75 (line in Coconut source)
     @_coconut_tco  #75 (line in Coconut source)
-    @_coconut_match_params('0 contents, bits, width, height', {"contents": 'bytes', "bits": 'int', "width": 'int', "height": 'int', "return": 'Image[T.Any]'})  #76 (line in Coconut source)
+    @_coconut_match_params('0 contents, bits, width, height', {"contents": 'bytes', "bits": 'int', "width": 'int', "height": 'int', "return": 'Image[T.Any]'})  #75 (line in Coconut source)
     def _pixels(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #75 (line in Coconut source)
         """An image from uncompressed pixels. What's missing from the end is black."""  #75 (line in Coconut source)
         def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #75 (line in Coconut source)
@@ -304,7 +305,7 @@ else:  #75 (line in Coconut source)
                     contents = _coconut_match_set_name_contents  #93 (line in Coconut source)
                     width = _coconut_match_set_name_width  #93 (line in Coconut source)
                     height = _coconut_match_set_name_height  #93 (line in Coconut source)
-# five bits for each component, of which the largest is 255
+
                     numbers = [high << 8 | low for low, high in zip(contents[::2], contents[1::2])]  #95 (line in Coconut source)
                     planes = [  #96 (line in Coconut source)
                         [(n >> shift & 31) * 255 // 31 for n in numbers] for shift in (10, 5, 0)]  #97 (line in Coconut source)
@@ -314,7 +315,7 @@ else:  #75 (line in Coconut source)
 
 
             if _coconut_match_check_0 is False:  #75 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def _pixels:', _coconut_match_args, _coconut_match_kwargs)  #75 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def _pixels', _coconut_match_args, _coconut_match_kwargs)  #75 (line in Coconut source)
             return None  #75 (line in Coconut source)
 
     _coconut_recursive_func_0 = _pixels  #75 (line in Coconut source)
@@ -326,7 +327,6 @@ def _expanded(contents: bytes, each: int, size: int) -> bytes:  #104 (line in Co
 
     @_coconut_match_params('1 _coconut_match_arg_0')  #107 (line in Coconut source)
     def next_run(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  # pyright: ignore[reportRedeclaration]  #107 (line in Coconut source)
-        _coconut_match_check_1 = False  #107 (line in Coconut source)
         if TYPE_CHECKING:  #107 (line in Coconut source)
             _coconut_match_set_name_at = _coconut_sentinel  #107 (line in Coconut source)
             _coconut_match_set_name_left = _coconut_sentinel  #107 (line in Coconut source)
@@ -335,20 +335,19 @@ def _expanded(contents: bytes, each: int, size: int) -> bytes:  #104 (line in Co
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #107 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #107 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #107 (line in Coconut source)
-            _coconut_match_temp_12 = _coconut_match_args[0]  #107 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list) or _coconut.isinstance(_coconut_match_temp_12, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_12) == 2):  #107 (line in Coconut source)
-                _coconut_match_set_name_at = _coconut_match_temp_12[0]  #107 (line in Coconut source)
-                _coconut_match_set_name_left = _coconut_match_temp_12[1]  #107 (line in Coconut source)
-                if not _coconut_match_kwargs:  #107 (line in Coconut source)
-                    _coconut_match_check_1 = True  #107 (line in Coconut source)
-        if _coconut_match_check_1:  #107 (line in Coconut source)
-            at = _coconut_match_set_name_at  #107 (line in Coconut source)
-            left = _coconut_match_set_name_left  #107 (line in Coconut source)
-        if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_12, _coconut.str_like_types)):  #107 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def next_run((at, left)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #107 (line in Coconut source)
-        if _coconut_match_check_1 is False:  #107 (line in Coconut source)
-            raise _coconut_FunctionMatchError('def next_run((at, left)):', _coconut_match_args, _coconut_match_kwargs)  #107 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #107 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def next_run((at, left))', _coconut_match_args, _coconut_match_kwargs)  #107 (line in Coconut source)
+        _coconut_match_temp_12 = _coconut_match_args[0]  #107 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list) or _coconut.isinstance(_coconut_match_temp_12, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_12) == 2)):  #107 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def next_run((at, left))', _coconut_match_args, _coconut_match_kwargs)  #107 (line in Coconut source)
+        _coconut_match_set_name_at = _coconut_match_temp_12[0]  #107 (line in Coconut source)
+        _coconut_match_set_name_left = _coconut_match_temp_12[1]  #107 (line in Coconut source)
+        if _coconut_match_kwargs:  #107 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def next_run((at, left))', _coconut_match_args, _coconut_match_kwargs)  #107 (line in Coconut source)
+        at = _coconut_match_set_name_at  #107 (line in Coconut source)
+        left = _coconut_match_set_name_left  #107 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_12, _coconut.str_like_types)):  #107 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def next_run((at, left))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #107 (line in Coconut source)
 
         if left <= 0 or at >= len(contents):  #108 (line in Coconut source)
             return None  #109 (line in Coconut source)
@@ -418,73 +417,75 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeTgaWithMetadata)  #151 (l
 
 
 @_coconut_tco  #160 (line in Coconut source)
-def decodeTgaWithPaletteAndMetadata(contents: bytes) -> Either[str, (_coconut.typing.Tuple[PalettedImage, Metadatas])]:  #160 (line in Coconut source)
+def decodeTgaWithPaletteAndMetadata(  #160 (line in Coconut source)
+    contents: bytes  #161 (line in Coconut source)
+    ) -> Either[str, (_coconut.typing.Tuple[PalettedImage, Metadatas])]:  #162 (line in Coconut source)
     """
     decodeTgaWithPaletteAndMetadata :: ByteString -> Either String (PalettedImage, Metadatas)
-    """  #163 (line in Coconut source)
-    return _coconut_tail_call_of(decoding)(_decode, contents)  #164 (line in Coconut source)
+    """  #165 (line in Coconut source)
+    return _coconut_tail_call_of(decoding)(_decode, contents)  #166 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeTgaWithPaletteAndMetadata)  #160 (line in Coconut source)
 
 
-_KIND_OF: T.Mapping[T.Any, (_coconut.typing.Tuple[int, int])] = frozendict({  #167 (line in Coconut source)
-    Pixel8: (_GREY, 8),  #168 (line in Coconut source)
-    PixelRGB8: (_TRUE_COLOR, 24),  #169 (line in Coconut source)
-    PixelRGBA8: (_TRUE_COLOR, 32)})  #170 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #167 (line in Coconut source)
+_KIND_OF: T.Mapping[T.Any, (_coconut.typing.Tuple[int, int])] = frozendict({  #169 (line in Coconut source)
+    Pixel8: (_GREY, 8),  #170 (line in Coconut source)
+    PixelRGB8: (_TRUE_COLOR, 24),  #171 (line in Coconut source)
+    PixelRGBA8: (_TRUE_COLOR, 32)})  #172 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #169 (line in Coconut source)
 
 
-def encodeTga(img: Image[T.Any]) -> bytes:  #174 (line in Coconut source)
+def encodeTga(img: Image[T.Any]) -> bytes:  #176 (line in Coconut source)
     """
     encodeTga :: TgaSaveable px => Image px -> ByteString
     -- of Pixel8s, PixelRGB8s, or PixelRGBA8s
-    """  #178 (line in Coconut source)
-    if img.pixelType not in _KIND_OF:  #179 (line in Coconut source)
-        raise TypeError(  #180 (line in Coconut source)
-            f"TGA files can't have {img.pixelType.__name__}s (convertImage changes their type)")  #181 (line in Coconut source)
-    kind, bits = _KIND_OF[img.pixelType]  #183 (line in Coconut source)
-    each = bits // 8  #184 (line in Coconut source)
-    contents = (  #185 (line in Coconut source)
-        img.imageData  #186 (line in Coconut source)
-        if each == 1  #187 (line in Coconut source)
-        else reordered(img.imageData, each, [2, 1, 0, 3][:each]))  #188 (line in Coconut source)
+    """  #180 (line in Coconut source)
+    if img.pixelType not in _KIND_OF:  #181 (line in Coconut source)
+        raise TypeError(  #182 (line in Coconut source)
+            f"TGA files can't have {img.pixelType.__name__}s (convertImage changes their type)")  #183 (line in Coconut source)
+    kind, bits = _KIND_OF[img.pixelType]  #185 (line in Coconut source)
+    each = bits // 8  #186 (line in Coconut source)
+    contents = (  #187 (line in Coconut source)
+        img.imageData  #188 (line in Coconut source)
+        if each == 1  #189 (line in Coconut source)
+        else reordered(img.imageData, each, [2, 1, 0, 3][:each]))  #190 (line in Coconut source)
 # (bit 5 of the last byte says that it's from the top down)
-    return (  #191 (line in Coconut source)
-        pack(  #192 (line in Coconut source)
-            "<BBBHHBHHHHBB",  #193 (line in Coconut source)
-            0,  #194 (line in Coconut source)
-            0,  #195 (line in Coconut source)
-            kind,  #196 (line in Coconut source)
+    return (  #193 (line in Coconut source)
+        pack(  #194 (line in Coconut source)
+            "<BBBHHBHHHHBB",  #195 (line in Coconut source)
+            0,  #196 (line in Coconut source)
             0,  #197 (line in Coconut source)
-            0,  #198 (line in Coconut source)
+            kind,  #198 (line in Coconut source)
             0,  #199 (line in Coconut source)
             0,  #200 (line in Coconut source)
             0,  #201 (line in Coconut source)
-            img.imageWidth,  #202 (line in Coconut source)
-            img.imageHeight,  #203 (line in Coconut source)
-            bits,  #204 (line in Coconut source)
-            32)  #205 (line in Coconut source)
-        + contents)  #207 (line in Coconut source)
+            0,  #202 (line in Coconut source)
+            0,  #203 (line in Coconut source)
+            img.imageWidth,  #204 (line in Coconut source)
+            img.imageHeight,  #205 (line in Coconut source)
+            bits,  #206 (line in Coconut source)
+            32)  #207 (line in Coconut source)
+        + contents)  #209 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeTga)  #174 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeTga)  #176 (line in Coconut source)
 
 
-@_coconut_tco  #211 (line in Coconut source)
-def writeTga(path: str, img: Image[T.Any]) -> IO[Unit]:  #211 (line in Coconut source)
+@_coconut_tco  #213 (line in Coconut source)
+def writeTga(path: str, img: Image[T.Any]) -> IO[Unit]:  #213 (line in Coconut source)
     """
     writeTga :: TgaSaveable pixel => FilePath -> Image pixel -> IO ()
-    """  #214 (line in Coconut source)
-    return _coconut_tail_call_of(writeFile)(path, encodeTga(img))  #215 (line in Coconut source)
+    """  #216 (line in Coconut source)
+    return _coconut_tail_call_of(writeFile)(path, encodeTga(img))  #217 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeTga)  #211 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeTga)  #213 (line in Coconut source)
 
 
-__all__ = [  #218 (line in Coconut source)
-    "decodeTga",  #219 (line in Coconut source)
-    "decodeTgaWithMetadata",  #220 (line in Coconut source)
-    "decodeTgaWithPaletteAndMetadata",  #221 (line in Coconut source)
-    "encodeTga",  #222 (line in Coconut source)
-    "writeTga"]  #223 (line in Coconut source)
+__all__ = [  #220 (line in Coconut source)
+    "decodeTga",  #221 (line in Coconut source)
+    "decodeTgaWithMetadata",  #222 (line in Coconut source)
+    "decodeTgaWithPaletteAndMetadata",  #223 (line in Coconut source)
+    "encodeTga",  #224 (line in Coconut source)
+    "writeTga"]  #225 (line in Coconut source)

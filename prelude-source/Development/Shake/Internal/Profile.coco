@@ -54,7 +54,11 @@ def profileOf(results: T.Dict[Entry, Result]) -> T.List[ProfileEntry] =
         showKey(entry.key),
         steps[r.built],
         steps[r.changed],
-        [group for group in ([number[e] for e in es if e in number] for es in r.depends) if group],
+        [
+            group
+            for group in ([number[e] for e in es if e in number] for es in r.depends)
+            if group
+        ],
         r.execution,
         sorted(r.traces, key=.traceStart),
     ) for entry in order for r in [results[entry]]] where:
@@ -95,7 +99,9 @@ def _as_json(profile: T.List[ProfileEntry]) -> str =
 case def _allocate:
     # (each goes on the first line where the one before it has ended)
     type(lines: T.Tuple[float, ...], trace: Trace) -> (T.Tuple[float, ...]; int)
-    case(lines, trace) = ((*lines[:line], trace.traceEnd, *lines[line + 1 :]), line) where:
+    case(lines, trace) = (
+        (*lines[:line], trace.traceEnd, *lines[line + 1 :]), line
+    ) where:
         line = next(
             (i for i, end in enumerate(lines) if end <= trace.traceStart), len(lines)
         )
@@ -116,12 +122,22 @@ def _trace_events(process: int, traces: T.List[Trace]) -> T.Any$[] = map(
     lines,
 ) where:
     in_order = sorted(traces, key=.traceStart)
-    lines = scan((def ((ends, _), trace) => _allocate(ends, trace)), in_order, ((), 0)) |> .$[1:]
+    lines = (
+        scan((def ((ends, _), trace) => _allocate(ends, trace)), in_order, ((), 0))
+        |> .$[1:]
+    )
 
 
 def _as_trace(profile: T.List[ProfileEntry]) -> str =
     _json_lines(
-        *_trace_events(0, [trace._replace(traceMessage=e.prfName) for e in last for trace in e.prfTraces])
+        *_trace_events(
+            0,
+            [
+                trace._replace(traceMessage=e.prfName)
+                for e in last
+                for trace in e.prfTraces
+            ],
+        )
         :: _trace_events(1, [trace for e in last for trace in e.prfTraces])
     ) where:
         last = _last_run(profile)

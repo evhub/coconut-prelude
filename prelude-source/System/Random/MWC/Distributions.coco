@@ -110,7 +110,11 @@ def truncatedExp(rate: float, bounds: (float; float), gen: T.Any) -> T.Any =
     """
     modifyGen(
         gen,
-        _positive ..> (def ((p, g)) => (a - _math.log((1 - p) + p * _math.exp(-rate * (b - a))) / rate, g)),
+        _positive ..> (
+            def ((p, g)) => (
+                a - _math.log((1 - p) + p * _math.exp(-rate * (b - a))) / rate, g
+            )
+        ),
     ) where:
         a, b = bounds
 
@@ -204,7 +208,11 @@ def geometric0(p: float, gen: T.Any) -> T.Any =
         error("geometric0: probability out of [0,1] range") if not 0 < p <= 1
         else modifyGen(
             gen,
-            _positive ..> (def ((x, g)) => (_math.floor(_math.log(x) / _math.log1p(-p)) if p < 1 else 0, g)),
+            _positive ..> (
+                def ((x, g)) => (
+                    _math.floor(_math.log(x) / _math.log1p(-p)) if p < 1 else 0, g
+                )
+            ),
         )
     )
 
@@ -223,7 +231,10 @@ def categorical(weights: float[], gen: T.Any) -> T.Any =
     -- an index, with a probability in proportion to its weight
     """
     (
-        modifyGen(gen, _positive ..> def ((x, g)) => (_bisect_left(sums, x * sums[-1]), g)) if weights
+        modifyGen(
+            gen, _positive ..> def ((x, g)) => (_bisect_left(sums, x * sums[-1]), g)
+        )
+        if weights
         else error("categorical: empty weights!")
     ) where:
         sums = scan((+), weights) |> list
@@ -385,7 +396,11 @@ def uniformShuffleM(vec: MVector[T.Any], gen: T.Any) -> T.Any =
     uniformShuffleM :: (StatefulGen g m, PrimMonad m, MVector v a) => v (PrimState m) a -> g -> m ()
     -- in place
     """
-    freeze(vec) `bind` (xs => uniformShuffle(xs, gen)) `bind` (ys => mapM_((def ((i, y)) => write(vec, i, y)), enumerate(ys)))
+    (
+        freeze(vec)
+        `bind` (xs => uniformShuffle(xs, gen))
+        `bind` (ys => mapM_((def ((i, y)) => write(vec, i, y)), enumerate(ys)))
+    )
 
 
 __all__ = [

@@ -469,7 +469,9 @@ def annotateStyle(colors: ColorOptions, stream: SimpleDocStream) -> SimpleDocStr
     annotateStyle :: OutputOptions -> SimpleDocStream Annotation -> SimpleDocStream Style
     """
     initial: T.Any = (0, None)
-    states = scan((def ((depth, _), elem) => _styled(colors, depth, elem)), stream, initial)
+    states = scan(
+        (def ((depth, _), elem) => _styled(colors, depth, elem)), stream, initial
+    )
     tuple(elem for _, elem in states)[1:]
 
 

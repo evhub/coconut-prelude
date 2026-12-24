@@ -90,7 +90,10 @@ def dAccumHoldBy[A, B](func: (B, A) -> B, x: B) -> SF[MaybeEvent[A], B] =
     accumHoldBy(func, x) `andThen` iPre(x)
 
 
-def accumFilter[A, B, C](func: (C, A) -> (C; Maybe[B]), x: C) -> SF[MaybeEvent[A], MaybeEvent[B]]:
+def accumFilter[A, B, C](
+    func: (C, A) -> (C; Maybe[B]),
+    x: C,
+) -> SF[MaybeEvent[A], MaybeEvent[B]]:
     """
     accumFilter :: (c -> a -> (c, Maybe b)) -> c -> SF (Event a) (Event b)
     -- accumBy, that can also give no event

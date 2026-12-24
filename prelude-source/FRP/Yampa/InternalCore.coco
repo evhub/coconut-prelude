@@ -50,7 +50,9 @@ data SF[A, B](sfTF: A -> T.Any, sfFun: T.Any = None) from Monadic[B]:
         self, asSF(other)
     )
 
-    def __first__(self) -> SF[(A; T.Any), (B; T.Any)] = SF(def ((x, z)) => _with_other(self.sfTF(x), z))
+    def __first__(self) -> SF[(A; T.Any), (B; T.Any)] = SF(
+        def ((x, z)) => _with_other(self.sfTF(x), z)
+    )
 
     def __left__(self) -> SF[Either[A, T.Any], Either[B, T.Any]] =
         SF(_chosen$((_, x) => self.sfTF(x), 0))
@@ -138,7 +140,9 @@ def _in_turn(before: Step, after: Step, dt: float, x: T.Any) -> T.Any:
     return (z, _in_turn$(before_next, after_next))
 
 
-def _with_other((y, step), z) = ((y, z), (def (dt, (x, z)) => _with_other(step(dt, x), z)))
+def _with_other((y, step), z) = (
+    (y, z), (def (dt, (x, z)) => _with_other(step(dt, x), z))
+)
 
 
 case def _chosen:
@@ -179,7 +183,13 @@ def _sampled(func: T.Any -> T.Any, steps: _Steps, dt: float, x: T.Any) -> T.Any:
     return (result, _sampled$(func, {**reached, **kept}))
 
 
-def _run_proc(body: T.Any, value: T.Any, steps: _Steps, dt: float, reached: _Steps) -> (T.Any; _Steps):
+def _run_proc(
+    body: T.Any,
+    value: T.Any,
+    steps: _Steps,
+    dt: float,
+    reached: _Steps,
+) -> (T.Any; _Steps):
     running, found = _send(body, value)
     if not running:
         return (found, reached)

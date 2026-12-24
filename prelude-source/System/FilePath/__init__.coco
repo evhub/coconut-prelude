@@ -182,7 +182,13 @@ def stripExtension(ext: str, p: str) -> Maybe[str] =
     stripExtension :: String -> FilePath -> Maybe FilePath
     -- stripExtension("hs.o", "foo.x.hs.o") == Just("foo.x")
     """
-    Just(p) if not ext else Just(p[: -len(dotted)]) if p.endswith(dotted) else Nothing() where:
+    (
+        Just(p)
+        if not ext
+        else Just(p[: -len(dotted)])
+        if p.endswith(dotted)
+        else Nothing()
+    ) where:
         dotted = ext if ext.startswith(extSeparator) else extSeparator + ext
 
 
@@ -368,7 +374,11 @@ def normalise(p: str) -> str =
     -- removes redundant separators and "." components (but, unlike
     --  os.path.normpath, keeps ".." components, as Haskell does)
     """
-    core + pathSeparator if body and ends_with_separator else core or ("." + pathSeparator if ends_with_separator else ".") where:
+    (
+        core + pathSeparator
+        if body and ends_with_separator
+        else core or ("." + pathSeparator if ends_with_separator else ".")
+    ) where:
         root = pathSeparator if p.startswith(pathSeparator) else ""
         body = pathSeparator.join(
             part for part in p.split(pathSeparator) if part not in ("", ".")
@@ -384,7 +394,13 @@ def makeRelative(root: str, p: str) -> str =
     makeRelative :: FilePath -> FilePath -> FilePath
     -- p relative to root, if p is inside root (otherwise p)
     """
-    rel + pathSeparator if inside and rel != "." and hasTrailingPathSeparator(p) else rel if inside else p where:
+    (
+        rel + pathSeparator
+        if inside and rel != "." and hasTrailingPathSeparator(p)
+        else rel
+        if inside
+        else p
+    ) where:
         inside = (
             bool(root)
             and _path.commonpath([_path.abspath(root), _path.abspath(p)])

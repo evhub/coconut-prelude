@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x69cee668
+# __coconut_hash__ = 0xd5b7ef34
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Commonmark/Extensions/FancyList.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -193,7 +193,7 @@ if TYPE_CHECKING:  #65 (line in Coconut source)
         raise _coconut.NotImplementedError  #65 (line in Coconut source)
 else:  #65 (line in Coconut source)
     @_coconut_tco  #65 (line in Coconut source)
-    @_coconut_match_params('1 kind', {"kind": 'EnumeratorType', "return": 'BlockParser[int]'})  #66 (line in Coconut source)
+    @_coconut_match_params('1 kind', {"kind": 'EnumeratorType', "return": 'BlockParser[int]'})  #65 (line in Coconut source)
     def _number(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #65 (line in Coconut source)
         """A number of this type."""  #65 (line in Coconut source)
 
@@ -265,7 +265,7 @@ else:  #65 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #65 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _number:', _coconut_match_args, _coconut_match_kwargs)  #65 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _number', _coconut_match_args, _coconut_match_kwargs)  #65 (line in Coconut source)
 
 
 
@@ -310,99 +310,102 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ending)  #96 (line in Coconut 
 
 
 @do  #102 (line in Coconut source)
-async def _marker(numbers: BlockParser[(_coconut.typing.Tuple[int, EnumeratorType])], parens: bool) -> BlockParser[ListType]:  #103 (line in Coconut source)
-    """The rest of a marker, whose number is one of these."""  #104 (line in Coconut source)
-    start, kind = await numbers  #105 (line in Coconut source)
-    delimiter = await _ending(parens)  #106 (line in Coconut source)
-    if delimiter == Period() and kind in (UpperRoman(), UpperAlpha()):  #107 (line in Coconut source)
+async def _marker(  #103 (line in Coconut source)
+    numbers: BlockParser[(_coconut.typing.Tuple[int, EnumeratorType])],  #104 (line in Coconut source)
+    parens: bool  #105 (line in Coconut source)
+    ) -> BlockParser[ListType]:  #106 (line in Coconut source)
+    """The rest of a marker, whose number is one of these."""  #107 (line in Coconut source)
+    start, kind = await numbers  #108 (line in Coconut source)
+    delimiter = await _ending(parens)  #109 (line in Coconut source)
+    if delimiter == Period() and kind in (UpperRoman(), UpperAlpha()):  #110 (line in Coconut source)
 # ("B. Russell" isn't a list)
-        after = await lookAhead(anyTok)  #109 (line in Coconut source)
-        await guard_(  #110 (line in Coconut source)
-            (isinstance)(after.tokType, LineEnd) or  #111 (line in Coconut source)
-            (isinstance)(after.tokType, Spaces)  #112 (line in Coconut source)
-            and len(after.tokContents) > 1)  #113 (line in Coconut source)
-    return pure(OrderedList(start, kind, delimiter))  #115 (line in Coconut source)
+        after = await lookAhead(anyTok)  #112 (line in Coconut source)
+        await guard_(  #113 (line in Coconut source)
+            (isinstance)(after.tokType, LineEnd) or  #114 (line in Coconut source)
+            (isinstance)(after.tokType, Spaces)  #115 (line in Coconut source)
+            and len(after.tokContents) > 1)  #116 (line in Coconut source)
+    return pure(OrderedList(start, kind, delimiter))  #118 (line in Coconut source)
 
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_marker)  #102 (line in Coconut source)
 
 
-@do  #118 (line in Coconut source)
-async def _next_marker(  #119 (line in Coconut source)
-    kind: EnumeratorType,  #120 (line in Coconut source)
-    delimiter: DelimiterType  #121 (line in Coconut source)
-    ) -> BlockParser[ListType]:  #122 (line in Coconut source)
-    """A marker like those that a list already has."""  #123 (line in Coconut source)
-    parens = delimiter == TwoParens()  #124 (line in Coconut source)
-    if parens:  #125 (line in Coconut source)
-        await symbol("(")  #126 (line in Coconut source)
-    found = await _marker(_with_kind(kind), parens)  #127 (line in Coconut source)
-    await guard_(T.cast(OrderedList, found).delimiter == delimiter)  #128 (line in Coconut source)
-    return pure(found)  #129 (line in Coconut source)
+@do  #121 (line in Coconut source)
+async def _next_marker(  #122 (line in Coconut source)
+    kind: EnumeratorType,  #123 (line in Coconut source)
+    delimiter: DelimiterType  #124 (line in Coconut source)
+    ) -> BlockParser[ListType]:  #125 (line in Coconut source)
+    """A marker like those that a list already has."""  #126 (line in Coconut source)
+    parens = delimiter == TwoParens()  #127 (line in Coconut source)
+    if parens:  #128 (line in Coconut source)
+        await symbol("(")  #129 (line in Coconut source)
+    found = await _marker(_with_kind(kind), parens)  #130 (line in Coconut source)
+    await guard_(T.cast(OrderedList, found).delimiter == delimiter)  #131 (line in Coconut source)
+    return pure(found)  #132 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_marker)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_marker)  #121 (line in Coconut source)
 
 
-@_coconut_tco  #132 (line in Coconut source)
-def _only_one(word: str, kind: EnumeratorType) -> BlockParser[(_coconut.typing.Tuple[int, EnumeratorType])]:  #132 (line in Coconut source)
-    return _coconut_tail_call_of(satisfyWord((_coconut_complex_partial(_coconut.operator.eq, {1: word}, 2, ()))).__fmap__)(const((1, kind)))  #133 (line in Coconut source)
+@_coconut_tco  #135 (line in Coconut source)
+def _only_one(word: str, kind: EnumeratorType) -> BlockParser[(_coconut.typing.Tuple[int, EnumeratorType])]:  #135 (line in Coconut source)
+    return _coconut_tail_call_of(satisfyWord((_coconut_complex_partial(_coconut.operator.eq, {1: word}, 2, ()))).__fmap__)(const((1, kind)))  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_only_one)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_only_one)  #135 (line in Coconut source)
 
 
-@lazy  #136 (line in Coconut source)
-@do  #137 (line in Coconut source)
-async def _fancy_marker() -> BlockParser[ListType]:  #138 (line in Coconut source)
-    parent = await getParentListType  #139 (line in Coconut source)
-    _coconut_case_match_to_0 = parent  #140 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #141 (line in Coconut source)
-    if TYPE_CHECKING:  #141 (line in Coconut source)
-        _coconut_match_set_name_kind = _coconut_sentinel  #141 (line in Coconut source)
-        _coconut_match_set_name_delimiter = _coconut_sentinel  #141 (line in Coconut source)
-        kind = _coconut_sentinel  #141 (line in Coconut source)
-        delimiter = _coconut_sentinel  #141 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #141 (line in Coconut source)
-        _coconut_match_temp_10 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #141 (line in Coconut source)
-        if _coconut_match_temp_10 is not None:  #141 (line in Coconut source)
-            _coconut_match_temp_11 = _coconut_match_temp_10[0]  #141 (line in Coconut source)
-            if _coconut.isinstance(_coconut_match_temp_11, OrderedList):  #141 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_fields(_coconut_match_temp_11, OrderedList, 'OrderedList', 3)  # type: _coconut_matched_fields  #141 (line in Coconut source)
-                if _coconut_match_temp_12 is not None:  #141 (line in Coconut source)
-                    _coconut_match_set_name_kind = _coconut_match_temp_12[1]  #141 (line in Coconut source)
-                    _coconut_match_set_name_delimiter = _coconut_match_temp_12[2]  #141 (line in Coconut source)
-                    _coconut_case_match_check_0 = True  #141 (line in Coconut source)
-    if _coconut_case_match_check_0:  #141 (line in Coconut source)
-        kind = _coconut_match_set_name_kind  #141 (line in Coconut source)
-        delimiter = _coconut_match_set_name_delimiter  #141 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #141 (line in Coconut source)
-        going_on = try_(_next_marker(kind, delimiter))  #141 (line in Coconut source)
-    else:  #142 (line in Coconut source)
-        going_on = parserZero  #142 (line in Coconut source)
+@lazy  #139 (line in Coconut source)
+@do  #140 (line in Coconut source)
+async def _fancy_marker() -> BlockParser[ListType]:  #141 (line in Coconut source)
+    parent = await getParentListType  #142 (line in Coconut source)
+    _coconut_case_match_to_0 = parent  #143 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #144 (line in Coconut source)
+    if TYPE_CHECKING:  #144 (line in Coconut source)
+        _coconut_match_set_name_kind = _coconut_sentinel  #144 (line in Coconut source)
+        _coconut_match_set_name_delimiter = _coconut_sentinel  #144 (line in Coconut source)
+        kind = _coconut_sentinel  #144 (line in Coconut source)
+        delimiter = _coconut_sentinel  #144 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #144 (line in Coconut source)
+        _coconut_match_temp_10 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #144 (line in Coconut source)
+        if _coconut_match_temp_10 is not None:  #144 (line in Coconut source)
+            _coconut_match_temp_11 = _coconut_match_temp_10[0]  #144 (line in Coconut source)
+            if _coconut.isinstance(_coconut_match_temp_11, OrderedList):  #144 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_fields(_coconut_match_temp_11, OrderedList, 'OrderedList', 3)  # type: _coconut_matched_fields  #144 (line in Coconut source)
+                if _coconut_match_temp_12 is not None:  #144 (line in Coconut source)
+                    _coconut_match_set_name_kind = _coconut_match_temp_12[1]  #144 (line in Coconut source)
+                    _coconut_match_set_name_delimiter = _coconut_match_temp_12[2]  #144 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #144 (line in Coconut source)
+    if _coconut_case_match_check_0:  #144 (line in Coconut source)
+        kind = _coconut_match_set_name_kind  #144 (line in Coconut source)
+        delimiter = _coconut_match_set_name_delimiter  #144 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #144 (line in Coconut source)
+        going_on = try_(_next_marker(kind, delimiter))  #144 (line in Coconut source)
+    else:  #145 (line in Coconut source)
+        going_on = parserZero  #145 (line in Coconut source)
 # ("i" starts a list of Roman numerals, but goes on with one of letters)
-    first = (  #144 (line in Coconut source)
-        [_only_one("i", LowerRoman()), _only_one("I", UpperRoman())]  #145 (line in Coconut source)
-        if parent == nothing  #146 (line in Coconut source)
-        else [])  #147 (line in Coconut source)
-    numbers = choice([  #149 (line in Coconut source)
-        _with_kind(Decimal()),  #150 (line in Coconut source)
-        *first,  #151 (line in Coconut source)
-        *map(_with_kind, [LowerAlpha(), UpperAlpha(), LowerRoman(), UpperRoman()])])  #152 (line in Coconut source)
-    return going_on.__alt__(  #154 (line in Coconut source)
-        option(False, symbol("(").__fmap__(const(True))).__bind__(_coconut_partial(_marker, numbers)))  #155 (line in Coconut source)
+    first = (  #147 (line in Coconut source)
+        [_only_one("i", LowerRoman()), _only_one("I", UpperRoman())]  #148 (line in Coconut source)
+        if parent == nothing  #149 (line in Coconut source)
+        else [])  #150 (line in Coconut source)
+    numbers = choice([  #152 (line in Coconut source)
+        _with_kind(Decimal()),  #153 (line in Coconut source)
+        *first,  #154 (line in Coconut source)
+        *map(_with_kind, [LowerAlpha(), UpperAlpha(), LowerRoman(), UpperRoman()])])  #155 (line in Coconut source)
+    return going_on.__alt__(  #157 (line in Coconut source)
+        option(False, symbol("(").__fmap__(const(True))).__bind__(_coconut_partial(_marker, numbers)))  #158 (line in Coconut source)
 
 
 #: fancyListSpec :: (Monad m, IsBlock il bl, IsInline il) => SyntaxSpec m il bl
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fancy_marker)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fancy_marker)  #139 (line in Coconut source)
 
 
-fancyListSpec = SyntaxSpec(  #160 (line in Coconut source)
-    syntaxBlockSpecs=[listItemSpec(bulletListMarker.__alt__(_fancy_marker)),])  #161 (line in Coconut source)
+fancyListSpec = SyntaxSpec(  #163 (line in Coconut source)
+    syntaxBlockSpecs=[listItemSpec(bulletListMarker.__alt__(_fancy_marker)),])  #164 (line in Coconut source)
 
 
-__all__ = [  #165 (line in Coconut source)
-    "fancyListSpec",]  #166 (line in Coconut source)
+__all__ = [  #168 (line in Coconut source)
+    "fancyListSpec",]  #169 (line in Coconut source)

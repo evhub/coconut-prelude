@@ -118,7 +118,10 @@ def renderPart(boundary: bytes, part: Part) -> T.Any =
     """
     renderPart :: Functor m => ByteString -> PartM m -> m RequestBody
     """
-    \fmap(body => RequestBodyBS(head) `mappend` body `mappend` RequestBodyBS(b"\r\n"), part.partGetBody) where:
+    \fmap(
+        body => RequestBodyBS(head) `mappend` body `mappend` RequestBodyBS(b"\r\n"),
+        part.partGetBody,
+    ) where:
         file_name = maybe(
             b"",
             path => b'; filename="' + _quoted(_os.path.basename(path)) + b'"',
@@ -149,7 +152,10 @@ def renderParts(boundary: bytes, parts: Part[]) -> T.Any =
     """
     renderParts :: Applicative m => ByteString -> [PartM m] -> m RequestBody
     """
-    \fmap(bodies => reduce(mappend, [*bodies, end]), sequenceA([renderPart(boundary, part) for part in parts])) where:
+    \fmap(
+        bodies => reduce(mappend, [*bodies, end]),
+        sequenceA([renderPart(boundary, part) for part in parts]),
+    ) where:
         end = RequestBodyBS(b"--" + boundary + b"--\r\n")
 
 
@@ -176,7 +182,10 @@ def formDataBodyWithBoundary(boundary: bytes, parts: Part[], req: Request) -> T.
     """
     formDataBodyWithBoundary :: Applicative m => ByteString -> [PartM m] -> Request -> m Request
     """
-    \fmap(body => req._replace(method=b"POST", requestHeaders=headers, requestBody=body), renderParts(boundary, parts)) where:
+    \fmap(
+        body => req._replace(method=b"POST", requestHeaders=headers, requestBody=body),
+        renderParts(boundary, parts),
+    ) where:
         headers = [
             (hContentType, b"multipart/form-data; boundary=" + boundary),
             *(header for header in req.requestHeaders if header[0] != hContentType),

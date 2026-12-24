@@ -180,7 +180,10 @@ def runHtmlT(m: HtmlT[T.Any, T.Any]) -> T.Any =
     runHtmlT :: HtmlT m a -> m (a, Html)
     -- (the HTML is of an abstract type, not a function; execHtmlT renders it)
     """
-    fmap((def ((x, w)) => (x, _no_markup if w `isinstance` Mempty else w)), runWriterT(asHtmlT(m).writer))
+    fmap(
+        (def ((x, w)) => (x, _no_markup if w `isinstance` Mempty else w)),
+        runWriterT(asHtmlT(m).writer),
+    )
 
 
 # Values as HTML:
@@ -350,7 +353,12 @@ def termRawWith(name: str, attributes: T.Any[], *args: T.Any) -> HtmlT[T.Any, T.
 
 
 case def _term:
-    type(asHtml: T.Any -> HtmlT[T.Any, T.Any], name: str, before: T.Any[], args: T.Tuple[T.Any, ...]) -> HtmlT[
+    type(
+        asHtml: T.Any -> HtmlT[T.Any, T.Any],
+        name: str,
+        before: T.Any[],
+        args: T.Tuple[T.Any, ...],
+    ) -> HtmlT[
         T.Any, T.Any
     ]
     case(asHtml, name, before, (attributes `isinstance` list,) + children) =

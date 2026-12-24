@@ -79,7 +79,11 @@ def _with_signs(
     term: T.Any,
 ) -> T.Any =
     """A term, with at most one of prefixes before it and of postfixes after it."""
-    before `bind` (pre => term `bind` (x => after(pre(x)))) if prefixes else term `bind` after where:
+    (
+        before `bind` (pre => term `bind` (x => after(pre(x))))
+        if prefixes
+        else term `bind` after
+    ) where:
         before = option(ident, choice(prefixes))
         def after(x) = (
             option(x, choice(postfixes) |> fmap$(f => f(x))) if postfixes else pure(x)
@@ -99,7 +103,11 @@ def _infix_r(op: T.Any, p: T.Any, x: T.Any) -> T.Any =
 
 
 def _tern_r(op: T.Any, p: T.Any, x: T.Any) -> T.Any =
-    op `bind` (then => operand `bind` (y => then `bind` (f => operand |> fmap$(z => f(x, y, z))))) where:
+    op `bind` (
+        then => operand `bind` (
+            y => then `bind` (f => operand |> fmap$(z => f(x, y, z)))
+        )
+    ) where:
         operand = p `bind` _more$(_tern_r$(op, p))
 
 

@@ -199,7 +199,10 @@ case def _with_arguments:
 
 
 case def _with_bindings:
-    type(e: Expr, bindings: T.Tuple[(str; Expr?; Expr), ...]) -> (T.Tuple[(str; Expr?; Expr), ...]; Expr)
+    type(
+        e: Expr,
+        bindings: T.Tuple[(str; Expr?; Expr), ...],
+    ) -> (T.Tuple[(str; Expr?; Expr), ...]; Expr)
     case(Let(name, tp, x, body), bindings) = _with_bindings(
         body, (*bindings, (name, tp, x))
     )

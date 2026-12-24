@@ -145,7 +145,10 @@ def _looked_up(hints: AddrInfo, host: str?, service: str?) -> AddrInfo[]:
 
 
 def getNameInfo(
-    flags: NameInfoFlag[], want_host: bool, want_service: bool, address: SockAddr,
+    flags: NameInfoFlag[],
+    want_host: bool,
+    want_service: bool,
+    address: SockAddr,
 ) -> IO[(Maybe[HostName]; Maybe[ServiceName])] =
     """
     getNameInfo :: [NameInfoFlag] -> Bool -> Bool -> SockAddr -> IO (Maybe HostName, Maybe ServiceName)
@@ -155,7 +158,12 @@ def getNameInfo(
     IO(() => _names(_bits(flags), want_host, want_service, address))
 
 
-def _names(flags: int, want_host: bool, want_service: bool, address: SockAddr) -> (Maybe[str]; Maybe[str]):
+def _names(
+    flags: int,
+    want_host: bool,
+    want_service: bool,
+    address: SockAddr,
+) -> (Maybe[str]; Maybe[str]):
     # (without looking up what isn't wanted)
     skipped = (0 if want_host else _socket.NI_NUMERICHOST) | (
         0 if want_service else _socket.NI_NUMERICSERV

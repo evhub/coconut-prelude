@@ -349,7 +349,9 @@ case def _scaled:
         raise TypeError(f"{x!r} has a unit already")
     case(x `isinstance` ExactPi, by) = x * by
     case(x `isinstance` float, by) = _float_scaled(x, by)
-    case(x `isinstance` int, Exact(0, by)) = whole.numerator if whole.denominator == 1 else float(whole) where:
+    case(x `isinstance` int, Exact(0, by)) = (
+        whole.numerator if whole.denominator == 1 else float(whole)
+    ) where:
         whole = x * by
     case(x, Exact(z, by)) = scaled * _math.pi**z if z else scaled where:
         scaled = x * by.numerator / by.denominator
@@ -383,7 +385,12 @@ def _dims(func: (Dim, Dim) -> Dim, x: Dim?, y: Dim?) -> Dim? =
     None if x is None or y is None else func(x, y)
 
 
-def _together(name: str, func: (T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any) -> (Dim?; T.Any):
+def _together(
+    name: str,
+    func: (T.Any, T.Any) -> T.Any,
+    x: T.Any,
+    y: T.Any,
+) -> (Dim?; T.Any):
     """func of the values of two quantities of the same dimension, and what that is."""
     first, second = _quantity(x), _quantity(y)
     if first is None or second is None:

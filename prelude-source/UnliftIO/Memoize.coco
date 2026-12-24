@@ -81,7 +81,9 @@ def memoizeMVar(m: T.Any) -> T.Any =
     )))
 
 
-def _known(result: Either[T.Any, T.Any]) -> (Maybe[T.Any]; Either[T.Any, T.Any]) = (Just(result), result)
+def _known(
+    result: Either[T.Any, T.Any],
+) -> (Maybe[T.Any]; Either[T.Any, T.Any]) = (Just(result), result)
 
 
 __all__ = [

@@ -116,7 +116,11 @@ async def renderSparkLine(s: SparkLine) -> BackendProgram[PickFn[T.Any]]:
         (options.so_lastMarker, options.so_lastColor, points[-1]),
     ] if points else []
     await mapM_(
-        (def ((color, p)) => withFillStyle(solidFillStyle(color), box(p.x - 1, p.y - 1, p.x + 1, p.y + 1))),
+        (
+            def ((color, p)) => withFillStyle(
+                solidFillStyle(color), box(p.x - 1, p.y - 1, p.x + 1, p.y + 1)
+            )
+        ),
         [(color, p) for shown, color, p in markers if shown],
     )
     return pure(nullPickFn)

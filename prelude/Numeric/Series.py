@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x97fd1f7b
+# __coconut_hash__ = 0xcb23207c
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Numeric/Series.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -56,7 +56,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -148,7 +148,6 @@ class Sequence(_coconut_data_fields_Sequence[_coconut_typevar_A_0], _coconut.typ
     def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> Sequence[_coconut_typevar_B_1]:  #23 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #24 (line in Coconut source)
         def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #24 (line in Coconut source)
-            _coconut_match_check_0 = False  #24 (line in Coconut source)
             if TYPE_CHECKING:  #24 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_sentinel  #24 (line in Coconut source)
                 _coconut_match_set_name_s = _coconut_sentinel  #24 (line in Coconut source)
@@ -158,20 +157,19 @@ class Sequence(_coconut_data_fields_Sequence[_coconut_typevar_A_0], _coconut.typ
             if _coconut_match_first_arg is not _coconut_sentinel:  #24 (line in Coconut source)
                 _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #24 (line in Coconut source)
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #24 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #24 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #24 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #24 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_0[0]  #24 (line in Coconut source)
-                    _coconut_match_set_name_s = _coconut_match_temp_0[1]  #24 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #24 (line in Coconut source)
-                        _coconut_match_check_0 = True  #24 (line in Coconut source)
-            if _coconut_match_check_0:  #24 (line in Coconut source)
-                x = _coconut_match_set_name_x  #24 (line in Coconut source)
-                s = _coconut_match_set_name_s  #24 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #24 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'Sequence(self.start, self.step ..> (def ((x, s)) => (func(x), s)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #24 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #24 (line in Coconut source)
-                raise _coconut_FunctionMatchError('Sequence(self.start, self.step ..> (def ((x, s)) => (func(x), s)))', _coconut_match_args, _coconut_match_kwargs)  #24 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #24 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((x, s))', _coconut_match_args, _coconut_match_kwargs)  #24 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #24 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #24 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((x, s))', _coconut_match_args, _coconut_match_kwargs)  #24 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_match_temp_0[0]  #24 (line in Coconut source)
+            _coconut_match_set_name_s = _coconut_match_temp_0[1]  #24 (line in Coconut source)
+            if _coconut_match_kwargs:  #24 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((x, s))', _coconut_match_args, _coconut_match_kwargs)  #24 (line in Coconut source)
+            x = _coconut_match_set_name_x  #24 (line in Coconut source)
+            s = _coconut_match_set_name_s  #24 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #24 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((x, s))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #24 (line in Coconut source)
             return (func(x), s)  #24 (line in Coconut source)
 
         return Sequence(self.start, _coconut_base_compose(self.step, ((_coconut_lambda_0), 0, False)))  #24 (line in Coconut source)
@@ -298,140 +296,144 @@ def scanSequence(func: _coconut.typing.Callable[[_coconut_typevar_B_2, _coconut_
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanSequence)  #75 (line in Coconut source)
 
 
-def _scan_step(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], step: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])], s: (_coconut.typing.Tuple[T.Any, T.Any])) -> (_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[T.Any, T.Any])]):  #83 (line in Coconut source)
-    _coconut_where_x_1, _coconut_where_rest_0 = step(s[1])  #85 (line in Coconut source)
+def _scan_step(  #83 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any], T.Any],  #84 (line in Coconut source)
+    step: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])],  #85 (line in Coconut source)
+    s: (_coconut.typing.Tuple[T.Any, T.Any])) -> (  #86 (line in Coconut source)
+    _coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[T.Any, T.Any])]):  #87 (line in Coconut source)
+    _coconut_where_x_1, _coconut_where_rest_0 = step(s[1])  #89 (line in Coconut source)
 
 
-    return (s[0], (func(s[0], _coconut_where_x_1), _coconut_where_rest_0))  #84 (line in Coconut source)
+    return (s[0], (func(s[0], _coconut_where_x_1), _coconut_where_rest_0))  #88 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_scan_step)  #83 (line in Coconut source)
 
 
-@_coconut_tco  #88 (line in Coconut source)
-def sumSeries(xs: Sequence[float]) -> float:  #88 (line in Coconut source)
+@_coconut_tco  #92 (line in Coconut source)
+def sumSeries(xs: Sequence[float]) -> float:  #92 (line in Coconut source)
     """
     sumSeries :: Sequence Double -> Double
     -- up to where the terms don't change the sum any more
-    """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(_sum_from)(xs.step, *xs.step(xs.start))  #93 (line in Coconut source)
+    """  #96 (line in Coconut source)
+    return _coconut_tail_call_of(_sum_from)(xs.step, *xs.step(xs.start))  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sumSeries)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sumSeries)  #92 (line in Coconut source)
 
 
-@_coconut_tco  #96 (line in Coconut source)
-def _sum_from(step: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[float, T.Any])], total: float, s: T.Any) -> float:  #96 (line in Coconut source)
-    while True:  #96 (line in Coconut source)
-        d, rest = step(s)  #97 (line in Coconut source)
-        if abs(d) < m_epsilon * abs(total) or d == 0:  #98 (line in Coconut source)
-            return total  #99 (line in Coconut source)
-        try:  #100 (line in Coconut source)
-            _coconut_tre_check_0 = _sum_from is _coconut_recursive_func_0  #100 (line in Coconut source)
-        except _coconut.NameError:  #100 (line in Coconut source)
-            _coconut_tre_check_0 = False  #100 (line in Coconut source)
-        if _coconut_tre_check_0:  #100 (line in Coconut source)
-            (step, total, s,) = (step, total + d, rest,)  #100 (line in Coconut source)
-            continue  #100 (line in Coconut source)
-        else:  #100 (line in Coconut source)
-            return _coconut_tail_call_of(_sum_from)(step, total + d, rest)  #100 (line in Coconut source)
-        return None  #96 (line in Coconut source)
+@_coconut_tco  #100 (line in Coconut source)
+def _sum_from(step: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[float, T.Any])], total: float, s: T.Any) -> float:  #100 (line in Coconut source)
+    while True:  #100 (line in Coconut source)
+        d, rest = step(s)  #101 (line in Coconut source)
+        if abs(d) < m_epsilon * abs(total) or d == 0:  #102 (line in Coconut source)
+            return total  #103 (line in Coconut source)
+        try:  #104 (line in Coconut source)
+            _coconut_tre_check_0 = _sum_from is _coconut_recursive_func_0  #104 (line in Coconut source)
+        except _coconut.NameError:  #104 (line in Coconut source)
+            _coconut_tre_check_0 = False  #104 (line in Coconut source)
+        if _coconut_tre_check_0:  #104 (line in Coconut source)
+            (step, total, s,) = (step, total + d, rest,)  #104 (line in Coconut source)
+            continue  #104 (line in Coconut source)
+        else:  #104 (line in Coconut source)
+            return _coconut_tail_call_of(_sum_from)(step, total + d, rest)  #104 (line in Coconut source)
+        return None  #100 (line in Coconut source)
 
 
-_coconut_recursive_func_0 = _sum_from  #96 (line in Coconut source)
+_coconut_recursive_func_0 = _sum_from  #100 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sum_from)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_sum_from)  #100 (line in Coconut source)
 
 
-@_coconut_tco  #103 (line in Coconut source)
-def sumPowerSeries(x: float, coefficients: Sequence[float]) -> float:  #103 (line in Coconut source)
+@_coconut_tco  #107 (line in Coconut source)
+def sumPowerSeries(x: float, coefficients: Sequence[float]) -> float:  #107 (line in Coconut source)
     """
     sumPowerSeries :: Double -> Sequence Double -> Double
     -- the sum of x^n times the nth coefficient
-    """  #107 (line in Coconut source)
-    return _coconut_tail_call_of(sumSeries)(scanSequence((_coconut.operator.mul), 1.0, Sequence.__pure__(x)) * coefficients)  #108 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    return _coconut_tail_call_of(sumSeries)(scanSequence((_coconut.operator.mul), 1.0, Sequence.__pure__(x)) * coefficients)  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sumPowerSeries)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sumPowerSeries)  #107 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #111 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #115 (line in Coconut source)
 
-@_coconut_tco  #111 (line in Coconut source)
-def sequenceToList(xs: Sequence[_coconut_typevar_A_2]) -> _coconut.typing.Iterable[_coconut_typevar_A_2]:  #111 (line in Coconut source)
+@_coconut_tco  #119 (line in Coconut source)
+def sequenceToList(xs: Sequence[_coconut_typevar_A_2]) -> _coconut.typing.Iterable[_coconut_typevar_A_2]:  #115 (line in Coconut source)
     """
     sequenceToList :: Sequence a -> [a]
     -- as an infinite iterator
-    """  #115 (line in Coconut source)
-    return _coconut_tail_call_of(unfold)(xs.step, xs.start)  #116 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    return _coconut_tail_call_of(unfold)(xs.step, xs.start)  #120 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sequenceToList)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sequenceToList)  #115 (line in Coconut source)
 
 
-_tiny = 1e-60  #119 (line in Coconut source)
+_tiny = 1e-60  #123 (line in Coconut source)
 
 
-def _nonzero(x: float) -> float:  #122 (line in Coconut source)
-    return _tiny if x == 0 else x  #122 (line in Coconut source)
+def _nonzero(x: float) -> float:  #126 (line in Coconut source)
+    return _tiny if x == 0 else x  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nonzero)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nonzero)  #126 (line in Coconut source)
 
 
-@_coconut_tco  #125 (line in Coconut source)
-def evalContFractionB(terms: Sequence[(_coconut.typing.Tuple[float, float])]) -> float:  #125 (line in Coconut source)
+@_coconut_tco  #129 (line in Coconut source)
+def evalContFractionB(terms: Sequence[(_coconut.typing.Tuple[float, float])]) -> float:  #129 (line in Coconut source)
     """
     evalContFractionB :: Sequence (Double, Double) -> Double
     -- b0 + a1 / (b1 + a2 / (b2 + ...)), given each (a, b), of which the first
     --  a isn't used, by the modified Lentz algorithm
-    """  #130 (line in Coconut source)
-    (_coconut_where___0, _coconut_where_b_0), _coconut_where_rest_1 = terms.step(terms.start)  #132 (line in Coconut source)
-    _coconut_where_f_0 = _nonzero(_coconut_where_b_0)  #133 (line in Coconut source)
+    """  #134 (line in Coconut source)
+    (_coconut_where___0, _coconut_where_b_0), _coconut_where_rest_1 = terms.step(terms.start)  #136 (line in Coconut source)
+    _coconut_where_f_0 = _nonzero(_coconut_where_b_0)  #137 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_fraction_from)(terms.step, _coconut_where_f_0, _coconut_where_f_0, 0.0, _coconut_where_rest_1)  #131 (line in Coconut source)
+    return _coconut_tail_call_of(_fraction_from)(terms.step, _coconut_where_f_0, _coconut_where_f_0, 0.0, _coconut_where_rest_1)  #135 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(evalContFractionB)  #125 (line in Coconut source)
-
-
-@_coconut_tco  #136 (line in Coconut source)
-def _fraction_from(  #136 (line in Coconut source)
-    step: _coconut.typing.Callable[[T.Any], T.Any],  #137 (line in Coconut source)
-    f: float,  #138 (line in Coconut source)
-    c: float,  #139 (line in Coconut source)
-    d: float,  #140 (line in Coconut source)
-    s: T.Any  #141 (line in Coconut source)
-    ) -> float:  #142 (line in Coconut source)
-    while True:  #136 (line in Coconut source)
-        (a, b), rest = step(s)  #143 (line in Coconut source)
-        new_d = 1 / _nonzero(b + a * d)  #144 (line in Coconut source)
-        new_c = _nonzero(b + a / c)  #145 (line in Coconut source)
-        delta = new_c * new_d  #146 (line in Coconut source)
-        if abs(delta - 1) < m_epsilon:  #147 (line in Coconut source)
-            return f * delta  #148 (line in Coconut source)
-        try:  #149 (line in Coconut source)
-            _coconut_tre_check_0 = _fraction_from is _coconut_recursive_func_1  #149 (line in Coconut source)
-        except _coconut.NameError:  #149 (line in Coconut source)
-            _coconut_tre_check_0 = False  #149 (line in Coconut source)
-        if _coconut_tre_check_0:  #149 (line in Coconut source)
-            (step, f, c, d, s,) = (step, f * delta, new_c, new_d, rest,)  #149 (line in Coconut source)
-            continue  #149 (line in Coconut source)
-        else:  #149 (line in Coconut source)
-            return _coconut_tail_call_of(_fraction_from)(step, f * delta, new_c, new_d, rest)  #149 (line in Coconut source)
-        return None  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(evalContFractionB)  #129 (line in Coconut source)
 
 
-_coconut_recursive_func_1 = _fraction_from  #136 (line in Coconut source)
+@_coconut_tco  #140 (line in Coconut source)
+def _fraction_from(  #140 (line in Coconut source)
+    step: _coconut.typing.Callable[[T.Any], T.Any],  #141 (line in Coconut source)
+    f: float,  #142 (line in Coconut source)
+    c: float,  #143 (line in Coconut source)
+    d: float,  #144 (line in Coconut source)
+    s: T.Any  #145 (line in Coconut source)
+    ) -> float:  #146 (line in Coconut source)
+    while True:  #140 (line in Coconut source)
+        (a, b), rest = step(s)  #147 (line in Coconut source)
+        new_d = 1 / _nonzero(b + a * d)  #148 (line in Coconut source)
+        new_c = _nonzero(b + a / c)  #149 (line in Coconut source)
+        delta = new_c * new_d  #150 (line in Coconut source)
+        if abs(delta - 1) < m_epsilon:  #151 (line in Coconut source)
+            return f * delta  #152 (line in Coconut source)
+        try:  #153 (line in Coconut source)
+            _coconut_tre_check_0 = _fraction_from is _coconut_recursive_func_1  #153 (line in Coconut source)
+        except _coconut.NameError:  #153 (line in Coconut source)
+            _coconut_tre_check_0 = False  #153 (line in Coconut source)
+        if _coconut_tre_check_0:  #153 (line in Coconut source)
+            (step, f, c, d, s,) = (step, f * delta, new_c, new_d, rest,)  #153 (line in Coconut source)
+            continue  #153 (line in Coconut source)
+        else:  #153 (line in Coconut source)
+            return _coconut_tail_call_of(_fraction_from)(step, f * delta, new_c, new_d, rest)  #153 (line in Coconut source)
+        return None  #140 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fraction_from)  #136 (line in Coconut source)
+
+_coconut_recursive_func_1 = _fraction_from  #140 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fraction_from)  #140 (line in Coconut source)
 
 
-__all__ = [  #152 (line in Coconut source)
-    "Sequence",  #153 (line in Coconut source)
-    "enumSequenceFrom",  #154 (line in Coconut source)
-    "enumSequenceFromStep",  #155 (line in Coconut source)
-    "scanSequence",  #156 (line in Coconut source)
-    "sumSeries",  #157 (line in Coconut source)
-    "sumPowerSeries",  #158 (line in Coconut source)
-    "sequenceToList",  #159 (line in Coconut source)
-    "evalContFractionB"]  #160 (line in Coconut source)
+__all__ = [  #156 (line in Coconut source)
+    "Sequence",  #157 (line in Coconut source)
+    "enumSequenceFrom",  #158 (line in Coconut source)
+    "enumSequenceFromStep",  #159 (line in Coconut source)
+    "scanSequence",  #160 (line in Coconut source)
+    "sumSeries",  #161 (line in Coconut source)
+    "sumPowerSeries",  #162 (line in Coconut source)
+    "sequenceToList",  #163 (line in Coconut source)
+    "evalContFractionB"]  #164 (line in Coconut source)

@@ -42,7 +42,10 @@ def _hint(problem: str) -> str:
 
 
 @do
-async def loadMetadata(provider: Provider, name: Identifier) -> IO[(Metadata; Maybe[str])]:
+async def loadMetadata(
+    provider: Provider,
+    name: Identifier,
+) -> IO[(Metadata; Maybe[str])]:
     """
     loadMetadata :: Provider -> Identifier -> IO (Metadata, Maybe String)
     -- from a file and the .metadata file beside it, and what's in the file
@@ -51,7 +54,9 @@ async def loadMetadata(provider: Provider, name: Identifier) -> IO[(Metadata; Ma
     path = resourceFilePath(provider, name)
     has_header = await probablyHasMetadataHeader(path)
     metadata, body = await (
-        loadMetadataHeader(path).__fmap__(def ((metadata, body)) => (metadata, Just(body)))
+        loadMetadataHeader(path).__fmap__(
+            def ((metadata, body)) => (metadata, Just(body))
+        )
         if has_header else pure((frozendict(), Nothing()))
     )
     info = _lookup(provider.providerFiles, name)

@@ -111,7 +111,12 @@ def test_bifunctors(tp: T.Any) -> None = _holds(
 
 
 def test_reverse() -> None =
-    _holds(monadLaws(backwards), alternativeLaws(backwards), foldableLaws(backwards), traversableLaws(backwards)) where:
+    _holds(
+        monadLaws(backwards),
+        alternativeLaws(backwards),
+        foldableLaws(backwards),
+        traversableLaws(backwards),
+    ) where:
         backwards = _on(T.List[int], Reverse)
 
 

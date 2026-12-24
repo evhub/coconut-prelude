@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7a094635
+# __coconut_hash__ = 0x29f67e82
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Statistics/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -60,7 +60,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -525,7 +525,7 @@ class ConfInt(_coconut_data_fields_ConfInt[_coconut_typevar_A_5], _coconut.typin
         return _coconut_tail_call_of(ConfInt)(_coconut_where_low_0, _coconut_where_high_0, self.confIntCL)  #192 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('confIntLDX', 'confIntUDX', 'confIntCL'))  #191 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('confIntLDX', 'confIntUDX', 'confIntCL'))  #197 (line in Coconut source)
 
 _coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", infer_variance=True)  #201 (line in Coconut source)
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #201 (line in Coconut source)
@@ -673,7 +673,7 @@ class LowerLimit(_coconut_data_fields_LowerLimit[_coconut_typevar_A_8], _coconut
 
 _coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #226 (line in Coconut source)
 
-@_coconut_tco  #226 (line in Coconut source)
+@_coconut_tco  #231 (line in Coconut source)
 def scale(k: T.Any, e: _coconut_typevar_E_1) -> _coconut_typevar_E_1:  #226 (line in Coconut source)
     """
     scale :: (Scale e, Ord a, Num a) => a -> e a -> e a
@@ -690,7 +690,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(scale)  #226 (line in Coconut s
 
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #238 (line in Coconut source)
 
-@_coconut_tco  #238 (line in Coconut source)
+@_coconut_tco  #241 (line in Coconut source)
 def estimateNormErr(x: _coconut_typevar_A_9, dx: _coconut_typevar_A_9) -> Estimate[NormalErr[_coconut_typevar_A_9], _coconut_typevar_A_9]:  #238 (line in Coconut source)
     """
     estimateNormErr, (±) :: a -> a -> Estimate NormalErr a
@@ -706,7 +706,7 @@ _coconut_op_Ub1 = estimateNormErr  #245 (line in Coconut source)
 
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #248 (line in Coconut source)
 
-@_coconut_tco  #248 (line in Coconut source)
+@_coconut_tco  #252 (line in Coconut source)
 def estimateFromErr(x: _coconut_typevar_A_10, errors: (_coconut.typing.Tuple[_coconut_typevar_A_10, _coconut_typevar_A_10]), cl: CL[float]) -> Estimate[ConfInt[_coconut_typevar_A_10], _coconut_typevar_A_10]:  #248 (line in Coconut source)
     """
     estimateFromErr :: a -> (a, a) -> CL Double -> Estimate ConfInt a
@@ -719,69 +719,73 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(estimateFromErr)  #248 (line in
 
 
 @_coconut_tco  #256 (line in Coconut source)
-def estimateFromInterval(x: float, interval: (_coconut.typing.Tuple[float, float]), cl: CL[float]) -> Estimate[ConfInt[float], float]:  #256 (line in Coconut source)
+def estimateFromInterval(  #256 (line in Coconut source)
+    x: float,  #257 (line in Coconut source)
+    interval: (_coconut.typing.Tuple[float, float]),  #258 (line in Coconut source)
+    cl: CL[float]  #259 (line in Coconut source)
+    ) -> Estimate[ConfInt[float], float]:  #260 (line in Coconut source)
     """
     estimateFromInterval :: Num a => a -> (a, a) -> CL Double -> Estimate ConfInt a
     -- given the interval
-    """  #260 (line in Coconut source)
-    return _coconut_tail_call_of(Estimate)(x, ConfInt(x - interval[0], interval[1] - x, cl))  #261 (line in Coconut source)
+    """  #264 (line in Coconut source)
+    return _coconut_tail_call_of(Estimate)(x, ConfInt(x - interval[0], interval[1] - x, cl))  #265 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(estimateFromInterval)  #256 (line in Coconut source)
 
 
-def confidenceInterval(e: Estimate[ConfInt[float], float]) -> (_coconut.typing.Tuple[float, float]):  #264 (line in Coconut source)
+def confidenceInterval(e: Estimate[ConfInt[float], float]) -> (_coconut.typing.Tuple[float, float]):  #268 (line in Coconut source)
     """
     confidenceInterval :: Num a => Estimate ConfInt a -> (a, a)
-    """  #267 (line in Coconut source)
-    return (e.estPoint - e.estError.confIntLDX, e.estPoint + e.estError.confIntUDX)  #268 (line in Coconut source)
+    """  #271 (line in Coconut source)
+    return (e.estPoint - e.estError.confIntLDX, e.estPoint + e.estError.confIntUDX)  #272 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(confidenceInterval)  #264 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(confidenceInterval)  #268 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #271 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #275 (line in Coconut source)
 
-def asymErrors(e: Estimate[ConfInt[_coconut_typevar_A_11], _coconut_typevar_A_11]) -> (_coconut.typing.Tuple[_coconut_typevar_A_11, _coconut_typevar_A_11]):  #271 (line in Coconut source)
+def asymErrors(e: Estimate[ConfInt[_coconut_typevar_A_11], _coconut_typevar_A_11]) -> (_coconut.typing.Tuple[_coconut_typevar_A_11, _coconut_typevar_A_11]):  #275 (line in Coconut source)
     """
     asymErrors :: Estimate ConfInt a -> (a, a)
-    """  #274 (line in Coconut source)
-    return (e.estError.confIntLDX, e.estError.confIntUDX)  #275 (line in Coconut source)
+    """  #278 (line in Coconut source)
+    return (e.estError.confIntLDX, e.estError.confIntUDX)  #279 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asymErrors)  #271 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asymErrors)  #275 (line in Coconut source)
 
 
-__all__ = [  #278 (line in Coconut source)
-    "CL",  #279 (line in Coconut source)
-    "mkCL",  #280 (line in Coconut source)
-    "mkCLE",  #281 (line in Coconut source)
-    "mkCLFromSignificance",  #282 (line in Coconut source)
-    "mkCLFromSignificanceE",  #283 (line in Coconut source)
-    "confidenceLevel",  #284 (line in Coconut source)
-    "significanceLevel",  #285 (line in Coconut source)
-    "cl90",  #286 (line in Coconut source)
-    "cl95",  #287 (line in Coconut source)
-    "cl99",  #288 (line in Coconut source)
-    "PValue",  #289 (line in Coconut source)
-    "pValue",  #290 (line in Coconut source)
-    "mkPValue",  #291 (line in Coconut source)
-    "mkPValueE",  #292 (line in Coconut source)
-    "nSigma",  #293 (line in Coconut source)
-    "nSigma1",  #294 (line in Coconut source)
-    "getNSigma",  #295 (line in Coconut source)
-    "getNSigma1",  #296 (line in Coconut source)
-    "NormalErr",  #297 (line in Coconut source)
-    "ConfInt",  #298 (line in Coconut source)
-    "Estimate",  #299 (line in Coconut source)
-    "UpperLimit",  #300 (line in Coconut source)
-    "LowerLimit",  #301 (line in Coconut source)
-    "scale",  #302 (line in Coconut source)
-    "estimateNormErr", "_coconut_op_Ub1",  #303 (line in Coconut source)
-    "estimateFromErr",  #305 (line in Coconut source)
-    "estimateFromInterval",  #306 (line in Coconut source)
-    "confidenceInterval",  #307 (line in Coconut source)
-    "asymErrors",  #308 (line in Coconut source)
-    "Sample",  #309 (line in Coconut source)
-    "WeightedSample",  #310 (line in Coconut source)
-    "Weights"]  #311 (line in Coconut source)
+__all__ = [  #282 (line in Coconut source)
+    "CL",  #283 (line in Coconut source)
+    "mkCL",  #284 (line in Coconut source)
+    "mkCLE",  #285 (line in Coconut source)
+    "mkCLFromSignificance",  #286 (line in Coconut source)
+    "mkCLFromSignificanceE",  #287 (line in Coconut source)
+    "confidenceLevel",  #288 (line in Coconut source)
+    "significanceLevel",  #289 (line in Coconut source)
+    "cl90",  #290 (line in Coconut source)
+    "cl95",  #291 (line in Coconut source)
+    "cl99",  #292 (line in Coconut source)
+    "PValue",  #293 (line in Coconut source)
+    "pValue",  #294 (line in Coconut source)
+    "mkPValue",  #295 (line in Coconut source)
+    "mkPValueE",  #296 (line in Coconut source)
+    "nSigma",  #297 (line in Coconut source)
+    "nSigma1",  #298 (line in Coconut source)
+    "getNSigma",  #299 (line in Coconut source)
+    "getNSigma1",  #300 (line in Coconut source)
+    "NormalErr",  #301 (line in Coconut source)
+    "ConfInt",  #302 (line in Coconut source)
+    "Estimate",  #303 (line in Coconut source)
+    "UpperLimit",  #304 (line in Coconut source)
+    "LowerLimit",  #305 (line in Coconut source)
+    "scale",  #306 (line in Coconut source)
+    "estimateNormErr", "_coconut_op_Ub1",  #307 (line in Coconut source)
+    "estimateFromErr",  #309 (line in Coconut source)
+    "estimateFromInterval",  #310 (line in Coconut source)
+    "confidenceInterval",  #311 (line in Coconut source)
+    "asymErrors",  #312 (line in Coconut source)
+    "Sample",  #313 (line in Coconut source)
+    "WeightedSample",  #314 (line in Coconut source)
+    "Weights"]  #315 (line in Coconut source)

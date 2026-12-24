@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x36cc4092
+# __coconut_hash__ = 0xffab5a85
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Progress.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -161,7 +161,6 @@ def _with_last(start: T.Any, m: Mealy[_Input, T.Any]) -> Mealy[_Input, T.Any]:  
     else:  #42 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0, new')  #42 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #42 (line in Coconut source)
-            _coconut_match_check_0 = False  #42 (line in Coconut source)
             if TYPE_CHECKING:  #42 (line in Coconut source)
                 _coconut_match_set_name_last = _coconut_sentinel  #42 (line in Coconut source)
                 _coconut_match_set_name_new = _coconut_sentinel  #42 (line in Coconut source)
@@ -170,21 +169,20 @@ def _with_last(start: T.Any, m: Mealy[_Input, T.Any]) -> Mealy[_Input, T.Any]:  
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #42 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #42 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("new" in _coconut_match_kwargs)):  #42 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #42 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("new")  #42 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #42 (line in Coconut source)
-                    _coconut_match_set_name_last = _coconut_match_temp_0[1]  #42 (line in Coconut source)
-                    _coconut_match_set_name_new = _coconut_match_temp_1  #42 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #42 (line in Coconut source)
-                        _coconut_match_check_0 = True  #42 (line in Coconut source)
-            if _coconut_match_check_0:  #42 (line in Coconut source)
-                last = _coconut_match_set_name_last  #42 (line in Coconut source)
-                new = _coconut_match_set_name_new  #42 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #42 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_scanned((def ((_, last), new) => (last, new)), (start, start), m)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #42 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #42 (line in Coconut source)
-                raise _coconut_FunctionMatchError('_scanned((def ((_, last), new) => (last, new)), (start, start), m)', _coconut_match_args, _coconut_match_kwargs)  #42 (line in Coconut source)
+            if not (_coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("new" in _coconut_match_kwargs))):  #42 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((_, last), new)', _coconut_match_args, _coconut_match_kwargs)  #42 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #42 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("new")  #42 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #42 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((_, last), new)', _coconut_match_args, _coconut_match_kwargs)  #42 (line in Coconut source)
+            _coconut_match_set_name_last = _coconut_match_temp_0[1]  #42 (line in Coconut source)
+            _coconut_match_set_name_new = _coconut_match_temp_1  #42 (line in Coconut source)
+            if _coconut_match_kwargs:  #42 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((_, last), new)', _coconut_match_args, _coconut_match_kwargs)  #42 (line in Coconut source)
+            last = _coconut_match_set_name_last  #42 (line in Coconut source)
+            new = _coconut_match_set_name_new  #42 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #42 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((_, last), new)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #42 (line in Coconut source)
             return (last, new)  #42 (line in Coconut source)
 
     return _coconut_tail_call_of(_scanned)((((lambda _coconut_lambda_arg_0, new: ([((last, new)) for [_coconut_wildcard, last] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), (start, start), m)  #42 (line in Coconut source)
@@ -265,14 +263,14 @@ if TYPE_CHECKING:  #63 (line in Coconut source)
         raise _coconut.NotImplementedError  #63 (line in Coconut source)
 else:  #63 (line in Coconut source)
     @_coconut_tco  #63 (line in Coconut source)
-    @_coconut_match_params('3 factor, rate, x', {"factor": 'float', "rate": 'float', "x": '(_coconut.typing.Tuple[(_coconut.typing.Tuple[float, float]), (_coconut.typing.Tuple[float, float])])', "return": 'float'})  #64 (line in Coconut source)
+    @_coconut_match_params('3 factor, rate, x', {"factor": 'float', "rate": 'float', "x": '(_coconut.typing.Tuple[(_coconut.typing.Tuple[float, float]), (_coconut.typing.Tuple[float, float])])', "return": 'float'})  #63 (line in Coconut source)
     def _decay_step(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #63 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #63 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #63 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #63 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #63 (line in Coconut source)
-        if not _coconut_match_check_1:  #65 (line in Coconut source)
+        if not _coconut_match_check_0:  #65 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("rate" not in _coconut_match_kwargs):  #65 (line in Coconut source)
                 _coconut_match_set_name_rate = _coconut_match_args[1]  #65 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_args[2]  #65 (line in Coconut source)
@@ -283,20 +281,20 @@ else:  #63 (line in Coconut source)
                         _coconut_match_set_name_a = _coconut_match_temp_3[1]  #65 (line in Coconut source)
                         _coconut_match_set_name_b = _coconut_match_temp_4[1]  #65 (line in Coconut source)
                         if not _coconut_match_kwargs:  #65 (line in Coconut source)
-                            _coconut_match_check_1 = True  #65 (line in Coconut source)
-            if _coconut_match_check_1:  #65 (line in Coconut source)
+                            _coconut_match_check_0 = True  #65 (line in Coconut source)
+            if _coconut_match_check_0:  #65 (line in Coconut source)
                 rate = _coconut_match_set_name_rate  #65 (line in Coconut source)
                 a = _coconut_match_set_name_a  #65 (line in Coconut source)
                 b = _coconut_match_set_name_b  #65 (line in Coconut source)
                 if _math.isnan(rate):  #65 (line in Coconut source)
-                    if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #65 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _decay_step:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #65 (line in Coconut source)
+                    if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #65 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _decay_step\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #65 (line in Coconut source)
 
                     return _coconut_tail_call_of(_ratio)(a, b)  #65 (line in Coconut source)
                 else:  #65 (line in Coconut source)
-                    _coconut_match_check_1 = False  #65 (line in Coconut source)
+                    _coconut_match_check_0 = False  #65 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #66 (line in Coconut source)
+        if not _coconut_match_check_0:  #66 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("factor" not in _coconut_match_kwargs) and ("rate" not in _coconut_match_kwargs):  #66 (line in Coconut source)
                 _coconut_match_set_name_factor = _coconut_match_args[0]  #66 (line in Coconut source)
                 _coconut_match_set_name_rate = _coconut_match_args[1]  #66 (line in Coconut source)
@@ -310,24 +308,24 @@ else:  #63 (line in Coconut source)
                         _coconut_match_set_name_old_b = _coconut_match_temp_7[0]  #66 (line in Coconut source)
                         _coconut_match_set_name_b = _coconut_match_temp_7[1]  #66 (line in Coconut source)
                         if not _coconut_match_kwargs:  #66 (line in Coconut source)
-                            _coconut_match_check_1 = True  #66 (line in Coconut source)
-            if _coconut_match_check_1:  #66 (line in Coconut source)
+                            _coconut_match_check_0 = True  #66 (line in Coconut source)
+            if _coconut_match_check_0:  #66 (line in Coconut source)
                 factor = _coconut_match_set_name_factor  #66 (line in Coconut source)
                 rate = _coconut_match_set_name_rate  #66 (line in Coconut source)
                 old_a = _coconut_match_set_name_old_a  #66 (line in Coconut source)
                 a = _coconut_match_set_name_a  #66 (line in Coconut source)
                 old_b = _coconut_match_set_name_old_b  #66 (line in Coconut source)
                 b = _coconut_match_set_name_b  #66 (line in Coconut source)
-                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #66 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _decay_step:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #66 (line in Coconut source)
+                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #66 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _decay_step\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #66 (line in Coconut source)
 
                 return _coconut_tail_call_of(_ratio)(  #66 (line in Coconut source)
                     rate * old_b + factor * (a - old_a), old_b + factor * (b - old_b))  #67 (line in Coconut source)
 
 
 
-        if _coconut_match_check_1 is False:  #63 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _decay_step:', _coconut_match_args, _coconut_match_kwargs)  #63 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #63 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _decay_step', _coconut_match_args, _coconut_match_kwargs)  #63 (line in Coconut source)
 
 
 
@@ -341,25 +339,23 @@ if TYPE_CHECKING:  #73 (line in Coconut source)
 else:  #73 (line in Coconut source)
     @_coconut_match_params('1 _coconut_match_arg_0')  #73 (line in Coconut source)
     def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #73 (line in Coconut source)
-        _coconut_match_check_2 = False  #73 (line in Coconut source)
         if TYPE_CHECKING:  #73 (line in Coconut source)
             _coconut_match_set_name_progress = _coconut_sentinel  #73 (line in Coconut source)
             progress = _coconut_sentinel  #73 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #73 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #73 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #73 (line in Coconut source)
-            _coconut_match_temp_8 = _coconut_match_args[0]  #73 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_8) == 2):  #73 (line in Coconut source)
-                _coconut_match_set_name_progress = _coconut_match_temp_8[1]  #73 (line in Coconut source)
-                if not _coconut_match_kwargs:  #73 (line in Coconut source)
-                    _coconut_match_check_2 = True  #73 (line in Coconut source)
-        if _coconut_match_check_2:  #73 (line in Coconut source)
-            progress = _coconut_match_set_name_progress  #73 (line in Coconut source)
-        if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_8, _coconut.str_like_types)):  #73 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_built: Mealy[_Input, float] = _of(def ((_, progress)) => progress.timeBuilt)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #73 (line in Coconut source)
-        if _coconut_match_check_2 is False:  #73 (line in Coconut source)
-            raise _coconut_FunctionMatchError('_built: Mealy[_Input, float] = _of(def ((_, progress)) => progress.timeBuilt)', _coconut_match_args, _coconut_match_kwargs)  #73 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #73 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((_, progress))', _coconut_match_args, _coconut_match_kwargs)  #73 (line in Coconut source)
+        _coconut_match_temp_8 = _coconut_match_args[0]  #73 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list) or _coconut.isinstance(_coconut_match_temp_8, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_8) == 2)):  #73 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((_, progress))', _coconut_match_args, _coconut_match_kwargs)  #73 (line in Coconut source)
+        _coconut_match_set_name_progress = _coconut_match_temp_8[1]  #73 (line in Coconut source)
+        if _coconut_match_kwargs:  #73 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((_, progress))', _coconut_match_args, _coconut_match_kwargs)  #73 (line in Coconut source)
+        progress = _coconut_match_set_name_progress  #73 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_8, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_8, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_8, _coconut.str_like_types)):  #73 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((_, progress))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #73 (line in Coconut source)
         return progress.timeBuilt  #73 (line in Coconut source)
 
 _built: Mealy[_Input, float] = _of(((lambda _coconut_lambda_arg_0: ([(progress.timeBuilt) for [_coconut_wildcard, progress] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1))  #73 (line in Coconut source)
@@ -368,11 +364,10 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #73 (l
 
 # (seconds of rules done per second, which only changes when something has finished)
 if TYPE_CHECKING:  #77 (line in Coconut source)
-    _coconut_lambda_2 = (lambda old, _coconut_lambda_arg_1: ([(old if old is not None and before == now else new) for [_coconut_lambda_arg_1_0, new] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ()) for [before, now] in ((_coconut_lambda_arg_1_0,) if _coconut.isinstance(_coconut_lambda_arg_1_0, _coconut.abc.Iterable) else ())][0]))  #78 (line in Coconut source)
+    _coconut_lambda_2 = (lambda old, _coconut_lambda_arg_1: ([(old if old is not None and before == now else new) for [_coconut_lambda_arg_1_0, new] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ()) for [before, now] in ((_coconut_lambda_arg_1_0,) if _coconut.isinstance(_coconut_lambda_arg_1_0, _coconut.abc.Iterable) else ())][0]))  #79 (line in Coconut source)
 else:  #77 (line in Coconut source)
     @_coconut_match_params('2 old, _coconut_match_arg_1')  #77 (line in Coconut source)
     def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #77 (line in Coconut source)
-        _coconut_match_check_3 = False  #77 (line in Coconut source)
         if TYPE_CHECKING:  #77 (line in Coconut source)
             _coconut_match_set_name_old = _coconut_sentinel  #77 (line in Coconut source)
             _coconut_match_set_name_before = _coconut_sentinel  #77 (line in Coconut source)
@@ -385,202 +380,203 @@ else:  #77 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #77 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #77 (line in Coconut source)
-        if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("old" not in _coconut_match_kwargs):  #77 (line in Coconut source)
-            _coconut_match_set_name_old = _coconut_match_args[0]  #77 (line in Coconut source)
-            _coconut_match_temp_9 = _coconut_match_args[1]  #77 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_9) == 2):  #77 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_temp_9[0]  #77 (line in Coconut source)
-                _coconut_match_set_name_new = _coconut_match_temp_9[1]  #77 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list) or _coconut.isinstance(_coconut_match_temp_10, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_10) == 2):  #77 (line in Coconut source)
-                    _coconut_match_set_name_before = _coconut_match_temp_10[0]  #77 (line in Coconut source)
-                    _coconut_match_set_name_now = _coconut_match_temp_10[1]  #77 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #77 (line in Coconut source)
-                        _coconut_match_check_3 = True  #77 (line in Coconut source)
-        if _coconut_match_check_3:  #77 (line in Coconut source)
-            old = _coconut_match_set_name_old  #77 (line in Coconut source)
-            before = _coconut_match_set_name_before  #77 (line in Coconut source)
-            now = _coconut_match_set_name_now  #77 (line in Coconut source)
-            new = _coconut_match_set_name_new  #77 (line in Coconut source)
-        if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_9, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_10, _coconut.str_like_types)):  #77 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def (old, ((before, now), new)) => old if old is not None and before == now else new),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #77 (line in Coconut source)
-        if _coconut_match_check_3 is False:  #77 (line in Coconut source)
-            raise _coconut_FunctionMatchError('(def (old, ((before, now), new)) => old if old is not None and before == now else new),', _coconut_match_args, _coconut_match_kwargs)  #77 (line in Coconut source)
-        return old if old is not None and before == now else new  #78 (line in Coconut source)
+        if not (_coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("old" not in _coconut_match_kwargs)):  #77 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def (old, ((before, now), new))', _coconut_match_args, _coconut_match_kwargs)  #77 (line in Coconut source)
+        _coconut_match_set_name_old = _coconut_match_args[0]  #77 (line in Coconut source)
+        _coconut_match_temp_9 = _coconut_match_args[1]  #77 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_9) == 2)):  #77 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def (old, ((before, now), new))', _coconut_match_args, _coconut_match_kwargs)  #77 (line in Coconut source)
+        _coconut_match_temp_10 = _coconut_match_temp_9[0]  #77 (line in Coconut source)
+        _coconut_match_set_name_new = _coconut_match_temp_9[1]  #77 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list) or _coconut.isinstance(_coconut_match_temp_10, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_10) == 2)):  #77 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def (old, ((before, now), new))', _coconut_match_args, _coconut_match_kwargs)  #77 (line in Coconut source)
+        _coconut_match_set_name_before = _coconut_match_temp_10[0]  #77 (line in Coconut source)
+        _coconut_match_set_name_now = _coconut_match_temp_10[1]  #77 (line in Coconut source)
+        if _coconut_match_kwargs:  #77 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def (old, ((before, now), new))', _coconut_match_args, _coconut_match_kwargs)  #77 (line in Coconut source)
+        old = _coconut_match_set_name_old  #77 (line in Coconut source)
+        before = _coconut_match_set_name_before  #77 (line in Coconut source)
+        now = _coconut_match_set_name_now  #77 (line in Coconut source)
+        new = _coconut_match_set_name_new  #77 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_9, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_10, _coconut.str_like_types)):  #77 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def (old, ((before, now), new))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #77 (line in Coconut source)
+        return old if old is not None and before == now else new  #79 (line in Coconut source)
 
-_rate: Mealy[_Input, float] = (liftA2)(lambda done, rate: rate if done else 1.0, _built, _scanned(  #77 (line in Coconut source)
-    (((lambda old, _coconut_lambda_arg_1: ([(old if old is not None and before == now else new) for [_coconut_lambda_arg_1_0, new] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ()) for [before, now] in ((_coconut_lambda_arg_1_0,) if _coconut.isinstance(_coconut_lambda_arg_1_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)),  #78 (line in Coconut source)
-    None,  #79 (line in Coconut source)
-    liftA2(lambda x, y: (x, y), _with_last(0.0, _built), _decay(1.2, _built, _seconds))))  #80 (line in Coconut source)
+_rate: Mealy[_Input, float] = (liftA2)(lambda done, rate: rate if done else 1.0, _built, _scanned((  #77 (line in Coconut source)
+        ((lambda old, _coconut_lambda_arg_1: ([(old if old is not None and before == now else new) for [_coconut_lambda_arg_1_0, new] in ((_coconut_lambda_arg_1,) if _coconut.isinstance(_coconut_lambda_arg_1, _coconut.abc.Iterable) else ()) for [before, now] in ((_coconut_lambda_arg_1_0,) if _coconut.isinstance(_coconut_lambda_arg_1_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2)),  #79 (line in Coconut source)
+    None,  #81 (line in Coconut source)
+    liftA2(lambda x, y: (x, y), _with_last(0.0, _built), _decay(1.2, _built, _seconds))))  #82 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #77 (line in Coconut source)
 
 
-def _average(progress: Progress, recent: float) -> float:  #84 (line in Coconut source)
-    """How long a rule that has never run will take, from those that have."""  #85 (line in Coconut source)
-    _coconut_where_known_0 = progress.countTodo - progress.timeTodo[1]  #89 (line in Coconut source)
+def _average(progress: Progress, recent: float) -> float:  #86 (line in Coconut source)
+    """How long a rule that has never run will take, from those that have."""  #87 (line in Coconut source)
+    _coconut_where_known_0 = progress.countTodo - progress.timeTodo[1]  #91 (line in Coconut source)
 
 
-    return (  #86 (line in Coconut source)
-        lambda total: total / (progress.countBuilt + _coconut_where_known_0) if progress.countBuilt + _coconut_where_known_0 else 0.0)(  #88 (line in Coconut source)
-        (progress.countBuilt * recent if progress.countBuilt else 0.0) + (  #86 (line in Coconut source)
-        progress.timeTodo[0] if _coconut_where_known_0 else 0.0))  #87 (line in Coconut source)
+    return (  #88 (line in Coconut source)
+        lambda total: total / (progress.countBuilt + _coconut_where_known_0) if progress.countBuilt + _coconut_where_known_0 else 0.0)(  #90 (line in Coconut source)
+        (progress.countBuilt * recent if progress.countBuilt else 0.0) + (  #88 (line in Coconut source)
+        progress.timeTodo[0] if _coconut_where_known_0 else 0.0))  #89 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_average)  #84 (line in Coconut source)
-
-
-def _todo_time(progress: Progress, recent: float) -> float:  #92 (line in Coconut source)
-    return progress.timeTodo[0] + progress.timeTodo[1] * _average(progress, recent)  #93 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_average)  #86 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_todo_time)  #92 (line in Coconut source)
+def _todo_time(progress: Progress, recent: float) -> float:  #94 (line in Coconut source)
+    return progress.timeTodo[0] + progress.timeTodo[1] * _average(progress, recent)  #95 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #96 (line in Coconut source)
-    _coconut_lambda_3 = (lambda _coconut_lambda_arg_0: ([(float(progress.countBuilt)) for [_coconut_wildcard, progress] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #99 (line in Coconut source)
-else:  #96 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #96 (line in Coconut source)
-    def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #96 (line in Coconut source)
-        _coconut_match_check_4 = False  #96 (line in Coconut source)
-        if TYPE_CHECKING:  #96 (line in Coconut source)
-            _coconut_match_set_name_progress = _coconut_sentinel  #96 (line in Coconut source)
-            progress = _coconut_sentinel  #96 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #99 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #96 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #96 (line in Coconut source)
-            _coconut_match_temp_11 = _coconut_match_args[0]  #96 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_11, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_11, _coconut.list) or _coconut.isinstance(_coconut_match_temp_11, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_11) == 2):  #96 (line in Coconut source)
-                _coconut_match_set_name_progress = _coconut_match_temp_11[1]  #96 (line in Coconut source)
-                if not _coconut_match_kwargs:  #96 (line in Coconut source)
-                    _coconut_match_check_4 = True  #96 (line in Coconut source)
-        if _coconut_match_check_4:  #96 (line in Coconut source)
-            progress = _coconut_match_set_name_progress  #96 (line in Coconut source)
-        if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_11, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_11, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_11, _coconut.str_like_types)):  #96 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'_decay(10.0, _built, _of(def ((_, progress)) => float(progress.countBuilt))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #96 (line in Coconut source)
-        if _coconut_match_check_4 is False:  #96 (line in Coconut source)
-            raise _coconut_FunctionMatchError('_decay(10.0, _built, _of(def ((_, progress)) => float(progress.countBuilt))),', _coconut_match_args, _coconut_match_kwargs)  #96 (line in Coconut source)
-        return float(progress.countBuilt)  #99 (line in Coconut source)
-
-_todo: Mealy[_Input, float] = liftA2(  #96 (line in Coconut source)
-    _todo_time,  #97 (line in Coconut source)
-    _progress,  #98 (line in Coconut source)
-    _decay(10.0, _built, _of(((lambda _coconut_lambda_arg_0: ([(float(progress.countBuilt)) for [_coconut_wildcard, progress] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_3))))  #99 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_todo_time)  #94 (line in Coconut source)
 
 
-def _prediction(done: float, todo: float, rate: float) -> (_coconut.typing.Tuple[float, float]):  #103 (line in Coconut source)
-    return (_ratio(todo, rate), 100 * _ratio(done, done + todo) if done else 0.0)  #104 (line in Coconut source)
+if TYPE_CHECKING:  #98 (line in Coconut source)
+    _coconut_lambda_3 = (lambda _coconut_lambda_arg_0: ([(float(progress.countBuilt)) for [_coconut_wildcard, progress] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #101 (line in Coconut source)
+else:  #98 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #98 (line in Coconut source)
+    def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #98 (line in Coconut source)
+        if TYPE_CHECKING:  #98 (line in Coconut source)
+            _coconut_match_set_name_progress = _coconut_sentinel  #98 (line in Coconut source)
+            progress = _coconut_sentinel  #98 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #101 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #98 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #98 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((_, progress))', _coconut_match_args, _coconut_match_kwargs)  #98 (line in Coconut source)
+        _coconut_match_temp_11 = _coconut_match_args[0]  #98 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_11, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_11, _coconut.list) or _coconut.isinstance(_coconut_match_temp_11, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_11) == 2)):  #98 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((_, progress))', _coconut_match_args, _coconut_match_kwargs)  #98 (line in Coconut source)
+        _coconut_match_set_name_progress = _coconut_match_temp_11[1]  #98 (line in Coconut source)
+        if _coconut_match_kwargs:  #98 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((_, progress))', _coconut_match_args, _coconut_match_kwargs)  #98 (line in Coconut source)
+        progress = _coconut_match_set_name_progress  #98 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_11, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_11, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_11, _coconut.str_like_types)):  #98 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((_, progress))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #98 (line in Coconut source)
+        return float(progress.countBuilt)  #101 (line in Coconut source)
+
+_todo: Mealy[_Input, float] = liftA2(  #98 (line in Coconut source)
+    _todo_time,  #99 (line in Coconut source)
+    _progress,  #100 (line in Coconut source)
+    _decay(10.0, _built, _of(((lambda _coconut_lambda_arg_0: ([(float(progress.countBuilt)) for [_coconut_wildcard, progress] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_3))))  #101 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #98 (line in Coconut source)
+
+
+def _prediction(done: float, todo: float, rate: float) -> (_coconut.typing.Tuple[float, float]):  #105 (line in Coconut source)
+    return (_ratio(todo, rate), 100 * _ratio(done, done + todo) if done else 0.0)  #106 (line in Coconut source)
 
 
 #: how many seconds are left, and what percentage is done
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_prediction)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_prediction)  #105 (line in Coconut source)
 
 
-predicted: Mealy[_Input, (_coconut.typing.Tuple[float, float])] = liftA3(_prediction, _built, _todo, _rate)  #108 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #108 (line in Coconut source)
+predicted: Mealy[_Input, (_coconut.typing.Tuple[float, float])] = liftA3(_prediction, _built, _todo, _rate)  #110 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #110 (line in Coconut source)
 
 
-def _minutes(seconds: int) -> str:  #111 (line in Coconut source)
-    return (f"{seconds // 60}m{seconds % 60:02}s" if seconds >= 60 else f"{seconds}s")  #112 (line in Coconut source)
+def _minutes(seconds: int) -> str:  #113 (line in Coconut source)
+    return (f"{seconds // 60}m{seconds % 60:02}s" if seconds >= 60 else f"{seconds}s")  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_minutes)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_minutes)  #113 (line in Coconut source)
 
 
-def formatMessage(seconds: float, percent: float) -> str:  #116 (line in Coconut source)
+def formatMessage(seconds: float, percent: float) -> str:  #118 (line in Coconut source)
     """
     formatMessage :: Double -> Double -> String
-    """  #119 (line in Coconut source)
-    _coconut_where_left_0 = (  #121 (line in Coconut source)
-        _minutes(_math.ceil(seconds))  #122 (line in Coconut source)
-        if _math.isfinite(seconds) and seconds >= 0  #123 (line in Coconut source)
-        else "??s")  #124 (line in Coconut source)
-    _coconut_where_done_0 = _math.floor(percent) if 0 <= percent <= 100 else "??"  #126 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    _coconut_where_left_0 = (  #123 (line in Coconut source)
+        _minutes(_math.ceil(seconds))  #124 (line in Coconut source)
+        if _math.isfinite(seconds) and seconds >= 0  #125 (line in Coconut source)
+        else "??s")  #126 (line in Coconut source)
+    _coconut_where_done_0 = _math.floor(percent) if 0 <= percent <= 100 else "??"  #128 (line in Coconut source)
 
 
-    return f"{_coconut_where_left_0} ({_coconut_where_done_0}%)"  #120 (line in Coconut source)
+    return f"{_coconut_where_left_0} ({_coconut_where_done_0}%)"  #122 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatMessage)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatMessage)  #118 (line in Coconut source)
 
 
-@_coconut_tco  #129 (line in Coconut source)
-def progressDisplay(  #129 (line in Coconut source)
-    period: float,  #130 (line in Coconut source)
-    display: _coconut.typing.Callable[[str], IO[Unit]],  #131 (line in Coconut source)
-    progress: IO[Progress]  #132 (line in Coconut source)
-    ) -> IO[Unit]:  #133 (line in Coconut source)
+@_coconut_tco  #131 (line in Coconut source)
+def progressDisplay(  #131 (line in Coconut source)
+    period: float,  #132 (line in Coconut source)
+    display: _coconut.typing.Callable[[str], IO[Unit]],  #133 (line in Coconut source)
+    progress: IO[Progress]  #134 (line in Coconut source)
+    ) -> IO[Unit]:  #135 (line in Coconut source)
     """
     progressDisplay :: Double -> (String -> IO ()) -> IO Progress -> IO ()
     -- for shakeProgress: displays a message every period seconds, such as
     --  "Running for 12s [40/90], predicted 15s (44%)"
-    """  #138 (line in Coconut source)
-    return _coconut_tail_call_of((bind))((seqM)(display("Starting..."), offsetTime), (lambda time:  #139 (line in Coconut source)
-        ((finally_)(  #141 (line in Coconut source)
-        _display_all(period, display, progress, time, predicted),  #140 (line in Coconut source)
-        ((bind)(time, (lambda total: display(f"Finished in {showDuration(total)}"))))))))  #141 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return _coconut_tail_call_of((bind))((seqM)(display("Starting..."), offsetTime), (lambda time:  #141 (line in Coconut source)
+        ((finally_)(  #143 (line in Coconut source)
+        _display_all(period, display, progress, time, predicted),  #142 (line in Coconut source)
+        ((bind)(time, (lambda total: display(f"Finished in {showDuration(total)}"))))))))  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(progressDisplay)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(progressDisplay)  #131 (line in Coconut source)
 
 
-@_coconut_tco  #145 (line in Coconut source)
-def _display_all(  #145 (line in Coconut source)
-    period: float,  #146 (line in Coconut source)
-    display: _coconut.typing.Callable[[str], IO[Unit]],  #147 (line in Coconut source)
-    progress: IO[Progress],  #148 (line in Coconut source)
-    time: IO[float],  #149 (line in Coconut source)
-    prediction: Mealy[_Input, (_coconut.typing.Tuple[float, float])]  #150 (line in Coconut source)
-    ) -> IO[Unit]:  #151 (line in Coconut source)
-    return _coconut_tail_call_of((bind))((bind)((seqM)(sleep(period), progress), (lambda now: (bind)(time, (lambda seconds: _display_one(  #152 (line in Coconut source)
-        display, now, seconds, prediction.runMealy((seconds, now))))))),  #153 (line in Coconut source)
-        (lambda rest: _display_all(period, display, progress, time, rest)))  #154 (line in Coconut source)
+@_coconut_tco  #147 (line in Coconut source)
+def _display_all(  #147 (line in Coconut source)
+    period: float,  #148 (line in Coconut source)
+    display: _coconut.typing.Callable[[str], IO[Unit]],  #149 (line in Coconut source)
+    progress: IO[Progress],  #150 (line in Coconut source)
+    time: IO[float],  #151 (line in Coconut source)
+    prediction: Mealy[_Input, (_coconut.typing.Tuple[float, float])]  #152 (line in Coconut source)
+    ) -> IO[Unit]:  #153 (line in Coconut source)
+    return _coconut_tail_call_of((bind))((bind)((seqM)(sleep(period), progress), (lambda now: (bind)(time, (lambda seconds: _display_one(  #154 (line in Coconut source)
+        display, now, seconds, prediction.runMealy((seconds, now))))))),  #155 (line in Coconut source)
+        (lambda rest: _display_all(period, display, progress, time, rest)))  #156 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_display_all)  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_display_all)  #147 (line in Coconut source)
 
 
-@_coconut_tco  #157 (line in Coconut source)
-def _display_one(  #157 (line in Coconut source)
-    display: _coconut.typing.Callable[[str], IO[Unit]], now: Progress, seconds: float, prediction: (_coconut.typing.Tuple[(_coconut.typing.Tuple[float, float]), T.Any])  #158 (line in Coconut source)
-    ) -> IO[T.Any]:  #159 (line in Coconut source)
-    _coconut_where_done_1 = now.countSkipped + now.countBuilt  #164 (line in Coconut source)
-    _coconut_where_total_0 = _coconut_where_done_1 + now.countUnknown + now.countTodo  #165 (line in Coconut source)
+@_coconut_tco  #159 (line in Coconut source)
+def _display_one(  #159 (line in Coconut source)
+    display: _coconut.typing.Callable[[str], IO[Unit]],  #160 (line in Coconut source)
+    now: Progress,  #161 (line in Coconut source)
+    seconds: float,  #162 (line in Coconut source)
+    prediction: (_coconut.typing.Tuple[(_coconut.typing.Tuple[float, float]), T.Any])  #163 (line in Coconut source)
+    ) -> IO[T.Any]:  #164 (line in Coconut source)
+    _coconut_where_done_1 = now.countSkipped + now.countBuilt  #169 (line in Coconut source)
+    _coconut_where_total_0 = _coconut_where_done_1 + now.countUnknown + now.countTodo  #170 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((fmap))(lambda _: prediction[1], display(  #160 (line in Coconut source)
-        f"Running for {_minutes(int(seconds))} [{_coconut_where_done_1}/{_coconut_where_total_0}], predicted {formatMessage(*prediction[0])}"  #161 (line in Coconut source)
-        + maybe("", (_coconut_left_section(_coconut.operator.add, ", Failure! ")), now.isFailure)))  #162 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda _: prediction[1], display(  #165 (line in Coconut source)
+        f"Running for {_minutes(int(seconds))} [{_coconut_where_done_1}/{_coconut_where_total_0}], predicted {formatMessage(*prediction[0])}"  #166 (line in Coconut source)
+        + maybe("", (_coconut_left_section(_coconut.operator.add, ", Failure! ")), now.isFailure)))  #167 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_display_one)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_display_one)  #159 (line in Coconut source)
 
 
-@_coconut_tco  #168 (line in Coconut source)
-def progressTitlebar(title: str) -> IO[Unit]:  #168 (line in Coconut source)
+@_coconut_tco  #173 (line in Coconut source)
+def progressTitlebar(title: str) -> IO[Unit]:  #173 (line in Coconut source)
     """
     progressTitlebar :: String -> IO ()
     -- sets the terminal's title, if there is one
-    """  #172 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda _: (),  #173 (line in Coconut source)
-        IO(lambda: _sys.stdout.write(f"\x1b]0;{title}\x07") if _sys.stdout.isatty() else 0))  #174 (line in Coconut source)
+    """  #177 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda _: (),  #178 (line in Coconut source)
+        IO(lambda: _sys.stdout.write(f"\x1b]0;{title}\x07") if _sys.stdout.isatty() else 0))  #179 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(progressTitlebar)  #168 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(progressTitlebar)  #173 (line in Coconut source)
 
 
-@_coconut_tco  #179 (line in Coconut source)
-def progressSimple(progress: IO[Progress]) -> IO[Unit]:  #179 (line in Coconut source)
+@_coconut_tco  #184 (line in Coconut source)
+def progressSimple(progress: IO[Progress]) -> IO[Unit]:  #184 (line in Coconut source)
     """
     progressSimple :: IO Progress -> IO ()
     -- for shakeProgress: shows the progress in the terminal's title
-    """  #183 (line in Coconut source)
-    return _coconut_tail_call_of(progressDisplay)(5.0, progressTitlebar, progress)  #184 (line in Coconut source)
+    """  #188 (line in Coconut source)
+    return _coconut_tail_call_of(progressDisplay)(5.0, progressTitlebar, progress)  #189 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(progressSimple)  #179 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(progressSimple)  #184 (line in Coconut source)
 
 
-__all__ = [  #187 (line in Coconut source)
-    "predicted",  #188 (line in Coconut source)
-    "formatMessage",  #189 (line in Coconut source)
-    "progressDisplay",  #190 (line in Coconut source)
-    "progressTitlebar",  #191 (line in Coconut source)
-    "progressSimple"]  #192 (line in Coconut source)
+__all__ = [  #192 (line in Coconut source)
+    "predicted",  #193 (line in Coconut source)
+    "formatMessage",  #194 (line in Coconut source)
+    "progressDisplay",  #195 (line in Coconut source)
+    "progressTitlebar",  #196 (line in Coconut source)
+    "progressSimple"]  #197 (line in Coconut source)

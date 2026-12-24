@@ -234,7 +234,11 @@ case def _name_of:
 
 def _ends(tags: Tag[str][]) -> T.Mapping[int, int] =
     """Where each tag that's closed is closed."""
-    {start: end for closes in by_name.values() for _, (start, end) in scan(_closing, closes, ((), (0, 0)))$[1:]} where:
+    {
+        start: end
+        for closes in by_name.values()
+        for _, (start, end) in scan(_closing, closes, ((), (0, 0)))$[1:]
+    } where:
         by_name = (
             [(i, _name_of(tag), tag `isinstance` TagOpen) for i, tag in enumerate(tags)]
             |> filter$(.[1] ..> (. is not None))

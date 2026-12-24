@@ -135,7 +135,11 @@ def pairwiseSum(xs: float[]) -> float =
     pairwiseSum :: Vector v Double => v Double -> Double
     -- by halves, which loses less than adding from the start
     """
-    reduce((+), xs, 0.0) if len(xs) <= 256 else pairwiseSum(xs[:half]) + pairwiseSum(xs[half:]) where:
+    (
+        reduce((+), xs, 0.0)
+        if len(xs) <= 256
+        else pairwiseSum(xs[:half]) + pairwiseSum(xs[half:])
+    ) where:
         half = len(xs) // 2
 
 

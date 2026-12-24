@@ -58,7 +58,8 @@ def _random_graph(seed: int) -> (T.List[int]; T.List[(int; int; int)]):
 
 #: (nodes, edges, graph) for a lot of small random graphs
 _graphs: T.List[(T.List[int]; T.List[(int; int; int)]; G.Gr[str, int])] = [
-    (vs, es, G.mkGraph([(v, str(v)) for v in vs], es)) for vs, es in map(_random_graph, range(150))
+    (vs, es, G.mkGraph([(v, str(v)) for v in vs], es))
+    for vs, es in map(_random_graph, range(150))
 ]
 
 
@@ -66,7 +67,10 @@ def _both_ways(es: T.List[(int; int; int)]) -> T.List[(int; int; int)] =
     [e for v, w, l in es if v != w for e in ((v, w, l), (w, v, l))]
 
 
-def _leads_to(vs: T.List[int], es: T.List[(int; int; int)]) -> T.Dict[(int; int), float] =
+def _leads_to(
+    vs: T.List[int],
+    es: T.List[(int; int; int)],
+) -> T.Dict[(int; int), float] =
     """The lengths of the shortest paths between all nodes, by Floyd and Warshall."""
 
     def relax(d: T.Dict[(int; int), float], u: int) -> T.Dict[(int; int), float] =

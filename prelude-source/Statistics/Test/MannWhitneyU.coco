@@ -79,7 +79,10 @@ case def _tails:
 
 
 def mannWhitneyUSignificant(
-    test: PositionTest, sizes: (int; int), p: PValue[float], us: (float; float)
+    test: PositionTest,
+    sizes: (int; int),
+    p: PValue[float],
+    us: (float; float),
 ) -> Maybe[TestResult]:
     """
     mannWhitneyUSignificant :: PositionTest -> (Int, Int) -> PValue Double -> (Double, Double) -> Maybe TestResult

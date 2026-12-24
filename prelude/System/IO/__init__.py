@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeb1772ec
+# __coconut_hash__ = 0xf0de38
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/System/IO/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -60,7 +60,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -419,7 +419,7 @@ else:  #88 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #88 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _python_mode:', _coconut_match_args, _coconut_match_kwargs)  #88 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _python_mode', _coconut_match_args, _coconut_match_kwargs)  #88 (line in Coconut source)
 
 
 
@@ -469,7 +469,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(openBinaryFile)  #120 (line in 
 
 _coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #127 (line in Coconut source)
 
-@_coconut_tco  #127 (line in Coconut source)
+@_coconut_tco  #130 (line in Coconut source)
 def withBinaryFile(path: str, mode: IOMode, func: _coconut.typing.Callable[[T.Any], IO[_coconut_typevar_R_0]]) -> IO[_coconut_typevar_R_0]:  #127 (line in Coconut source)
     """
     withBinaryFile :: FilePath -> IOMode -> (Handle -> IO r) -> IO r
@@ -493,7 +493,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(hClose)  #134 (line in Coconut 
 
 _coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #141 (line in Coconut source)
 
-@_coconut_tco  #141 (line in Coconut source)
+@_coconut_tco  #145 (line in Coconut source)
 def withFile(path: str, mode: IOMode, func: _coconut.typing.Callable[[T.Any], IO[_coconut_typevar_R_1]]) -> IO[_coconut_typevar_R_1]:  #141 (line in Coconut source)
     """
     withFile :: FilePath -> IOMode -> (Handle -> IO r) -> IO r
@@ -675,7 +675,7 @@ else:  #186 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #186 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _peek_char:', _coconut_match_args, _coconut_match_kwargs)  #186 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _peek_char', _coconut_match_args, _coconut_match_kwargs)  #186 (line in Coconut source)
 
 
 
@@ -729,7 +729,7 @@ else:  #204 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #204 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _is_eof:', _coconut_match_args, _coconut_match_kwargs)  #204 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _is_eof', _coconut_match_args, _coconut_match_kwargs)  #204 (line in Coconut source)
 
 
 
@@ -979,7 +979,7 @@ else:  #343 (line in Coconut source)
 
 
         if _coconut_match_check_3 is False:  #343 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _get_buffering:', _coconut_match_args, _coconut_match_kwargs)  #343 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _get_buffering', _coconut_match_args, _coconut_match_kwargs)  #343 (line in Coconut source)
 
 
 
@@ -1185,7 +1185,7 @@ else:  #386 (line in Coconut source)
 
 
         if _coconut_match_check_4 is False:  #386 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _seek_target:', _coconut_match_args, _coconut_match_kwargs)  #386 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _seek_target', _coconut_match_args, _coconut_match_kwargs)  #386 (line in Coconut source)
 
 
 
@@ -1452,7 +1452,7 @@ else:  #507 (line in Coconut source)
 
 
         if _coconut_match_check_5 is False:  #507 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _show_buffering:', _coconut_match_args, _coconut_match_kwargs)  #507 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _show_buffering', _coconut_match_args, _coconut_match_kwargs)  #507 (line in Coconut source)
 
 
 
@@ -1511,12 +1511,12 @@ else:  #514 (line in Coconut source)
 
 
         if _coconut_match_check_6 is False:  #514 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _show_handle:', _coconut_match_args, _coconut_match_kwargs)  #514 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _show_handle', _coconut_match_args, _coconut_match_kwargs)  #514 (line in Coconut source)
 
 
 
 
-def _location(handle: T.Any) -> str:  #518 (line in Coconut source)
+def _location(handle: T.Any) -> str:  #524 (line in Coconut source)
     return (repr(handle)  #525 (line in Coconut source)
         if (isinstance)(handle, _StdHandle)  #526 (line in Coconut source)
         else str(getattr(handle, "name", handle)))  #527 (line in Coconut source)
@@ -1688,7 +1688,7 @@ else:  #593 (line in Coconut source)
 
 
         if _coconut_match_check_7 is False:  #593 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _reconfigure:', _coconut_match_args)  #593 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _reconfigure', _coconut_match_args)  #593 (line in Coconut source)
 
 
 
@@ -2006,7 +2006,7 @@ else:  #679 (line in Coconut source)
 
 
         if _coconut_match_check_8 is False:  #679 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _python_newline:', _coconut_match_args, _coconut_match_kwargs)  #679 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _python_newline', _coconut_match_args, _coconut_match_kwargs)  #679 (line in Coconut source)
 
 
 
@@ -2038,238 +2038,249 @@ def hSetNewlineMode(handle: T.Any, mode: NewlineMode) -> IO[Unit]:  #705 (line i
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetNewlineMode)  #705 (line in Coconut source)
 
 
-def _open_temp(directory: str, template: str, binary: bool, private: bool) -> (_coconut.typing.Tuple[str, T.Any]):  #716 (line in Coconut source)
-    stem, ext = _os.path.splitext(template)  #717 (line in Coconut source)
-    fd, path = _tempfile.mkstemp(ext, stem, directory)  #718 (line in Coconut source)
-    if not private:  #719 (line in Coconut source)
-        umask = _os.umask(0)  #720 (line in Coconut source)
-        _os.umask(umask)  #721 (line in Coconut source)
-        _os.chmod(path, 0o666 & ~umask)  #722 (line in Coconut source)
-    return (path, _os.fdopen(fd, "w+b" if binary else "w+"))  #723 (line in Coconut source)
+def _open_temp(  #716 (line in Coconut source)
+    directory: str,  #717 (line in Coconut source)
+    template: str,  #718 (line in Coconut source)
+    binary: bool,  #719 (line in Coconut source)
+    private: bool) -> (  #720 (line in Coconut source)
+    _coconut.typing.Tuple[str, T.Any]):  #721 (line in Coconut source)
+    stem, ext = _os.path.splitext(template)  #722 (line in Coconut source)
+    fd, path = _tempfile.mkstemp(ext, stem, directory)  #723 (line in Coconut source)
+    if not private:  #724 (line in Coconut source)
+        umask = _os.umask(0)  #725 (line in Coconut source)
+        _os.umask(umask)  #726 (line in Coconut source)
+        _os.chmod(path, 0o666 & ~umask)  #727 (line in Coconut source)
+    return (path, _os.fdopen(fd, "w+b" if binary else "w+"))  #728 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_open_temp)  #716 (line in Coconut source)
 
 
-@_coconut_tco  #726 (line in Coconut source)
-def openTempFile(directory: str, template: str) -> IO[(_coconut.typing.Tuple[str, T.Any])]:  #726 (line in Coconut source)
+@_coconut_tco  #731 (line in Coconut source)
+def openTempFile(directory: str, template: str) -> IO[(_coconut.typing.Tuple[str, T.Any])]:  #731 (line in Coconut source)
     """
     openTempFile :: FilePath -> String -> IO (FilePath, Handle)
     -- creates a file in dir with a new name like template's, readable only
     --  by its owner, and opens it for reading and writing; e.g.
     --  openTempFile("/tmp", "foo.ext") makes something like /tmp/fooXYZ.ext.
     --  Deleting it is up to you
-    """  #733 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _open_temp(directory, template, False, True))  #734 (line in Coconut source)
+    """  #738 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _open_temp(directory, template, False, True))  #739 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(openTempFile)  #726 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(openTempFile)  #731 (line in Coconut source)
 
 
-@_coconut_tco  #737 (line in Coconut source)
-def openBinaryTempFile(directory: str, template: str) -> IO[(_coconut.typing.Tuple[str, T.Any])]:  #737 (line in Coconut source)
+@_coconut_tco  #742 (line in Coconut source)
+def openBinaryTempFile(directory: str, template: str) -> IO[(_coconut.typing.Tuple[str, T.Any])]:  #742 (line in Coconut source)
     """
     openBinaryTempFile :: FilePath -> String -> IO (FilePath, Handle)
-    """  #740 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _open_temp(directory, template, True, True))  #741 (line in Coconut source)
+    """  #745 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _open_temp(directory, template, True, True))  #746 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(openBinaryTempFile)  #737 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(openBinaryTempFile)  #742 (line in Coconut source)
 
 
-@_coconut_tco  #744 (line in Coconut source)
-def openTempFileWithDefaultPermissions(directory: str, template: str) -> IO[(_coconut.typing.Tuple[str, T.Any])]:  #744 (line in Coconut source)
+@_coconut_tco  #749 (line in Coconut source)
+def openTempFileWithDefaultPermissions(  #749 (line in Coconut source)
+    directory: str,  #750 (line in Coconut source)
+    template: str  #751 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[str, T.Any])]:  #752 (line in Coconut source)
     """
     openTempFileWithDefaultPermissions :: FilePath -> String -> IO (FilePath, Handle)
-    """  #747 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _open_temp(directory, template, False, False))  #748 (line in Coconut source)
+    """  #755 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _open_temp(directory, template, False, False))  #756 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(openTempFileWithDefaultPermissions)  #744 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(openTempFileWithDefaultPermissions)  #749 (line in Coconut source)
 
 
-@_coconut_tco  #751 (line in Coconut source)
-def openBinaryTempFileWithDefaultPermissions(directory: str, template: str) -> IO[(_coconut.typing.Tuple[str, T.Any])]:  #751 (line in Coconut source)
+@_coconut_tco  #759 (line in Coconut source)
+def openBinaryTempFileWithDefaultPermissions(  #759 (line in Coconut source)
+    directory: str,  #760 (line in Coconut source)
+    template: str  #761 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[str, T.Any])]:  #762 (line in Coconut source)
     """
     openBinaryTempFileWithDefaultPermissions :: FilePath -> String -> IO (FilePath, Handle)
-    """  #754 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _open_temp(directory, template, True, False))  #755 (line in Coconut source)
+    """  #765 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _open_temp(directory, template, True, False))  #766 (line in Coconut source)
 
 
 # Terminals:
 
 
 #: the termios module, where there is one (not on Windows)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(openBinaryTempFileWithDefaultPermissions)  #751 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(openBinaryTempFileWithDefaultPermissions)  #759 (line in Coconut source)
 
 
-_termios: T.Any = safe_call(_importlib.import_module, "termios").result_or(None)  #762 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #762 (line in Coconut source)
+_termios: T.Any = safe_call(_importlib.import_module, "termios").result_or(None)  #773 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #773 (line in Coconut source)
 
 
-@_coconut_tco  #765 (line in Coconut source)
-def _termios_attrs(handle: T.Any) -> T.Any:  #765 (line in Coconut source)
-    """The handle's terminal attributes, or None if it isn't a terminal (or termios is missing)."""  #766 (line in Coconut source)
-    if _termios is not None and (hasattr)(handle, "isatty") and handle.isatty():  #769 (line in Coconut source)
-        return _coconut_tail_call_of(_termios.tcgetattr)(  #767 (line in Coconut source)
-            handle.fileno())  #768 (line in Coconut source)
-    return None  #767 (line in Coconut source)
+@_coconut_tco  #776 (line in Coconut source)
+def _termios_attrs(handle: T.Any) -> T.Any:  #776 (line in Coconut source)
+    """The handle's terminal attributes, or None if it isn't a terminal (or termios is missing)."""  #777 (line in Coconut source)
+    if _termios is not None and (hasattr)(handle, "isatty") and handle.isatty():  #780 (line in Coconut source)
+        return _coconut_tail_call_of(_termios.tcgetattr)(  #778 (line in Coconut source)
+            handle.fileno())  #779 (line in Coconut source)
+    return None  #778 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_termios_attrs)  #765 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_termios_attrs)  #776 (line in Coconut source)
 
 
-def _get_echo(handle: T.Any) -> bool:  #772 (line in Coconut source)
-    _coconut_where_attrs_0 = _termios_attrs(handle)  #774 (line in Coconut source)
+def _get_echo(handle: T.Any) -> bool:  #783 (line in Coconut source)
+    _coconut_where_attrs_0 = _termios_attrs(handle)  #785 (line in Coconut source)
 
 
-    return _coconut_where_attrs_0 is None or bool(_coconut_where_attrs_0[3] & _termios.ECHO)  #773 (line in Coconut source)
+    return _coconut_where_attrs_0 is None or bool(_coconut_where_attrs_0[3] & _termios.ECHO)  #784 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_echo)  #772 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_echo)  #783 (line in Coconut source)
 
 
-@_coconut_tco  #777 (line in Coconut source)
-def hGetEcho(handle: T.Any) -> IO[bool]:  #777 (line in Coconut source)
+@_coconut_tco  #788 (line in Coconut source)
+def hGetEcho(handle: T.Any) -> IO[bool]:  #788 (line in Coconut source)
     """
     hGetEcho :: Handle -> IO Bool
     -- whether the terminal echoes input (True for handles that aren't terminals)
-    """  #781 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _get_echo(handle))  #782 (line in Coconut source)
+    """  #792 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _get_echo(handle))  #793 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetEcho)  #777 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetEcho)  #788 (line in Coconut source)
 
 
-def _set_echo(handle: T.Any, echo: bool) -> (_coconut.typing.Tuple[()]):  #785 (line in Coconut source)
-    attrs = _termios_attrs(handle)  #786 (line in Coconut source)
-    if attrs is not None:  #787 (line in Coconut source)
-        lflag = attrs[3] | _termios.ECHO if echo else attrs[3] & ~_termios.ECHO  #788 (line in Coconut source)
-        _termios.tcsetattr(  #789 (line in Coconut source)
-            handle.fileno(), _termios.TCSANOW, attrs[:3] + [lflag,] + attrs[4:])  #790 (line in Coconut source)
-    return ()  #792 (line in Coconut source)
+def _set_echo(handle: T.Any, echo: bool) -> (_coconut.typing.Tuple[()]):  #796 (line in Coconut source)
+    attrs = _termios_attrs(handle)  #797 (line in Coconut source)
+    if attrs is not None:  #798 (line in Coconut source)
+        lflag = attrs[3] | _termios.ECHO if echo else attrs[3] & ~_termios.ECHO  #799 (line in Coconut source)
+        _termios.tcsetattr(  #800 (line in Coconut source)
+            handle.fileno(), _termios.TCSANOW, attrs[:3] + [lflag,] + attrs[4:])  #801 (line in Coconut source)
+    return ()  #803 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_echo)  #785 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_echo)  #796 (line in Coconut source)
 
 
-@_coconut_tco  #795 (line in Coconut source)
-def hSetEcho(handle: T.Any, echo: bool) -> IO[Unit]:  #795 (line in Coconut source)
+@_coconut_tco  #806 (line in Coconut source)
+def hSetEcho(handle: T.Any, echo: bool) -> IO[Unit]:  #806 (line in Coconut source)
     """
     hSetEcho :: Handle -> Bool -> IO ()
     -- turns terminal echo on or off (does nothing for handles that aren't
     --  terminals), as for reading a password
-    """  #800 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _set_echo(handle, echo))  #801 (line in Coconut source)
+    """  #811 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _set_echo(handle, echo))  #812 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetEcho)  #795 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hSetEcho)  #806 (line in Coconut source)
 
 
-__all__ = [  #804 (line in Coconut source)
-    "IO",  #805 (line in Coconut source)
-    "asIO",  #806 (line in Coconut source)
-    "unIO",  #807 (line in Coconut source)
-    "runIO",  #808 (line in Coconut source)
-    "fixIO",  #809 (line in Coconut source)
-    "putStr",  #810 (line in Coconut source)
-    "putChar",  #811 (line in Coconut source)
-    "putStrLn",  #812 (line in Coconut source)
-    "print",  #813 (line in Coconut source)
-    "getChar",  #814 (line in Coconut source)
-    "getLine",  #815 (line in Coconut source)
-    "getContents",  #816 (line in Coconut source)
-    "interact",  #817 (line in Coconut source)
-    "readIO",  #818 (line in Coconut source)
-    "readLn",  #819 (line in Coconut source)
-    "FilePath",  #820 (line in Coconut source)
-    "readFile",  #821 (line in Coconut source)
-    "readFile_",  #822 (line in Coconut source)
-    "writeFile",  #823 (line in Coconut source)
-    "appendFile",  #824 (line in Coconut source)
-    "IOError",  #825 (line in Coconut source)
-    "ioError",  #826 (line in Coconut source)
-    "userError",  #827 (line in Coconut source)
-    "Handle",  #828 (line in Coconut source)
-    "stdin",  #829 (line in Coconut source)
-    "stdout",  #830 (line in Coconut source)
-    "stderr",  #831 (line in Coconut source)
-    "IOMode",  #832 (line in Coconut source)
-    "ReadMode",  #833 (line in Coconut source)
-    "WriteMode",  #834 (line in Coconut source)
-    "AppendMode",  #835 (line in Coconut source)
-    "ReadWriteMode",  #836 (line in Coconut source)
-    "BufferMode",  #837 (line in Coconut source)
-    "NoBuffering",  #838 (line in Coconut source)
-    "LineBuffering",  #839 (line in Coconut source)
-    "BlockBuffering",  #840 (line in Coconut source)
-    "openFile",  #841 (line in Coconut source)
-    "openBinaryFile",  #842 (line in Coconut source)
-    "hClose",  #843 (line in Coconut source)
-    "withFile",  #844 (line in Coconut source)
-    "hGetLine",  #845 (line in Coconut source)
-    "hGetContents",  #846 (line in Coconut source)
-    "hGetContents_",  #847 (line in Coconut source)
-    "hGetChar",  #848 (line in Coconut source)
-    "hIsEOF",  #849 (line in Coconut source)
-    "isEOF",  #850 (line in Coconut source)
-    "hPutStr",  #851 (line in Coconut source)
-    "hPutStrLn",  #852 (line in Coconut source)
-    "hPutChar",  #853 (line in Coconut source)
-    "hPrint",  #854 (line in Coconut source)
-    "hFlush",  #855 (line in Coconut source)
-    "hSetBuffering",  #856 (line in Coconut source)
-    "hGetEcho",  #857 (line in Coconut source)
-    "hSetEcho",  #858 (line in Coconut source)
-    "getContents_",  #859 (line in Coconut source)
-    "withBinaryFile",  #860 (line in Coconut source)
-    "hLookAhead",  #861 (line in Coconut source)
-    "hWaitForInput",  #862 (line in Coconut source)
-    "hReady",  #863 (line in Coconut source)
-    "hGetBuffering",  #864 (line in Coconut source)
-    "SeekMode",  #865 (line in Coconut source)
-    "AbsoluteSeek",  #866 (line in Coconut source)
-    "RelativeSeek",  #867 (line in Coconut source)
-    "SeekFromEnd",  #868 (line in Coconut source)
-    "hTell",  #869 (line in Coconut source)
-    "hSeek",  #870 (line in Coconut source)
-    "HandlePosn",  #871 (line in Coconut source)
-    "hGetPosn",  #872 (line in Coconut source)
-    "hSetPosn",  #873 (line in Coconut source)
-    "hFileSize",  #874 (line in Coconut source)
-    "hSetFileSize",  #875 (line in Coconut source)
-    "hIsOpen",  #876 (line in Coconut source)
-    "hIsClosed",  #877 (line in Coconut source)
-    "hIsReadable",  #878 (line in Coconut source)
-    "hIsWritable",  #879 (line in Coconut source)
-    "hIsSeekable",  #880 (line in Coconut source)
-    "hIsTerminalDevice",  #881 (line in Coconut source)
-    "hShow",  #882 (line in Coconut source)
-    "TextEncoding",  #883 (line in Coconut source)
-    "latin1",  #884 (line in Coconut source)
-    "utf8",  #885 (line in Coconut source)
-    "utf8_bom",  #886 (line in Coconut source)
-    "utf16",  #887 (line in Coconut source)
-    "utf16le",  #888 (line in Coconut source)
-    "utf16be",  #889 (line in Coconut source)
-    "utf32",  #890 (line in Coconut source)
-    "utf32le",  #891 (line in Coconut source)
-    "utf32be",  #892 (line in Coconut source)
-    "char8",  #893 (line in Coconut source)
-    "localeEncoding",  #894 (line in Coconut source)
-    "mkTextEncoding",  #895 (line in Coconut source)
-    "hSetEncoding",  #896 (line in Coconut source)
-    "hGetEncoding",  #897 (line in Coconut source)
-    "hSetBinaryMode",  #898 (line in Coconut source)
-    "Newline",  #899 (line in Coconut source)
-    "LF",  #900 (line in Coconut source)
-    "CRLF",  #901 (line in Coconut source)
-    "NewlineMode",  #902 (line in Coconut source)
-    "nativeNewline",  #903 (line in Coconut source)
-    "universalNewlineMode",  #904 (line in Coconut source)
-    "nativeNewlineMode",  #905 (line in Coconut source)
-    "noNewlineTranslation",  #906 (line in Coconut source)
-    "hSetNewlineMode",  #907 (line in Coconut source)
-    "openTempFile",  #908 (line in Coconut source)
-    "openBinaryTempFile",  #909 (line in Coconut source)
-    "openTempFileWithDefaultPermissions",  #910 (line in Coconut source)
-    "openBinaryTempFileWithDefaultPermissions"]  #911 (line in Coconut source)
+__all__ = [  #815 (line in Coconut source)
+    "IO",  #816 (line in Coconut source)
+    "asIO",  #817 (line in Coconut source)
+    "unIO",  #818 (line in Coconut source)
+    "runIO",  #819 (line in Coconut source)
+    "fixIO",  #820 (line in Coconut source)
+    "putStr",  #821 (line in Coconut source)
+    "putChar",  #822 (line in Coconut source)
+    "putStrLn",  #823 (line in Coconut source)
+    "print",  #824 (line in Coconut source)
+    "getChar",  #825 (line in Coconut source)
+    "getLine",  #826 (line in Coconut source)
+    "getContents",  #827 (line in Coconut source)
+    "interact",  #828 (line in Coconut source)
+    "readIO",  #829 (line in Coconut source)
+    "readLn",  #830 (line in Coconut source)
+    "FilePath",  #831 (line in Coconut source)
+    "readFile",  #832 (line in Coconut source)
+    "readFile_",  #833 (line in Coconut source)
+    "writeFile",  #834 (line in Coconut source)
+    "appendFile",  #835 (line in Coconut source)
+    "IOError",  #836 (line in Coconut source)
+    "ioError",  #837 (line in Coconut source)
+    "userError",  #838 (line in Coconut source)
+    "Handle",  #839 (line in Coconut source)
+    "stdin",  #840 (line in Coconut source)
+    "stdout",  #841 (line in Coconut source)
+    "stderr",  #842 (line in Coconut source)
+    "IOMode",  #843 (line in Coconut source)
+    "ReadMode",  #844 (line in Coconut source)
+    "WriteMode",  #845 (line in Coconut source)
+    "AppendMode",  #846 (line in Coconut source)
+    "ReadWriteMode",  #847 (line in Coconut source)
+    "BufferMode",  #848 (line in Coconut source)
+    "NoBuffering",  #849 (line in Coconut source)
+    "LineBuffering",  #850 (line in Coconut source)
+    "BlockBuffering",  #851 (line in Coconut source)
+    "openFile",  #852 (line in Coconut source)
+    "openBinaryFile",  #853 (line in Coconut source)
+    "hClose",  #854 (line in Coconut source)
+    "withFile",  #855 (line in Coconut source)
+    "hGetLine",  #856 (line in Coconut source)
+    "hGetContents",  #857 (line in Coconut source)
+    "hGetContents_",  #858 (line in Coconut source)
+    "hGetChar",  #859 (line in Coconut source)
+    "hIsEOF",  #860 (line in Coconut source)
+    "isEOF",  #861 (line in Coconut source)
+    "hPutStr",  #862 (line in Coconut source)
+    "hPutStrLn",  #863 (line in Coconut source)
+    "hPutChar",  #864 (line in Coconut source)
+    "hPrint",  #865 (line in Coconut source)
+    "hFlush",  #866 (line in Coconut source)
+    "hSetBuffering",  #867 (line in Coconut source)
+    "hGetEcho",  #868 (line in Coconut source)
+    "hSetEcho",  #869 (line in Coconut source)
+    "getContents_",  #870 (line in Coconut source)
+    "withBinaryFile",  #871 (line in Coconut source)
+    "hLookAhead",  #872 (line in Coconut source)
+    "hWaitForInput",  #873 (line in Coconut source)
+    "hReady",  #874 (line in Coconut source)
+    "hGetBuffering",  #875 (line in Coconut source)
+    "SeekMode",  #876 (line in Coconut source)
+    "AbsoluteSeek",  #877 (line in Coconut source)
+    "RelativeSeek",  #878 (line in Coconut source)
+    "SeekFromEnd",  #879 (line in Coconut source)
+    "hTell",  #880 (line in Coconut source)
+    "hSeek",  #881 (line in Coconut source)
+    "HandlePosn",  #882 (line in Coconut source)
+    "hGetPosn",  #883 (line in Coconut source)
+    "hSetPosn",  #884 (line in Coconut source)
+    "hFileSize",  #885 (line in Coconut source)
+    "hSetFileSize",  #886 (line in Coconut source)
+    "hIsOpen",  #887 (line in Coconut source)
+    "hIsClosed",  #888 (line in Coconut source)
+    "hIsReadable",  #889 (line in Coconut source)
+    "hIsWritable",  #890 (line in Coconut source)
+    "hIsSeekable",  #891 (line in Coconut source)
+    "hIsTerminalDevice",  #892 (line in Coconut source)
+    "hShow",  #893 (line in Coconut source)
+    "TextEncoding",  #894 (line in Coconut source)
+    "latin1",  #895 (line in Coconut source)
+    "utf8",  #896 (line in Coconut source)
+    "utf8_bom",  #897 (line in Coconut source)
+    "utf16",  #898 (line in Coconut source)
+    "utf16le",  #899 (line in Coconut source)
+    "utf16be",  #900 (line in Coconut source)
+    "utf32",  #901 (line in Coconut source)
+    "utf32le",  #902 (line in Coconut source)
+    "utf32be",  #903 (line in Coconut source)
+    "char8",  #904 (line in Coconut source)
+    "localeEncoding",  #905 (line in Coconut source)
+    "mkTextEncoding",  #906 (line in Coconut source)
+    "hSetEncoding",  #907 (line in Coconut source)
+    "hGetEncoding",  #908 (line in Coconut source)
+    "hSetBinaryMode",  #909 (line in Coconut source)
+    "Newline",  #910 (line in Coconut source)
+    "LF",  #911 (line in Coconut source)
+    "CRLF",  #912 (line in Coconut source)
+    "NewlineMode",  #913 (line in Coconut source)
+    "nativeNewline",  #914 (line in Coconut source)
+    "universalNewlineMode",  #915 (line in Coconut source)
+    "nativeNewlineMode",  #916 (line in Coconut source)
+    "noNewlineTranslation",  #917 (line in Coconut source)
+    "hSetNewlineMode",  #918 (line in Coconut source)
+    "openTempFile",  #919 (line in Coconut source)
+    "openBinaryTempFile",  #920 (line in Coconut source)
+    "openTempFileWithDefaultPermissions",  #921 (line in Coconut source)
+    "openBinaryTempFileWithDefaultPermissions"]  #922 (line in Coconut source)

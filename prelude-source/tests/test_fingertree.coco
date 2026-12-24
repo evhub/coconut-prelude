@@ -164,7 +164,10 @@ def test_words():
 
     words = F.fromList(map(Word_, ["finger", "trees", "are", "fun"]))
     assert F.measure(words) == (Sum(4), Sum(17), Max(6))
-    assert F.split((def ((_, length, _)) => length.getSum > 12), words) |> map$(len) |> list == [2, 2]
+    assert (
+        F.split((def ((_, length, _)) => length.getSum > 12), words) |> map$(len) |> list
+        == [2, 2]
+    )
 
 
 def test_priority_queue():

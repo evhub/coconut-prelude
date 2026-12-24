@@ -138,7 +138,11 @@ class Status(T.NamedTuple):
     originHeaders: T.Dict[str, T.Mapping[str, Headers]] = {}
 
 
-def statusAt(directory: str, useCache: bool = True, readRemote: ((Remote, Headers) -> (bytes; str[]))? = None) -> Status:
+def statusAt(
+    directory: str,
+    useCache: bool = True,
+    readRemote: ((Remote, Headers) -> (bytes; str[]))? = None,
+) -> Status:
     """
     emptyStatus :: FilePath -> Status
     -- for importing from a directory. readRemote takes a URL and headers, and

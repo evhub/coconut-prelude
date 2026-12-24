@@ -138,7 +138,9 @@ def _operation(
 ) -> OpenApi =
     OpenApi(
         paths={"/": T.cast(T.Any, PathItem)(**{
-            "head_" if name == "head" else name: Operation(responses=Responses(responses))
+            "head_"
+            if name == "head"
+            else name: Operation(responses=Responses(responses))
         })},
         components=Components(definitions),
     ) where:
@@ -153,7 +155,13 @@ def _with_responses(
     _operation(
         verb,
         {status: res for status, (_, res) in found.items()},
-        frozendict({name: schema for definitions, _ in found.values() for name, schema in definitions.items()}),
+        frozendict(
+            {
+                name: schema
+                for definitions, _ in found.values()
+                for name, schema in definitions.items()
+            }
+        ),
     ) where:
         found = {status: _response(ctypes, tp) for status, tp in results.items()}
 
@@ -161,7 +169,8 @@ def _with_responses(
 case def _response:
     type(ctypes: T.Type[Accept][], result: T.Any) -> (Definitions[Schema]; Response)
     case(ctypes, HeadersOf(headers, result)) = (definitions, res._replace(headers={
-        header.headerName: Header(schema=toParamSchema(header.headerType)) for header in headers
+        header.headerName: Header(schema=toParamSchema(header.headerType))
+        for header in headers
     })) where:
         definitions, res = _response(ctypes, result)
     case(ctypes, result) = (definitions, Response(content=content)) where:
@@ -170,11 +179,16 @@ case def _response:
 
 case def _content:
     """A body, in each of the content types that it can have."""
-    type(ctypes: T.Type[Accept][], tp: T.Any) -> (Definitions[Schema]; T.Mapping[str, MediaTypeObject])
+    type(
+        ctypes: T.Type[Accept][],
+        tp: T.Any,
+    ) -> (Definitions[Schema]; T.Mapping[str, MediaTypeObject])
     case(ctypes, ==NoContent) = (
         frozendict(), {name: MediaTypeObject() for name in map(_media_name, ctypes)}
     )
-    case(ctypes, tp) = (definitions, {name: MediaTypeObject(ref) for name in map(_media_name, ctypes)}) where:
+    case(ctypes, tp) = (
+        definitions, {name: MediaTypeObject(ref) for name in map(_media_name, ctypes)}
+    ) where:
         definitions, ref = runDeclare(declareSchemaRef(tp))
 
 

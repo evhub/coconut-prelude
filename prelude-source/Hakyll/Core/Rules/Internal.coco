@@ -87,7 +87,9 @@ data RulesState(
 emptyRulesState: RulesState = RulesState()
 
 
-def _asking[A](func: RulesRead -> A) -> RWST[RulesRead, RuleSet, RulesState, IO, A] = T.cast(
+def _asking[A](
+    func: RulesRead -> A,
+) -> RWST[RulesRead, RuleSet, RulesState, IO, A] = T.cast(
     T.Any, asks(func)
 )
 

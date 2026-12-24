@@ -333,7 +333,9 @@ case def _matcher:
 # Reading attributes:
 
 
-data AttrParser[A](runAttrParser: Attributes -> Either[Exception, (Attributes; A)]) from Monadic[A]:
+data AttrParser[A](
+    runAttrParser: Attributes -> Either[Exception, (Attributes; A)],
+) from Monadic[A]:
     """
     newtype AttrParser a
     -- a Monad and an Alternative that uses up attributes, in any order
@@ -347,8 +349,12 @@ data AttrParser[A](runAttrParser: Attributes -> Either[Exception, (Attributes; A
         x => AttrParser(rest => Right((rest, func(x))))
     )
 
-    def __bind__[B](self, func: A -> AttrParser[B]) -> AttrParser[B] = AttrParser(attributes => (
-        self.runAttrParser(attributes) `bind` (def ((rest, x)) => _attr_parser(func(x)).runAttrParser(rest))
+    def __bind__[B](
+        self,
+        func: A -> AttrParser[B],
+    ) -> AttrParser[B] = AttrParser(attributes => (
+        self.runAttrParser(attributes)
+        `bind` (def ((rest, x)) => _attr_parser(func(x)).runAttrParser(rest))
     ))
 
     @staticmethod
@@ -390,7 +396,11 @@ def optionalAttrRaw[B](func: ((Name; Content[])) -> Maybe[B]) -> AttrParser[Mayb
     AttrParser(attributes => Right(_first_found(func, attributes, 0)))
 
 
-def _first_found(func: ((Name; Content[])) -> Maybe[T.Any], attributes: Attributes, i: int) -> (Attributes; Maybe[T.Any]):
+def _first_found(
+    func: ((Name; Content[])) -> Maybe[T.Any],
+    attributes: Attributes,
+    i: int,
+) -> (Attributes; Maybe[T.Any]):
     if i == len(attributes):
         return (attributes, nothing)
     found = func(attributes[i])

@@ -168,13 +168,17 @@ case def envMaybe[A]:
     """
     type(name: str) -> ExceptT[str, IO, Maybe[str]]
     type(name: str, tp: TypeForm[A]) -> ExceptT[str, IO, Maybe[A]]
-    case(name, tp=str) = ExceptT(lookupEnv(name) |> fmap$(found => Right(found `bind` fromVar$(tp))))
+    case(name, tp=str) = ExceptT(
+        lookupEnv(name) |> fmap$(found => Right(found `bind` fromVar$(tp)))
+    )
 
 
 operator .!=
 
 
-def (parser: ExceptT[str, IO, Maybe[T.Any]]) .!= (default: T.Any) -> ExceptT[str, IO, T.Any] =
+def (
+    parser: ExceptT[str, IO, Maybe[T.Any]],
+) .!= (default: T.Any) -> ExceptT[str, IO, T.Any] =
     """
     (.!=) :: Parser (Maybe a) -> a -> Parser a
     """
@@ -220,9 +224,19 @@ def gFromEnvCustom[A](
 
 case def _field:
     """The parser of a field, given its name and type."""
-    type(option: Option, default: Maybe[T.Any], field: (str; T.Any)) -> ExceptT[str, IO, T.Any]
-    case(option, Just(x), (name, tp)) = envMaybe(_variable(option, name), tp) .!= getattr(x, name)
-    case(option, Nothing(), (name, tp)) = env(variable, tp) if absent `isinstance` Nothing else ExceptT(
+    type(
+        option: Option,
+        default: Maybe[T.Any],
+        field: (str; T.Any),
+    ) -> ExceptT[str, IO, T.Any]
+    case(option, Just(x), (name, tp)) = (
+        envMaybe(_variable(option, name), tp) .!= getattr(x, name)
+    )
+    case(
+        option,
+        Nothing(),
+        (name, tp),
+    ) = env(variable, tp) if absent `isinstance` Nothing else ExceptT(
         lookupEnv(variable) |> fmap$(maybe$(Right(absent.x), _parsed$(variable, tp)))
     ) where:
         variable = _variable(option, name)

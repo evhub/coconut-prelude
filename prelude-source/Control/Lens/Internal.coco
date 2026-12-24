@@ -173,9 +173,13 @@ data Indexed(runIndexed: (T.Any, T.Any) -> T.Any) from Wrapper:
         (i, x) => g(self.runIndexed(i, f(x)))
     )
 
-    def __first__(self) -> Indexed = Indexed(def (i, (x, y)) => (self.runIndexed(i, x), y))
+    def __first__(self) -> Indexed = Indexed(
+        def (i, (x, y)) => (self.runIndexed(i, x), y)
+    )
 
-    def __second__(self) -> Indexed = Indexed(def (i, (x, y)) => (x, self.runIndexed(i, y)))
+    def __second__(self) -> Indexed = Indexed(
+        def (i, (x, y)) => (x, self.runIndexed(i, y))
+    )
 
     def __left__(self) -> Indexed = Indexed(
         (i, e) => either(x => Left(self.runIndexed(i, x)), Right, e)
@@ -288,7 +292,11 @@ def refill(optic: Optic, s: T.Any, xs: T.Any$[]) -> T.Any =
         stack = reduce((rest, x) => (x, rest), list(xs)[::-1], ())
 
 
-def onFoci(optic: Optic, choose: ((T.Any, T.Any) -> T.Any, (T.Any; T.Any)$[]) -> T.Any$[], k: T.Any) -> T.Any =
+def onFoci(
+    optic: Optic,
+    choose: ((T.Any, T.Any) -> T.Any, (T.Any; T.Any)$[]) -> T.Any$[],
+    k: T.Any,
+) -> T.Any =
     """
     An optic that handles all the foci of another one together:
     choose(run, pairs) gets the (index, focus) pairs, and gives an action

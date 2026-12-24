@@ -159,7 +159,9 @@ def graphFromEdges[N, K](
     )
 
 
-def graphFromEdges_[N, K](entries: (N; K; T.List[K])$[]) -> (Array[T.List[int]]; int -> (N; K; T.List[K])) =
+def graphFromEdges_[N, K](
+    entries: (N; K; T.List[K])$[],
+) -> (Array[T.List[int]]; int -> (N; K; T.List[K])) =
     """
     graphFromEdges' :: Ord key => [(node, key, [key])] -> (Graph, Vertex -> (node, key, [key]))
     """
@@ -201,7 +203,13 @@ def _unpairs(pairs: _Trees) -> T.List[Node[int]] =
 
 case def _dfs:
     """Explores the next successor of the innermost vertex on the path, or finishes that vertex."""
-    type(g: Array[T.List[int]], visited: T.Set[int], roots: T.Iterator[int], path: _Path, forest: _Trees) -> T.List[
+    type(
+        g: Array[T.List[int]],
+        visited: T.Set[int],
+        roots: T.Iterator[int],
+        path: _Path,
+        forest: _Trees,
+    ) -> T.List[
         Node[int]
     ]
     # nothing being explored: start a tree at the next unvisited root, if any
@@ -230,7 +238,14 @@ case def _dfs:
 
 case def _finished:
     """Adds a finished tree to its parent's children, or to the forest if it's a root's."""
-    type(g: Array[T.List[int]], visited: T.Set[int], roots: T.Iterator[int], tree: Node[int], path: _Path, forest: _Trees) -> T.List[
+    type(
+        g: Array[T.List[int]],
+        visited: T.Set[int],
+        roots: T.Iterator[int],
+        tree: Node[int],
+        path: _Path,
+        forest: _Trees,
+    ) -> T.List[
         Node[int]
     ]
     case(g, visited, roots, tree, ((u, todo, siblings), outer), forest) =
@@ -356,7 +371,9 @@ def path(g: Array[T.List[int]], v: int, w: int) -> bool =
 # Strongly connected components of keyed nodes:
 
 
-def stronglyConnCompR[N, K](entries: (N; K; T.List[K])$[]) -> T.List[SCC[(N; K; T.List[K])]]:
+def stronglyConnCompR[N, K](
+    entries: (N; K; T.List[K])$[],
+) -> T.List[SCC[(N; K; T.List[K])]]:
     """
     stronglyConnCompR :: Ord key => [(node, key, [key])] -> [SCC (node, key, [key])]
     -- the strongly connected components, in reverse topological order

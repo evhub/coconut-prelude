@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf5a3ecf8
+# __coconut_hash__ = 0x58dc4f1e
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/System/Log/FastLogger/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -68,7 +68,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -413,7 +413,7 @@ if TYPE_CHECKING:  #77 (line in Coconut source)
         raise _coconut.NotImplementedError  #77 (line in Coconut source)
 else:  #77 (line in Coconut source)
     @_coconut_tco  #77 (line in Coconut source)
-    @_coconut_match_params('1 kind', {"kind": 'LogType', "return": 'IO[_Made]'})  #81 (line in Coconut source)
+    @_coconut_match_params('1 kind', {"kind": 'LogType', "return": 'IO[_Made]'})  #77 (line in Coconut source)
     def newFastLogger(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #77 (line in Coconut source)
         """
     newFastLogger :: LogType' v -> IO (v -> IO (), IO ())
@@ -532,7 +532,7 @@ else:  #77 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #77 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def newFastLogger:', _coconut_match_args, _coconut_match_kwargs)  #77 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def newFastLogger', _coconut_match_args, _coconut_match_kwargs)  #77 (line in Coconut source)
 
 
 
@@ -558,7 +558,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_logger)  #102 (line in Coconut
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #105 (line in Coconut source)
 
-@_coconut_tco  #105 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
 def withFastLogger(kind: LogType, use: _coconut.typing.Callable[[FastLogger], IO[_coconut_typevar_A_0]]) -> IO[_coconut_typevar_A_0]:  #105 (line in Coconut source)
     """
     withFastLogger :: LogType -> (FastLogger -> IO a) -> IO a
@@ -570,210 +570,213 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(withFastLogger)  #105 (line in 
 
 
 @_coconut_tco  #112 (line in Coconut source)
-def newTimedFastLogger(getTime: IO[FormattedTime], kind: LogType) -> IO[(_coconut.typing.Tuple[TimedFastLogger, IO[Unit]])]:  #112 (line in Coconut source)
+def newTimedFastLogger(  #112 (line in Coconut source)
+    getTime: IO[FormattedTime],  #113 (line in Coconut source)
+    kind: LogType  #114 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[TimedFastLogger, IO[Unit]])]:  #115 (line in Coconut source)
     """
     newTimedFastLogger :: IO FormattedTime -> LogType -> IO (TimedFastLogger, IO ())
     -- each message is made from the time
-    """  #116 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(_coconut_partial(_timed, getTime), newFastLogger(kind))  #117 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(_coconut_partial(_timed, getTime), newFastLogger(kind))  #120 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTimedFastLogger)  #112 (line in Coconut source)
 
 
-def _timed(getTime: IO[FormattedTime], made: _Made) -> (_coconut.typing.Tuple[TimedFastLogger, IO[Unit]]):  #120 (line in Coconut source)
-    _coconut_where_log_0, _coconut_where_close_0 = made  #122 (line in Coconut source)
+def _timed(getTime: IO[FormattedTime], made: _Made) -> (_coconut.typing.Tuple[TimedFastLogger, IO[Unit]]):  #123 (line in Coconut source)
+    _coconut_where_log_0, _coconut_where_close_0 = made  #125 (line in Coconut source)
 
 
-    return (lambda msg: (bind)(getTime, (lambda time: _coconut_where_log_0(msg(time)))), _coconut_where_close_0)  #121 (line in Coconut source)
+    return (lambda msg: (bind)(getTime, (lambda time: _coconut_where_log_0(msg(time)))), _coconut_where_close_0)  #124 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_timed)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_timed)  #123 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #125 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #128 (line in Coconut source)
 
-@_coconut_tco  #125 (line in Coconut source)
-def withTimedFastLogger(  #125 (line in Coconut source)
-    getTime: IO[FormattedTime],  #126 (line in Coconut source)
-    kind: LogType,  #127 (line in Coconut source)
-    use: _coconut.typing.Callable[[TimedFastLogger], IO[_coconut_typevar_A_1]]  #128 (line in Coconut source)
-    ) -> IO[_coconut_typevar_A_1]:  #129 (line in Coconut source)
+@_coconut_tco  #135 (line in Coconut source)
+def withTimedFastLogger(  #128 (line in Coconut source)
+    getTime: IO[FormattedTime],  #129 (line in Coconut source)
+    kind: LogType,  #130 (line in Coconut source)
+    use: _coconut.typing.Callable[[TimedFastLogger], IO[_coconut_typevar_A_1]]  #131 (line in Coconut source)
+    ) -> IO[_coconut_typevar_A_1]:  #132 (line in Coconut source)
     """
     withTimedFastLogger :: IO FormattedTime -> LogType -> (TimedFastLogger -> IO a) -> IO a
-    """  #132 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(newTimedFastLogger(getTime, kind), _coconut.operator.itemgetter((1)), lambda made: use(made[0]))  #133 (line in Coconut source)
+    """  #135 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(newTimedFastLogger(getTime, kind), _coconut.operator.itemgetter((1)), lambda made: use(made[0]))  #136 (line in Coconut source)
 
 
 # Files that are replaced:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTimedFastLogger)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withTimedFastLogger)  #128 (line in Coconut source)
 
 
-@do  #139 (line in Coconut source)
-async def _rotating(spec: FileLogSpec, size: BufSize) -> IO[_Made]:  #140 (line in Coconut source)
-    logs = await newFileLoggerSet(size, spec.log_file)  #141 (line in Coconut source)
+@do  #142 (line in Coconut source)
+async def _rotating(spec: FileLogSpec, size: BufSize) -> IO[_Made]:  #143 (line in Coconut source)
+    logs = await newFileLoggerSet(size, spec.log_file)  #144 (line in Coconut source)
 # (the size of the file is only looked at after about as many messages as could make it too large)
-    left = await newIORef(0)  #143 (line in Coconut source)
-    lock = await newMVar(())  #144 (line in Coconut source)
+    left = await newIORef(0)  #146 (line in Coconut source)
+    lock = await newMVar(())  #147 (line in Coconut source)
 
-    @do  #146 (line in Coconut source)
-    async def push(msg: T.Any) -> IO[Unit]:  #147 (line in Coconut source)
-        n = await atomicModifyIORef(left, lambda n: (n - 1, n - 1))  #148 (line in Coconut source)
-        await pushLogStr(logs, msg)  #149 (line in Coconut source)
-        return (  #150 (line in Coconut source)
-            _unless_busy(lock, _rotate_if_large(logs, spec, left))  #151 (line in Coconut source)
-            if n <= 0  #152 (line in Coconut source)
-            else pure(()))  #153 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(push, None, lambda: {"T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit})  #146 (line in Coconut source)
+    @do  #149 (line in Coconut source)
+    async def push(msg: T.Any) -> IO[Unit]:  #150 (line in Coconut source)
+        n = await atomicModifyIORef(left, lambda n: (n - 1, n - 1))  #151 (line in Coconut source)
+        await pushLogStr(logs, msg)  #152 (line in Coconut source)
+        return (  #153 (line in Coconut source)
+            _unless_busy(lock, _rotate_if_large(logs, spec, left))  #154 (line in Coconut source)
+            if n <= 0  #155 (line in Coconut source)
+            else pure(()))  #156 (line in Coconut source)
 
 
-    return pure((push, rmLoggerSet(logs)))  #156 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(push, None, lambda: {"T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit})  #149 (line in Coconut source)
 
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rotating)  #139 (line in Coconut source)
-
-
-@_coconut_tco  #159 (line in Coconut source)
-def _unless_busy(lock: MVar[Unit], action: IO[Unit]) -> IO[Unit]:  #159 (line in Coconut source)
-    """Runs an action, unless another thread is doing that already."""  #160 (line in Coconut source)
-    return _coconut_tail_call_of(bracket)(  #161 (line in Coconut source)
-        tryTakeMVar(lock),  #162 (line in Coconut source)
-        _coconut_partial(maybe, IO.__pure__(()), _coconut_partial(putMVar, lock)),  #163 (line in Coconut source)
-        _coconut_lambda_partial(maybe, IO.__pure__(()), lambda _: action))  #164 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unless_busy)  #159 (line in Coconut source)
-
-
-@_coconut_tco  #168 (line in Coconut source)
-def _size_of(path: str) -> Maybe[int]:  #168 (line in Coconut source)
-    try:  #169 (line in Coconut source)
-        return Just(_os.path.getsize(path))  #170 (line in Coconut source)
-    except OSError:  #171 (line in Coconut source)
-        return _coconut_tail_call_of(Nothing)()  #172 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_size_of)  #168 (line in Coconut source)
-
-
-@do  #175 (line in Coconut source)
-async def _rotate_if_large(  #176 (line in Coconut source)
-    logs: LoggerSet,  #177 (line in Coconut source)
-    spec: FileLogSpec,  #178 (line in Coconut source)
-    left: IORef[int]  #179 (line in Coconut source)
-    ) -> IO[Unit]:  #180 (line in Coconut source)
-    limit = spec.log_file_size  #181 (line in Coconut source)
-    size = await IO(lambda: _size_of(spec.log_file))  #182 (line in Coconut source)
-    is_large = (isinstance)(size, Just) and size.x > limit  #183 (line in Coconut source)
-    await when(is_large, (seqM)(rotate(spec), renewLoggerSet(logs)))  #184 (line in Coconut source)
-    return writeIORef(left, (  #185 (line in Coconut source)
-        1000000  #186 (line in Coconut source)
-        if (isinstance)(size, Nothing)  #187 (line in Coconut source)
-        else limit // 200  #188 (line in Coconut source)
-        if is_large  #189 (line in Coconut source)
-        else (limit - size.x) // 200))  #190 (line in Coconut source)
+    return pure((push, rmLoggerSet(logs)))  #159 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rotate_if_large)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rotating)  #142 (line in Coconut source)
 
 
-@do  #194 (line in Coconut source)
-async def _timed_rotating(spec: TimedFileLogSpec, size: BufSize) -> IO[_Made]:  #195 (line in Coconut source)
-    getTime = await newTimeCache(spec.timed_timefmt)  #196 (line in Coconut source)
-    start = await getTime  #197 (line in Coconut source)
-    logs = await newFileLoggerSet(size, prefixTime(start, spec.timed_log_file))  #198 (line in Coconut source)
-    latest = await newIORef(start)  #199 (line in Coconut source)
-    current = await newMVar(logs)  #200 (line in Coconut source)
-
-    @do  #202 (line in Coconut source)
-    async def push(msg: T.Any) -> IO[Unit]:  #203 (line in Coconut source)
-        now = await getTime  #204 (line in Coconut source)
-        before = await atomicModifyIORef(latest, lambda before: (now, before))  #205 (line in Coconut source)
-        same = spec.timed_same_timeframe(before, now)  #206 (line in Coconut source)
-        await when(  #207 (line in Coconut source)
-            not same, _change_file(spec, prefixTime(now, spec.timed_log_file), current))  #208 (line in Coconut source)
-        return pushLogStr(logs, msg)  #210 (line in Coconut source)
+@_coconut_tco  #162 (line in Coconut source)
+def _unless_busy(lock: MVar[Unit], action: IO[Unit]) -> IO[Unit]:  #162 (line in Coconut source)
+    """Runs an action, unless another thread is doing that already."""  #163 (line in Coconut source)
+    return _coconut_tail_call_of(bracket)(  #164 (line in Coconut source)
+        tryTakeMVar(lock),  #165 (line in Coconut source)
+        _coconut_partial(maybe, IO.__pure__(()), _coconut_partial(putMVar, lock)),  #166 (line in Coconut source)
+        _coconut_lambda_partial(maybe, IO.__pure__(()), lambda _: action))  #167 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(push, None, lambda: {"T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit})  #202 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unless_busy)  #162 (line in Coconut source)
 
 
-    return pure((push, rmLoggerSet(logs)))  #212 (line in Coconut source)
+@_coconut_tco  #171 (line in Coconut source)
+def _size_of(path: str) -> Maybe[int]:  #171 (line in Coconut source)
+    try:  #172 (line in Coconut source)
+        return Just(_os.path.getsize(path))  #173 (line in Coconut source)
+    except OSError:  #174 (line in Coconut source)
+        return _coconut_tail_call_of(Nothing)()  #175 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_size_of)  #171 (line in Coconut source)
+
+
+@do  #178 (line in Coconut source)
+async def _rotate_if_large(  #179 (line in Coconut source)
+    logs: LoggerSet,  #180 (line in Coconut source)
+    spec: FileLogSpec,  #181 (line in Coconut source)
+    left: IORef[int]  #182 (line in Coconut source)
+    ) -> IO[Unit]:  #183 (line in Coconut source)
+    limit = spec.log_file_size  #184 (line in Coconut source)
+    size = await IO(lambda: _size_of(spec.log_file))  #185 (line in Coconut source)
+    is_large = (isinstance)(size, Just) and size.x > limit  #186 (line in Coconut source)
+    await when(is_large, (seqM)(rotate(spec), renewLoggerSet(logs)))  #187 (line in Coconut source)
+    return writeIORef(left, (  #188 (line in Coconut source)
+        1000000  #189 (line in Coconut source)
+        if (isinstance)(size, Nothing)  #190 (line in Coconut source)
+        else limit // 200  #191 (line in Coconut source)
+        if is_large  #192 (line in Coconut source)
+        else (limit - size.x) // 200))  #193 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_timed_rotating)  #194 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rotate_if_large)  #178 (line in Coconut source)
 
 
-@do  #215 (line in Coconut source)
-async def _change_file(  #216 (line in Coconut source)
-    spec: TimedFileLogSpec,  #217 (line in Coconut source)
-    path: str,  #218 (line in Coconut source)
-    current: MVar[LoggerSet]  #219 (line in Coconut source)
-    ) -> IO[Unit]:  #220 (line in Coconut source)
+@do  #197 (line in Coconut source)
+async def _timed_rotating(spec: TimedFileLogSpec, size: BufSize) -> IO[_Made]:  #198 (line in Coconut source)
+    getTime = await newTimeCache(spec.timed_timefmt)  #199 (line in Coconut source)
+    start = await getTime  #200 (line in Coconut source)
+    logs = await newFileLoggerSet(size, prefixTime(start, spec.timed_log_file))  #201 (line in Coconut source)
+    latest = await newIORef(start)  #202 (line in Coconut source)
+    current = await newMVar(logs)  #203 (line in Coconut source)
+
+    @do  #205 (line in Coconut source)
+    async def push(msg: T.Any) -> IO[Unit]:  #206 (line in Coconut source)
+        now = await getTime  #207 (line in Coconut source)
+        before = await atomicModifyIORef(latest, lambda before: (now, before))  #208 (line in Coconut source)
+        same = spec.timed_same_timeframe(before, now)  #209 (line in Coconut source)
+        await when(  #210 (line in Coconut source)
+            not same, _change_file(spec, prefixTime(now, spec.timed_log_file), current))  #211 (line in Coconut source)
+        return pushLogStr(logs, msg)  #213 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(push, None, lambda: {"T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit})  #205 (line in Coconut source)
+
+
+    return pure((push, rmLoggerSet(logs)))  #215 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_timed_rotating)  #197 (line in Coconut source)
+
+
+@do  #218 (line in Coconut source)
+async def _change_file(  #219 (line in Coconut source)
+    spec: TimedFileLogSpec,  #220 (line in Coconut source)
+    path: str,  #221 (line in Coconut source)
+    current: MVar[LoggerSet]  #222 (line in Coconut source)
+    ) -> IO[Unit]:  #223 (line in Coconut source)
 # (logger sets with the same buffer only differ in the path that they open a file at)
-    old = await bracket(  #222 (line in Coconut source)
-        tryTakeMVar(current),  #223 (line in Coconut source)
-        _coconut_lambda_partial(maybe,  #224 (line in Coconut source)
-            IO.__pure__(()), lambda logs: putMVar(current, replaceLoggerSet(logs, path)[0])),  #225 (line in Coconut source)
-        _coconut_lambda_partial(maybe, IO.__pure__(nothing), lambda logs:  #227 (line in Coconut source)
-            ((seqM)(renewLoggerSet(replaceLoggerSet(logs, path)[0]), IO.__pure__(logs.path)))))  #228 (line in Coconut source)
-    return maybe(IO.__pure__(()), spec.timed_post_process, old)  #231 (line in Coconut source)
+    old = await bracket(  #225 (line in Coconut source)
+        tryTakeMVar(current),  #226 (line in Coconut source)
+        _coconut_lambda_partial(maybe,  #227 (line in Coconut source)
+            IO.__pure__(()), lambda logs: putMVar(current, replaceLoggerSet(logs, path)[0])),  #228 (line in Coconut source)
+        _coconut_lambda_partial(maybe, IO.__pure__(nothing), lambda logs:  #230 (line in Coconut source)
+            ((seqM)(renewLoggerSet(replaceLoggerSet(logs, path)[0]), IO.__pure__(logs.path)))))  #231 (line in Coconut source)
+    return maybe(IO.__pure__(()), spec.timed_post_process, old)  #234 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_change_file)  #215 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_change_file)  #218 (line in Coconut source)
 
 
-__all__ = [  #234 (line in Coconut source)
-    "FormattedTime",  #235 (line in Coconut source)
-    "TimeFormat",  #236 (line in Coconut source)
-    "newTimeCache",  #237 (line in Coconut source)
-    "simpleTimeFormat",  #238 (line in Coconut source)
-    "simpleTimeFormat_",  #239 (line in Coconut source)
-    "FileLogSpec",  #240 (line in Coconut source)
-    "TimedFileLogSpec",  #241 (line in Coconut source)
-    "check",  #242 (line in Coconut source)
-    "prefixTime",  #243 (line in Coconut source)
-    "rotate",  #244 (line in Coconut source)
-    "BufSize",  #245 (line in Coconut source)
-    "LoggerSet",  #246 (line in Coconut source)
-    "defaultBufSize",  #247 (line in Coconut source)
-    "flushLogStr",  #248 (line in Coconut source)
-    "newFDLoggerSet",  #249 (line in Coconut source)
-    "newFileLoggerSet",  #250 (line in Coconut source)
-    "newFileLoggerSetN",  #251 (line in Coconut source)
-    "newLoggerSet",  #252 (line in Coconut source)
-    "newStderrLoggerSet",  #253 (line in Coconut source)
-    "newStderrLoggerSetN",  #254 (line in Coconut source)
-    "newStdoutLoggerSet",  #255 (line in Coconut source)
-    "newStdoutLoggerSetN",  #256 (line in Coconut source)
-    "pushLogStr",  #257 (line in Coconut source)
-    "pushLogStrLn",  #258 (line in Coconut source)
-    "renewLoggerSet",  #259 (line in Coconut source)
-    "replaceLoggerSet",  #260 (line in Coconut source)
-    "rmLoggerSet",  #261 (line in Coconut source)
-    "LogStr",  #262 (line in Coconut source)
-    "fromLogStr",  #263 (line in Coconut source)
-    "logStrLength",  #264 (line in Coconut source)
-    "toLogStr",  #265 (line in Coconut source)
-    "withFastLogger",  #266 (line in Coconut source)
-    "LogType",  #267 (line in Coconut source)
-    "newFastLogger",  #268 (line in Coconut source)
-    "newFastLogger1",  #269 (line in Coconut source)
-    "newTimedFastLogger",  #270 (line in Coconut source)
-    "withTimedFastLogger",  #271 (line in Coconut source)
-    "FastLogger",  #272 (line in Coconut source)
-    "TimedFastLogger",  #273 (line in Coconut source)
-    "LogNone",  #274 (line in Coconut source)
-    "LogStdout",  #275 (line in Coconut source)
-    "LogStderr",  #276 (line in Coconut source)
-    "LogFileNoRotate",  #277 (line in Coconut source)
-    "LogFile",  #278 (line in Coconut source)
-    "LogFileTimedRotate",  #279 (line in Coconut source)
-    "LogCallback"]  #280 (line in Coconut source)
+__all__ = [  #237 (line in Coconut source)
+    "FormattedTime",  #238 (line in Coconut source)
+    "TimeFormat",  #239 (line in Coconut source)
+    "newTimeCache",  #240 (line in Coconut source)
+    "simpleTimeFormat",  #241 (line in Coconut source)
+    "simpleTimeFormat_",  #242 (line in Coconut source)
+    "FileLogSpec",  #243 (line in Coconut source)
+    "TimedFileLogSpec",  #244 (line in Coconut source)
+    "check",  #245 (line in Coconut source)
+    "prefixTime",  #246 (line in Coconut source)
+    "rotate",  #247 (line in Coconut source)
+    "BufSize",  #248 (line in Coconut source)
+    "LoggerSet",  #249 (line in Coconut source)
+    "defaultBufSize",  #250 (line in Coconut source)
+    "flushLogStr",  #251 (line in Coconut source)
+    "newFDLoggerSet",  #252 (line in Coconut source)
+    "newFileLoggerSet",  #253 (line in Coconut source)
+    "newFileLoggerSetN",  #254 (line in Coconut source)
+    "newLoggerSet",  #255 (line in Coconut source)
+    "newStderrLoggerSet",  #256 (line in Coconut source)
+    "newStderrLoggerSetN",  #257 (line in Coconut source)
+    "newStdoutLoggerSet",  #258 (line in Coconut source)
+    "newStdoutLoggerSetN",  #259 (line in Coconut source)
+    "pushLogStr",  #260 (line in Coconut source)
+    "pushLogStrLn",  #261 (line in Coconut source)
+    "renewLoggerSet",  #262 (line in Coconut source)
+    "replaceLoggerSet",  #263 (line in Coconut source)
+    "rmLoggerSet",  #264 (line in Coconut source)
+    "LogStr",  #265 (line in Coconut source)
+    "fromLogStr",  #266 (line in Coconut source)
+    "logStrLength",  #267 (line in Coconut source)
+    "toLogStr",  #268 (line in Coconut source)
+    "withFastLogger",  #269 (line in Coconut source)
+    "LogType",  #270 (line in Coconut source)
+    "newFastLogger",  #271 (line in Coconut source)
+    "newFastLogger1",  #272 (line in Coconut source)
+    "newTimedFastLogger",  #273 (line in Coconut source)
+    "withTimedFastLogger",  #274 (line in Coconut source)
+    "FastLogger",  #275 (line in Coconut source)
+    "TimedFastLogger",  #276 (line in Coconut source)
+    "LogNone",  #277 (line in Coconut source)
+    "LogStdout",  #278 (line in Coconut source)
+    "LogStderr",  #279 (line in Coconut source)
+    "LogFileNoRotate",  #280 (line in Coconut source)
+    "LogFile",  #281 (line in Coconut source)
+    "LogFileTimedRotate",  #282 (line in Coconut source)
+    "LogCallback"]  #283 (line in Coconut source)

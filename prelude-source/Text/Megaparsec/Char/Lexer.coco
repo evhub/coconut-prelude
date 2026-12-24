@@ -141,7 +141,9 @@ def skipBlockCommentNested(start: str, end: str) -> Parsec[Unit] =
     skipBlockCommentNested :: MonadParsec e s m => Tokens s -> Tokens s -> m ()
     -- like skipBlockComment, but the comments can be nested
     """
-    _made_of((), chunk(start).__bind__(_ => manyTill(inside, chunk(end)).__fmap__(const(())))) where:
+    _made_of(
+        (), chunk(start).__bind__(_ => manyTill(inside, chunk(end)).__fmap__(const(())))
+    ) where:
         inside = lazy(() => skipBlockCommentNested(start, end)).__alt__(anySingle)
 
 
@@ -362,7 +364,9 @@ def _numbers(
     """The scientific and float parsers, given parsers of ".", "e", "-" or "+", and digits."""
     (
         digits.__bind__(whole => option("", try_(fraction)).__bind__(
-            part => option("", try_(power)).__fmap__(e => T.cast(Just[Scientific], _from_text(whole + part + e)).x)
+            part => option("", try_(power)).__fmap__(
+                e => T.cast(Just[Scientific], _from_text(whole + part + e)).x
+            )
         )),
         digits.__bind__(whole => (
             fraction.__bind__(part => option("", try_(power)).__fmap__((part+.)))
@@ -398,7 +402,10 @@ case def signed[N, M]:
     """
     type(spaces: Parsec[T.Any], p: Parsec[N]) -> Parsec[N]
     type(spaces: T.Any, p: M) -> M
-    case(spaces, p) = _made_of((spaces, p), option(ident, lexeme(spaces, sign)) `bind` (f => _parser(p) |> fmap$(f))) where:
+    case(spaces, p) = _made_of(
+        (spaces, p),
+        option(ident, lexeme(spaces, sign)) `bind` (f => _parser(p) |> fmap$(f)),
+    ) where:
         sign = char("+").__fmap__(const(ident)).__alt__(char("-").__fmap__(const((-))))
 
 

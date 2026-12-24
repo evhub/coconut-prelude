@@ -157,7 +157,14 @@ def fibonacciBackoff(base: int) -> RetryPolicyM =
     fibonacciBackoff :: Monad m => Int -> RetryPolicyM m
     -- each delay is the sum of the last two
     """
-    retryPolicy(status => Just((0, base) |> iterate$(def ((a, b)) => (b, min(a + b, _LONGEST))) |> .$[status.rsIterNumber + 1] |> .[0]))
+    retryPolicy(
+        status => Just(
+            (0, base)
+            |> iterate$(def ((a, b)) => (b, min(a + b, _LONGEST)))
+            |> .$[status.rsIterNumber + 1]
+            |> .[0]
+        )
+    )
 
 
 #: retryPolicyDefault :: Monad m => RetryPolicyM m
@@ -476,9 +483,14 @@ def retryOnError(
     go(defaultRetryStatus) where:
         def go(status: RetryStatus) -> T.Any =
             catchError(
-                action(status) |> fmap$(Right), err => check(status, err) |> fmap$(retry => Left((err, retry)))
+                action(status) |> fmap$(Right),
+                err => check(status, err) |> fmap$(retry => Left((err, retry))),
             ) `bind` either$(
-                (def ((failure, retry_it)) => _go_on(policy, status, throwError(failure), go, toRetryAction(retry_it))),
+                (
+                    def ((failure, retry_it)) => _go_on(
+                        policy, status, throwError(failure), go, toRetryAction(retry_it)
+                    )
+                ),
                 pure,
             )
 
@@ -513,12 +525,20 @@ def simulatePolicy(n: int, policy: RetryPolicyM) -> T.Any =
     simulatePolicy :: Monad m => Int -> RetryPolicyM m -> m [(Int, Maybe Int)]
     -- what the policy says to the first n tries, without waiting
     """
-    foldM(_simulated$(policy), (defaultRetryStatus, ()), range(n + 1)) |> fmap$(def ((_, delays)) => list(delays))
+    foldM(_simulated$(policy), (defaultRetryStatus, ()), range(n + 1)) |> fmap$(
+        def ((_, delays)) => list(delays)
+    )
 
 
-def _simulated(policy: RetryPolicyM, so_far: (RetryStatus; T.Tuple[T.Any, ...]), i: int) -> T.Any =
+def _simulated(
+    policy: RetryPolicyM,
+    so_far: (RetryStatus; T.Tuple[T.Any, ...]),
+    i: int,
+) -> T.Any =
     policy.getRetryPolicyM(status) |> fmap$(delay => (
-        RetryStatus(i + 1, min(status.rsCumulativeDelay + fromMaybe(0, delay), _LONGEST), delay),
+        RetryStatus(
+            i + 1, min(status.rsCumulativeDelay + fromMaybe(0, delay), _LONGEST), delay
+        ),
         (*delays, (i, delay)),
     )) where:
         status, delays = so_far

@@ -71,7 +71,11 @@ def _describe(
 ) -> _Desc =
     """An option's names and metavar (if it's to be shown)."""
     (
-        noChunk if only_global and not props.propShowGlobal or props.propVisibility `isinstance` Hidden and not show_hidden
+        noChunk
+        if only_global
+        and not props.propShowGlobal
+        or props.propVisibility `isinstance` Hidden
+        and not show_hidden
         else fmap(props.propDescMod ?? ident, desc),
         min(len(names), _ALWAYS),
     ) where:
@@ -118,7 +122,13 @@ case def _fold:
         _NEVER if len(trees) == 1 else _MAYBE,
     )
     case(prefs, AltNode(optional, trees)) =
-        (fmap(groupOrNestLine, fmap(brackets, desc[0]) if optional else _wrap(_MAYBE, desc)), _NEVER) where:
+        (
+            fmap(
+                groupOrNestLine,
+                fmap(brackets, desc[0]) if optional else _wrap(_MAYBE, desc),
+            ),
+            _NEVER,
+        ) where:
             desc = _alternatives(
                 [d for d in map(_fold$(prefs), trees) if not isEmpty(d[0])]
             )
@@ -159,7 +169,11 @@ def parserUsage(prefs: ParserPrefs, p: Parser, progn: str) -> Doc =
     group(
         hsep(
             ["Usage:", progn]
-            + ([] if isEmpty(brief) else [hangAtIfOver(9, prefs.prefBriefHangPoint, extractChunk(brief))])
+            + (
+                []
+                if isEmpty(brief)
+                else [hangAtIfOver(9, prefs.prefBriefHangPoint, extractChunk(brief))]
+            )
         )
     ) where:
         brief = briefDesc(prefs, p)
@@ -175,7 +189,12 @@ def _option_row(prefs: ParserPrefs, only_global: bool, o: Option) -> T.List[_Row
     """An option's group, and its line in the list, if it has any help."""
     (
         [] if isEmpty(name) or isEmpty(props.propHelp)
-        else [(props.propGroup, (extractChunk(name), align(extractChunk(props.propHelp <</>> default))))]
+        else [
+            (
+                props.propGroup,
+                (extractChunk(name), align(extractChunk(props.propHelp <</>> default))),
+            )
+        ]
     ) where:
         props = o.optProps
         name, _ = _describe(prefs, ",", True, only_global, o)
@@ -190,7 +209,9 @@ def _level(groups: T.Tuple[str, ...]) -> int = max(0, len(groups) - 1)
 
 
 def _titled(
-    default: str, printed_and_docs: (T.FrozenSet[str]; T.Tuple[Chunk[Doc], ...]), entry: (T.Tuple[str, ...]; Chunk[Doc])
+    default: str,
+    printed_and_docs: (T.FrozenSet[str]; T.Tuple[Chunk[Doc], ...]),
+    entry: (T.Tuple[str, ...]; Chunk[Doc]),
 ) -> (T.FrozenSet[str]; T.Tuple[Chunk[Doc], ...]) =
     """
     Adds a group of options, with its title and those of the groups that it's

@@ -480,7 +480,9 @@ async def readConfig(config: Config, args: str[]) -> IO[Config]:
         _parse_options(files + _shlex.split(env.get("HSPEC_OPTIONS", "")), config)
     )
     from_env = await _or_exit(foldM(
-        (def (config, (name, setting)) => _set_option(name, config, setting)), from_files, _environment_options(env)
+        (def (config, (name, setting)) => _set_option(name, config, setting)),
+        from_files,
+        _environment_options(env),
     ) `asTypeOf` Left(""))
     return _or_exit(_parse_options(args, from_env))
 
@@ -636,7 +638,9 @@ def _shuffle(rng: _random.Random, forest: Forest) -> Forest =
 
 def _prepare(config: Config, seed: int, forest: Forest) -> Forest =
     """The examples to run, in order."""
-    _shuffle(_random.Random(seed), selected) if config.configRandomize else selected where:
+    (
+        _shuffle(_random.Random(seed), selected) if config.configRandomize else selected
+    ) where:
         prepared = tuple(_map_items(_prepare_item$(config), tree) for tree in forest)
         focused = prepared if config.configFocusedOnly else _focus_forest(prepared)
         selected = _filter_forest(_selected$(config), (), focused)
@@ -680,7 +684,11 @@ case def _merged:
 
 
 @do
-async def _clean_up(fail_fast: bool, timed: _Timed, cleanup: (IO[T.Any]; bool)) -> IO[_Timed]:
+async def _clean_up(
+    fail_fast: bool,
+    timed: _Timed,
+    cleanup: (IO[T.Any]; bool),
+) -> IO[_Timed]:
     """Runs a cleanup after an example, if it's the last one to run in the group."""
     action, is_last = cleanup
     seconds, result = timed
@@ -845,7 +853,9 @@ async def runSpecForest(forest: Forest, config: Config) -> IO[T.List[(Path; _F.I
 
 
 def _summary(results: (Path; _F.Item)$[]) -> Summary =
-    Summary(len(items), len([item for item in items if item.itemResult `isinstance` Failure])) where:
+    Summary(
+        len(items), len([item for item in items if item.itemResult `isinstance` Failure])
+    ) where:
         items = [item for _, item in results]
 
 

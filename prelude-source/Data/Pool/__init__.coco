@@ -48,7 +48,9 @@ def tryWithResource[A, B](pool: Pool[A], action: A -> IO[B]) -> IO[Maybe[B]] =
     _I.tryWithResource(pool, .resource ..> action)
 
 
-def _plain[A](taken: (_I.Resource[A]; LocalPool[A])) -> (A; LocalPool[A]) = (taken[0].resource, taken[1])
+def _plain[A](
+    taken: (_I.Resource[A]; LocalPool[A]),
+) -> (A; LocalPool[A]) = (taken[0].resource, taken[1])
 
 
 def takeResource[A](pool: Pool[A]) -> IO[(A; LocalPool[A])] =

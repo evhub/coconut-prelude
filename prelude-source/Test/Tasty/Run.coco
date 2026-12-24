@@ -274,7 +274,9 @@ async def _execute(
             started, running => timed(_with_timeout(limit, _wait_for(running)))
         )
 
-    outcome: Either[BaseException, (Time; Result)] = await try_(restore(attempt()), BaseException)
+    outcome: Either[BaseException, (Time; Result)] = await try_(
+        restore(attempt()), BaseException
+    )
     problems: Maybe[BaseException][] = await mapM(
         _release_if_last$(restore), resources[::-1]
     )
@@ -287,7 +289,10 @@ async def _execute(
 
 case def _result:
     """A test's result, given any exceptions from releasing its resources."""
-    type(outcome: Either[BaseException, (Time; Result)], problems: BaseException[]) -> Result
+    type(
+        outcome: Either[BaseException, (Time; Result)],
+        problems: BaseException[],
+    ) -> Result
     case(Left(exc), _) = exceptionResult(exc)
     case(_, [exc, *_]) = exceptionResult(exc)
     case(Right((time, result)), _) = result._replace(resultTime=time)
@@ -444,7 +449,10 @@ def _plan_in_order(
     """The plan for trees that each depend on the last one before them that has any tests."""
 
     @do
-    async def add(so_far: (_Plan; _Dependency[]), tree: _Planner) -> IO[(_Plan; _Dependency[])]:
+    async def add(
+        so_far: (_Plan; _Dependency[]),
+        tree: _Planner,
+    ) -> IO[(_Plan; _Dependency[])]:
         plan, previous = so_far
         added = await tree(path, [*previous, *dependencies], resources)
         return pure((
@@ -494,7 +502,9 @@ union _Readiness:
 @do
 async def _readiness(dependencies: _Resolved[]) -> STM[_Readiness]:
     """Whether a test can run, given what it depends on."""
-    statuses: Status[] = await mapM((def ((_, _, status)) => readTVar(status)), dependencies)
+    statuses: Status[] = await mapM(
+        (def ((_, _, status)) => readTVar(status)), dependencies
+    )
     return pure(next(
         (
             state
@@ -582,7 +592,10 @@ def _work(waiting: TVar[_Action[]]) -> IO[Unit] =
     )
 
 
-def applyTopLevelPlusTestOptions(options: OptionSet, tree: TestTree) -> (OptionSet; TestTree) =
+def applyTopLevelPlusTestOptions(
+    options: OptionSet,
+    tree: TestTree,
+) -> (OptionSet; TestTree) =
     """
     applyTopLevelPlusTestOptions :: OptionSet -> TestTree -> (OptionSet, TestTree)
     -- applies the options at the top of a tree

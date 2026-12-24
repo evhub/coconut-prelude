@@ -131,7 +131,11 @@ def localToUTCTimeOfDayHMS(offset: int, tod: TimeOfDay) -> (int; TimeOfDay) =
     -- the time that it is in UTC, given an offset in seconds, and the days
     --  that it's before or after
     """
-    (0, tod) if offset == 0 else (days, TimeOfDay(minutes // 60, minutes % 60, seconds)) where:
+    (
+        (0, tod)
+        if offset == 0
+        else (days, TimeOfDay(minutes // 60, minutes % 60, seconds))
+    ) where:
         m, s = divmod(offset, 60)
         carried, seconds = divmod(tod.todSec - s, 60)
         days, minutes = divmod(tod.todHour * 60 + tod.todMin - m + int(carried), 24 * 60)

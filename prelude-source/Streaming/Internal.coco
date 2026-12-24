@@ -137,7 +137,11 @@ def expose(
 
 case def _continue:
     """A stream that begins when another is done."""
-    type(done: Return[T.Any, T.Any], result: T.Any, conts: T.Any) -> Step[T.Any, T.Any] | Effect[
+    type(
+        done: Return[T.Any, T.Any],
+        result: T.Any,
+        conts: T.Any,
+    ) -> Step[T.Any, T.Any] | Effect[
         T.Any, T.Any
     ] | Return[T.Any, T.Any]
     case(done, _, ()) = done

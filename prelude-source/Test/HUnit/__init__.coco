@@ -358,7 +358,9 @@ def _perform(
     so_far: (Counts; T.Any),
     case_: (Path; Assertion),
 ) -> IO[(Counts; T.Any)] =
-    reportStart(State(path, done), us) `bind` (us2 => performTestCase(assertion) `bind` report$(us2)) where:
+    reportStart(State(path, done), us) `bind` (
+        us2 => performTestCase(assertion) `bind` report$(us2)
+    ) where:
         done, us = so_far
         path, assertion = case_
         tried = done._replace(tried=done.tried + 1)
@@ -377,9 +379,13 @@ case def _reported:
         reportFailure: (str, State, T.Any) -> IO[T.Any],
     ) -> IO[(Counts; T.Any)]
     case(Success(), tried, _, us, _, _) = IO(() => (tried, us))
-    case(Error(msg), tried, path, us, reportError, _) = reportError(msg, State(path, new), us) `bind` (x => IO(() => (new, x))) where:
+    case(Error(msg), tried, path, us, reportError, _) = (
+        reportError(msg, State(path, new), us) `bind` (x => IO(() => (new, x)))
+    ) where:
         new = tried._replace(errors=tried.errors + 1)
-    case(Failure(msg), tried, path, us, _, reportFailure) = reportFailure(msg, State(path, new), us) `bind` (x => IO(() => (new, x))) where:
+    case(Failure(msg), tried, path, us, _, reportFailure) = (
+        reportFailure(msg, State(path, new), us) `bind` (x => IO(() => (new, x)))
+    ) where:
         new = tried._replace(failures=tried.failures + 1)
 
 

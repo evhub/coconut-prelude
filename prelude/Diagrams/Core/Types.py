@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7b791713
+# __coconut_hash__ = 0xf908f95d
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Diagrams/Core/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -60,7 +60,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -571,7 +571,7 @@ class SubMap(_coconut.typing.NamedTuple("SubMap", [("subs", 'T.Mapping[Name, T.L
 
 
             if _coconut_match_check_0 is False:  #179 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __mappend__:', _coconut_match_args, _coconut_match_kwargs)  #179 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __mappend__', _coconut_match_args, _coconut_match_kwargs)  #179 (line in Coconut source)
 
 
 
@@ -770,9 +770,11 @@ class QDiagram(_coconut.typing.NamedTuple("QDiagram", [("tree", 'DUALTree[DownAn
     if TYPE_CHECKING:  #300 (line in Coconut source)
         def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> QDiagram:  #300 (line in Coconut source)
 
-            @_coconut_tco  #301 (line in Coconut source)
-            def _coconut_lambda_0(ups: UpAnnots):  #301 (line in Coconut source)
-                return _coconut_tail_call_of(ups._replace)(names=_changed(lambda m: m.__fmap__(func), ups.names), query=ups.query.__fmap__(func))  #301 (line in Coconut source)
+            @_coconut_tco  #304 (line in Coconut source)
+            def _coconut_lambda_0(ups: UpAnnots):  #304 (line in Coconut source)
+                return _coconut_tail_call_of(ups._replace)(  #304 (line in Coconut source)
+                    names=_changed(lambda m: m.__fmap__(func), ups.names),  #305 (line in Coconut source)
+                    query=ups.query.__fmap__(func))  #306 (line in Coconut source)
             if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"UpAnnots": lambda: UpAnnots})  #304 (line in Coconut source)
 
 
@@ -806,9 +808,11 @@ class QDiagram(_coconut.typing.NamedTuple("QDiagram", [("tree", 'DUALTree[DownAn
                     self = _coconut_match_set_name_self  #302 (line in Coconut source)
                     func = _coconut_match_set_name_func  #302 (line in Coconut source)
 
-                    @_coconut_tco  #303 (line in Coconut source)
-                    def _coconut_lambda_0(ups: UpAnnots):  #303 (line in Coconut source)
-                        return _coconut_tail_call_of(ups._replace)(names=_changed(lambda m: m.__fmap__(func), ups.names), query=ups.query.__fmap__(func))  #303 (line in Coconut source)
+                    @_coconut_tco  #304 (line in Coconut source)
+                    def _coconut_lambda_0(ups: UpAnnots):  #304 (line in Coconut source)
+                        return _coconut_tail_call_of(ups._replace)(  #304 (line in Coconut source)
+                            names=_changed(lambda m: m.__fmap__(func), ups.names),  #305 (line in Coconut source)
+                            query=ups.query.__fmap__(func))  #306 (line in Coconut source)
                     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, lambda: {"UpAnnots": lambda: UpAnnots})  #304 (line in Coconut source)
 
 
@@ -823,12 +827,12 @@ class QDiagram(_coconut.typing.NamedTuple("QDiagram", [("tree", 'DUALTree[DownAn
 
 
             if _coconut_match_check_1 is False:  #300 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __fmap__:', _coconut_match_args, _coconut_match_kwargs)  #300 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __fmap__', _coconut_match_args, _coconut_match_kwargs)  #300 (line in Coconut source)
 
 
 
 
-    def __transform__(self, t: Transformation) -> QDiagram:  #303 (line in Coconut source)
+    def __transform__(self, t: Transformation) -> QDiagram:  #314 (line in Coconut source)
         return QDiagram(  #314 (line in Coconut source)
             applyD(DownAnnots(t), self.tree))  #315 (line in Coconut source)
 
@@ -1359,84 +1363,88 @@ class Backend():  #569 (line in Coconut source)
     -- with options of any type
     """  #573 (line in Coconut source)
 
-    def __adjustDia__(self, options: T.Any, d: QDiagram) -> (_coconut.typing.Tuple[T.Any, Transformation, QDiagram]):  #575 (line in Coconut source)
+    def __adjustDia__(  #575 (line in Coconut source)
+        self,  #576 (line in Coconut source)
+        options: T.Any,  #577 (line in Coconut source)
+        d: QDiagram) -> (  #578 (line in Coconut source)
+        _coconut.typing.Tuple[T.Any, Transformation, QDiagram]):  #579 (line in Coconut source)
         """
         adjustDia :: b -> Options b v n -> QDiagram b v n m -> (Options b v n, Transformation v n, QDiagram b v n m)
         -- what's done to a diagram before it's drawn, with how it's transformed there
-        """  #579 (line in Coconut source)
-        return (options, identity, d)  #580 (line in Coconut source)
+        """  #583 (line in Coconut source)
+        return (options, identity, d)  #584 (line in Coconut source)
 
 
-    def __renderRTree__(self, options: T.Any, tree: RTree) -> T.Any:  #582 (line in Coconut source)
+    def __renderRTree__(self, options: T.Any, tree: RTree) -> T.Any:  #586 (line in Coconut source)
         """
         renderRTree :: b -> Options b v n -> RTree b v n Annotation -> Result b v n
-        """  #585 (line in Coconut source)
-        raise NotImplementedError  #586 (line in Coconut source)
+        """  #589 (line in Coconut source)
+        raise NotImplementedError  #590 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #586 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #590 (line in Coconut source)
 
-class NullBackend(Backend):  #589 (line in Coconut source)
+class NullBackend(Backend):  #593 (line in Coconut source)
     """
     data NullBackend
     -- which draws nothing
-    """  #593 (line in Coconut source)
+    """  #597 (line in Coconut source)
 
-    def __renderRTree__(self, options: T.Any, tree: RTree) -> (_coconut.typing.Tuple[()]):  #595 (line in Coconut source)
-        return ()  #595 (line in Coconut source)
+    def __renderRTree__(self, options: T.Any, tree: RTree) -> (_coconut.typing.Tuple[()]):  #599 (line in Coconut source)
+        return ()  #599 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #595 (line in Coconut source)
-        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #595 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #599 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #599 (line in Coconut source)
 
-__all__ = [  #598 (line in Coconut source)
-    "Annotation",  #599 (line in Coconut source)
-    "Href",  #600 (line in Coconut source)
-    "OpacityGroup",  #601 (line in Coconut source)
-    "KeyVal",  #602 (line in Coconut source)
-    "applyAnnotation",  #603 (line in Coconut source)
-    "href",  #604 (line in Coconut source)
-    "opacityGroup",  #605 (line in Coconut source)
-    "groupOpacity",  #606 (line in Coconut source)
-    "keyVal",  #607 (line in Coconut source)
-    "UpAnnots",  #608 (line in Coconut source)
-    "DownAnnots",  #609 (line in Coconut source)
-    "DelayedLeaf",  #610 (line in Coconut source)
-    "QDiagram",  #611 (line in Coconut source)
-    "Diagram",  #612 (line in Coconut source)
-    "mkQD",  #613 (line in Coconut source)
-    "pointDiagram",  #614 (line in Coconut source)
-    "envelope",  #615 (line in Coconut source)
-    "setEnvelope",  #616 (line in Coconut source)
-    "trace",  #617 (line in Coconut source)
-    "setTrace",  #618 (line in Coconut source)
-    "subMap",  #619 (line in Coconut source)
-    "names",  #620 (line in Coconut source)
-    "query",  #621 (line in Coconut source)
-    "nameSub",  #622 (line in Coconut source)
-    "lookupName",  #623 (line in Coconut source)
-    "withName",  #624 (line in Coconut source)
-    "withNameAll",  #625 (line in Coconut source)
-    "withNames",  #626 (line in Coconut source)
-    "localize",  #627 (line in Coconut source)
-    "Subdiagram",  #628 (line in Coconut source)
-    "mkSubdiagram",  #629 (line in Coconut source)
-    "subPoint",  #630 (line in Coconut source)
-    "location",  #631 (line in Coconut source)
-    "getSub",  #632 (line in Coconut source)
-    "rawSub",  #633 (line in Coconut source)
-    "SubMap",  #634 (line in Coconut source)
-    "fromNames",  #635 (line in Coconut source)
-    "rememberAs",  #636 (line in Coconut source)
-    "lookupSub",  #637 (line in Coconut source)
-    "atop",  #638 (line in Coconut source)
-    "RNode",  #639 (line in Coconut source)
-    "RStyle",  #640 (line in Coconut source)
-    "RAnnot",  #641 (line in Coconut source)
-    "RPrim",  #642 (line in Coconut source)
-    "REmpty",  #643 (line in Coconut source)
-    "RTree",  #644 (line in Coconut source)
-    "Backend",  #645 (line in Coconut source)
-    "NullBackend"]  #646 (line in Coconut source)
+__all__ = [  #602 (line in Coconut source)
+    "Annotation",  #603 (line in Coconut source)
+    "Href",  #604 (line in Coconut source)
+    "OpacityGroup",  #605 (line in Coconut source)
+    "KeyVal",  #606 (line in Coconut source)
+    "applyAnnotation",  #607 (line in Coconut source)
+    "href",  #608 (line in Coconut source)
+    "opacityGroup",  #609 (line in Coconut source)
+    "groupOpacity",  #610 (line in Coconut source)
+    "keyVal",  #611 (line in Coconut source)
+    "UpAnnots",  #612 (line in Coconut source)
+    "DownAnnots",  #613 (line in Coconut source)
+    "DelayedLeaf",  #614 (line in Coconut source)
+    "QDiagram",  #615 (line in Coconut source)
+    "Diagram",  #616 (line in Coconut source)
+    "mkQD",  #617 (line in Coconut source)
+    "pointDiagram",  #618 (line in Coconut source)
+    "envelope",  #619 (line in Coconut source)
+    "setEnvelope",  #620 (line in Coconut source)
+    "trace",  #621 (line in Coconut source)
+    "setTrace",  #622 (line in Coconut source)
+    "subMap",  #623 (line in Coconut source)
+    "names",  #624 (line in Coconut source)
+    "query",  #625 (line in Coconut source)
+    "nameSub",  #626 (line in Coconut source)
+    "lookupName",  #627 (line in Coconut source)
+    "withName",  #628 (line in Coconut source)
+    "withNameAll",  #629 (line in Coconut source)
+    "withNames",  #630 (line in Coconut source)
+    "localize",  #631 (line in Coconut source)
+    "Subdiagram",  #632 (line in Coconut source)
+    "mkSubdiagram",  #633 (line in Coconut source)
+    "subPoint",  #634 (line in Coconut source)
+    "location",  #635 (line in Coconut source)
+    "getSub",  #636 (line in Coconut source)
+    "rawSub",  #637 (line in Coconut source)
+    "SubMap",  #638 (line in Coconut source)
+    "fromNames",  #639 (line in Coconut source)
+    "rememberAs",  #640 (line in Coconut source)
+    "lookupSub",  #641 (line in Coconut source)
+    "atop",  #642 (line in Coconut source)
+    "RNode",  #643 (line in Coconut source)
+    "RStyle",  #644 (line in Coconut source)
+    "RAnnot",  #645 (line in Coconut source)
+    "RPrim",  #646 (line in Coconut source)
+    "REmpty",  #647 (line in Coconut source)
+    "RTree",  #648 (line in Coconut source)
+    "Backend",  #649 (line in Coconut source)
+    "NullBackend"]  #650 (line in Coconut source)

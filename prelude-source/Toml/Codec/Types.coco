@@ -39,15 +39,23 @@ data TomlState[A](unTomlState: TOML -> (Maybe[A]; TOML)) from Monadic[A]:
     ))
 
     @staticmethod
-    def __state__(func: TOML -> (T.Any; TOML)) -> TomlState[T.Any] = TomlState(func ..> (def ((x, rest)) => (Just(x), rest)))
+    def __state__(func: TOML -> (T.Any; TOML)) -> TomlState[T.Any] = TomlState(
+        func ..> (def ((x, rest)) => (Just(x), rest))
+    )
 
 
-def _applied(other: TomlState[T.Any], done: (Maybe[T.Any]; TOML)) -> (Maybe[T.Any]; TOML) =
+def _applied(
+    other: TomlState[T.Any],
+    done: (Maybe[T.Any]; TOML),
+) -> (Maybe[T.Any]; TOML) =
     (done[0] `ap` x, toml) where:
         x, toml = other.unTomlState(done[1])
 
 
-def _continued(func: T.Any -> T.Any, done: (Maybe[T.Any]; TOML)) -> (Maybe[T.Any]; TOML) =
+def _continued(
+    func: T.Any -> T.Any,
+    done: (Maybe[T.Any]; TOML),
+) -> (Maybe[T.Any]; TOML) =
     (
         (func(done[0].x) `asTypeOf` _done).unTomlState(done[1])
         if done[0] `isinstance` Just

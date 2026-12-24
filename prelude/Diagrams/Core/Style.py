@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5077da44
+# __coconut_hash__ = 0x509758a5
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Diagrams/Core/Style.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -61,7 +61,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -150,8 +150,7 @@ class _coconut_union_Attribute_(_coconut.union_base):  #25 (line in Coconut sour
                 _coconut_case_x_2 = self.value  #39 (line in Coconut source)
                 _coconut_case_y_2 = other.value  #39 (line in Coconut source)
                 return TAttribute(mappend(_coconut_case_x_2, _coconut_case_y_2))  #39 (line in Coconut source)
-            _coconut_case_other_0 = _coconut_sentinel  #40 (line in Coconut source)
-            return _coconut_case_other_0  #40 (line in Coconut source)
+            return other  #40 (line in Coconut source)
 
     else:  #35 (line in Coconut source)
         @_coconut_match_params('1 self, other', {"other": 'Attribute_', "return": 'Attribute_'}, classdict=_coconut.locals())  #35 (line in Coconut source)
@@ -231,7 +230,7 @@ class _coconut_union_Attribute_(_coconut.union_base):  #25 (line in Coconut sour
 
 
             if _coconut_match_check_0 is False:  #35 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __mappend__:', _coconut_match_args, _coconut_match_kwargs)  #35 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __mappend__', _coconut_match_args, _coconut_match_kwargs)  #35 (line in Coconut source)
 
 
 
@@ -320,7 +319,7 @@ class _coconut_union_Attribute_(_coconut.union_base):  #25 (line in Coconut sour
 
 
             if _coconut_match_check_1 is False:  #42 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __transform__:', _coconut_match_args, _coconut_match_kwargs)  #42 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __transform__', _coconut_match_args, _coconut_match_kwargs)  #42 (line in Coconut source)
 
 
 
@@ -480,7 +479,7 @@ else:  #49 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #49 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def attributeType:', _coconut_match_args, _coconut_match_kwargs)  #49 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def attributeType', _coconut_match_args, _coconut_match_kwargs)  #49 (line in Coconut source)
 
 
 
@@ -544,7 +543,7 @@ else:  #59 (line in Coconut source)
 
 
         if _coconut_match_check_3 is False:  #59 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def unmeasureAttribute:', _coconut_match_args, _coconut_match_kwargs)  #59 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def unmeasureAttribute', _coconut_match_args, _coconut_match_kwargs)  #59 (line in Coconut source)
 
 
 
@@ -575,7 +574,7 @@ if TYPE_CHECKING:  #69 (line in Coconut source)
         raise _coconut.NotImplementedError  #69 (line in Coconut source)
 else:  #69 (line in Coconut source)
     @_coconut_tco  #69 (line in Coconut source)
-    @_coconut_match_params('1 attribute', {"attribute": 'Attribute_', "return": 'Maybe[T.Any]'})  #73 (line in Coconut source)
+    @_coconut_match_params('1 attribute', {"attribute": 'Attribute_', "return": 'Maybe[T.Any]'})  #69 (line in Coconut source)
     def unwrapAttribute(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #69 (line in Coconut source)
         """
     unwrapAttribute :: AttributeClass a => Attribute v n -> Maybe a
@@ -629,7 +628,7 @@ else:  #69 (line in Coconut source)
 
 
         if _coconut_match_check_4 is False:  #69 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def unwrapAttribute:', _coconut_match_args, _coconut_match_kwargs)  #69 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def unwrapAttribute', _coconut_match_args, _coconut_match_kwargs)  #69 (line in Coconut source)
 
 
 
@@ -765,7 +764,7 @@ class Style(_coconut.typing.NamedTuple("Style", [("attributes", 'T.Mapping[type,
 
 
             if _coconut_match_check_5 is False:  #85 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __mappend__:', _coconut_match_args, _coconut_match_kwargs)  #85 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __mappend__', _coconut_match_args, _coconut_match_kwargs)  #85 (line in Coconut source)
 
 
 
@@ -803,7 +802,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(attributeToStyle)  #108 (line i
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #115 (line in Coconut source)
 
-@_coconut_tco  #115 (line in Coconut source)
+@_coconut_tco  #119 (line in Coconut source)
 def getAttr(kind: type[_coconut_typevar_A_0], style: Style) -> Maybe[_coconut_typevar_A_0]:  #115 (line in Coconut source)
     """
     getAttr :: AttributeClass a => Style v n -> Maybe a
@@ -911,7 +910,7 @@ def _at(  #137 (line in Coconut source)
 
 
             if _coconut_match_check_6 is False:  #142 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def put:', _coconut_match_args, _coconut_match_kwargs)  #142 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def put', _coconut_match_args, _coconut_match_kwargs)  #142 (line in Coconut source)
 
 
 
@@ -1002,7 +1001,7 @@ if TYPE_CHECKING:  #185 (line in Coconut source)
 
 else:  #185 (line in Coconut source)
     @_coconut_tco  #185 (line in Coconut source)
-    @_coconut_match_params('0 style, x', {"style": 'Style'})  #190 (line in Coconut source)
+    @_coconut_match_params('0 style, x', {"style": 'Style'})  #185 (line in Coconut source)
     def applyStyle(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #185 (line in Coconut source)
         """
     applyStyle :: HasStyle a => Style (V a) (N a) -> a -> a
@@ -1131,14 +1130,14 @@ else:  #185 (line in Coconut source)
 
 
         if _coconut_match_check_7 is False:  #185 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def applyStyle[A]:', _coconut_match_args, _coconut_match_kwargs)  #185 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def applyStyle[A]', _coconut_match_args, _coconut_match_kwargs)  #185 (line in Coconut source)
 
 
 
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #207 (line in Coconut source)
 
-@_coconut_tco  #207 (line in Coconut source)
+@_coconut_tco  #210 (line in Coconut source)
 def applyAttr(attribute: T.Any, x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #207 (line in Coconut source)
     """
     applyAttr :: (AttributeClass a, HasStyle d) => a -> d -> d
@@ -1151,7 +1150,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(applyAttr)  #207 (line in Cocon
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #214 (line in Coconut source)
 
-@_coconut_tco  #214 (line in Coconut source)
+@_coconut_tco  #218 (line in Coconut source)
 def applyMAttr(kind: type, attribute: Measured[T.Any], x: _coconut_typevar_A_3) -> _coconut_typevar_A_3:  #214 (line in Coconut source)
     """
     applyMAttr :: (AttributeClass a, HasStyle d) => Measured n a -> d -> d
@@ -1165,7 +1164,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(applyMAttr)  #214 (line in Coco
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #222 (line in Coconut source)
 
-@_coconut_tco  #222 (line in Coconut source)
+@_coconut_tco  #225 (line in Coconut source)
 def applyTAttr(attribute: T.Any, x: _coconut_typevar_A_4) -> _coconut_typevar_A_4:  #222 (line in Coconut source)
     """
     applyTAttr :: (AttributeClass a, Transformable a, HasStyle d) => a -> d -> d

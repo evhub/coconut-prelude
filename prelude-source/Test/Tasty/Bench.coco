@@ -371,7 +371,11 @@ async def _measure_until(
     return pure(Estimate(first, 0)) if target.relStDev == _math.inf else go(1, first, 0)
 
 
-def measureCpuTimeAndStDev(timeout: Timeout, target: RelStDev, b: Benchmarkable) -> IO[(float; float)] =
+def measureCpuTimeAndStDev(
+    timeout: Timeout,
+    target: RelStDev,
+    b: Benchmarkable,
+) -> IO[(float; float)] =
     """
     measureCpuTimeAndStDev :: Timeout -> RelStDev -> Benchmarkable -> IO (Double, Double)
     -- in seconds
@@ -639,7 +643,13 @@ def _show_time(t: float) -> str =
 
 def _show_deviation(t: float) -> str =
     """In three characters, and a unit: 410 ns."""
-    f"{n:4.2f} s" if unit == "s" else f"{n:3.1f} {unit}" if n < 9.95 and unit != "ps" else f"{n:3.0f} {unit}" where:
+    (
+        f"{n:4.2f} s"
+        if unit == "s"
+        else f"{n:3.1f} {unit}"
+        if n < 9.95 and unit != "ps"
+        else f"{n:3.0f} {unit}"
+    ) where:
         n, unit = _units(t)
 
 
@@ -653,7 +663,12 @@ def prettyEstimate(est: Estimate) -> str =
     )
 
 
-def _described(baseline: _Baseline, name: str, compared: Maybe[(float; float; Result)], result: Result) -> Result:
+def _described(
+    baseline: _Baseline,
+    name: str,
+    compared: Maybe[(float; float; Result)],
+    result: Result,
+) -> Result:
     """A benchmark's result as it should be shown, and failed if it's too fast or slow."""
     match _estimated(result):
         case Nothing():
@@ -662,7 +677,11 @@ def _described(baseline: _Baseline, name: str, compared: Maybe[(float; float; Re
             slowdown = baseline.get(name) |> old => None if old is None else _slowdown(
                 est, *old
             )
-            ratio, is_ratio_right = maybe((None, True), (def ((lo, hi, other)) => _ratio(est, lo, hi, other)), compared)
+            ratio, is_ratio_right = maybe(
+                (None, True),
+                (def ((lo, hi, other)) => _ratio(est, lo, hi, other)),
+                compared,
+            )
             shown = "".join([
                 prettyEstimate(est),
                 "" if ratio is None else f", {ratio:.2f}x",
@@ -692,7 +711,11 @@ def _slowdown(est: Estimate, old: int, deviation: int) -> float =
 
 
 def _show_slowdown(ratio: float) -> str =
-    ",       same as baseline" if not percents else f", {abs(percents):2} % {word} than baseline".replace(" %", "%") where:
+    (
+        ",       same as baseline"
+        if not percents
+        else f", {abs(percents):2} % {word} than baseline".replace(" %", "%")
+    ) where:
         percents = int((ratio - 1) * 100)
         word = "more" if percents > 0 else "less"
 
@@ -717,7 +740,10 @@ def _read_baseline(contents: str) -> _Baseline =
     )
 
 
-def _path_reporter(tp: T.Any, write: (str, (str; Estimate)[]) -> IO[T.Any]) -> Ingredient =
+def _path_reporter(
+    tp: T.Any,
+    write: (str, (str; Estimate)[]) -> IO[T.Any],
+) -> Ingredient =
     """Writes the benchmarks' results to the file that an option gives, if it does."""
     TestReporter([Option(tp)], (options, tree) => lookupOption(tp, options).path |> fmap$(
         path => _write_results$(write$(path), testsNames(options, tree))
@@ -726,7 +752,9 @@ def _path_reporter(tp: T.Any, write: (str, (str; Estimate)[]) -> IO[T.Any]) -> I
 
 @do
 async def _write_results(
-    write: (str; Estimate)[] -> IO[T.Any], names: TestName[], statuses: StatusMap
+    write: (str; Estimate)[] -> IO[T.Any],
+    names: TestName[],
+    statuses: StatusMap,
 ) -> IO[Time -> IO[bool]]:
     results = await mapM(_wait_for ..> atomically, statuses.values())
     await write([
@@ -769,7 +797,10 @@ def _svg(results: (str; Estimate)[]) -> str =
     "".join([
         f'<svg xmlns="http://www.w3.org/2000/svg" height="{55 * len(results) + 7}" width="960" font-size="16"'
         + ' font-family="sans-serif" stroke-width="2">\n<g transform="translate(10 0)">\n',
-        *(_svg_bar(i, 360 * i // len(results), 940 / longest, name, est) for i, (name, est) in enumerate(results)),
+        *(
+            _svg_bar(i, 360 * i // len(results), 940 / longest, name, est)
+            for i, (name, est) in enumerate(results)
+        ),
         "</g>\n</svg>\n",
     ]) where:
         longest = max([1, *(est.estMean + 2 * est.estStdev for _, est in results)])
@@ -832,17 +863,27 @@ async def _report_benchmarks(
 type _Compared = Maybe[(float; float; TVar[T.Any])]
 
 
-def _compared_status(leaves: _Leaf[], statuses: TVar[T.Any][], baseline: Maybe[(float; float; Expr)]) -> _Compared =
+def _compared_status(
+    leaves: _Leaf[],
+    statuses: TVar[T.Any][],
+    baseline: Maybe[(float; float; Expr)],
+) -> _Compared =
     """The status of the benchmark that one is compared with, if there's exactly one."""
     baseline `bind` (def ((low, high, pattern)) => (
-        [status for leaf, status in zip(leaves, statuses) if exprMatches(pattern, leaf.path)]
+        [
+            status
+            for leaf, status in zip(leaves, statuses)
+            if exprMatches(pattern, leaf.path)
+        ]
         |> found => Just((low, high, found[0])) if len(found) == 1 else nothing
     ))
 
 
 @do
 async def _follow(
-    pairs: (TVar[T.Any]; TVar[T.Any])[], describe: ((T.Any, Result) -> Result)[], compared: _Compared[]
+    pairs: (TVar[T.Any]; TVar[T.Any])[],
+    describe: ((T.Any, Result) -> Result)[],
+    compared: _Compared[],
 ) -> IO[Unit]:
     is_done = await atomically(
         mapM(_update, list(zip(pairs, describe, compared))) `bind` _all_done
@@ -859,7 +900,7 @@ def _all_done(updates: (bool; bool)[]) -> STM[bool] =
 
 @do
 async def _update(
-    item: ((TVar[T.Any]; TVar[T.Any]); (T.Any, Result) -> Result; _Compared)
+    item: ((TVar[T.Any]; TVar[T.Any]); (T.Any, Result) -> Result; _Compared),
 ) -> STM[(bool; bool)]:
     """Brings a test's shown status up to date, for whether that changed anything, and whether the test is done."""
     (status, shown), describe, compared = item

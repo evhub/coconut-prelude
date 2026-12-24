@@ -136,7 +136,7 @@ def typeCheckSchemaExpr(e: Expr) -> Either[Exception, Expr] =
     """
     match typeOf(e):
         case Right(Const("Type")) = Right(e)
-        case Right(tp) = Left(CompileError(f"the schema isn't a type, since its own type is {\pretty(tp)}", e))
+        case Right(tp) = Left(CompileError(rf"the schema isn't a type, since its own type is {\pretty(tp)}", e))
         case Left(err) = Left(err)
 
 
@@ -358,7 +358,11 @@ case def _expression:
     ) = Some(_expression(options, path, inner, value))
     case(_, path, tp, value) = (
         _mismatch(tp, value, path) if not kinds
-        else Lam("JSON", Const("Type"), Lam("json", kinds[0], _arbitrary("integer" in kinds[0].fields, value)))
+        else Lam(
+            "JSON",
+            Const("Type"),
+            Lam("json", kinds[0], _arbitrary("integer" in kinds[0].fields, value)),
+        )
     ) where:
         kinds = [
             fields for fields in JSON_FIELDS if alphaNormalize(_json_type(fields)) == tp

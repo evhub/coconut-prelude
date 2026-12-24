@@ -528,7 +528,9 @@ def mapMaybe[A, B](func: A -> Maybe[B], g: Gen[A]) -> Gen[B] =
 def _retry(func: T.Any -> Maybe[T.Any], g: Gen[T.Any], tries: int) -> Gen[T.Any] =
     discard if tries > 100 else freeze(scale((. + 2 * tries), g)).__bind__(
         def ((x, frozen)) => (
-            mapGenT(_Tree.mapMaybe$(func), frozen) if func(x) `isinstance` Just else _retry(func, g, tries + 1)
+            mapGenT(_Tree.mapMaybe$(func), frozen)
+            if func(x) `isinstance` Just
+            else _retry(func, g, tries + 1)
         )
     )
 
@@ -864,5 +866,9 @@ def renderTree(size: Size, seed: Seed, g: Gen[T.Any]) -> str =
     """
     renderTree :: Show a => Size -> Seed -> Gen a -> String
     """
-    _Tree.render(_Tree.mapNode(show, node.x)) if node `isinstance` Just else "<discard>" where:
+    (
+        _Tree.render(_Tree.mapNode(show, node.x))
+        if node `isinstance` Just
+        else "<discard>"
+    ) where:
         node = evalGen(size, seed, g)

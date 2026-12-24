@@ -122,7 +122,9 @@ case def _divide:
     type(func: T.Any -> (T.Any; T.Any), x: T.Any, y: T.Any) -> T.Any
     case(_, _Conquer(), _Conquer()) = conquer
     case(func, x, y if x `defines` "__divide__") = method(x, "__divide__")(func, y)
-    case(func, Predicate(p), Predicate(q)) = Predicate(func ..> (def ((b, c)) => p(b) and q(c)))
+    case(func, Predicate(p), Predicate(q)) = Predicate(
+        func ..> (def ((b, c)) => p(b) and q(c))
+    )
     case(func, Comparison(p), Comparison(q)) = Comparison(
         (x, y) => (def ((b, c), (d, e)) => mappend(p(b, d), q(c, e)))(func(x), func(y))
     )

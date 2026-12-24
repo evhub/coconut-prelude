@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2f0c9ec5
+# __coconut_hash__ = 0x7ef0b380
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Turtle/Shell.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -68,7 +68,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -241,7 +241,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #79 (l
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #82 (line in Coconut source)
 
-@_coconut_tco  #82 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
 def asShell(s: Shell[_coconut_typevar_A_1]) -> Shell[_coconut_typevar_A_1]:  #82 (line in Coconut source)
     """
     asShell :: Shell a -> Shell a
@@ -286,9 +286,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(sh)  #101 (line in Coconut sour
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #109 (line in Coconut source)
 _coconut_typevar_X_0 = _coconut.typing.TypeVar("_coconut_typevar_X_0", infer_variance=True)  #109 (line in Coconut source)
-
-def _folded(step: _coconut.typing.Callable[[_coconut_typevar_X_0, _coconut_typevar_A_3], _coconut_typevar_X_0], begin: _coconut_typevar_X_0, s: Shell[_coconut_typevar_A_3]) -> _coconut_typevar_X_0:  #109 (line in Coconut source)
 # (the deque only ever has the newest state in it)
+def _folded(step: _coconut.typing.Callable[[_coconut_typevar_X_0, _coconut_typevar_A_3], _coconut_typevar_X_0], begin: _coconut_typevar_X_0, s: Shell[_coconut_typevar_A_3]) -> _coconut_typevar_X_0:  #109 (line in Coconut source)
+
     state: _deque[_coconut_typevar_X_0] = _deque([begin,], maxlen=1)  #111 (line in Coconut source)
     _running(lambda x: state.append(step(state[0], x)), s)  #112 (line in Coconut source)
     return state[0]  #113 (line in Coconut source)
@@ -300,7 +300,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_folded)  #109 (line in Coconut
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #116 (line in Coconut source)
 _coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #116 (line in Coconut source)
 
-@_coconut_tco  #116 (line in Coconut source)
+@_coconut_tco  #120 (line in Coconut source)
 def fold(s: Shell[_coconut_typevar_A_4], f: Fold[_coconut_typevar_A_4, _coconut_typevar_B_3]) -> IO[_coconut_typevar_B_3]:  #116 (line in Coconut source)
     """
     fold :: MonadIO io => Shell a -> Fold a b -> io b
@@ -314,7 +314,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold)  #116 (line in Coconut so
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #124 (line in Coconut source)
 
-@_coconut_tco  #124 (line in Coconut source)
+@_coconut_tco  #125 (line in Coconut source)
 def foldIO(s: Shell[_coconut_typevar_A_5], f: FoldM[_coconut_typevar_A_5, T.Any]) -> IO[T.Any]:  #124 (line in Coconut source)
     """foldIO :: MonadIO io => Shell a -> FoldM IO a r -> io r"""  #125 (line in Coconut source)
     return _coconut_tail_call_of(liftIO)(  #126 (line in Coconut source)
@@ -327,7 +327,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldIO)  #124 (line in Coconut 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #131 (line in Coconut source)
 _coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #131 (line in Coconut source)
 
-@_coconut_tco  #131 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
 def reduce_(f: Fold[_coconut_typevar_A_6, _coconut_typevar_B_4], s: Shell[_coconut_typevar_A_6]) -> IO[_coconut_typevar_B_4]:  #131 (line in Coconut source)
     """reduce :: MonadIO io => Fold a b -> Shell a -> io b -- fold, the other way around (reduce is a built-in)"""  #132 (line in Coconut source)
     return _coconut_tail_call_of(fold)(s, f)  #133 (line in Coconut source)
@@ -408,49 +408,52 @@ _coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_var
 _coconut_typevar_X_1 = _coconut.typing.TypeVar("_coconut_typevar_X_1", infer_variance=True)  #167 (line in Coconut source)
 
 def scanning(  #167 (line in Coconut source)
-    begin: _coconut_typevar_X_1, step: _coconut.typing.Callable[[_coconut_typevar_X_1, _coconut_typevar_A_10], (_coconut.typing.Tuple[_coconut_typevar_X_1, _coconut.typing.Iterable[_coconut_typevar_B_5], bool])], s: Shell[_coconut_typevar_A_10], done: _coconut.typing.Callable[[_coconut_typevar_X_1], _coconut.typing.Iterable[_coconut_typevar_B_5]]=const(())  #168 (line in Coconut source)
-    ) -> Shell[_coconut_typevar_B_5]:  #169 (line in Coconut source)
+    begin: _coconut_typevar_X_1,  #168 (line in Coconut source)
+    step: _coconut.typing.Callable[[_coconut_typevar_X_1, _coconut_typevar_A_10], (_coconut.typing.Tuple[_coconut_typevar_X_1, _coconut.typing.Iterable[_coconut_typevar_B_5], bool])],  #169 (line in Coconut source)
+    s: Shell[_coconut_typevar_A_10],  #170 (line in Coconut source)
+    done: _coconut.typing.Callable[[_coconut_typevar_X_1], _coconut.typing.Iterable[_coconut_typevar_B_5]]=const(())  #171 (line in Coconut source)
+    ) -> Shell[_coconut_typevar_B_5]:  #172 (line in Coconut source)
     """
     A Shell made from another one with a state that each value changes, which
     starts afresh whenever the Shell runs: step gives the next state, the
     values to go on with, and whether to get any more of them, and done gives
     what's left at the end.
-    """  #175 (line in Coconut source)
+    """  #178 (line in Coconut source)
 
-    def feed(out: _coconut.typing.Callable[[_coconut_typevar_B_5], bool]) -> bool:  #177 (line in Coconut source)
+    def feed(out: _coconut.typing.Callable[[_coconut_typevar_B_5], bool]) -> bool:  #180 (line in Coconut source)
 # (these only ever have the newest state, and out's last answer)
-        state: _deque[_coconut_typevar_X_1] = _deque([begin,], maxlen=1)  #179 (line in Coconut source)
-        wanted: _deque[bool] = _deque([True,], maxlen=1)  #180 (line in Coconut source)
+        state: _deque[_coconut_typevar_X_1] = _deque([begin,], maxlen=1)  #182 (line in Coconut source)
+        wanted: _deque[bool] = _deque([True,], maxlen=1)  #183 (line in Coconut source)
 
-        def each(x: _coconut_typevar_A_10) -> bool:  #182 (line in Coconut source)
-            after, found, more = step(state[0], x)  #183 (line in Coconut source)
-            state.append(after)  #184 (line in Coconut source)
-            wanted.append(all(map(out, found)))  #185 (line in Coconut source)
-            return wanted[0] and more  #186 (line in Coconut source)
+        def each(x: _coconut_typevar_A_10) -> bool:  #185 (line in Coconut source)
+            after, found, more = step(state[0], x)  #186 (line in Coconut source)
+            state.append(after)  #187 (line in Coconut source)
+            wanted.append(all(map(out, found)))  #188 (line in Coconut source)
+            return wanted[0] and more  #189 (line in Coconut source)
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(each, None, lambda: {"_coconut_typevar_A_10": lambda: _coconut_typevar_A_10, "bool": lambda: bool})  #182 (line in Coconut source)
-
-
-        asShell(s).feed(each)  #188 (line in Coconut source)
-        return wanted[0] and all(map(out, done(state[0])))  #189 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(feed, None, lambda: {"_coconut": lambda: _coconut, "_coconut_typevar_B_5": lambda: _coconut_typevar_B_5, "bool": lambda: bool})  #177 (line in Coconut source)
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(each, None, lambda: {"_coconut_typevar_A_10": lambda: _coconut_typevar_A_10, "bool": lambda: bool})  #185 (line in Coconut source)
 
 
-    return Shell(feed)  #191 (line in Coconut source)
+        asShell(s).feed(each)  #191 (line in Coconut source)
+        return wanted[0] and all(map(out, done(state[0])))  #192 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(feed, None, lambda: {"_coconut": lambda: _coconut, "_coconut_typevar_B_5": lambda: _coconut_typevar_B_5, "bool": lambda: bool})  #180 (line in Coconut source)
+
+
+    return Shell(feed)  #194 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanning)  #167 (line in Coconut source)
 
 
-__all__ = [  #194 (line in Coconut source)
-    "sh",  #195 (line in Coconut source)
-    "Shell",  #196 (line in Coconut source)
-    "asShell",  #197 (line in Coconut source)
-    "fold",  #198 (line in Coconut source)
-    "foldIO",  #199 (line in Coconut source)
-    "reduce_",  #200 (line in Coconut source)
-    "view",  #201 (line in Coconut source)
-    "select",  #202 (line in Coconut source)
-    "fromIO",  #203 (line in Coconut source)
-    "scanning"]  #204 (line in Coconut source)
+__all__ = [  #197 (line in Coconut source)
+    "sh",  #198 (line in Coconut source)
+    "Shell",  #199 (line in Coconut source)
+    "asShell",  #200 (line in Coconut source)
+    "fold",  #201 (line in Coconut source)
+    "foldIO",  #202 (line in Coconut source)
+    "reduce_",  #203 (line in Coconut source)
+    "view",  #204 (line in Coconut source)
+    "select",  #205 (line in Coconut source)
+    "fromIO",  #206 (line in Coconut source)
+    "scanning"]  #207 (line in Coconut source)

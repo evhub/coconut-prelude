@@ -54,7 +54,9 @@ jsonp: Middleware = app => _jsonp$(app)
 
 def _callback(req: Request) -> Maybe[bytes] =
     maybe(nothing, ident, lookup(b"callback", req.queryString)) `bind` (name => (
-        Just(name) if b"text/javascript" in accepted and _CALLBACK.fullmatch(name) else nothing
+        Just(name)
+        if b"text/javascript" in accepted and _CALLBACK.fullmatch(name)
+        else nothing
     )) where:
         accepted = maybe(b"", ident, lookup(hAccept, req.requestHeaders))
 
@@ -74,7 +76,11 @@ def _called(
         for k, v in _changed(hContentType, b"text/javascript", headers)
         if k != hContentLength
     ]
-    def answer(body: StreamingBody) -> IO[ResponseReceived] = respond(responseStream(status, changed, (write, flush) => (
+    def answer(
+        body: StreamingBody,
+    ) -> IO[
+        ResponseReceived
+    ] = respond(responseStream(status, changed, (write, flush) => (
         write(byteString(name + b"("))
         `bind` ((_) => body(write, flush))
         `bind` ((_) => write(byteString(b")")))

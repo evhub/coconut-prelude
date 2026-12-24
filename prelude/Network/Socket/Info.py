@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb7f37f0c
+# __coconut_hash__ = 0xa69dc977
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Network/Socket/Info.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -559,7 +559,7 @@ else:  #111 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #111 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _or_none[A]:', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _or_none[A]', _coconut_match_args, _coconut_match_kwargs)  #111 (line in Coconut source)
 
 
 
@@ -630,91 +630,99 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_looked_up)  #125 (line in Coco
 
 @_coconut_tco  #147 (line in Coconut source)
 def getNameInfo(  #147 (line in Coconut source)
-    flags: _coconut.typing.Sequence[NameInfoFlag], want_host: bool, want_service: bool, address: SockAddr  #148 (line in Coconut source)
-    ) -> IO[(_coconut.typing.Tuple[Maybe[HostName], Maybe[ServiceName]])]:  #149 (line in Coconut source)
+    flags: _coconut.typing.Sequence[NameInfoFlag],  #148 (line in Coconut source)
+    want_host: bool,  #149 (line in Coconut source)
+    want_service: bool,  #150 (line in Coconut source)
+    address: SockAddr  #151 (line in Coconut source)
+    ) -> IO[(_coconut.typing.Tuple[Maybe[HostName], Maybe[ServiceName]])]:  #152 (line in Coconut source)
     """
     getNameInfo :: [NameInfoFlag] -> Bool -> Bool -> SockAddr -> IO (Maybe HostName, Maybe ServiceName)
     -- the names of an address's host and service, or their numbers if they
     --  have none; whether each is wanted is said first
-    """  #154 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _names(_bits(flags), want_host, want_service, address))  #155 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _names(_bits(flags), want_host, want_service, address))  #158 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(getNameInfo)  #147 (line in Coconut source)
 
 
-def _names(flags: int, want_host: bool, want_service: bool, address: SockAddr) -> (_coconut.typing.Tuple[Maybe[str], Maybe[str]]):  #158 (line in Coconut source)
+def _names(  #161 (line in Coconut source)
+    flags: int,  #162 (line in Coconut source)
+    want_host: bool,  #163 (line in Coconut source)
+    want_service: bool,  #164 (line in Coconut source)
+    address: SockAddr) -> (  #165 (line in Coconut source)
+    _coconut.typing.Tuple[Maybe[str], Maybe[str]]):  #166 (line in Coconut source)
 # (without looking up what isn't wanted)
-    skipped = (0 if want_host else _socket.NI_NUMERICHOST) | (  #160 (line in Coconut source)
-        0 if want_service else _socket.NI_NUMERICSERV)  #161 (line in Coconut source)
-    host, service = _socket.getnameinfo(_to_python(address), flags | skipped)  #163 (line in Coconut source)
-    return (  #164 (line in Coconut source)
-        Just(host) if want_host else nothing, Just(service) if want_service else nothing)  #165 (line in Coconut source)
+    skipped = (0 if want_host else _socket.NI_NUMERICHOST) | (  #168 (line in Coconut source)
+        0 if want_service else _socket.NI_NUMERICSERV)  #169 (line in Coconut source)
+    host, service = _socket.getnameinfo(_to_python(address), flags | skipped)  #171 (line in Coconut source)
+    return (  #172 (line in Coconut source)
+        Just(host) if want_host else nothing, Just(service) if want_service else nothing)  #173 (line in Coconut source)
 
 
 #: getHostName :: IO HostName
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_names)  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_names)  #161 (line in Coconut source)
 
 
-getHostName: IO[HostName] = IO(_socket.gethostname)  #170 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #170 (line in Coconut source)
+getHostName: IO[HostName] = IO(_socket.gethostname)  #178 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #178 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #173 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #181 (line in Coconut source)
 
-def _found(look: _coconut.typing.Callable[[], _coconut_typevar_A_1]) -> Maybe[_coconut_typevar_A_1]:  #173 (line in Coconut source)
-    try:  #174 (line in Coconut source)
-        return Just(look())  #175 (line in Coconut source)
-    except (OSError, OverflowError):  #176 (line in Coconut source)
-        return nothing  #177 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_found)  #173 (line in Coconut source)
+def _found(look: _coconut.typing.Callable[[], _coconut_typevar_A_1]) -> Maybe[_coconut_typevar_A_1]:  #181 (line in Coconut source)
+    try:  #182 (line in Coconut source)
+        return Just(look())  #183 (line in Coconut source)
+    except (OSError, OverflowError):  #184 (line in Coconut source)
+        return nothing  #185 (line in Coconut source)
 
 
-@_coconut_tco  #180 (line in Coconut source)
-def ifNameToIndex(name: str) -> IO[Maybe[int]]:  #180 (line in Coconut source)
-    """
-    ifNameToIndex :: String -> IO (Maybe Int)
-    -- the number of a network interface, for an address's scope
-    """  #184 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _found(lambda: _socket.if_nametoindex(name)))  #185 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifNameToIndex)  #180 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_found)  #181 (line in Coconut source)
 
 
 @_coconut_tco  #188 (line in Coconut source)
-def ifIndexToName(index: int) -> IO[Maybe[str]]:  #188 (line in Coconut source)
+def ifNameToIndex(name: str) -> IO[Maybe[int]]:  #188 (line in Coconut source)
+    """
+    ifNameToIndex :: String -> IO (Maybe Int)
+    -- the number of a network interface, for an address's scope
+    """  #192 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _found(lambda: _socket.if_nametoindex(name)))  #193 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifNameToIndex)  #188 (line in Coconut source)
+
+
+@_coconut_tco  #196 (line in Coconut source)
+def ifIndexToName(index: int) -> IO[Maybe[str]]:  #196 (line in Coconut source)
     """
     ifIndexToName :: Int -> IO (Maybe String)
-    """  #191 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _found(lambda: _socket.if_indextoname(index)))  #192 (line in Coconut source)
+    """  #199 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _found(lambda: _socket.if_indextoname(index)))  #200 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifIndexToName)  #188 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ifIndexToName)  #196 (line in Coconut source)
 
 
-__all__ = [  #195 (line in Coconut source)
-    "AddrInfoFlag",  #196 (line in Coconut source)
-    "AI_ADDRCONFIG",  #197 (line in Coconut source)
-    "AI_ALL",  #198 (line in Coconut source)
-    "AI_CANONNAME",  #199 (line in Coconut source)
-    "AI_NUMERICHOST",  #200 (line in Coconut source)
-    "AI_NUMERICSERV",  #201 (line in Coconut source)
-    "AI_PASSIVE",  #202 (line in Coconut source)
-    "AI_V4MAPPED",  #203 (line in Coconut source)
-    "NameInfoFlag",  #204 (line in Coconut source)
-    "NI_DGRAM",  #205 (line in Coconut source)
-    "NI_NAMEREQD",  #206 (line in Coconut source)
-    "NI_NOFQDN",  #207 (line in Coconut source)
-    "NI_NUMERICHOST",  #208 (line in Coconut source)
-    "NI_NUMERICSERV",  #209 (line in Coconut source)
-    "addrInfoFlagImplemented",  #210 (line in Coconut source)
-    "AddrInfo",  #211 (line in Coconut source)
-    "defaultHints",  #212 (line in Coconut source)
-    "getAddrInfo",  #213 (line in Coconut source)
-    "getNameInfo",  #214 (line in Coconut source)
-    "getHostName",  #215 (line in Coconut source)
-    "ifNameToIndex",  #216 (line in Coconut source)
-    "ifIndexToName"]  #217 (line in Coconut source)
+__all__ = [  #203 (line in Coconut source)
+    "AddrInfoFlag",  #204 (line in Coconut source)
+    "AI_ADDRCONFIG",  #205 (line in Coconut source)
+    "AI_ALL",  #206 (line in Coconut source)
+    "AI_CANONNAME",  #207 (line in Coconut source)
+    "AI_NUMERICHOST",  #208 (line in Coconut source)
+    "AI_NUMERICSERV",  #209 (line in Coconut source)
+    "AI_PASSIVE",  #210 (line in Coconut source)
+    "AI_V4MAPPED",  #211 (line in Coconut source)
+    "NameInfoFlag",  #212 (line in Coconut source)
+    "NI_DGRAM",  #213 (line in Coconut source)
+    "NI_NAMEREQD",  #214 (line in Coconut source)
+    "NI_NOFQDN",  #215 (line in Coconut source)
+    "NI_NUMERICHOST",  #216 (line in Coconut source)
+    "NI_NUMERICSERV",  #217 (line in Coconut source)
+    "addrInfoFlagImplemented",  #218 (line in Coconut source)
+    "AddrInfo",  #219 (line in Coconut source)
+    "defaultHints",  #220 (line in Coconut source)
+    "getAddrInfo",  #221 (line in Coconut source)
+    "getNameInfo",  #222 (line in Coconut source)
+    "getHostName",  #223 (line in Coconut source)
+    "ifNameToIndex",  #224 (line in Coconut source)
+    "ifIndexToName"]  #225 (line in Coconut source)

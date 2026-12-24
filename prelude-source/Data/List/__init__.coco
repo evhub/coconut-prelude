@@ -448,7 +448,11 @@ def stripPrefix[A](prefix: A$[], xs: A$[]) -> Maybe[A$[]] =
     """
     stripPrefix :: Eq a => [a] -> [a] -> Maybe [a]
     """
-    Just(_built(xs, items$[length(prefix) :])) if isPrefixOf(prefix, items) else nothing where:
+    (
+        Just(_built(xs, items$[length(prefix) :]))
+        if isPrefixOf(prefix, items)
+        else nothing
+    ) where:
         items = xs if xs `isinstance` str else reiterable(xs)
 
 
@@ -476,7 +480,13 @@ def groupBy[A](eq_func: (A, A) -> bool, xs: A$[]) -> A[][] =
     # (typed as Any, since there's no first element to start with)
     same: T.Any = eq_func
     _built_all(xs, scan(
-        (def ((n, first, _), x) => (n, first, x) if n and same(first, x) else (n + 1, x, x)), xs, (0, None, None),
+        (
+            def ((n, first, _), x) => (n, first, x) if n and same(first, x) else (
+                n + 1, x, x
+            )
+        ),
+        xs,
+        (0, None, None),
     ) |> .$[1:] |> _groupby$(?, .[0]) |> map$(def ((_, found)) => _like(xs, map(.[2], found))))
 
 
@@ -568,7 +578,10 @@ def partition[A](pred: A -> bool, xs: A$[]) -> (A[]; A[]) =
     """
     partition :: (a -> Bool) -> [a] -> ([a], [a])
     """
-    (_built(xs, items |> filter$(pred)), _built(xs, items |> filter$(x => not pred(x)))) where:
+    (
+        _built(xs, items |> filter$(pred)),
+        _built(xs, items |> filter$(x => not pred(x))),
+    ) where:
         items = reiterable(xs)
 
 
@@ -736,7 +749,11 @@ def nubBy[A](eq_func: (A, A) -> bool, xs: A$[]) -> A$[] =
     nubBy :: (a -> a -> Bool) -> [a] -> [a]
     """
     _built(xs, scan(
-        (def ((seen, _), x) => (seen, _missing) if _builtins.any(eq_func(y, x) for y in seen) else (seen + (x,), x)),
+        (
+            def ((seen, _), x) => (seen, _missing) if _builtins.any(
+                eq_func(y, x) for y in seen
+            ) else (seen + (x,), x)
+        ),
         xs,
         ((), _missing),
     ) |> map$(.[1]) |> filter$(x => x is not _missing))
@@ -794,7 +811,10 @@ def unionBy[A](eq_func: (A, A) -> bool, xs: A$[], ys: A$[]) -> A[] =
     unionBy :: (a -> a -> Bool) -> [a] -> [a] -> [a]
     """
     # (what's added is only worked out if the end of xs is reached)
-    _built(xs, items :: foldl((acc, x) => deleteBy(eq_func, x, acc), nubBy(eq_func, ys), items)) where:
+    _built(
+        xs,
+        items :: foldl((acc, x) => deleteBy(eq_func, x, acc), nubBy(eq_func, ys), items),
+    ) where:
         items = reiterable(xs)
 
 

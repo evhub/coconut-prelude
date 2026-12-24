@@ -72,7 +72,11 @@ _KINDS: T.Mapping[int, (int; T.Mapping[int, T.Any])] = frozendict({
     6: (4, {8: PixelRGBA8, 16: PixelRGBA16}),
 })
 _KIND_OF: T.Mapping[T.Any, (int; int)] = frozendict({
-    tp: (kind, depth) for kind, (_, types) in _KINDS.items() if kind != 3 for depth, tp in types.items() if depth >= 8
+    tp: (kind, depth)
+    for kind, (_, types) in _KINDS.items()
+    if kind != 3
+    for depth, tp in types.items()
+    if depth >= 8
 })
 
 
@@ -394,7 +398,9 @@ def decodePngWithMetadata(contents: bytes) -> Either[str, (Image[T.Any]; Metadat
     )
 
 
-def decodePngWithPaletteAndMetadata(contents: bytes) -> Either[str, (PalettedImage; Metadatas)] =
+def decodePngWithPaletteAndMetadata(
+    contents: bytes,
+) -> Either[str, (PalettedImage; Metadatas)] =
     """
     decodePngWithPaletteAndMetadata :: ByteString -> Either String (PalettedImage, Metadatas)
     """

@@ -30,7 +30,12 @@ def unpack(uuid: UUID) -> UnpackedUUID =
     """
     unpack :: UUID -> UnpackedUUID
     """
-    UnpackedUUID(int.from_bytes(bs[:4], "big"), int.from_bytes(bs[4:6], "big"), int.from_bytes(bs[6:8], "big"), *bs[8:]) where:
+    UnpackedUUID(
+        int.from_bytes(bs[:4], "big"),
+        int.from_bytes(bs[4:6], "big"),
+        int.from_bytes(bs[6:8], "big"),
+        *bs[8:],
+    ) where:
         bs = toByteString(uuid)
 
 
@@ -77,7 +82,11 @@ def extractTime(uuid: UUID) -> Maybe[int] =
     -- when a version 1 UUID was made, in tenths of a microsecond since
     --  October 15, 1582, when the Gregorian calendar started
     """
-    Just((u.time_hi_and_version & 0x0FFF) << 48 | u.time_mid << 32 | u.time_low) if version(uuid) == 1 else nothing where:
+    (
+        Just((u.time_hi_and_version & 0x0FFF) << 48 | u.time_mid << 32 | u.time_low)
+        if version(uuid) == 1
+        else nothing
+    ) where:
         u = unpack(uuid)
 
 

@@ -404,7 +404,9 @@ def _declaration_lines(
     ] + [
         line for n, source in enumerate(d.source, d.line)
         for line in _source_lines(paint, digits, n, source, [
-            note for note in notes if note.span.spanStartLine <= n <= note.span.spanEndLine
+            note
+            for note in notes
+            if note.span.spanStartLine <= n <= note.span.spanEndLine
         ])
     ] where:
         digits = len(str(d.line + len(d.source) - 1))
@@ -421,7 +423,16 @@ def _source_lines(
     [f"{paint(number, str(n).rjust(digits))} ┃ {paint(code, source)}".rstrip()] + [
         f"{' ' * digits} ┃ {' ' * (note.span.spanStartColumn - 1)}{line}"
         for note in notes if note.span.spanEndLine == n
-        for line in ([paint("failed", "^" * max(1, note.span.spanEndColumn - note.span.spanStartColumn))] if note.failed else []) + note.lines
+        for line in (
+            [
+                paint(
+                    "failed",
+                    "^" * max(1, note.span.spanEndColumn - note.span.spanStartColumn),
+                )
+            ]
+            if note.failed
+            else []
+        ) + note.lines
     ] where:
         failed = any(note.failed for note in notes)
         number = "failed" if failed else "input" if notes else ""
@@ -491,7 +502,13 @@ def _cover_bar(
     """A bar 20 wide, whose empty part goes up to the minimum in another color."""
     (
         "█" * full
-        + ("" if empty < 0 else _bar_parts[part] if part else paint("failed" if missing else "fill", _bar_parts[0]))
+        + (
+            ""
+            if empty < 0
+            else _bar_parts[part]
+            if part
+            else paint("failed" if missing else "fill", _bar_parts[0])
+        )
         + paint("failed", _bar_parts[0] * missing)
         + paint("fill", _bar_parts[0] * (empty - missing))
     ) where:
@@ -510,7 +527,8 @@ def renderSummary(paint: Paint, summary: Summary) -> str =
     renderSummary :: MonadIO m => UseColor -> Summary -> m String
     """
     "\n".join(_indented(_under_icon(paint, style, icon, [
-        ": ".join([*progress, *([", ".join(counts)] if counts else [])]) + ("." if complete else " (running)")
+        ": ".join([*progress, *([", ".join(counts)] if counts else [])])
+        + ("." if complete else " (running)")
     ]))) where:
         done = summaryCompleted(summary)
         complete = done == summaryTotal(summary)

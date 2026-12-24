@@ -129,7 +129,10 @@ def mapPickFn[A, B](func: A -> B, r: Renderable[A]) -> Renderable[B] =
     mapMaybePickFn(func ..> Just, r)
 
 
-def addMargins[A](margins: (float; float; float; float), r: Renderable[A]) -> Renderable[A]:
+def addMargins[A](
+    margins: (float; float; float; float),
+    r: Renderable[A],
+) -> Renderable[A]:
     """
     addMargins :: (Double, Double, Double, Double) -> Renderable a -> Renderable a
     -- with space at its top, bottom, left, and right
@@ -144,7 +147,10 @@ def addMargins[A](margins: (float; float; float; float), r: Renderable[A]) -> Re
         )
 
     return Renderable(
-        r.minsize.__fmap__((def ((width, height)) => (width + left + right, height + top + bottom))), render
+        r.minsize.__fmap__(
+            (def ((width, height)) => (width + left + right, height + top + bottom))
+        ),
+        render,
     )
 
 
@@ -316,7 +322,13 @@ case def _outline:
         (x1 - s, y0),
         (x0 + s, y0),
     ])).__mappend__(close)
-    case(RCornerRounded(s), x0, y0, x1, y1) = arcNeg(Point(x0 + s, y1 - s), s, math.pi, math.pi / 2).__mconcat__([
+    case(
+        RCornerRounded(s),
+        x0,
+        y0,
+        x1,
+        y1,
+    ) = arcNeg(Point(x0 + s, y1 - s), s, math.pi, math.pi / 2).__mconcat__([
         arcNeg(Point(x1 - s, y1 - s), s, math.pi / 2, 0),
         arcNeg(Point(x1 - s, y0 + s), s, 0, -math.pi / 2),
         arcNeg(Point(x0 + s, y0 + s), s, -math.pi / 2, -math.pi),

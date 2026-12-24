@@ -143,7 +143,18 @@ def test_locks_and_barriers() -> None:
 
 
 def _touch(root: str, names: T.List[str]) -> None =
-    consume(map(name => unIO(D.createDirectoryIfMissing(True, dirname(root </> name)) `seqM` I.writeFile(root </> name, "")), names)) |> const(None) where:
+    (
+        consume(
+            map(
+                name => unIO(
+                    D.createDirectoryIfMissing(True, dirname(root </> name))
+                    `seqM` I.writeFile(root </> name, "")
+                ),
+                names,
+            )
+        )
+        |> const(None)
+    ) where:
         def dirname(path) = path.rpartition("/")[0]
 
 
@@ -251,8 +262,23 @@ def test_encodings_and_strings() -> None:
         )
         == "é"
     )
-    assert unIO(I.withTempDir(d => I.newTempFileWithin(d) `bind` (def ((path, remove)) => remove `seqM` pure(path.startswith(d)))))
-    assert unIO(I.withTempDir(d => I.newTempDirWithin(d) `bind` (def ((path, remove)) => remove `seqM` D.doesPathExist(path)))) == False
+    assert unIO(
+        I.withTempDir(
+            d => I.newTempFileWithin(d) `bind` (
+                def ((path, remove)) => remove `seqM` pure(path.startswith(d))
+            )
+        )
+    )
+    assert (
+        unIO(
+            I.withTempDir(
+                d => I.newTempDirWithin(d) `bind` (
+                    def ((path, remove)) => remove `seqM` D.doesPathExist(path)
+                )
+            )
+        )
+        == False
+    )
 
     def broken() -> T.Iterator[str]:
         yield "test"

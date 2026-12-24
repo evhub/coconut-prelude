@@ -77,7 +77,11 @@ def choose(bounds: (T.Any; T.Any)) -> Gen[T.Any] =
     choose :: Random a => (a, a) -> Gen a
     -- a uniformly random value in the inclusive range (ints or floats)
     """
-    Gen((_, r) => r.randint(lo, hi) if lo `isinstance` int and hi `isinstance` int else r.uniform(lo, hi)) where:
+    Gen(
+        (_, r) => r.randint(
+            lo, hi
+        ) if lo `isinstance` int and hi `isinstance` int else r.uniform(lo, hi)
+    ) where:
         lo, hi = bounds
 
 
@@ -364,7 +368,11 @@ case def _arbitrary_as:
     case(origin, args, _ if origin in (list, _abc.Sequence, _abc.Iterable)) = listOf(
         arbitrary(args[0] if args else int)
     )
-    case(origin, args, _ if origin in (frozenset, set, _abc.Set)) = listOf(arbitrary(args[0] if args else int)) |> fmap$(
+    case(
+        origin,
+        args,
+        _ if origin in (frozenset, set, _abc.Set)
+    ) = listOf(arbitrary(args[0] if args else int)) |> fmap$(
         origin if origin in (frozenset, set) else frozenset
     )
     case(origin, args, _ if origin in (dict, _abc.Mapping)) = (
@@ -506,7 +514,10 @@ case def _shrink_as:
     ]
     case(origin, args, x if x `hasattr` "_fields" and x `isinstance` origin) = (
         (y for y, tp in zip(fields, types) if type_parts(tp)[0] is origin)
-        :: (_shrink_tuple([shrink$(tp) for tp in types], fields) |> _builtins.map$(ys => T.cast(T.Any, type(x))(*ys)))
+        :: (
+            _shrink_tuple([shrink$(tp) for tp in types], fields)
+            |> _builtins.map$(ys => T.cast(T.Any, type(x))(*ys))
+        )
     ) where:
         fields = tuple(getattr(x, name) for name in x._fields)
         types = field_types(type(x), args, origin).values() |> tuple
@@ -692,7 +703,11 @@ def _rose_for(
     x: T.Any,
 ) -> _Rose =
     """The outcome of func(x), whose children try shrinking x first, then func's own arguments."""
-    tagged._replace(children=() => (_rose_for(shrinker, func, show_arg, n, seed, y) for y in shrinker(x)) :: tagged.children()) where:
+    tagged._replace(
+        children=() => (
+            _rose_for(shrinker, func, show_arg, n, seed, y) for y in shrinker(x)
+        ) :: tagged.children()
+    ) where:
         rose = _call_rose(() => func(x), n, _random.Random(seed))
         # (x is shown after it's used, since a Fun shows how it was used)
         tagged = _map_rose(rose => _with_arg(show_arg$(x), rose), rose)
@@ -857,7 +872,11 @@ def conjoin(props: T.Any$[]) -> Property =
 
 
 def _disjoin_rose(props: Property[], n: int, r: _random.Random) -> _Rose =
-    next((rose for rose in roses if rose.outcome.ok), None) ?? _Rose(_Outcome(False, messages=tuple(m for rose in roses for m in rose.outcome.messages))) where:
+    next((rose for rose in roses if rose.outcome.ok), None) ?? _Rose(
+        _Outcome(
+            False, messages=tuple(m for rose in roses for m in rose.outcome.messages)
+        )
+    ) where:
         roses = [p.rose(n, r) for p in props]
 
 
@@ -1024,7 +1043,9 @@ data _Coverage(what: str, count: int, total: int, wanted: float):
 
     def bound(self, p: float) -> float =
         """The proportion that we can say this is above (or, for p > 0.5, below) with error probability p."""
-        (k + z**2 / (2 * n) + z * (k * (1 - k) / n + z**2 / (4 * n**2)) ** 0.5) / (1 + z**2 / n) where:
+        (k + z**2 / (2 * n) + z * (k * (1 - k) / n + z**2 / (4 * n**2)) ** 0.5) / (
+            1 + z**2 / n
+        ) where:
             n = max(self.total, 1)
             k = self.count / n
             z = _statistics.NormalDist().inv_cdf(p)
@@ -1053,7 +1074,8 @@ def _not_covered(run: _Run) -> str =
 
 
 def _surely_covered(run: _Run) -> bool = _builtins.all(
-    c.bound(0.5 / confidence.certainty) >= confidence.tolerance * c.wanted / 100 for c in _coverage(run)
+    c.bound(0.5 / confidence.certainty) >= confidence.tolerance * c.wanted / 100
+    for c in _coverage(run)
 ) where:
     confidence = run.options["checkCoverage"]
 
@@ -1107,7 +1129,12 @@ case def _test_once:
     """Run one more test case, returning the new state of the run."""
     type(rng: _random.Random, p: Property, run: _Run) -> _Run
     case(_, _, run if run.passed >= run.options["maxSuccess"]) = _enough_passed(run)
-    case(_, _, run if run.discarded >= run.options["maxDiscardRatio"] * run.options["maxSuccess"]) = run.finish(
+    case(
+        _,
+        _,
+        run
+        if run.discarded >= run.options["maxDiscardRatio"] * run.options["maxSuccess"]
+    ) = run.finish(
         GaveUp(
             run.passed,
             run.discarded,
@@ -1451,7 +1478,14 @@ class Fun[A, B]:
 
     @classmethod
     def __arbitrary__(cls, _: T.Any = int, result_type: T.Any = int) -> Gen =
-        Gen((n, r) => Fun({}, results.run(0, r), result_type, _result_chooser(results, n, r.getrandbits(64)))) where:
+        Gen(
+            (n, r) => Fun(
+                {},
+                results.run(0, r),
+                result_type,
+                _result_chooser(results, n, r.getrandbits(64)),
+            )
+        ) where:
             results = arbitrary(result_type)
 
     def __call__(self, *args: T.Any) -> T.Any:
@@ -1702,7 +1736,9 @@ data PrintableString(getPrintableString: str):
         "".join ..> PrintableString
     )
 
-    def __shrink__(self) -> PrintableString$[] = shrink(str, self.getPrintableString) |> _builtins.map$(
+    def __shrink__(
+        self,
+    ) -> PrintableString$[] = shrink(str, self.getPrintableString) |> _builtins.map$(
         PrintableString
     )
 
@@ -2025,7 +2061,9 @@ def labelledExamplesWith(args: Args, prop: T.Any) -> IO[Unit] =
 
 def _labelled_examples(args: Args, prop: Property) -> T.List[str] =
     [
-        f"*** Found example of {name}" + "".join("\n" + line for line in _shown_args(smallest.outcome)) + "\n"
+        f"*** Found example of {name}" + "".join(
+            "\n" + line for line in _shown_args(smallest.outcome)
+        ) + "\n"
         for name, rose in examples.items()
         for smallest in [_smallest_with(name, rose, args.maxShrinks)]
     ] where:
@@ -2044,7 +2082,11 @@ def _labelled_examples(args: Args, prop: Property) -> T.List[str] =
 
 def _smallest_with(name: str, rose: _Rose, max_shrinks: int) -> _Rose =
     """rose, shrunk as far as it goes while it still passes and has the label name."""
-    (iterate(step, rose) |> takewhile$(x => x is not None))$[: max_shrinks + 1] |> list |> .[-1] where:
+    (
+        (iterate(step, rose) |> takewhile$(x => x is not None))$[: max_shrinks + 1]
+        |> list
+        |> .[-1]
+    ) where:
         def step(r: T.Any) -> T.Any = next(
             (c for c in r.children() if c.outcome.ok and name in c.outcome.labels), None
         )

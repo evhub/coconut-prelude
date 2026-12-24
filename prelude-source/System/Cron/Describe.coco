@@ -138,7 +138,11 @@ _weekdays = _Kind(
 
 
 def _at(twenty_four: bool, minute: int, hour: int) -> str =
-    f"{hour:02}:{minute:02}" if twenty_four else f"{hour % 12 if hour > 12 else hour:02}:{minute:02} {half}" where:
+    (
+        f"{hour:02}:{minute:02}"
+        if twenty_four
+        else f"{hour % 12 if hour > 12 else hour:02}:{minute:02} {half}"
+    ) where:
         half = "AM" if hour < 12 else "PM"
 
 

@@ -514,7 +514,11 @@ def layerColor(text: str) -> Maybe[RGB[int]] =
     -- the color in what a terminal types for reportLayerColor, with each
     --  part from 0 to 65535
     """
-    nothing if m is None else Just(RGB(*[int(x, 16) * 0xFFFF // (16 ** len(x) - 1) for x in m.groups()])) where:
+    (
+        nothing
+        if m is None
+        else Just(RGB(*[int(x, 16) * 0xFFFF // (16 ** len(x) - 1) for x in m.groups()]))
+    ) where:
         m = _re.search(
             r"\x1b\]1[01];rgb:([0-9a-fA-F]{1,4})/([0-9a-fA-F]{1,4})/([0-9a-fA-F]{1,4})",
             text,

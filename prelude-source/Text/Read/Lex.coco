@@ -104,7 +104,11 @@ def numberToFixed(base: int, n: Number) -> Maybe[(int; int)] =
     -- the integer part of n, and its first base decimal places as an
     --  integer (Nothing if it was written with an exponent, as 1.5e30 is)
     """
-    nothing if "e" in repr(n.n) else Just((int(whole), int(frac[:base].ljust(base, "0") or "0"))) where:
+    (
+        nothing
+        if "e" in repr(n.n)
+        else Just((int(whole), int(frac[:base].ljust(base, "0") or "0")))
+    ) where:
         whole, _, frac = repr(n.n).partition(".")
 
 

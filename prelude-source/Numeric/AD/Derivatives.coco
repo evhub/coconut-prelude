@@ -230,7 +230,10 @@ def _nth(func: T.Any -> T.Any, i: int) -> T.Any -> T.Any =
     xs => list(toList(func(xs)))[i]
 
 
-def _backward(func: T.Any -> T.Any, xs: T.Any) -> (T.Any -> (T.Any; T.List[T.Any]); T.Any) =
+def _backward(
+    func: T.Any -> T.Any,
+    xs: T.Any,
+) -> (T.Any -> (T.Any; T.List[T.Any]); T.Any) =
     """func's result, and what finds a number of it and its derivatives by xs."""
     (sensitivities$(level, plain), func(_filled(xs, numbers))) where:
         plain = list(toList(xs))
@@ -268,7 +271,11 @@ def gradWith(
     gradWith_(combine, func, xs)[1]
 
 
-def gradWith_(combine: (T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, xs: T.Any) -> (T.Any; T.Any) =
+def gradWith_(
+    combine: (T.Any, T.Any) -> T.Any,
+    func: T.Any -> T.Any,
+    xs: T.Any,
+) -> (T.Any; T.Any) =
     """
     gradWith' :: (Traversable f, Num a) => (a -> a -> b) -> (forall s. f (AD s (Sparse a)) -> AD s (Sparse a)) -> f a -> (a, f b)
     """
@@ -359,7 +366,12 @@ def jacobianWithT(
     jacobianWithT :: (Traversable f, Functor g, Num a) => (a -> a -> b) -> (forall s. f (AD s (Forward a)) -> g (AD s (Forward a))) -> f a -> f (g b)
     """
     _filled(xs, [
-        \fmap(combine$(x), duF(func, _filled(xs, [(y, 1 if i == j else 0) for j, y in enumerate(plain)])))
+        \fmap(
+            combine$(x),
+            duF(
+                func, _filled(xs, [(y, 1 if i == j else 0) for j, y in enumerate(plain)])
+            ),
+        )
         for i, x in enumerate(plain)
     ]) where:
         plain = list(toList(xs))

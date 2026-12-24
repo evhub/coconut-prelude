@@ -218,7 +218,8 @@ case def _collect:
     case(ms, Prefixed(ks), v `isinstance` str) = [_KeyVal(ms, p + k, v) for p, k in ks]
     case(ms, k `isinstance` str, Prefixed(vs)) = [_KeyVal(ms, k, p + v) for p, v in vs]
     case(ms, Prefixed(ks), Prefixed(vs)) = [
-        _KeyVal(ms, p + k, p + values[p]) if p in values else _Warning(p + k) for p, k in ks
+        _KeyVal(ms, p + k, p + values[p]) if p in values else _Warning(p + k)
+        for p, k in ks
     ] where:
         values = dict(vs)
 

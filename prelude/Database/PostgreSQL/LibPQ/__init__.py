@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcc98c3fe
+# __coconut_hash__ = 0x489f2b50
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Database/PostgreSQL/LibPQ/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -66,7 +66,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -189,7 +189,7 @@ from prelude.Database.PostgreSQL.LibPQ.Types import shown_error  # NOQA (re-expo
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #96 (line in Coconut source)
 
-@_coconut_tco  #96 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
 def _io(func: _coconut.typing.Callable[[], _coconut_typevar_A_0]) -> IO[_coconut_typevar_A_0]:  #96 (line in Coconut source)
     """An action on a connection, which is only interrupted where that's safe."""  #97 (line in Coconut source)
     return _coconut_tail_call_of(mask_)(IO(func))  #98 (line in Coconut source)
@@ -519,945 +519,954 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_codes)  #306 (line in Coconut 
 @_coconut_tco  #310 (line in Coconut source)
 def _value(param: Param) -> bytes:  #310 (line in Coconut source)
     if TYPE_CHECKING:  #311 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(_INT32.pack(len(value)) + value) for [_coconut_wildcard, value, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #311 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(_INT32.pack(len(value)) + value) for [_coconut_wildcard, value, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #312 (line in Coconut source)
     else:  #311 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #311 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #311 (line in Coconut source)
-            _coconut_match_check_0 = False  #311 (line in Coconut source)
             if TYPE_CHECKING:  #311 (line in Coconut source)
                 _coconut_match_set_name_value = _coconut_sentinel  #311 (line in Coconut source)
                 value = _coconut_sentinel  #311 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #311 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #312 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #311 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #311 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #311 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 3):  #311 (line in Coconut source)
-                    _coconut_match_set_name_value = _coconut_match_temp_0[1]  #311 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #311 (line in Coconut source)
-                        _coconut_match_check_0 = True  #311 (line in Coconut source)
-            if _coconut_match_check_0:  #311 (line in Coconut source)
-                value = _coconut_match_set_name_value  #311 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #311 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'maybe(_INT32.pack(-1), (def ((_, value, _)) => _INT32.pack(len(value)) + value), param)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #311 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #311 (line in Coconut source)
-                raise _coconut_FunctionMatchError('maybe(_INT32.pack(-1), (def ((_, value, _)) => _INT32.pack(len(value)) + value), param)', _coconut_match_args, _coconut_match_kwargs)  #311 (line in Coconut source)
-            return _INT32.pack(len(value)) + value  #311 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #311 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((_, value, _))', _coconut_match_args, _coconut_match_kwargs)  #311 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #311 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 3)):  #311 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((_, value, _))', _coconut_match_args, _coconut_match_kwargs)  #311 (line in Coconut source)
+            _coconut_match_set_name_value = _coconut_match_temp_0[1]  #311 (line in Coconut source)
+            if _coconut_match_kwargs:  #311 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((_, value, _))', _coconut_match_args, _coconut_match_kwargs)  #311 (line in Coconut source)
+            value = _coconut_match_set_name_value  #311 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #311 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((_, value, _))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #311 (line in Coconut source)
+            return _INT32.pack(len(value)) + value  #312 (line in Coconut source)
 
-    return _coconut_tail_call_of(maybe)(_INT32.pack(-1), (((lambda _coconut_lambda_arg_0: ([(_INT32.pack(len(value)) + value) for [_coconut_wildcard, value, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), param)  #311 (line in Coconut source)
+    return _coconut_tail_call_of(maybe)(  #311 (line in Coconut source)
+        _INT32.pack(-1), (((lambda _coconut_lambda_arg_0: ([(_INT32.pack(len(value)) + value) for [_coconut_wildcard, value, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), param)  #312 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_value)  #310 (line in Coconut source)
 
 
-@_coconut_tco  #314 (line in Coconut source)
-def _parse(name: bytes, query: _coconut.typing.Union[str, bytes], types: _coconut.typing.Sequence[Oid]) -> bytes:  #314 (line in Coconut source)
-    return _coconut_tail_call_of(packet)(b"P", b"".join([  #314 (line in Coconut source)
-        _text(name, _query_text(query)),  #315 (line in Coconut source)
-        _COUNT.pack(len(types)),  #316 (line in Coconut source)
-        *(_INT32.pack(tp.unwrap()) for tp in types)]))  #317 (line in Coconut source)
+@_coconut_tco  #316 (line in Coconut source)
+def _parse(  #316 (line in Coconut source)
+    name: bytes,  #317 (line in Coconut source)
+    query: _coconut.typing.Union[str, bytes],  #318 (line in Coconut source)
+    types: _coconut.typing.Sequence[Oid]  #319 (line in Coconut source)
+    ) -> bytes:  #320 (line in Coconut source)
+    return _coconut_tail_call_of(packet)(b"P", b"".join([  #320 (line in Coconut source)
+        _text(name, _query_text(query)),  #321 (line in Coconut source)
+        _COUNT.pack(len(types)),  #322 (line in Coconut source)
+        *(_INT32.pack(tp.unwrap()) for tp in types)]))  #323 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse)  #314 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse)  #316 (line in Coconut source)
 
 
-def _bind_and_run(name: bytes, params: _coconut.typing.Sequence[Param], result_format: Format) -> bytes:  #321 (line in Coconut source)
-    return b"".join([  #321 (line in Coconut source)
-        packet(b"B", b"".join([  #322 (line in Coconut source)
-            _text(b"", name),  #323 (line in Coconut source)
-            _COUNT.pack(len(params)),  #324 (line in Coconut source)
-            _codes((maybe(Text(), _coconut.operator.itemgetter((2)), param) for param in params)),  #325 (line in Coconut source)
-            _COUNT.pack(len(params)),  #326 (line in Coconut source)
-            *map(_value, params),  #327 (line in Coconut source)
-            _COUNT.pack(1),  #328 (line in Coconut source)
-            _codes([result_format,])])),  #329 (line in Coconut source)
-        packet(b"D", b"P" + _text(b"")),  #331 (line in Coconut source)
-        packet(b"E", _text(b"") + _INT32.pack(0)),  #332 (line in Coconut source)
-        packet(b"S", b"")])  #333 (line in Coconut source)
+def _bind_and_run(  #327 (line in Coconut source)
+    name: bytes,  #328 (line in Coconut source)
+    params: _coconut.typing.Sequence[Param],  #329 (line in Coconut source)
+    result_format: Format  #330 (line in Coconut source)
+    ) -> bytes:  #331 (line in Coconut source)
+    return b"".join([  #331 (line in Coconut source)
+        packet(b"B", b"".join([  #332 (line in Coconut source)
+            _text(b"", name),  #333 (line in Coconut source)
+            _COUNT.pack(len(params)),  #334 (line in Coconut source)
+            _codes((maybe(Text(), _coconut.operator.itemgetter((2)), param) for param in params)),  #335 (line in Coconut source)
+            _COUNT.pack(len(params)),  #336 (line in Coconut source)
+            *map(_value, params),  #337 (line in Coconut source)
+            _COUNT.pack(1),  #338 (line in Coconut source)
+            _codes([result_format,])])),  #339 (line in Coconut source)
+        packet(b"D", b"P" + _text(b"")),  #341 (line in Coconut source)
+        packet(b"E", _text(b"") + _INT32.pack(0)),  #342 (line in Coconut source)
+        packet(b"S", b"")])  #343 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bind_and_run)  #321 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bind_and_run)  #327 (line in Coconut source)
 
 
-@_coconut_tco  #337 (line in Coconut source)
-def execParams(  #337 (line in Coconut source)
-    conn: Connection,  #338 (line in Coconut source)
-    query: _coconut.typing.Union[str, bytes],  #339 (line in Coconut source)
-    params: _coconut.typing.Sequence[Param],  #340 (line in Coconut source)
-    resultFormat: Format=Text()  #341 (line in Coconut source)
-    ) -> IO[Result]:  #342 (line in Coconut source)
+@_coconut_tco  #347 (line in Coconut source)
+def execParams(  #347 (line in Coconut source)
+    conn: Connection,  #348 (line in Coconut source)
+    query: _coconut.typing.Union[str, bytes],  #349 (line in Coconut source)
+    params: _coconut.typing.Sequence[Param],  #350 (line in Coconut source)
+    resultFormat: Format=Text()  #351 (line in Coconut source)
+    ) -> IO[Result]:  #352 (line in Coconut source)
     """
     execParams :: Connection -> ByteString -> [Maybe (Oid, ByteString, Format)] -> Format -> IO (Maybe Result)
     -- runs one query whose parameters, $1 and on, are separate from it. A type
     --  can be Oid(0) for whatever the query needs
-    """  #347 (line in Coconut source)
-    return _coconut_tail_call_of(_io)(lambda: conn.ask(  #348 (line in Coconut source)
-        _parse(b"", query, [maybe(Oid(0), _coconut.operator.itemgetter((0)), param) for param in params])  #349 (line in Coconut source)
-        + _bind_and_run(b"", params, resultFormat)))  #350 (line in Coconut source)
+    """  #357 (line in Coconut source)
+    return _coconut_tail_call_of(_io)(lambda: conn.ask(  #358 (line in Coconut source)
+        _parse(b"", query, [maybe(Oid(0), _coconut.operator.itemgetter((0)), param) for param in params])  #359 (line in Coconut source)
+        + _bind_and_run(b"", params, resultFormat)))  #360 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(execParams)  #337 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(execParams)  #347 (line in Coconut source)
 
 
-@_coconut_tco  #354 (line in Coconut source)
-def prepare(  #354 (line in Coconut source)
-    conn: Connection,  #355 (line in Coconut source)
-    name: str,  #356 (line in Coconut source)
-    query: _coconut.typing.Union[str, bytes],  #357 (line in Coconut source)
-    types: Maybe[_coconut.typing.Sequence[Oid]]=nothing  #358 (line in Coconut source)
-    ) -> IO[Result]:  #359 (line in Coconut source)
+@_coconut_tco  #364 (line in Coconut source)
+def prepare(  #364 (line in Coconut source)
+    conn: Connection,  #365 (line in Coconut source)
+    name: str,  #366 (line in Coconut source)
+    query: _coconut.typing.Union[str, bytes],  #367 (line in Coconut source)
+    types: Maybe[_coconut.typing.Sequence[Oid]]=nothing  #368 (line in Coconut source)
+    ) -> IO[Result]:  #369 (line in Coconut source)
     """
     prepare :: Connection -> ByteString -> ByteString -> Maybe [Oid] -> IO (Maybe Result)
     -- gives a query a name, to run it with execPrepared
-    """  #363 (line in Coconut source)
-    return _coconut_tail_call_of(_io)(lambda: conn.ask(  #364 (line in Coconut source)
-        _parse(name.encode(), query, maybe([], ident, types)) + packet(b"S", b"")))  #365 (line in Coconut source)
+    """  #373 (line in Coconut source)
+    return _coconut_tail_call_of(_io)(lambda: conn.ask(  #374 (line in Coconut source)
+        _parse(name.encode(), query, maybe([], ident, types)) + packet(b"S", b"")))  #375 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prepare)  #354 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prepare)  #364 (line in Coconut source)
 
 
-@_coconut_tco  #369 (line in Coconut source)
-def execPrepared(  #369 (line in Coconut source)
-    conn: Connection,  #370 (line in Coconut source)
-    name: str,  #371 (line in Coconut source)
-    params: _coconut.typing.Sequence[Maybe[(_coconut.typing.Tuple[bytes, Format])]],  #372 (line in Coconut source)
-    resultFormat: Format=Text()  #373 (line in Coconut source)
-    ) -> IO[Result]:  #374 (line in Coconut source)
+@_coconut_tco  #379 (line in Coconut source)
+def execPrepared(  #379 (line in Coconut source)
+    conn: Connection,  #380 (line in Coconut source)
+    name: str,  #381 (line in Coconut source)
+    params: _coconut.typing.Sequence[Maybe[(_coconut.typing.Tuple[bytes, Format])]],  #382 (line in Coconut source)
+    resultFormat: Format=Text()  #383 (line in Coconut source)
+    ) -> IO[Result]:  #384 (line in Coconut source)
     """
     execPrepared :: Connection -> ByteString -> [Maybe (ByteString, Format)] -> Format -> IO (Maybe Result)
-    """  #377 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #378 (line in Coconut source)
-        if TYPE_CHECKING:  #378 (line in Coconut source)
-            param = _coconut.typing.cast(_coconut.typing.Any, None)  #379 (line in Coconut source)
-        else:  #378 (line in Coconut source)
-            try: param = _coconut_lambda_locals_0['param'] if 'param' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #378 (line in Coconut source)
-            except _coconut.NameError: pass  #378 (line in Coconut source)
-        if TYPE_CHECKING:  #378 (line in Coconut source)
-            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((Oid(0), value, fmt)) for [value, fmt] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #379 (line in Coconut source)
-        else:  #378 (line in Coconut source)
-            @_coconut_match_params('1 _coconut_match_arg_0')  #378 (line in Coconut source)
-            def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #378 (line in Coconut source)
-                _coconut_match_check_1 = False  #378 (line in Coconut source)
-                if TYPE_CHECKING:  #378 (line in Coconut source)
-                    _coconut_match_set_name_value = _coconut_sentinel  #378 (line in Coconut source)
-                    _coconut_match_set_name_fmt = _coconut_sentinel  #378 (line in Coconut source)
-                    value = _coconut_sentinel  #378 (line in Coconut source)
-                    fmt = _coconut_sentinel  #378 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #379 (line in Coconut source)
+    """  #387 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #388 (line in Coconut source)
+        if TYPE_CHECKING:  #388 (line in Coconut source)
+            param = _coconut.typing.cast(_coconut.typing.Any, None)  #390 (line in Coconut source)
+        else:  #388 (line in Coconut source)
+            try: param = _coconut_lambda_locals_0['param'] if 'param' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #388 (line in Coconut source)
+            except _coconut.NameError: pass  #388 (line in Coconut source)
+        if TYPE_CHECKING:  #388 (line in Coconut source)
+            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((Oid(0), value, fmt)) for [value, fmt] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #390 (line in Coconut source)
+        else:  #388 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #388 (line in Coconut source)
+            def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #388 (line in Coconut source)
+                if TYPE_CHECKING:  #388 (line in Coconut source)
+                    _coconut_match_set_name_value = _coconut_sentinel  #388 (line in Coconut source)
+                    _coconut_match_set_name_fmt = _coconut_sentinel  #388 (line in Coconut source)
+                    value = _coconut_sentinel  #388 (line in Coconut source)
+                    fmt = _coconut_sentinel  #388 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #390 (line in Coconut source)
 
-                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #378 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #378 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_args[0]  #378 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #378 (line in Coconut source)
-                        _coconut_match_set_name_value = _coconut_match_temp_1[0]  #378 (line in Coconut source)
-                        _coconut_match_set_name_fmt = _coconut_match_temp_1[1]  #378 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #378 (line in Coconut source)
-                            _coconut_match_check_1 = True  #378 (line in Coconut source)
-                if _coconut_match_check_1:  #378 (line in Coconut source)
-                    value = _coconut_match_set_name_value  #378 (line in Coconut source)
-                    fmt = _coconut_match_set_name_fmt  #378 (line in Coconut source)
-                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #378 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'name.encode(), [fmap((def ((value, fmt)) => (Oid(0), value, fmt)), param) for param in params], resultFormat\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #378 (line in Coconut source)
-                if _coconut_match_check_1 is False:  #378 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('name.encode(), [fmap((def ((value, fmt)) => (Oid(0), value, fmt)), param) for param in params], resultFormat', _coconut_match_args, _coconut_match_kwargs)  #378 (line in Coconut source)
-                return (Oid(0), value, fmt)  #379 (line in Coconut source)
+                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #388 (line in Coconut source)
+                if not (_coconut_match_args_len == 1):  #388 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((value, fmt))', _coconut_match_args, _coconut_match_kwargs)  #388 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0]  #388 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2)):  #388 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((value, fmt))', _coconut_match_args, _coconut_match_kwargs)  #388 (line in Coconut source)
+                _coconut_match_set_name_value = _coconut_match_temp_1[0]  #388 (line in Coconut source)
+                _coconut_match_set_name_fmt = _coconut_match_temp_1[1]  #388 (line in Coconut source)
+                if _coconut_match_kwargs:  #388 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((value, fmt))', _coconut_match_args, _coconut_match_kwargs)  #388 (line in Coconut source)
+                value = _coconut_match_set_name_value  #388 (line in Coconut source)
+                fmt = _coconut_match_set_name_fmt  #388 (line in Coconut source)
+                if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #388 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((value, fmt))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #388 (line in Coconut source)
+                return (Oid(0), value, fmt)  #390 (line in Coconut source)
 
-        return _coconut_lambda_1  #378 (line in Coconut source)
-    return _coconut_tail_call_of(_io)(lambda: conn.ask(_bind_and_run(  #378 (line in Coconut source)
-        name.encode(), [fmap((((lambda _coconut_lambda_arg_0: ([((Oid(0), value, fmt)) for [value, fmt] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: param, ))))), param) for param in params], resultFormat)))  #379 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(execPrepared)  #369 (line in Coconut source)
+        return _coconut_lambda_1  #388 (line in Coconut source)
+    return _coconut_tail_call_of(_io)(lambda: conn.ask(_bind_and_run(  #388 (line in Coconut source)
+        name.encode(),  #389 (line in Coconut source)
+        [fmap((((lambda _coconut_lambda_arg_0: ([((Oid(0), value, fmt)) for [value, fmt] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: param, ))))), param) for param in params],  #390 (line in Coconut source)
+        resultFormat)))  #391 (line in Coconut source)
 
 
-@_coconut_tco  #383 (line in Coconut source)
-def describePrepared(conn: Connection, name: str) -> IO[Result]:  #383 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(execPrepared)  #379 (line in Coconut source)
+
+
+@_coconut_tco  #395 (line in Coconut source)
+def describePrepared(conn: Connection, name: str) -> IO[Result]:  #395 (line in Coconut source)
     """
     describePrepared :: Connection -> ByteString -> IO (Maybe Result)
     -- the types of its parameters (paramtype) and columns, without any rows
-    """  #387 (line in Coconut source)
-    return _coconut_tail_call_of(_io)(lambda: conn.ask(packet(b"D", b"S" + _text(name.encode())) + packet(b"S", b"")))  #388 (line in Coconut source)
+    """  #399 (line in Coconut source)
+    return _coconut_tail_call_of(_io)(lambda: conn.ask(packet(b"D", b"S" + _text(name.encode())) + packet(b"S", b"")))  #400 (line in Coconut source)
 
 
 # Results:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(describePrepared)  #383 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(describePrepared)  #395 (line in Coconut source)
 
 
-def resultStatus(result: Result) -> ExecStatus:  #394 (line in Coconut source)
+def resultStatus(result: Result) -> ExecStatus:  #406 (line in Coconut source)
     """
     resultStatus :: Result -> IO ExecStatus
-    """  #397 (line in Coconut source)
-    return result.status  #398 (line in Coconut source)
+    """  #409 (line in Coconut source)
+    return result.status  #410 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(resultStatus)  #394 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(resultStatus)  #406 (line in Coconut source)
 
 
-@_coconut_tco  #401 (line in Coconut source)
-def resultErrorMessage(result: Result) -> Maybe[bytes]:  #401 (line in Coconut source)
+@_coconut_tco  #413 (line in Coconut source)
+def resultErrorMessage(result: Result) -> Maybe[bytes]:  #413 (line in Coconut source)
     """
     resultErrorMessage :: Result -> IO (Maybe ByteString)
-    """  #404 (line in Coconut source)
-    if result.diagnostics:  #405 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(shown_error(result.diagnostics).encode())  #405 (line in Coconut source)
-    return nothing  #405 (line in Coconut source)
+    """  #416 (line in Coconut source)
+    if result.diagnostics:  #417 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(shown_error(result.diagnostics).encode())  #417 (line in Coconut source)
+    return nothing  #417 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(resultErrorMessage)  #401 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(resultErrorMessage)  #413 (line in Coconut source)
 
 
-@_coconut_tco  #408 (line in Coconut source)
-def resultErrorField(result: Result, field: DiagField) -> Maybe[bytes]:  #408 (line in Coconut source)
+@_coconut_tco  #420 (line in Coconut source)
+def resultErrorField(result: Result, field: DiagField) -> Maybe[bytes]:  #420 (line in Coconut source)
     """
     resultErrorField :: Result -> FieldCode -> IO (Maybe ByteString)
     -- a part of an error, such as DiagSqlstate()
-    """  #412 (line in Coconut source)
-    return _coconut_tail_call_of(_maybe)(result.diagnostics.get(field.code))  #413 (line in Coconut source)
+    """  #424 (line in Coconut source)
+    return _coconut_tail_call_of(_maybe)(result.diagnostics.get(field.code))  #425 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(resultErrorField)  #408 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(resultErrorField)  #420 (line in Coconut source)
 
 
-def ntuples(result: Result) -> int:  #416 (line in Coconut source)
+def ntuples(result: Result) -> int:  #428 (line in Coconut source)
     """
     ntuples :: Result -> IO Row
     -- how many rows there are
-    """  #420 (line in Coconut source)
-    return len(result.rows)  #421 (line in Coconut source)
+    """  #432 (line in Coconut source)
+    return len(result.rows)  #433 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ntuples)  #416 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ntuples)  #428 (line in Coconut source)
 
 
-def nfields(result: Result) -> int:  #424 (line in Coconut source)
+def nfields(result: Result) -> int:  #436 (line in Coconut source)
     """
     nfields :: Result -> IO Column
     -- how many columns there are
-    """  #428 (line in Coconut source)
-    return len(result.columns)  #429 (line in Coconut source)
+    """  #440 (line in Coconut source)
+    return len(result.columns)  #441 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nfields)  #424 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nfields)  #436 (line in Coconut source)
 
 
-@_coconut_tco  #432 (line in Coconut source)
-def fname(result: Result, column: int) -> Maybe[bytes]:  #432 (line in Coconut source)
+@_coconut_tco  #444 (line in Coconut source)
+def fname(result: Result, column: int) -> Maybe[bytes]:  #444 (line in Coconut source)
     """
     fname :: Result -> Column -> IO (Maybe ByteString)
-    """  #435 (line in Coconut source)
-    if 0 <= column < len(result.columns):  #436 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(result.columns[column].name)  #436 (line in Coconut source)
-    return nothing  #436 (line in Coconut source)
+    """  #447 (line in Coconut source)
+    if 0 <= column < len(result.columns):  #448 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(result.columns[column].name)  #448 (line in Coconut source)
+    return nothing  #448 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fname)  #432 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fname)  #444 (line in Coconut source)
 
 
-@_coconut_tco  #439 (line in Coconut source)
-def fnumber(result: Result, name: str) -> Maybe[int]:  #439 (line in Coconut source)
+@_coconut_tco  #451 (line in Coconut source)
+def fnumber(result: Result, name: str) -> Maybe[int]:  #451 (line in Coconut source)
     """
     fnumber :: Result -> ByteString -> IO (Maybe Column)
     -- which column has a name
-    """  #443 (line in Coconut source)
-    return _coconut_tail_call_of(_maybe)(  #444 (line in Coconut source)
-        next((  #445 (line in Coconut source)
-                i  #447 (line in Coconut source)
-                for i, column in enumerate(result.columns)  #448 (line in Coconut source)
-                if column.name == name.encode()),  #449 (line in Coconut source)
-            None))  #451 (line in Coconut source)
+    """  #455 (line in Coconut source)
+    return _coconut_tail_call_of(_maybe)(  #456 (line in Coconut source)
+        next((  #457 (line in Coconut source)
+                i  #459 (line in Coconut source)
+                for i, column in enumerate(result.columns)  #460 (line in Coconut source)
+                if column.name == name.encode()),  #461 (line in Coconut source)
+            None))  #463 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fnumber)  #439 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fnumber)  #451 (line in Coconut source)
 
 
-@_coconut_tco  #456 (line in Coconut source)
-def ftable(result: Result, column: int) -> Oid:  #456 (line in Coconut source)
+@_coconut_tco  #468 (line in Coconut source)
+def ftable(result: Result, column: int) -> Oid:  #468 (line in Coconut source)
     """
     ftable :: Result -> Column -> IO Oid
     -- the table that a column is from, or Oid(0)
-    """  #460 (line in Coconut source)
-    return _coconut_tail_call_of(Oid)(result.columns[column].table)  #461 (line in Coconut source)
+    """  #472 (line in Coconut source)
+    return _coconut_tail_call_of(Oid)(result.columns[column].table)  #473 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ftable)  #456 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ftable)  #468 (line in Coconut source)
 
 
-def ftablecol(result: Result, column: int) -> int:  #464 (line in Coconut source)
+def ftablecol(result: Result, column: int) -> int:  #476 (line in Coconut source)
     """
     ftablecol :: Result -> Column -> IO Column
     -- which of its table's columns a column is, from 1
-    """  #468 (line in Coconut source)
-    return result.columns[column].tableColumn  #469 (line in Coconut source)
+    """  #480 (line in Coconut source)
+    return result.columns[column].tableColumn  #481 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ftablecol)  #464 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ftablecol)  #476 (line in Coconut source)
 
 
-@_coconut_tco  #472 (line in Coconut source)
-def fformat(result: Result, column: int) -> Format:  #472 (line in Coconut source)
+@_coconut_tco  #484 (line in Coconut source)
+def fformat(result: Result, column: int) -> Format:  #484 (line in Coconut source)
     """
     fformat :: Result -> Column -> IO Format
-    """  #475 (line in Coconut source)
-    if result.columns[column].isBinary:  #476 (line in Coconut source)
-        return _coconut_tail_call_of(Binary)()  #476 (line in Coconut source)
-    return _coconut_tail_call_of(Text)()  #476 (line in Coconut source)
+    """  #487 (line in Coconut source)
+    if result.columns[column].isBinary:  #488 (line in Coconut source)
+        return _coconut_tail_call_of(Binary)()  #488 (line in Coconut source)
+    return _coconut_tail_call_of(Text)()  #488 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fformat)  #472 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fformat)  #484 (line in Coconut source)
 
 
-@_coconut_tco  #479 (line in Coconut source)
-def ftype(result: Result, column: int) -> Oid:  #479 (line in Coconut source)
+@_coconut_tco  #491 (line in Coconut source)
+def ftype(result: Result, column: int) -> Oid:  #491 (line in Coconut source)
     """
     ftype :: Result -> Column -> IO Oid
-    """  #482 (line in Coconut source)
-    return _coconut_tail_call_of(Oid)(result.columns[column].typeOid)  #483 (line in Coconut source)
+    """  #494 (line in Coconut source)
+    return _coconut_tail_call_of(Oid)(result.columns[column].typeOid)  #495 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(ftype)  #479 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ftype)  #491 (line in Coconut source)
 
 
-def fmod(result: Result, column: int) -> int:  #486 (line in Coconut source)
+def fmod(result: Result, column: int) -> int:  #498 (line in Coconut source)
     """
     fmod :: Result -> Column -> IO Int
     -- what a type is given, such as the length of a varchar
-    """  #490 (line in Coconut source)
-    return result.columns[column].mod  #491 (line in Coconut source)
+    """  #502 (line in Coconut source)
+    return result.columns[column].mod  #503 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fmod)  #486 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fmod)  #498 (line in Coconut source)
 
 
-def fsize(result: Result, column: int) -> int:  #494 (line in Coconut source)
+def fsize(result: Result, column: int) -> int:  #506 (line in Coconut source)
     """
     fsize :: Result -> Column -> IO Int
     -- how many bytes a type's values have, or a negative number if that varies
-    """  #498 (line in Coconut source)
-    return result.columns[column].size  #499 (line in Coconut source)
+    """  #510 (line in Coconut source)
+    return result.columns[column].size  #511 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fsize)  #494 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fsize)  #506 (line in Coconut source)
 
 
-@_coconut_tco  #502 (line in Coconut source)
-def getvalue(result: Result, row: int, column: int) -> Maybe[bytes]:  #502 (line in Coconut source)
+@_coconut_tco  #514 (line in Coconut source)
+def getvalue(result: Result, row: int, column: int) -> Maybe[bytes]:  #514 (line in Coconut source)
     """
     getvalue :: Result -> Row -> Column -> IO (Maybe ByteString)
     -- Nothing is NULL
-    """  #506 (line in Coconut source)
-    return _coconut_tail_call_of(_maybe)(result.rows[row][column])  #507 (line in Coconut source)
+    """  #518 (line in Coconut source)
+    return _coconut_tail_call_of(_maybe)(result.rows[row][column])  #519 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getvalue)  #502 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getvalue)  #514 (line in Coconut source)
 
 
-def getisnull(result: Result, row: int, column: int) -> bool:  #510 (line in Coconut source)
+def getisnull(result: Result, row: int, column: int) -> bool:  #522 (line in Coconut source)
     """
     getisnull :: Result -> Row -> Column -> IO Bool
-    """  #513 (line in Coconut source)
-    return result.rows[row][column] is None  #514 (line in Coconut source)
+    """  #525 (line in Coconut source)
+    return result.rows[row][column] is None  #526 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getisnull)  #510 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getisnull)  #522 (line in Coconut source)
 
 
-def getlength(result: Result, row: int, column: int) -> int:  #517 (line in Coconut source)
+def getlength(result: Result, row: int, column: int) -> int:  #529 (line in Coconut source)
     """
     getlength :: Result -> Row -> Column -> IO Int
-    """  #520 (line in Coconut source)
-    return len((b"" if (__coconut_none_coalesce_2__ := result.rows[row][column]) is None else __coconut_none_coalesce_2__))  #521 (line in Coconut source)
+    """  #532 (line in Coconut source)
+    return len((b"" if (__coconut_none_coalesce_2__ := result.rows[row][column]) is None else __coconut_none_coalesce_2__))  #533 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getlength)  #517 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getlength)  #529 (line in Coconut source)
 
 
-def nparams(result: Result) -> int:  #524 (line in Coconut source)
+def nparams(result: Result) -> int:  #536 (line in Coconut source)
     """
     nparams :: Result -> IO Int
     -- how many parameters the statement that describePrepared looked at has
-    """  #528 (line in Coconut source)
-    return len(result.paramTypes)  #529 (line in Coconut source)
+    """  #540 (line in Coconut source)
+    return len(result.paramTypes)  #541 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nparams)  #524 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nparams)  #536 (line in Coconut source)
 
 
-@_coconut_tco  #532 (line in Coconut source)
-def paramtype(result: Result, number: int) -> Oid:  #532 (line in Coconut source)
+@_coconut_tco  #544 (line in Coconut source)
+def paramtype(result: Result, number: int) -> Oid:  #544 (line in Coconut source)
     """
     paramtype :: Result -> Int -> IO Oid
-    """  #535 (line in Coconut source)
-    return _coconut_tail_call_of(Oid)(result.paramTypes[number])  #536 (line in Coconut source)
+    """  #547 (line in Coconut source)
+    return _coconut_tail_call_of(Oid)(result.paramTypes[number])  #548 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(paramtype)  #532 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(paramtype)  #544 (line in Coconut source)
 
 
-@_coconut_tco  #539 (line in Coconut source)
-def cmdStatus(result: Result) -> Maybe[bytes]:  #539 (line in Coconut source)
+@_coconut_tco  #551 (line in Coconut source)
+def cmdStatus(result: Result) -> Maybe[bytes]:  #551 (line in Coconut source)
     """
     cmdStatus :: Result -> IO (Maybe ByteString)
     -- what a command said it did, such as "INSERT 0 3"
-    """  #543 (line in Coconut source)
-    if result.commandTag:  #544 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(result.commandTag)  #544 (line in Coconut source)
-    return nothing  #544 (line in Coconut source)
+    """  #555 (line in Coconut source)
+    if result.commandTag:  #556 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(result.commandTag)  #556 (line in Coconut source)
+    return nothing  #556 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cmdStatus)  #539 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cmdStatus)  #551 (line in Coconut source)
 
 
-@_coconut_tco  #547 (line in Coconut source)
-def cmdTuples(result: Result) -> Maybe[int]:  #547 (line in Coconut source)
+@_coconut_tco  #559 (line in Coconut source)
+def cmdTuples(result: Result) -> Maybe[int]:  #559 (line in Coconut source)
     """
     cmdTuples :: Result -> IO (Maybe ByteString)
     -- how many rows a command changed (or resulted in)
-    """  #551 (line in Coconut source)
-    _coconut_where_number_0 = result.commandTag.rpartition(b" ")[2]  #553 (line in Coconut source)
+    """  #563 (line in Coconut source)
+    _coconut_where_number_0 = result.commandTag.rpartition(b" ")[2]  #565 (line in Coconut source)
 
 
 # Escaping:
 
 
-    if _coconut_where_number_0.isdigit():  #552 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(int(_coconut_where_number_0))  #552 (line in Coconut source)
-    return nothing  #552 (line in Coconut source)
+    if _coconut_where_number_0.isdigit():  #564 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(int(_coconut_where_number_0))  #564 (line in Coconut source)
+    return nothing  #564 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cmdTuples)  #547 (line in Coconut source)
-
-
-def _checked(text: bytes) -> bytes:  #559 (line in Coconut source)
-    """Text that's safe to put in a query: the server wouldn't take anything else, but could read it differently."""  #560 (line in Coconut source)
-    if b"\0" in text:  #561 (line in Coconut source)
-        raise ValueError("text can't have a zero byte in it")  #562 (line in Coconut source)
-    text.decode("utf-8")  #563 (line in Coconut source)
-    return text  #564 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cmdTuples)  #559 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #559 (line in Coconut source)
+def _checked(text: bytes) -> bytes:  #571 (line in Coconut source)
+    """Text that's safe to put in a query: the server wouldn't take anything else, but could read it differently."""  #572 (line in Coconut source)
+    if b"\0" in text:  #573 (line in Coconut source)
+        raise ValueError("text can't have a zero byte in it")  #574 (line in Coconut source)
+    text.decode("utf-8")  #575 (line in Coconut source)
+    return text  #576 (line in Coconut source)
 
 
-@_coconut_tco  #567 (line in Coconut source)
-def escapeStringConn(conn: Connection, text: bytes) -> bytes:  #567 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #571 (line in Coconut source)
+
+
+@_coconut_tco  #579 (line in Coconut source)
+def escapeStringConn(conn: Connection, text: bytes) -> bytes:  #579 (line in Coconut source)
     """
     escapeStringConn :: Connection -> ByteString -> IO (Maybe ByteString)
     -- text to put between single quotes. It's a ValueError if it can't be text
-    """  #571 (line in Coconut source)
-    _coconut_where_doubled_0 = _checked(text).replace(b"'", b"''")  #575 (line in Coconut source)
+    """  #583 (line in Coconut source)
+    _coconut_where_doubled_0 = _checked(text).replace(b"'", b"''")  #587 (line in Coconut source)
 
 
-    if conn.parameters.get(b"standard_conforming_strings") == b"on":  #572 (line in Coconut source)
-        return _coconut_where_doubled_0  #572 (line in Coconut source)
-    return _coconut_tail_call_of(_coconut_where_doubled_0.replace)(b"\\", b"\\\\")  #573 (line in Coconut source)
+    if conn.parameters.get(b"standard_conforming_strings") == b"on":  #584 (line in Coconut source)
+        return _coconut_where_doubled_0  #584 (line in Coconut source)
+    return _coconut_tail_call_of(_coconut_where_doubled_0.replace)(b"\\", b"\\\\")  #585 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(escapeStringConn)  #567 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(escapeStringConn)  #579 (line in Coconut source)
 
 
-@_coconut_tco  #578 (line in Coconut source)
-def escapeByteaConn(conn: Connection, data: bytes) -> bytes:  #578 (line in Coconut source)
+@_coconut_tco  #590 (line in Coconut source)
+def escapeByteaConn(conn: Connection, data: bytes) -> bytes:  #590 (line in Coconut source)
     """
     escapeByteaConn :: Connection -> ByteString -> IO (Maybe ByteString)
     -- any bytes, to put between single quotes as a bytea
-    """  #582 (line in Coconut source)
-    return _coconut_tail_call_of(escapeStringConn)(conn, b"\\x" + data.hex().encode())  #583 (line in Coconut source)
+    """  #594 (line in Coconut source)
+    return _coconut_tail_call_of(escapeStringConn)(conn, b"\\x" + data.hex().encode())  #595 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(escapeByteaConn)  #578 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(escapeByteaConn)  #590 (line in Coconut source)
 
 
-def escapeIdentifier(conn: Connection, name: bytes) -> bytes:  #586 (line in Coconut source)
+def escapeIdentifier(conn: Connection, name: bytes) -> bytes:  #598 (line in Coconut source)
     """
     escapeIdentifier :: Connection -> ByteString -> IO (Maybe ByteString)
     -- a name, with its quotes, such as "my table"
-    """  #590 (line in Coconut source)
-    return b'"' + _checked(name).replace(b'"', b'""') + b'"'  #591 (line in Coconut source)
+    """  #602 (line in Coconut source)
+    return b'"' + _checked(name).replace(b'"', b'""') + b'"'  #603 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(escapeIdentifier)  #586 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(escapeIdentifier)  #598 (line in Coconut source)
 
 
-_OCTAL = _re.compile(br"\\(\\|[0-3][0-7]{2})")  #594 (line in Coconut source)
+_OCTAL = _re.compile(br"\\(\\|[0-3][0-7]{2})")  #606 (line in Coconut source)
 
 
-@_coconut_tco  #597 (line in Coconut source)
-def unescapeBytea(shown: bytes) -> Maybe[bytes]:  #597 (line in Coconut source)
+@_coconut_tco  #609 (line in Coconut source)
+def unescapeBytea(shown: bytes) -> Maybe[bytes]:  #609 (line in Coconut source)
     """
     unescapeBytea :: ByteString -> IO (Maybe ByteString)
     -- the bytes that a bytea is, from how the server shows it
-    """  #601 (line in Coconut source)
-    if not shown.startswith(b"\\x"):  #602 (line in Coconut source)
+    """  #613 (line in Coconut source)
+    if not shown.startswith(b"\\x"):  #614 (line in Coconut source)
 # (what servers before 9.0 do, or ones where bytea_output is escape)
-        return _coconut_tail_call_of(Just)(  #604 (line in Coconut source)
-            _OCTAL.sub(  #605 (line in Coconut source)
-                lambda found: b"\\" if found[1] == b"\\" else bytes([int(found[1], 8),]), shown))  #606 (line in Coconut source)
-    try:  #609 (line in Coconut source)
-        return Just(bytes.fromhex(shown[2:].decode("ascii")))  #610 (line in Coconut source)
-    except ValueError:  #611 (line in Coconut source)
-        return nothing  #612 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(  #616 (line in Coconut source)
+            _OCTAL.sub(  #617 (line in Coconut source)
+                lambda found: b"\\" if found[1] == b"\\" else bytes([int(found[1], 8),]), shown))  #618 (line in Coconut source)
+    try:  #621 (line in Coconut source)
+        return Just(bytes.fromhex(shown[2:].decode("ascii")))  #622 (line in Coconut source)
+    except ValueError:  #623 (line in Coconut source)
+        return nothing  #624 (line in Coconut source)
 
 
 # Copying:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unescapeBytea)  #597 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unescapeBytea)  #609 (line in Coconut source)
 
 
-@_coconut_tco  #618 (line in Coconut source)
-def putCopyData(conn: Connection, data: bytes) -> IO[Unit]:  #618 (line in Coconut source)
+@_coconut_tco  #630 (line in Coconut source)
+def putCopyData(conn: Connection, data: bytes) -> IO[Unit]:  #630 (line in Coconut source)
     """
     putCopyData :: Connection -> ByteString -> IO CopyInResult
     -- some of what COPY … FROM STDIN copies
-    """  #622 (line in Coconut source)
-    return _coconut_tail_call_of(_io_)(lambda: conn.copy_data(data))  #623 (line in Coconut source)
+    """  #634 (line in Coconut source)
+    return _coconut_tail_call_of(_io_)(lambda: conn.copy_data(data))  #635 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putCopyData)  #618 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putCopyData)  #630 (line in Coconut source)
 
 
-@_coconut_tco  #626 (line in Coconut source)
-def putCopyEnd(conn: Connection, problem: Maybe[bytes]=nothing) -> IO[Result]:  #626 (line in Coconut source)
+@_coconut_tco  #638 (line in Coconut source)
+def putCopyEnd(conn: Connection, problem: Maybe[bytes]=nothing) -> IO[Result]:  #638 (line in Coconut source)
     """
     putCopyEnd :: Connection -> Maybe ByteString -> IO CopyInResult
     -- the end of it, or a reason that it fails; this gives the command's result
-    """  #630 (line in Coconut source)
-    return _coconut_tail_call_of(_io)(lambda: conn.copy_end(maybe(None, ident, problem)))  #631 (line in Coconut source)
+    """  #642 (line in Coconut source)
+    return _coconut_tail_call_of(_io)(lambda: conn.copy_end(maybe(None, ident, problem)))  #643 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putCopyEnd)  #626 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putCopyEnd)  #638 (line in Coconut source)
 
 
-@_coconut_tco  #634 (line in Coconut source)
-def getCopyData(conn: Connection) -> IO[CopyOutResult]:  #634 (line in Coconut source)
+@_coconut_tco  #646 (line in Coconut source)
+def getCopyData(conn: Connection) -> IO[CopyOutResult]:  #646 (line in Coconut source)
     """
     getCopyData :: Connection -> Bool -> IO CopyOutResult
     -- the next row that COPY … TO STDOUT gives. After CopyOutDone, getResult
     --  has the command's result
-    """  #639 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda row: CopyOutDone() if row is None else CopyOutRow(row), _io(conn.copy_row))  #640 (line in Coconut source)
+    """  #651 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda row: CopyOutDone() if row is None else CopyOutRow(row), _io(conn.copy_row))  #652 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getCopyData)  #634 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getCopyData)  #646 (line in Coconut source)
 
 
-@_coconut_tco  #643 (line in Coconut source)
-def getResult(conn: Connection) -> IO[Result]:  #643 (line in Coconut source)
+@_coconut_tco  #655 (line in Coconut source)
+def getResult(conn: Connection) -> IO[Result]:  #655 (line in Coconut source)
     """
     getResult :: Connection -> IO (Maybe Result)
     -- the result of a COPY, at its end
-    """  #647 (line in Coconut source)
-    return _coconut_tail_call_of(_io)(conn.results)  #648 (line in Coconut source)
+    """  #659 (line in Coconut source)
+    return _coconut_tail_call_of(_io)(conn.results)  #660 (line in Coconut source)
 
 
 # Notifications:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getResult)  #643 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getResult)  #655 (line in Coconut source)
 
 
-@_coconut_tco  #654 (line in Coconut source)
-def consumeInput(conn: Connection) -> IO[Unit]:  #654 (line in Coconut source)
+@_coconut_tco  #666 (line in Coconut source)
+def consumeInput(conn: Connection) -> IO[Unit]:  #666 (line in Coconut source)
     """
     consumeInput :: Connection -> IO Bool
     -- looks at what the server sent since the last query, without waiting
-    """  #658 (line in Coconut source)
-    return _coconut_tail_call_of(_io_)(conn.look)  #659 (line in Coconut source)
+    """  #670 (line in Coconut source)
+    return _coconut_tail_call_of(_io_)(conn.look)  #671 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(consumeInput)  #654 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(consumeInput)  #666 (line in Coconut source)
 
 
-@_coconut_tco  #662 (line in Coconut source)
-def notifies(conn: Connection) -> IO[Maybe[Notify]]:  #662 (line in Coconut source)
+@_coconut_tco  #674 (line in Coconut source)
+def notifies(conn: Connection) -> IO[Maybe[Notify]]:  #674 (line in Coconut source)
     """
     notifies :: Connection -> IO (Maybe Notify)
     -- the next notification of those that arrived
-    """  #666 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: Just(conn.notifications.popleft()) if conn.notifications else nothing)  #667 (line in Coconut source)
+    """  #678 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: Just(conn.notifications.popleft()) if conn.notifications else nothing)  #679 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(notifies)  #662 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(notifies)  #674 (line in Coconut source)
 
 
-@_coconut_tco  #670 (line in Coconut source)
-def waitForInput(conn: Connection) -> IO[Unit]:  #670 (line in Coconut source)
+@_coconut_tco  #682 (line in Coconut source)
+def waitForInput(conn: Connection) -> IO[Unit]:  #682 (line in Coconut source)
     """
     -- waits until the server sends something that wasn't asked for
-    """  #673 (line in Coconut source)
-    return _coconut_tail_call_of(_io_)(conn.wait)  #674 (line in Coconut source)
+    """  #685 (line in Coconut source)
+    return _coconut_tail_call_of(_io_)(conn.wait)  #686 (line in Coconut source)
 
 
 # Large objects:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitForInput)  #670 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitForInput)  #682 (line in Coconut source)
 
 
-@deriving(Enum)  #680 (line in Coconut source)
-@_coconut.class_named(_coconut_py_str('SeekMode'))  #681 (line in Coconut source)
-class _coconut_union_SeekMode(_coconut.union_base):  #681 (line in Coconut source)
+@deriving(Enum)  #692 (line in Coconut source)
+@_coconut.class_named(_coconut_py_str('SeekMode'))  #693 (line in Coconut source)
+class _coconut_union_SeekMode(_coconut.union_base):  #693 (line in Coconut source)
     """
     data SeekMode = AbsoluteSeek | RelativeSeek | SeekFromEnd
-    """  #684 (line in Coconut source)
-    __slots__ = ()  #681 (line in Coconut source)
-    if TYPE_CHECKING:  #681 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[AbsoluteSeek], _coconut.typing.Type[RelativeSeek], _coconut.typing.Type[SeekFromEnd]], ...]]'  #681 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_SeekMode]]'  #681 (line in Coconut source)
-    else:  #681 (line in Coconut source)
-        _coconut_union_variants = ('AbsoluteSeek', 'RelativeSeek', 'SeekFromEnd')  #681 (line in Coconut source)
-class AbsoluteSeek(_coconut_union_SeekMode, _coconut.collections.namedtuple("AbsoluteSeek", ()), _coconut.union_variant):  #685 (line in Coconut source)
-    __slots__ = ()  #685 (line in Coconut source)
-    _coconut_is_data = True  #685 (line in Coconut source)
-    __match_args__ = ()  #685 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #685 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #685 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #685 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #685 (line in Coconut source)
-    def __eq__(self, other):  #685 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #685 (line in Coconut source)
-    def __hash__(self):  #685 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #685 (line in Coconut source)
-    if not TYPE_CHECKING:  #685 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #685 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #685 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #685 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #685 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #685 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #685 (line in Coconut source)
+    """  #696 (line in Coconut source)
+    __slots__ = ()  #693 (line in Coconut source)
+    if TYPE_CHECKING:  #693 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[AbsoluteSeek], _coconut.typing.Type[RelativeSeek], _coconut.typing.Type[SeekFromEnd]], ...]]'  #693 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_SeekMode]]'  #693 (line in Coconut source)
+    else:  #693 (line in Coconut source)
+        _coconut_union_variants = ('AbsoluteSeek', 'RelativeSeek', 'SeekFromEnd')  #693 (line in Coconut source)
+class AbsoluteSeek(_coconut_union_SeekMode, _coconut.collections.namedtuple("AbsoluteSeek", ()), _coconut.union_variant):  #697 (line in Coconut source)
+    __slots__ = ()  #697 (line in Coconut source)
+    _coconut_is_data = True  #697 (line in Coconut source)
+    __match_args__ = ()  #697 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #697 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #697 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #697 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #697 (line in Coconut source)
+    def __eq__(self, other):  #697 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #697 (line in Coconut source)
+    def __hash__(self):  #697 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #697 (line in Coconut source)
+    if not TYPE_CHECKING:  #697 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #697 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #697 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #697 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #697 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #697 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #697 (line in Coconut source)
 
-class RelativeSeek(_coconut_union_SeekMode, _coconut.collections.namedtuple("RelativeSeek", ()), _coconut.union_variant):  #686 (line in Coconut source)
-    __slots__ = ()  #686 (line in Coconut source)
-    _coconut_is_data = True  #686 (line in Coconut source)
-    __match_args__ = ()  #686 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #686 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #686 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #686 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #686 (line in Coconut source)
-    def __eq__(self, other):  #686 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #686 (line in Coconut source)
-    def __hash__(self):  #686 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #686 (line in Coconut source)
-    if not TYPE_CHECKING:  #686 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #686 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #686 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #686 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #686 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #686 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #686 (line in Coconut source)
+class RelativeSeek(_coconut_union_SeekMode, _coconut.collections.namedtuple("RelativeSeek", ()), _coconut.union_variant):  #698 (line in Coconut source)
+    __slots__ = ()  #698 (line in Coconut source)
+    _coconut_is_data = True  #698 (line in Coconut source)
+    __match_args__ = ()  #698 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #698 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #698 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #698 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #698 (line in Coconut source)
+    def __eq__(self, other):  #698 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #698 (line in Coconut source)
+    def __hash__(self):  #698 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #698 (line in Coconut source)
+    if not TYPE_CHECKING:  #698 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #698 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #698 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #698 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #698 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #698 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #698 (line in Coconut source)
 
-class SeekFromEnd(_coconut_union_SeekMode, _coconut.collections.namedtuple("SeekFromEnd", ()), _coconut.union_variant):  #687 (line in Coconut source)
-    __slots__ = ()  #687 (line in Coconut source)
-    _coconut_is_data = True  #687 (line in Coconut source)
-    __match_args__ = ()  #687 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #687 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #687 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #687 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #687 (line in Coconut source)
-    def __eq__(self, other):  #687 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #687 (line in Coconut source)
-    def __hash__(self):  #687 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #687 (line in Coconut source)
-    if not TYPE_CHECKING:  #687 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #687 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #687 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #687 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #687 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #687 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #687 (line in Coconut source)
+class SeekFromEnd(_coconut_union_SeekMode, _coconut.collections.namedtuple("SeekFromEnd", ()), _coconut.union_variant):  #699 (line in Coconut source)
+    __slots__ = ()  #699 (line in Coconut source)
+    _coconut_is_data = True  #699 (line in Coconut source)
+    __match_args__ = ()  #699 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #699 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #699 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #699 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #699 (line in Coconut source)
+    def __eq__(self, other):  #699 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #699 (line in Coconut source)
+    def __hash__(self):  #699 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #699 (line in Coconut source)
+    if not TYPE_CHECKING:  #699 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #699 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #699 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #699 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #699 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #699 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #699 (line in Coconut source)
 
 
 
-if TYPE_CHECKING:  #681 (line in Coconut source)
-    SeekMode = AbsoluteSeek | RelativeSeek | SeekFromEnd  #681 (line in Coconut source)
-else:  #681 (line in Coconut source)
-    _coconut_union_SeekMode.__union_variants__ = (AbsoluteSeek, RelativeSeek, SeekFromEnd)  #681 (line in Coconut source)
-    _coconut_union_SeekMode.__union__ = _coconut_union_SeekMode  #681 (line in Coconut source)
-    SeekMode = _coconut_union_SeekMode  #681 (line in Coconut source)
+if TYPE_CHECKING:  #693 (line in Coconut source)
+    SeekMode = AbsoluteSeek | RelativeSeek | SeekFromEnd  #693 (line in Coconut source)
+else:  #693 (line in Coconut source)
+    _coconut_union_SeekMode.__union_variants__ = (AbsoluteSeek, RelativeSeek, SeekFromEnd)  #693 (line in Coconut source)
+    _coconut_union_SeekMode.__union__ = _coconut_union_SeekMode  #693 (line in Coconut source)
+    SeekMode = _coconut_union_SeekMode  #693 (line in Coconut source)
 
-@do  #690 (line in Coconut source)
-async def _call(conn: Connection, function: str, *args: _coconut.typing.Union[int, bytes]) -> IO[T.Any]:  #691 (line in Coconut source)
-    """What one of the server's functions results in, given ints or bytes."""  #692 (line in Coconut source)
-    places = ", ".join(  #693 (line in Coconut source)
-        (f"${i}::{'bytea' if (isinstance)(arg, bytes) else 'int8'}{_CASTS.get((function, i), '')}"  #694 (line in Coconut source)
-        for i, arg in enumerate(args, 1)))  #695 (line in Coconut source)
-    params = [  #697 (line in Coconut source)
-        Just(  #698 (line in Coconut source)
-            (Oid(17), arg, Binary())  #699 (line in Coconut source)
-            if (isinstance)(arg, bytes)  #700 (line in Coconut source)
-            else (Oid(20), str(arg).encode(), Text()))  #701 (line in Coconut source)
-        for arg in args]  #703 (line in Coconut source)
-    result = await execParams(conn, f"SELECT {function}({places})", params, Binary())  #705 (line in Coconut source)
-    if result.failed:  #706 (line in Coconut source)
-        return throwIO(LibPQError(shown_error(result.diagnostics), result.diagnostics))  #707 (line in Coconut source)
-    value = (b"" if (__coconut_none_coalesce_3__ := result.rows[0][0]) is None else __coconut_none_coalesce_3__)  #708 (line in Coconut source)
-    return pure(  #709 (line in Coconut source)
-        value if function == "loread" else int.from_bytes(value, "big", signed=True))  #710 (line in Coconut source)
+@do  #702 (line in Coconut source)
+async def _call(conn: Connection, function: str, *args: _coconut.typing.Union[int, bytes]) -> IO[T.Any]:  #703 (line in Coconut source)
+    """What one of the server's functions results in, given ints or bytes."""  #704 (line in Coconut source)
+    places = ", ".join(  #705 (line in Coconut source)
+        (f"${i}::{'bytea' if (isinstance)(arg, bytes) else 'int8'}{_CASTS.get((function, i), '')}"  #706 (line in Coconut source)
+        for i, arg in enumerate(args, 1)))  #707 (line in Coconut source)
+    params = [  #709 (line in Coconut source)
+        Just(  #710 (line in Coconut source)
+            (Oid(17), arg, Binary())  #711 (line in Coconut source)
+            if (isinstance)(arg, bytes)  #712 (line in Coconut source)
+            else (Oid(20), str(arg).encode(), Text()))  #713 (line in Coconut source)
+        for arg in args]  #715 (line in Coconut source)
+    result = await execParams(conn, f"SELECT {function}({places})", params, Binary())  #717 (line in Coconut source)
+    if result.failed:  #718 (line in Coconut source)
+        return throwIO(LibPQError(shown_error(result.diagnostics), result.diagnostics))  #719 (line in Coconut source)
+    value = (b"" if (__coconut_none_coalesce_3__ := result.rows[0][0]) is None else __coconut_none_coalesce_3__)  #720 (line in Coconut source)
+    return pure(  #721 (line in Coconut source)
+        value if function == "loread" else int.from_bytes(value, "big", signed=True))  #722 (line in Coconut source)
 
 
 #: parameters that aren't int8 or bytea
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_call)  #690 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_call)  #702 (line in Coconut source)
 
 
-_CASTS = {**{  #715 (line in Coconut source)
-        (function, 1): "::oid" for function in ("lo_create", "lo_open", "lo_unlink")}, **{  #717 (line in Coconut source)
-        (function, 1): "::int4"  #720 (line in Coconut source)
-        for function in (  #721 (line in Coconut source)
-            "lo_creat",  #722 (line in Coconut source)
-            "loread",  #723 (line in Coconut source)
-            "lowrite",  #724 (line in Coconut source)
-            "lo_lseek64",  #725 (line in Coconut source)
-            "lo_tell64",  #726 (line in Coconut source)
-            "lo_truncate64",  #727 (line in Coconut source)
-            "lo_close")},  #728 (line in Coconut source)
-    ("lo_open", 2): "::int4",  #731 (line in Coconut source)
-    ("loread", 2): "::int4",  #732 (line in Coconut source)
-    ("lo_lseek64", 3): "::int4"}  #733 (line in Coconut source)
+_CASTS = {**{  #727 (line in Coconut source)
+        (function, 1): "::oid" for function in ("lo_create", "lo_open", "lo_unlink")}, **{  #729 (line in Coconut source)
+        (function, 1): "::int4"  #732 (line in Coconut source)
+        for function in (  #733 (line in Coconut source)
+            "lo_creat",  #734 (line in Coconut source)
+            "loread",  #735 (line in Coconut source)
+            "lowrite",  #736 (line in Coconut source)
+            "lo_lseek64",  #737 (line in Coconut source)
+            "lo_tell64",  #738 (line in Coconut source)
+            "lo_truncate64",  #739 (line in Coconut source)
+            "lo_close")},  #740 (line in Coconut source)
+    ("lo_open", 2): "::int4",  #743 (line in Coconut source)
+    ("loread", 2): "::int4",  #744 (line in Coconut source)
+    ("lo_lseek64", 3): "::int4"}  #745 (line in Coconut source)
 
-_READ, _WRITE = 0x40000, 0x20000  #736 (line in Coconut source)
+_READ, _WRITE = 0x40000, 0x20000  #748 (line in Coconut source)
 
 
-@_coconut_tco  #739 (line in Coconut source)
-def loCreat(conn: Connection) -> IO[Oid]:  #739 (line in Coconut source)
+@_coconut_tco  #751 (line in Coconut source)
+def loCreat(conn: Connection) -> IO[Oid]:  #751 (line in Coconut source)
     """
     loCreat :: Connection -> IO (Maybe Oid)
     -- a new large object: bytes in the database that can be read and written in
     --  parts, in a transaction
-    """  #744 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(Oid, _call(conn, "lo_creat", _READ | _WRITE))  #745 (line in Coconut source)
+    """  #756 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(Oid, _call(conn, "lo_creat", _READ | _WRITE))  #757 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(loCreat)  #739 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(loCreat)  #751 (line in Coconut source)
 
 
-@_coconut_tco  #748 (line in Coconut source)
-def loCreate(conn: Connection, oid: Oid) -> IO[Oid]:  #748 (line in Coconut source)
+@_coconut_tco  #760 (line in Coconut source)
+def loCreate(conn: Connection, oid: Oid) -> IO[Oid]:  #760 (line in Coconut source)
     """
     loCreate :: Connection -> Oid -> IO (Maybe Oid)
-    """  #751 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(Oid, _call(conn, "lo_create", oid.unwrap()))  #752 (line in Coconut source)
+    """  #763 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(Oid, _call(conn, "lo_create", oid.unwrap()))  #764 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(loCreate)  #748 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(loCreate)  #760 (line in Coconut source)
 
 
-@_coconut_tco  #755 (line in Coconut source)
-def loOpen(conn: Connection, oid: Oid, mode: IOMode) -> IO[int]:  #755 (line in Coconut source)
+@_coconut_tco  #767 (line in Coconut source)
+def loOpen(conn: Connection, oid: Oid, mode: IOMode) -> IO[int]:  #767 (line in Coconut source)
     """
     loOpen :: Connection -> Oid -> IOMode -> IO (Maybe LoFd)
     -- until the end of the transaction, or loClose
-    """  #759 (line in Coconut source)
-    _coconut_where_flags_0 = _READ if mode == ReadMode() else _READ | _WRITE  #763 (line in Coconut source)
+    """  #771 (line in Coconut source)
+    _coconut_where_flags_0 = _READ if mode == ReadMode() else _READ | _WRITE  #777 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((bind))(_call(conn, "lo_open", oid.unwrap(), _coconut_where_flags_0), (lambda fd: (  #760 (line in Coconut source)
-        pure(fd) if mode != AppendMode() else (fmap)(const(fd), loSeek(conn, fd, SeekFromEnd(), 0)))))  #761 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(_call(conn, "lo_open", oid.unwrap(), _coconut_where_flags_0), (lambda fd: (  #772 (line in Coconut source)
+        pure(fd)  #773 (line in Coconut source)
+        if mode != AppendMode()  #774 (line in Coconut source)
+        else (fmap)(const(fd), loSeek(conn, fd, SeekFromEnd(), 0)))))  #775 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(loOpen)  #755 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(loOpen)  #767 (line in Coconut source)
 
 
-@_coconut_tco  #766 (line in Coconut source)
-def loWrite(conn: Connection, fd: int, data: bytes) -> IO[int]:  #766 (line in Coconut source)
+@_coconut_tco  #780 (line in Coconut source)
+def loWrite(conn: Connection, fd: int, data: bytes) -> IO[int]:  #780 (line in Coconut source)
     """
     loWrite :: Connection -> LoFd -> ByteString -> IO (Maybe Int)
-    """  #769 (line in Coconut source)
-    return _coconut_tail_call_of(_call)(conn, "lowrite", fd, data)  #770 (line in Coconut source)
+    """  #783 (line in Coconut source)
+    return _coconut_tail_call_of(_call)(conn, "lowrite", fd, data)  #784 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(loWrite)  #766 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(loWrite)  #780 (line in Coconut source)
 
 
-@_coconut_tco  #773 (line in Coconut source)
-def loRead(conn: Connection, fd: int, size: int) -> IO[bytes]:  #773 (line in Coconut source)
+@_coconut_tco  #787 (line in Coconut source)
+def loRead(conn: Connection, fd: int, size: int) -> IO[bytes]:  #787 (line in Coconut source)
     """
     loRead :: Connection -> LoFd -> Int -> IO (Maybe ByteString)
     -- at most so many bytes; b"" is the end
-    """  #777 (line in Coconut source)
-    return _coconut_tail_call_of(_call)(conn, "loread", fd, size)  #778 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(loRead)  #773 (line in Coconut source)
-
-
-@_coconut_tco  #781 (line in Coconut source)
-def loSeek(conn: Connection, fd: int, mode: SeekMode, offset: int) -> IO[int]:  #781 (line in Coconut source)
-    """
-    loSeek :: Connection -> LoFd -> SeekMode -> Int -> IO (Maybe Int)
-    """  #784 (line in Coconut source)
-    return _coconut_tail_call_of(_call)(conn, "lo_lseek64", fd, offset, fromEnum(mode))  #785 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(loSeek)  #781 (line in Coconut source)
-
-
-@_coconut_tco  #788 (line in Coconut source)
-def loTell(conn: Connection, fd: int) -> IO[int]:  #788 (line in Coconut source)
-    """
-    loTell :: Connection -> LoFd -> IO (Maybe Int)
     """  #791 (line in Coconut source)
-    return _coconut_tail_call_of(_call)(conn, "lo_tell64", fd)  #792 (line in Coconut source)
+    return _coconut_tail_call_of(_call)(conn, "loread", fd, size)  #792 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(loTell)  #788 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(loRead)  #787 (line in Coconut source)
 
 
 @_coconut_tco  #795 (line in Coconut source)
-def loTruncate(conn: Connection, fd: int, size: int) -> IO[Unit]:  #795 (line in Coconut source)
+def loSeek(conn: Connection, fd: int, mode: SeekMode, offset: int) -> IO[int]:  #795 (line in Coconut source)
     """
-    loTruncate :: Connection -> LoFd -> Int -> IO (Maybe ())
+    loSeek :: Connection -> LoFd -> SeekMode -> Int -> IO (Maybe Int)
     """  #798 (line in Coconut source)
-    return _coconut_tail_call_of(void)(_call(conn, "lo_truncate64", fd, size))  #799 (line in Coconut source)
+    return _coconut_tail_call_of(_call)(conn, "lo_lseek64", fd, offset, fromEnum(mode))  #799 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(loTruncate)  #795 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(loSeek)  #795 (line in Coconut source)
 
 
 @_coconut_tco  #802 (line in Coconut source)
-def loClose(conn: Connection, fd: int) -> IO[Unit]:  #802 (line in Coconut source)
+def loTell(conn: Connection, fd: int) -> IO[int]:  #802 (line in Coconut source)
     """
-    loClose :: Connection -> LoFd -> IO (Maybe ())
+    loTell :: Connection -> LoFd -> IO (Maybe Int)
     """  #805 (line in Coconut source)
-    return _coconut_tail_call_of(void)(_call(conn, "lo_close", fd))  #806 (line in Coconut source)
+    return _coconut_tail_call_of(_call)(conn, "lo_tell64", fd)  #806 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(loClose)  #802 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(loTell)  #802 (line in Coconut source)
 
 
 @_coconut_tco  #809 (line in Coconut source)
-def loUnlink(conn: Connection, oid: Oid) -> IO[Unit]:  #809 (line in Coconut source)
+def loTruncate(conn: Connection, fd: int, size: int) -> IO[Unit]:  #809 (line in Coconut source)
+    """
+    loTruncate :: Connection -> LoFd -> Int -> IO (Maybe ())
+    """  #812 (line in Coconut source)
+    return _coconut_tail_call_of(void)(_call(conn, "lo_truncate64", fd, size))  #813 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(loTruncate)  #809 (line in Coconut source)
+
+
+@_coconut_tco  #816 (line in Coconut source)
+def loClose(conn: Connection, fd: int) -> IO[Unit]:  #816 (line in Coconut source)
+    """
+    loClose :: Connection -> LoFd -> IO (Maybe ())
+    """  #819 (line in Coconut source)
+    return _coconut_tail_call_of(void)(_call(conn, "lo_close", fd))  #820 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(loClose)  #816 (line in Coconut source)
+
+
+@_coconut_tco  #823 (line in Coconut source)
+def loUnlink(conn: Connection, oid: Oid) -> IO[Unit]:  #823 (line in Coconut source)
     """
     loUnlink :: Connection -> Oid -> IO (Maybe ())
     -- deletes a large object
-    """  #813 (line in Coconut source)
-    return _coconut_tail_call_of(void)(_call(conn, "lo_unlink", oid.unwrap()))  #814 (line in Coconut source)
+    """  #827 (line in Coconut source)
+    return _coconut_tail_call_of(void)(_call(conn, "lo_unlink", oid.unwrap()))  #828 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(loUnlink)  #809 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(loUnlink)  #823 (line in Coconut source)
 
 
-__all__ = [  #817 (line in Coconut source)
-    "Oid",  #818 (line in Coconut source)
-    "ExecStatus",  #819 (line in Coconut source)
-    "EmptyQuery",  #820 (line in Coconut source)
-    "CommandOk",  #821 (line in Coconut source)
-    "TuplesOk",  #822 (line in Coconut source)
-    "CopyOut",  #823 (line in Coconut source)
-    "CopyIn",  #824 (line in Coconut source)
-    "CopyBoth",  #825 (line in Coconut source)
-    "BadResponse",  #826 (line in Coconut source)
-    "NonfatalError",  #827 (line in Coconut source)
-    "FatalError",  #828 (line in Coconut source)
-    "SingleTuple",  #829 (line in Coconut source)
-    "ConnStatus",  #830 (line in Coconut source)
-    "ConnectionOk",  #831 (line in Coconut source)
-    "ConnectionBad",  #832 (line in Coconut source)
-    "TransactionStatus",  #833 (line in Coconut source)
-    "TransIdle",  #834 (line in Coconut source)
-    "TransActive",  #835 (line in Coconut source)
-    "TransInTrans",  #836 (line in Coconut source)
-    "TransInError",  #837 (line in Coconut source)
-    "TransUnknown",  #838 (line in Coconut source)
-    "Format",  #839 (line in Coconut source)
-    "Text",  #840 (line in Coconut source)
-    "Binary",  #841 (line in Coconut source)
-    "DiagField",  #842 (line in Coconut source)
-    "DiagSeverity",  #843 (line in Coconut source)
-    "DiagSqlstate",  #844 (line in Coconut source)
-    "DiagMessagePrimary",  #845 (line in Coconut source)
-    "DiagMessageDetail",  #846 (line in Coconut source)
-    "DiagMessageHint",  #847 (line in Coconut source)
-    "DiagStatementPosition",  #848 (line in Coconut source)
-    "DiagInternalPosition",  #849 (line in Coconut source)
-    "DiagInternalQuery",  #850 (line in Coconut source)
-    "DiagContext",  #851 (line in Coconut source)
-    "DiagSchemaName",  #852 (line in Coconut source)
-    "DiagTableName",  #853 (line in Coconut source)
-    "DiagColumnName",  #854 (line in Coconut source)
-    "DiagDatatypeName",  #855 (line in Coconut source)
-    "DiagConstraintName",  #856 (line in Coconut source)
-    "DiagSourceFile",  #857 (line in Coconut source)
-    "DiagSourceLine",  #858 (line in Coconut source)
-    "DiagSourceFunction",  #859 (line in Coconut source)
-    "Diagnostics",  #860 (line in Coconut source)
-    "Result",  #861 (line in Coconut source)
-    "Notify",  #862 (line in Coconut source)
-    "CopyOutResult",  #863 (line in Coconut source)
-    "CopyOutRow",  #864 (line in Coconut source)
-    "CopyOutDone",  #865 (line in Coconut source)
-    "AuthenticationError",  #866 (line in Coconut source)
-    "ConninfoError",  #867 (line in Coconut source)
-    "Connection",  #868 (line in Coconut source)
-    "LibPQError",  #869 (line in Coconut source)
-    "connectdb",  #870 (line in Coconut source)
-    "finish",  #871 (line in Coconut source)
-    "reset",  #872 (line in Coconut source)
-    "status",  #873 (line in Coconut source)
-    "db",  #874 (line in Coconut source)
-    "user",  #875 (line in Coconut source)
-    "pass_",  #876 (line in Coconut source)
-    "host",  #877 (line in Coconut source)
-    "port",  #878 (line in Coconut source)
-    "options",  #879 (line in Coconut source)
-    "protocolVersion",  #880 (line in Coconut source)
-    "isConnected",  #881 (line in Coconut source)
-    "errorMessage",  #882 (line in Coconut source)
-    "transactionStatus",  #883 (line in Coconut source)
-    "parameterStatus",  #884 (line in Coconut source)
-    "serverVersion",  #885 (line in Coconut source)
-    "backendPID",  #886 (line in Coconut source)
-    "cancel",  #887 (line in Coconut source)
-    "setNoticeReceiver",  #888 (line in Coconut source)
-    "getNotice",  #889 (line in Coconut source)
-    "exec_",  #890 (line in Coconut source)
-    "Param",  #891 (line in Coconut source)
-    "execParams",  #892 (line in Coconut source)
-    "prepare",  #893 (line in Coconut source)
-    "execPrepared",  #894 (line in Coconut source)
-    "describePrepared",  #895 (line in Coconut source)
-    "resultStatus",  #896 (line in Coconut source)
-    "resultErrorMessage",  #897 (line in Coconut source)
-    "resultErrorField",  #898 (line in Coconut source)
-    "ntuples",  #899 (line in Coconut source)
-    "nfields",  #900 (line in Coconut source)
-    "fname",  #901 (line in Coconut source)
-    "fnumber",  #902 (line in Coconut source)
-    "ftable",  #903 (line in Coconut source)
-    "ftablecol",  #904 (line in Coconut source)
-    "fformat",  #905 (line in Coconut source)
-    "ftype",  #906 (line in Coconut source)
-    "fmod",  #907 (line in Coconut source)
-    "fsize",  #908 (line in Coconut source)
-    "getvalue",  #909 (line in Coconut source)
-    "getisnull",  #910 (line in Coconut source)
-    "getlength",  #911 (line in Coconut source)
-    "nparams",  #912 (line in Coconut source)
-    "paramtype",  #913 (line in Coconut source)
-    "cmdStatus",  #914 (line in Coconut source)
-    "cmdTuples",  #915 (line in Coconut source)
-    "escapeStringConn",  #916 (line in Coconut source)
-    "escapeByteaConn",  #917 (line in Coconut source)
-    "escapeIdentifier",  #918 (line in Coconut source)
-    "unescapeBytea",  #919 (line in Coconut source)
-    "putCopyData",  #920 (line in Coconut source)
-    "putCopyEnd",  #921 (line in Coconut source)
-    "getCopyData",  #922 (line in Coconut source)
-    "getResult",  #923 (line in Coconut source)
-    "consumeInput",  #924 (line in Coconut source)
-    "notifies",  #925 (line in Coconut source)
-    "waitForInput",  #926 (line in Coconut source)
-    "SeekMode",  #927 (line in Coconut source)
-    "AbsoluteSeek",  #928 (line in Coconut source)
-    "RelativeSeek",  #929 (line in Coconut source)
-    "SeekFromEnd",  #930 (line in Coconut source)
-    "loCreat",  #931 (line in Coconut source)
-    "loCreate",  #932 (line in Coconut source)
-    "loOpen",  #933 (line in Coconut source)
-    "loWrite",  #934 (line in Coconut source)
-    "loRead",  #935 (line in Coconut source)
-    "loSeek",  #936 (line in Coconut source)
-    "loTell",  #937 (line in Coconut source)
-    "loTruncate",  #938 (line in Coconut source)
-    "loClose",  #939 (line in Coconut source)
-    "loUnlink"]  #940 (line in Coconut source)
+__all__ = [  #831 (line in Coconut source)
+    "Oid",  #832 (line in Coconut source)
+    "ExecStatus",  #833 (line in Coconut source)
+    "EmptyQuery",  #834 (line in Coconut source)
+    "CommandOk",  #835 (line in Coconut source)
+    "TuplesOk",  #836 (line in Coconut source)
+    "CopyOut",  #837 (line in Coconut source)
+    "CopyIn",  #838 (line in Coconut source)
+    "CopyBoth",  #839 (line in Coconut source)
+    "BadResponse",  #840 (line in Coconut source)
+    "NonfatalError",  #841 (line in Coconut source)
+    "FatalError",  #842 (line in Coconut source)
+    "SingleTuple",  #843 (line in Coconut source)
+    "ConnStatus",  #844 (line in Coconut source)
+    "ConnectionOk",  #845 (line in Coconut source)
+    "ConnectionBad",  #846 (line in Coconut source)
+    "TransactionStatus",  #847 (line in Coconut source)
+    "TransIdle",  #848 (line in Coconut source)
+    "TransActive",  #849 (line in Coconut source)
+    "TransInTrans",  #850 (line in Coconut source)
+    "TransInError",  #851 (line in Coconut source)
+    "TransUnknown",  #852 (line in Coconut source)
+    "Format",  #853 (line in Coconut source)
+    "Text",  #854 (line in Coconut source)
+    "Binary",  #855 (line in Coconut source)
+    "DiagField",  #856 (line in Coconut source)
+    "DiagSeverity",  #857 (line in Coconut source)
+    "DiagSqlstate",  #858 (line in Coconut source)
+    "DiagMessagePrimary",  #859 (line in Coconut source)
+    "DiagMessageDetail",  #860 (line in Coconut source)
+    "DiagMessageHint",  #861 (line in Coconut source)
+    "DiagStatementPosition",  #862 (line in Coconut source)
+    "DiagInternalPosition",  #863 (line in Coconut source)
+    "DiagInternalQuery",  #864 (line in Coconut source)
+    "DiagContext",  #865 (line in Coconut source)
+    "DiagSchemaName",  #866 (line in Coconut source)
+    "DiagTableName",  #867 (line in Coconut source)
+    "DiagColumnName",  #868 (line in Coconut source)
+    "DiagDatatypeName",  #869 (line in Coconut source)
+    "DiagConstraintName",  #870 (line in Coconut source)
+    "DiagSourceFile",  #871 (line in Coconut source)
+    "DiagSourceLine",  #872 (line in Coconut source)
+    "DiagSourceFunction",  #873 (line in Coconut source)
+    "Diagnostics",  #874 (line in Coconut source)
+    "Result",  #875 (line in Coconut source)
+    "Notify",  #876 (line in Coconut source)
+    "CopyOutResult",  #877 (line in Coconut source)
+    "CopyOutRow",  #878 (line in Coconut source)
+    "CopyOutDone",  #879 (line in Coconut source)
+    "AuthenticationError",  #880 (line in Coconut source)
+    "ConninfoError",  #881 (line in Coconut source)
+    "Connection",  #882 (line in Coconut source)
+    "LibPQError",  #883 (line in Coconut source)
+    "connectdb",  #884 (line in Coconut source)
+    "finish",  #885 (line in Coconut source)
+    "reset",  #886 (line in Coconut source)
+    "status",  #887 (line in Coconut source)
+    "db",  #888 (line in Coconut source)
+    "user",  #889 (line in Coconut source)
+    "pass_",  #890 (line in Coconut source)
+    "host",  #891 (line in Coconut source)
+    "port",  #892 (line in Coconut source)
+    "options",  #893 (line in Coconut source)
+    "protocolVersion",  #894 (line in Coconut source)
+    "isConnected",  #895 (line in Coconut source)
+    "errorMessage",  #896 (line in Coconut source)
+    "transactionStatus",  #897 (line in Coconut source)
+    "parameterStatus",  #898 (line in Coconut source)
+    "serverVersion",  #899 (line in Coconut source)
+    "backendPID",  #900 (line in Coconut source)
+    "cancel",  #901 (line in Coconut source)
+    "setNoticeReceiver",  #902 (line in Coconut source)
+    "getNotice",  #903 (line in Coconut source)
+    "exec_",  #904 (line in Coconut source)
+    "Param",  #905 (line in Coconut source)
+    "execParams",  #906 (line in Coconut source)
+    "prepare",  #907 (line in Coconut source)
+    "execPrepared",  #908 (line in Coconut source)
+    "describePrepared",  #909 (line in Coconut source)
+    "resultStatus",  #910 (line in Coconut source)
+    "resultErrorMessage",  #911 (line in Coconut source)
+    "resultErrorField",  #912 (line in Coconut source)
+    "ntuples",  #913 (line in Coconut source)
+    "nfields",  #914 (line in Coconut source)
+    "fname",  #915 (line in Coconut source)
+    "fnumber",  #916 (line in Coconut source)
+    "ftable",  #917 (line in Coconut source)
+    "ftablecol",  #918 (line in Coconut source)
+    "fformat",  #919 (line in Coconut source)
+    "ftype",  #920 (line in Coconut source)
+    "fmod",  #921 (line in Coconut source)
+    "fsize",  #922 (line in Coconut source)
+    "getvalue",  #923 (line in Coconut source)
+    "getisnull",  #924 (line in Coconut source)
+    "getlength",  #925 (line in Coconut source)
+    "nparams",  #926 (line in Coconut source)
+    "paramtype",  #927 (line in Coconut source)
+    "cmdStatus",  #928 (line in Coconut source)
+    "cmdTuples",  #929 (line in Coconut source)
+    "escapeStringConn",  #930 (line in Coconut source)
+    "escapeByteaConn",  #931 (line in Coconut source)
+    "escapeIdentifier",  #932 (line in Coconut source)
+    "unescapeBytea",  #933 (line in Coconut source)
+    "putCopyData",  #934 (line in Coconut source)
+    "putCopyEnd",  #935 (line in Coconut source)
+    "getCopyData",  #936 (line in Coconut source)
+    "getResult",  #937 (line in Coconut source)
+    "consumeInput",  #938 (line in Coconut source)
+    "notifies",  #939 (line in Coconut source)
+    "waitForInput",  #940 (line in Coconut source)
+    "SeekMode",  #941 (line in Coconut source)
+    "AbsoluteSeek",  #942 (line in Coconut source)
+    "RelativeSeek",  #943 (line in Coconut source)
+    "SeekFromEnd",  #944 (line in Coconut source)
+    "loCreat",  #945 (line in Coconut source)
+    "loCreate",  #946 (line in Coconut source)
+    "loOpen",  #947 (line in Coconut source)
+    "loWrite",  #948 (line in Coconut source)
+    "loRead",  #949 (line in Coconut source)
+    "loSeek",  #950 (line in Coconut source)
+    "loTell",  #951 (line in Coconut source)
+    "loTruncate",  #952 (line in Coconut source)
+    "loClose",  #953 (line in Coconut source)
+    "loUnlink"]  #954 (line in Coconut source)

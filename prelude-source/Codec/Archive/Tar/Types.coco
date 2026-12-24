@@ -469,7 +469,10 @@ def _with_end(done: () -> T.Any, failed: T.Any -> T.Any, entries: T.Any) -> T.An
 type Entries[E] = GenEntries[Entry, E]
 
 
-def unfoldEntries[S, X, E](func: S -> Either[E, Maybe[(X; S)]], x: S) -> GenEntries[X, E] =
+def unfoldEntries[S, X, E](
+    func: S -> Either[E, Maybe[(X; S)]],
+    x: S,
+) -> GenEntries[X, E] =
     """
     unfoldEntries :: (a -> Either e (Maybe (GenEntry content tarPath linkTarget, a))) -> a -> GenEntries content tarPath linkTarget e
     -- func is called again as each entry is needed
@@ -502,7 +505,11 @@ def _unwound(func: (T.Any, T.Any) -> T.Any, result: T.Any, seen: T.Any) -> T.Any
     return _unwound(func, func(entry, result), before)
 
 
-def foldlEntries[A, X, E](func: (A, X) -> A, x: A, entries: GenEntries[X, E]) -> Either[(E; A), A]:
+def foldlEntries[A, X, E](
+    func: (A, X) -> A,
+    x: A,
+    entries: GenEntries[X, E],
+) -> Either[(E; A), A]:
     """
     foldlEntries :: (a -> GenEntry content tarPath linkTarget -> a) -> a -> GenEntries content tarPath linkTarget e -> Either (e, a) a
     -- from the first entry to the last, with the error if there is one

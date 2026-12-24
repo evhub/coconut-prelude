@@ -309,9 +309,13 @@ data Star(runStar: T.Any -> T.Any) from Wrapper, Monadic[T.Any]:
 
     def __fmap__(self, g: T.Any -> T.Any) -> Star = Star(self.runStar ..> fmap$(g))
 
-    def __first__(self) -> Star = Star(def ((x, y)) => fmap(b => (b, y), self.runStar(x)))
+    def __first__(self) -> Star = Star(
+        def ((x, y)) => fmap(b => (b, y), self.runStar(x))
+    )
 
-    def __second__(self) -> Star = Star(def ((x, y)) => fmap(b => (x, b), self.runStar(y)))
+    def __second__(self) -> Star = Star(
+        def ((x, y)) => fmap(b => (x, b), self.runStar(y))
+    )
 
     def __left__(self) -> Star = Star(
         e => either(self.runStar ..> fmap$(Left), Right ..> pure, e)
@@ -385,7 +389,9 @@ data Costar(runCostar: T.Any -> T.Any) from Wrapper, Monadic[T.Any]:
     )
 
     def __unfirst__(self) -> Costar =
-        Costar(xs => loop(def ((ys, rec)) => self.runCostar(fmap(y => (y, rec), ys)))(xs))
+        Costar(
+            xs => loop(def ((ys, rec)) => self.runCostar(fmap(y => (y, rec), ys)))(xs)
+        )
 
     def __unleft__(self) -> Costar = Costar(
         xs => _until_left(self.runCostar, fmap(Left, xs), pure)

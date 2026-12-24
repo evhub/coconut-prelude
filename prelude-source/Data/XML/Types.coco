@@ -48,7 +48,9 @@ data Name(
     def __ge__(self, other: T.Any) -> bool = _sort_key(self) >= _sort_key(toName(other))
 
 
-def _sort_key(name: Name) -> (str; str) = (maybe("", uri => "x" + uri, name.nameNamespace), name.nameLocalName)
+def _sort_key(name: Name) -> (str; str) = (
+    maybe("", uri => "x" + uri, name.nameNamespace), name.nameLocalName
+)
 
 
 case def toName:

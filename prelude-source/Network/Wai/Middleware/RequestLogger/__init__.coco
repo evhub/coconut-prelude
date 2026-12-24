@@ -358,7 +358,10 @@ case def _recorded:
     type(sent: IORef[bytes], res: Response) -> Response
     case(sent, ResponseBuilder(status, headers, builder)) =
         _recorded(sent, ResponseStream(status, headers, (write, _) => write(builder)))
-    case(sent, ResponseStream(status, headers, body)) = ResponseStream(status, headers, (write, flush) => body(
+    case(
+        sent,
+        ResponseStream(status, headers, body),
+    ) = ResponseStream(status, headers, (write, flush) => body(
         piece => modifyIORef(sent, (. + _as_bytes(piece))) `bind` ((_) => write(piece)),
         flush,
     ))

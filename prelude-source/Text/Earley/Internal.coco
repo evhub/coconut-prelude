@@ -101,7 +101,9 @@ case def _lines_of:
 def tableOf(p: T.Any) -> Table:
     """The rules of a grammar, whose first one is p itself."""
     start = asProd(p)
-    rules: T.List[(Prod; T.List[(T.List[Prod]; T.Tuple[_Op, ...])])] = [(start, [_flat(start)])]
+    rules: T.List[(Prod; T.List[(T.List[Prod]; T.Tuple[_Op, ...])])] = [
+        (start, [_flat(start)])
+    ]
     numbers: T.Dict[int, int] = {}
 
     def number(prod: Prod) -> int:
@@ -203,7 +205,11 @@ type _Got = T.Any  # a linked list of the results of a line's steps so far, the 
 
 union Results:
     """Results that are only worked out when they're needed, and then kept in found."""
-    data _Parts(parts: T.List[(_Line; _Got)], found: T.List[T.List[T.Any]], begun: T.List[bool])
+    data _Parts(
+        parts: T.List[(_Line; _Got)],
+        found: T.List[T.List[T.Any]],
+        begun: T.List[bool],
+    )
     data _Around(
         inner: Results,
         around: T.Any,
@@ -245,7 +251,9 @@ case def _results:
         x for line, got in reversed(parts) for x in _line_results(build, line, got)
     ]
     case(build, _Around(inner, around, _, _)) = reduce(
-        (def (xs, (line, got)) => _line_results(build, line, (xs, got))), _items(around), inner.found[0]
+        (def (xs, (line, got)) => _line_results(build, line, (xs, got))),
+        _items(around),
+        inner.found[0],
     )
 
 

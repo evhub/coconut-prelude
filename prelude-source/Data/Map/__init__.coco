@@ -90,7 +90,10 @@ def fromListWith(func: (V, V) -> V, items: (T.Any; V)$[]) -> T.Mapping[T.Any, V]
     )
 
 
-def fromListWithKey(func: (T.Any, V, V) -> V, items: (T.Any; V)$[]) -> T.Mapping[T.Any, V] =
+def fromListWithKey(
+    func: (T.Any, V, V) -> V,
+    items: (T.Any; V)$[],
+) -> T.Mapping[T.Any, V] =
     """
     fromListWithKey :: Ord k => (k -> a -> a -> a) -> [(k, a)] -> Map k a
     """
@@ -106,7 +109,10 @@ fromAscListWithKey = fromListWithKey
 fromDescListWithKey = fromListWithKey
 
 
-def fromListUpsert(func: (W, Maybe[V]) -> V, items: (T.Any; W)$[]) -> T.Mapping[T.Any, V] =
+def fromListUpsert(
+    func: (W, Maybe[V]) -> V,
+    items: (T.Any; W)$[],
+) -> T.Mapping[T.Any, V] =
     """
     fromListUpsert :: Ord k => (a -> Maybe b -> b) -> [(k, a)] -> Map k b
     -- upserts func$(x) at k for each (k, x), e.g. (_, n) => maybe(1, (.+1), n)
@@ -288,7 +294,12 @@ def alterF(func: Maybe[V] -> T.Any, k: T.Any, m: T.Mapping[T.Any, V]) -> T.Any =
     fmap(_set$(k, m), func(lookup(k, m)))
 
 
-def insertLookupWithKey(func: (T.Any, V, V) -> V, k: T.Any, v: V, m: T.Mapping[T.Any, V]) -> (Maybe[V]; T.Mapping[T.Any, V]) =
+def insertLookupWithKey(
+    func: (T.Any, V, V) -> V,
+    k: T.Any,
+    v: V,
+    m: T.Mapping[T.Any, V],
+) -> (Maybe[V]; T.Mapping[T.Any, V]) =
     """
     insertLookupWithKey :: Ord k => (k -> a -> a -> a) -> k -> a -> Map k a -> (Maybe a, Map k a)
     -- insertWithKey, also returning the old value
@@ -296,7 +307,11 @@ def insertLookupWithKey(func: (T.Any, V, V) -> V, k: T.Any, v: V, m: T.Mapping[T
     (lookup(k, m), insertWithKey(func, k, v, m))
 
 
-def updateLookupWithKey(func: (T.Any, V) -> Maybe[V], k: T.Any, m: T.Mapping[T.Any, V]) -> (Maybe[V]; T.Mapping[T.Any, V]) =
+def updateLookupWithKey(
+    func: (T.Any, V) -> Maybe[V],
+    k: T.Any,
+    m: T.Mapping[T.Any, V],
+) -> (Maybe[V]; T.Mapping[T.Any, V]) =
     """
     updateLookupWithKey :: Ord k => (k -> a -> Maybe a) -> k -> Map k a -> (Maybe a, Map k a)
     -- updateWithKey, also returning the new value if k was updated, or the
@@ -306,13 +321,23 @@ def updateLookupWithKey(func: (T.Any, V) -> Maybe[V], k: T.Any, m: T.Mapping[T.A
 
 
 case def _updated:
-    type(func: (T.Any, V) -> Maybe[V], k: T.Any, m: T.Mapping[T.Any, V], old: Maybe[V]) -> (Maybe[V]; T.Mapping[T.Any, V])
+    type(
+        func: (T.Any, V) -> Maybe[V],
+        k: T.Any,
+        m: T.Mapping[T.Any, V],
+        old: Maybe[V],
+    ) -> (Maybe[V]; T.Mapping[T.Any, V])
     case(func, k, m, Just(v)) = _after_update(k, m, v, func(k, v))
     case(_, _, m, Nothing()) = (nothing, m)
 
 
 case def _after_update:
-    type(k: T.Any, m: T.Mapping[T.Any, V], old: V, new: Maybe[V]) -> (Maybe[V]; T.Mapping[T.Any, V])
+    type(
+        k: T.Any,
+        m: T.Mapping[T.Any, V],
+        old: V,
+        new: Maybe[V],
+    ) -> (Maybe[V]; T.Mapping[T.Any, V])
     case(k, m, _, Just(v) as new) = (new, insert(k, v, m))
     case(k, m, old, Nothing()) = (Just(old), delete(k, m))
 
@@ -620,21 +645,34 @@ def traverseMaybeWithKey(func: (T.Any, V) -> T.Any, m: T.Mapping[T.Any, V]) -> T
 def _with_key(k: T.Any, d: T.Any, v: T.Any) -> T.Mapping[T.Any, T.Any] = d | {k: v}
 
 
-def mapAccum(func: (T.Any, V) -> (T.Any; W), acc: T.Any, m: T.Mapping[T.Any, V]) -> (T.Any; T.Mapping[T.Any, W]) =
+def mapAccum(
+    func: (T.Any, V) -> (T.Any; W),
+    acc: T.Any,
+    m: T.Mapping[T.Any, V],
+) -> (T.Any; T.Mapping[T.Any, W]) =
     """
     mapAccum :: (a -> b -> (a, c)) -> a -> Map k b -> (a, Map k c)
     """
     mapAccumWithKey((a, _, v) => func(a, v), acc, m)
 
 
-def mapAccumWithKey(func: (T.Any, T.Any, V) -> (T.Any; W), acc: T.Any, m: T.Mapping[T.Any, V]) -> (T.Any; T.Mapping[T.Any, W]) =
+def mapAccumWithKey(
+    func: (T.Any, T.Any, V) -> (T.Any; W),
+    acc: T.Any,
+    m: T.Mapping[T.Any, V],
+) -> (T.Any; T.Mapping[T.Any, W]) =
     """
     mapAccumWithKey :: (a -> k -> b -> (a, c)) -> a -> Map k b -> (a, Map k c)
     """
     _keys(m) |> reduce$(_accum_step$(func, m), ?, (acc, fd{}))
 
 
-def _accum_step(func: (T.Any, T.Any, V) -> (T.Any; W), m: T.Mapping[T.Any, V], state: (T.Any; T.Any), k: T.Any) -> (T.Any; T.Mapping[T.Any, W]) =
+def _accum_step(
+    func: (T.Any, T.Any, V) -> (T.Any; W),
+    m: T.Mapping[T.Any, V],
+    state: (T.Any; T.Any),
+    k: T.Any,
+) -> (T.Any; T.Mapping[T.Any, W]) =
     (new_a, d | {k: w}) where:
         a, d = state
         new_a, w = func(a, k, m[k])
@@ -657,14 +695,20 @@ def mapMaybeWithKey(
     fd{k: mw.x for k, v in m.items() for mw in (func(k, v),) if mw `isinstance` Just}
 
 
-def mapEither(func: V -> Either, m: T.Mapping[T.Any, V]) -> (T.Mapping[T.Any, T.Any]; T.Mapping[T.Any, T.Any]) =
+def mapEither(
+    func: V -> Either,
+    m: T.Mapping[T.Any, V],
+) -> (T.Mapping[T.Any, T.Any]; T.Mapping[T.Any, T.Any]) =
     """
     mapEither :: (a -> Either b c) -> Map k a -> (Map k b, Map k c)
     """
     mapEitherWithKey((_, v) => func(v), m)
 
 
-def mapEitherWithKey(func: (T.Any, V) -> Either, m: T.Mapping[T.Any, V]) -> (T.Mapping[T.Any, T.Any]; T.Mapping[T.Any, T.Any]) =
+def mapEitherWithKey(
+    func: (T.Any, V) -> Either,
+    m: T.Mapping[T.Any, V],
+) -> (T.Mapping[T.Any, T.Any]; T.Mapping[T.Any, T.Any]) =
     """
     mapEitherWithKey :: (k -> a -> Either b c) -> Map k a -> (Map k b, Map k c)
     """
@@ -823,21 +867,30 @@ def filterKeys(pred: T.Any -> bool, m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, 
     fd{k: v for k, v in m.items() if pred(k)}
 
 
-def partition(pred: V -> bool, m: T.Mapping[T.Any, V]) -> (T.Mapping[T.Any, V]; T.Mapping[T.Any, V]) =
+def partition(
+    pred: V -> bool,
+    m: T.Mapping[T.Any, V],
+) -> (T.Mapping[T.Any, V]; T.Mapping[T.Any, V]) =
     """
     partition :: (a -> Bool) -> Map k a -> (Map k a, Map k a)
     """
     (filter(pred, m), filter(v => not pred(v), m))
 
 
-def partitionWithKey(pred: (T.Any, V) -> bool, m: T.Mapping[T.Any, V]) -> (T.Mapping[T.Any, V]; T.Mapping[T.Any, V]) =
+def partitionWithKey(
+    pred: (T.Any, V) -> bool,
+    m: T.Mapping[T.Any, V],
+) -> (T.Mapping[T.Any, V]; T.Mapping[T.Any, V]) =
     """
     partitionWithKey :: (k -> a -> Bool) -> Map k a -> (Map k a, Map k a)
     """
     (filterWithKey(pred, m), filterWithKey((k, v) => not pred(k, v), m))
 
 
-def split(k: T.Any, m: T.Mapping[T.Any, V]) -> (T.Mapping[T.Any, V]; T.Mapping[T.Any, V]) =
+def split(
+    k: T.Any,
+    m: T.Mapping[T.Any, V],
+) -> (T.Mapping[T.Any, V]; T.Mapping[T.Any, V]) =
     """
     split :: Ord k => k -> Map k a -> (Map k a, Map k a)
     -- the keys smaller than k, and the keys larger than k
@@ -845,7 +898,10 @@ def split(k: T.Any, m: T.Mapping[T.Any, V]) -> (T.Mapping[T.Any, V]; T.Mapping[T
     (filterWithKey((key, _) => key < k, m), filterWithKey((key, _) => key > k, m))  # type: ignore
 
 
-def splitLookup(k: T.Any, m: T.Mapping[T.Any, V]) -> (T.Mapping[T.Any, V]; Maybe[V]; T.Mapping[T.Any, V]) =
+def splitLookup(
+    k: T.Any,
+    m: T.Mapping[T.Any, V],
+) -> (T.Mapping[T.Any, V]; Maybe[V]; T.Mapping[T.Any, V]) =
     """
     splitLookup :: Ord k => k -> Map k a -> (Map k a, Maybe a, Map k a)
     """
@@ -891,7 +947,10 @@ def drop(n: int, m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V] =
     frozendict(toList(m)[max(n, 0) :])
 
 
-def splitAt(n: int, m: T.Mapping[T.Any, V]) -> (T.Mapping[T.Any, V]; T.Mapping[T.Any, V]) =
+def splitAt(
+    n: int,
+    m: T.Mapping[T.Any, V],
+) -> (T.Mapping[T.Any, V]; T.Mapping[T.Any, V]) =
     """
     splitAt :: Int -> Map k a -> (Map k a, Map k a)
     """
@@ -1000,18 +1059,29 @@ def intersectionWithKey(
     fd{k: func(k, v, m2[k]) for k, v in m1.items() if k in m2}
 
 
-def mapAccumRWithKey(func: (T.Any, T.Any, V) -> (T.Any; W), acc: T.Any, m: T.Mapping[T.Any, V]) -> (T.Any; T.Mapping[T.Any, W]) =
+def mapAccumRWithKey(
+    func: (T.Any, T.Any, V) -> (T.Any; W),
+    acc: T.Any,
+    m: T.Mapping[T.Any, V],
+) -> (T.Any; T.Mapping[T.Any, W]) =
     """
     mapAccumRWithKey :: (a -> k -> b -> (a, c)) -> a -> Map k b -> (a, Map k c)
     -- mapAccumWithKey from the largest key down
     """
-    reversed(_keys(m)) |> reduce$(_accum_step$(func, m), ?, (acc, fd{})) |> def ((a, d)) => (a, _sorted_dict(d.items()))
+    (
+        reversed(_keys(m))
+        |> reduce$(_accum_step$(func, m), ?, (acc, fd{}))
+        |> def ((a, d)) => (a, _sorted_dict(d.items()))
+    )
 
 
 mapKeysMonotonic = mapKeys
 
 
-def mapAssocsMonotonic(func: (T.Any, V) -> (T.Any; W), m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, W] =
+def mapAssocsMonotonic(
+    func: (T.Any, V) -> (T.Any; W),
+    m: T.Mapping[T.Any, V],
+) -> T.Mapping[T.Any, W] =
     """
     mapAssocsMonotonic :: (k1 -> a1 -> (k2, a2)) -> Map k1 a1 -> Map k2 a2
     -- (func doesn't need to be monotonic here)
@@ -1070,7 +1140,10 @@ def valid(m: T.Mapping[T.Any, T.Any]) -> bool =
     list(m) == _keys(m)
 
 
-def spanAntitone(pred: T.Any -> bool, m: T.Mapping[T.Any, V]) -> (T.Mapping[T.Any, V]; T.Mapping[T.Any, V]) =
+def spanAntitone(
+    pred: T.Any -> bool,
+    m: T.Mapping[T.Any, V],
+) -> (T.Mapping[T.Any, V]; T.Mapping[T.Any, V]) =
     """
     spanAntitone :: (k -> Bool) -> Map k a -> (Map k a, Map k a)
     -- splits where pred (true for a prefix of the keys) becomes false

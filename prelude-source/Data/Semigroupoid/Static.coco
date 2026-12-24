@@ -23,7 +23,9 @@ data Static(runStatic: T.Any) from Monadic[T.Any], Wrapper:
         liftF2(((f, g) => f ..> g), self.runStatic, other.runStatic)
     )
 
-    def __first__(self) -> Static = Static(\fmap((f => (def ((x, z)) => (f(x), z))), self.runStatic))
+    def __first__(self) -> Static = Static(
+        \fmap((f => (def ((x, z)) => (f(x), z))), self.runStatic)
+    )
 
     def __fmap__(self, func: T.Any) -> Static = Static(
         \fmap((f => f ..> func), self.runStatic)

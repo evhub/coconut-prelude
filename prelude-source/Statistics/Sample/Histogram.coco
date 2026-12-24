@@ -16,7 +16,9 @@ def histogram(bins: int, xs: float[]) -> (Vector[float]; Vector[int]) =
     histogram :: (Vector v0 Double, Vector v1 Double, Num b, Vector v1 b) => Int -> v0 Double -> (v1 Double, v1 b)
     -- where each bin starts, and how many are in it
     """
-    (tuple(low + i * width for i in count()$[:bins]), histogram_(bins, low, high, xs)) where:
+    (
+        tuple(low + i * width for i in count()$[:bins]), histogram_(bins, low, high, xs)
+    ) where:
         low, high = \range(bins, xs)
         width = (high - low) / bins
 

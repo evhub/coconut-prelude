@@ -89,7 +89,10 @@ def pair(key: str, x: T.Any) -> (str; YamlBuilder) =
     (key, toYaml(x))
 
 
-def maybeNamedMappingComplex(anchor: Anchor, pairs: (YamlBuilder; YamlBuilder)[]) -> YamlBuilder =
+def maybeNamedMappingComplex(
+    anchor: Anchor,
+    pairs: (YamlBuilder; YamlBuilder)[],
+) -> YamlBuilder =
     """
     maybeNamedMappingComplex :: Maybe Text -> [(YamlBuilder, YamlBuilder)] -> YamlBuilder
     """

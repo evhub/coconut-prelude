@@ -193,7 +193,14 @@ async def _discover(
     if looked is None:
         return IO.__pure__(watches)
     wd, entries = looked
-    await mapM_((def ((name, is_dir)) => callback(Added(os.path.join(path, name), now, _kind(is_dir)))), entries)
+    await mapM_(
+        (
+            def ((name, is_dir)) => callback(
+                Added(os.path.join(path, name), now, _kind(is_dir))
+            )
+        ),
+        entries,
+    )
     watching = {
         **watches, wd: _Directory(path, False, f{*(name for name, _ in entries)})
     }

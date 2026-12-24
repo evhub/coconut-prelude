@@ -52,7 +52,10 @@ data Pattern[A](
         (text, start, end) => ((func(x), at) for x, at in self.run(text, start, end))
     )
 
-    def __bind__[B](self, func: A -> Pattern[B]) -> Pattern[B] = Pattern((text, start, end) => (
+    def __bind__[B](
+        self,
+        func: A -> Pattern[B],
+    ) -> Pattern[B] = Pattern((text, start, end) => (
         found
         for x, at in self.run(text, start, end)
         for found in asPattern(func(x)).run(text, at, end)
@@ -64,7 +67,10 @@ data Pattern[A](
     @staticmethod
     def __fail__(_: str) -> Pattern[T.Any] = Pattern.__empty__()
 
-    def __alt__[B](self, other: Pattern[B] | str) -> Pattern[A | B] = Pattern((text, start, end) => (
+    def __alt__[B](
+        self,
+        other: Pattern[B] | str,
+    ) -> Pattern[A | B] = Pattern((text, start, end) => (
         found for p in (self, other) for found in asPattern(p).run(text, start, end)
     ))
 
@@ -396,7 +402,9 @@ def selfless[A](p: Pattern[A] | str) -> Pattern[A] =
 
 def choice(ps: (Pattern[T.Any] | str)$[]) -> Pattern[T.Any] =
     """choice :: [Pattern a] -> Pattern a"""
-    Pattern((t, start, end) => (found for p in options for found in p.run(t, start, end))) where:
+    Pattern(
+        (t, start, end) => (found for p in options for found in p.run(t, start, end))
+    ) where:
         options = list(map(asPattern, ps))
 
 

@@ -54,7 +54,10 @@ data WaiSession[St, A](unWaiSession: (St, _WT._Env) -> IO[A]) from Monadic[A]:
     def __fmap__[B](self, func: A -> B) -> WaiSession[St, B] =
         WaiSession((state, env) => \fmap(func, self.unWaiSession(state, env)))
 
-    def __bind__[B](self, func: A -> WaiSession[St, B]) -> WaiSession[St, B] = WaiSession((state, env) => (
+    def __bind__[B](
+        self,
+        func: A -> WaiSession[St, B],
+    ) -> WaiSession[St, B] = WaiSession((state, env) => (
         self.unWaiSession(state, env)
         `bind` (x => asWaiSession(func(x)).unWaiSession(state, env))
     ))
@@ -195,7 +198,10 @@ def delete(path: bytes | str) -> WaiSession[T.Any, SResponse] =
     request("DELETE", path, [], b"")
 
 
-def postHtmlForm(path: bytes | str, fields: (str; str)[]) -> WaiSession[T.Any, SResponse] =
+def postHtmlForm(
+    path: bytes | str,
+    fields: (str; str)[],
+) -> WaiSession[T.Any, SResponse] =
     """
     postHtmlForm :: ByteString -> [(String, String)] -> WaiSession st SResponse
     -- as a browser sends a form
@@ -255,7 +261,11 @@ def _unless(ok: bool, problem: str) -> Maybe[str] = nothing if ok else Just(prob
 _match_any: MatchBody = MatchBody((_headers, _body) => nothing)
 
 
-data ResponseMatcher(matchStatus: int = 200, matchHeaders: (MatchHeader | (T.Any; bytes | str))[] = [], matchBody: MatchBody | bytes | str = _match_any):
+data ResponseMatcher(
+    matchStatus: int = 200,
+    matchHeaders: (MatchHeader | (T.Any; bytes | str))[] = [],
+    matchBody: MatchBody | bytes | str = _match_any,
+):
     """
     data ResponseMatcher = ResponseMatcher {matchStatus :: Int, matchHeaders :: [MatchHeader], matchBody :: MatchBody}
     -- a header's name and value can stand for a MatchHeader, and if there's no
@@ -306,7 +316,11 @@ case def _as_match_header:
     """
     type(wanted: MatchHeader | (T.Any; bytes | str)) -> MatchHeader
     case(wanted `isinstance` MatchHeader) = wanted
-    case(wanted) = MatchHeader((headers, _body) => _unless(header in headers, f"missing header:\n{formatHeader(header)}\n")) where:
+    case(wanted) = MatchHeader(
+        (headers, _body) => _unless(
+            header in headers, f"missing header:\n{formatHeader(header)}\n"
+        )
+    ) where:
         header = _to_header(wanted)
 
 

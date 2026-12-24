@@ -93,7 +93,9 @@ def _symbol(
 
 
 def _split_off(
-    p: EisensteinInteger, x: EisensteinInteger, k: int = 0
+    p: EisensteinInteger,
+    x: EisensteinInteger,
+    k: int = 0,
 ) -> (int; EisensteinInteger):
     """How many times p divides x (more than k), and what's left of it."""
     if x == 0:

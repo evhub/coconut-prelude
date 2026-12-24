@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa6eaa81d
+# __coconut_hash__ = 0x3179fb1
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Math/NumberTheory/Moduli/Cbrt.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -52,7 +52,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -117,7 +117,7 @@ class _coconut_union_CubicSymbol(_coconut.union_base):  #10 (line in Coconut sou
 
     else:  #24 (line in Coconut source)
         @_coconut_tco  #24 (line in Coconut source)
-        @_coconut_match_params('2 self, other', {"other": 'CubicSymbol', "return": 'CubicSymbol'}, classdict=_coconut.locals())  #25 (line in Coconut source)
+        @_coconut_match_params('2 self, other', {"other": 'CubicSymbol', "return": 'CubicSymbol'}, classdict=_coconut.locals())  #24 (line in Coconut source)
         def __mappend__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #24 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #24 (line in Coconut source)
@@ -165,7 +165,7 @@ class _coconut_union_CubicSymbol(_coconut.union_base):  #10 (line in Coconut sou
 
 
             if _coconut_match_check_0 is False:  #24 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __mappend__:', _coconut_match_args, _coconut_match_kwargs)  #24 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __mappend__', _coconut_match_args, _coconut_match_kwargs)  #24 (line in Coconut source)
 
 
 
@@ -181,7 +181,7 @@ class _coconut_union_CubicSymbol(_coconut.union_base):  #10 (line in Coconut sou
 
     else:  #30 (line in Coconut source)
         @_coconut_tco  #30 (line in Coconut source)
-        @_coconut_match_params('1 self, n', {"n": 'int', "return": 'CubicSymbol'}, classdict=_coconut.locals())  #31 (line in Coconut source)
+        @_coconut_match_params('1 self, n', {"n": 'int', "return": 'CubicSymbol'}, classdict=_coconut.locals())  #30 (line in Coconut source)
         def __stimes__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #30 (line in Coconut source)
 
             _coconut_match_check_1 = False  # type: _coconut.bool  #30 (line in Coconut source)
@@ -223,7 +223,7 @@ class _coconut_union_CubicSymbol(_coconut.union_base):  #10 (line in Coconut sou
 
 
             if _coconut_match_check_1 is False:  #30 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __stimes__:', _coconut_match_args, _coconut_match_kwargs)  #30 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __stimes__', _coconut_match_args, _coconut_match_kwargs)  #30 (line in Coconut source)
 
 
 
@@ -312,7 +312,7 @@ class _coconut_union_CubicSymbol(_coconut.union_base):  #10 (line in Coconut sou
 
 
             if _coconut_match_check_2 is False:  #38 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __show__:', _coconut_match_args, _coconut_match_kwargs)  #38 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __show__', _coconut_match_args, _coconut_match_kwargs)  #38 (line in Coconut source)
 
 
 
@@ -470,7 +470,7 @@ else:  #50 (line in Coconut source)
 
 
         if _coconut_match_check_3 is False:  #50 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _exponent:', _coconut_match_args, _coconut_match_kwargs)  #50 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _exponent', _coconut_match_args, _coconut_match_kwargs)  #50 (line in Coconut source)
 
 
 
@@ -523,7 +523,7 @@ else:  #57 (line in Coconut source)
 
 
         if _coconut_match_check_4 is False:  #57 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def symbolToNum:', _coconut_match_args, _coconut_match_kwargs)  #57 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def symbolToNum', _coconut_match_args, _coconut_match_kwargs)  #57 (line in Coconut source)
 
 
 
@@ -581,24 +581,26 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_symbol)  #77 (line in Coconut 
 
 @_coconut_tco  #95 (line in Coconut source)
 def _split_off(  #95 (line in Coconut source)
-    p: EisensteinInteger, x: EisensteinInteger, k: int=0  #96 (line in Coconut source)
-    ) -> (_coconut.typing.Tuple[int, EisensteinInteger]):  #97 (line in Coconut source)
-    """How many times p divides x (more than k), and what's left of it."""  #98 (line in Coconut source)
+    p: EisensteinInteger,  #96 (line in Coconut source)
+    x: EisensteinInteger,  #97 (line in Coconut source)
+    k: int=0) -> (  #98 (line in Coconut source)
+    _coconut.typing.Tuple[int, EisensteinInteger]):  #99 (line in Coconut source)
+    """How many times p divides x (more than k), and what's left of it."""  #100 (line in Coconut source)
     while True:  #95 (line in Coconut source)
-        if x == 0:  #99 (line in Coconut source)
-            return 0, x  #100 (line in Coconut source)
-        q, r = x.__quotRem__(p)  #101 (line in Coconut source)
-        if r:  #102 (line in Coconut source)
-            return (k, x)  #102 (line in Coconut source)
-        try:  #102 (line in Coconut source)
-            _coconut_tre_check_0 = _split_off is _coconut_recursive_func_1  #102 (line in Coconut source)
-        except _coconut.NameError:  #102 (line in Coconut source)
-            _coconut_tre_check_0 = False  #102 (line in Coconut source)
-        if _coconut_tre_check_0:  #102 (line in Coconut source)
-            (p, x, k,) = (p, q, k + 1,)  #102 (line in Coconut source)
-            continue  #102 (line in Coconut source)
-        else:  #102 (line in Coconut source)
-            return _coconut_tail_call_of(_split_off)(p, q, k + 1)  #102 (line in Coconut source)
+        if x == 0:  #101 (line in Coconut source)
+            return 0, x  #102 (line in Coconut source)
+        q, r = x.__quotRem__(p)  #103 (line in Coconut source)
+        if r:  #104 (line in Coconut source)
+            return (k, x)  #104 (line in Coconut source)
+        try:  #104 (line in Coconut source)
+            _coconut_tre_check_0 = _split_off is _coconut_recursive_func_1  #104 (line in Coconut source)
+        except _coconut.NameError:  #104 (line in Coconut source)
+            _coconut_tre_check_0 = False  #104 (line in Coconut source)
+        if _coconut_tre_check_0:  #104 (line in Coconut source)
+            (p, x, k,) = (p, q, k + 1,)  #104 (line in Coconut source)
+            continue  #104 (line in Coconut source)
+        else:  #104 (line in Coconut source)
+            return _coconut_tail_call_of(_split_off)(p, q, k + 1)  #104 (line in Coconut source)
         return None  #95 (line in Coconut source)
 
 
@@ -607,30 +609,30 @@ _coconut_recursive_func_1 = _split_off  #95 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split_off)  #95 (line in Coconut source)
 
 
-@_coconut_tco  #105 (line in Coconut source)
-def _primary(x: EisensteinInteger) -> (_coconut.typing.Tuple[int, EisensteinInteger]):  #105 (line in Coconut source)
-    """x as a power of ω times something that's 1 or -1 by the modulus 3, with the sign of 1."""  #106 (line in Coconut source)
-    found = (  #107 (line in Coconut source)
-        (k, y * sign)  #108 (line in Coconut source)
-        for k in range(3)  #109 (line in Coconut source)
-        for sign in (1, -1)  #110 (line in Coconut source)
-        for y in [x * ω**(-k % 3),]  #111 (line in Coconut source)
-        if rem(y * sign - 1, 3 + 0 * ω) == 0)  #112 (line in Coconut source)
-    answer = next(found, None)  #114 (line in Coconut source)
-    if answer is not None:  #115 (line in Coconut source)
-        return answer  #115 (line in Coconut source)
-    return _coconut_tail_call_of(error)(  #115 (line in Coconut source)
-        "Math.NumberTheory.Moduli.Cbrt: primary decomposition failed.")  #116 (line in Coconut source)
+@_coconut_tco  #107 (line in Coconut source)
+def _primary(x: EisensteinInteger) -> (_coconut.typing.Tuple[int, EisensteinInteger]):  #107 (line in Coconut source)
+    """x as a power of ω times something that's 1 or -1 by the modulus 3, with the sign of 1."""  #108 (line in Coconut source)
+    found = (  #109 (line in Coconut source)
+        (k, y * sign)  #110 (line in Coconut source)
+        for k in range(3)  #111 (line in Coconut source)
+        for sign in (1, -1)  #112 (line in Coconut source)
+        for y in [x * ω**(-k % 3),]  #113 (line in Coconut source)
+        if rem(y * sign - 1, 3 + 0 * ω) == 0)  #114 (line in Coconut source)
+    answer = next(found, None)  #116 (line in Coconut source)
+    if answer is not None:  #117 (line in Coconut source)
+        return answer  #117 (line in Coconut source)
+    return _coconut_tail_call_of(error)(  #117 (line in Coconut source)
+        "Math.NumberTheory.Moduli.Cbrt: primary decomposition failed.")  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_primary)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_primary)  #107 (line in Coconut source)
 
 
-__all__ = [  #120 (line in Coconut source)
-    "CubicSymbol",  #121 (line in Coconut source)
-    "Zero",  #122 (line in Coconut source)
-    "Omega",  #123 (line in Coconut source)
-    "OmegaSquare",  #124 (line in Coconut source)
-    "One",  #125 (line in Coconut source)
-    "symbolToNum",  #126 (line in Coconut source)
-    "cubicSymbol"]  #127 (line in Coconut source)
+__all__ = [  #122 (line in Coconut source)
+    "CubicSymbol",  #123 (line in Coconut source)
+    "Zero",  #124 (line in Coconut source)
+    "Omega",  #125 (line in Coconut source)
+    "OmegaSquare",  #126 (line in Coconut source)
+    "One",  #127 (line in Coconut source)
+    "symbolToNum",  #128 (line in Coconut source)
+    "cubicSymbol"]  #129 (line in Coconut source)

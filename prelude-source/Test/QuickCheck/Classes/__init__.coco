@@ -97,24 +97,53 @@ def semiringLaws(tp: Values) -> Laws =
     semiringLaws :: (Semiring a, Eq a, Arbitrary a, Show a) => Proxy a -> Laws
     """
     Laws("Semiring", [
-        _law("Additive Commutativity", "plus(a, b) == plus(b, a)", [tp] * 2, (a, b) => plus(a, b) === plus(b, a)),
+        _law(
+            "Additive Commutativity",
+            "plus(a, b) == plus(b, a)",
+            [tp] * 2,
+            (a, b) => plus(a, b) === plus(b, a),
+        ),
         _law("Additive Associativity", "plus(a, plus(b, c)) == plus(plus(a, b), c)", [tp] * 3, (a, b, c) => (
             plus(a, plus(b, c)) === plus(plus(a, b), c)
         )),
-        _law("Additive Left Identity", "plus(zero, a) == a", [tp], a => plus(zero, a) === a),
-        _law("Additive Right Identity", "plus(a, zero) == a", [tp], a => plus(a, zero) === a),
+        _law(
+            "Additive Left Identity",
+            "plus(zero, a) == a",
+            [tp],
+            a => plus(zero, a) === a,
+        ),
+        _law(
+            "Additive Right Identity",
+            "plus(a, zero) == a",
+            [tp],
+            a => plus(a, zero) === a,
+        ),
         _law("Multiplicative Associativity", "times(a, times(b, c)) == times(times(a, b), c)", [tp] * 3, (a, b, c) => (
             times(a, times(b, c)) === times(times(a, b), c)
         )),
-        _law("Multiplicative Left Identity", "times(one, a) == a", [tp], a => times(one, a) === a),
-        _law("Multiplicative Right Identity", "times(a, one) == a", [tp], a => times(a, one) === a),
         _law(
-            "Multiplication Left Distributes Over Addition", "times(a, plus(b, c)) == plus(times(a, b), times(a, c))",
-            [tp] * 3, (a, b, c) => times(a, plus(b, c)) === plus(times(a, b), times(a, c)),
+            "Multiplicative Left Identity",
+            "times(one, a) == a",
+            [tp],
+            a => times(one, a) === a,
         ),
         _law(
-            "Multiplication Right Distributes Over Addition", "times(plus(a, b), c) == plus(times(a, c), times(b, c))",
-            [tp] * 3, (a, b, c) => times(plus(a, b), c) === plus(times(a, c), times(b, c)),
+            "Multiplicative Right Identity",
+            "times(a, one) == a",
+            [tp],
+            a => times(a, one) === a,
+        ),
+        _law(
+            "Multiplication Left Distributes Over Addition",
+            "times(a, plus(b, c)) == plus(times(a, b), times(a, c))",
+            [tp] * 3,
+            (a, b, c) => times(a, plus(b, c)) === plus(times(a, b), times(a, c)),
+        ),
+        _law(
+            "Multiplication Right Distributes Over Addition",
+            "times(plus(a, b), c) == plus(times(a, c), times(b, c))",
+            [tp] * 3,
+            (a, b, c) => times(plus(a, b), c) === plus(times(a, c), times(b, c)),
         ),
         _law("Multiplicative Left Annihilation", "times(zero, a) == zero", [tp], a => (
             times(zero, a) === asTypeOf(zero, a)
@@ -122,8 +151,16 @@ def semiringLaws(tp: Values) -> Laws =
         _law("Multiplicative Right Annihilation", "times(a, zero) == zero", [tp], a => (
             times(a, zero) === asTypeOf(zero, a)
         )),
-        natural("FromNatural Maps Zero", "fromNatural(0) == zero", (a, *_) => at(a, 0) === asTypeOf(zero, a)),
-        natural("FromNatural Maps One", "fromNatural(1) == one", (a, *_) => at(a, 1) === asTypeOf(one, a)),
+        natural(
+            "FromNatural Maps Zero",
+            "fromNatural(0) == zero",
+            (a, *_) => at(a, 0) === asTypeOf(zero, a),
+        ),
+        natural(
+            "FromNatural Maps One",
+            "fromNatural(1) == one",
+            (a, *_) => at(a, 1) === asTypeOf(one, a),
+        ),
         natural("FromNatural Maps Plus", "fromNatural(m + n) == plus(fromNatural(m), fromNatural(n))", (a, m, n) => (
             at(a, m + n) === plus(at(a, m), at(a, n))
         )),
@@ -164,13 +201,15 @@ def gcdDomainLaws(tp: Values) -> Laws =
             nonzero(y) ==> (() => maybe(True, z => x === times(z, y), _E.divide(x, y)))
         )),
         _law("gcd1", "gcd(x, y) divides x and y, unless they're both zero", [tp] * 2, (x, y) => (
-            (nonzero(x) or nonzero(y)) ==> (() => _E.\gcd(x, y) |> (d => conjoin([divides(d, x), divides(d, y)])))
+            (nonzero(x) or nonzero(y))
+            ==> (() => _E.\gcd(x, y) |> (d => conjoin([divides(d, x), divides(d, y)])))
         )),
         _law("gcd2", "z divides gcd(times(x, z), times(y, z)), unless z == zero", [tp] * 3, (x, y, z) => (
             nonzero(z) ==> (() => divides(z, _E.\gcd(times(x, z), times(y, z))))
         )),
         _law("lcm1", "x and y divide lcm(x, y), unless one is zero", [tp] * 2, (x, y) => (
-            (nonzero(x) and nonzero(y)) ==> (() => _E.\lcm(x, y) |> (m => conjoin([divides(x, m), divides(y, m)])))
+            (nonzero(x) and nonzero(y))
+            ==> (() => _E.\lcm(x, y) |> (m => conjoin([divides(x, m), divides(y, m)])))
         )),
         _law("lcm2", "lcm(x, y) divides z if x and y do, unless one is zero", [tp] * 3, (x, y, z) => (
             (nonzero(x) and nonzero(y)) ==> (
@@ -178,7 +217,8 @@ def gcdDomainLaws(tp: Values) -> Laws =
             )
         )),
         _law("coprime", "coprime(x, y) if and only if gcd(x, y) divides one, unless y == zero", [tp] * 2, (x, y) => (
-            nonzero(y) ==> (() => _E.coprime(x, y) === divides(_E.\gcd(x, y), asTypeOf(one, x)))
+            nonzero(y)
+            ==> (() => _E.coprime(x, y) === divides(_E.\gcd(x, y), asTypeOf(one, x)))
         )),
     ]) where:
         nonzero = x => not _S.isZero(x)
@@ -196,8 +236,16 @@ def euclideanLaws(tp: Values) -> Laws =
         divided("quotRem", "x == plus(times(q, y), r), for q and r from quotRem(x, y)", (x, y) => (
             x === plus(times(_E.quot(x, y), y), _E.rem(x, y))
         )),
-        divided("quot", "quot(x, y) == quotRem(x, y)[0]", (x, y) => _E.quot(x, y) === _E.quotRem(x, y)[0]),
-        divided("rem", "rem(x, y) == quotRem(x, y)[1]", (x, y) => _E.rem(x, y) === _E.quotRem(x, y)[1]),
+        divided(
+            "quot",
+            "quot(x, y) == quotRem(x, y)[0]",
+            (x, y) => _E.quot(x, y) === _E.quotRem(x, y)[0],
+        ),
+        divided(
+            "rem",
+            "rem(x, y) == quotRem(x, y)[1]",
+            (x, y) => _E.rem(x, y) === _E.quotRem(x, y)[1],
+        ),
     ]) where:
         divided = (name, text, func) => (
             _law(
@@ -221,9 +269,12 @@ def applyLaws(tp: Values, observe: T.Any -> T.Any = ident) -> Laws =
             same(liftF2((f, x) => f(x), funcs(m), n), \ap(funcs(m), n), n)
         )),
         _law(
-            "Associativity", "ap(ap(fmap(f => g => f .. g, u), v), w) == ap(u, ap(v, w)), where u and v hold functions",
+            "Associativity",
+            "ap(ap(fmap(f => g => f .. g, u), v), w) == ap(u, ap(v, w)), where u and v hold functions",
             [of_ints] * 3, (m, n, w) => same(
-                \ap(\ap(\fmap(f => g => f .. g, funcs(m)), funcs(n)), w), \ap(funcs(m), \ap(funcs(n), w)), w,
+                \ap(\ap(\fmap(f => g => f .. g, funcs(m)), funcs(n)), w),
+                \ap(funcs(m), \ap(funcs(n), w)),
+                w,
             ),
         ),
     ]) where:
@@ -241,7 +292,11 @@ def altLaws(tp: Values, observe: T.Any -> T.Any = ident) -> Laws =
             same(alt(a, alt(b, c)), alt(alt(a, b), c), a)
         )),
         _law("Left Distributivity", "fmap(f, alt(a, b)) == alt(fmap(f, a), fmap(f, b))", [of_ints] * 2, (a, b) => (
-            same(\fmap(_squaring(1), alt(a, b)), alt(\fmap(_squaring(1), a), \fmap(_squaring(1), b)), a)
+            same(
+                \fmap(_squaring(1), alt(a, b)),
+                alt(\fmap(_squaring(1), a), \fmap(_squaring(1), b)),
+                a,
+            )
         )),
     ]) where:
         of_ints = _holding(tp, int)
@@ -253,8 +308,18 @@ def plusLaws(tp: Values, observe: T.Any -> T.Any = ident) -> Laws =
     plusLaws :: (Plus f, forall a. (Eq, Show, Arbitrary) a => (Eq, Show, Arbitrary) (f a)) => proxy f -> Laws
     """
     Laws("Plus", [
-        _law("Left Identity", "alt(empty, m) == m", [of_ints], m => same(alt(empty, m), m, m)),
-        _law("Right Identity", "alt(m, empty) == m", [of_ints], m => same(alt(m, empty), m, m)),
+        _law(
+            "Left Identity",
+            "alt(empty, m) == m",
+            [of_ints],
+            m => same(alt(empty, m), m, m),
+        ),
+        _law(
+            "Right Identity",
+            "alt(m, empty) == m",
+            [of_ints],
+            m => same(alt(m, empty), m, m),
+        ),
     ]) where:
         of_ints = _holding(tp, int)
         same = _comparing(observe)

@@ -40,7 +40,10 @@ def withPrism(p: Prism, func: (T.Any -> T.Any, T.Any -> Either) -> T.Any) -> T.A
     """
     withPrism :: Prism s t a b -> ((b -> t) -> (s -> Either t a) -> r) -> r
     """
-    func(both.build ..> run_identity, both.match_ ..> either$(run_identity ..> Left, Right)) where:
+    func(
+        both.build ..> run_identity,
+        both.match_ ..> either$(run_identity ..> Left, Right),
+    ) where:
         both = p(Market(Identity, Right))
 
 

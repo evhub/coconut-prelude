@@ -235,7 +235,11 @@ def _repeat(p: ReadP, s: str, i: int, at_least: int, at_most: int | None) -> Res
     """All the parses of p repeated between at_least and at_most times,
     breadth-first (so without deep recursion)."""
 
-    def step(frontier: T.List[(T.Tuple[T.Any, ...]; int)], n: int, found: Results) -> Results:
+    def step(
+        frontier: T.List[(T.Tuple[T.Any, ...]; int)],
+        n: int,
+        found: Results,
+    ) -> Results:
         new_found = (
             found + [(list(xs), j) for xs, j in frontier] if n >= at_least else found
         )
@@ -350,7 +354,10 @@ def manyTill[A](p: ReadP[A], end: ReadP[T.Any]) -> ReadP[T.List[A]]:
     """
 
     def run(s: str, i: int) -> Results:
-        def step(frontier: T.List[(T.Tuple[T.Any, ...]; int)], found: Results) -> Results:
+        def step(
+            frontier: T.List[(T.Tuple[T.Any, ...]; int)],
+            found: Results,
+        ) -> Results:
             if not frontier:
                 return found
             new_found = found + [

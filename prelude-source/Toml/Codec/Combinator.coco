@@ -74,7 +74,9 @@ def match_[A](b: TomlBiMap[A, AnyValue], name: _Name) -> TomlCodec[A] =
     """
     Codec(
         toml => maybe(
-            Failure([KeyNotFound(k)]), v => whenLeftBiMapError(k, b.backward(v), Success), _at(.tomlPairs, k, toml)
+            Failure([KeyNotFound(k)]),
+            v => whenLeftBiMapError(k, b.backward(v), Success),
+            _at(.tomlPairs, k, toml),
         ),
         x => _writing(x, k, b.forward(x)),
     ) where:
@@ -327,7 +329,9 @@ def table[A](codec: TomlCodec[A], name: _Name) -> TomlCodec[A] =
     """
     Codec(
         toml => maybe(
-            T.cast(T.Any, Failure([TableNotFound(k)])), handleTableErrors$(codec, k), _outer(k.unKey, toml)
+            T.cast(T.Any, Failure([TableNotFound(k)])),
+            handleTableErrors$(codec, k),
+            _outer(k.unKey, toml),
         ),
         x => _in_table(k, _written(codec, x)),
     ) where:
@@ -388,10 +392,16 @@ def nonEmpty[A](codec: TomlCodec[A], name: _Name) -> TomlCodec[NonEmpty[A]] =
     """
     Codec(
         toml => (
-            _tables(codec, k, toml).__fmap__(xs => NonEmpty(xs[0], xs[1:])) if _at(.tomlTableArrays, k, toml) != nothing
+            _tables(codec, k, toml).__fmap__(xs => NonEmpty(xs[0], xs[1:]))
+            if _at(.tomlTableArrays, k, toml) != nothing
             else Failure([TableArrayNotFound(k)])
         ),
-        xs => TomlState(toml => (Just(xs), _add_tables(k, tuple(execTomlCodec(codec, x) for x in toList(xs)), toml))),
+        xs => TomlState(
+            toml => (
+                Just(xs),
+                _add_tables(k, tuple(execTomlCodec(codec, x) for x in toList(xs)), toml),
+            )
+        ),
     ) where:
         k = key_(name)
 
@@ -417,7 +427,12 @@ def \list[A](codec: TomlCodec[A], name: _Name) -> TomlCodec[T.List[A]] =
     """
     Codec(
         toml => _tables(codec, k, toml),
-        xs => TomlState(toml => (Just(xs), _add_tables(k, tuple(execTomlCodec(codec, x) for x in toList(xs)), toml))),
+        xs => TomlState(
+            toml => (
+                Just(xs),
+                _add_tables(k, tuple(execTomlCodec(codec, x) for x in toList(xs)), toml),
+            )
+        ),
     ) where:
         k = key_(name)
 
@@ -457,8 +472,17 @@ def tableMap[K, V](
     -- a table whose names are the keys: tableMap(_KeyText, text, "colors")
     """
     Codec(
-        toml => maybe(T.cast(T.Any, Success(frozendict())), _table_map$(keys, valCodec), _outer(k.unKey, toml)),
-        m => _in_table(k, TomlState(toml => reduce(_map_entry$(keys, valCodec), m.items(), (Just(m), toml)))),
+        toml => maybe(
+            T.cast(T.Any, Success(frozendict())),
+            _table_map$(keys, valCodec),
+            _outer(k.unKey, toml),
+        ),
+        m => _in_table(
+            k,
+            TomlState(
+                toml => reduce(_map_entry$(keys, valCodec), m.items(), (Just(m), toml))
+            ),
+        ),
     ) where:
         k = key_(name)
 
@@ -487,7 +511,10 @@ def _table_map[K, V](
 
 
 def _map_entry(
-    keys: TomlBiMap[Key, T.Any], valCodec: Key -> TomlCodec[T.Any], done: (T.Any; TOML), entry: (T.Any; T.Any)
+    keys: TomlBiMap[Key, T.Any],
+    valCodec: Key -> TomlCodec[T.Any],
+    done: (T.Any; TOML),
+    entry: (T.Any; T.Any),
 ) -> (T.Any; TOML) =
     match keys.backward(entry[0]):
         case Right(k) = (done[0], _written(valCodec(k), entry[1]).unTomlState(done[1])[1])
@@ -504,7 +531,11 @@ def pair[A, B](codec1: TomlCodec[A], codec2: TomlCodec[B]) -> TomlCodec[(A; B)] 
     _each((codec1, codec2))
 
 
-def triple[A, B, C](codec1: TomlCodec[A], codec2: TomlCodec[B], codec3: TomlCodec[C]) -> TomlCodec[(A; B; C)] =
+def triple[A, B, C](
+    codec1: TomlCodec[A],
+    codec2: TomlCodec[B],
+    codec3: TomlCodec[C],
+) -> TomlCodec[(A; B; C)] =
     """
     triple :: TomlCodec a -> TomlCodec b -> TomlCodec c -> TomlCodec (a, b, c)
     """

@@ -274,7 +274,11 @@ class Network:
             consume(map(unIO, actions))
 
 
-def _changes(step: Step, seen: Latch[T.Any][], changes: (Latch[T.Any]; T.Any)[]) -> (Latch[T.Any]; T.Any)[]:
+def _changes(
+    step: Step,
+    seen: Latch[T.Any][],
+    changes: (Latch[T.Any]; T.Any)[],
+) -> (Latch[T.Any]; T.Any)[]:
     """What each latch changes to, also those that are made while that's worked out."""
     latches = [
         latch

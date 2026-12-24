@@ -149,7 +149,9 @@ data ButtonImages(images: T.Mapping[Color, str]):
     )
 
     @classmethod
-    def __declareNamedSchema__(cls) -> Declare[NamedSchema] = genericDeclareNamedSchemaNewtype(
+    def __declareNamedSchema__(
+        cls,
+    ) -> Declare[NamedSchema] = genericDeclareNamedSchemaNewtype(
         defaultSchemaOptions, declareSchemaBoundedEnumKeyMapping, cls
     )
 
@@ -210,7 +212,10 @@ def test_schemas_of_types() -> None:
         "properties": {name: {"type": "string"} for name in ("Red", "Green", "Blue")},
     }
     assert as_json(toSchema(type (int; str))) == {
-        "type": "array", "items": [{"type": "integer"}, {"type": "string"}], "minItems": 2, "maxItems": 2
+        "type": "array",
+        "items": [{"type": "integer"}, {"type": "string"}],
+        "minItems": 2,
+        "maxItems": 2,
     }
 
 
@@ -281,7 +286,20 @@ def test_simple_types() -> None:
 
 
 def test_names_and_references() -> None:
-    names = [schemaName(tp) for tp in (str, type (int; float), Person, Maybe[Person], MyRoseTree, Box[int], Box[Box[int]], UUID, Sum[int])]
+    names = [
+        schemaName(tp)
+        for tp in (
+            str,
+            type (int; float),
+            Person,
+            Maybe[Person],
+            MyRoseTree,
+            Box[int],
+            Box[Box[int]],
+            UUID,
+            Sum[int],
+        )
+    ]
     assert names == [
         None,
         None,
@@ -294,7 +312,12 @@ def test_names_and_references() -> None:
         None,
     ]
     assert [list(runDeclare(declareSchema(tp))[0]) for tp in (
-        Paint, Light, Character, MyRoseTree, type frozenset[(Status; Maybe[Color])][], Box[Color]
+        Paint,
+        Light,
+        Character,
+        MyRoseTree,
+        type frozenset[(Status; Maybe[Color])][],
+        Box[Color],
     )] == [["Color"], ["Color"], ["Player", "Point"], ["RoseTree"], ["Status", "Color"], ["Color", "Box_Color"]]
     # (these are all inside of each other)
     definitions, found = runDeclare(declareSchemaRef(Predicate))
@@ -528,7 +551,9 @@ def test_schema_objects() -> None:
     round_trip(Schema, Schema(items=[text]), {"items": [{"type": "string"}]})
 
 
-def flow(scopes: T.Mapping[str, str]) -> Components = Components(securitySchemes={"petstore_auth": SecurityScheme(
+def flow(
+    scopes: T.Mapping[str, str],
+) -> Components = Components(securitySchemes={"petstore_auth": SecurityScheme(
     SecuritySchemeOAuth2(
         OAuth2Flows(
             implicit=OAuth2Flow("http://swagger.io/api/oauth/dialog", scopes=scopes)
@@ -733,10 +758,48 @@ def test_operations() -> None:
 
 
 types = [
-    bool, float, int, Int8, Int64, Word8, Word64, Natural, str, Scientific, Day, TimeOfDay, UTCTime, ZonedTime, Version,
-    UUID, type str[], type (int; str), type (int; str; float; int[]), T.Mapping[str, int], T.Mapping[Color, bool],
-    frozenset[bool], NonEmpty[bool], Either[int, str], Person, Color, Status, Paint, Email, Point, Character, Light,
-    Light1, Light2, Light3, MyRoseTree, Predicate, ButtonImages, Box[int], type (;), Sum[int], A.Value,
+    bool,
+    float,
+    int,
+    Int8,
+    Int64,
+    Word8,
+    Word64,
+    Natural,
+    str,
+    Scientific,
+    Day,
+    TimeOfDay,
+    UTCTime,
+    ZonedTime,
+    Version,
+    UUID,
+    type str[],
+    type (int; str),
+    type (int; str; float; int[]),
+    T.Mapping[str, int],
+    T.Mapping[Color, bool],
+    frozenset[bool],
+    NonEmpty[bool],
+    Either[int, str],
+    Person,
+    Color,
+    Status,
+    Paint,
+    Email,
+    Point,
+    Character,
+    Light,
+    Light1,
+    Light2,
+    Light3,
+    MyRoseTree,
+    Predicate,
+    ButtonImages,
+    Box[int],
+    type (;),
+    Sum[int],
+    A.Value,
 ]
 
 

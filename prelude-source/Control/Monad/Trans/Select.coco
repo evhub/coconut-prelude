@@ -34,7 +34,11 @@ data SelectT[R, M, A](run: (A -> T.Any) -> T.Any) from Monadic[A]:
     )
 
     def __bind__[B](self, func: A -> SelectT[R, M, B]) -> SelectT[R, M, B] =
-        SelectT(score => self.run(a => best(a, score) `bind` score) `bind` (a => best(a, score))) where:
+        SelectT(
+            score => self.run(a => best(a, score) `bind` score) `bind` (
+                a => best(a, score)
+            )
+        ) where:
             best = (a, score) => runSelectT(func(a), score)
 
     @staticmethod

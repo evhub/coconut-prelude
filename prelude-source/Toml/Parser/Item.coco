@@ -92,7 +92,11 @@ tomlItemP: Parsec[TomlItem] = (
 
 def _starts_line(document: str, offset: int) -> Parsec[Unit] =
     """That nothing comes before this place in its line."""
-    pure(()) if not before.strip() else fail("each key or table name has to start on a new line") where:
+    (
+        pure(())
+        if not before.strip()
+        else fail("each key or table name has to start on a new line")
+    ) where:
         before = document[document.rfind("\n", 0, offset) + 1 : offset]
 
 

@@ -267,7 +267,9 @@ def errorBundlePrettyWith(
     -- shows each error with a function of the line it's on, its position,
     --  and the error itself
     """
-    "".join(map((src, err) => \format(_line_at(src), src.pos, err), sources, errors)) where:
+    "".join(
+        map((src, err) => \format(_line_at(src), src.pos, err), sources, errors)
+    ) where:
         errors = [bundle.bundleErrors.head] + bundle.bundleErrors.tail
         sources = _moves(map(errorOffset, errors), _source(bundle.bundlePosState))
 
@@ -276,7 +278,9 @@ case def _show_line:
     """The line an error is on, with the error underlined."""
     type(line: Maybe[str], pos: SourcePos, length: int) -> str
     case(Nothing(), _, _) = ""
-    case(Just(line), pos, length) = f"{margin}|\n{number} | {line}\n{margin}| {' ' * before}{'^' * width}\n" where:
+    case(Just(line), pos, length) = (
+        f"{margin}|\n{number} | {line}\n{margin}| {' ' * before}{'^' * width}\n"
+    ) where:
         number = str(pos.sourceLine)
         margin = " " * (len(number) + 1)
         before = pos.sourceColumn - 1
@@ -313,7 +317,11 @@ def errorBundlePrettyForGhcPreProcessors(bundle: ParseErrorBundle) -> str =
     )
 
 
-def attachSourcePos(offset: T.Any -> int, xs: T.Any$[], pst: PosState) -> (T.List[(T.Any; SourcePos)]; PosState) =
+def attachSourcePos(
+    offset: T.Any -> int,
+    xs: T.Any$[],
+    pst: PosState,
+) -> (T.List[(T.Any; SourcePos)]; PosState) =
     """
     attachSourcePos :: (Traversable t, TraversableStream s) => (a -> Int) -> t a -> PosState s -> (t (a, SourcePos), PosState s)
     -- pairs each item with the position of its offset (the items must be in

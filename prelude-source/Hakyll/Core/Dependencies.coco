@@ -79,7 +79,9 @@ case def _updated:
     """A dependency, with what its pattern matches now, if that's changed."""
     type(universe: Identifier[], dependency: Dependency) -> Maybe[Dependency]
     case(universe, DependsOn(kind, PatternDependency(pattern, matching))) = (
-        Nothing() if now == matching else Just(DependsOn(kind, PatternDependency(pattern, now)))
+        Nothing()
+        if now == matching
+        else Just(DependsOn(kind, PatternDependency(pattern, now)))
     ) where:
         now = frozenset(filterMatches(pattern, universe))
     case(_, _) = Nothing()

@@ -43,7 +43,12 @@ case def delay[A]:
 
 
 def _delayed(
-    wait: float, now: float, waiting: T.Tuple[(float; T.Any), ...], current: T.Any, dt: float, x: T.Any
+    wait: float,
+    now: float,
+    waiting: T.Tuple[(float; T.Any), ...],
+    current: T.Any,
+    dt: float,
+    x: T.Any,
 ) -> T.Any:
     time = now + dt
     past = [*takewhile((.[0]) ..> (.<=time), waiting)]

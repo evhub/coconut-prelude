@@ -57,7 +57,9 @@ def _powers(p: T.Any, k: int) -> T.Any[] =
     [p**i for i in range(1, k + 1)]
 
 
-def _divisors_as(collect: T.Any$[] -> T.Any) -> ArithmeticFunction[T.Any, T.Any] = ArithmeticFunction(
+def _divisors_as(
+    collect: T.Any$[] -> T.Any,
+) -> ArithmeticFunction[T.Any, T.Any] = ArithmeticFunction(
     (p, k) => _Divisors(_powers(p.unPrime, k)),
     found => collect([1, *found.others]),
     _Divisors([]),

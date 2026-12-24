@@ -134,7 +134,9 @@ def _nullable(
 def _bool(f: Field) -> Result[T.Any] =
     (
         Ok(value == 1) if f.result `isinstance` SQLInteger and value in (0, 1)
-        else returnError(ConversionFailed, f, f"bool must be 0 or 1, got {value!r}", bool)
+        else returnError(
+            ConversionFailed, f, f"bool must be 0 or 1, got {value!r}", bool
+        )
     ) where:
         value = fromSQLData(f.result)
 
@@ -196,7 +198,12 @@ def _first_that_fits(tps: T.List[T.Any]) -> FieldParser[T.Any] =
 
 
 def _enumeration(origin: T.Any) -> FieldParser[T.Any] =
-    _from_text(origin, name => Right(names[name]()) if name in names else Left(f"not a {origin.__name__}: {name}")) where:
+    _from_text(
+        origin,
+        name => Right(names[name]()) if name in names else Left(
+            f"not a {origin.__name__}: {name}"
+        ),
+    ) where:
         names = {tp.__name__: tp for tp in _variants(origin)}
 
 

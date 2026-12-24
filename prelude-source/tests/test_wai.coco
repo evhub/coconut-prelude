@@ -250,7 +250,12 @@ def ask(
     headers: T.Any = (),
     body: bytes = b"",
 ) -> SResponse =
-    sent |> srequest |> runSession$(?, tried) |> unIO where:
+    (
+        sent
+        |> srequest
+        |> runSession$(?, tried)
+        |> unIO
+    ) where:
         bare = defaultRequest._replace(requestMethod=method.encode(), requestHeaders=[
             (_CI(name), value.encode()) for name, value in headers
         ])
@@ -393,7 +398,9 @@ def _form_request(
     content_type: str = "multipart/form-data; boundary=XX",
 ) -> Request =
     setRequestBodyChunks(IO(() => next(pieces, b"")), defaultRequest._replace(
-        requestMethod=b"POST", requestHeaders=[(_CI("Content-Type"), content_type.encode())], requestBodyLength=ChunkedBody()
+        requestMethod=b"POST",
+        requestHeaders=[(_CI("Content-Type"), content_type.encode())],
+        requestBodyLength=ChunkedBody(),
     )) where:
         pieces = iter([body[i : i + size] for i in range(0, len(body), size)])
 
@@ -444,7 +451,11 @@ def test_urlencoded_and_others() -> None:
 def test_temp_files() -> None:
     def use(state: T.Any) -> IO[(str; bytes)]:
         parsed = parseRequestBody(tempFileBackEnd$(state), _form_request(_FORM, 10))
-        return parsed `bind` (def ((_, files)) => IO(() => (files[0][1].fileContent, _read(files[0][1].fileContent))))
+        return parsed `bind` (
+            def ((_, files)) => IO(
+                () => (files[0][1].fileContent, _read(files[0][1].fileContent))
+            )
+        )
 
     path, contents = unIO(runResourceT(withInternalState(use)))
     assert contents == b"contents\r\n"

@@ -43,7 +43,9 @@ from prelude.System.Console.Terminfo.Base import Terminal, getCapability, tiGetO
 type _Modifiers = T.Tuple[Modifier, ...]
 
 
-def _key(sent: str, key: Key, *modifiers: Modifier) -> (bytes; EvKey) = (sent.encode("latin-1"), EvKey(key, modifiers))
+def _key(sent: str, key: Key, *modifiers: Modifier) -> (bytes; EvKey) = (
+    sent.encode("latin-1"), EvKey(key, modifiers)
+)
 
 
 #: keysFromCapsTable :: ClassifyMap -- the names that terminfo has for keys
@@ -126,7 +128,12 @@ universalTable: ClassifyMap = [
 ]
 
 _arrows: (str; Key)[] = (
-    ("A", KUp()), ("B", KDown()), ("C", KRight()), ("D", KLeft()), ("H", KHome()), ("F", KEnd())
+    ("A", KUp()),
+    ("B", KDown()),
+    ("C", KRight()),
+    ("D", KLeft()),
+    ("H", KHome()),
+    ("F", KEnd()),
 )
 
 _numbered: (int; Key)[] = (
@@ -134,7 +141,11 @@ _numbered: (int; Key)[] = (
 )
 
 _with_modifiers: (_Modifiers; int)[] = (
-    ((MShift(),), 2), ((MCtrl(),), 5), ((MMeta(),), 3), ((MShift(), MCtrl()), 6), ((MShift(), MMeta()), 4)
+    ((MShift(),), 2),
+    ((MCtrl(),), 5),
+    ((MMeta(),), 3),
+    ((MShift(), MCtrl()), 6),
+    ((MShift(), MMeta()), 4),
 )
 
 #: classifyTable :: [ClassifyMap] -- what nearly every terminal sends

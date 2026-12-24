@@ -93,7 +93,9 @@ case def _build:
     case(()) = _empty
     case((x,)) = _Single(x)
     case(xs if len(xs) <= 8) = _deep(xs[: len(xs) // 2], _empty, xs[len(xs) // 2 :])
-    case(xs) = _deep(xs[:front], _build(tuple(starmap(_node, groupsof(3, xs[front:-3])))), xs[-3:]) where:
+    case(xs) = _deep(
+        xs[:front], _build(tuple(starmap(_node, groupsof(3, xs[front:-3])))), xs[-3:]
+    ) where:
         front = 2 + (len(xs) - 2) % 3
 
 
@@ -174,7 +176,11 @@ case def _join:
     case(left, between, _Empty()) = reduce(_snoc, between, left)
     case(_Single(x), between, right) = _cons(x, _join(_empty, between, right))
     case(left, between, _Single(x)) = _snoc(_join(left, between, _empty), x)
-    case(_Deep(total1, front, middle1, back1), between, _Deep(total2, front2, middle2, back)) = _Deep(
+    case(
+        _Deep(total1, front, middle1, back1),
+        between,
+        _Deep(total2, front2, middle2, back),
+    ) = _Deep(
         total1 `mappend` _total(
             between
         ) `mappend` total2 if between else total1 `mappend` total2,
@@ -213,7 +219,12 @@ case def _map_tree:
 type _Found = (T.Any, () -> T.Any) -> bool
 
 
-def _search_digit(found: _Found, before: T.Any, xs: _Digit, after: () -> T.Any) -> (_Digit; T.Any; _Digit) =
+def _search_digit(
+    found: _Found,
+    before: T.Any,
+    xs: _Digit,
+    after: () -> T.Any,
+) -> (_Digit; T.Any; _Digit) =
     xs[:i], xs[i], xs[i + 1 :] where:
         totals = tuple(scan(mappend, map(measure, xs), before))[1:]
         rest = j => _total(xs[j + 1 :]) `mappend` after()
@@ -225,7 +236,12 @@ def _search_digit(found: _Found, before: T.Any, xs: _Digit, after: () -> T.Any) 
 
 case def _search_tree:
     """What comes before what's being looked for, that element, and what comes after it."""
-    type(found: _Found, before: T.Any, tree: _Tree, after: () -> T.Any) -> (_Tree; T.Any; _Tree)
+    type(
+        found: _Found,
+        before: T.Any,
+        tree: _Tree,
+        after: () -> T.Any,
+    ) -> (_Tree; T.Any; _Tree)
     case(_, _, _Empty(), _) = error("empty tree")
     case(_, _, _Single(x), _) = (_empty, x, _empty)
     case(found, before, _Deep(_, front, middle, back), after):
@@ -441,7 +457,10 @@ def search[V, A](p: (V, V) -> bool, t: FingerTree[V, A]) -> SearchResult[V, A]:
             return Position(FingerTree(left), x, FingerTree(right))
 
 
-def split[V, A](p: V -> bool, t: FingerTree[V, A]) -> (FingerTree[V, A]; FingerTree[V, A]):
+def split[V, A](
+    p: V -> bool,
+    t: FingerTree[V, A],
+) -> (FingerTree[V, A]; FingerTree[V, A]):
     """
     split :: Measured v a => (v -> Bool) -> FingerTree v a -> (FingerTree v a, FingerTree v a)
     -- p gets the measure of everything up to some element, and should go

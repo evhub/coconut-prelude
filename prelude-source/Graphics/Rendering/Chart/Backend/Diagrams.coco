@@ -128,7 +128,9 @@ def _run(env: _Env, program: T.Any, drawn: _Drawn = None) -> (QDiagram; T.Any):
             return _run(env, cont(y), drawn if picture is None else (picture, drawn))
 
 
-def _ident_pair(drawn: _Drawn) -> (T.Any; _Drawn)? = None if drawn is None else (drawn, drawn[1])
+def _ident_pair(drawn: _Drawn) -> (T.Any; _Drawn)? = (
+    None if drawn is None else (drawn, drawn[1])
+)
 
 
 case def _done:

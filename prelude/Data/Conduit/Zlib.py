@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbcb09c57
+# __coconut_hash__ = 0xdf84c2df
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Data/Conduit/Zlib.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -205,7 +205,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_give)  #71 (line in Coconut so
 if TYPE_CHECKING:  #74 (line in Coconut source)
     @_coconut_tco  #74 (line in Coconut source)
     def _compressing(compressor: T.Any, x: Maybe[Flush[bytes]]) -> _C:  #74 (line in Coconut source)
-
+# (the compressor is made anew for each run, so it's safe that it's mutable)
         _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #77 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Chunk, 'Chunk', 1)  # type: _coconut_matched_fields  #77 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #81 (line in Coconut source)
@@ -215,15 +215,15 @@ if TYPE_CHECKING:  #74 (line in Coconut source)
             bs = _coconut.fields_of(Chunk)(_coconut_case_item_0)[0]  #77 (line in Coconut source)
             return _then(  #78 (line in Coconut source)
                 _give(compressor.compress(bs)), lambda: _await_with(_coconut_partial(_compressing, compressor)))  #79 (line in Coconut source)
-        if _coconut.isinstance(x, Just):  #81 (line in Coconut source)
-            return _then(_give(compressor.flush(_zlib.Z_SYNC_FLUSH)), lambda: (  #81 (line in Coconut source)
-                _then(_Yield(Flush_()), lambda: _await_with(_coconut_partial(_compressing, compressor)))))  #82 (line in Coconut source)
-        return _give(compressor.flush())  #84 (line in Coconut source)
+        if _coconut.isinstance(x, Just):  #83 (line in Coconut source)
+            return _then(_give(compressor.flush(_zlib.Z_SYNC_FLUSH)), lambda: (  #84 (line in Coconut source)
+                _then(_Yield(Flush_()), lambda: _await_with(_coconut_partial(_compressing, compressor)))))  #85 (line in Coconut source)
+        return _give(compressor.flush())  #87 (line in Coconut source)
 
 
 else:  #74 (line in Coconut source)
     @_coconut_tco  #74 (line in Coconut source)
-    @_coconut_match_params('2 compressor, x', {"compressor": 'T.Any', "x": 'Maybe[Flush[bytes]]', "return": '_C'})  # (the compressor is made anew for each run, so it's safe that it's mutable)  #75 (line in Coconut source)
+    @_coconut_match_params('2 compressor, x', {"compressor": 'T.Any', "x": 'Maybe[Flush[bytes]]', "return": '_C'})  #74 (line in Coconut source)
     def _compressing(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #74 (line in Coconut source)
 
         _coconut_match_check_0 = False  # type: _coconut.bool  #74 (line in Coconut source)
@@ -263,182 +263,182 @@ else:  #74 (line in Coconut source)
             if _coconut_match_check_0:  #81 (line in Coconut source)
                 compressor = _coconut_match_set_name_compressor  #81 (line in Coconut source)
 
-                return _coconut_tail_call_of(_then)(_give(compressor.flush(_zlib.Z_SYNC_FLUSH)), lambda: (  #81 (line in Coconut source)
-                    _then(_Yield(Flush_()), lambda: _await_with(_coconut_partial(_compressing, compressor)))))  #82 (line in Coconut source)
+                return _coconut_tail_call_of(_then)(_give(compressor.flush(_zlib.Z_SYNC_FLUSH)), lambda: (  #84 (line in Coconut source)
+                    _then(_Yield(Flush_()), lambda: _await_with(_coconut_partial(_compressing, compressor)))))  #85 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #84 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("compressor" not in _coconut_match_kwargs):  #84 (line in Coconut source)
-                _coconut_match_set_name_compressor = _coconut_match_args[0]  #84 (line in Coconut source)
-                if not _coconut_match_kwargs:  #84 (line in Coconut source)
-                    _coconut_match_check_0 = True  #84 (line in Coconut source)
-            if _coconut_match_check_0:  #84 (line in Coconut source)
-                compressor = _coconut_match_set_name_compressor  #84 (line in Coconut source)
+        if not _coconut_match_check_0:  #87 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("compressor" not in _coconut_match_kwargs):  #87 (line in Coconut source)
+                _coconut_match_set_name_compressor = _coconut_match_args[0]  #87 (line in Coconut source)
+                if not _coconut_match_kwargs:  #87 (line in Coconut source)
+                    _coconut_match_check_0 = True  #87 (line in Coconut source)
+            if _coconut_match_check_0:  #87 (line in Coconut source)
+                compressor = _coconut_match_set_name_compressor  #87 (line in Coconut source)
 
-                return _coconut_tail_call_of(_give)(compressor.flush())  #84 (line in Coconut source)
+                return _coconut_tail_call_of(_give)(compressor.flush())  #87 (line in Coconut source)
 
 
 
         if _coconut_match_check_0 is False:  #74 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _compressing:', _coconut_match_args, _coconut_match_kwargs)  #74 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _compressing', _coconut_match_args, _coconut_match_kwargs)  #74 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #87 (line in Coconut source)
-def decompressFlush(bits: WindowBits) -> Conduit[Flush[bytes], Flush[bytes]]:  #87 (line in Coconut source)
+@_coconut_tco  #90 (line in Coconut source)
+def decompressFlush(bits: WindowBits) -> Conduit[Flush[bytes], Flush[bytes]]:  #90 (line in Coconut source)
     """
     decompressFlush :: (PrimMonad m, MonadThrow m) => WindowBits -> ConduitT (Flush ByteString) (Flush ByteString) m ()
-    """  #90 (line in Coconut source)
-    return _coconut_tail_call_of(_on_input)(lambda x: _decompressing(_zlib.decompressobj(bits.bits), Just(x)))  #91 (line in Coconut source)
+    """  #93 (line in Coconut source)
+    return _coconut_tail_call_of(_on_input)(lambda x: _decompressing(_zlib.decompressobj(bits.bits), Just(x)))  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decompressFlush)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decompressFlush)  #90 (line in Coconut source)
 
 
-@_coconut_tco  #94 (line in Coconut source)
-def decompress(bits: WindowBits) -> Conduit[bytes, bytes]:  #94 (line in Coconut source)
+@_coconut_tco  #97 (line in Coconut source)
+def decompress(bits: WindowBits) -> Conduit[bytes, bytes]:  #97 (line in Coconut source)
     """
     decompress :: (PrimMonad m, MonadThrow m) => WindowBits -> ConduitT ByteString ByteString m ()
     -- stops at the end of the compressed data, and puts back whatever comes
     --  after it. If the data isn't valid, it raises a zlib.error.
-    """  #99 (line in Coconut source)
-    return _coconut_tail_call_of(fuseLeftovers)(  #100 (line in Coconut source)
-        lambda xs: [x.x for x in xs if (isinstance)(x, Chunk)],  #101 (line in Coconut source)
-        _chunks,  #102 (line in Coconut source)
-        fuse(decompressFlush(bits), _unchunked))  #103 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return _coconut_tail_call_of(fuseLeftovers)(  #103 (line in Coconut source)
+        lambda xs: [x.x for x in xs if (isinstance)(x, Chunk)],  #104 (line in Coconut source)
+        _chunks,  #105 (line in Coconut source)
+        fuse(decompressFlush(bits), _unchunked))  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decompress)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decompress)  #97 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #107 (line in Coconut source)
-    @_coconut_tco  #107 (line in Coconut source)
-    def _decompressing(decompressor: T.Any, x: Maybe[Flush[bytes]]) -> _C:  #107 (line in Coconut source)
+if TYPE_CHECKING:  #110 (line in Coconut source)
+    @_coconut_tco  #110 (line in Coconut source)
+    def _decompressing(decompressor: T.Any, x: Maybe[Flush[bytes]]) -> _C:  #110 (line in Coconut source)
 
-        _coconut_case_fields_3 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #109 (line in Coconut source)
-        _coconut_case_fields_4 = _coconut_match_fields(None, Chunk, 'Chunk', 1)  # type: _coconut_matched_fields  #109 (line in Coconut source)
-        _coconut_case_fields_5 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #112 (line in Coconut source)
-        if _coconut.isinstance(x, Just) and _coconut.bool():  #109 (line in Coconut source)
-            _coconut_case_item_1 = _coconut.fields_of(Just)(x)[0]  #109 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_1, Chunk)  #109 (line in Coconut source)
-            bs = _coconut.fields_of(Chunk)(_coconut_case_item_1)[0]  #109 (line in Coconut source)
-            return _inflating(  #109 (line in Coconut source)
-                decompressor, decompressor.decompress(bs, _chunkSize))  #110 (line in Coconut source)
-        if _coconut.isinstance(x, Just):  #112 (line in Coconut source)
-            flush = _coconut_sentinel  #112 (line in Coconut source)
-            return _then(  #112 (line in Coconut source)
-                _Yield(flush), lambda: _await_with(_coconut_partial(_decompressing, decompressor)))  #113 (line in Coconut source)
-        return _done  #115 (line in Coconut source)
+        _coconut_case_fields_3 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #112 (line in Coconut source)
+        _coconut_case_fields_4 = _coconut_match_fields(None, Chunk, 'Chunk', 1)  # type: _coconut_matched_fields  #112 (line in Coconut source)
+        _coconut_case_fields_5 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #115 (line in Coconut source)
+        if _coconut.isinstance(x, Just) and _coconut.bool():  #112 (line in Coconut source)
+            _coconut_case_item_1 = _coconut.fields_of(Just)(x)[0]  #112 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_1, Chunk)  #112 (line in Coconut source)
+            bs = _coconut.fields_of(Chunk)(_coconut_case_item_1)[0]  #112 (line in Coconut source)
+            return _inflating(  #112 (line in Coconut source)
+                decompressor, decompressor.decompress(bs, _chunkSize))  #113 (line in Coconut source)
+        if _coconut.isinstance(x, Just):  #115 (line in Coconut source)
+            flush = _coconut_sentinel  #115 (line in Coconut source)
+            return _then(  #115 (line in Coconut source)
+                _Yield(flush), lambda: _await_with(_coconut_partial(_decompressing, decompressor)))  #116 (line in Coconut source)
+        return _done  #118 (line in Coconut source)
 
 
-else:  #107 (line in Coconut source)
-    @_coconut_tco  #107 (line in Coconut source)
-    @_coconut_match_params('2 decompressor, x', {"decompressor": 'T.Any', "x": 'Maybe[Flush[bytes]]', "return": '_C'})  #108 (line in Coconut source)
-    def _decompressing(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #107 (line in Coconut source)
+else:  #110 (line in Coconut source)
+    @_coconut_tco  #110 (line in Coconut source)
+    @_coconut_match_params('2 decompressor, x', {"decompressor": 'T.Any', "x": 'Maybe[Flush[bytes]]', "return": '_C'})  #110 (line in Coconut source)
+    def _decompressing(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #110 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #107 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #107 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #110 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #110 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #107 (line in Coconut source)
-        if not _coconut_match_check_1:  #109 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("decompressor" not in _coconut_match_kwargs):  #109 (line in Coconut source)
-                _coconut_match_set_name_decompressor = _coconut_match_args[0]  #109 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[1]  #109 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, Just):  #109 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, Just, 'Just', 1)  # type: _coconut_matched_fields  #109 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #109 (line in Coconut source)
-                        _coconut_match_temp_8 = _coconut_match_temp_7[0]  #109 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_8, Chunk):  #109 (line in Coconut source)
-                            _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, Chunk, 'Chunk', 1)  # type: _coconut_matched_fields  #109 (line in Coconut source)
-                            if _coconut_match_temp_9 is not None:  #109 (line in Coconut source)
-                                _coconut_match_set_name_bs = _coconut_match_temp_9[0]  #109 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #109 (line in Coconut source)
-                                    _coconut_match_check_1 = True  #109 (line in Coconut source)
-            if _coconut_match_check_1:  #109 (line in Coconut source)
-                decompressor = _coconut_match_set_name_decompressor  #109 (line in Coconut source)
-                bs = _coconut_match_set_name_bs  #109 (line in Coconut source)
-
-                return _coconut_tail_call_of(_inflating)(  #109 (line in Coconut source)
-                    decompressor, decompressor.decompress(bs, _chunkSize))  #110 (line in Coconut source)
-
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #110 (line in Coconut source)
         if not _coconut_match_check_1:  #112 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("decompressor" not in _coconut_match_kwargs):  #112 (line in Coconut source)
                 _coconut_match_set_name_decompressor = _coconut_match_args[0]  #112 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[1]  #112 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_10, Just):  #112 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, Just, 'Just', 1)  # type: _coconut_matched_fields  #112 (line in Coconut source)
-                    if _coconut_match_temp_11 is not None:  #112 (line in Coconut source)
-                        _coconut_match_set_name_flush = _coconut_match_temp_11[0]  #112 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #112 (line in Coconut source)
-                            _coconut_match_check_1 = True  #112 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[1]  #112 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, Just):  #112 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, Just, 'Just', 1)  # type: _coconut_matched_fields  #112 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #112 (line in Coconut source)
+                        _coconut_match_temp_8 = _coconut_match_temp_7[0]  #112 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_8, Chunk):  #112 (line in Coconut source)
+                            _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, Chunk, 'Chunk', 1)  # type: _coconut_matched_fields  #112 (line in Coconut source)
+                            if _coconut_match_temp_9 is not None:  #112 (line in Coconut source)
+                                _coconut_match_set_name_bs = _coconut_match_temp_9[0]  #112 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #112 (line in Coconut source)
+                                    _coconut_match_check_1 = True  #112 (line in Coconut source)
             if _coconut_match_check_1:  #112 (line in Coconut source)
                 decompressor = _coconut_match_set_name_decompressor  #112 (line in Coconut source)
-                flush = _coconut_match_set_name_flush  #112 (line in Coconut source)
+                bs = _coconut_match_set_name_bs  #112 (line in Coconut source)
 
-                return _coconut_tail_call_of(_then)(  #112 (line in Coconut source)
-                    _Yield(flush), lambda: _await_with(_coconut_partial(_decompressing, decompressor)))  #113 (line in Coconut source)
+                return _coconut_tail_call_of(_inflating)(  #112 (line in Coconut source)
+                    decompressor, decompressor.decompress(bs, _chunkSize))  #113 (line in Coconut source)
 
         if not _coconut_match_check_1:  #115 (line in Coconut source)
-            if _coconut_match_args_len == 2:  #115 (line in Coconut source)
-                if not _coconut_match_kwargs:  #115 (line in Coconut source)
-                    _coconut_match_check_1 = True  #115 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("decompressor" not in _coconut_match_kwargs):  #115 (line in Coconut source)
+                _coconut_match_set_name_decompressor = _coconut_match_args[0]  #115 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[1]  #115 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_10, Just):  #115 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, Just, 'Just', 1)  # type: _coconut_matched_fields  #115 (line in Coconut source)
+                    if _coconut_match_temp_11 is not None:  #115 (line in Coconut source)
+                        _coconut_match_set_name_flush = _coconut_match_temp_11[0]  #115 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #115 (line in Coconut source)
+                            _coconut_match_check_1 = True  #115 (line in Coconut source)
             if _coconut_match_check_1:  #115 (line in Coconut source)
+                decompressor = _coconut_match_set_name_decompressor  #115 (line in Coconut source)
+                flush = _coconut_match_set_name_flush  #115 (line in Coconut source)
 
-                return _done  #115 (line in Coconut source)
+                return _coconut_tail_call_of(_then)(  #115 (line in Coconut source)
+                    _Yield(flush), lambda: _await_with(_coconut_partial(_decompressing, decompressor)))  #116 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #118 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #118 (line in Coconut source)
+                if not _coconut_match_kwargs:  #118 (line in Coconut source)
+                    _coconut_match_check_1 = True  #118 (line in Coconut source)
+            if _coconut_match_check_1:  #118 (line in Coconut source)
+
+                return _done  #118 (line in Coconut source)
 
 
 
-        if _coconut_match_check_1 is False:  #107 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _decompressing:', _coconut_match_args, _coconut_match_kwargs)  #107 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #110 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _decompressing', _coconut_match_args, _coconut_match_kwargs)  #110 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #118 (line in Coconut source)
-def _inflating(decompressor: T.Any, bs: bytes) -> _C:  #118 (line in Coconut source)
-    """Yields what's been decompressed, a chunk at a time, since it can be far bigger than its input."""  #119 (line in Coconut source)
-    if decompressor.unused_data:  #120 (line in Coconut source)
-        return _coconut_tail_call_of(_then)(_give(bs), lambda: leftover(Chunk(decompressor.unused_data)))  #121 (line in Coconut source)
-    if len(bs) == _chunkSize or decompressor.unconsumed_tail:  #122 (line in Coconut source)
-        return _coconut_tail_call_of(_then)(_give(bs), lambda: (  #123 (line in Coconut source)
-            _inflating(  #124 (line in Coconut source)
-                decompressor,  #125 (line in Coconut source)
-                decompressor.decompress(decompressor.unconsumed_tail, _chunkSize))))  #126 (line in Coconut source)
-    return _coconut_tail_call_of(_then)(_give(bs), lambda: _await_with(_coconut_partial(_decompressing, decompressor)))  #129 (line in Coconut source)
+@_coconut_tco  #121 (line in Coconut source)
+def _inflating(decompressor: T.Any, bs: bytes) -> _C:  #121 (line in Coconut source)
+    """Yields what's been decompressed, a chunk at a time, since it can be far bigger than its input."""  #122 (line in Coconut source)
+    if decompressor.unused_data:  #123 (line in Coconut source)
+        return _coconut_tail_call_of(_then)(_give(bs), lambda: leftover(Chunk(decompressor.unused_data)))  #124 (line in Coconut source)
+    if len(bs) == _chunkSize or decompressor.unconsumed_tail:  #125 (line in Coconut source)
+        return _coconut_tail_call_of(_then)(_give(bs), lambda: (  #126 (line in Coconut source)
+            _inflating(  #127 (line in Coconut source)
+                decompressor,  #128 (line in Coconut source)
+                decompressor.decompress(decompressor.unconsumed_tail, _chunkSize))))  #129 (line in Coconut source)
+    return _coconut_tail_call_of(_then)(_give(bs), lambda: _await_with(_coconut_partial(_decompressing, decompressor)))  #132 (line in Coconut source)
 
 
 #: gzip :: (MonadThrow m, PrimMonad m) => ConduitT ByteString ByteString m ()
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inflating)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_inflating)  #121 (line in Coconut source)
 
 
-gzip: Conduit[bytes, bytes] = compress(1, _gzipWindowBits)  #133 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #133 (line in Coconut source)
+gzip: Conduit[bytes, bytes] = compress(1, _gzipWindowBits)  #136 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #136 (line in Coconut source)
 
 #: ungzip :: (PrimMonad m, MonadThrow m) => ConduitT ByteString ByteString m ()
 #: -- a gzip file can be several in a row: multiple(ungzip) decompresses them all
-ungzip: Conduit[bytes, bytes] = decompress(_gzipWindowBits)  #137 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #137 (line in Coconut source)
+ungzip: Conduit[bytes, bytes] = decompress(_gzipWindowBits)  #140 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #140 (line in Coconut source)
 
 
-@_coconut_tco  #140 (line in Coconut source)
-def multiple(inner: Conduit[bytes, T.Any]) -> Conduit[bytes, T.Any]:  #140 (line in Coconut source)
+@_coconut_tco  #143 (line in Coconut source)
+def multiple(inner: Conduit[bytes, T.Any]) -> Conduit[bytes, T.Any]:  #143 (line in Coconut source)
     """
     multiple :: Monad m => ConduitT ByteString a m () -> ConduitT ByteString a m ()
     -- runs inner again and again until the input ends
-    """  #144 (line in Coconut source)
-    return _coconut_tail_call_of(peekForeverE)(inner)  #145 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    return _coconut_tail_call_of(peekForeverE)(inner)  #148 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(multiple)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(multiple)  #143 (line in Coconut source)
 
 
-__all__ = [  #148 (line in Coconut source)
-    "WindowBits",  #149 (line in Coconut source)
-    "defaultWindowBits",  #150 (line in Coconut source)
-    "compressFlush",  #151 (line in Coconut source)
-    "compress",  #152 (line in Coconut source)
-    "decompressFlush",  #153 (line in Coconut source)
-    "decompress",  #154 (line in Coconut source)
-    "gzip",  #155 (line in Coconut source)
-    "ungzip",  #156 (line in Coconut source)
-    "multiple"]  #157 (line in Coconut source)
+__all__ = [  #151 (line in Coconut source)
+    "WindowBits",  #152 (line in Coconut source)
+    "defaultWindowBits",  #153 (line in Coconut source)
+    "compressFlush",  #154 (line in Coconut source)
+    "compress",  #155 (line in Coconut source)
+    "decompressFlush",  #156 (line in Coconut source)
+    "decompress",  #157 (line in Coconut source)
+    "gzip",  #158 (line in Coconut source)
+    "ungzip",  #159 (line in Coconut source)
+    "multiple"]  #160 (line in Coconut source)

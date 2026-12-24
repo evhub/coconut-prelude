@@ -237,7 +237,9 @@ def _add_snapshot(
 
 
 def _finish(
-    name: Identifier, dependencies: T.Tuple[Dependency, ...], s: Scheduler
+    name: Identifier,
+    dependencies: T.Tuple[Dependency, ...],
+    s: Scheduler,
 ) -> (Scheduler; SchedulerStep):
     unblocked, resume = _unblock(name, s._replace(
         schedulerWorking=s.schedulerWorking - {name},
@@ -280,7 +282,10 @@ data RuntimeRead(
 
 @do
 async def run(
-    mode: RunMode, config: Configuration, logger: Logger.Logger, rules: Rules[T.Any]
+    mode: RunMode,
+    config: Configuration,
+    logger: Logger.Logger,
+    rules: Rules[T.Any],
 ) -> IO[(ExitCode; RuleSet)]:
     """
     run :: RunMode -> Configuration -> Logger -> Rules a -> IO (ExitCode, RuleSet)

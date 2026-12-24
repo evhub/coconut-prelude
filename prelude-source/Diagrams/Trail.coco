@@ -125,7 +125,9 @@ union Trail:
 
         def __reverseDomain__(self) -> Trail = reverseTrail(self)
 
-        def __arcLengthBounded__(self, eps: float) -> (float; float) = _length(_segments(self), eps)
+        def __arcLengthBounded__(self, eps: float) -> (float; float) = _length(
+            _segments(self), eps
+        )
 
         def __arcLengthToParam__(self, eps: float, length: float) -> float = _param_at(
             eps, _segments(self), length

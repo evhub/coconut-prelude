@@ -150,7 +150,11 @@ union Parsec[A] from Monadic[A], Liftable:
             _Bind(self, func)
 
         def __alt__[B](self, other: Parsec[B]) -> Parsec[A | B] =
-            _Alt(self, T.cast(T.Any, p)) if p `isinstance` Liftable else T.cast(T.Any, _A.alt(self.generalize(), p)) where:
+            (
+                _Alt(self, T.cast(T.Any, p))
+                if p `isinstance` Liftable
+                else T.cast(T.Any, _A.alt(self.generalize(), p))
+            ) where:
                 p = _parser(other)
 
         def __many__(self) -> Parsec = _Many(self)
@@ -903,7 +907,8 @@ def \tokens(same: (T.Any, T.Any) -> bool, toks: T.Any) -> Parsec[T.Any] =
 
 def _tokens(same: (T.Any, T.Any) -> bool, toks: T.Any, st: _St, idx: int) -> _Reply =
     (
-        _Ok(found, end, st, _no_hints, end > idx) if len(found) == len(toks) and same(toks, found)
+        _Ok(found, end, st, _no_hints, end > idx)
+        if len(found) == len(toks) and same(toks, found)
         else _failed(
             st,
             idx,
@@ -955,7 +960,14 @@ def scanned[A](name: Maybe[str], func: (T.Any, int) -> (A; int)?) -> Parsec[A] =
     --  way to parse a token, such as with a Python regular expression.
     """
     _Prim((st, idx) => func(st.inp, idx) |> (found => (
-        _Ok(found[0], found[1], st, hints if found[1] == idx else _no_hints, found[1] > idx) if found is not None
+        _Ok(
+            found[0],
+            found[1],
+            st,
+            hints if found[1] == idx else _no_hints,
+            found[1] > idx,
+        )
+        if found is not None
         else _failed(st, idx, Just(_item_at(st, idx)), hints)
     ))) where:
         hints = _named(name)
@@ -967,8 +979,14 @@ def takeP(name: Maybe[str], n: int) -> Parsec[T.Any] =
     -- exactly n tokens, whatever they are
     """
     _Prim((st, idx) => (
-        _Ok(st.inp[idx : idx + size], idx + size, st, _no_hints, size > 0) if idx + size <= len(st.inp)
-        else _Failed(TrivialError(len(st.inp) + st.shift, Just(EndOfInput()), _named(name)), idx, st, False)
+        _Ok(st.inp[idx : idx + size], idx + size, st, _no_hints, size > 0)
+        if idx + size <= len(st.inp)
+        else _Failed(
+            TrivialError(len(st.inp) + st.shift, Just(EndOfInput()), _named(name)),
+            idx,
+            st,
+            False,
+        )
     )) where:
         size = max(n, 0)
 
@@ -1074,7 +1092,11 @@ case def match_[A]:
     """
     type(p: Parsec[A]) -> Parsec[(T.Any; A)]
     type(p: T.Any) -> T.Any
-    case(p) = _query((st, idx) => (st.inp, idx, idx + st.shift)).__bind__(def ((inp, start, offset)) => (
+    case(
+        p,
+    ) = _query(
+        (st, idx) => (st.inp, idx, idx + st.shift)
+    ).__bind__(def ((inp, start, offset)) => (
         p `bind` (x => getOffset.__fmap__(end => (inp[start : start + end - offset], x)))
     ))
 
@@ -1101,7 +1123,9 @@ case def some[A]:
     type(p: Parsec[A]) -> Parsec[T.List[A]]
     type(p: T.Any) -> T.Any
     case(p) = (
-        _Bind(q, x => many(q).__fmap__(xs => [x] + xs), (q,)) if q `isinstance` Liftable else _A.some(q)
+        _Bind(q, x => many(q).__fmap__(xs => [x] + xs), (q,))
+        if q `isinstance` Liftable
+        else _A.some(q)
     ) where:
         q = _parser(p)
 

@@ -57,7 +57,11 @@ case def _metadata_at:
     """A method of MonadMetadata, for the monad of an example."""
     type(name: str, args: T.Any, example: T.Any) -> T.Any
     case(name, args, example if example `defines` name) = method(example, name)(*args)
-    case(name, args, example if example `defines` "__lift__") = method(example, "__lift__")(
+    case(
+        name,
+        args,
+        example if example `defines` "__lift__"
+    ) = method(example, "__lift__")(
         _method(name, *args)
     )
     case(_, _, example) = noInstance("MonadMetadata", example)

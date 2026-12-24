@@ -172,14 +172,20 @@ def defaultMakeClientRequest(base: BaseUrl, req: Request) -> IO[_Client.Request]
         path=base.baseUrlPath.encode() + req.requestPath or b"/",
         queryString=b"?" + b"&".join(items) if items else b"",
         requestHeaders=headers,
-        requestBody=maybe(_Client.RequestBodyBS(b""), .[0] ..> _request_body, req.requestBody),
+        requestBody=maybe(
+            _Client.RequestBodyBS(b""), .[0] ..> _request_body, req.requestBody
+        ),
         requestVersion=req.requestHttpVersion
     )) where:
         items = [_query_item(name, value) for name, value in req.requestQueryString]
         accept = (
             [(hAccept, renderHeader(req.requestAccept))] if req.requestAccept else []
         )
-        content = maybe([], (def ((_, media)) => [(hContentType, renderHeader(media))]), req.requestBody)
+        content = maybe(
+            [],
+            (def ((_, media)) => [(hContentType, renderHeader(media))]),
+            req.requestBody,
+        )
         headers = [
             *accept,
             *content,

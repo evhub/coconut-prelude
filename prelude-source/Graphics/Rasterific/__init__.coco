@@ -129,7 +129,13 @@ def stroke(width: float, join: Join, caps: (Cap; Cap), shape: Shape) -> Drawing[
     drawCommand(Stroke(width, join, caps, toPrimitives(shape)))
 
 
-def dashedStroke(pattern: DashPattern, width: float, join: Join, caps: (Cap; Cap), shape: Shape) -> Drawing[Unit] =
+def dashedStroke(
+    pattern: DashPattern,
+    width: float,
+    join: Join,
+    caps: (Cap; Cap),
+    shape: Shape,
+) -> Drawing[Unit] =
     """
     dashedStroke :: Geometry geom => DashPattern -> Float -> Join -> (Cap, Cap) -> geom -> Drawing px ()
     -- with dashes and gaps of some lengths. The caps are on each dash
@@ -138,7 +144,12 @@ def dashedStroke(pattern: DashPattern, width: float, join: Join, caps: (Cap; Cap
 
 
 def dashedStrokeWithOffset(
-    offset: float, pattern: DashPattern, width: float, join: Join, caps: (Cap; Cap), shape: Shape
+    offset: float,
+    pattern: DashPattern,
+    width: float,
+    join: Join,
+    caps: (Cap; Cap),
+    shape: Shape,
 ) -> Drawing[Unit] =
     """
     dashedStrokeWithOffset

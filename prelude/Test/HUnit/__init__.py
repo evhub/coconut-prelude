@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7ec4cdde
+# __coconut_hash__ = 0x67a35b9
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Test/HUnit/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -64,7 +64,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -262,7 +262,7 @@ else:  #39 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #39 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def formatFailureReason:', _coconut_match_args, _coconut_match_kwargs)  #39 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def formatFailureReason', _coconut_match_args, _coconut_match_kwargs)  #39 (line in Coconut source)
 
 
 
@@ -387,7 +387,7 @@ if TYPE_CHECKING:  #121 (line in Coconut source)
 
 else:  #121 (line in Coconut source)
     @_coconut_tco  #121 (line in Coconut source)
-    @_coconut_match_params('0 cond', {"cond": 'T.Any', "return": 'IO[bool]'})  #124 (line in Coconut source)
+    @_coconut_match_params('0 cond', {"cond": 'T.Any', "return": 'IO[bool]'})  #121 (line in Coconut source)
     def assertionPredicate(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #121 (line in Coconut source)
         """
     assertionPredicate :: AssertionPredicable t => t -> IO Bool
@@ -426,7 +426,7 @@ else:  #121 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #121 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def assertionPredicate:', _coconut_match_args, _coconut_match_kwargs)  #121 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def assertionPredicate', _coconut_match_args, _coconut_match_kwargs)  #121 (line in Coconut source)
 
 
 
@@ -454,9 +454,10 @@ if TYPE_CHECKING:  #133 (line in Coconut source)
             _coconut_case_t_1 = t  #142 (line in Coconut source)
             return (bind)(_coconut_case_t_1, assert_)  #142 (line in Coconut source)
         if _coconut.isinstance(t, list):  #143 (line in Coconut source)
-            _coconut_case_t_2 = t  #143 (line in Coconut source)
+            _coconut_case_t_2 = _coconut_sentinel  #143 (line in Coconut source)
             return (asTypeOf)(mapM_(assert_, _coconut_case_t_2), _none)  #143 (line in Coconut source)
-        return (asTypeOf)(assertBool("", bool(t)), _none)  #144 (line in Coconut source)
+        _coconut_case_t_3 = _coconut_sentinel  #144 (line in Coconut source)
+        return (asTypeOf)(assertBool("", bool(_coconut_case_t_3)), _none)  #144 (line in Coconut source)
 
 
 # Tests:
@@ -464,7 +465,7 @@ if TYPE_CHECKING:  #133 (line in Coconut source)
 
 else:  #133 (line in Coconut source)
     @_coconut_tco  #133 (line in Coconut source)
-    @_coconut_match_params('0 t', {"t": 'T.Any', "return": 'Assertion'})  #138 (line in Coconut source)
+    @_coconut_match_params('0 t', {"t": 'T.Any', "return": 'Assertion'})  #133 (line in Coconut source)
     def assert_(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #133 (line in Coconut source)
         """
     assert :: Assertable t => t -> Assertion
@@ -499,7 +500,7 @@ else:  #133 (line in Coconut source)
                         _coconut_match_check_2 = True  #141 (line in Coconut source)
             if _coconut_match_check_2:  #141 (line in Coconut source)
                 if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #141 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def assert_:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #141 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def assert_\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #141 (line in Coconut source)
 
                 return _coconut_tail_call_of((asTypeOf))(pure(()), _none)  #141 (line in Coconut source)
 
@@ -547,7 +548,7 @@ else:  #133 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #133 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def assert_:', _coconut_match_args, _coconut_match_kwargs)  #133 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def assert_', _coconut_match_args, _coconut_match_kwargs)  #133 (line in Coconut source)
 
 
 
@@ -650,17 +651,17 @@ if TYPE_CHECKING:  #162 (line in Coconut source)
 
         _coconut_case_instance_2 = _coconut.instance_of(Test, _coconut.typing.cast(Test, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #168 (line in Coconut source)
         if _coconut.is_instance(t, _coconut_case_instance_2):  #168 (line in Coconut source)
-            _coconut_case_t_3 = t  #168 (line in Coconut source)
-            return _coconut_case_t_3  #168 (line in Coconut source)
+            _coconut_case_t_4 = t  #168 (line in Coconut source)
+            return _coconut_case_t_4  #168 (line in Coconut source)
         _coconut_case_item_0 = t  #169 (line in Coconut source)
         _coconut_case_instance_3 = _coconut.instance_of(_abc.Iterable, _coconut.typing.cast(_abc.Iterable, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #169 (line in Coconut source)
         if _coconut.bool():  #170 (line in Coconut source)
             assert _coconut.is_instance(_coconut_case_item_0, _coconut_case_instance_3)  #170 (line in Coconut source)
-            _coconut_case_t_4 = _coconut_case_item_0  #170 (line in Coconut source)
-            if not (isinstance)(_coconut_case_t_4, (str, tuple)):  #170 (line in Coconut source)
-                return TestList(list(map(test, _coconut_case_t_4)))  #171 (line in Coconut source)
-        _coconut_case_t_5 = _coconut_sentinel  #172 (line in Coconut source)
-        return TestCase(assert_(_coconut_case_t_5))  #172 (line in Coconut source)
+            _coconut_case_t_5 = _coconut_case_item_0  #170 (line in Coconut source)
+            if not (isinstance)(_coconut_case_t_5, (str, tuple)):  #170 (line in Coconut source)
+                return TestList(list(map(test, _coconut_case_t_5)))  #171 (line in Coconut source)
+        _coconut_case_t_6 = _coconut_sentinel  #172 (line in Coconut source)
+        return TestCase(assert_(_coconut_case_t_6))  #172 (line in Coconut source)
 
 
 else:  #162 (line in Coconut source)
@@ -720,7 +721,7 @@ else:  #162 (line in Coconut source)
 
 
         if _coconut_match_check_3 is False:  #162 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def test:', _coconut_match_args, _coconut_match_kwargs)  #162 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def test', _coconut_match_args, _coconut_match_kwargs)  #162 (line in Coconut source)
 
 
 
@@ -818,14 +819,14 @@ if TYPE_CHECKING:  #232 (line in Coconut source)
             ts = t.tests  #238 (line in Coconut source)
             return sum(map(testCaseCount, ts))  #238 (line in Coconut source)
         if _coconut.isinstance(t, TestLabel):  #239 (line in Coconut source)
-            _coconut_case_t_6 = t.test  #239 (line in Coconut source)
-            return testCaseCount(_coconut_case_t_6)  #239 (line in Coconut source)
+            _coconut_case_t_7 = t.test  #239 (line in Coconut source)
+            return testCaseCount(_coconut_case_t_7)  #239 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #232 (line in Coconut source)
 else:  #232 (line in Coconut source)
     @_coconut_tco  #232 (line in Coconut source)
-    @_coconut_match_params('1 t', {"t": 'Test', "return": 'int'})  #235 (line in Coconut source)
+    @_coconut_match_params('1 t', {"t": 'Test', "return": 'int'})  #232 (line in Coconut source)
     def testCaseCount(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #232 (line in Coconut source)
         """
     testCaseCount :: Test -> Int
@@ -890,7 +891,7 @@ else:  #232 (line in Coconut source)
 
 
             if _coconut_match_check_4 is False:  #232 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def testCaseCount:', _coconut_match_args, _coconut_match_kwargs)  #232 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def testCaseCount', _coconut_match_args, _coconut_match_kwargs)  #232 (line in Coconut source)
             return None  #232 (line in Coconut source)
 
     _coconut_recursive_func_0 = testCaseCount  #232 (line in Coconut source)
@@ -983,7 +984,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(testCasePaths)  #255 (line in C
 if TYPE_CHECKING:  #262 (line in Coconut source)
     @_coconut_tco  #262 (line in Coconut source)
     def _cases(path: Path, t: Test) -> T.List[(_coconut.typing.Tuple[Path, Assertion])]:  #262 (line in Coconut source)
-
+# (the test cases in a test, with their paths)
         def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #262 (line in Coconut source)
             if _coconut.isinstance(t, TestCase) or _coconut.isinstance(t, TestLabel) or _coconut.isinstance(t, TestList):  #262 (line in Coconut source)
                 pass  #262 (line in Coconut source)
@@ -994,8 +995,8 @@ if TYPE_CHECKING:  #262 (line in Coconut source)
             return [(path, assertion),]  #265 (line in Coconut source)
         if _coconut.isinstance(t, TestLabel):  #266 (line in Coconut source)
             name = t.name  #266 (line in Coconut source)
-            _coconut_case_t_7 = t.test  #266 (line in Coconut source)
-            return _cases((Label(name), *path), _coconut_case_t_7)  #266 (line in Coconut source)
+            _coconut_case_t_8 = t.test  #266 (line in Coconut source)
+            return _cases((Label(name), *path), _coconut_case_t_8)  #266 (line in Coconut source)
         if _coconut.isinstance(t, TestList):  #268 (line in Coconut source)
             ts = t.tests  #268 (line in Coconut source)
             return [found for i, t in enumerate(ts) for found in _cases((ListItem(i), *path), t)]  #268 (line in Coconut source)
@@ -1004,7 +1005,7 @@ if TYPE_CHECKING:  #262 (line in Coconut source)
         raise _coconut.NotImplementedError  #262 (line in Coconut source)
 else:  #262 (line in Coconut source)
     @_coconut_tco  #262 (line in Coconut source)
-    @_coconut_match_params('2 path, t', {"path": 'Path', "t": 'Test', "return": 'T.List[(_coconut.typing.Tuple[Path, Assertion])]'})  # (the test cases in a test, with their paths)  #263 (line in Coconut source)
+    @_coconut_match_params('2 path, t', {"path": 'Path', "t": 'Test', "return": 'T.List[(_coconut.typing.Tuple[Path, Assertion])]'})  #262 (line in Coconut source)
     def _cases(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #262 (line in Coconut source)
 
         def _coconut_mock_1(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #262 (line in Coconut source)
@@ -1076,7 +1077,7 @@ else:  #262 (line in Coconut source)
 
 
             if _coconut_match_check_5 is False:  #262 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def _cases:', _coconut_match_args, _coconut_match_kwargs)  #262 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def _cases', _coconut_match_args, _coconut_match_kwargs)  #262 (line in Coconut source)
             return None  #262 (line in Coconut source)
 
     _coconut_recursive_func_1 = _cases  #262 (line in Coconut source)
@@ -1117,7 +1118,7 @@ if TYPE_CHECKING:  #280 (line in Coconut source)
         raise _coconut.NotImplementedError  #280 (line in Coconut source)
 else:  #280 (line in Coconut source)
     @_coconut_tco  #280 (line in Coconut source)
-    @_coconut_match_params('1 node', {"node": 'Node', "return": 'str'})  #281 (line in Coconut source)
+    @_coconut_match_params('1 node', {"node": 'Node', "return": 'str'})  #280 (line in Coconut source)
     def _show_node(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #280 (line in Coconut source)
 
         _coconut_match_check_6 = False  # type: _coconut.bool  #280 (line in Coconut source)
@@ -1160,7 +1161,7 @@ else:  #280 (line in Coconut source)
 
 
         if _coconut_match_check_6 is False:  #280 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _show_node:', _coconut_match_args, _coconut_match_kwargs)  #280 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _show_node', _coconut_match_args, _coconut_match_kwargs)  #280 (line in Coconut source)
 
 
 
@@ -1349,7 +1350,7 @@ if TYPE_CHECKING:  #327 (line in Coconut source)
 
 else:  #327 (line in Coconut source)
     @_coconut_tco  #327 (line in Coconut source)
-    @_coconut_match_params('0 exc', {"exc": 'BaseException', "return": 'IO[Result]'})  #328 (line in Coconut source)
+    @_coconut_match_params('0 exc', {"exc": 'BaseException', "return": 'IO[Result]'})  #327 (line in Coconut source)
     def _judged(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #327 (line in Coconut source)
 
         _coconut_match_check_7 = False  # type: _coconut.bool  #327 (line in Coconut source)
@@ -1398,7 +1399,7 @@ else:  #327 (line in Coconut source)
 
 
         if _coconut_match_check_7 is False:  #327 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _judged:', _coconut_match_args, _coconut_match_kwargs)  #327 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _judged', _coconut_match_args, _coconut_match_kwargs)  #327 (line in Coconut source)
 
 
 
@@ -1433,108 +1434,84 @@ def _perform(  #354 (line in Coconut source)
     so_far: (_coconut.typing.Tuple[Counts, T.Any]),  #358 (line in Coconut source)
     case_: (_coconut.typing.Tuple[Path, Assertion])  #359 (line in Coconut source)
     ) -> IO[(_coconut.typing.Tuple[Counts, T.Any])]:  #360 (line in Coconut source)
-    _coconut_where_done_0, _coconut_where_us_0 = so_far  #362 (line in Coconut source)
-    _coconut_where_path_0, _coconut_where_assertion_0 = case_  #363 (line in Coconut source)
-    _coconut_where_tried_0 = _coconut_where_done_0._replace(tried=_coconut_where_done_0.tried + 1)  #364 (line in Coconut source)
+    _coconut_where_done_0, _coconut_where_us_0 = so_far  #364 (line in Coconut source)
+    _coconut_where_path_0, _coconut_where_assertion_0 = case_  #365 (line in Coconut source)
+    _coconut_where_tried_0 = _coconut_where_done_0._replace(tried=_coconut_where_done_0.tried + 1)  #366 (line in Coconut source)
 
-    @_coconut_tco  #366 (line in Coconut source)
-    def _coconut_where_report_0(us2: T.Any, result: Result) -> IO[(_coconut.typing.Tuple[Counts, T.Any])]:  #366 (line in Coconut source)
-        return _coconut_tail_call_of(_reported)(result, _coconut_where_tried_0, _coconut_where_path_0, us2, reportError, reportFailure)  #367 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_report_0, None, lambda: {"T": lambda: T, "Result": lambda: Result, "IO": lambda: IO, "_coconut": lambda: _coconut, "Counts": lambda: Counts})  #366 (line in Coconut source)
+    @_coconut_tco  #368 (line in Coconut source)
+    def _coconut_where_report_0(us2: T.Any, result: Result) -> IO[(_coconut.typing.Tuple[Counts, T.Any])]:  #368 (line in Coconut source)
+        return _coconut_tail_call_of(_reported)(result, _coconut_where_tried_0, _coconut_where_path_0, us2, reportError, reportFailure)  #369 (line in Coconut source)
 
 
-    return _coconut_tail_call_of((bind))(reportStart(State(_coconut_where_path_0, _coconut_where_done_0), _coconut_where_us_0), (lambda us2: (bind)(performTestCase(_coconut_where_assertion_0), _coconut_partial(_coconut_where_report_0, us2))))  #361 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_report_0, None, lambda: {"T": lambda: T, "Result": lambda: Result, "IO": lambda: IO, "_coconut": lambda: _coconut, "Counts": lambda: Counts})  #368 (line in Coconut source)
+
+
+    return _coconut_tail_call_of((bind))(reportStart(State(_coconut_where_path_0, _coconut_where_done_0), _coconut_where_us_0),  #361 (line in Coconut source)
+        (lambda us2: (bind)(performTestCase(_coconut_where_assertion_0), _coconut_partial(_coconut_where_report_0, us2))))  #362 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_perform)  #354 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #370 (line in Coconut source)
-    @_coconut_tco  #370 (line in Coconut source)
-    def _reported(result: Result, tried: Counts, path: Path, us: T.Any, reportError: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]], reportFailure: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]]) -> IO[(_coconut.typing.Tuple[Counts, T.Any])]:  #370 (line in Coconut source)
+if TYPE_CHECKING:  #372 (line in Coconut source)
+    @_coconut_tco  #372 (line in Coconut source)
+    def _reported(result: Result, tried: Counts, path: Path, us: T.Any, reportError: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]], reportFailure: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]]) -> IO[(_coconut.typing.Tuple[Counts, T.Any])]:  #372 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #370 (line in Coconut source)
-            if _coconut.isinstance(result, Success) or _coconut.isinstance(result, Error) or _coconut.isinstance(result, Failure):  #370 (line in Coconut source)
-                pass  #370 (line in Coconut source)
-            else:  #370 (line in Coconut source)
-                _coconut.match_must_be_total(result)  #370 (line in Coconut source)
-        if _coconut.isinstance(result, Success):  #379 (line in Coconut source)
-            return IO(lambda: (tried, us))  #379 (line in Coconut source)
-        if _coconut.isinstance(result, Error):  #380 (line in Coconut source)
-            _coconut_case_msg_0 = result.msg  #380 (line in Coconut source)
-            _coconut_where_new_0 = tried._replace(errors=tried.errors + 1)  #381 (line in Coconut source)
-            return (bind)(reportError(_coconut_case_msg_0, State(path, _coconut_where_new_0), us), (lambda x: IO(lambda: (_coconut_where_new_0, x))))  #380 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #372 (line in Coconut source)
+            if _coconut.isinstance(result, Success) or _coconut.isinstance(result, Error) or _coconut.isinstance(result, Failure):  #372 (line in Coconut source)
+                pass  #372 (line in Coconut source)
+            else:  #372 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #372 (line in Coconut source)
+        if _coconut.isinstance(result, Success):  #381 (line in Coconut source)
+            return IO(lambda: (tried, us))  #381 (line in Coconut source)
+        if _coconut.isinstance(result, Error):  #382 (line in Coconut source)
+            _coconut_case_msg_0 = result.msg  #383 (line in Coconut source)
+            _coconut_where_new_0 = tried._replace(errors=tried.errors + 1)  #385 (line in Coconut source)
+            return ((bind)(reportError(_coconut_case_msg_0, State(path, _coconut_where_new_0), us), (lambda x: IO(lambda: (_coconut_where_new_0, x)))))  #383 (line in Coconut source)
 
-        if _coconut.isinstance(result, Failure):  #382 (line in Coconut source)
-            _coconut_case_msg_1 = result.msg  #382 (line in Coconut source)
-            _coconut_where_new_1 = tried._replace(failures=tried.failures + 1)  #383 (line in Coconut source)
+        if _coconut.isinstance(result, Failure):  #386 (line in Coconut source)
+            _coconut_case_msg_1 = result.msg  #387 (line in Coconut source)
+            _coconut_where_new_1 = tried._replace(failures=tried.failures + 1)  #389 (line in Coconut source)
 
 
-            return (bind)(reportFailure(_coconut_case_msg_1, State(path, _coconut_where_new_1), us), (lambda x: IO(lambda: (_coconut_where_new_1, x))))  #382 (line in Coconut source)
+            return ((bind)(reportFailure(_coconut_case_msg_1, State(path, _coconut_where_new_1), us), (lambda x: IO(lambda: (_coconut_where_new_1, x)))))  #387 (line in Coconut source)
 
-        raise _coconut.NotImplementedError  #370 (line in Coconut source)
-else:  #370 (line in Coconut source)
-    @_coconut_tco  #370 (line in Coconut source)
-    @_coconut_match_params('1 result, tried, path, us, reportError, reportFailure', {"result": 'Result', "tried": 'Counts', "path": 'Path', "us": 'T.Any', "reportError": '_coconut.typing.Callable[[str, State, T.Any], IO[T.Any]]', "reportFailure": '_coconut.typing.Callable[[str, State, T.Any], IO[T.Any]]', "return": 'IO[(_coconut.typing.Tuple[Counts, T.Any])]'})  #371 (line in Coconut source)
-    def _reported(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #370 (line in Coconut source)
+        raise _coconut.NotImplementedError  #372 (line in Coconut source)
+else:  #372 (line in Coconut source)
+    @_coconut_tco  #372 (line in Coconut source)
+    @_coconut_match_params('1 result, tried, path, us, reportError, reportFailure', {"result": 'Result', "tried": 'Counts', "path": 'Path', "us": 'T.Any', "reportError": '_coconut.typing.Callable[[str, State, T.Any], IO[T.Any]]', "reportFailure": '_coconut.typing.Callable[[str, State, T.Any], IO[T.Any]]', "return": 'IO[(_coconut.typing.Tuple[Counts, T.Any])]'})  #372 (line in Coconut source)
+    def _reported(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #372 (line in Coconut source)
 
-        _coconut_match_check_8 = False  # type: _coconut.bool  #370 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #370 (line in Coconut source)
+        _coconut_match_check_8 = False  # type: _coconut.bool  #372 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #372 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #370 (line in Coconut source)
-        if not _coconut_match_check_8:  #379 (line in Coconut source)
-            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (_coconut_match_args_len == 6) and ("tried" not in _coconut_match_kwargs) and ("us" not in _coconut_match_kwargs):  #379 (line in Coconut source)
-                _coconut_match_temp_33 = _coconut_match_args[0]  #379 (line in Coconut source)
-                _coconut_match_set_name_tried = _coconut_match_args[1]  #379 (line in Coconut source)
-                _coconut_match_set_name_us = _coconut_match_args[3]  #379 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_33, Success):  #379 (line in Coconut source)
-                    _coconut_match_temp_34 = _coconut_match_temp_33 if _coconut_type(_coconut_match_temp_33) is Success and _coconut.len(_coconut_match_temp_33) == 0 else _coconut_match_data_fields(_coconut_match_temp_33, Success, 'Success', 0)  #379 (line in Coconut source)
-                    if _coconut_match_temp_34 is not None:  #379 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #379 (line in Coconut source)
-                            _coconut_match_check_8 = True  #379 (line in Coconut source)
-            if _coconut_match_check_8:  #379 (line in Coconut source)
-                tried = _coconut_match_set_name_tried  #379 (line in Coconut source)
-                us = _coconut_match_set_name_us  #379 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #372 (line in Coconut source)
+        if not _coconut_match_check_8:  #381 (line in Coconut source)
+            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (_coconut_match_args_len == 6) and ("tried" not in _coconut_match_kwargs) and ("us" not in _coconut_match_kwargs):  #381 (line in Coconut source)
+                _coconut_match_temp_33 = _coconut_match_args[0]  #381 (line in Coconut source)
+                _coconut_match_set_name_tried = _coconut_match_args[1]  #381 (line in Coconut source)
+                _coconut_match_set_name_us = _coconut_match_args[3]  #381 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_33, Success):  #381 (line in Coconut source)
+                    _coconut_match_temp_34 = _coconut_match_temp_33 if _coconut_type(_coconut_match_temp_33) is Success and _coconut.len(_coconut_match_temp_33) == 0 else _coconut_match_data_fields(_coconut_match_temp_33, Success, 'Success', 0)  #381 (line in Coconut source)
+                    if _coconut_match_temp_34 is not None:  #381 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #381 (line in Coconut source)
+                            _coconut_match_check_8 = True  #381 (line in Coconut source)
+            if _coconut_match_check_8:  #381 (line in Coconut source)
+                tried = _coconut_match_set_name_tried  #381 (line in Coconut source)
+                us = _coconut_match_set_name_us  #381 (line in Coconut source)
 
-                return _coconut_tail_call_of(IO)(lambda: (tried, us))  #379 (line in Coconut source)
-
-        if not _coconut_match_check_8:  #380 (line in Coconut source)
-            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (_coconut_match_args_len == 6) and ("tried" not in _coconut_match_kwargs) and ("path" not in _coconut_match_kwargs) and ("us" not in _coconut_match_kwargs) and ("reportError" not in _coconut_match_kwargs):  #380 (line in Coconut source)
-                _coconut_match_temp_35 = _coconut_match_args[0]  #380 (line in Coconut source)
-                _coconut_match_set_name_tried = _coconut_match_args[1]  #380 (line in Coconut source)
-                _coconut_match_set_name_path = _coconut_match_args[2]  #380 (line in Coconut source)
-                _coconut_match_set_name_us = _coconut_match_args[3]  #380 (line in Coconut source)
-                _coconut_match_set_name_reportError = _coconut_match_args[4]  #380 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_35, Error):  #380 (line in Coconut source)
-                    _coconut_match_temp_36 = _coconut_match_temp_35 if _coconut_type(_coconut_match_temp_35) is Error and _coconut.len(_coconut_match_temp_35) == 1 else _coconut_match_data_fields(_coconut_match_temp_35, Error, 'Error', 1)  #380 (line in Coconut source)
-                    if _coconut_match_temp_36 is not None:  #380 (line in Coconut source)
-                        _coconut_match_set_name_msg = _coconut_match_temp_36[0]  #380 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #380 (line in Coconut source)
-                            _coconut_match_check_8 = True  #380 (line in Coconut source)
-            if _coconut_match_check_8:  #380 (line in Coconut source)
-                msg = _coconut_match_set_name_msg  #380 (line in Coconut source)
-                tried = _coconut_match_set_name_tried  #380 (line in Coconut source)
-                path = _coconut_match_set_name_path  #380 (line in Coconut source)
-                us = _coconut_match_set_name_us  #380 (line in Coconut source)
-                reportError = _coconut_match_set_name_reportError  #380 (line in Coconut source)
-
-                _coconut_where_new_0 = tried._replace(errors=tried.errors + 1)  #381 (line in Coconut source)
-                return _coconut_tail_call_of((bind))(reportError(msg, State(path, _coconut_where_new_0), us), (lambda x: IO(lambda: (_coconut_where_new_0, x))))  #380 (line in Coconut source)
-
+                return _coconut_tail_call_of(IO)(lambda: (tried, us))  #381 (line in Coconut source)
 
         if not _coconut_match_check_8:  #382 (line in Coconut source)
-            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (5 <= _coconut_match_args_len <= 6) and ("tried" not in _coconut_match_kwargs) and ("path" not in _coconut_match_kwargs) and ("us" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 5) != ("reportFailure" in _coconut_match_kwargs)):  #382 (line in Coconut source)
-                _coconut_match_temp_37 = _coconut_match_args[0]  #382 (line in Coconut source)
+            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (_coconut_match_args_len == 6) and ("tried" not in _coconut_match_kwargs) and ("path" not in _coconut_match_kwargs) and ("us" not in _coconut_match_kwargs) and ("reportError" not in _coconut_match_kwargs):  #382 (line in Coconut source)
+                _coconut_match_temp_35 = _coconut_match_args[0]  #382 (line in Coconut source)
                 _coconut_match_set_name_tried = _coconut_match_args[1]  #382 (line in Coconut source)
                 _coconut_match_set_name_path = _coconut_match_args[2]  #382 (line in Coconut source)
                 _coconut_match_set_name_us = _coconut_match_args[3]  #382 (line in Coconut source)
-                _coconut_match_temp_38 = _coconut_match_args[5] if _coconut_match_args_len > 5 else _coconut_match_kwargs.pop("reportFailure")  #382 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_37, Failure):  #382 (line in Coconut source)
-                    _coconut_match_temp_39 = _coconut_match_temp_37 if _coconut_type(_coconut_match_temp_37) is Failure and _coconut.len(_coconut_match_temp_37) == 1 else _coconut_match_data_fields(_coconut_match_temp_37, Failure, 'Failure', 1)  #382 (line in Coconut source)
-                    _coconut_match_set_name_reportFailure = _coconut_match_temp_38  #382 (line in Coconut source)
-                    if _coconut_match_temp_39 is not None:  #382 (line in Coconut source)
-                        _coconut_match_set_name_msg = _coconut_match_temp_39[0]  #382 (line in Coconut source)
+                _coconut_match_set_name_reportError = _coconut_match_args[4]  #382 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_35, Error):  #382 (line in Coconut source)
+                    _coconut_match_temp_36 = _coconut_match_temp_35 if _coconut_type(_coconut_match_temp_35) is Error and _coconut.len(_coconut_match_temp_35) == 1 else _coconut_match_data_fields(_coconut_match_temp_35, Error, 'Error', 1)  #382 (line in Coconut source)
+                    if _coconut_match_temp_36 is not None:  #382 (line in Coconut source)
+                        _coconut_match_set_name_msg = _coconut_match_temp_36[0]  #382 (line in Coconut source)
                         if not _coconut_match_kwargs:  #382 (line in Coconut source)
                             _coconut_match_check_8 = True  #382 (line in Coconut source)
             if _coconut_match_check_8:  #382 (line in Coconut source)
@@ -1542,205 +1519,228 @@ else:  #370 (line in Coconut source)
                 tried = _coconut_match_set_name_tried  #382 (line in Coconut source)
                 path = _coconut_match_set_name_path  #382 (line in Coconut source)
                 us = _coconut_match_set_name_us  #382 (line in Coconut source)
-                reportFailure = _coconut_match_set_name_reportFailure  #382 (line in Coconut source)
+                reportError = _coconut_match_set_name_reportError  #382 (line in Coconut source)
 
-                _coconut_where_new_1 = tried._replace(failures=tried.failures + 1)  #383 (line in Coconut source)
-
-
-                return _coconut_tail_call_of((bind))(reportFailure(msg, State(path, _coconut_where_new_1), us), (lambda x: IO(lambda: (_coconut_where_new_1, x))))  #382 (line in Coconut source)
+                _coconut_where_new_0 = tried._replace(errors=tried.errors + 1)  #385 (line in Coconut source)
+                return _coconut_tail_call_of((bind))(reportError(msg, State(path, _coconut_where_new_0), us), (lambda x: IO(lambda: (_coconut_where_new_0, x))))  #383 (line in Coconut source)
 
 
-        if _coconut_match_check_8 is False:  #370 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _reported:', _coconut_match_args, _coconut_match_kwargs)  #370 (line in Coconut source)
+        if not _coconut_match_check_8:  #386 (line in Coconut source)
+            if _coconut_match_args_len == 6 and not _coconut_match_kwargs or (5 <= _coconut_match_args_len <= 6) and ("tried" not in _coconut_match_kwargs) and ("path" not in _coconut_match_kwargs) and ("us" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 5) != ("reportFailure" in _coconut_match_kwargs)):  #386 (line in Coconut source)
+                _coconut_match_temp_37 = _coconut_match_args[0]  #386 (line in Coconut source)
+                _coconut_match_set_name_tried = _coconut_match_args[1]  #386 (line in Coconut source)
+                _coconut_match_set_name_path = _coconut_match_args[2]  #386 (line in Coconut source)
+                _coconut_match_set_name_us = _coconut_match_args[3]  #386 (line in Coconut source)
+                _coconut_match_temp_38 = _coconut_match_args[5] if _coconut_match_args_len > 5 else _coconut_match_kwargs.pop("reportFailure")  #386 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_37, Failure):  #386 (line in Coconut source)
+                    _coconut_match_temp_39 = _coconut_match_temp_37 if _coconut_type(_coconut_match_temp_37) is Failure and _coconut.len(_coconut_match_temp_37) == 1 else _coconut_match_data_fields(_coconut_match_temp_37, Failure, 'Failure', 1)  #386 (line in Coconut source)
+                    _coconut_match_set_name_reportFailure = _coconut_match_temp_38  #386 (line in Coconut source)
+                    if _coconut_match_temp_39 is not None:  #386 (line in Coconut source)
+                        _coconut_match_set_name_msg = _coconut_match_temp_39[0]  #386 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #386 (line in Coconut source)
+                            _coconut_match_check_8 = True  #386 (line in Coconut source)
+            if _coconut_match_check_8:  #386 (line in Coconut source)
+                msg = _coconut_match_set_name_msg  #386 (line in Coconut source)
+                tried = _coconut_match_set_name_tried  #386 (line in Coconut source)
+                path = _coconut_match_set_name_path  #386 (line in Coconut source)
+                us = _coconut_match_set_name_us  #386 (line in Coconut source)
+                reportFailure = _coconut_match_set_name_reportFailure  #386 (line in Coconut source)
+
+                _coconut_where_new_1 = tried._replace(failures=tried.failures + 1)  #389 (line in Coconut source)
+
+
+                return _coconut_tail_call_of((bind))(reportFailure(msg, State(path, _coconut_where_new_1), us), (lambda x: IO(lambda: (_coconut_where_new_1, x))))  #387 (line in Coconut source)
+
+
+        if _coconut_match_check_8 is False:  #372 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _reported', _coconut_match_args, _coconut_match_kwargs)  #372 (line in Coconut source)
 
 
 
 
-class PutText(_coconut.typing.NamedTuple("PutText", [("put", '_coconut.typing.Callable[[str, bool, T.Any], IO[T.Any]]'), ("init", 'T.Any')])):  #386 (line in Coconut source)
+class PutText(_coconut.typing.NamedTuple("PutText", [("put", '_coconut.typing.Callable[[str, bool, T.Any], IO[T.Any]]'), ("init", 'T.Any')])):  #392 (line in Coconut source)
     """
     data PutText st = PutText (String -> Bool -> st -> IO st) st
     -- what to do with each line of a report, given whether it's a lasting one
     --  (rather than progress), and a state
-    """  #391 (line in Coconut source)
+    """  #397 (line in Coconut source)
 
 
-    __slots__ = ()  #386 (line in Coconut source)
-    _coconut_is_data = True  #386 (line in Coconut source)
-    __match_args__ = ('put', 'init')  #386 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #386 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #386 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #386 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #386 (line in Coconut source)
-    def __eq__(self, other):  #386 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #386 (line in Coconut source)
-    def __hash__(self):  #386 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #386 (line in Coconut source)
-    if not TYPE_CHECKING:  #386 (line in Coconut source)
-        put: _coconut.typing.Callable[[str, bool, T.Any], IO[T.Any]]  #386 (line in Coconut source)
-        init: T.Any  #386 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #386 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #386 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #386 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #386 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #386 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (put, init,) = _coconut.data_field_getters(2)  #386 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #386 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('put', 'init'))  #386 (line in Coconut source)
+    __slots__ = ()  #392 (line in Coconut source)
+    _coconut_is_data = True  #392 (line in Coconut source)
+    __match_args__ = ('put', 'init')  #392 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #392 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #392 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #392 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #392 (line in Coconut source)
+    def __eq__(self, other):  #392 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #392 (line in Coconut source)
+    def __hash__(self):  #392 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #392 (line in Coconut source)
+    if not TYPE_CHECKING:  #392 (line in Coconut source)
+        put: _coconut.typing.Callable[[str, bool, T.Any], IO[T.Any]]  #392 (line in Coconut source)
+        init: T.Any  #392 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #392 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #392 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #392 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #392 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #392 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (put, init,) = _coconut.data_field_getters(2)  #392 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #392 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('put', 'init'))  #392 (line in Coconut source)
 
-def putTextToHandle(handle: T.Any, progress: bool) -> PutText:  #394 (line in Coconut source)
+def putTextToHandle(handle: T.Any, progress: bool) -> PutText:  #400 (line in Coconut source)
     """
     putTextToHandle :: Handle -> Bool -> PutText Int
     -- writes to handle, with the progress, on one line, only if progress
-    """  #398 (line in Coconut source)
-    return PutText(_coconut_partial(_put_line, handle, progress), 0)  #399 (line in Coconut source)
+    """  #404 (line in Coconut source)
+    return PutText(_coconut_partial(_put_line, handle, progress), 0)  #405 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putTextToHandle)  #394 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putTextToHandle)  #400 (line in Coconut source)
 
 
-@_coconut_tco  #402 (line in Coconut source)
-def _put_line(  #402 (line in Coconut source)
-    handle: T.Any,  #403 (line in Coconut source)
-    progress: bool,  #404 (line in Coconut source)
-    line: str,  #405 (line in Coconut source)
-    lasting: bool,  #406 (line in Coconut source)
-    width: int  #407 (line in Coconut source)
-    ) -> IO[int]:  #408 (line in Coconut source)
+@_coconut_tco  #408 (line in Coconut source)
+def _put_line(  #408 (line in Coconut source)
+    handle: T.Any,  #409 (line in Coconut source)
+    progress: bool,  #410 (line in Coconut source)
+    line: str,  #411 (line in Coconut source)
+    lasting: bool,  #412 (line in Coconut source)
+    width: int  #413 (line in Coconut source)
+    ) -> IO[int]:  #414 (line in Coconut source)
 # (width is that of the progress that's on the line now)
-    return _coconut_tail_call_of(IO)(lambda: (  #410 (line in Coconut source)
-        (handle.write("\r" + line.ljust(width) + "\n" if width else line + "\n"), 0)[1]  #411 (line in Coconut source)
-        if lasting  #412 (line in Coconut source)
-        else (handle.write("\r" + line.ljust(width)), handle.flush(), len(line))[  #413 (line in Coconut source)
-            2  #414 (line in Coconut source)
-        ] if progress  #415 (line in Coconut source)
-        else width))  #416 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (  #416 (line in Coconut source)
+        (handle.write("\r" + line.ljust(width) + "\n" if width else line + "\n"), 0)[1]  #417 (line in Coconut source)
+        if lasting  #418 (line in Coconut source)
+        else (handle.write("\r" + line.ljust(width)), handle.flush(), len(line))[  #419 (line in Coconut source)
+            2  #420 (line in Coconut source)
+        ] if progress  #421 (line in Coconut source)
+        else width))  #422 (line in Coconut source)
 
 
 #: putTextToShowS :: PutText ShowS
 #: -- gathers the lasting lines
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put_line)  #402 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put_line)  #408 (line in Coconut source)
 
 
-putTextToShowS: PutText = PutText(  #422 (line in Coconut source)
-    lambda line, lasting, func: IO(lambda: (lambda s: func(line + "\n" + s)) if lasting else func),  #423 (line in Coconut source)
-    ident)  #424 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #422 (line in Coconut source)
+putTextToShowS: PutText = PutText(  #428 (line in Coconut source)
+    lambda line, lasting, func: IO(lambda: (lambda s: func(line + "\n" + s)) if lasting else func),  #429 (line in Coconut source)
+    ident)  #430 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #428 (line in Coconut source)
 
 
-@_coconut_tco  #428 (line in Coconut source)
-def runTestText(out: PutText, t: Test) -> IO[(_coconut.typing.Tuple[Counts, T.Any])]:  #428 (line in Coconut source)
+@_coconut_tco  #434 (line in Coconut source)
+def runTestText(out: PutText, t: Test) -> IO[(_coconut.typing.Tuple[Counts, T.Any])]:  #434 (line in Coconut source)
     """
     runTestText :: PutText st -> Test -> IO (Counts, st)
-    """  #431 (line in Coconut source)
-    @_coconut_tco  #432 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #432 (line in Coconut source)
-    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #432 (line in Coconut source)
-        _coconut_match_check_9 = False  #432 (line in Coconut source)
-        if TYPE_CHECKING:  #432 (line in Coconut source)
-            _coconut_match_set_name_done = _coconut_sentinel  #432 (line in Coconut source)
-            _coconut_match_set_name_us = _coconut_sentinel  #432 (line in Coconut source)
-            done = _coconut_sentinel  #432 (line in Coconut source)
-            us = _coconut_sentinel  #432 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #438 (line in Coconut source)
+    """  #437 (line in Coconut source)
+    @_coconut_tco  #438 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #438 (line in Coconut source)
+    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #438 (line in Coconut source)
+        if TYPE_CHECKING:  #438 (line in Coconut source)
+            _coconut_match_set_name_done = _coconut_sentinel  #438 (line in Coconut source)
+            _coconut_match_set_name_us = _coconut_sentinel  #438 (line in Coconut source)
+            done = _coconut_sentinel  #438 (line in Coconut source)
+            us = _coconut_sentinel  #438 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #444 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #432 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #432 (line in Coconut source)
-            _coconut_match_temp_40 = _coconut_match_args[0]  #432 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_40, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_40, _coconut.list) or _coconut.isinstance(_coconut_match_temp_40, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_40) == 2):  #432 (line in Coconut source)
-                _coconut_match_set_name_done = _coconut_match_temp_40[0]  #432 (line in Coconut source)
-                _coconut_match_set_name_us = _coconut_match_temp_40[1]  #432 (line in Coconut source)
-                if not _coconut_match_kwargs:  #432 (line in Coconut source)
-                    _coconut_match_check_9 = True  #432 (line in Coconut source)
-        if _coconut_match_check_9:  #432 (line in Coconut source)
-            done = _coconut_match_set_name_done  #432 (line in Coconut source)
-            us = _coconut_match_set_name_us  #432 (line in Coconut source)
-        if _coconut_match_check_9 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_40, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_40, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_40, _coconut.str_like_types)):  #432 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \') `bind` (def ((done, us)) => out.put(showCounts(done), True, us) `bind` (us2 => IO(() => (done, us2))))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #432 (line in Coconut source)
-        if _coconut_match_check_9 is False:  #432 (line in Coconut source)
-            raise _coconut_FunctionMatchError(') `bind` (def ((done, us)) => out.put(showCounts(done), True, us) `bind` (us2 => IO(() => (done, us2))))', _coconut_match_args, _coconut_match_kwargs)  #432 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(out.put(showCounts(done), True, us), (lambda us2: IO(lambda: (done, us2))))  #438 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #438 (line in Coconut source)
+        if not (_coconut_match_args_len == 1):  #438 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((done, us))', _coconut_match_args, _coconut_match_kwargs)  #438 (line in Coconut source)
+        _coconut_match_temp_40 = _coconut_match_args[0]  #438 (line in Coconut source)
+        if not (((_coconut.isinstance(_coconut_match_temp_40, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_40, _coconut.list) or _coconut.isinstance(_coconut_match_temp_40, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_40) == 2)):  #438 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((done, us))', _coconut_match_args, _coconut_match_kwargs)  #438 (line in Coconut source)
+        _coconut_match_set_name_done = _coconut_match_temp_40[0]  #438 (line in Coconut source)
+        _coconut_match_set_name_us = _coconut_match_temp_40[1]  #438 (line in Coconut source)
+        if _coconut_match_kwargs:  #438 (line in Coconut source)
+            raise _coconut_FunctionMatchError('def ((done, us))', _coconut_match_args, _coconut_match_kwargs)  #438 (line in Coconut source)
+        done = _coconut_match_set_name_done  #438 (line in Coconut source)
+        us = _coconut_match_set_name_us  #438 (line in Coconut source)
+        if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_40, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_40, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_40, _coconut.str_like_types)):  #438 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((done, us))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #438 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(out.put(showCounts(done), True, us), (lambda us2: IO(lambda: (done, us2))))  #444 (line in Coconut source)
 
-    return _coconut_tail_call_of((bind))(performTest(  #432 (line in Coconut source)
-        lambda state, us: out.put(showCounts(state.counts), False, us),  #433 (line in Coconut source)
-        _coconut_partial(_report_problem, out, "Error:", "Error in:   "),  #434 (line in Coconut source)
-        _coconut_partial(_report_problem, out, "Failure:", "Failure in: "),  #435 (line in Coconut source)
-        out.init,  #436 (line in Coconut source)
-        t), (_coconut_lambda_0))  #437 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(performTest(  #438 (line in Coconut source)
+        lambda state, us: out.put(showCounts(state.counts), False, us),  #439 (line in Coconut source)
+        _coconut_partial(_report_problem, out, "Error:", "Error in:   "),  #440 (line in Coconut source)
+        _coconut_partial(_report_problem, out, "Failure:", "Failure in: "),  #441 (line in Coconut source)
+        out.init,  #442 (line in Coconut source)
+        t), (_coconut_lambda_0))  #443 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTestText)  #428 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTestText)  #434 (line in Coconut source)
 
 
-@_coconut_tco  #441 (line in Coconut source)
-def _report_problem(  #441 (line in Coconut source)
-    out: PutText,  #442 (line in Coconut source)
-    bare: str,  #443 (line in Coconut source)
-    titled: str,  #444 (line in Coconut source)
-    msg: str,  #445 (line in Coconut source)
-    state: State,  #446 (line in Coconut source)
-    us: T.Any  #447 (line in Coconut source)
-    ) -> IO[T.Any]:  #448 (line in Coconut source)
-    return _coconut_tail_call_of(out.put)(  #449 (line in Coconut source)
-        f"### {titled + showPath(state.path) if state.path else bare}\n{msg}", True, us)  #450 (line in Coconut source)
+@_coconut_tco  #447 (line in Coconut source)
+def _report_problem(  #447 (line in Coconut source)
+    out: PutText,  #448 (line in Coconut source)
+    bare: str,  #449 (line in Coconut source)
+    titled: str,  #450 (line in Coconut source)
+    msg: str,  #451 (line in Coconut source)
+    state: State,  #452 (line in Coconut source)
+    us: T.Any  #453 (line in Coconut source)
+    ) -> IO[T.Any]:  #454 (line in Coconut source)
+    return _coconut_tail_call_of(out.put)(  #455 (line in Coconut source)
+        f"### {titled + showPath(state.path) if state.path else bare}\n{msg}", True, us)  #456 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_report_problem)  #441 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_report_problem)  #447 (line in Coconut source)
 
 
-@_coconut_tco  #454 (line in Coconut source)
-def runTestTT(t: Test) -> IO[Counts]:  #454 (line in Coconut source)
+@_coconut_tco  #460 (line in Coconut source)
+def runTestTT(t: Test) -> IO[Counts]:  #460 (line in Coconut source)
     """
     runTestTT :: Test -> IO Counts
     -- runs t, reporting on stderr
-    """  #458 (line in Coconut source)
-    return _coconut_tail_call_of((bind))((bind)(IO(lambda: putTextToHandle(_sys.stderr, _sys.stderr.isatty())), (lambda out: runTestText(out, t))),  #459 (line in Coconut source)
-        (lambda result: IO(lambda: result[0])))  #460 (line in Coconut source)
+    """  #464 (line in Coconut source)
+    return _coconut_tail_call_of((bind))((bind)(IO(lambda: putTextToHandle(_sys.stderr, _sys.stderr.isatty())), (lambda out: runTestText(out, t))),  #465 (line in Coconut source)
+        (lambda result: IO(lambda: result[0])))  #466 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTestTT)  #454 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTestTT)  #460 (line in Coconut source)
 
 
-@_coconut_tco  #464 (line in Coconut source)
-def runTestTTAndExit(t: Test) -> IO[T.Any]:  #464 (line in Coconut source)
+@_coconut_tco  #470 (line in Coconut source)
+def runTestTTAndExit(t: Test) -> IO[T.Any]:  #470 (line in Coconut source)
     """
     runTestTTAndExit :: Test -> IO ()
     -- runTestTT, and then exits, successfully if every test passed
-    """  #468 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(runTestTT(t),  #469 (line in Coconut source)
-        (lambda done: exitSuccess if done.errors + done.failures == 0 else exitFailure))  #470 (line in Coconut source)
+    """  #474 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(runTestTT(t),  #475 (line in Coconut source)
+        (lambda done: exitSuccess if done.errors + done.failures == 0 else exitFailure))  #476 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTestTTAndExit)  #464 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTestTTAndExit)  #470 (line in Coconut source)
 
 
-__all__ = [  #474 (line in Coconut source)
-    "Test",  #475 (line in Coconut source)
-    "label",  #476 (line in Coconut source)
-    "FailureReason",  #477 (line in Coconut source)
-    "Reason",  #478 (line in Coconut source)
-    "ExpectedButGot",  #479 (line in Coconut source)
-    "formatFailureReason",  #480 (line in Coconut source)
-    "HUnitFailure",  #481 (line in Coconut source)
-    "assertFailure",  #482 (line in Coconut source)
-    "assertBool",  #483 (line in Coconut source)
-    "assertString",  #484 (line in Coconut source)
-    "assertEqual",  #485 (line in Coconut source)
-    "assertionPredicate",  #486 (line in Coconut source)
-    "assert_",  #487 (line in Coconut source)
-    "test",  #488 (line in Coconut source)
-    "testCaseCount",  #489 (line in Coconut source)
-    "Node",  #490 (line in Coconut source)
-    "testCasePaths",  #491 (line in Coconut source)
-    "showPath",  #492 (line in Coconut source)
-    "Counts",  #493 (line in Coconut source)
-    "State",  #494 (line in Coconut source)
-    "showCounts",  #495 (line in Coconut source)
-    "Result",  #496 (line in Coconut source)
-    "performTestCase",  #497 (line in Coconut source)
-    "performTest",  #498 (line in Coconut source)
-    "PutText",  #499 (line in Coconut source)
-    "putTextToHandle",  #500 (line in Coconut source)
-    "putTextToShowS",  #501 (line in Coconut source)
-    "runTestText",  #502 (line in Coconut source)
-    "runTestTT",  #503 (line in Coconut source)
-    "runTestTTAndExit", "_coconut_op_U40_U3d_U3f", "_coconut_op_U40_U3f_U3d", "_coconut_op_U40_U3f", "_coconut_op_U7e_U3d_U3f", "_coconut_op_U7e_U3f_U3d", "_coconut_op_U7e_U3f"]  #504 (line in Coconut source)
+__all__ = [  #480 (line in Coconut source)
+    "Test",  #481 (line in Coconut source)
+    "label",  #482 (line in Coconut source)
+    "FailureReason",  #483 (line in Coconut source)
+    "Reason",  #484 (line in Coconut source)
+    "ExpectedButGot",  #485 (line in Coconut source)
+    "formatFailureReason",  #486 (line in Coconut source)
+    "HUnitFailure",  #487 (line in Coconut source)
+    "assertFailure",  #488 (line in Coconut source)
+    "assertBool",  #489 (line in Coconut source)
+    "assertString",  #490 (line in Coconut source)
+    "assertEqual",  #491 (line in Coconut source)
+    "assertionPredicate",  #492 (line in Coconut source)
+    "assert_",  #493 (line in Coconut source)
+    "test",  #494 (line in Coconut source)
+    "testCaseCount",  #495 (line in Coconut source)
+    "Node",  #496 (line in Coconut source)
+    "testCasePaths",  #497 (line in Coconut source)
+    "showPath",  #498 (line in Coconut source)
+    "Counts",  #499 (line in Coconut source)
+    "State",  #500 (line in Coconut source)
+    "showCounts",  #501 (line in Coconut source)
+    "Result",  #502 (line in Coconut source)
+    "performTestCase",  #503 (line in Coconut source)
+    "performTest",  #504 (line in Coconut source)
+    "PutText",  #505 (line in Coconut source)
+    "putTextToHandle",  #506 (line in Coconut source)
+    "putTextToShowS",  #507 (line in Coconut source)
+    "runTestText",  #508 (line in Coconut source)
+    "runTestTT",  #509 (line in Coconut source)
+    "runTestTTAndExit", "_coconut_op_U40_U3d_U3f", "_coconut_op_U40_U3f_U3d", "_coconut_op_U40_U3f", "_coconut_op_U7e_U3d_U3f", "_coconut_op_U7e_U3f_U3d", "_coconut_op_U7e_U3f"]  #510 (line in Coconut source)

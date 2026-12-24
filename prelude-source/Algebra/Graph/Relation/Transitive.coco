@@ -37,7 +37,10 @@ data TransitiveRelation[A](related: Relation[A]) from Algebraic:
 
     def __toAdjacencyMap__(self) -> T.Any = toRelation(self).__toAdjacencyMap__()
 
-    def __eq__(self, other: object) -> bool = other `isinstance` TransitiveRelation and toRelation(self) == toRelation(
+    def __eq__(
+        self,
+        other: object,
+    ) -> bool = other `isinstance` TransitiveRelation and toRelation(self) == toRelation(
         other
     )
 

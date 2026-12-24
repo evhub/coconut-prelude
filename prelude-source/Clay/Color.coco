@@ -144,7 +144,9 @@ case def toRgba:
     toRgba :: Color -> Color
     """
     type(c: Color) -> Rgba
-    case(Hsla(h, s, l, a)) = Rgba(part(sextant[0]), part(sextant[1]), part(sextant[2]), a) where:
+    case(Hsla(h, s, l, a)) = Rgba(
+        part(sextant[0]), part(sextant[1]), part(sextant[2]), a
+    ) where:
         hue = h % 360
         chroma = s / 100 * (1 - abs(2 * l / 100 - 1))
         x = chroma * (1 - abs(hue / 60 % 2 - 1))

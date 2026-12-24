@@ -192,12 +192,17 @@ data Compiler[A](node: T.Any) from Monadic[A]:
     @staticmethod
     def __throwError__(messages: str[]) -> Compiler[T.Any] = compilerThrow(messages)
 
-    def __catchError__[B](self, handler: str[] -> Compiler[B]) -> Compiler[A | B] = compilerCatch(
+    def __catchError__[B](
+        self,
+        handler: str[] -> Compiler[B],
+    ) -> Compiler[A | B] = compilerCatch(
         self, compilerErrorMessages ..> handler
     )
 
     @staticmethod
-    def __getMetadata__(name: Identifier) -> Compiler[Metadata] = compilerTellDependencies(
+    def __getMetadata__(
+        name: Identifier,
+    ) -> Compiler[Metadata] = compilerTellDependencies(
         [metadataDependency(IdentifierDependency(name))]
     ) `seqM` compilerAsk.__bind__(
         read => compilerUnsafeIO(resourceMetadata(read.compilerProvider, name))
@@ -209,10 +214,13 @@ data Compiler[A](node: T.Any) from Monadic[A]:
     )
 
     @staticmethod
-    def __getAllMetadata__(pattern: Pattern) -> Compiler[T.List[(Identifier; Metadata)]] = _matching(
+    def __getAllMetadata__(
+        pattern: Pattern,
+    ) -> Compiler[T.List[(Identifier; Metadata)]] = _matching(
         KindMetadata(), pattern
     ).__bind__(names => asCompiler(mapM(
-        name => Compiler.__getMetadata__(name).__fmap__(metadata => (name, metadata)), names
+        name => Compiler.__getMetadata__(name).__fmap__(metadata => (name, metadata)),
+        names,
     )))
 
     def __repr__(self) -> str = "<Compiler>"

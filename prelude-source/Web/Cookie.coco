@@ -230,7 +230,9 @@ def parseSetCookie(header: bytes) -> SetCookie =
         setCookieDomain=lookup(b"domain", flags),
         setCookieHttpOnly=lookup(b"httponly", flags) |> isJust,
         setCookieSecure=lookup(b"secure", flags) |> isJust,
-        setCookieSameSite=lookup(b"samesite", flags) `bind` (option => lookup(option, list(_SAME_SITE.items()))),
+        setCookieSameSite=lookup(b"samesite", flags) `bind` (
+            option => lookup(option, list(_SAME_SITE.items()))
+        ),
     ) where:
         (name, value), *pairs = (
             header.split(b";")

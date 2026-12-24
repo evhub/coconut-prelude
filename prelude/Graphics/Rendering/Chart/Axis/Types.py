@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb4e166a5
+# __coconut_hash__ = 0x390d839d
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../../prelude-source/Graphics/Rendering/Chart/Axis/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -67,7 +67,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -176,7 +176,7 @@ if TYPE_CHECKING:  #78 (line in Coconut source)
 
 else:  #78 (line in Coconut source)
     @_coconut_tco  #78 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'float'})  #81 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'float'})  #78 (line in Coconut source)
     def toValue(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #78 (line in Coconut source)
         """
     toValue :: PlotValue a => a -> Double
@@ -217,7 +217,7 @@ else:  #78 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #78 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def toValue:', _coconut_match_args, _coconut_match_kwargs)  #78 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def toValue', _coconut_match_args, _coconut_match_kwargs)  #78 (line in Coconut source)
 
 
 
@@ -245,7 +245,7 @@ if TYPE_CHECKING:  #89 (line in Coconut source)
 
 else:  #89 (line in Coconut source)
     @_coconut_tco  #89 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'float'})  #90 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'float'})  #89 (line in Coconut source)
     def _to_value(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #89 (line in Coconut source)
 
         _coconut_match_check_1 = False  # type: _coconut.bool  #89 (line in Coconut source)
@@ -312,7 +312,7 @@ else:  #89 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #89 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _to_value:', _coconut_match_args, _coconut_match_kwargs)  #89 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _to_value', _coconut_match_args, _coconut_match_kwargs)  #89 (line in Coconut source)
 
 
 
@@ -336,8 +336,8 @@ if TYPE_CHECKING:  #97 (line in Coconut source)
             return type(_coconut_case_like_1)(d)  #105 (line in Coconut source)
         _coconut_case_item_4 = like  #106 (line in Coconut source)
         if _coconut.bool():  #106 (line in Coconut source)
-            _coconut_case_like_2 = _coconut_sentinel  #106 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_4, tuple)  #106 (line in Coconut source)
+            _coconut_case_like_2 = _coconut_case_item_4  #106 (line in Coconut source)
             if not _coconut_case_like_2:  #106 (line in Coconut source)
                 return ()  #106 (line in Coconut source)
         _coconut_case_like_3 = _coconut_sentinel  #107 (line in Coconut source)
@@ -346,7 +346,7 @@ if TYPE_CHECKING:  #97 (line in Coconut source)
 
 else:  #97 (line in Coconut source)
     @_coconut_tco  #97 (line in Coconut source)
-    @_coconut_match_params('0 like, d', {"like": 'T.Any', "d": 'float', "return": 'T.Any'})  #101 (line in Coconut source)
+    @_coconut_match_params('0 like, d', {"like": 'T.Any', "d": 'float', "return": 'T.Any'})  #97 (line in Coconut source)
     def fromValue(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #97 (line in Coconut source)
         """
     fromValue :: PlotValue a => Double -> a
@@ -394,7 +394,6 @@ else:  #97 (line in Coconut source)
                     _coconut_match_temp_10 = _coconut_match_temp_8  #104 (line in Coconut source)
                     if (_coconut.isinstance(_coconut_match_temp_10, int)) and ((int is _coconut.int or _coconut_match_fields(_coconut_match_temp_10, int, 'int', 0) is not None)):  #104 (line in Coconut source)
                         _coconut_match_check_2 = True  #104 (line in Coconut source)
-
 
             if _coconut_match_check_2:  #104 (line in Coconut source)
                 d = _coconut_match_set_name_d  #104 (line in Coconut source)
@@ -450,7 +449,7 @@ else:  #97 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #97 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def fromValue:', _coconut_match_args, _coconut_match_kwargs)  #97 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def fromValue', _coconut_match_args, _coconut_match_kwargs)  #97 (line in Coconut source)
 
 
 
@@ -775,7 +774,7 @@ class AxisT(_coconut_data_fields_AxisT[_coconut_typevar_X_2], _coconut.typing.Ge
 
 _coconut_typevar_X_3 = _coconut.typing.TypeVar("_coconut_typevar_X_3", infer_variance=True)  #235 (line in Coconut source)
 
-@_coconut_tco  #235 (line in Coconut source)
+@_coconut_tco  #238 (line in Coconut source)
 def axisGridHide(ad: AxisData[_coconut_typevar_X_3]) -> AxisData[_coconut_typevar_X_3]:  #235 (line in Coconut source)
     """
     axisGridHide :: AxisData x -> AxisData x
@@ -788,7 +787,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(axisGridHide)  #235 (line in Co
 
 _coconut_typevar_X_4 = _coconut.typing.TypeVar("_coconut_typevar_X_4", infer_variance=True)  #242 (line in Coconut source)
 
-@_coconut_tco  #242 (line in Coconut source)
+@_coconut_tco  #245 (line in Coconut source)
 def axisGridAtTicks(ad: AxisData[_coconut_typevar_X_4]) -> AxisData[_coconut_typevar_X_4]:  #242 (line in Coconut source)
     """
     axisGridAtTicks :: AxisData x -> AxisData x
@@ -801,7 +800,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(axisGridAtTicks)  #242 (line in
 
 _coconut_typevar_X_5 = _coconut.typing.TypeVar("_coconut_typevar_X_5", infer_variance=True)  #249 (line in Coconut source)
 
-@_coconut_tco  #249 (line in Coconut source)
+@_coconut_tco  #253 (line in Coconut source)
 def axisGridAtBigTicks(ad: AxisData[_coconut_typevar_X_5]) -> AxisData[_coconut_typevar_X_5]:  #249 (line in Coconut source)
     """
     axisGridAtBigTicks :: AxisData x -> AxisData x
@@ -816,7 +815,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(axisGridAtBigTicks)  #249 (line
 
 _coconut_typevar_X_6 = _coconut.typing.TypeVar("_coconut_typevar_X_6", infer_variance=True)  #258 (line in Coconut source)
 
-@_coconut_tco  #258 (line in Coconut source)
+@_coconut_tco  #261 (line in Coconut source)
 def axisGridAtLabels(ad: AxisData[_coconut_typevar_X_6]) -> AxisData[_coconut_typevar_X_6]:  #258 (line in Coconut source)
     """
     axisGridAtLabels :: AxisData x -> AxisData x
@@ -829,7 +828,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(axisGridAtLabels)  #258 (line i
 
 _coconut_typevar_X_7 = _coconut.typing.TypeVar("_coconut_typevar_X_7", infer_variance=True)  #265 (line in Coconut source)
 
-@_coconut_tco  #265 (line in Coconut source)
+@_coconut_tco  #268 (line in Coconut source)
 def axisLabelsOverride(labels: _coconut.typing.Sequence[(_coconut.typing.Tuple[_coconut_typevar_X_7, str])], ad: AxisData[_coconut_typevar_X_7]) -> AxisData[_coconut_typevar_X_7]:  #265 (line in Coconut source)
     """
     axisLabelsOverride :: [(x, String)] -> AxisData x -> AxisData x
@@ -845,7 +844,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(axisLabelsOverride)  #265 (line
 
 _coconut_typevar_X_8 = _coconut.typing.TypeVar("_coconut_typevar_X_8", infer_variance=True)  #275 (line in Coconut source)
 
-@_coconut_tco  #275 (line in Coconut source)
+@_coconut_tco  #278 (line in Coconut source)
 def axisToRenderable(axis: AxisT[_coconut_typevar_X_8]) -> Renderable[_coconut_typevar_X_8]:  #275 (line in Coconut source)
     """
     axisToRenderable :: AxisT x -> Renderable x
@@ -900,7 +899,6 @@ else:  #282 (line in Coconut source)
                         if _coconut_match_temp_18 is not None:  #285 (line in Coconut source)
                             _coconut_match_check_3 = True  #285 (line in Coconut source)
 
-
             if _coconut_match_check_3:  #285 (line in Coconut source)
                 across = _coconut_match_set_name_across  #285 (line in Coconut source)
 
@@ -920,7 +918,7 @@ else:  #282 (line in Coconut source)
 
 
         if _coconut_match_check_3 is False:  #282 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _by_edge[A]:', _coconut_match_args, _coconut_match_kwargs)  #282 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _by_edge[A]', _coconut_match_args, _coconut_match_kwargs)  #282 (line in Coconut source)
 
 
 
@@ -959,648 +957,662 @@ async def axisOverhang(axis: AxisT) -> BackendProgram[(_coconut.typing.Tuple[flo
     -- how far the first and last labels go beyond the axis's ends
     """  #321 (line in Coconut source)
     if TYPE_CHECKING:  #322 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(toValue(x)) for [x, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #322 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(toValue(x)) for [x, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #325 (line in Coconut source)
     else:  #322 (line in Coconut source)
         @_coconut_tco  #322 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #322 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #322 (line in Coconut source)
-            _coconut_match_check_4 = False  #322 (line in Coconut source)
             if TYPE_CHECKING:  #322 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_sentinel  #322 (line in Coconut source)
                 x = _coconut_sentinel  #322 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #322 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #325 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #322 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #322 (line in Coconut source)
-                _coconut_match_temp_20 = _coconut_match_args[0]  #322 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_20, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_20, _coconut.list) or _coconut.isinstance(_coconut_match_temp_20, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_20) == 2):  #322 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_20[0]  #322 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #322 (line in Coconut source)
-                        _coconut_match_check_4 = True  #322 (line in Coconut source)
-            if _coconut_match_check_4:  #322 (line in Coconut source)
-                x = _coconut_match_set_name_x  #322 (line in Coconut source)
-            if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_20, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_20, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_20, _coconut.str_like_types)):  #322 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'labels = [text for _, text in sorted(flatten(axis.axis.labels), key=(def ((x, _)) => toValue(x)))]\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #322 (line in Coconut source)
-            if _coconut_match_check_4 is False:  #322 (line in Coconut source)
-                raise _coconut_FunctionMatchError('labels = [text for _, text in sorted(flatten(axis.axis.labels), key=(def ((x, _)) => toValue(x)))]', _coconut_match_args, _coconut_match_kwargs)  #322 (line in Coconut source)
-            return _coconut_tail_call_of(toValue)(x)  #322 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #322 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((x, _))', _coconut_match_args, _coconut_match_kwargs)  #322 (line in Coconut source)
+            _coconut_match_temp_20 = _coconut_match_args[0]  #322 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_20, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_20, _coconut.list) or _coconut.isinstance(_coconut_match_temp_20, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_20) == 2)):  #322 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((x, _))', _coconut_match_args, _coconut_match_kwargs)  #322 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_match_temp_20[0]  #322 (line in Coconut source)
+            if _coconut_match_kwargs:  #322 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((x, _))', _coconut_match_args, _coconut_match_kwargs)  #322 (line in Coconut source)
+            x = _coconut_match_set_name_x  #322 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_20, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_20, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_20, _coconut.str_like_types)):  #322 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((x, _))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #322 (line in Coconut source)
+            return _coconut_tail_call_of(toValue)(x)  #325 (line in Coconut source)
 
-    labels = [text for _, text in sorted(flatten(axis.axis.labels), key=(((lambda _coconut_lambda_arg_0: ([(toValue(x)) for [x, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)))]  #322 (line in Coconut source)
-    sizes: _coconut.typing.Sequence[RectSize] = await withFontStyle(  #323 (line in Coconut source)
-        axis.style.label_style, mapM(textDimension, labels[:1] + labels[-1:]))  #324 (line in Coconut source)
-    along = _by_edge(axis.edge, 0, 1)  #326 (line in Coconut source)
-    return pure((sizes[0][along] / 2, sizes[-1][along] / 2) if sizes else (0, 0))  #327 (line in Coconut source)
+    labels = [  #322 (line in Coconut source)
+        text  #323 (line in Coconut source)
+        for _,  #324 (line in Coconut source)
+        text in sorted(flatten(axis.axis.labels), key=(((lambda _coconut_lambda_arg_0: ([(toValue(x)) for [x, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)))]  #325 (line in Coconut source)
+    sizes: _coconut.typing.Sequence[RectSize] = await withFontStyle(  #327 (line in Coconut source)
+        axis.style.label_style, mapM(textDimension, labels[:1] + labels[-1:]))  #328 (line in Coconut source)
+    along = _by_edge(axis.edge, 0, 1)  #330 (line in Coconut source)
+    return pure((sizes[0][along] / 2, sizes[-1][along] / 2) if sizes else (0, 0))  #331 (line in Coconut source)
 
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(axisOverhang)  #316 (line in Coconut source)
 
 
-_coconut_typevar_X_9 = _coconut.typing.TypeVar("_coconut_typevar_X_9", infer_variance=True)  #330 (line in Coconut source)
-if TYPE_CHECKING:  #330 (line in Coconut source)
-    class _coconut_data_fields__Mapping(_coconut.typing.Tuple['Point', 'Point', 'Vector', '_coconut.typing.Callable[[_coconut_typevar_X_9], Point]', '_coconut.typing.Callable[[Point], _coconut_typevar_X_9]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_X_9]):  #330 (line in Coconut source)
-        __match_args__ = ('start', 'end', 'tick', 'place', 'value')  #330 (line in Coconut source)
-        def __new__(cls,  #330 (line in Coconut source)
-            start: 'Point',  #331 (line in Coconut source)
-            end: 'Point',  #332 (line in Coconut source)
-            tick: 'Vector',  #333 (line in Coconut source)
-            place: '_coconut.typing.Callable[[_coconut_typevar_X_9], Point]',  #334 (line in Coconut source)
-            value: '_coconut.typing.Callable[[Point], _coconut_typevar_X_9]'):  #335 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #330 (line in Coconut source)
-        @_coconut.property  #330 (line in Coconut source)
-        def start(self) -> 'Point':  #330 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #330 (line in Coconut source)
-        @_coconut.property  #330 (line in Coconut source)
-        def end(self) -> 'Point':  #330 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #330 (line in Coconut source)
-        @_coconut.property  #330 (line in Coconut source)
-        def tick(self) -> 'Vector':  #330 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #330 (line in Coconut source)
-        @_coconut.property  #330 (line in Coconut source)
-        def place(self) -> '_coconut.typing.Callable[[_coconut_typevar_X_9], Point]':  #330 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #330 (line in Coconut source)
-        @_coconut.property  #330 (line in Coconut source)
-        def value(self) -> '_coconut.typing.Callable[[Point], _coconut_typevar_X_9]':  #330 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #330 (line in Coconut source)
-else:  #330 (line in Coconut source)
-    class _coconut_data_fields__Mapping(_coconut.typing.NamedTuple("_Mapping", [("start", 'Point'), ("end", 'Point'), ("tick", 'Vector'), ("place", '_coconut.typing.Callable[[_coconut_typevar_X_9], Point]'), ("value", '_coconut.typing.Callable[[Point], _coconut_typevar_X_9]')]), _coconut.typing.Generic[_coconut_typevar_X_9]):  #330 (line in Coconut source)
-        __slots__ = ()  #330 (line in Coconut source)
-class _Mapping(_coconut_data_fields__Mapping[_coconut_typevar_X_9], _coconut.typing.Generic[_coconut_typevar_X_9]):  #330 (line in Coconut source)
-    """Where an axis goes, the way to its ticks' ends, and its values' places."""  #337 (line in Coconut source)
+_coconut_typevar_X_9 = _coconut.typing.TypeVar("_coconut_typevar_X_9", infer_variance=True)  #334 (line in Coconut source)
+if TYPE_CHECKING:  #334 (line in Coconut source)
+    class _coconut_data_fields__Mapping(_coconut.typing.Tuple['Point', 'Point', 'Vector', '_coconut.typing.Callable[[_coconut_typevar_X_9], Point]', '_coconut.typing.Callable[[Point], _coconut_typevar_X_9]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_X_9]):  #334 (line in Coconut source)
+        __match_args__ = ('start', 'end', 'tick', 'place', 'value')  #334 (line in Coconut source)
+        def __new__(cls,  #334 (line in Coconut source)
+            start: 'Point',  #335 (line in Coconut source)
+            end: 'Point',  #336 (line in Coconut source)
+            tick: 'Vector',  #337 (line in Coconut source)
+            place: '_coconut.typing.Callable[[_coconut_typevar_X_9], Point]',  #338 (line in Coconut source)
+            value: '_coconut.typing.Callable[[Point], _coconut_typevar_X_9]'):  #339 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #334 (line in Coconut source)
+        @_coconut.property  #334 (line in Coconut source)
+        def start(self) -> 'Point':  #334 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #334 (line in Coconut source)
+        @_coconut.property  #334 (line in Coconut source)
+        def end(self) -> 'Point':  #334 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #334 (line in Coconut source)
+        @_coconut.property  #334 (line in Coconut source)
+        def tick(self) -> 'Vector':  #334 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #334 (line in Coconut source)
+        @_coconut.property  #334 (line in Coconut source)
+        def place(self) -> '_coconut.typing.Callable[[_coconut_typevar_X_9], Point]':  #334 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #334 (line in Coconut source)
+        @_coconut.property  #334 (line in Coconut source)
+        def value(self) -> '_coconut.typing.Callable[[Point], _coconut_typevar_X_9]':  #334 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #334 (line in Coconut source)
+else:  #334 (line in Coconut source)
+    class _coconut_data_fields__Mapping(_coconut.typing.NamedTuple("_Mapping", [("start", 'Point'), ("end", 'Point'), ("tick", 'Vector'), ("place", '_coconut.typing.Callable[[_coconut_typevar_X_9], Point]'), ("value", '_coconut.typing.Callable[[Point], _coconut_typevar_X_9]')]), _coconut.typing.Generic[_coconut_typevar_X_9]):  #334 (line in Coconut source)
+        __slots__ = ()  #334 (line in Coconut source)
+class _Mapping(_coconut_data_fields__Mapping[_coconut_typevar_X_9], _coconut.typing.Generic[_coconut_typevar_X_9]):  #334 (line in Coconut source)
+    """Where an axis goes, the way to its ticks' ends, and its values' places."""  #341 (line in Coconut source)
 
 
-    __slots__ = ()  #330 (line in Coconut source)
-    _coconut_is_data = True  #330 (line in Coconut source)
-    __match_args__ = ('start', 'end', 'tick', 'place', 'value')  #330 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #330 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #330 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #330 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #330 (line in Coconut source)
-    def __eq__(self, other):  #330 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #330 (line in Coconut source)
-    def __hash__(self):  #330 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #330 (line in Coconut source)
-    if not TYPE_CHECKING:  #330 (line in Coconut source)
-        start: Point  #330 (line in Coconut source)
-        end: Point  #330 (line in Coconut source)
-        tick: Vector  #330 (line in Coconut source)
-        place: _coconut.typing.Callable[[_coconut_typevar_X_9], Point]  #330 (line in Coconut source)
-        value: _coconut.typing.Callable[[Point], _coconut_typevar_X_9]  #330 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #330 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #330 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #330 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #330 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #330 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (start, end, tick, place, value,) = _coconut.data_field_getters(5)  #330 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #330 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('start', 'end', 'tick', 'place', 'value'))  #330 (line in Coconut source)
+    __slots__ = ()  #334 (line in Coconut source)
+    _coconut_is_data = True  #334 (line in Coconut source)
+    __match_args__ = ('start', 'end', 'tick', 'place', 'value')  #334 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #334 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #334 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #334 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #334 (line in Coconut source)
+    def __eq__(self, other):  #334 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #334 (line in Coconut source)
+    def __hash__(self):  #334 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #334 (line in Coconut source)
+    if not TYPE_CHECKING:  #334 (line in Coconut source)
+        start: Point  #334 (line in Coconut source)
+        end: Point  #334 (line in Coconut source)
+        tick: Vector  #334 (line in Coconut source)
+        place: _coconut.typing.Callable[[_coconut_typevar_X_9], Point]  #334 (line in Coconut source)
+        value: _coconut.typing.Callable[[Point], _coconut_typevar_X_9]  #334 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #334 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #334 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #334 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #334 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #334 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (start, end, tick, place, value,) = _coconut.data_field_getters(5)  #334 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #334 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('start', 'end', 'tick', 'place', 'value'))  #334 (line in Coconut source)
 
-_coconut_typevar_X_10 = _coconut.typing.TypeVar("_coconut_typevar_X_10", infer_variance=True)  #340 (line in Coconut source)
+_coconut_typevar_X_10 = _coconut.typing.TypeVar("_coconut_typevar_X_10", infer_variance=True)  #344 (line in Coconut source)
 
-def _mapping(axis: AxisT[_coconut_typevar_X_10], size: RectSize) -> _Mapping[_coconut_typevar_X_10]:  #340 (line in Coconut source)
-    w, h = size  #341 (line in Coconut source)
-    ad = axis.axis  #342 (line in Coconut source)
-    across = (w, 0) if axis.reverse else (0, w)  #343 (line in Coconut source)
-    up = (0, h) if axis.reverse else (h, 0)  #344 (line in Coconut source)
-    x_at = lambda y: lambda x: Point(ad.viewport(across, x), y)  #345 (line in Coconut source)
-    y_at = lambda x: lambda y: Point(x, ad.viewport(up, y))  #346 (line in Coconut source)
-    @_coconut_tco  #347 (line in Coconut source)
-    def _coconut_lambda_1(p: Point):  #347 (line in Coconut source)
-        return _coconut_tail_call_of(ad.tropweiv)(across, p.x)  #347 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"Point": lambda: Point})  #347 (line in Coconut source)
-
-
-
-    x_of = _coconut_lambda_1  #347 (line in Coconut source)
-    @_coconut_tco  #348 (line in Coconut source)
-    def _coconut_lambda_2(p: Point):  #348 (line in Coconut source)
-        return _coconut_tail_call_of(ad.tropweiv)(up, p.y)  #348 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"Point": lambda: Point})  #348 (line in Coconut source)
+def _mapping(axis: AxisT[_coconut_typevar_X_10], size: RectSize) -> _Mapping[_coconut_typevar_X_10]:  #344 (line in Coconut source)
+    w, h = size  #345 (line in Coconut source)
+    ad = axis.axis  #346 (line in Coconut source)
+    across = (w, 0) if axis.reverse else (0, w)  #347 (line in Coconut source)
+    up = (0, h) if axis.reverse else (h, 0)  #348 (line in Coconut source)
+    x_at = lambda y: lambda x: Point(ad.viewport(across, x), y)  #349 (line in Coconut source)
+    y_at = lambda x: lambda y: Point(x, ad.viewport(up, y))  #350 (line in Coconut source)
+    @_coconut_tco  #351 (line in Coconut source)
+    def _coconut_lambda_1(p: Point):  #351 (line in Coconut source)
+        return _coconut_tail_call_of(ad.tropweiv)(across, p.x)  #351 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_1, None, lambda: {"Point": lambda: Point})  #351 (line in Coconut source)
 
 
 
-    y_of = _coconut_lambda_2  #348 (line in Coconut source)
-    _coconut_case_match_to_0 = axis.edge  #349 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #350 (line in Coconut source)
-    if TYPE_CHECKING:  #350 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #350 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, E_Top):  #350 (line in Coconut source)
-        _coconut_match_temp_21 = _coconut_match_fields(_coconut_case_match_to_0, E_Top, 'E_Top', 0)  # type: _coconut_matched_fields  #350 (line in Coconut source)
-        if _coconut_match_temp_21 is not None:  #350 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #350 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #350 (line in Coconut source)
-        return _Mapping(Point(0, h), Point(w, h), Vector(0, 1), x_at(h), x_of)  #350 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #351 (line in Coconut source)
-        if TYPE_CHECKING:  #351 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #351 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, E_Bottom):  #351 (line in Coconut source)
-            _coconut_match_temp_22 = _coconut_match_fields(_coconut_case_match_to_0, E_Bottom, 'E_Bottom', 0)  # type: _coconut_matched_fields  #351 (line in Coconut source)
-            if _coconut_match_temp_22 is not None:  #351 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #351 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #351 (line in Coconut source)
-            return _Mapping(Point(0, 0), Point(w, 0), Vector(0, -1), x_at(0), x_of)  #351 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #352 (line in Coconut source)
-        if TYPE_CHECKING:  #352 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #352 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, E_Left):  #352 (line in Coconut source)
-            _coconut_match_temp_23 = _coconut_match_fields(_coconut_case_match_to_0, E_Left, 'E_Left', 0)  # type: _coconut_matched_fields  #352 (line in Coconut source)
-            if _coconut_match_temp_23 is not None:  #352 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #352 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #352 (line in Coconut source)
-            return _Mapping(Point(w, h), Point(w, 0), Vector(1, 0), y_at(w), y_of)  #352 (line in Coconut source)
+    x_of = _coconut_lambda_1  #351 (line in Coconut source)
+    @_coconut_tco  #352 (line in Coconut source)
+    def _coconut_lambda_2(p: Point):  #352 (line in Coconut source)
+        return _coconut_tail_call_of(ad.tropweiv)(up, p.y)  #352 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_2, None, lambda: {"Point": lambda: Point})  #352 (line in Coconut source)
+
+
+
+    y_of = _coconut_lambda_2  #352 (line in Coconut source)
+    _coconut_case_match_to_0 = axis.edge  #353 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #354 (line in Coconut source)
+    if TYPE_CHECKING:  #354 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #354 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, E_Top):  #354 (line in Coconut source)
+        _coconut_match_temp_21 = _coconut_match_fields(_coconut_case_match_to_0, E_Top, 'E_Top', 0)  # type: _coconut_matched_fields  #354 (line in Coconut source)
+        if _coconut_match_temp_21 is not None:  #354 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #354 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #354 (line in Coconut source)
+        return _Mapping(Point(0, h), Point(w, h), Vector(0, 1), x_at(h), x_of)  #354 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #355 (line in Coconut source)
+        if TYPE_CHECKING:  #355 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #355 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, E_Bottom):  #355 (line in Coconut source)
+            _coconut_match_temp_22 = _coconut_match_fields(_coconut_case_match_to_0, E_Bottom, 'E_Bottom', 0)  # type: _coconut_matched_fields  #355 (line in Coconut source)
+            if _coconut_match_temp_22 is not None:  #355 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #355 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #355 (line in Coconut source)
+            return _Mapping(Point(0, 0), Point(w, 0), Vector(0, -1), x_at(0), x_of)  #355 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #356 (line in Coconut source)
+        if TYPE_CHECKING:  #356 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #356 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, E_Left):  #356 (line in Coconut source)
+            _coconut_match_temp_23 = _coconut_match_fields(_coconut_case_match_to_0, E_Left, 'E_Left', 0)  # type: _coconut_matched_fields  #356 (line in Coconut source)
+            if _coconut_match_temp_23 is not None:  #356 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #356 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #356 (line in Coconut source)
+            return _Mapping(Point(w, h), Point(w, 0), Vector(1, 0), y_at(w), y_of)  #356 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #357 (line in Coconut source)
+        if TYPE_CHECKING:  #357 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #357 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, E_Right):  #357 (line in Coconut source)
+            _coconut_match_temp_24 = _coconut_match_fields(_coconut_case_match_to_0, E_Right, 'E_Right', 0)  # type: _coconut_matched_fields  #357 (line in Coconut source)
+            if _coconut_match_temp_24 is not None:  #357 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #357 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #357 (line in Coconut source)
+            return _Mapping(Point(0, h), Point(0, 0), Vector(-1, 0), y_at(0), y_of)  #357 (line in Coconut source)
+
+
     if _coconut_case_match_check_0 is False:  #353 (line in Coconut source)
         if TYPE_CHECKING:  #353 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #353 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, E_Right):  #353 (line in Coconut source)
-            _coconut_match_temp_24 = _coconut_match_fields(_coconut_case_match_to_0, E_Right, 'E_Right', 0)  # type: _coconut_matched_fields  #353 (line in Coconut source)
-            if _coconut_match_temp_24 is not None:  #353 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #353 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #353 (line in Coconut source)
-            return _Mapping(Point(0, h), Point(0, 0), Vector(-1, 0), y_at(0), y_of)  #353 (line in Coconut source)
-
-
-    if _coconut_case_match_check_0 is False:  #349 (line in Coconut source)
-        if TYPE_CHECKING:  #349 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #349 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(E_Top, 0)[0] or E_Top) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(E_Bottom, 0)[0] or E_Bottom) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(E_Left, 0)[0] or E_Left) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(E_Right, 0)[0] or E_Right):  #349 (line in Coconut source)
-                _coconut.match_already_handled()  #349 (line in Coconut source)
-            else:  #349 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #349 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #349 (line in Coconut source)
-
-    raise _coconut_MatchError('return match axis.edge:', _coconut_case_match_to_0)  #349 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mapping)  #340 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #356 (line in Coconut source)
-    def _label_side(edge: RectEdge) -> (_coconut.typing.Tuple[HTextAnchor, VTextAnchor, Vector]):  #356 (line in Coconut source)
-        """How labels are anchored, and which way they are from the axis."""  #356 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #356 (line in Coconut source)
-            if _coconut.isinstance(edge, _coconut.unhandled_data_type(E_Top, 0)[0] or E_Top) or _coconut.isinstance(edge, _coconut.unhandled_data_type(E_Bottom, 0)[0] or E_Bottom) or _coconut.isinstance(edge, _coconut.unhandled_data_type(E_Left, 0)[0] or E_Left) or _coconut.isinstance(edge, _coconut.unhandled_data_type(E_Right, 0)[0] or E_Right):  #356 (line in Coconut source)
-                pass  #356 (line in Coconut source)
-            else:  #356 (line in Coconut source)
-                _coconut.match_must_be_total(edge)  #356 (line in Coconut source)
-        _coconut_case_fields_2 = _coconut_match_fields(None, E_Top, 'E_Top', 0)  # type: _coconut_matched_fields  #359 (line in Coconut source)
-        _coconut_case_fields_3 = _coconut_match_fields(None, E_Bottom, 'E_Bottom', 0)  # type: _coconut_matched_fields  #360 (line in Coconut source)
-        _coconut_case_fields_4 = _coconut_match_fields(None, E_Left, 'E_Left', 0)  # type: _coconut_matched_fields  #361 (line in Coconut source)
-        _coconut_case_fields_5 = _coconut_match_fields(None, E_Right, 'E_Right', 0)  # type: _coconut_matched_fields  #362 (line in Coconut source)
-        _coconut_case_instance_2 = _coconut.instance_of(E_Top, _coconut.typing.cast(E_Top, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #359 (line in Coconut source)
-        if _coconut.is_instance(edge, _coconut_case_instance_2):  #359 (line in Coconut source)
-            return (HTA_Centre(), VTA_Bottom(), Vector(0, -1))  #359 (line in Coconut source)
-        _coconut_case_instance_3 = _coconut.instance_of(E_Bottom, _coconut.typing.cast(E_Bottom, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #360 (line in Coconut source)
-        if _coconut.is_instance(edge, _coconut_case_instance_3):  #360 (line in Coconut source)
-            return (HTA_Centre(), VTA_Top(), Vector(0, 1))  #360 (line in Coconut source)
-        _coconut_case_instance_4 = _coconut.instance_of(E_Left, _coconut.typing.cast(E_Left, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #361 (line in Coconut source)
-        if _coconut.is_instance(edge, _coconut_case_instance_4):  #361 (line in Coconut source)
-            return (HTA_Right(), VTA_Centre(), Vector(-1, 0))  #361 (line in Coconut source)
-        _coconut_case_instance_5 = _coconut.instance_of(E_Right, _coconut.typing.cast(E_Right, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #362 (line in Coconut source)
-        if _coconut.is_instance(edge, _coconut_case_instance_5):  #362 (line in Coconut source)
-            return (HTA_Left(), VTA_Centre(), Vector(1, 0))  #362 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #356 (line in Coconut source)
-else:  #356 (line in Coconut source)
-    @_coconut_match_params('1 edge', {"edge": 'RectEdge', "return": '(_coconut.typing.Tuple[HTextAnchor, VTextAnchor, Vector])'})  #356 (line in Coconut source)
-    def _label_side(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #356 (line in Coconut source)
-        """How labels are anchored, and which way they are from the axis."""  #356 (line in Coconut source)
-
-        _coconut_match_check_5 = False  # type: _coconut.bool  #356 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #356 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #356 (line in Coconut source)
-        if not _coconut_match_check_5:  #359 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #359 (line in Coconut source)
-                _coconut_match_temp_25 = _coconut_match_args[0]  #359 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_25, E_Top):  #359 (line in Coconut source)
-                    _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, E_Top, 'E_Top', 0)  # type: _coconut_matched_fields  #359 (line in Coconut source)
-                    if _coconut_match_temp_26 is not None:  #359 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #359 (line in Coconut source)
-                            _coconut_match_check_5 = True  #359 (line in Coconut source)
-            if _coconut_match_check_5:  #359 (line in Coconut source)
-
-                return (HTA_Centre(), VTA_Bottom(), Vector(0, -1))  #359 (line in Coconut source)
-
-        if not _coconut_match_check_5:  #360 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #360 (line in Coconut source)
-                _coconut_match_temp_27 = _coconut_match_args[0]  #360 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_27, E_Bottom):  #360 (line in Coconut source)
-                    _coconut_match_temp_28 = _coconut_match_fields(_coconut_match_temp_27, E_Bottom, 'E_Bottom', 0)  # type: _coconut_matched_fields  #360 (line in Coconut source)
-                    if _coconut_match_temp_28 is not None:  #360 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #360 (line in Coconut source)
-                            _coconut_match_check_5 = True  #360 (line in Coconut source)
-            if _coconut_match_check_5:  #360 (line in Coconut source)
-
-                return (HTA_Centre(), VTA_Top(), Vector(0, 1))  #360 (line in Coconut source)
-
-        if not _coconut_match_check_5:  #361 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #361 (line in Coconut source)
-                _coconut_match_temp_29 = _coconut_match_args[0]  #361 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_29, E_Left):  #361 (line in Coconut source)
-                    _coconut_match_temp_30 = _coconut_match_fields(_coconut_match_temp_29, E_Left, 'E_Left', 0)  # type: _coconut_matched_fields  #361 (line in Coconut source)
-                    if _coconut_match_temp_30 is not None:  #361 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #361 (line in Coconut source)
-                            _coconut_match_check_5 = True  #361 (line in Coconut source)
-            if _coconut_match_check_5:  #361 (line in Coconut source)
-
-                return (HTA_Right(), VTA_Centre(), Vector(-1, 0))  #361 (line in Coconut source)
-
-        if not _coconut_match_check_5:  #362 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #362 (line in Coconut source)
-                _coconut_match_temp_31 = _coconut_match_args[0]  #362 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_31, E_Right):  #362 (line in Coconut source)
-                    _coconut_match_temp_32 = _coconut_match_fields(_coconut_match_temp_31, E_Right, 'E_Right', 0)  # type: _coconut_matched_fields  #362 (line in Coconut source)
-                    if _coconut_match_temp_32 is not None:  #362 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #362 (line in Coconut source)
-                            _coconut_match_check_5 = True  #362 (line in Coconut source)
-            if _coconut_match_check_5:  #362 (line in Coconut source)
-
-                return (HTA_Left(), VTA_Centre(), Vector(1, 0))  #362 (line in Coconut source)
-
-
-
-        if _coconut_match_check_5 is False:  #356 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _label_side:', _coconut_match_args, _coconut_match_kwargs)  #356 (line in Coconut source)
-
-
-
-
-@do  #365 (line in Coconut source)
-async def _render(axis: AxisT, size: RectSize) -> BackendProgram[PickFn[T.Any]]:  #366 (line in Coconut source)
-    style, ad = axis.style, axis.axis  #367 (line in Coconut source)
-    mapping = _mapping(axis, size)  #368 (line in Coconut source)
-    if ad.visibility.show_line:  #369 (line in Coconut source)
-        await withLineStyle(  #370 (line in Coconut source)
-            style.line_style._replace(cap=LineCapSquare()),  #371 (line in Coconut source)
-            _line(mapping.start, mapping.end))  #372 (line in Coconut source)
-    if ad.visibility.show_ticks:  #374 (line in Coconut source)
-        if TYPE_CHECKING:  #375 (line in Coconut source)
-            _coconut_lambda_3 = (lambda _coconut_lambda_arg_0: ([(_line(mapping.place(x), pvadd(mapping.place(x), vscale(length, mapping.tick)))) for [x, length] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #376 (line in Coconut source)
-        else:  #375 (line in Coconut source)
-            @_coconut_tco  #375 (line in Coconut source)
-            @_coconut_match_params('1 _coconut_match_arg_0')  #375 (line in Coconut source)
-            def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #375 (line in Coconut source)
-                _coconut_match_check_6 = False  #375 (line in Coconut source)
-                if TYPE_CHECKING:  #375 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_sentinel  #375 (line in Coconut source)
-                    _coconut_match_set_name_length = _coconut_sentinel  #375 (line in Coconut source)
-                    x = _coconut_sentinel  #375 (line in Coconut source)
-                    length = _coconut_sentinel  #375 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #376 (line in Coconut source)
-
-                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #375 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #375 (line in Coconut source)
-                    _coconut_match_temp_33 = _coconut_match_args[0]  #375 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_33, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_33, _coconut.list) or _coconut.isinstance(_coconut_match_temp_33, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_33) == 2):  #375 (line in Coconut source)
-                        _coconut_match_set_name_x = _coconut_match_temp_33[0]  #375 (line in Coconut source)
-                        _coconut_match_set_name_length = _coconut_match_temp_33[1]  #375 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #375 (line in Coconut source)
-                            _coconut_match_check_6 = True  #375 (line in Coconut source)
-                if _coconut_match_check_6:  #375 (line in Coconut source)
-                    x = _coconut_match_set_name_x  #375 (line in Coconut source)
-                    length = _coconut_match_set_name_length  #375 (line in Coconut source)
-                if _coconut_match_check_6 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_33, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_33, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_33, _coconut.str_like_types)):  #375 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((x, length)) => _line(mapping.place(x), pvadd(mapping.place(x), vscale(length, mapping.tick)))),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #375 (line in Coconut source)
-                if _coconut_match_check_6 is False:  #375 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('(def ((x, length)) => _line(mapping.place(x), pvadd(mapping.place(x), vscale(length, mapping.tick)))),', _coconut_match_args, _coconut_match_kwargs)  #375 (line in Coconut source)
-                return _coconut_tail_call_of(_line)(mapping.place(x), pvadd(mapping.place(x), vscale(length, mapping.tick)))  #376 (line in Coconut source)
-
-        await withLineStyle(style.line_style._replace(cap=LineCapButt()), mapM_(  #375 (line in Coconut source)
-            (((lambda _coconut_lambda_arg_0: ([(_line(mapping.place(x), pvadd(mapping.place(x), vscale(length, mapping.tick)))) for [x, length] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_3)),  #376 (line in Coconut source)
-            ad.ticks))  #377 (line in Coconut source)
-    if ad.visibility.show_labels:  #379 (line in Coconut source)
-        await withFontStyle(  #380 (line in Coconut source)
-            style.label_style, _draw_labels(axis, mapping, style.label_gap, ad.labels))  #381 (line in Coconut source)
-    return pure(_coconut_base_compose(mapping.value, (Just, 0, False)))  #383 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render)  #365 (line in Coconut source)
-
-
-@_coconut_tco  #386 (line in Coconut source)
-def _line(p: Point, q: Point) -> BackendProgram[Unit]:  #386 (line in Coconut source)
-    return _coconut_tail_call_of(alignStrokePoints(  #386 (line in Coconut source)
-        [p, q]  #387 (line in Coconut source)
-        ).__bind__)(strokePointPath)  #388 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line)  #386 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #391 (line in Coconut source)
-    @_coconut_tco  #391 (line in Coconut source)
-    def _draw_labels(axis: AxisT, mapping: _Mapping, offset: float, rows: _coconut.typing.Sequence[_coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]]) -> BackendProgram[Unit]:  #391 (line in Coconut source)
-        """Draws rows of labels, each of them further away than the last."""  #391 (line in Coconut source)
-
-        if _coconut.isinstance(rows, _coconut.abc.Sequence) and not _coconut.isinstance(rows, (_coconut.str, _coconut.bytes)) and _coconut.len(rows) >= 1:  #394 (line in Coconut source)
-            row = rows[0]  # pyright: ignore[reportGeneralTypeIssues]  #394 (line in Coconut source)
-            _coconut_case_rows_0 = _coconut.list(rows)[1:]  #394 (line in Coconut source)
-            return _draw_row(axis, mapping, offset, row).__bind__(  #394 (line in Coconut source)
-                lambda depth: _draw_labels(axis, mapping, offset + depth + axis.style.label_gap, _coconut_case_rows_0))  #395 (line in Coconut source)
-        return pure(())  #397 (line in Coconut source)
-
-
-else:  #391 (line in Coconut source)
-    @_coconut_tco  #391 (line in Coconut source)
-    @_coconut_match_params('4 axis, mapping, offset, rows', {"axis": 'AxisT', "mapping": '_Mapping', "offset": 'float', "rows": '_coconut.typing.Sequence[_coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]]', "return": 'BackendProgram[Unit]'})  #392 (line in Coconut source)
-    def _draw_labels(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #391 (line in Coconut source)
-        """Draws rows of labels, each of them further away than the last."""  #391 (line in Coconut source)
-
-        _coconut_match_check_7 = False  # type: _coconut.bool  #391 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #391 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #391 (line in Coconut source)
-        if not _coconut_match_check_7:  #394 (line in Coconut source)
-            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("axis" not in _coconut_match_kwargs) and ("mapping" not in _coconut_match_kwargs) and ("offset" not in _coconut_match_kwargs):  #394 (line in Coconut source)
-                _coconut_match_set_name_axis = _coconut_match_args[0]  #394 (line in Coconut source)
-                _coconut_match_set_name_mapping = _coconut_match_args[1]  #394 (line in Coconut source)
-                _coconut_match_set_name_offset = _coconut_match_args[2]  #394 (line in Coconut source)
-                _coconut_match_temp_34 = _coconut_match_args[3]  #394 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_34, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_34, _coconut.list) or _coconut.isinstance(_coconut_match_temp_34, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_34) >= 1):  #394 (line in Coconut source)
-                    _coconut_match_set_name_row = _coconut_match_temp_34[0]  #394 (line in Coconut source)
-                    _coconut_match_temp_35 = _coconut.list(_coconut_match_temp_34)[1:]  #394 (line in Coconut source)
-                    _coconut_match_set_name_rows = _coconut_match_temp_35  #394 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #394 (line in Coconut source)
-                        _coconut_match_check_7 = True  #394 (line in Coconut source)
-            if _coconut_match_check_7:  #394 (line in Coconut source)
-                axis = _coconut_match_set_name_axis  #394 (line in Coconut source)
-                mapping = _coconut_match_set_name_mapping  #394 (line in Coconut source)
-                offset = _coconut_match_set_name_offset  #394 (line in Coconut source)
-                row = _coconut_match_set_name_row  #394 (line in Coconut source)
-                rows = _coconut_match_set_name_rows  #394 (line in Coconut source)
-                if _coconut_match_check_7 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_34, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_34, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_34, _coconut.str_like_types)):  #394 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _draw_labels:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #394 (line in Coconut source)
-
-                return _coconut_tail_call_of(_draw_row(axis, mapping, offset, row).__bind__)(  #394 (line in Coconut source)
-                    lambda depth: _draw_labels(axis, mapping, offset + depth + axis.style.label_gap, rows))  #395 (line in Coconut source)
-
-        if not _coconut_match_check_7:  #397 (line in Coconut source)
-            if _coconut_match_args_len == 4:  #397 (line in Coconut source)
-                if not _coconut_match_kwargs:  #397 (line in Coconut source)
-                    _coconut_match_check_7 = True  #397 (line in Coconut source)
-            if _coconut_match_check_7:  #397 (line in Coconut source)
-
-                return _coconut_tail_call_of(pure)(())  #397 (line in Coconut source)
-
-
-
-        if _coconut_match_check_7 is False:  #391 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _draw_labels:', _coconut_match_args, _coconut_match_kwargs)  #391 (line in Coconut source)
-
-
-
-
-@do  #400 (line in Coconut source)
-async def _draw_row(axis: AxisT, mapping: _Mapping, offset: float, row: _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]) -> BackendProgram[float]:  #401 (line in Coconut source)
-    """Draws a row of labels, without any that would overlap, and gives its thickness."""  #402 (line in Coconut source)
-    hta, vta, away = _label_side(axis.edge)  #403 (line in Coconut source)
-    placed = [(pvadd(mapping.place(x), vscale(offset, away)), text) for x, text in row]  #404 (line in Coconut source)
-    if TYPE_CHECKING:  #405 (line in Coconut source)
-        _coconut_lambda_4 = (lambda _coconut_lambda_arg_0: ([(textDrawRect(hta, vta, p, text)) for [p, text] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #405 (line in Coconut source)
-    else:  #405 (line in Coconut source)
-        @_coconut_tco  #405 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #405 (line in Coconut source)
-        def _coconut_lambda_4(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #405 (line in Coconut source)
-            _coconut_match_check_8 = False  #405 (line in Coconut source)
-            if TYPE_CHECKING:  #405 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #405 (line in Coconut source)
-                _coconut_match_set_name_text = _coconut_sentinel  #405 (line in Coconut source)
-                p = _coconut_sentinel  #405 (line in Coconut source)
-                text = _coconut_sentinel  #405 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #405 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #405 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #405 (line in Coconut source)
-                _coconut_match_temp_36 = _coconut_match_args[0]  #405 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_36, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_36, _coconut.list) or _coconut.isinstance(_coconut_match_temp_36, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_36) == 2):  #405 (line in Coconut source)
-                    _coconut_match_set_name_p = _coconut_match_temp_36[0]  #405 (line in Coconut source)
-                    _coconut_match_set_name_text = _coconut_match_temp_36[1]  #405 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #405 (line in Coconut source)
-                        _coconut_match_check_8 = True  #405 (line in Coconut source)
-            if _coconut_match_check_8:  #405 (line in Coconut source)
-                p = _coconut_match_set_name_p  #405 (line in Coconut source)
-                text = _coconut_match_set_name_text  #405 (line in Coconut source)
-            if _coconut_match_check_8 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_36, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_36, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_36, _coconut.str_like_types)):  #405 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'rects: Rect[] = await mapM((def ((p, text)) => textDrawRect(hta, vta, p, text)), placed)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #405 (line in Coconut source)
-            if _coconut_match_check_8 is False:  #405 (line in Coconut source)
-                raise _coconut_FunctionMatchError('rects: Rect[] = await mapM((def ((p, text)) => textDrawRect(hta, vta, p, text)), placed)', _coconut_match_args, _coconut_match_kwargs)  #405 (line in Coconut source)
-            return _coconut_tail_call_of(textDrawRect)(hta, vta, p, text)  #405 (line in Coconut source)
-
-    rects: _coconut.typing.Sequence[Rect] = await mapM((((lambda _coconut_lambda_arg_0: ([(textDrawRect(hta, vta, p, text)) for [p, text] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_4)), placed)  #405 (line in Coconut source)
-    step = next(filter(lambda n: not _any_overlap(rects[::n]), range(1, len(rects) + 1)), 1)  #406 (line in Coconut source)
-    if TYPE_CHECKING:  #407 (line in Coconut source)
-        _coconut_lambda_5 = (lambda _coconut_lambda_arg_0: ([(drawTextA(hta, vta, p, text)) for [p, text] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #407 (line in Coconut source)
-    else:  #407 (line in Coconut source)
-        @_coconut_tco  #407 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #407 (line in Coconut source)
-        def _coconut_lambda_5(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #407 (line in Coconut source)
-            _coconut_match_check_9 = False  #407 (line in Coconut source)
-            if TYPE_CHECKING:  #407 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #407 (line in Coconut source)
-                _coconut_match_set_name_text = _coconut_sentinel  #407 (line in Coconut source)
-                p = _coconut_sentinel  #407 (line in Coconut source)
-                text = _coconut_sentinel  #407 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #407 (line in Coconut source)
-
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #407 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #407 (line in Coconut source)
-                _coconut_match_temp_37 = _coconut_match_args[0]  #407 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_37, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_37, _coconut.list) or _coconut.isinstance(_coconut_match_temp_37, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_37) == 2):  #407 (line in Coconut source)
-                    _coconut_match_set_name_p = _coconut_match_temp_37[0]  #407 (line in Coconut source)
-                    _coconut_match_set_name_text = _coconut_match_temp_37[1]  #407 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #407 (line in Coconut source)
-                        _coconut_match_check_9 = True  #407 (line in Coconut source)
-            if _coconut_match_check_9:  #407 (line in Coconut source)
-                p = _coconut_match_set_name_p  #407 (line in Coconut source)
-                text = _coconut_match_set_name_text  #407 (line in Coconut source)
-            if _coconut_match_check_9 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_37, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_37, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_37, _coconut.str_like_types)):  #407 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'await mapM_((def ((p, text)) => drawTextA(hta, vta, p, text)), placed[::step])\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #407 (line in Coconut source)
-            if _coconut_match_check_9 is False:  #407 (line in Coconut source)
-                raise _coconut_FunctionMatchError('await mapM_((def ((p, text)) => drawTextA(hta, vta, p, text)), placed[::step])', _coconut_match_args, _coconut_match_kwargs)  #407 (line in Coconut source)
-            return _coconut_tail_call_of(drawTextA)(hta, vta, p, text)  #407 (line in Coconut source)
-
-    await mapM_((((lambda _coconut_lambda_arg_0: ([(drawTextA(hta, vta, p, text)) for [p, text] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_5)), placed[::step])  #407 (line in Coconut source)
-    thickness = _by_edge(axis.edge, lambda r: r.end.y - r.start.y, lambda r: r.end.x - r.start.x)  #408 (line in Coconut source)
-    return pure(max(map(thickness, rects), default=0))  #409 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_draw_row)  #400 (line in Coconut source)
-
-
-def _any_overlap(rects: _coconut.typing.Sequence[Rect]) -> bool:  #412 (line in Coconut source)
-    return any(starmap(_overlap, zip(rects, rects[1:])))  #413 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_any_overlap)  #412 (line in Coconut source)
-
-
-def _overlap(a: Rect, b: Rect) -> bool:  #416 (line in Coconut source)
-    """Whether two labels touch, or are less than half of one's width apart."""  #417 (line in Coconut source)
-    space = (a.end.x - a.start.x) / 2  #418 (line in Coconut source)
-    return (  #419 (line in Coconut source)
-        a.start.x <= b.end.x + space and b.start.x <= a.end.x + space  #420 (line in Coconut source)
-        and a.start.y <= b.end.y and b.start.y <= a.end.y)  #421 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_overlap)  #416 (line in Coconut source)
-
-
-@_coconut_tco  #425 (line in Coconut source)
-def renderAxisGrid(size: RectSize, axis: AxisT) -> BackendProgram[Unit]:  #425 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(E_Top, 0)[0] or E_Top) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(E_Bottom, 0)[0] or E_Bottom) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(E_Left, 0)[0] or E_Left) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(E_Right, 0)[0] or E_Right):  #353 (line in Coconut source)
+                _coconut.match_already_handled()  #353 (line in Coconut source)
+            else:  #353 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #353 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #353 (line in Coconut source)
+
+    raise _coconut_MatchError('return match axis.edge:', _coconut_case_match_to_0)  #353 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mapping)  #344 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #360 (line in Coconut source)
+    def _label_side(edge: RectEdge) -> (_coconut.typing.Tuple[HTextAnchor, VTextAnchor, Vector]):  #360 (line in Coconut source)
+        """How labels are anchored, and which way they are from the axis."""  #360 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #360 (line in Coconut source)
+            if _coconut.isinstance(edge, _coconut.unhandled_data_type(E_Top, 0)[0] or E_Top) or _coconut.isinstance(edge, _coconut.unhandled_data_type(E_Bottom, 0)[0] or E_Bottom) or _coconut.isinstance(edge, _coconut.unhandled_data_type(E_Left, 0)[0] or E_Left) or _coconut.isinstance(edge, _coconut.unhandled_data_type(E_Right, 0)[0] or E_Right):  #360 (line in Coconut source)
+                pass  #360 (line in Coconut source)
+            else:  #360 (line in Coconut source)
+                _coconut.match_must_be_total(edge)  #360 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, E_Top, 'E_Top', 0)  # type: _coconut_matched_fields  #363 (line in Coconut source)
+        _coconut_case_fields_3 = _coconut_match_fields(None, E_Bottom, 'E_Bottom', 0)  # type: _coconut_matched_fields  #364 (line in Coconut source)
+        _coconut_case_fields_4 = _coconut_match_fields(None, E_Left, 'E_Left', 0)  # type: _coconut_matched_fields  #365 (line in Coconut source)
+        _coconut_case_fields_5 = _coconut_match_fields(None, E_Right, 'E_Right', 0)  # type: _coconut_matched_fields  #366 (line in Coconut source)
+        _coconut_case_instance_2 = _coconut.instance_of(E_Top, _coconut.typing.cast(E_Top, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #363 (line in Coconut source)
+        if _coconut.is_instance(edge, _coconut_case_instance_2):  #363 (line in Coconut source)
+            return (HTA_Centre(), VTA_Bottom(), Vector(0, -1))  #363 (line in Coconut source)
+        _coconut_case_instance_3 = _coconut.instance_of(E_Bottom, _coconut.typing.cast(E_Bottom, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #364 (line in Coconut source)
+        if _coconut.is_instance(edge, _coconut_case_instance_3):  #364 (line in Coconut source)
+            return (HTA_Centre(), VTA_Top(), Vector(0, 1))  #364 (line in Coconut source)
+        _coconut_case_instance_4 = _coconut.instance_of(E_Left, _coconut.typing.cast(E_Left, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #365 (line in Coconut source)
+        if _coconut.is_instance(edge, _coconut_case_instance_4):  #365 (line in Coconut source)
+            return (HTA_Right(), VTA_Centre(), Vector(-1, 0))  #365 (line in Coconut source)
+        _coconut_case_instance_5 = _coconut.instance_of(E_Right, _coconut.typing.cast(E_Right, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #366 (line in Coconut source)
+        if _coconut.is_instance(edge, _coconut_case_instance_5):  #366 (line in Coconut source)
+            return (HTA_Left(), VTA_Centre(), Vector(1, 0))  #366 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #360 (line in Coconut source)
+else:  #360 (line in Coconut source)
+    @_coconut_match_params('1 edge', {"edge": 'RectEdge', "return": '(_coconut.typing.Tuple[HTextAnchor, VTextAnchor, Vector])'})  #360 (line in Coconut source)
+    def _label_side(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #360 (line in Coconut source)
+        """How labels are anchored, and which way they are from the axis."""  #360 (line in Coconut source)
+
+        _coconut_match_check_4 = False  # type: _coconut.bool  #360 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #360 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #360 (line in Coconut source)
+        if not _coconut_match_check_4:  #363 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #363 (line in Coconut source)
+                _coconut_match_temp_25 = _coconut_match_args[0]  #363 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_25, E_Top):  #363 (line in Coconut source)
+                    _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, E_Top, 'E_Top', 0)  # type: _coconut_matched_fields  #363 (line in Coconut source)
+                    if _coconut_match_temp_26 is not None:  #363 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #363 (line in Coconut source)
+                            _coconut_match_check_4 = True  #363 (line in Coconut source)
+            if _coconut_match_check_4:  #363 (line in Coconut source)
+
+                return (HTA_Centre(), VTA_Bottom(), Vector(0, -1))  #363 (line in Coconut source)
+
+        if not _coconut_match_check_4:  #364 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #364 (line in Coconut source)
+                _coconut_match_temp_27 = _coconut_match_args[0]  #364 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_27, E_Bottom):  #364 (line in Coconut source)
+                    _coconut_match_temp_28 = _coconut_match_fields(_coconut_match_temp_27, E_Bottom, 'E_Bottom', 0)  # type: _coconut_matched_fields  #364 (line in Coconut source)
+                    if _coconut_match_temp_28 is not None:  #364 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #364 (line in Coconut source)
+                            _coconut_match_check_4 = True  #364 (line in Coconut source)
+            if _coconut_match_check_4:  #364 (line in Coconut source)
+
+                return (HTA_Centre(), VTA_Top(), Vector(0, 1))  #364 (line in Coconut source)
+
+        if not _coconut_match_check_4:  #365 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #365 (line in Coconut source)
+                _coconut_match_temp_29 = _coconut_match_args[0]  #365 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_29, E_Left):  #365 (line in Coconut source)
+                    _coconut_match_temp_30 = _coconut_match_fields(_coconut_match_temp_29, E_Left, 'E_Left', 0)  # type: _coconut_matched_fields  #365 (line in Coconut source)
+                    if _coconut_match_temp_30 is not None:  #365 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #365 (line in Coconut source)
+                            _coconut_match_check_4 = True  #365 (line in Coconut source)
+            if _coconut_match_check_4:  #365 (line in Coconut source)
+
+                return (HTA_Right(), VTA_Centre(), Vector(-1, 0))  #365 (line in Coconut source)
+
+        if not _coconut_match_check_4:  #366 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #366 (line in Coconut source)
+                _coconut_match_temp_31 = _coconut_match_args[0]  #366 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_31, E_Right):  #366 (line in Coconut source)
+                    _coconut_match_temp_32 = _coconut_match_fields(_coconut_match_temp_31, E_Right, 'E_Right', 0)  # type: _coconut_matched_fields  #366 (line in Coconut source)
+                    if _coconut_match_temp_32 is not None:  #366 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #366 (line in Coconut source)
+                            _coconut_match_check_4 = True  #366 (line in Coconut source)
+            if _coconut_match_check_4:  #366 (line in Coconut source)
+
+                return (HTA_Left(), VTA_Centre(), Vector(1, 0))  #366 (line in Coconut source)
+
+
+
+        if _coconut_match_check_4 is False:  #360 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _label_side', _coconut_match_args, _coconut_match_kwargs)  #360 (line in Coconut source)
+
+
+
+
+@do  #369 (line in Coconut source)
+async def _render(axis: AxisT, size: RectSize) -> BackendProgram[PickFn[T.Any]]:  #370 (line in Coconut source)
+    style, ad = axis.style, axis.axis  #371 (line in Coconut source)
+    mapping = _mapping(axis, size)  #372 (line in Coconut source)
+    if ad.visibility.show_line:  #373 (line in Coconut source)
+        await withLineStyle(  #374 (line in Coconut source)
+            style.line_style._replace(cap=LineCapSquare()),  #375 (line in Coconut source)
+            _line(mapping.start, mapping.end))  #376 (line in Coconut source)
+    if ad.visibility.show_ticks:  #378 (line in Coconut source)
+        if TYPE_CHECKING:  #379 (line in Coconut source)
+            _coconut_lambda_3 = (lambda _coconut_lambda_arg_0: ([(_line(  #381 (line in Coconut source)
+                        mapping.place(x),  #382 (line in Coconut source)
+                        pvadd(mapping.place(x), vscale(length, mapping.tick)))) for  #383 (line in Coconut source)
+                    [x, length] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #381 (line in Coconut source)
+        else:  #379 (line in Coconut source)
+            @_coconut_tco  #379 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #379 (line in Coconut source)
+            def _coconut_lambda_3(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #379 (line in Coconut source)
+                if TYPE_CHECKING:  #379 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_sentinel  #379 (line in Coconut source)
+                    _coconut_match_set_name_length = _coconut_sentinel  #379 (line in Coconut source)
+                    x = _coconut_sentinel  #379 (line in Coconut source)
+                    length = _coconut_sentinel  #379 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #381 (line in Coconut source)
+
+                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #379 (line in Coconut source)
+                if not (_coconut_match_args_len == 1):  #379 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((x, length))', _coconut_match_args, _coconut_match_kwargs)  #379 (line in Coconut source)
+                _coconut_match_temp_33 = _coconut_match_args[0]  #379 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_33, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_33, _coconut.list) or _coconut.isinstance(_coconut_match_temp_33, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_33) == 2)):  #379 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((x, length))', _coconut_match_args, _coconut_match_kwargs)  #379 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_33[0]  #379 (line in Coconut source)
+                _coconut_match_set_name_length = _coconut_match_temp_33[1]  #379 (line in Coconut source)
+                if _coconut_match_kwargs:  #379 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((x, length))', _coconut_match_args, _coconut_match_kwargs)  #379 (line in Coconut source)
+                x = _coconut_match_set_name_x  #379 (line in Coconut source)
+                length = _coconut_match_set_name_length  #379 (line in Coconut source)
+                if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_33, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_33, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_33, _coconut.str_like_types)):  #379 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((x, length))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #379 (line in Coconut source)
+                return _coconut_tail_call_of(_line)(  #381 (line in Coconut source)
+                            mapping.place(x),  #382 (line in Coconut source)
+                            pvadd(mapping.place(x), vscale(length, mapping.tick)))  #383 (line in Coconut source)
+
+        await withLineStyle(style.line_style._replace(cap=LineCapButt()), mapM_((  #379 (line in Coconut source)
+                ((lambda _coconut_lambda_arg_0: ([(_line(  #381 (line in Coconut source)
+                    mapping.place(x),  #382 (line in Coconut source)
+                    pvadd(mapping.place(x), vscale(length, mapping.tick)))) for  #383 (line in Coconut source)
+                [x, length] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_3)),  #381 (line in Coconut source)
+            ad.ticks))  #386 (line in Coconut source)
+    if ad.visibility.show_labels:  #388 (line in Coconut source)
+        await withFontStyle(  #389 (line in Coconut source)
+            style.label_style, _draw_labels(axis, mapping, style.label_gap, ad.labels))  #390 (line in Coconut source)
+    return pure(_coconut_base_compose(mapping.value, (Just, 0, False)))  #392 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render)  #369 (line in Coconut source)
+
+
+@_coconut_tco  #395 (line in Coconut source)
+def _line(p: Point, q: Point) -> BackendProgram[Unit]:  #395 (line in Coconut source)
+    return _coconut_tail_call_of(alignStrokePoints(  #395 (line in Coconut source)
+        [p, q]  #396 (line in Coconut source)
+        ).__bind__)(strokePointPath)  #397 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line)  #395 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #400 (line in Coconut source)
+    @_coconut_tco  #400 (line in Coconut source)
+    def _draw_labels(axis: AxisT, mapping: _Mapping, offset: float, rows: _coconut.typing.Sequence[_coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]]) -> BackendProgram[Unit]:  #400 (line in Coconut source)
+        """Draws rows of labels, each of them further away than the last."""  #400 (line in Coconut source)
+
+        if _coconut.isinstance(rows, _coconut.abc.Sequence) and not _coconut.isinstance(rows, (_coconut.str, _coconut.bytes)) and _coconut.len(rows) >= 1:  #408 (line in Coconut source)
+            row = rows[0]  # pyright: ignore[reportGeneralTypeIssues]  #408 (line in Coconut source)
+            _coconut_case_rows_0 = _coconut.list(rows)[1:]  #413 (line in Coconut source)
+            return _draw_row(axis, mapping, offset, row).__bind__(  #413 (line in Coconut source)
+                lambda depth: _draw_labels(axis, mapping, offset + depth + axis.style.label_gap, _coconut_case_rows_0))  #414 (line in Coconut source)
+        return pure(())  #416 (line in Coconut source)
+
+
+else:  #400 (line in Coconut source)
+    @_coconut_tco  #400 (line in Coconut source)
+    @_coconut_match_params('4 axis, mapping, offset, rows', {"axis": 'AxisT', "mapping": '_Mapping', "offset": 'float', "rows": '_coconut.typing.Sequence[_coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]]', "return": 'BackendProgram[Unit]'})  #400 (line in Coconut source)
+    def _draw_labels(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #400 (line in Coconut source)
+        """Draws rows of labels, each of them further away than the last."""  #400 (line in Coconut source)
+
+        _coconut_match_check_5 = False  # type: _coconut.bool  #400 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #400 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #400 (line in Coconut source)
+        if not _coconut_match_check_5:  #408 (line in Coconut source)
+            if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("axis" not in _coconut_match_kwargs) and ("mapping" not in _coconut_match_kwargs) and ("offset" not in _coconut_match_kwargs):  #408 (line in Coconut source)
+                _coconut_match_set_name_axis = _coconut_match_args[0]  #408 (line in Coconut source)
+                _coconut_match_set_name_mapping = _coconut_match_args[1]  #408 (line in Coconut source)
+                _coconut_match_set_name_offset = _coconut_match_args[2]  #408 (line in Coconut source)
+                _coconut_match_temp_34 = _coconut_match_args[3]  #408 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_34, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_34, _coconut.list) or _coconut.isinstance(_coconut_match_temp_34, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_34) >= 1):  #408 (line in Coconut source)
+                    _coconut_match_set_name_row = _coconut_match_temp_34[0]  #408 (line in Coconut source)
+                    _coconut_match_temp_35 = _coconut.list(_coconut_match_temp_34)[1:]  #408 (line in Coconut source)
+                    _coconut_match_set_name_rows = _coconut_match_temp_35  #408 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #408 (line in Coconut source)
+                        _coconut_match_check_5 = True  #408 (line in Coconut source)
+            if _coconut_match_check_5:  #408 (line in Coconut source)
+                axis = _coconut_match_set_name_axis  #408 (line in Coconut source)
+                mapping = _coconut_match_set_name_mapping  #408 (line in Coconut source)
+                offset = _coconut_match_set_name_offset  #408 (line in Coconut source)
+                row = _coconut_match_set_name_row  #408 (line in Coconut source)
+                rows = _coconut_match_set_name_rows  #408 (line in Coconut source)
+                if _coconut_match_check_5 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_34, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_34, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_34, _coconut.str_like_types)):  #408 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _draw_labels\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #408 (line in Coconut source)
+
+                return _coconut_tail_call_of(_draw_row(axis, mapping, offset, row).__bind__)(  #413 (line in Coconut source)
+                    lambda depth: _draw_labels(axis, mapping, offset + depth + axis.style.label_gap, rows))  #414 (line in Coconut source)
+
+        if not _coconut_match_check_5:  #416 (line in Coconut source)
+            if _coconut_match_args_len == 4:  #416 (line in Coconut source)
+                if not _coconut_match_kwargs:  #416 (line in Coconut source)
+                    _coconut_match_check_5 = True  #416 (line in Coconut source)
+            if _coconut_match_check_5:  #416 (line in Coconut source)
+
+                return _coconut_tail_call_of(pure)(())  #416 (line in Coconut source)
+
+
+
+        if _coconut_match_check_5 is False:  #400 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _draw_labels', _coconut_match_args, _coconut_match_kwargs)  #400 (line in Coconut source)
+
+
+
+
+@do  #419 (line in Coconut source)
+async def _draw_row(  #420 (line in Coconut source)
+    axis: AxisT,  #421 (line in Coconut source)
+    mapping: _Mapping,  #422 (line in Coconut source)
+    offset: float,  #423 (line in Coconut source)
+    row: _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Any, str])]  #424 (line in Coconut source)
+    ) -> BackendProgram[float]:  #425 (line in Coconut source)
+    """Draws a row of labels, without any that would overlap, and gives its thickness."""  #426 (line in Coconut source)
+    hta, vta, away = _label_side(axis.edge)  #427 (line in Coconut source)
+    placed = [(pvadd(mapping.place(x), vscale(offset, away)), text) for x, text in row]  #428 (line in Coconut source)
+    if TYPE_CHECKING:  #429 (line in Coconut source)
+        _coconut_lambda_4 = (lambda _coconut_lambda_arg_0: ([(textDrawRect(hta, vta, p, text)) for [p, text] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #430 (line in Coconut source)
+    else:  #429 (line in Coconut source)
+        @_coconut_tco  #429 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #429 (line in Coconut source)
+        def _coconut_lambda_4(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #429 (line in Coconut source)
+            if TYPE_CHECKING:  #429 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_sentinel  #429 (line in Coconut source)
+                _coconut_match_set_name_text = _coconut_sentinel  #429 (line in Coconut source)
+                p = _coconut_sentinel  #429 (line in Coconut source)
+                text = _coconut_sentinel  #429 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #430 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #429 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #429 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((p, text))', _coconut_match_args, _coconut_match_kwargs)  #429 (line in Coconut source)
+            _coconut_match_temp_36 = _coconut_match_args[0]  #429 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_36, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_36, _coconut.list) or _coconut.isinstance(_coconut_match_temp_36, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_36) == 2)):  #429 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((p, text))', _coconut_match_args, _coconut_match_kwargs)  #429 (line in Coconut source)
+            _coconut_match_set_name_p = _coconut_match_temp_36[0]  #429 (line in Coconut source)
+            _coconut_match_set_name_text = _coconut_match_temp_36[1]  #429 (line in Coconut source)
+            if _coconut_match_kwargs:  #429 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((p, text))', _coconut_match_args, _coconut_match_kwargs)  #429 (line in Coconut source)
+            p = _coconut_match_set_name_p  #429 (line in Coconut source)
+            text = _coconut_match_set_name_text  #429 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_36, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_36, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_36, _coconut.str_like_types)):  #429 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((p, text))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #429 (line in Coconut source)
+            return _coconut_tail_call_of(textDrawRect)(hta, vta, p, text)  #430 (line in Coconut source)
+
+    rects: _coconut.typing.Sequence[Rect] = await mapM(  #429 (line in Coconut source)
+        (((lambda _coconut_lambda_arg_0: ([(textDrawRect(hta, vta, p, text)) for [p, text] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_4)), placed)  #430 (line in Coconut source)
+    step = next(filter(lambda n: not _any_overlap(rects[::n]), range(1, len(rects) + 1)), 1)  #432 (line in Coconut source)
+    if TYPE_CHECKING:  #433 (line in Coconut source)
+        _coconut_lambda_5 = (lambda _coconut_lambda_arg_0: ([(drawTextA(hta, vta, p, text)) for [p, text] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #433 (line in Coconut source)
+    else:  #433 (line in Coconut source)
+        @_coconut_tco  #433 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #433 (line in Coconut source)
+        def _coconut_lambda_5(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #433 (line in Coconut source)
+            if TYPE_CHECKING:  #433 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_sentinel  #433 (line in Coconut source)
+                _coconut_match_set_name_text = _coconut_sentinel  #433 (line in Coconut source)
+                p = _coconut_sentinel  #433 (line in Coconut source)
+                text = _coconut_sentinel  #433 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #433 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #433 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #433 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((p, text))', _coconut_match_args, _coconut_match_kwargs)  #433 (line in Coconut source)
+            _coconut_match_temp_37 = _coconut_match_args[0]  #433 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_37, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_37, _coconut.list) or _coconut.isinstance(_coconut_match_temp_37, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_37) == 2)):  #433 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((p, text))', _coconut_match_args, _coconut_match_kwargs)  #433 (line in Coconut source)
+            _coconut_match_set_name_p = _coconut_match_temp_37[0]  #433 (line in Coconut source)
+            _coconut_match_set_name_text = _coconut_match_temp_37[1]  #433 (line in Coconut source)
+            if _coconut_match_kwargs:  #433 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((p, text))', _coconut_match_args, _coconut_match_kwargs)  #433 (line in Coconut source)
+            p = _coconut_match_set_name_p  #433 (line in Coconut source)
+            text = _coconut_match_set_name_text  #433 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_37, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_37, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_37, _coconut.str_like_types)):  #433 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((p, text))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #433 (line in Coconut source)
+            return _coconut_tail_call_of(drawTextA)(hta, vta, p, text)  #433 (line in Coconut source)
+
+    await mapM_((((lambda _coconut_lambda_arg_0: ([(drawTextA(hta, vta, p, text)) for [p, text] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_5)), placed[::step])  #433 (line in Coconut source)
+    thickness = _by_edge(axis.edge, lambda r: r.end.y - r.start.y, lambda r: r.end.x - r.start.x)  #434 (line in Coconut source)
+    return pure(max(map(thickness, rects), default=0))  #435 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_draw_row)  #419 (line in Coconut source)
+
+
+def _any_overlap(rects: _coconut.typing.Sequence[Rect]) -> bool:  #438 (line in Coconut source)
+    return any(starmap(_overlap, zip(rects, rects[1:])))  #439 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_any_overlap)  #438 (line in Coconut source)
+
+
+def _overlap(a: Rect, b: Rect) -> bool:  #442 (line in Coconut source)
+    """Whether two labels touch, or are less than half of one's width apart."""  #443 (line in Coconut source)
+    space = (a.end.x - a.start.x) / 2  #444 (line in Coconut source)
+    return (  #445 (line in Coconut source)
+        a.start.x <= b.end.x + space and b.start.x <= a.end.x + space  #446 (line in Coconut source)
+        and a.start.y <= b.end.y and b.start.y <= a.end.y)  #447 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_overlap)  #442 (line in Coconut source)
+
+
+@_coconut_tco  #451 (line in Coconut source)
+def renderAxisGrid(size: RectSize, axis: AxisT) -> BackendProgram[Unit]:  #451 (line in Coconut source)
     """
     renderAxisGrid :: RectSize -> AxisT z -> BackendProgram ()
     -- lines over the plot
-    """  #429 (line in Coconut source)
-    place = _mapping(axis, size).place  #430 (line in Coconut source)
-    w, h = size  #431 (line in Coconut source)
-    line = _by_edge(  #432 (line in Coconut source)
-        axis.edge,  #433 (line in Coconut source)
-        lambda x: _line(Point(place(x).x, 0), Point(place(x).x, h)),  #434 (line in Coconut source)
-        lambda y: _line(Point(0, place(y).y), Point(w, place(y).y)))  #435 (line in Coconut source)
-    return _coconut_tail_call_of(withLineStyle)(axis.style.grid_style, mapM_(line, axis.axis.grid))  #437 (line in Coconut source)
+    """  #455 (line in Coconut source)
+    place = _mapping(axis, size).place  #456 (line in Coconut source)
+    w, h = size  #457 (line in Coconut source)
+    line = _by_edge(  #458 (line in Coconut source)
+        axis.edge,  #459 (line in Coconut source)
+        lambda x: _line(Point(place(x).x, 0), Point(place(x).x, h)),  #460 (line in Coconut source)
+        lambda y: _line(Point(0, place(y).y), Point(w, place(y).y)))  #461 (line in Coconut source)
+    return _coconut_tail_call_of(withLineStyle)(axis.style.grid_style, mapM_(line, axis.axis.grid))  #463 (line in Coconut source)
 
 
 # Making axes:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderAxisGrid)  #425 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderAxisGrid)  #451 (line in Coconut source)
 
 
-_coconut_typevar_X_11 = _coconut.typing.TypeVar("_coconut_typevar_X_11", infer_variance=True)  #443 (line in Coconut source)
+_coconut_typevar_X_11 = _coconut.typing.TypeVar("_coconut_typevar_X_11", infer_variance=True)  #469 (line in Coconut source)
 
-@_coconut_tco  #443 (line in Coconut source)
-def makeAxis(show_labels: _coconut.typing.Callable[[_coconut.typing.Sequence[_coconut_typevar_X_11]], _coconut.typing.Sequence[str]], values: (_coconut.typing.Tuple[_coconut.typing.Sequence[_coconut_typevar_X_11], _coconut.typing.Sequence[_coconut_typevar_X_11], _coconut.typing.Sequence[_coconut_typevar_X_11]])) -> AxisData[_coconut_typevar_X_11]:  #443 (line in Coconut source)
+@_coconut_tco  #473 (line in Coconut source)
+def makeAxis(show_labels: _coconut.typing.Callable[[_coconut.typing.Sequence[_coconut_typevar_X_11]], _coconut.typing.Sequence[str]], values: (_coconut.typing.Tuple[_coconut.typing.Sequence[_coconut_typevar_X_11], _coconut.typing.Sequence[_coconut_typevar_X_11], _coconut.typing.Sequence[_coconut_typevar_X_11]])) -> AxisData[_coconut_typevar_X_11]:  #469 (line in Coconut source)
     """
     makeAxis :: PlotValue x => ([x] -> [String]) -> ([x], [x], [x]) -> AxisData x
     -- from the values that have labels, ticks, and lines
-    """  #447 (line in Coconut source)
-    return _coconut_tail_call_of(makeAxis_)(toValue, _coconut_partial(fromValue, values[0][0]), show_labels, values)  #448 (line in Coconut source)
+    """  #473 (line in Coconut source)
+    return _coconut_tail_call_of(makeAxis_)(toValue, _coconut_partial(fromValue, values[0][0]), show_labels, values)  #474 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeAxis)  #443 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeAxis)  #469 (line in Coconut source)
 
 
-_coconut_typevar_X_12 = _coconut.typing.TypeVar("_coconut_typevar_X_12", infer_variance=True)  #451 (line in Coconut source)
+_coconut_typevar_X_12 = _coconut.typing.TypeVar("_coconut_typevar_X_12", infer_variance=True)  #477 (line in Coconut source)
 
-def makeAxis_(  #451 (line in Coconut source)
-    to_value: _coconut.typing.Callable[[_coconut_typevar_X_12], float],  #452 (line in Coconut source)
-    from_value: _coconut.typing.Callable[[float], _coconut_typevar_X_12],  #453 (line in Coconut source)
-    show_labels: _coconut.typing.Callable[[_coconut.typing.Sequence[_coconut_typevar_X_12]], _coconut.typing.Sequence[str]],  #454 (line in Coconut source)
-    values: (_coconut.typing.Tuple[_coconut.typing.Sequence[_coconut_typevar_X_12], _coconut.typing.Sequence[_coconut_typevar_X_12], _coconut.typing.Sequence[_coconut_typevar_X_12]])  #455 (line in Coconut source)
-    ) -> AxisData[_coconut_typevar_X_12]:  #456 (line in Coconut source)
+def makeAxis_(  #477 (line in Coconut source)
+    to_value: _coconut.typing.Callable[[_coconut_typevar_X_12], float],  #478 (line in Coconut source)
+    from_value: _coconut.typing.Callable[[float], _coconut_typevar_X_12],  #479 (line in Coconut source)
+    show_labels: _coconut.typing.Callable[[_coconut.typing.Sequence[_coconut_typevar_X_12]], _coconut.typing.Sequence[str]],  #480 (line in Coconut source)
+    values: (_coconut.typing.Tuple[_coconut.typing.Sequence[_coconut_typevar_X_12], _coconut.typing.Sequence[_coconut_typevar_X_12], _coconut.typing.Sequence[_coconut_typevar_X_12]])  #481 (line in Coconut source)
+    ) -> AxisData[_coconut_typevar_X_12]:  #482 (line in Coconut source)
     """
     makeAxis' :: Ord x => (x -> Double) -> (Double -> x) -> ([x] -> [String]) -> ([x], [x], [x]) -> AxisData x
-    """  #459 (line in Coconut source)
-    labelled, ticks, lines = values  #460 (line in Coconut source)
-    ends = (min(labelled, key=to_value), max(labelled, key=to_value))  #461 (line in Coconut source)
-    texts = show_labels(labelled)  #462 (line in Coconut source)
-    if len(texts) != len(labelled):  #463 (line in Coconut source)
-        raise ValueError("makeAxis: label function returned the wrong number of labels")  #464 (line in Coconut source)
-    return AxisData(  #465 (line in Coconut source)
-        _coconut_partial(linMap, to_value, ends),  #466 (line in Coconut source)
-        _coconut_partial(invLinMap, from_value, to_value, ends),  #467 (line in Coconut source)
-        [(x, 2.0) for x in ticks] + [(x, 5.0) for x in labelled],  #468 (line in Coconut source)
-        [list(zip(labelled, texts)),],  #469 (line in Coconut source)
-        lines)  #470 (line in Coconut source)
+    """  #485 (line in Coconut source)
+    labelled, ticks, lines = values  #486 (line in Coconut source)
+    ends = (min(labelled, key=to_value), max(labelled, key=to_value))  #487 (line in Coconut source)
+    texts = show_labels(labelled)  #488 (line in Coconut source)
+    if len(texts) != len(labelled):  #489 (line in Coconut source)
+        raise ValueError("makeAxis: label function returned the wrong number of labels")  #490 (line in Coconut source)
+    return AxisData(  #491 (line in Coconut source)
+        _coconut_partial(linMap, to_value, ends),  #492 (line in Coconut source)
+        _coconut_partial(invLinMap, from_value, to_value, ends),  #493 (line in Coconut source)
+        [(x, 2.0) for x in ticks] + [(x, 5.0) for x in labelled],  #494 (line in Coconut source)
+        [list(zip(labelled, texts)),],  #495 (line in Coconut source)
+        lines)  #496 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeAxis_)  #451 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeAxis_)  #477 (line in Coconut source)
 
 
-_coconut_typevar_X_13 = _coconut.typing.TypeVar("_coconut_typevar_X_13", infer_variance=True)  #474 (line in Coconut source)
+_coconut_typevar_X_13 = _coconut.typing.TypeVar("_coconut_typevar_X_13", infer_variance=True)  #500 (line in Coconut source)
 
-def linMap(to_value: _coconut.typing.Callable[[_coconut_typevar_X_13], float], ends: (_coconut.typing.Tuple[_coconut_typevar_X_13, _coconut_typevar_X_13]), range_: Range, x: _coconut_typevar_X_13) -> float:  #474 (line in Coconut source)
+def linMap(to_value: _coconut.typing.Callable[[_coconut_typevar_X_13], float], ends: (_coconut.typing.Tuple[_coconut_typevar_X_13, _coconut_typevar_X_13]), range_: Range, x: _coconut_typevar_X_13) -> float:  #500 (line in Coconut source)
     """
     linMap :: (a -> Double) -> (a, a) -> Range -> a -> Double
-    """  #477 (line in Coconut source)
-    v1, v2 = map(to_value, ends)  #478 (line in Coconut source)
-    r1, r2 = range_  #479 (line in Coconut source)
-    return (r1 + r2) / 2 if v1 == v2 else r1 + (r2 - r1) * (to_value(x) - v1) / (v2 - v1)  #480 (line in Coconut source)
+    """  #503 (line in Coconut source)
+    v1, v2 = map(to_value, ends)  #504 (line in Coconut source)
+    r1, r2 = range_  #505 (line in Coconut source)
+    return (r1 + r2) / 2 if v1 == v2 else r1 + (r2 - r1) * (to_value(x) - v1) / (v2 - v1)  #506 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(linMap)  #474 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(linMap)  #500 (line in Coconut source)
 
 
-_coconut_typevar_X_14 = _coconut.typing.TypeVar("_coconut_typevar_X_14", infer_variance=True)  #483 (line in Coconut source)
+_coconut_typevar_X_14 = _coconut.typing.TypeVar("_coconut_typevar_X_14", infer_variance=True)  #509 (line in Coconut source)
 
-@_coconut_tco  #483 (line in Coconut source)
-def invLinMap(from_value: _coconut.typing.Callable[[float], _coconut_typevar_X_14], to_value: _coconut.typing.Callable[[_coconut_typevar_X_14], float], ends: (_coconut.typing.Tuple[_coconut_typevar_X_14, _coconut_typevar_X_14]), range_: Range, d: float) -> _coconut_typevar_X_14:  #483 (line in Coconut source)
+@_coconut_tco  #518 (line in Coconut source)
+def invLinMap(  #509 (line in Coconut source)
+    from_value: _coconut.typing.Callable[[float], _coconut_typevar_X_14],  #510 (line in Coconut source)
+    to_value: _coconut.typing.Callable[[_coconut_typevar_X_14], float],  #511 (line in Coconut source)
+    ends: (_coconut.typing.Tuple[_coconut_typevar_X_14, _coconut_typevar_X_14]),  #512 (line in Coconut source)
+    range_: Range,  #513 (line in Coconut source)
+    d: float) -> _coconut_typevar_X_14:  #514 (line in Coconut source)
     """
     invLinMap :: (Double -> a) -> (a -> Double) -> (a, a) -> Range -> Double -> a
-    """  #486 (line in Coconut source)
-    v1, v2 = map(to_value, ends)  #487 (line in Coconut source)
-    r1, r2 = range_  #488 (line in Coconut source)
-    return _coconut_tail_call_of(from_value)(v1 if r1 == r2 else v1 + (d - r1) * (v2 - v1) / (r2 - r1))  #489 (line in Coconut source)
+    """  #518 (line in Coconut source)
+    v1, v2 = map(to_value, ends)  #519 (line in Coconut source)
+    r1, r2 = range_  #520 (line in Coconut source)
+    return _coconut_tail_call_of(from_value)(v1 if r1 == r2 else v1 + (d - r1) * (v2 - v1) / (r2 - r1))  #521 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(invLinMap)  #483 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(invLinMap)  #509 (line in Coconut source)
 
 
-_coconut_typevar_X_15 = _coconut.typing.TypeVar("_coconut_typevar_X_15", infer_variance=True)  #492 (line in Coconut source)
+_coconut_typevar_X_15 = _coconut.typing.TypeVar("_coconut_typevar_X_15", infer_variance=True)  #524 (line in Coconut source)
 
-@_coconut_tco  #492 (line in Coconut source)
-def vmap(ends: (_coconut.typing.Tuple[_coconut_typevar_X_15, _coconut_typevar_X_15]), range_: Range, x: _coconut_typevar_X_15) -> float:  #492 (line in Coconut source)
+@_coconut_tco  #528 (line in Coconut source)
+def vmap(ends: (_coconut.typing.Tuple[_coconut_typevar_X_15, _coconut_typevar_X_15]), range_: Range, x: _coconut_typevar_X_15) -> float:  #524 (line in Coconut source)
     """
     vmap :: PlotValue x => (x, x) -> Range -> x -> Double
     -- where a value goes in a range, if the range's ends are for some values
-    """  #496 (line in Coconut source)
-    return _coconut_tail_call_of(linMap)(toValue, ends, range_, x)  #497 (line in Coconut source)
+    """  #528 (line in Coconut source)
+    return _coconut_tail_call_of(linMap)(toValue, ends, range_, x)  #529 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(vmap)  #492 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(vmap)  #524 (line in Coconut source)
 
 
-_coconut_typevar_X_16 = _coconut.typing.TypeVar("_coconut_typevar_X_16", infer_variance=True)  #500 (line in Coconut source)
+_coconut_typevar_X_16 = _coconut.typing.TypeVar("_coconut_typevar_X_16", infer_variance=True)  #532 (line in Coconut source)
 
-@_coconut_tco  #500 (line in Coconut source)
-def invmap(ends: (_coconut.typing.Tuple[_coconut_typevar_X_16, _coconut_typevar_X_16]), range_: Range, d: float) -> _coconut_typevar_X_16:  #500 (line in Coconut source)
+@_coconut_tco  #535 (line in Coconut source)
+def invmap(ends: (_coconut.typing.Tuple[_coconut_typevar_X_16, _coconut_typevar_X_16]), range_: Range, d: float) -> _coconut_typevar_X_16:  #532 (line in Coconut source)
     """
     invmap :: PlotValue x => (x, x) -> Range -> Double -> x
-    """  #503 (line in Coconut source)
-    return _coconut_tail_call_of(invLinMap)(_coconut_partial(fromValue, ends[0]), toValue, ends, range_, d)  #504 (line in Coconut source)
+    """  #535 (line in Coconut source)
+    return _coconut_tail_call_of(invLinMap)(_coconut_partial(fromValue, ends[0]), toValue, ends, range_, d)  #536 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(invmap)  #500 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(invmap)  #532 (line in Coconut source)
 
 
-__all__ = [  #507 (line in Coconut source)
-    "toValue",  #508 (line in Coconut source)
-    "fromValue",  #509 (line in Coconut source)
-    "AxisFn",  #510 (line in Coconut source)
-    "autoAxis",  #511 (line in Coconut source)
-    "AxisVisibility",  #512 (line in Coconut source)
-    "axis_show_line",  #513 (line in Coconut source)
-    "axis_show_ticks",  #514 (line in Coconut source)
-    "axis_show_labels",  #515 (line in Coconut source)
-    "AxisData",  #516 (line in Coconut source)
-    "axis_visibility",  #517 (line in Coconut source)
-    "axis_viewport",  #518 (line in Coconut source)
-    "axis_tropweiv",  #519 (line in Coconut source)
-    "axis_ticks",  #520 (line in Coconut source)
-    "axis_labels",  #521 (line in Coconut source)
-    "axis_grid",  #522 (line in Coconut source)
-    "defaultAxisLineStyle",  #523 (line in Coconut source)
-    "defaultGridLineStyle",  #524 (line in Coconut source)
-    "AxisStyle",  #525 (line in Coconut source)
-    "axis_line_style",  #526 (line in Coconut source)
-    "axis_label_style",  #527 (line in Coconut source)
-    "axis_grid_style",  #528 (line in Coconut source)
-    "axis_label_gap",  #529 (line in Coconut source)
-    "AxisT",  #530 (line in Coconut source)
-    "axisGridHide",  #531 (line in Coconut source)
-    "axisGridAtTicks",  #532 (line in Coconut source)
-    "axisGridAtBigTicks",  #533 (line in Coconut source)
-    "axisGridAtLabels",  #534 (line in Coconut source)
-    "axisLabelsOverride",  #535 (line in Coconut source)
-    "axisToRenderable",  #536 (line in Coconut source)
-    "axisOverhang",  #537 (line in Coconut source)
-    "renderAxisGrid",  #538 (line in Coconut source)
-    "makeAxis",  #539 (line in Coconut source)
-    "makeAxis_",  #540 (line in Coconut source)
-    "linMap",  #541 (line in Coconut source)
-    "invLinMap",  #542 (line in Coconut source)
-    "vmap",  #543 (line in Coconut source)
-    "invmap"]  #544 (line in Coconut source)
+__all__ = [  #539 (line in Coconut source)
+    "toValue",  #540 (line in Coconut source)
+    "fromValue",  #541 (line in Coconut source)
+    "AxisFn",  #542 (line in Coconut source)
+    "autoAxis",  #543 (line in Coconut source)
+    "AxisVisibility",  #544 (line in Coconut source)
+    "axis_show_line",  #545 (line in Coconut source)
+    "axis_show_ticks",  #546 (line in Coconut source)
+    "axis_show_labels",  #547 (line in Coconut source)
+    "AxisData",  #548 (line in Coconut source)
+    "axis_visibility",  #549 (line in Coconut source)
+    "axis_viewport",  #550 (line in Coconut source)
+    "axis_tropweiv",  #551 (line in Coconut source)
+    "axis_ticks",  #552 (line in Coconut source)
+    "axis_labels",  #553 (line in Coconut source)
+    "axis_grid",  #554 (line in Coconut source)
+    "defaultAxisLineStyle",  #555 (line in Coconut source)
+    "defaultGridLineStyle",  #556 (line in Coconut source)
+    "AxisStyle",  #557 (line in Coconut source)
+    "axis_line_style",  #558 (line in Coconut source)
+    "axis_label_style",  #559 (line in Coconut source)
+    "axis_grid_style",  #560 (line in Coconut source)
+    "axis_label_gap",  #561 (line in Coconut source)
+    "AxisT",  #562 (line in Coconut source)
+    "axisGridHide",  #563 (line in Coconut source)
+    "axisGridAtTicks",  #564 (line in Coconut source)
+    "axisGridAtBigTicks",  #565 (line in Coconut source)
+    "axisGridAtLabels",  #566 (line in Coconut source)
+    "axisLabelsOverride",  #567 (line in Coconut source)
+    "axisToRenderable",  #568 (line in Coconut source)
+    "axisOverhang",  #569 (line in Coconut source)
+    "renderAxisGrid",  #570 (line in Coconut source)
+    "makeAxis",  #571 (line in Coconut source)
+    "makeAxis_",  #572 (line in Coconut source)
+    "linMap",  #573 (line in Coconut source)
+    "invLinMap",  #574 (line in Coconut source)
+    "vmap",  #575 (line in Coconut source)
+    "invmap"]  #576 (line in Coconut source)

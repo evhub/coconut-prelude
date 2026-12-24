@@ -195,7 +195,11 @@ case def _repeated:
 #  its imaginary part as an imaginary part, which stays in the same direction:
 
 
-def _parts(q: Quaternion[T.Any], real: T.Any -> T.Any, func: (T.Any, T.Any) -> (T.Any; T.Any)) -> T.Any:
+def _parts(
+    q: Quaternion[T.Any],
+    real: T.Any -> T.Any,
+    func: (T.Any, T.Any) -> (T.Any; T.Any),
+) -> T.Any:
     """func of the real part and the length of the imaginary one, or real of a number with no imaginary part."""
     size = quadrance(q.v)
     if size == 0:
@@ -209,7 +213,11 @@ def _parts(q: Quaternion[T.Any], real: T.Any -> T.Any, func: (T.Any, T.Any) -> (
 def _size(e: T.Any, ai: T.Any) -> T.Any = sqrt(e * e + ai * ai)
 
 
-def _scaled_down(size: T.Any, x: T.Any, y: T.Any) -> (T.Any; T.Any) = (x / size, y / size)
+def _scaled_down(
+    size: T.Any,
+    x: T.Any,
+    y: T.Any,
+) -> (T.Any; T.Any) = (x / size, y / size)
 
 
 def _log_real(x: T.Any) -> T.Any =

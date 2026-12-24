@@ -20,7 +20,11 @@ def autoScaledIntAxis(params: LinearAxisParams, xs: int[]) -> AxisData[int] =
     scaledIntAxis(params, (min(xs, default=0), max(xs, default=1)), xs)
 
 
-def scaledIntAxis(params: LinearAxisParams, ends: (int; int), xs: int[]) -> AxisData[int]:
+def scaledIntAxis(
+    params: LinearAxisParams,
+    ends: (int; int),
+    xs: int[],
+) -> AxisData[int]:
     """
     scaledIntAxis :: (Integral i, PlotValue i) => LinearAxisParams i -> (i, i) -> AxisFn i
     """

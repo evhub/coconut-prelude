@@ -97,7 +97,9 @@ def _indented(text: str) -> str = "\n    ".join(text.splitlines())
 newInMem: IO[(Logger; IO[T.List[(Verbosity; str)]])] = T.cast(T.Any, newIORef(())).__fmap__(ref => (
     Logger(
         IO(() => ()),
-        (level, text) => atomicModifyIORef(ref, messages => ((*messages, (level, text)), ())),
+        (level, text) => atomicModifyIORef(
+            ref, messages => ((*messages, (level, text)), ())
+        ),
     ),
     readIORef(ref).__fmap__(list),
 ))

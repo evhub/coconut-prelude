@@ -108,7 +108,10 @@ def fromList[K, A](items: (Interval[K]; A)$[]) -> IntervalMap[K, A] =
     reduce((m, entry) => insert(entry[0], entry[1], m), items, empty)
 
 
-def fromListWith[K, A](func: (A, A) -> A, items: (Interval[K]; A)$[]) -> IntervalMap[K, A] =
+def fromListWith[K, A](
+    func: (A, A) -> A,
+    items: (Interval[K]; A)$[],
+) -> IntervalMap[K, A] =
     """
     fromListWith :: Ord k => (a -> a -> a) -> [(Interval k, a)] -> IntervalMap k a
     """

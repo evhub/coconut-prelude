@@ -66,12 +66,18 @@ case def _first_day:
     )
 
 
-def toWeekCalendar(first_week: FirstWeekType, start: DayOfWeek, day: Day) -> (int; int; DayOfWeek) =
+def toWeekCalendar(
+    first_week: FirstWeekType,
+    start: DayOfWeek,
+    day: Day,
+) -> (int; int; DayOfWeek) =
     """
     toWeekCalendar :: FirstWeekType -> DayOfWeek -> Day -> (Year, WeekOfYear, DayOfWeek)
     -- the year, week, and day in the calendar whose weeks start on start
     """
-    (year, diffDays(day, _first_day(first_week, start, year)) // 7 + 1, dayOfWeek(day)) where:
+    (
+        year, diffDays(day, _first_day(first_week, start, year)) // 7 + 1, dayOfWeek(day)
+    ) where:
         y = toOrdinalDate(day)[0]
         year = next(
             n for n in (y + 1, y, y - 1) if day >= _first_day(first_week, start, n)
@@ -101,7 +107,11 @@ def fromWeekCalendar(
     fromWeekCalendar :: FirstWeekType -> DayOfWeek -> Year -> WeekOfYear -> DayOfWeek -> Day
     -- the inverse of toWeekCalendar; clips the week
     """
-    clipped if clipped < _first_day(first_week, start, year + 1) else addDays(-7, clipped) where:
+    (
+        clipped
+        if clipped < _first_day(first_week, start, year + 1)
+        else addDays(-7, clipped)
+    ) where:
         clipped = _week_calendar_day(first_week, start, year, _clip(1, 53, week), day)
 
 
@@ -115,7 +125,11 @@ def fromWeekCalendarValid(
     """
     fromWeekCalendarValid :: FirstWeekType -> DayOfWeek -> Year -> WeekOfYear -> DayOfWeek -> Maybe Day
     """
-    Just(result) if toWeekCalendar(first_week, start, result) == (year, week, day) else nothing where:
+    (
+        Just(result)
+        if toWeekCalendar(first_week, start, result) == (year, week, day)
+        else nothing
+    ) where:
         result = _week_calendar_day(first_week, start, year, week, day)
 
 

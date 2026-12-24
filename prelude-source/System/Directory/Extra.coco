@@ -42,8 +42,14 @@ def listFilesInside(pred: str -> IO[bool], path: str) -> IO[T.List[str]] =
     listFilesInside :: (FilePath -> IO Bool) -> FilePath -> IO [FilePath]
     -- the files in a directory and in every directory inside it that satisfies pred
     """
-    pred(path) `bind` (ok => listContents(path) `bind` partitionM$(doesDirectoryExist) `bind` recurse if ok else pure([])) where:
-        def recurse((dirs, files)) = concatMapM(listFilesInside$(pred), dirs) |> fmap$(more => files + more)
+    pred(path) `bind` (
+        ok => listContents(path) `bind` partitionM$(
+            doesDirectoryExist
+        ) `bind` recurse if ok else pure([])
+    ) where:
+        def recurse((dirs, files)) = concatMapM(listFilesInside$(pred), dirs) |> fmap$(
+            more => files + more
+        )
 
 
 def listFilesRecursive(path: str) -> IO[T.List[str]] =

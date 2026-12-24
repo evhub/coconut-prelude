@@ -85,7 +85,11 @@ def newBehavior[A](initial: A) -> MomentIO[(Behavior[A]; Handler[A])] =
     newBehavior :: a -> MomentIO (Behavior a, Handler a)
     -- a behavior, and the function that changes it
     """
-    newEvent() `bind` (def ((event, fire)) => stepper(initial, event) |> \fmap$(behavior => (behavior, fire)))
+    newEvent() `bind` (
+        def ((event, fire)) => stepper(initial, event) |> \fmap$(
+            behavior => (behavior, fire)
+        )
+    )
 
 
 # Outputs:
@@ -149,7 +153,8 @@ def mapEventIO[A, B](func: A -> IO[B], event: Event[A]) -> MomentIO[Event[B]] =
     -- an event of func's results, which occurs a little later
     """
     newEvent() `bind` (def ((results, fire)) => (
-        reactimate(event.__fmap__(x => func(x) `bind` fire)) `seqM` Moment.__pure__(results)
+        reactimate(event.__fmap__(x => func(x) `bind` fire))
+        `seqM` Moment.__pure__(results)
     ))
 
 

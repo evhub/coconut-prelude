@@ -276,7 +276,11 @@ def test_parallel() -> None:
         "nested" %> (out => forP(range(5), n => parallel([\pure(n * i) for i in range(5)])) `bind` (
             xs => writeFile_(out, str(sum(map(sum, xs))))
         )),
-        "pair" %> (out => readFile_("A") `par` readFile_("B") `bind` (def ((a, b)) => writeFile_(out, a + b))),
+        "pair" %> (
+            out => readFile_("A") `par` readFile_("B") `bind` (
+                def ((a, b)) => writeFile_(out, a + b)
+            )
+        ),
         phony("fails", parallel([do_io(() => 1 // 0), *([log("x")] * 5)])),
     )
     write("A", "a")

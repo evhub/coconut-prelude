@@ -68,7 +68,9 @@ data ZipList(getZipList: T.Any$[]) from Wrapper:
         from prelude.base.classes import mappend
         liftA2(mappend, self, other)
 
-    def __alt__(self, other: ZipList) -> ZipList = ZipList(xs + list(other.getZipList$[len(xs) :])) where:
+    def __alt__(self, other: ZipList) -> ZipList = ZipList(
+        xs + list(other.getZipList$[len(xs) :])
+    ) where:
         xs = list(self.getZipList)
 
     @staticmethod
@@ -198,7 +200,11 @@ data WrappedArrow(unwrapArrow: T.Any):
     def __pure__(x: T.Any) -> WrappedArrow = WrappedArrow(arr(const(x)))
 
     def __ap__(self, other: WrappedArrow) -> WrappedArrow =
-        WrappedArrow(self.unwrapArrow `fanout` other.unwrapArrow `andThen` arr(def ((f, x)) => f(x)))
+        WrappedArrow(
+            self.unwrapArrow
+            `fanout` other.unwrapArrow
+            `andThen` arr(def ((f, x)) => f(x))
+        )
 
 
 WrapArrow = WrappedArrow

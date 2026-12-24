@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe88c147e
+# __coconut_hash__ = 0xa1bb6b36
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Data/Interval.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -76,7 +76,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -417,19 +417,20 @@ class AnyInterval(FloatingNumber, _coconut.typing.Generic[_coconut_typevar_A_1])
                     return 1 / _coconut_case_self_1**-_coconut_case_n_0  #230 (line in Coconut source)
             _coconut_case_item_1 = power  #231 (line in Coconut source)
             if _coconut.bool():  #231 (line in Coconut source)
-                _coconut_case_self_2 = _coconut_case_n_1 = _coconut_sentinel  #231 (line in Coconut source)
+                _coconut_case_self_2 = _coconut_sentinel  #231 (line in Coconut source)
                 assert _coconut.isinstance(_coconut_case_item_1, int)  #231 (line in Coconut source)
+                _coconut_case_n_1 = _coconut_case_item_1  #231 (line in Coconut source)
                 if _coconut_case_n_1 % 2:  #231 (line in Coconut source)
                     return mapMonotonic(lambda x: x**_coconut_case_n_1, _coconut_case_self_2)  #231 (line in Coconut source)
             if _coconut.isinstance(power, int):  #232 (line in Coconut source)
                 _coconut_case_self_3 = _coconut_case_n_2 = _coconut_sentinel  #232 (line in Coconut source)
                 return mapMonotonic(lambda x: x**_coconut_case_n_2, abs(_coconut_case_self_3))  #232 (line in Coconut source)
-            _coconut_case_self_4 = _coconut_case_power_0 = _coconut_sentinel  #233 (line in Coconut source)
-            return _power(_coconut_case_self_4._real(), _alike(_coconut_case_self_4, _coconut_case_power_0)[1]._real())  #233 (line in Coconut source)
+            _coconut_case_self_4 = _coconut_sentinel  #233 (line in Coconut source)
+            return _power(_coconut_case_self_4._real(), _alike(_coconut_case_self_4, power)[1]._real())  #233 (line in Coconut source)
 
     else:  #221 (line in Coconut source)
         @_coconut_tco  #221 (line in Coconut source)
-        @_coconut_match_params('0 self, power', {"power": 'T.Any', "return": 'T.Any'}, classdict=_coconut.locals())  #226 (line in Coconut source)
+        @_coconut_match_params('0 self, power', {"power": 'T.Any', "return": 'T.Any'}, classdict=_coconut.locals())  #221 (line in Coconut source)
         def __pow__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #221 (line in Coconut source)
             """
         i ** n for an int is the powers of what's in i (which is less than i * i
@@ -538,7 +539,7 @@ class AnyInterval(FloatingNumber, _coconut.typing.Generic[_coconut_typevar_A_1])
 
 
             if _coconut_match_check_0 is False:  #221 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __pow__:', _coconut_match_args, _coconut_match_kwargs)  #221 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __pow__', _coconut_match_args, _coconut_match_kwargs)  #221 (line in Coconut source)
 
 
 
@@ -810,7 +811,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #342 (
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #348 (line in Coconut source)
 
-@_coconut_tco  #348 (line in Coconut source)
+@_coconut_tco  #357 (line in Coconut source)
 def interval(  #348 (line in Coconut source)
     lower: (_coconut.typing.Tuple[_coconut.typing.Union[Extended[_coconut_typevar_A_3], _coconut_typevar_A_3], Boundary]),  #349 (line in Coconut source)
     upper: (_coconut.typing.Tuple[_coconut.typing.Union[Extended[_coconut_typevar_A_3], _coconut_typevar_A_3], Boundary])  #350 (line in Coconut source)
@@ -834,7 +835,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(interval)  #348 (line in Coconu
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #368 (line in Coconut source)
 
-@_coconut_tco  #368 (line in Coconut source)
+@_coconut_tco  #376 (line in Coconut source)
 def fromUnorderedBounds(  #368 (line in Coconut source)
     p: (_coconut.typing.Tuple[_coconut.typing.Union[Extended[_coconut_typevar_A_4], _coconut_typevar_A_4], Boundary]),  #369 (line in Coconut source)
     q: (_coconut.typing.Tuple[_coconut.typing.Union[Extended[_coconut_typevar_A_4], _coconut_typevar_A_4], Boundary])  #370 (line in Coconut source)
@@ -854,7 +855,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromUnorderedBounds)  #368 (lin
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #380 (line in Coconut source)
 
-@_coconut_tco  #380 (line in Coconut source)
+@_coconut_tco  #384 (line in Coconut source)
 def closed(low: _coconut.typing.Union[Extended[_coconut_typevar_A_5], _coconut_typevar_A_5], high: _coconut.typing.Union[Extended[_coconut_typevar_A_5], _coconut_typevar_A_5]) -> Interval[_coconut_typevar_A_5]:  #380 (line in Coconut source)
     """
     closed, (<=..<=) :: Ord r => Extended r -> Extended r -> Interval r
@@ -868,7 +869,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(closed)  #380 (line in Coconut 
 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #388 (line in Coconut source)
 
-@_coconut_tco  #388 (line in Coconut source)
+@_coconut_tco  #392 (line in Coconut source)
 def closedOpen(low: _coconut.typing.Union[Extended[_coconut_typevar_A_6], _coconut_typevar_A_6], high: _coconut.typing.Union[Extended[_coconut_typevar_A_6], _coconut_typevar_A_6]) -> Interval[_coconut_typevar_A_6]:  #388 (line in Coconut source)
     """
     closedOpen, (<=..<) :: Ord r => Extended r -> Extended r -> Interval r
@@ -882,7 +883,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(closedOpen)  #388 (line in Coco
 
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #396 (line in Coconut source)
 
-@_coconut_tco  #396 (line in Coconut source)
+@_coconut_tco  #400 (line in Coconut source)
 def openClosed(low: _coconut.typing.Union[Extended[_coconut_typevar_A_7], _coconut_typevar_A_7], high: _coconut.typing.Union[Extended[_coconut_typevar_A_7], _coconut_typevar_A_7]) -> Interval[_coconut_typevar_A_7]:  #396 (line in Coconut source)
     """
     openClosed, (<..<=) :: Ord r => Extended r -> Extended r -> Interval r
@@ -896,7 +897,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(openClosed)  #396 (line in Coco
 
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #404 (line in Coconut source)
 
-@_coconut_tco  #404 (line in Coconut source)
+@_coconut_tco  #408 (line in Coconut source)
 def open(low: _coconut.typing.Union[Extended[_coconut_typevar_A_8], _coconut_typevar_A_8], high: _coconut.typing.Union[Extended[_coconut_typevar_A_8], _coconut_typevar_A_8]) -> Interval[_coconut_typevar_A_8]:  #404 (line in Coconut source)
     """
     open, (<..<) :: Ord r => Extended r -> Extended r -> Interval r
@@ -925,7 +926,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #422 (
 
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #425 (line in Coconut source)
 
-@_coconut_tco  #425 (line in Coconut source)
+@_coconut_tco  #428 (line in Coconut source)
 def singleton(x: _coconut_typevar_A_9) -> Interval[_coconut_typevar_A_9]:  #425 (line in Coconut source)
     """
     singleton :: Ord r => r -> Interval r
@@ -1066,7 +1067,7 @@ else:  #477 (line in Coconut source)
                 x = _coconut_match_set_name_x  #479 (line in Coconut source)
                 if x == 0:  #479 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_16, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_16, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_16, _coconut.str_like_types)):  #479 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _product:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #479 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _product\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #479 (line in Coconut source)
 
                     return p  #479 (line in Coconut source)
                 else:  #479 (line in Coconut source)
@@ -1090,7 +1091,7 @@ else:  #477 (line in Coconut source)
                 y = _coconut_match_set_name_y  #480 (line in Coconut source)
                 if y == 0:  #480 (line in Coconut source)
                     if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_19, _coconut.str_like_types)):  #480 (line in Coconut source)
-                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _product:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #480 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _product\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #480 (line in Coconut source)
 
                     return q  #480 (line in Coconut source)
                 else:  #480 (line in Coconut source)
@@ -1114,14 +1115,14 @@ else:  #477 (line in Coconut source)
                 y = _coconut_match_set_name_y  #481 (line in Coconut source)
                 in2 = _coconut_match_set_name_in2  #481 (line in Coconut source)
                 if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_22, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_22, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_22, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_23, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_23, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_23, _coconut.str_like_types)):  #481 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _product:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #481 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _product\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #481 (line in Coconut source)
 
                 return (x * y, min(in1, in2))  #481 (line in Coconut source)
 
 
 
         if _coconut_match_check_1 is False:  #477 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _product:', _coconut_match_args, _coconut_match_kwargs)  #477 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _product', _coconut_match_args, _coconut_match_kwargs)  #477 (line in Coconut source)
 
 
 
@@ -1157,7 +1158,7 @@ if TYPE_CHECKING:  #492 (line in Coconut source)
 
 else:  #492 (line in Coconut source)
     @_coconut_tco  #492 (line in Coconut source)
-    @_coconut_match_params('0 one, i', {"one": 'T.Any', "i": 'Interval[T.Any]', "return": 'Interval[T.Any]'})  #493 (line in Coconut source)
+    @_coconut_match_params('0 one, i', {"one": 'T.Any', "i": 'Interval[T.Any]', "return": 'Interval[T.Any]'})  #492 (line in Coconut source)
     def _recip(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #492 (line in Coconut source)
         """The interval of one / x for all x in an interval."""  #492 (line in Coconut source)
 
@@ -1216,7 +1217,7 @@ else:  #492 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #492 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _recip:', _coconut_match_args, _coconut_match_kwargs)  #492 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _recip', _coconut_match_args, _coconut_match_kwargs)  #492 (line in Coconut source)
 
 
 
@@ -1261,7 +1262,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSingleton)  #523 (line in Coc
 
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #530 (line in Coconut source)
 
-@_coconut_tco  #530 (line in Coconut source)
+@_coconut_tco  #534 (line in Coconut source)
 def extractSingleton(i: AnyInterval[_coconut_typevar_A_10]) -> Maybe[_coconut_typevar_A_10]:  #530 (line in Coconut source)
     """
     extractSingleton :: Ord r => Interval r -> Maybe r
@@ -1317,7 +1318,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSubsetOf)  #557 (line in Coco
 
 _coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #564 (line in Coconut source)
 
-@_coconut_tco  #564 (line in Coconut source)
+@_coconut_tco  #567 (line in Coconut source)
 def isProperSubsetOf(i: AnyInterval[_coconut_typevar_A_14], j: AnyInterval[_coconut_typevar_A_14]) -> bool:  #564 (line in Coconut source)
     """
     isProperSubsetOf :: Ord r => Interval r -> Interval r -> Bool
@@ -1337,7 +1338,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(isProperSubsetOf)  #564 (line i
 
 _coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #571 (line in Coconut source)
 
-@_coconut_tco  #571 (line in Coconut source)
+@_coconut_tco  #575 (line in Coconut source)
 def isConnected(i: AnyInterval[_coconut_typevar_A_15], j: AnyInterval[_coconut_typevar_A_15]) -> bool:  #571 (line in Coconut source)
     """
     isConnected :: Ord r => Interval r -> Interval r -> Bool
@@ -1520,14 +1521,14 @@ else:  #609 (line in Coconut source)
 
 
         if _coconut_match_check_3 is False:  #609 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def width:', _coconut_match_args, _coconut_match_kwargs)  #609 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def width', _coconut_match_args, _coconut_match_kwargs)  #609 (line in Coconut source)
 
 
 
 
 _coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #624 (line in Coconut source)
 
-@_coconut_tco  #624 (line in Coconut source)
+@_coconut_tco  #628 (line in Coconut source)
 def pickup(i: AnyInterval[_coconut_typevar_A_20]) -> Maybe[_coconut_typevar_A_20]:  #624 (line in Coconut source)
     """
     pickup :: (Real r, Fractional r) => Interval r -> Maybe r
@@ -1576,7 +1577,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_simplest)  #647 (line in Cocon
 
 _coconut_typevar_I_0 = _coconut.typing.TypeVar("_coconut_typevar_I_0", bound='AnyInterval[T.Any]', infer_variance=True)  #660 (line in Coconut source)
 
-@_coconut_tco  #660 (line in Coconut source)
+@_coconut_tco  #664 (line in Coconut source)
 def intersection(i: _coconut_typevar_I_0, j: T.Any) -> _coconut_typevar_I_0:  #660 (line in Coconut source)
     """
     intersection :: Ord r => Interval r -> Interval r -> Interval r
@@ -1603,7 +1604,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersections)  #669 (line in C
 
 _coconut_typevar_I_1 = _coconut.typing.TypeVar("_coconut_typevar_I_1", bound='AnyInterval[T.Any]', infer_variance=True)  #676 (line in Coconut source)
 
-@_coconut_tco  #676 (line in Coconut source)
+@_coconut_tco  #680 (line in Coconut source)
 def hull(i: _coconut_typevar_I_1, j: T.Any) -> _coconut_typevar_I_1:  #676 (line in Coconut source)
     """
     hull :: Ord r => Interval r -> Interval r -> Interval r
@@ -1640,7 +1641,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hulls_like)  #692 (line in Coc
 
 _coconut_typevar_I_3 = _coconut.typing.TypeVar("_coconut_typevar_I_3", bound='AnyInterval[T.Any]', infer_variance=True)  #697 (line in Coconut source)
 
-@_coconut_tco  #697 (line in Coconut source)
+@_coconut_tco  #701 (line in Coconut source)
 def pointwiseMin(i: _coconut_typevar_I_3, j: T.Any) -> _coconut_typevar_I_3:  #697 (line in Coconut source)
     """
     pointwiseMin :: Ord r => Interval r -> Interval r -> Interval r
@@ -1655,7 +1656,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(pointwiseMin)  #697 (line in Co
 
 _coconut_typevar_I_4 = _coconut.typing.TypeVar("_coconut_typevar_I_4", bound='AnyInterval[T.Any]', infer_variance=True)  #707 (line in Coconut source)
 
-@_coconut_tco  #707 (line in Coconut source)
+@_coconut_tco  #710 (line in Coconut source)
 def pointwiseMax(i: _coconut_typevar_I_4, j: T.Any) -> _coconut_typevar_I_4:  #707 (line in Coconut source)
     """
     pointwiseMax :: Ord r => Interval r -> Interval r -> Interval r
@@ -1734,7 +1735,7 @@ else:  #736 (line in Coconut source)
                 x = _coconut_match_set_name_x  #738 (line in Coconut source)
                 closed = _coconut_match_set_name_closed  #738 (line in Coconut source)
                 if _coconut_match_check_4 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_34, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_34, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_34, _coconut.str_like_types)):  #738 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _mapped:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #738 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _mapped\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #738 (line in Coconut source)
 
                 return (extended(func(x)), closed)  #738 (line in Coconut source)
 
@@ -1752,7 +1753,7 @@ else:  #736 (line in Coconut source)
 
 
         if _coconut_match_check_4 is False:  #736 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _mapped:', _coconut_match_args, _coconut_match_kwargs)  #736 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _mapped', _coconut_match_args, _coconut_match_kwargs)  #736 (line in Coconut source)
 
 
 
@@ -2314,7 +2315,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_tan)  #1029 (line in Coconut s
 _coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_variance=True)  #1046 (line in Coconut source)
 _coconut_typevar_V_0 = _coconut.typing.TypeVar("_coconut_typevar_V_0", infer_variance=True)  #1046 (line in Coconut source)
 
-@_coconut_tco  #1046 (line in Coconut source)
+@_coconut_tco  #1052 (line in Coconut source)
 def restrictMapKeysToInterval(  #1046 (line in Coconut source)
     m: T.Mapping[_coconut_typevar_K_0, _coconut_typevar_V_0],  #1047 (line in Coconut source)
     i: AnyInterval[_coconut_typevar_K_0]  #1048 (line in Coconut source)
@@ -2331,7 +2332,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(restrictMapKeysToInterval)  #10
 _coconut_typevar_K_1 = _coconut.typing.TypeVar("_coconut_typevar_K_1", infer_variance=True)  #1056 (line in Coconut source)
 _coconut_typevar_V_1 = _coconut.typing.TypeVar("_coconut_typevar_V_1", infer_variance=True)  #1056 (line in Coconut source)
 
-@_coconut_tco  #1056 (line in Coconut source)
+@_coconut_tco  #1062 (line in Coconut source)
 def withoutMapKeysFromInterval(  #1056 (line in Coconut source)
     i: AnyInterval[_coconut_typevar_K_1],  #1057 (line in Coconut source)
     m: T.Mapping[_coconut_typevar_K_1, _coconut_typevar_V_1]  #1058 (line in Coconut source)

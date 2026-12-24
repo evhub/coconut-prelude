@@ -124,7 +124,9 @@ case def runMode:
             group = bgroup("", benchmarks)
     case(Run(config, matchType, names), benchmarks) =
         _select(matchType, names, group) `bind` (select => withConfig(config, (
-            writeCsv(("Name", "Mean", "MeanLB", "MeanUB", "Stddev", "StddevLB", "StddevUB"))
+            writeCsv(
+                ("Name", "Mean", "MeanLB", "MeanUB", "Stddev", "StddevLB", "StddevUB")
+            )
             `bind` (_ => runAndAnalyse(select, group))
         ))) where:
             group = bgroup("", benchmarks)

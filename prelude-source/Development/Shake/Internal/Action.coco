@@ -207,10 +207,16 @@ def actionBracketEx[A, B](
 ) -> Action[B] =
     # (if the whole build stops, free is run at its end)
     withEnv(env => mask(_ => alloc `bind` (
-        x => runInternalState(register(free(x)), env.shared.cleanup) |> fmap$(key => (x, key))
+        x => runInternalState(register(free(x)), env.shared.cleanup) |> fmap$(
+            key => (x, key)
+        )
     ))) `bind` (def ((x, key)) => (
         catchAction(act(x), exc => withEnv(const(release(key))) `seqM` throwAction(exc))
-        `bind` (y => withEnv(const(release(key) if on_success else unprotect(key))) |> fmap$(const(y)))
+        `bind` (
+            y => withEnv(const(release(key) if on_success else unprotect(key))) |> fmap$(
+                const(y)
+            )
+        )
     ))
 
 
@@ -304,7 +310,10 @@ def waitFence[A](fence: Fence[A]) -> Action[A] =
 
 
 case def _joining:
-    type(go_on: Either[BaseException, T.Any] -> IO[Unit], state: T.Any) -> (T.Any; IO[Unit])
+    type(
+        go_on: Either[BaseException, T.Any] -> IO[Unit],
+        state: T.Any,
+    ) -> (T.Any; IO[Unit])
     case(go_on, (_, Just(result)) as state) = (state, go_on(result))
     case(go_on, (waiting, none)) = (((*waiting, go_on), none), \pure(()))
 
@@ -362,8 +371,13 @@ case def _parallel:
     type(acts: T.List[Action[T.Any]]) -> Action[T.List[T.Any]]
     case([]) = \pure([])
     case([act]) = act |> fmap$(x => [x])
-    case(acts) = timed(capture((env, resume) => newIORef(_Parts(len(acts), frozendict(), False)) `bind` (
-        parts => mapM_((def ((i, act)) => _start_part(env, parts, i, act, _requeue(env, resume))), enumerate(acts))
+    case(
+        acts,
+    ) = timed(capture((env, resume) => newIORef(_Parts(len(acts), frozendict(), False)) `bind` (
+        parts => mapM_(
+            (def ((i, act)) => _start_part(env, parts, i, act, _requeue(env, resume))),
+            enumerate(acts),
+        )
     ))) `bind` (results => (
         modifyLocal(root => mergeLocals(root, [results[i][1] for i in range(len(acts))]))
         `seqM` \pure([results[i][0] for i in range(len(acts))])
@@ -401,14 +415,19 @@ def measured[A](act: Action[A]) -> Action[(A; Local)] =
 
 case def _part_done:
     type(
-        i: int, result: Either[BaseException, T.Any], done: Either[BaseException, T.Any] -> IO[Unit], parts: _Parts
+        i: int,
+        result: Either[BaseException, T.Any],
+        done: Either[BaseException, T.Any] -> IO[Unit],
+        parts: _Parts,
     ) -> (_Parts; IO[Unit])
     case(_, _, _, _Parts(_, _, True) as parts) = (parts, \pure(()))
     case(_, Left(_) as failure, done, parts) = (
         parts._replace(failed=True), done(failure)
     )
     case(i, Right(x), done, _Parts(left, results, _)) =
-        (_Parts(left - 1, now, False), done(Right(now)) if left == 1 else \pure(())) where:
+        (
+            _Parts(left - 1, now, False), done(Right(now)) if left == 1 else \pure(())
+        ) where:
             now = results | {i: x}
 
 
@@ -506,14 +525,24 @@ def _run_batch(most: int, todo: _Todo, many: T.Any -> Action[T.Any]) -> IO[Unit]
         else _start_batch(most, todo, many, now[0].env, left >= most, left >= 1) `seqM` runAction(
             newLocal(now[0].env),
             measured(many([batched.item for batched in now])),
-            result => mapM_((batched => signalFence(batched.fence, _shared_result(len(now), result))), now),
+            result => mapM_(
+                (
+                    batched => signalFence(
+                        batched.fence, _shared_result(len(now), result)
+                    )
+                ),
+                now,
+            ),
         )
     )
 
 
 case def _shared_result:
     # (each of them took an equal part of the time)
-    type(size: int, result: Either[BaseException, (T.Any; Local)]) -> Either[BaseException, Local]
+    type(
+        size: int,
+        result: Either[BaseException, (T.Any; Local)],
+    ) -> Either[BaseException, Local]
     case(size, Right((_, local))) = Right(local._replace(discount=local.discount / size))
     case(_, failure) = T.cast(T.Any, failure)
 
@@ -528,7 +557,11 @@ def newCacheIO[K, V](act: K -> Action[V]) -> IO[K -> Action[V]] =
 
 
 case def _cached:
-    type(key: T.Any, fence: Fence[T.Any], cache: frozendict[T.Any, Fence[T.Any]]) -> (frozendict; (bool; Fence[T.Any]))
+    type(
+        key: T.Any,
+        fence: Fence[T.Any],
+        cache: frozendict[T.Any, Fence[T.Any]],
+    ) -> (frozendict; (bool; Fence[T.Any]))
     case(key, _, cache if key in cache) = (cache, (False, cache[key]))
     case(key, fence, cache) = (cache | {key: fence}, (True, fence))
 
@@ -786,7 +819,10 @@ def newResourceIO(name: str, limit: int) -> IO[Resource] =
                 fence => atomicModifyIORef(state, _take$(wanted, fence))
             ),
             (_, given) => atomicModifyIORef(
-                state, finite => _hand_out(finite._replace(available=finite.available + given), \pure(()))
+                state,
+                finite => _hand_out(
+                    finite._replace(available=finite.available + given), \pure(())
+                ),
             ) `bind` ident,
         )
     ) where:
@@ -794,7 +830,11 @@ def newResourceIO(name: str, limit: int) -> IO[Resource] =
 
 
 case def _take:
-    type(wanted: int, fence: Fence[Unit], finite: _Finite) -> (_Finite; Maybe[Fence[Unit]])
+    type(
+        wanted: int,
+        fence: Fence[Unit],
+        finite: _Finite,
+    ) -> (_Finite; Maybe[Fence[Unit]])
     case(wanted, _, _Finite(available, waiting) if wanted <= available) =
         (_Finite(available - wanted, waiting), nothing)
     case(wanted, fence, _Finite(available, waiting)) = (
@@ -824,7 +864,11 @@ def _hand_out(finite: _Finite, done: IO[Unit]) -> (_Finite; IO[Unit]):
     )
 
 
-data _Throttled(available: int, waiting: T.Tuple[(int; Fence[Unit]), ...], stop: IO[Unit]):
+data _Throttled(
+    available: int,
+    waiting: T.Tuple[(int; Fence[Unit]), ...],
+    stop: IO[Unit],
+):
     """Like _Finite, but in order, and with how to say that the pool can finish."""
 
 
@@ -838,7 +882,9 @@ def newThrottleIO(name: str, limit: int, period: float) -> IO[Resource] =
             next(_resource_numbers),
             (env, wanted) => IO(() => _check_quantity(shown, limit, wanted)) `seqM` newFence() `bind` (
                 fence => keepAlivePool(env.shared.pool) `bind` (
-                    stop => atomicModifyIORef(state, _take_throttled$(wanted, fence, stop)) `bind` ident
+                    stop => atomicModifyIORef(
+                        state, _take_throttled$(wanted, fence, stop)
+                    ) `bind` ident
                 )
             ),
             (_, given) => forkIO(sleep(period) `seqM` atomicModifyIORef(
@@ -851,7 +897,12 @@ def newThrottleIO(name: str, limit: int, period: float) -> IO[Resource] =
 
 case def _take_throttled:
     # (while anything is waiting, only a timer will go on with it)
-    type(wanted: int, fence: Fence[Unit], stop: IO[Unit], throttled: _Throttled) -> (_Throttled; IO[Maybe[Fence[Unit]]])
+    type(
+        wanted: int,
+        fence: Fence[Unit],
+        stop: IO[Unit],
+        throttled: _Throttled,
+    ) -> (_Throttled; IO[Maybe[Fence[Unit]]])
     case(wanted, _, stop, _Throttled(available, (), old) if wanted <= available) =
         (_Throttled(available - wanted, (), old), stop |> fmap$(const(nothing)))
     case(wanted, fence, stop, _Throttled(available, (), _)) =
@@ -915,7 +966,11 @@ def withResources[A](resources: (Resource; int)[], act: Action[A]) -> Action[A] 
     withResources :: [(Resource, Int)] -> Action a -> Action a
     -- acquires them in an order that can't make two actions wait for each other
     """
-    reduce((inner, resource) => withResource(resource, sum(needed[resource]), inner), in_order, act) where:
+    reduce(
+        (inner, resource) => withResource(resource, sum(needed[resource]), inner),
+        in_order,
+        act,
+    ) where:
         needed = collectby(.[0], resources, value_func=.[1])
         in_order = sorted(needed, key=.order, reverse=True)
 

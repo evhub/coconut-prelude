@@ -273,7 +273,10 @@ def test_absence(root):
 
 def test_temporary(root):
     @do
-    async def writing(path: Path[Abs, T.Any], handle: T.Any) -> IO[(Path[Abs, T.Any]; int)]:
+    async def writing(
+        path: Path[Abs, T.Any],
+        handle: T.Any,
+    ) -> IO[(Path[Abs, T.Any]; int)]:
         await hPutStr(handle, "hello")
         await hClose(handle)
         return getFileSize(path) >>>= (size => pure((path, size)))

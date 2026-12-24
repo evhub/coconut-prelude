@@ -33,7 +33,12 @@ def stateful[A, B, S](func: (S, A) -> (S; B), initial: S) -> SF[A, B] =
     SF(_stateful$(func, initial, 0))
 
 
-def _stateful(func: (T.Any, T.Any) -> (T.Any; T.Any), state: T.Any, _: float, x: T.Any) -> T.Any:
+def _stateful(
+    func: (T.Any, T.Any) -> (T.Any; T.Any),
+    state: T.Any,
+    _: float,
+    x: T.Any,
+) -> T.Any:
     after, y = func(state, x)
     return (y, _stateful$(func, after))
 

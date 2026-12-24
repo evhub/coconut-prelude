@@ -107,12 +107,26 @@ def test_documented_examples() -> None:
 
 def test_both_ways() -> None:
     values: T.List[(T.Any; T.Any; str)] = [
-        (int, -3, "-3"), (bool, True, "true"), (float, 1.5, "1.5"), (Natural, Natural(3), "3"), (Word8, Word8(255), "255"),
-        (Ordering, EQ(), "eq"), (MaybeInt, Just(3), "just 3"), (MaybeInt, nothing, "nothing"), (Either[int, bool], Left(3), "left 3"),
-        (Either[int, bool], Right(True), "right true"), (Sum[int], Sum(3), "3"), (Centi, Centi("1.25"), "1.25"),
-        (Version, makeVersion([1, 2]), "1.2"), (DayOfWeek, Monday(), "monday"), (Month, fromYearMonth(2020, 3), "2020-03"),
-        (Quarter, fromYearQuarter(2020, Q1()), "2020-q1"), (QuarterOfYear, Q1(), "q1"), (Color, DarkBlue(), "darkblue"),
-        (UserId, UserId(3), "u3"), (UUID, UUID(3), "00000000-0000-0000-0000-000000000003"),
+        (int, -3, "-3"),
+        (bool, True, "true"),
+        (float, 1.5, "1.5"),
+        (Natural, Natural(3), "3"),
+        (Word8, Word8(255), "255"),
+        (Ordering, EQ(), "eq"),
+        (MaybeInt, Just(3), "just 3"),
+        (MaybeInt, nothing, "nothing"),
+        (Either[int, bool], Left(3), "left 3"),
+        (Either[int, bool], Right(True), "right true"),
+        (Sum[int], Sum(3), "3"),
+        (Centi, Centi("1.25"), "1.25"),
+        (Version, makeVersion([1, 2]), "1.2"),
+        (DayOfWeek, Monday(), "monday"),
+        (Month, fromYearMonth(2020, 3), "2020-03"),
+        (Quarter, fromYearQuarter(2020, Q1()), "2020-q1"),
+        (QuarterOfYear, Q1(), "q1"),
+        (Color, DarkBlue(), "darkblue"),
+        (UserId, UserId(3), "u3"),
+        (UUID, UUID(3), "00000000-0000-0000-0000-000000000003"),
     ]
     assert [toUrlPiece(x) for _, x, _ in values] == [s for _, _, s in values]
     assert [parseUrlPiece(tp, s) for tp, _, s in values] == [

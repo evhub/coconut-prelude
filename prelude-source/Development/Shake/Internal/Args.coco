@@ -155,7 +155,12 @@ def _optional_number[A](
 
 def _abbreviate(text: str) -> Either[str, _Change] =
     (
-        Right(opts => opts._replace(shakeAbbreviations=(*opts.shakeAbbreviations, (full, short)))) if equals
+        Right(
+            opts => opts._replace(
+                shakeAbbreviations=(*opts.shakeAbbreviations, (full, short))
+            )
+        )
+        if equals
         else Left("the `--abbrev' option requires an = in the argument")
     ) where:
         full, equals, short = text.partition("=")
@@ -490,7 +495,8 @@ def _without_overlap(users: Option[], descrs: Option[]) -> T.List[Option] =
     [
         descr._replace(short=short, long=long) for descr in descrs
         for short, long in [(
-            "".join(c for c in descr.short if c not in shorts), [name for name in descr.long if name not in longs]
+            "".join(c for c in descr.short if c not in shorts),
+            [name for name in descr.long if name not in longs],
         )]
         if short or long
     ] where:
@@ -513,7 +519,9 @@ case def _names:
 
 def _shown_descr(descr: Option) -> T.List[str] =
     (
-        [f"  {names:<28}{descr.description}"] if len(names) <= 26 else [f"  {names}", " " * 30 + descr.description]
+        [f"  {names:<28}{descr.description}"]
+        if len(names) <= 26
+        else [f"  {names}", " " * 30 + descr.description]
     ) where:
         names = ", ".join(_names(descr.short, descr.long, descr.argDescr))
 
@@ -541,7 +549,9 @@ case def _message_color:
 def _in_color(opts: ShakeOptions) -> ShakeOptions =
     (
         opts if not opts.shakeColor
-        else opts._replace(shakeOutput=((level, msg) => output(level, _message_color(level)(msg))))
+        else opts._replace(
+            shakeOutput=((level, msg) => output(level, _message_color(level)(msg)))
+        )
     ) where:
         output = opts.shakeOutput
 
@@ -578,7 +588,9 @@ def shakeArgsWith[A](
 def shakeArgsOptionsWith[A](
     opts: ShakeOptions,
     flags: Option[Either[str, A]][],
-    act: (ShakeOptions, T.List[A], T.List[str]) -> IO[Maybe[(ShakeOptions; Rules[T.Any])]],
+    act: (ShakeOptions, T.List[A], T.List[str]) -> IO[
+        Maybe[(ShakeOptions; Rules[T.Any])]
+    ],
 ) -> IO[Unit] =
     """
     shakeArgsOptionsWith :: ShakeOptions -> [OptDescr (Either String a)] -> (ShakeOptions -> [a] -> [String] -> IO (Maybe (ShakeOptions, Rules ()))) -> IO ()
@@ -699,7 +711,10 @@ async def _show_help(program: _Invocation, long: bool) -> IO[Unit]:
     ]))
 
 
-def _no_targets(program: _Invocation, exc: SomeException) -> IO[(T.List[str]; T.List[str])] =
+def _no_targets(
+    program: _Invocation,
+    exc: SomeException,
+) -> IO[(T.List[str]; T.List[str])] =
     _say(program.plain, Info(), f"Failure to collect targets: {exc}") |> fmap$(
         _ => ([], [])
     )
@@ -794,7 +809,9 @@ case def _finish:
             _say(opts, Error(), _color(Red(), str(exc)) if opts.shakeColor else str(exc))
             `seqM` exitFailure
         )
-    case(opts, _, seconds, _) = _say(opts, Info(), _color(Green(), text) if opts.shakeColor else text) where:
+    case(opts, _, seconds, _) = _say(
+        opts, Info(), _color(Green(), text) if opts.shakeColor else text
+    ) where:
         text = f"Build completed in {showDuration(seconds)}"
 
 

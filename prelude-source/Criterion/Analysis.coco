@@ -220,11 +220,18 @@ def resolveAccessors(names: str[]) -> Either[str, T.List[(str; _Accessor)]] =
     """
     resolveAccessors :: [String] -> Either String [(String, Measured -> Maybe Double)]
     """
-    Left(f"unknown metric {_names(unknown)}") if unknown else Right([(x, measureAccessors[x][0]) for x in names]) where:
+    (
+        Left(f"unknown metric {_names(unknown)}")
+        if unknown
+        else Right([(x, measureAccessors[x][0]) for x in names])
+    ) where:
         unknown = [name for name in names if name not in measureAccessors]
 
 
-def validateAccessors(predictors: str[], responder: str) -> Either[str, T.List[(str; _Accessor)]] =
+def validateAccessors(
+    predictors: str[],
+    responder: str,
+) -> Either[str, T.List[(str; _Accessor)]] =
     """
     validateAccessors :: [String] -> String -> Either String [(String, Measured -> Maybe Double)]
     -- the responder's is first

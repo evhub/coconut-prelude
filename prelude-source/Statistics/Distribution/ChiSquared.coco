@@ -33,7 +33,11 @@ data ChiSquared(chiSquaredNDF: int) from ContDistr:
         1.0 if x <= 0 else complIncompleteGamma(self.chiSquaredNDF / 2, x / 2)
 
     def __logDensity__(self, x: float) -> float =
-        -_math.inf if x <= 0 else _math.log(x) * (half - 1) - x / 2 - logGamma(half) - _math.log(2) * half where:
+        (
+            -_math.inf
+            if x <= 0
+            else _math.log(x) * (half - 1) - x / 2 - logGamma(half) - _math.log(2) * half
+        ) where:
             half = self.chiSquaredNDF / 2
 
     def __quantile__(self, p: float) -> float = 2 * invIncompleteGamma(

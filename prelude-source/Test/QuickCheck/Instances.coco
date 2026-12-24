@@ -125,7 +125,12 @@ class _FixedArbitrary(Fixed):
 type _Ratio = (int; Positive[int])
 type _Parts = (float; float)
 
-_via(_Fraction, () => _Ratio, (def ((n, d)) => _Fraction(n, d.getPositive)), q => (q.numerator, Positive(q.denominator)))
+_via(
+    _Fraction,
+    () => _Ratio,
+    (def ((n, d)) => _Fraction(n, d.getPositive)),
+    q => (q.numerator, Positive(q.denominator)),
+)
 _via(complex, () => _Parts, (def ((x, y)) => complex(x, y)), z => (z.real, z.imag))
 
 
@@ -296,7 +301,9 @@ class _DayArbitrary:
         (n, r) => Day(_Y2K + r.randint(-n, n) * r.randint(1, 2 * n + 1))
     )
 
-    def __shrink__(self) -> Day$[] = shrinkIntegral(T.cast(Day, self).toModifiedJulianDay - _Y2K) |> map$(
+    def __shrink__(
+        self,
+    ) -> Day$[] = shrinkIntegral(T.cast(Day, self).toModifiedJulianDay - _Y2K) |> map$(
         (.+_Y2K) ..> Day
     )
 
@@ -326,7 +333,9 @@ class _UTCTimeArbitrary:
     )
 
     def __shrink__(self) -> UTCTime$[] =
-        (UTCTime(d, t) for d in shrink(Day, day)) :: (UTCTime(day, u) for u in shrink(DiffTime, t)) where:
+        (UTCTime(d, t) for d in shrink(Day, day)) :: (
+            UTCTime(day, u) for u in shrink(DiffTime, t)
+        ) where:
             day, t = T.cast(UTCTime, self)
 
 

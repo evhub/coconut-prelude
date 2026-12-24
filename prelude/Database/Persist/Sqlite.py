@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x432d5b97
+# __coconut_hash__ = 0x7bf9b46
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Database/Persist/Sqlite.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -76,7 +76,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -405,7 +405,7 @@ if TYPE_CHECKING:  #272 (line in Coconut source)
 
 else:  #272 (line in Coconut source)
     @_coconut_tco  #272 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'PersistValue', "return": 'T.Any'})  #273 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'PersistValue', "return": 'T.Any'})  #272 (line in Coconut source)
     def _to_sqlite(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #272 (line in Coconut source)
         """A value as sqlite3 takes them."""  #272 (line in Coconut source)
 
@@ -524,7 +524,7 @@ else:  #272 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #272 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _to_sqlite:', _coconut_match_args, _coconut_match_kwargs)  #272 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _to_sqlite', _coconut_match_args, _coconut_match_kwargs)  #272 (line in Coconut source)
 
 
 
@@ -791,7 +791,7 @@ else:  #303 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #303 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def showSqlType:', _coconut_match_args, _coconut_match_kwargs)  #303 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def showSqlType', _coconut_match_args, _coconut_match_kwargs)  #303 (line in Coconut source)
 
 
 
@@ -946,7 +946,7 @@ else:  #323 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #323 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _cascade_sql:', _coconut_match_args, _coconut_match_kwargs)  #323 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _cascade_sql', _coconut_match_args, _coconut_match_kwargs)  #323 (line in Coconut source)
 
 
 
@@ -1329,13 +1329,19 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0)  #561 (line 
 
 
 
-checkForeignKeys: ConduitT[T.Any, ForeignKeyViolation, Unit] = conduitQuery((_coconut_lambda_0), lambda _: ('SELECT origin.rowid, origin."table", group_concat(foreignkeys."from") FROM pragma_foreign_key_check() AS origin ' + 'INNER JOIN pragma_foreign_key_list(origin."table") AS foreignkeys ' + 'ON origin.fkid = foreignkeys.id AND origin.parent = foreignkeys."table" GROUP BY origin."table", origin.rowid', []))  #570 (line in Coconut source)
+
+checkForeignKeys: ConduitT[T.Any, ForeignKeyViolation, Unit] = conduitQuery(  #561 (line in Coconut source)
+    (_coconut_lambda_0),  #562 (line in Coconut source)
+    lambda _: (  #563 (line in Coconut source)
+        'SELECT origin.rowid, origin."table", group_concat(foreignkeys."from") FROM pragma_foreign_key_check() AS origin '  #564 (line in Coconut source)
+        + 'INNER JOIN pragma_foreign_key_list(origin."table") AS foreignkeys '  #565 (line in Coconut source)
+        + 'ON origin.fkid = foreignkeys.id AND origin.parent = foreignkeys."table" GROUP BY origin."table", origin.rowid', []))  #566 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #561 (line in Coconut source)
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #572 (line in Coconut source)
 
-@_coconut_tco  #572 (line in Coconut source)
+@_coconut_tco  #576 (line in Coconut source)
 def withSqliteConn(path: str, use: _coconut.typing.Callable[[SqlBackend], IO[_coconut_typevar_A_0]]) -> IO[_coconut_typevar_A_0]:  #572 (line in Coconut source)
     """
     withSqliteConn :: (MonadUnliftIO m, MonadLoggerIO m) => Text -> (SqlBackend -> m a) -> m a
@@ -1349,7 +1355,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSqliteConn)  #572 (line in 
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #580 (line in Coconut source)
 
-@_coconut_tco  #580 (line in Coconut source)
+@_coconut_tco  #586 (line in Coconut source)
 def withSqliteConnInfo(  #580 (line in Coconut source)
     info: SqliteConnectionInfo,  #581 (line in Coconut source)
     use: _coconut.typing.Callable[[SqlBackend], IO[_coconut_typevar_A_1]]  #582 (line in Coconut source)
@@ -1392,7 +1398,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(createSqlitePoolFromInfo)  #599
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #609 (line in Coconut source)
 
-@_coconut_tco  #609 (line in Coconut source)
+@_coconut_tco  #612 (line in Coconut source)
 def withSqlitePool(path: str, size: int, use: _coconut.typing.Callable[[ConnectionPool], IO[_coconut_typevar_A_2]]) -> IO[_coconut_typevar_A_2]:  #609 (line in Coconut source)
     """
     withSqlitePool :: (MonadUnliftIO m, MonadLoggerIO m) => Text -> Int -> (Pool SqlBackend -> m a) -> m a
@@ -1405,7 +1411,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSqlitePool)  #609 (line in 
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #616 (line in Coconut source)
 
-@_coconut_tco  #616 (line in Coconut source)
+@_coconut_tco  #623 (line in Coconut source)
 def withSqlitePoolInfo(  #616 (line in Coconut source)
     info: SqliteConnectionInfo,  #617 (line in Coconut source)
     size: int,  #618 (line in Coconut source)
@@ -1422,7 +1428,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(withSqlitePoolInfo)  #616 (line
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #627 (line in Coconut source)
 
-@_coconut_tco  #627 (line in Coconut source)
+@_coconut_tco  #631 (line in Coconut source)
 def runSqlite(path: str, action: SqlPersistT[_coconut_typevar_A_4]) -> IO[_coconut_typevar_A_4]:  #627 (line in Coconut source)
     """
     runSqlite :: MonadUnliftIO m => Text -> ReaderT SqlBackend (NoLoggingT (ResourceT m)) a -> m a
@@ -1436,7 +1442,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSqlite)  #627 (line in Cocon
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #635 (line in Coconut source)
 
-@_coconut_tco  #635 (line in Coconut source)
+@_coconut_tco  #638 (line in Coconut source)
 def runSqliteInfo(info: SqliteConnectionInfo, action: SqlPersistT[_coconut_typevar_A_5]) -> IO[_coconut_typevar_A_5]:  #635 (line in Coconut source)
     """
     runSqliteInfo :: SqliteConnectionInfo -> ReaderT SqlBackend (NoLoggingT (ResourceT m)) a -> m a

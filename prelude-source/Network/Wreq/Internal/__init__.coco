@@ -58,7 +58,15 @@ defaults: Options = Options()
 
 
 def _add_query(params: (str; str)[], req: Request) -> Request =
-    req._replace(queryString=b"&".join(part for part in (req.queryString, added) if part.strip(b"?"))) if params else req where:
+    (
+        req._replace(
+            queryString=b"&".join(
+                part for part in (req.queryString, added) if part.strip(b"?")
+            )
+        )
+        if params
+        else req
+    ) where:
         added = renderSimpleQuery(
             False, [(name.encode(), value.encode()) for name, value in params]
         )
@@ -209,7 +217,9 @@ def runReadHistory(req: Req) -> IO[HistoriedResponse[bytes]] =
     )
 
 
-def _read_final(res: HistoriedResponse[BodyReader]) -> IO[HistoriedResponse[bytes]] = brConsume(
+def _read_final(
+    res: HistoriedResponse[BodyReader],
+) -> IO[HistoriedResponse[bytes]] = brConsume(
     res.hrFinalResponse.responseBody
 ) |> fmap$(pieces => \fmap(const(b"".join(pieces)), res))
 

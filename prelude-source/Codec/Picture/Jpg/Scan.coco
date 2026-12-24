@@ -93,7 +93,13 @@ def _read_part(it: Scan, contents: bytes, groups: T.List[T.List[(int; Block)]]) 
     end = len(bits) * 8 - 2400
     read = _reader(it)
     reduce(
-        (def (place, (i, block)) => read(bits, place, i, block) if place[0] <= end else place), flatten(groups), (0, 0)
+        (
+            def (place, (i, block)) => read(bits, place, i, block) if place[
+                0
+            ] <= end else place
+        ),
+        flatten(groups),
+        (0, 0),
     )
 
 
@@ -146,7 +152,15 @@ def _signed(word: int, size: int) -> int:
     return n if not size or n >> size - 1 else n + 1 - (1 << size)
 
 
-recursive def _others(bits: bytes, lookup: Lookup, block: Block, at: int, i: int, last: int, low: int) -> _Place:
+recursive def _others(
+    bits: bytes,
+    lookup: Lookup,
+    block: Block,
+    at: int,
+    i: int,
+    last: int,
+    low: int,
+) -> _Place:
     """Read the coefficients from i on."""
     if i > last:
         return (at, 0)
@@ -163,7 +177,15 @@ recursive def _others(bits: bytes, lookup: Lookup, block: Block, at: int, i: int
     return (at + length + zeros, run)
 
 
-recursive def _refine(bits: bytes, lookup: Lookup, block: Block, at: int, i: int, last: int, low: int) -> _Place:
+recursive def _refine(
+    bits: bytes,
+    lookup: Lookup,
+    block: Block,
+    at: int,
+    i: int,
+    last: int,
+    low: int,
+) -> _Place:
     """Read one more bit of the coefficients from i on."""
     if i > last:
         return (at, 0)
@@ -178,7 +200,15 @@ recursive def _refine(bits: bytes, lookup: Lookup, block: Block, at: int, i: int
     return _refine(bits, lookup, block, after, place + 1, last, low)
 
 
-recursive def _refined(bits: bytes, block: Block, at: int, i: int, last: int, low: int, zeros: int) -> (int; int):
+recursive def _refined(
+    bits: bytes,
+    block: Block,
+    at: int,
+    i: int,
+    last: int,
+    low: int,
+    zeros: int,
+) -> (int; int):
     """Read a bit for each coefficient that isn't zero, up to the one after that many zeros."""
     if i > last:
         return (at, i)

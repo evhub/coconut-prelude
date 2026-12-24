@@ -308,17 +308,27 @@ def _codes(formats: Format$[]) -> bytes =
 
 
 def _value(param: Param) -> bytes =
-    maybe(_INT32.pack(-1), (def ((_, value, _)) => _INT32.pack(len(value)) + value), param)
+    maybe(
+        _INT32.pack(-1), (def ((_, value, _)) => _INT32.pack(len(value)) + value), param
+    )
 
 
-def _parse(name: bytes, query: str | bytes, types: Oid[]) -> bytes = packet(b"P", b"".join([
+def _parse(
+    name: bytes,
+    query: str | bytes,
+    types: Oid[],
+) -> bytes = packet(b"P", b"".join([
     _text(name, _query_text(query)),
     _COUNT.pack(len(types)),
     *(_INT32.pack(tp.unwrap()) for tp in types),
 ]))
 
 
-def _bind_and_run(name: bytes, params: Param[], result_format: Format) -> bytes = b"".join([
+def _bind_and_run(
+    name: bytes,
+    params: Param[],
+    result_format: Format,
+) -> bytes = b"".join([
     packet(b"B", b"".join([
         _text(b"", name),
         _COUNT.pack(len(params)),
@@ -376,7 +386,9 @@ def execPrepared(
     execPrepared :: Connection -> ByteString -> [Maybe (ByteString, Format)] -> Format -> IO (Maybe Result)
     """
     _io(() => conn.ask(_bind_and_run(
-        name.encode(), [fmap((def ((value, fmt)) => (Oid(0), value, fmt)), param) for param in params], resultFormat
+        name.encode(),
+        [fmap((def ((value, fmt)) => (Oid(0), value, fmt)), param) for param in params],
+        resultFormat,
     )))
 
 
@@ -758,7 +770,9 @@ def loOpen(conn: Connection, oid: Oid, mode: IOMode) -> IO[int] =
     -- until the end of the transaction, or loClose
     """
     _call(conn, "lo_open", oid.unwrap(), flags) `bind` (fd => (
-        pure(fd) if mode != AppendMode() else loSeek(conn, fd, SeekFromEnd(), 0) |> fmap$(const(fd))
+        pure(fd)
+        if mode != AppendMode()
+        else loSeek(conn, fd, SeekFromEnd(), 0) |> fmap$(const(fd))
     )) where:
         flags = _READ if mode == ReadMode() else _READ | _WRITE
 

@@ -331,7 +331,9 @@ def _formats(specs: FormattingSpec[]) -> T.Dict[str, FormattingSpec]:
     )
 
 
-def _dispatch(specs: InlineParserSpec[]) -> (TokType -> InlineParser[T.Any]; T.Container[TokType]):
+def _dispatch(
+    specs: InlineParserSpec[],
+) -> (TokType -> InlineParser[T.Any]; T.Container[TokType]):
     """The parsers to try at each kind of token, and the kinds that have any."""
     kinds = {
         kind for spec in specs for kind in maybe((), ident, spec.inlineParserStartsWith)
@@ -419,7 +421,9 @@ def _chunk(
     either_ = attributes.__fmap__(AddAttributes).__alt__(
         _inlines(parsers, delimiters, _plain_kinds(specs)).__fmap__(Parsed)
     )
-    parsed = getPosition.__bind__(pos => withRaw(either_).__fmap__(def ((found, toks)) => Chunk(found, pos, toks)))
+    parsed = getPosition.__bind__(
+        pos => withRaw(either_).__fmap__(def ((found, toks)) => Chunk(found, pos, toks))
+    )
 
     def quick(st: _State, idx: int) -> _Ok | _Error:
         """A delimiter that nothing else can start with."""
@@ -706,7 +710,9 @@ def normalizeCodeSpan(text: str) -> str =
     normalizeCodeSpan :: Text -> Text
     -- line endings are spaces, and a space on both sides goes away
     """
-    spaced[1:-1] if spaced.strip(" ") and spaced[0] == spaced[-1] == " " else spaced where:
+    (
+        spaced[1:-1] if spaced.strip(" ") and spaced[0] == spaced[-1] == " " else spaced
+    ) where:
         spaced = text.replace("\n", " ")
 
 
@@ -771,11 +777,19 @@ async def _email() -> InlineParser[(str; str)]:
 
 data Cursor(center: Chunk?, befores: T.Any, afters: T.Any):
     def left(self) -> Cursor =
-        Cursor(None, (), after) if not self.befores else Cursor(self.befores[0], self.befores[1], after) where:
+        (
+            Cursor(None, (), after)
+            if not self.befores
+            else Cursor(self.befores[0], self.befores[1], after)
+        ) where:
             after = self.afters if self.center is None else (self.center, self.afters)
 
     def right(self) -> Cursor =
-        Cursor(None, before, ()) if not self.afters else Cursor(self.afters[0], before, self.afters[1]) where:
+        (
+            Cursor(None, before, ())
+            if not self.afters
+            else Cursor(self.afters[0], before, self.afters[1])
+        ) where:
             before = self.befores if self.center is None else (self.center, self.befores)
 
 
@@ -992,7 +1006,11 @@ case def _unchunked:
     type(output: T.Any, chunk: Chunk) -> T.Any
     case(_, Chunk(Parsed(x), _, _)) = x
     case(output, Chunk(Delim(c, _, _, _, spec), pos, toks)) =
-        ranged(output, SourceRange(((pos, incSourceColumn(pos, len(text))),)), str_(output, text)) where:
+        ranged(
+            output,
+            SourceRange(((pos, incSourceColumn(pos, len(text))),)),
+            str_(output, text),
+        ) where:
             unmatched = c if spec is None else spec.formattingWhenUnmatched
             text = (
                 untokenize(toks) if unmatched == c else unmatched * len(untokenize(toks))
@@ -1093,7 +1111,13 @@ def _process_brackets(
 
 
 def _bracketed(
-    output: T.Any, specs: BracketedSpec[], refs: ReferenceMap, source: _Source, st: DState, opener: Chunk, closer: Chunk
+    output: T.Any,
+    specs: BracketedSpec[],
+    refs: ReferenceMap,
+    source: _Source,
+    st: DState,
+    opener: Chunk,
+    closer: Chunk,
 ) -> Maybe[(DState; bool)]:
     """
     The state after the brackets of a link (or something like that), and
@@ -1122,7 +1146,9 @@ def _bracketed(
         )
 
     ending: Parsec[(BracketedSpec; T.Any -> T.Any)] = choice([
-        spec.bracketedSuffix(refs, text if len(text) <= 999 else "").__fmap__((,)$(spec)) for spec in specs if is_possible(spec)
+        spec.bracketedSuffix(refs, text if len(text) <= 999 else "").__fmap__((,)$(spec))
+        for spec in specs
+        if is_possible(spec)
     ])
     # (from the middle of the tokens, since copying the rest of them for each bracket would take long)
     after = close_at + 1

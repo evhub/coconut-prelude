@@ -394,7 +394,11 @@ class Rasterific(Backend):
     -- which gives an Image PixelRGBA8, from RasterificOptions
     """
 
-    def __adjustDia__(self, options: RasterificOptions, d: QDiagram) -> (RasterificOptions; Transformation; QDiagram):
+    def __adjustDia__(
+        self,
+        options: RasterificOptions,
+        d: QDiagram,
+    ) -> (RasterificOptions; Transformation; QDiagram):
         size, t, adjusted = adjustDia2D(options.size, d.__transform__(reflectionY))
         return (RasterificOptions(size), t.__mappend__(reflectionY), adjusted)
 
@@ -467,7 +471,10 @@ def rasterRgb8(size: SizeSpec, d: QDiagram) -> Image[PixelRGB8] =
 
 
 def rasterGif(
-    size: SizeSpec, looping: GifLooping, options: PaletteOptions, frames: (QDiagram; GifDelay)$[]
+    size: SizeSpec,
+    looping: GifLooping,
+    options: PaletteOptions,
+    frames: (QDiagram; GifDelay)$[],
 ) -> Either[str, bytes]:
     """
     rasterGif

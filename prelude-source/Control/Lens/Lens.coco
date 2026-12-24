@@ -24,7 +24,10 @@ def lens(getter: T.Any -> T.Any, setter: (T.Any, T.Any) -> T.Any) -> Lens =
     plain$((k, s) => k(getter(s)) |> fmap$(setter$(s)))
 
 
-def ilens(getter: T.Any -> (T.Any; T.Any), setter: (T.Any, T.Any) -> T.Any) -> IndexedLens =
+def ilens(
+    getter: T.Any -> (T.Any; T.Any),
+    setter: (T.Any, T.Any) -> T.Any,
+) -> IndexedLens =
     """
     ilens :: (s -> (i, a)) -> (s -> b -> t) -> IndexedLens i s t a b
     """

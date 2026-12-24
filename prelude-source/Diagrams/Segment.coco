@@ -32,7 +32,15 @@ def _between(t: float, u: Vector, v: Vector) -> Vector = V2(
 
 
 def _length_bounds(
-    eps: float, x0: float, y0: float, x1: float, y1: float, x2: float, y2: float, x3: float, y3: float
+    eps: float,
+    x0: float,
+    y0: float,
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+    x3: float,
+    y3: float,
 ) -> (float; float):
     upper = (
         _math.hypot(x1 - x0, y1 - y0)
@@ -315,7 +323,9 @@ union FixedSegment:
 
         case def __getTrace__:
             type(self) -> Trace
-            case(FLinear(P(V2(x0, y0)), P(V2(x1, y1)))) = Trace(((px, py, vx, vy) => _hits_line(
+            case(
+                FLinear(P(V2(x0, y0)), P(V2(x1, y1))),
+            ) = Trace(((px, py, vx, vy) => _hits_line(
                 x0 - px, y0 - py, x1 - px, y1 - py, vx, vy,
             ),))
             case(FCubic(P(V2(x0, y0)), P(V2(x1, y1)), P(V2(x2, y2)), P(V2(x3, y3)))) =

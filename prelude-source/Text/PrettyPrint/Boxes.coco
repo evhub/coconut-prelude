@@ -154,7 +154,10 @@ def para(alignment: Alignment, width: int, t: str) -> Box =
 
 def columns(alignment: Alignment, width: int, height: int, t: str) -> T.List[Box] =
     """columns :: Alignment -> Int -> Int -> String -> [Box] -- text in as many columns as it needs"""
-    [_column(alignment, height, lines[at : at + height]) for at in range(0, len(lines), height)] where:
+    [
+        _column(alignment, height, lines[at : at + height])
+        for at in range(0, len(lines), height)
+    ] where:
         lines = _flow(width, t)
 
 

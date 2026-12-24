@@ -183,7 +183,11 @@ case def _respond_with:
     ) = _serve_folder(settings, pieces, folder)
 
 
-def _serve_folder(settings: StaticSettings, pieces: Pieces, folder: Folder) -> IO[Maybe[Response]] = maybe(
+def _serve_folder(
+    settings: StaticSettings,
+    pieces: Pieces,
+    folder: Folder,
+) -> IO[Maybe[Response]] = maybe(
     _done(_plain(status403, b"Directory listings disabled")),
     listing => \fmap(
         page => Just(responseLBS(

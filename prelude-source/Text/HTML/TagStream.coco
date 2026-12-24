@@ -128,7 +128,12 @@ def _token_at(text: str, ended: bool, at: int) -> (Token?; int):
     )
 
 
-def _simple(pattern: _re.Pattern[str], make: (...) -> Token, text: str, at: int) -> (Token?; int):
+def _simple(
+    pattern: _re.Pattern[str],
+    make: (...) -> Token,
+    text: str,
+    at: int,
+) -> (Token?; int):
     found = pattern.match(text, at)
     return (None, at) if found is None else (make(*found.groups()), found.end())
 
@@ -144,7 +149,11 @@ def _tag(text: str, at: int) -> (Token?; int):
     )
 
 
-def _attributes(text: str, at: int, found: T.Dict[str, str]) -> (T.Dict[str, str]; _re.Match[str]?):
+def _attributes(
+    text: str,
+    at: int,
+    found: T.Dict[str, str],
+) -> (T.Dict[str, str]; _re.Match[str]?):
     """A tag's attributes, and its end, if it has one."""
     attribute = _attribute.match(text, at)
     if attribute is None:

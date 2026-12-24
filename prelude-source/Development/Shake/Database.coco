@@ -72,7 +72,10 @@ def _with_open[A](
     ))
 
 
-def shakeOpenDatabase(opts: ShakeOptions, rules: Rules[T.Any]) -> IO[(IO[ShakeDatabase]; IO[Unit])] =
+def shakeOpenDatabase(
+    opts: ShakeOptions,
+    rules: Rules[T.Any],
+) -> IO[(IO[ShakeDatabase]; IO[Unit])] =
     """
     shakeOpenDatabase :: ShakeOptions -> Rules () -> IO (IO ShakeDatabase, IO ())
     -- how to open a database, and how to close it (see shakeWithDatabase)
@@ -94,7 +97,12 @@ case def _close:
         [("Existing call", Just(what))],
         "",
     ))
-    case(state, _) = readIORef(state) `bind` mapM_$(closeState) `seqM` writeIORef(state, nothing) |> fmap$(
+    case(
+        state,
+        _,
+    ) = readIORef(state) `bind` mapM_$(closeState) `seqM` writeIORef(
+        state, nothing
+    ) |> fmap$(
         done => (_Closed(), done)
     )
 
@@ -107,7 +115,9 @@ def shakeWithDatabase[A](
     """
     shakeWithDatabase :: ShakeOptions -> Rules () -> (ShakeDatabase -> IO a) -> IO a
     """
-    shakeOpenDatabase(opts, rules).__bind__(def ((opened, close)) => opened.__bind__(act) `finally_` close)
+    shakeOpenDatabase(opts, rules).__bind__(
+        def ((opened, close)) => opened.__bind__(act) `finally_` close
+    )
 
 
 def shakeOneShotDatabase(db: ShakeDatabase) -> IO[Unit] =
@@ -118,7 +128,10 @@ def shakeOneShotDatabase(db: ShakeDatabase) -> IO[Unit] =
     _with_open(db.use, "shakeOneShotDatabase", ._replace(one_shot=True), _ => \pure(()))
 
 
-def shakeRunDatabase[A](db: ShakeDatabase, actions: Action[A][]) -> IO[(T.List[A]; T.List[IO[T.Any]])] =
+def shakeRunDatabase[A](
+    db: ShakeDatabase,
+    actions: Action[A][],
+) -> IO[(T.List[A]; T.List[IO[T.Any]])] =
     """
     shakeRunDatabase :: ShakeDatabase -> [Action a] -> IO ([a], [IO ()])
     -- runs the rules' actions and these, and gives their results and what's

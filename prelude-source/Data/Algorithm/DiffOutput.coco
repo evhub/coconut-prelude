@@ -33,7 +33,12 @@ def _range(start: int, contents: T.List[str]) -> LineRange =
 
 case def _operations:
     """The operations that some differences make, starting at a line of each file."""
-    type(left: int, right: int, diffs: T.List[Diff[T.List[str]]], done: T.List[DiffOperation[LineRange]]) -> T.List[
+    type(
+        left: int,
+        right: int,
+        diffs: T.List[Diff[T.List[str]]],
+        done: T.List[DiffOperation[LineRange]],
+    ) -> T.List[
         DiffOperation[LineRange]
     ]
     case(_, _, [], done) = done
@@ -138,7 +143,10 @@ def _spanned(mark: str, lines: str[]) -> (T.List[str]; str[]) =
         )
 
 
-def _parse_operation(op: T.Any, rest: str[]) -> (T.List[DiffOperation[LineRange]]; str[]):
+def _parse_operation(
+    op: T.Any,
+    rest: str[],
+) -> (T.List[DiffOperation[LineRange]]; str[]):
     """The operation that a header and the lines after it say, and the lines after those."""
     start, end, kind, start2, end2 = op.groups()
     left = (int(start), int(end or start))

@@ -33,13 +33,21 @@ from prelude.Data.Functor.Identity import Identity, runIdentity
 data _Focusing(unfocus: T.Any):
     """An action in the inner monad that gives a (result, part of the new state) pair."""
 
-    def __fmap__(self, func: T.Any) -> _Focusing = _Focusing(self.unfocus |> fmap$(def ((res, x)) => (res, func(x))))
+    def __fmap__(self, func: T.Any) -> _Focusing = _Focusing(
+        self.unfocus |> fmap$(def ((res, x)) => (res, func(x)))
+    )
 
     @staticmethod
     def __pure__(x: T.Any) -> _Focusing = _Focusing(pure((mempty, x)))
 
     def __ap__(self, other: _Focusing) -> _Focusing =
-        _Focusing(liftA2((def ((r1, func), (r2, x)) => (mappend(r1, r2), func(x))), self.unfocus, other.unfocus))
+        _Focusing(
+            liftA2(
+                (def ((r1, func), (r2, x)) => (mappend(r1, r2), func(x))),
+                self.unfocus,
+                other.unfocus,
+            )
+        )
 
 
 def _focus(l: Traversal, run: T.Any -> T.Any, s: T.Any) -> T.Any =
@@ -64,7 +72,11 @@ case def zoom:
     )
     case(l, m `isinstance` StateT) = StateT(s => _focus(l, runStateT$(m), s))
     case(l, m `isinstance` RWST) = RWST((r, s) => (
-        _focus(l, part => runRWST(m, r, part) |> fmap$(def ((x, new, w)) => ((x, w), new)), s)
+        _focus(
+            l,
+            part => runRWST(m, r, part) |> fmap$(def ((x, new, w)) => ((x, w), new)),
+            s,
+        )
         |> fmap$(def (((x, w), new)) => (x, new, w))
     ))
     case(l, m if m `defines` "__hoist__") = hoist(zoom$(l), m)

@@ -38,7 +38,9 @@ def tidyTails(kde: KDE) -> KDE =
     tidyTails :: KDE -> KDE
     -- without the ends that are too low to see
     """
-    kde._replace(kdeValues=kde.kdeValues[first : last + 1], kdePDF=kde.kdePDF[first : last + 1]) where:
+    kde._replace(
+        kdeValues=kde.kdeValues[first : last + 1], kdePDF=kde.kdePDF[first : last + 1]
+    ) where:
         tiny = (max(kde.kdePDF) - min(kde.kdePDF)) * 0.005
         shown = [i for i, x in enumerate(kde.kdePDF) if abs(x) > tiny] or [0]
         first, last = shown[0], shown[-1]
@@ -62,7 +64,9 @@ async def report(reports: Report[]) -> Criterion[Unit]:
 
 def _json(reports: Report[]) -> str =
     """The reports, in a form that can be anywhere on a page."""
-    _re.sub(r"[<>&+\u2028\u2029]", m => f"\\u{ord(m[0]):04x}", encode(tidy).decode()) where:
+    _re.sub(
+        r"[<>&+\u2028\u2029]", m => f"\\u{ord(m[0]):04x}", encode(tidy).decode()
+    ) where:
         tidy = [
             r._replace(reportKDEs=[tidyTails(kde) for kde in r.reportKDEs])
             for r in reports
@@ -114,7 +118,9 @@ def loadTemplate(directories: str[], name: str) -> IO[str] =
     """
     (
         readFile(name) if any(map(isPathSeparator, name))
-        else _first_file([_path.join(directory, name + ".tpl") for directory in directories], own)
+        else _first_file(
+            [_path.join(directory, name + ".tpl") for directory in directories], own
+        )
     ) where:
         own: IO[str] = (
             pure(templates[name])

@@ -51,7 +51,11 @@ def kruskalWallisTest(samples: T.Any[][]) -> Maybe[Test[Unit]] =
     kruskalWallisTest :: (Ord a, Unbox a) => [Vector a] -> Maybe (Test ())
     -- Nothing if any sample has fewer than five numbers
     """
-    Just(Test(mkPValue(complCumulative(chiSquared(len(samples) - 1), k)), k, ())) if enough else nothing where:
+    (
+        Just(Test(mkPValue(complCumulative(chiSquared(len(samples) - 1), k)), k, ()))
+        if enough
+        else nothing
+    ) where:
         enough = len(samples) > 1 and all(len(xs) > 4 for xs in samples)
         k = kruskalWallis(samples) if enough else 0.0
 

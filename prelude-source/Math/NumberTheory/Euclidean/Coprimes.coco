@@ -22,7 +22,8 @@ data Coprimes[A](unCoprimes: (A; int)[]):
 
     def __mappend__(self, other: Coprimes[A]) -> Coprimes[A]:
         def step(
-            state: ((A; int)[]; (A; int)[]), factor: (A; int)
+            state: ((A; int)[]; (A; int)[]),
+            factor: (A; int),
         ) -> ((A; int)[]; (A; int)[]):
             old, new = state
             left, found = _insert(*factor, old)
@@ -48,7 +49,10 @@ def _exactly(x: T.Any, y: T.Any) -> T.Any:
 
 
 def _split_pair(
-    x: T.Any, k: int, y: T.Any, n: int
+    x: T.Any,
+    k: int,
+    y: T.Any,
+    n: int,
 ) -> (T.Any; T.Any; (T.Any; int)[]):
     """x ** k * y ** n as what's left of x and y to the same powers, and coprime factors."""
     common = \gcd(x, y)
@@ -58,7 +62,8 @@ def _split_pair(
     found = x_found if _is_unit(common_left) else [(common_left, k + n), *x_found]
 
     def step(
-        state: (T.Any; (T.Any; int)[]), factor: (T.Any; int)
+        state: (T.Any; (T.Any; int)[]),
+        factor: (T.Any; int),
     ) -> (T.Any; (T.Any; int)[]):
         w, done = state
         z, m = factor
@@ -71,7 +76,9 @@ def _split_pair(
 
 
 def _insert(
-    x: T.Any, k: int, factors: (T.Any; int)[]
+    x: T.Any,
+    k: int,
+    factors: (T.Any; int)[],
 ) -> ((T.Any; int)[]; (T.Any; int)[]):
     """What's left of the factors when x ** k is multiplied with them, and the new ones."""
     if isZero(x):

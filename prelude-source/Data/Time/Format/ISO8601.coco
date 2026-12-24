@@ -240,7 +240,9 @@ def parseFormatExtension(fmt: FormatExtension -> Format[T.Any], s: str) -> T.Any
 
 def _calendar(year: Format, ext: FormatExtension) -> Format =
     _map(
-        ymd => fromGregorianValid(*ymd), toGregorian, _sequence(year, dash, _number("", 2), dash, _number("", 2))
+        ymd => fromGregorianValid(*ymd),
+        toGregorian,
+        _sequence(year, dash, _number("", 2), dash, _number("", 2)),
     ) where:
         dash = _if_extended(ext, "-")
 
@@ -255,7 +257,9 @@ def _ordinal(year: Format, ext: FormatExtension) -> Format =
 
 def _week_date(year: Format, ext: FormatExtension) -> Format =
     _map(
-        ywd => fromWeekDateValid(*ywd), toWeekDate, _sequence(year, dash + "W", _number("", 2), dash, _number("", 1))
+        ywd => fromWeekDateValid(*ywd),
+        toWeekDate,
+        _sequence(year, dash + "W", _number("", 2), dash, _number("", 1)),
     ) where:
         dash = _if_extended(ext, "-")
 
@@ -443,7 +447,10 @@ def timeOffsetFormat(ext: FormatExtension) -> Format[TimeZone] =
     )
 
 
-def timeAndOffsetFormat[A](fmt: Format[A], ext: FormatExtension) -> Format[(A; TimeZone)] =
+def timeAndOffsetFormat[A](
+    fmt: Format[A],
+    ext: FormatExtension,
+) -> Format[(A; TimeZone)] =
     """
     timeAndOffsetFormat :: Format t -> FormatExtension -> Format (t, TimeZone)
     """
@@ -552,7 +559,9 @@ def _join_time(days: int, hours: int, minutes: int, seconds: T.Any) -> NominalDi
     )
 
 
-def _days_and_time[A](months: int, days: int, hms: A) -> (CalendarDiffDays; A) = (CalendarDiffDays(months, days), hms)
+def _days_and_time[A](months: int, days: int, hms: A) -> (CalendarDiffDays; A) = (
+    CalendarDiffDays(months, days), hms
+)
 
 
 #: durationDaysFormat :: Format CalendarDiffDays
@@ -593,7 +602,9 @@ def alternativeDurationTimeFormat(ext: FormatExtension) -> Format[CalendarDiffTi
     -- Pyyyy-mm-ddThh:mm:ss[.ss], or PyyyymmddThhmmss[.ss]
     """
     _map(
-        parts => Just(CalendarDiffTime(parts[0].cdMonths, _join_time(parts[0].cdDays, *parts[1]))),
+        parts => Just(
+            CalendarDiffTime(parts[0].cdMonths, _join_time(parts[0].cdDays, *parts[1]))
+        ),
         d => _days_and_time(d.ctMonths, *_split_time(d.ctTime)),
         _sequence(alternativeDurationDaysFormat(ext), "T", hms_format),
     ) where:
@@ -611,7 +622,10 @@ def intervalFormat[A, B](start: Format[A], end: Format[B]) -> Format[(A; B)] =
     _sequence(start, "/", end)
 
 
-def recurringIntervalFormat[A, B](start: Format[A], end: Format[B]) -> Format[(int; A; B)] =
+def recurringIntervalFormat[A, B](
+    start: Format[A],
+    end: Format[B],
+) -> Format[(int; A; B)] =
     """
     recurringIntervalFormat :: Format a -> Format b -> Format (Int, a, b)
     -- Rn/x/y

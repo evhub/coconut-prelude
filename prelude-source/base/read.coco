@@ -119,7 +119,13 @@ case def readLitChar:
     case("\\" + esc if esc[:1].isdigit()) = _char_in_base(10, "0123456789", esc)
     case("\\x" + esc) = _char_in_base(16, "0123456789abcdefABCDEF", esc)
     case("\\o" + esc) = _char_in_base(8, "01234567", esc)
-    case("\\" + esc) = [(_ascii_codes[name], esc[len(name) :]) for name in _ascii_by_length if esc.startswith(name)][
+    case(
+        "\\" + esc,
+    ) = [
+        (_ascii_codes[name], esc[len(name) :])
+        for name in _ascii_by_length
+        if esc.startswith(name)
+    ][
         :1
     ]
     case(s) = [(s[0], s[1:])]
@@ -261,7 +267,11 @@ case def _read_items:
     partial parses (items so far, rest of the input), and done the complete
     ones. Tail-recursive, so long lists don't overflow the stack.
     """
-    type(close: str, states: (T.Tuple[T.Any, ...]; str)[], done: (T.List[T.Any]; str)[]) -> (T.List[T.Any]; str)[]
+    type(
+        close: str,
+        states: (T.Tuple[T.Any, ...]; str)[],
+        done: (T.List[T.Any]; str)[],
+    ) -> (T.List[T.Any]; str)[]
     case(_, [], done) = done
     case(close, states, done) = _read_items(
         close,
@@ -534,7 +544,9 @@ case def _convert_to:
             frozenset if origin is frozenset else ident
         )
     case(x `isinstance` dict, origin, args, _ if _is_kind(origin, _Mapping)) =
-        {_convert(k, key): _convert(v, value) for k, v in x.items()} |> (frozendict if origin is frozendict else ident) where:
+        {_convert(k, key): _convert(v, value) for k, v in x.items()} |> (
+            frozendict if origin is frozendict else ident
+        ) where:
             key, value = args or (None, None)
     case(x, origin, args, _ if x `hasattr` "_fields" and _is_kind(type(x), origin)) =
         type(x)(

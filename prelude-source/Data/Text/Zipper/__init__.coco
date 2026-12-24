@@ -93,7 +93,11 @@ def _at(row: int, column: int, lines: T.List[str], tz: TextZipper) -> TextZipper
 
 def moveCursor(position: (int; int), tz: TextZipper) -> TextZipper =
     """moveCursor :: Monoid a => (Int, Int) -> TextZipper a -> TextZipper a -- if there is such a place"""
-    _at(row, column, lines, tz) if 0 <= row < len(lines) and 0 <= column <= len(lines[row]) else tz where:
+    (
+        _at(row, column, lines, tz)
+        if 0 <= row < len(lines) and 0 <= column <= len(lines[row])
+        else tz
+    ) where:
         row, column = position
         lines = getText(tz)
 

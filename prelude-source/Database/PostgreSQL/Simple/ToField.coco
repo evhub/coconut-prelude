@@ -74,7 +74,11 @@ case def toField:
             ]
         )
     case(QualifiedIdentifier(_, name)) = EscapeIdentifier(name.encode())
-    case(In(xs)) = Many([Plain(b"("), *_with_commas([toField(y) for y in xs]), Plain(b")")]) if xs else (
+    case(
+        In(xs),
+    ) = Many(
+        [Plain(b"("), *_with_commas([toField(y) for y in xs]), Plain(b")")]
+    ) if xs else (
         Plain(b"(null)")
     )
     case(PGArray(xs)) = _array(xs)

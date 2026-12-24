@@ -125,7 +125,9 @@ def _with_threads(opts: ShakeOptions) -> IO[ShakeOptions] =
 def _open_database(opts: ShakeOptions, rules: SRules) -> IO[Database] =
     openStorage(opts.shakeFiles, None if opts.shakeVersionIgnore else opts.shakeVersion, list(kinds)) `bind` (
         storage => (
-            opts.shakeOutput(Info(), storage.note) if storage.note and opts.shakeVerbosity >= Info() else \pure(())
+            opts.shakeOutput(Info(), storage.note)
+            if storage.note and opts.shakeVerbosity >= Info()
+            else \pure(())
         ) `seqM` _load(
             {tp: storage.kinds.index(kind) for kind, (tp, _) in kinds.items()},
             {storage.kinds.index(kind): binary for kind, (_, binary) in kinds.items()},
@@ -476,7 +478,10 @@ def _watch(patterns: str[]) -> IO[str -> IO[Unit]] =
     )
 
 
-def _file_changes(before: T.Dict[str, int], now: T.Dict[str, int]) -> (str; Maybe[str])$[] =
+def _file_changes(
+    before: T.Dict[str, int],
+    now: T.Dict[str, int],
+) -> (str; Maybe[str])$[] =
     (
         [("Created", Just(path)) for path in now if path not in before]
         :: [("Deleted", Just(path)) for path in before if path not in now]
@@ -608,7 +613,10 @@ def shakeRunAfter(opts: ShakeOptions, after: T.List[IO[T.Any]]) -> IO[Unit] =
     ) if after else \pure(())
 
 
-def getTargets(opts: ShakeOptions, rules: Rules[T.Any]) -> IO[T.List[(str; Maybe[str])]] =
+def getTargets(
+    opts: ShakeOptions,
+    rules: Rules[T.Any],
+) -> IO[T.List[(str; Maybe[str])]] =
     """
     getTargets :: ShakeOptions -> Rules () -> IO [(String, Maybe String)]
     -- the names and patterns of rules, with what withTargetDocs said about them

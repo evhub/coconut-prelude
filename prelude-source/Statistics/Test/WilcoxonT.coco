@@ -82,7 +82,9 @@ case def _tails:
 
 
 def wilcoxonMatchedPairSignificant(
-    test: PositionTest, p: PValue[float], ranks: (int; float; float)
+    test: PositionTest,
+    p: PValue[float],
+    ranks: (int; float; float),
 ) -> Maybe[TestResult] =
     """
     wilcoxonMatchedPairSignificant :: PositionTest -> PValue Double -> (Int, Double, Double) -> Maybe TestResult
@@ -100,7 +102,9 @@ def wilcoxonMatchedPairTest(test: PositionTest, xys: (T.Any; T.Any)[]) -> Test[U
     """
     wilcoxonMatchedPairTest :: (Ord a, Num a, Unbox a) => PositionTest -> Vector (a, a) -> Test ()
     """
-    Test(mkPValue(min(1.0, tails * pValue(wilcoxonMatchedPairSignificance(n, t)))), t, ()) where:
+    Test(
+        mkPValue(min(1.0, tails * pValue(wilcoxonMatchedPairSignificance(n, t)))), t, ()
+    ) where:
         n, plus, minus = wilcoxonMatchedPairSignedRank(xys)
         t, tails = _tails(test, plus, minus)
 

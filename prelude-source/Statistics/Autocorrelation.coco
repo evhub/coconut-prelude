@@ -15,7 +15,9 @@ def autocovariance(xs: float[]) -> Vector[float] =
     autocovariance :: (Vector v Double, Vector v Int) => v Double -> v Double
     -- with itself 0, 1, ... steps later
     """
-    tuple(_total(map((*), centered, centered[k:])) / len(xs) for k in range(len(xs) - 1)) where:
+    tuple(
+        _total(map((*), centered, centered[k:])) / len(xs) for k in range(len(xs) - 1)
+    ) where:
         m = mean(xs)
         centered = [x - m for x in xs]
 

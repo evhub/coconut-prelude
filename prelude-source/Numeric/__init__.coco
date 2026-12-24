@@ -298,7 +298,12 @@ def fromRat(x: _Fraction) -> float =
 # Reading numbers:
 
 
-def readInt(base: int, is_digit: str -> bool, digit_value: str -> int, s: str) -> (int; str)[]:
+def readInt(
+    base: int,
+    is_digit: str -> bool,
+    digit_value: str -> int,
+    s: str,
+) -> (int; str)[]:
     """
     readInt :: Num a => a -> (Char -> Bool) -> (Char -> Int) -> ReadS a
     """

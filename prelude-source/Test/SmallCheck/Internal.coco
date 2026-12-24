@@ -273,7 +273,9 @@ type _Tested = T.Any -> _PropertySeries
 
 
 def _closest(s: Series, tested: _Tested) -> Series =
-    s `bind` (x => tested(x).closest |> fmap$(def ((prop, args)) => (prop, [show(x), *args])))
+    s `bind` (
+        x => tested(x).closest |> fmap$(def ((prop, args)) => (prop, [show(x), *args]))
+    )
 
 
 case def _quantified:
@@ -298,7 +300,9 @@ case def _quantified:
     ) where:
         closest = _closest(s, tested)
         search = _at_most(2, closest `bind` (
-            def ((prop, args)) => once(prop.run(env).examples) |> fmap$(because => (args, because))
+            def ((prop, args)) => once(prop.run(env).examples) |> fmap$(
+                because => (args, because)
+            )
         ))
 
 
@@ -350,7 +354,9 @@ def monadic(m: T.Any) -> Property =
     monadic :: Testable m a => m a -> Property m
     -- the property that an action gives
     """
-    _always(env => found(env) `bind` .examples, env => found(env) `bind` .counterExamples) where:
+    _always(
+        env => found(env) `bind` .examples, env => found(env) `bind` .counterExamples
+    ) where:
         found = def (env: _Env) => Series.__lift__(m) |> fmap$(x => forAll(x).run(env))
 
 
@@ -391,8 +397,16 @@ def implies(cond: T.Any, prop: T.Any) -> Property =
     --  (xs != []) ==> (() => min(xs) in xs)
     """
     _always(
-        env => ifte(against(env), found => env.tested(BadTest()) |> fmap$(_ => Vacuously(found)), then.run(env).examples),
-        env => ifte(against(env), _ => env.tested(BadTest()) `bind` (_ => _nothing_found), then.run(env).counterExamples),
+        env => ifte(
+            against(env),
+            found => env.tested(BadTest()) |> fmap$(_ => Vacuously(found)),
+            then.run(env).examples,
+        ),
+        env => ifte(
+            against(env),
+            _ => env.tested(BadTest()) `bind` (_ => _nothing_found),
+            then.run(env).counterExamples,
+        ),
     ) where:
         then = forAll(prop)
         against = def (env: _Env) => once(
@@ -422,7 +436,9 @@ def _at_depth(func: Depth -> Depth, found: _PropertySeries) -> _PropertySeries =
     _PropertySeries(
         localDepth(func, found.examples),
         localDepth(func, found.counterExamples),
-        localDepth(func, found.closest) |> fmap$(def ((prop, args)) => (changeDepth(func, prop), args)),
+        localDepth(func, found.closest) |> fmap$(
+            def ((prop, args)) => (changeDepth(func, prop), args)
+        ),
     )
 
 
@@ -432,7 +448,9 @@ case def changeDepth1:
     -- a function, with only its first parameter's values up to another depth
     """
     type(func: Depth -> Depth, prop: (...) -> T.Any) -> Property
-    case(func, prop) = over(localDepth(func, series(tp)), x => _of_function(prop, rest, (x,))) where:
+    case(func, prop) = over(
+        localDepth(func, series(tp)), x => _of_function(prop, rest, (x,))
+    ) where:
         [tp] + rest = _param_types(prop)
 
 

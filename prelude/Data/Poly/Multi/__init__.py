@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc08d65c6
+# __coconut_hash__ = 0x39f6e8e1
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Data/Poly/Multi/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -62,7 +62,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -184,7 +184,6 @@ class Terms(Arithmetic):  #61 (line in Coconut source)
         else:  #72 (line in Coconut source)
             @_coconut_match_params('1 _coconut_match_arg_0')  #72 (line in Coconut source)
             def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #72 (line in Coconut source)
-                _coconut_match_check_0 = False  #72 (line in Coconut source)
                 if TYPE_CHECKING:  #72 (line in Coconut source)
                     _coconut_match_set_name_powers = _coconut_sentinel  #72 (line in Coconut source)
                     _coconut_match_set_name_c = _coconut_sentinel  #72 (line in Coconut source)
@@ -194,20 +193,19 @@ class Terms(Arithmetic):  #61 (line in Coconut source)
                 if _coconut_match_first_arg is not _coconut_sentinel:  #72 (line in Coconut source)
                     _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #72 (line in Coconut source)
                 _coconut_match_args_len = _coconut.len(_coconut_match_args)  #72 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #72 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[0]  #72 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #72 (line in Coconut source)
-                        _coconut_match_set_name_powers = _coconut_match_temp_0[0]  #72 (line in Coconut source)
-                        _coconut_match_set_name_c = _coconut_match_temp_0[1]  #72 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #72 (line in Coconut source)
-                            _coconut_match_check_0 = True  #72 (line in Coconut source)
-                if _coconut_match_check_0:  #72 (line in Coconut source)
-                    powers = _coconut_match_set_name_powers  #72 (line in Coconut source)
-                    c = _coconut_match_set_name_c  #72 (line in Coconut source)
-                if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #72 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((powers, c)) => (_trimmed(powers), c)),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #72 (line in Coconut source)
-                if _coconut_match_check_0 is False:  #72 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('(def ((powers, c)) => (_trimmed(powers), c)),', _coconut_match_args, _coconut_match_kwargs)  #72 (line in Coconut source)
+                if not (_coconut_match_args_len == 1):  #72 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((powers, c))', _coconut_match_args, _coconut_match_kwargs)  #72 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #72 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #72 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((powers, c))', _coconut_match_args, _coconut_match_kwargs)  #72 (line in Coconut source)
+                _coconut_match_set_name_powers = _coconut_match_temp_0[0]  #72 (line in Coconut source)
+                _coconut_match_set_name_c = _coconut_match_temp_0[1]  #72 (line in Coconut source)
+                if _coconut_match_kwargs:  #72 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((powers, c))', _coconut_match_args, _coconut_match_kwargs)  #72 (line in Coconut source)
+                powers = _coconut_match_set_name_powers  #72 (line in Coconut source)
+                c = _coconut_match_set_name_c  #72 (line in Coconut source)
+                if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #72 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((powers, c))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #72 (line in Coconut source)
                 return (_trimmed(powers), c)  #73 (line in Coconut source)
 
         summed: _Terms = mapreduce(  #72 (line in Coconut source)
@@ -338,19 +336,19 @@ if TYPE_CHECKING:  #156 (line in Coconut source)
 
 else:  #156 (line in Coconut source)
     @_coconut_tco  #156 (line in Coconut source)
-    @_coconut_match_params('0 x, n', {"x": 'T.Any', "n": 'int', "return": 'T.Any'})  #157 (line in Coconut source)
+    @_coconut_match_params('0 x, n', {"x": 'T.Any', "n": 'int', "return": 'T.Any'})  #156 (line in Coconut source)
     def _raised(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #156 (line in Coconut source)
         """A number to a power, exactly, or anything else in a semiring to one."""  #156 (line in Coconut source)
         def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #156 (line in Coconut source)
             return (_coconut_match_args, _coconut_match_kwargs,)  #156 (line in Coconut source)
         while True:  #156 (line in Coconut source)
 
-            _coconut_match_check_1 = False  # type: _coconut.bool  #156 (line in Coconut source)
+            _coconut_match_check_0 = False  # type: _coconut.bool  #156 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #156 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #156 (line in Coconut source)
             _coconut_match_kwargs_store = _coconut_match_kwargs  #156 (line in Coconut source)
-            if not _coconut_match_check_1:  #159 (line in Coconut source)
+            if not _coconut_match_check_0:  #159 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #159 (line in Coconut source)
                 if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("n" in _coconut_match_kwargs)):  #159 (line in Coconut source)
                     _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #159 (line in Coconut source)
@@ -358,8 +356,8 @@ else:  #156 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_1  #159 (line in Coconut source)
                     _coconut_match_set_name_n = _coconut_match_temp_2  #159 (line in Coconut source)
                     if not _coconut_match_kwargs:  #159 (line in Coconut source)
-                        _coconut_match_check_1 = True  #159 (line in Coconut source)
-                if _coconut_match_check_1:  #159 (line in Coconut source)
+                        _coconut_match_check_0 = True  #159 (line in Coconut source)
+                if _coconut_match_check_0:  #159 (line in Coconut source)
                     x = _coconut_match_set_name_x  #159 (line in Coconut source)
                     n = _coconut_match_set_name_n  #159 (line in Coconut source)
                     if n < 0:  #159 (line in Coconut source)
@@ -377,9 +375,9 @@ else:  #156 (line in Coconut source)
                                 over(1, x) if (isinstance)(x, int) else exactly((asTypeOf)(one, x), x), -n)  #160 (line in Coconut source)
 
                     else:  #159 (line in Coconut source)
-                        _coconut_match_check_1 = False  #159 (line in Coconut source)
+                        _coconut_match_check_0 = False  #159 (line in Coconut source)
 
-            if not _coconut_match_check_1:  #162 (line in Coconut source)
+            if not _coconut_match_check_0:  #162 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store  #162 (line in Coconut source)
                 if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("n" in _coconut_match_kwargs)):  #162 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #162 (line in Coconut source)
@@ -387,8 +385,8 @@ else:  #156 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_3  #162 (line in Coconut source)
                     _coconut_match_set_name_n = _coconut_match_temp_4  #162 (line in Coconut source)
                     if not _coconut_match_kwargs:  #162 (line in Coconut source)
-                        _coconut_match_check_1 = True  #162 (line in Coconut source)
-                if _coconut_match_check_1:  #162 (line in Coconut source)
+                        _coconut_match_check_0 = True  #162 (line in Coconut source)
+                if _coconut_match_check_0:  #162 (line in Coconut source)
                     x = _coconut_match_set_name_x  #162 (line in Coconut source)
                     n = _coconut_match_set_name_n  #162 (line in Coconut source)
 
@@ -398,8 +396,8 @@ else:  #156 (line in Coconut source)
 
 
 
-            if _coconut_match_check_1 is False:  #156 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def _raised:', _coconut_match_args, _coconut_match_kwargs)  #156 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #156 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def _raised', _coconut_match_args, _coconut_match_kwargs)  #156 (line in Coconut source)
             return None  #156 (line in Coconut source)
 
     _coconut_recursive_func_0 = _raised  #156 (line in Coconut source)
@@ -597,64 +595,66 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_common_divisor)  #251 (line in
 def _split(p: Terms) -> Powers:  #257 (line in Coconut source)
     """By the power of X, what it's multiplied by, whose X is p's Y."""  #258 (line in Coconut source)
     if TYPE_CHECKING:  #259 (line in Coconut source)
-        _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((first, p._made(((powers[1:], c) for powers, c in terms)))) for [first, terms] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #263 (line in Coconut source)
+        _coconut_lambda_1 = (  #265 (line in Coconut source)
+                lambda _coconut_lambda_arg_0: ([((  #264 (line in Coconut source)
+                    first, p._made(((powers[1:], c) for powers, c in terms)))) for  #265 (line in Coconut source)
+                [first, terms] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #264 (line in Coconut source)
     else:  #259 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #259 (line in Coconut source)
         def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #259 (line in Coconut source)
-            _coconut_match_check_2 = False  #259 (line in Coconut source)
             if TYPE_CHECKING:  #259 (line in Coconut source)
                 _coconut_match_set_name_first = _coconut_sentinel  #259 (line in Coconut source)
                 _coconut_match_set_name_terms = _coconut_sentinel  #259 (line in Coconut source)
                 first = _coconut_sentinel  #259 (line in Coconut source)
                 terms = _coconut_sentinel  #259 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #263 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #265 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #259 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #259 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[0]  #259 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2):  #259 (line in Coconut source)
-                    _coconut_match_set_name_first = _coconut_match_temp_5[0]  #259 (line in Coconut source)
-                    _coconut_match_set_name_terms = _coconut_match_temp_5[1]  #259 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #259 (line in Coconut source)
-                        _coconut_match_check_2 = True  #259 (line in Coconut source)
-            if _coconut_match_check_2:  #259 (line in Coconut source)
-                first = _coconut_match_set_name_first  #259 (line in Coconut source)
-                terms = _coconut_match_set_name_terms  #259 (line in Coconut source)
-            if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #259 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'|> map$(def ((first, terms)) => (first, p._made((powers[1:], c) for powers, c in terms)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #259 (line in Coconut source)
-            if _coconut_match_check_2 is False:  #259 (line in Coconut source)
-                raise _coconut_FunctionMatchError('|> map$(def ((first, terms)) => (first, p._made((powers[1:], c) for powers, c in terms)))', _coconut_match_args, _coconut_match_kwargs)  #259 (line in Coconut source)
-            return (first, p._made(((powers[1:], c) for powers, c in terms)))  #263 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #259 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((first, terms))', _coconut_match_args, _coconut_match_kwargs)  #259 (line in Coconut source)
+            _coconut_match_temp_5 = _coconut_match_args[0]  #259 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2)):  #259 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((first, terms))', _coconut_match_args, _coconut_match_kwargs)  #259 (line in Coconut source)
+            _coconut_match_set_name_first = _coconut_match_temp_5[0]  #259 (line in Coconut source)
+            _coconut_match_set_name_terms = _coconut_match_temp_5[1]  #259 (line in Coconut source)
+            if _coconut_match_kwargs:  #259 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((first, terms))', _coconut_match_args, _coconut_match_kwargs)  #259 (line in Coconut source)
+            first = _coconut_match_set_name_first  #259 (line in Coconut source)
+            terms = _coconut_match_set_name_terms  #259 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #259 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((first, terms))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #259 (line in Coconut source)
+            return (first, p._made(((powers[1:], c) for powers, c in terms)))  #265 (line in Coconut source)
 
     if TYPE_CHECKING:  #259 (line in Coconut source)
         _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([(powers[0] if powers else 0) for  #261 (line in Coconut source)
-            [powers, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #263 (line in Coconut source)
+                    [powers, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #265 (line in Coconut source)
     else:  #259 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #259 (line in Coconut source)
         def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #259 (line in Coconut source)
-            _coconut_match_check_3 = False  #259 (line in Coconut source)
             if TYPE_CHECKING:  #259 (line in Coconut source)
                 _coconut_match_set_name_powers = _coconut_sentinel  #259 (line in Coconut source)
                 powers = _coconut_sentinel  #259 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #261 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #259 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #259 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0]  #259 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 2):  #259 (line in Coconut source)
-                    _coconut_match_set_name_powers = _coconut_match_temp_6[0]  #259 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #259 (line in Coconut source)
-                        _coconut_match_check_3 = True  #259 (line in Coconut source)
-            if _coconut_match_check_3:  #259 (line in Coconut source)
-                powers = _coconut_match_set_name_powers  #259 (line in Coconut source)
-            if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #259 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'|> collectby$(def ((powers, _)) => powers[0] if powers else 0)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #259 (line in Coconut source)
-            if _coconut_match_check_3 is False:  #259 (line in Coconut source)
-                raise _coconut_FunctionMatchError('|> collectby$(def ((powers, _)) => powers[0] if powers else 0)', _coconut_match_args, _coconut_match_kwargs)  #259 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #259 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((powers, _))', _coconut_match_args, _coconut_match_kwargs)  #259 (line in Coconut source)
+            _coconut_match_temp_6 = _coconut_match_args[0]  #259 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 2)):  #259 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((powers, _))', _coconut_match_args, _coconut_match_kwargs)  #259 (line in Coconut source)
+            _coconut_match_set_name_powers = _coconut_match_temp_6[0]  #259 (line in Coconut source)
+            if _coconut_match_kwargs:  #259 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((powers, _))', _coconut_match_args, _coconut_match_kwargs)  #259 (line in Coconut source)
+            powers = _coconut_match_set_name_powers  #259 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #259 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((powers, _))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #259 (line in Coconut source)
             return powers[0] if powers else 0  #261 (line in Coconut source)
 
-    return ((dict)(  #264 (line in Coconut source)
-        (map)(((lambda _coconut_lambda_arg_0: ([((first, p._made(((powers[1:], c) for powers, c in terms)))) for [first, terms] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1),  #263 (line in Coconut source)
+    return ((dict)(  #268 (line in Coconut source)
+        (map)(  #263 (line in Coconut source)
+            ((lambda _coconut_lambda_arg_0: ([((  #264 (line in Coconut source)
+                first, p._made(((powers[1:], c) for powers, c in terms)))) for  #265 (line in Coconut source)
+            [first, terms] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1),  #264 (line in Coconut source)
         ((collectby)(((lambda _coconut_lambda_arg_0: ([(powers[0] if powers else 0) for [powers, _coconut_wildcard] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2),  #261 (line in Coconut source)
         p.terms.items()))  #260 (line in Coconut source)
         .items())))  #262 (line in Coconut source)
@@ -663,190 +663,190 @@ def _split(p: Terms) -> Powers:  #257 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split)  #257 (line in Coconut source)
 
 
-@_coconut_tco  #268 (line in Coconut source)
-def _joined(parts: Powers) -> MultiPoly[T.Any]:  #268 (line in Coconut source)
-    return _coconut_tail_call_of(MultiPoly._made)(  #269 (line in Coconut source)
-        (((first, *powers), c)  #270 (line in Coconut source)
-        for first, part in parts.items()  #271 (line in Coconut source)
-        for powers, c in part.terms.items()))  #272 (line in Coconut source)
+@_coconut_tco  #272 (line in Coconut source)
+def _joined(parts: Powers) -> MultiPoly[T.Any]:  #272 (line in Coconut source)
+    return _coconut_tail_call_of(MultiPoly._made)(  #273 (line in Coconut source)
+        (((first, *powers), c)  #274 (line in Coconut source)
+        for first, part in parts.items()  #275 (line in Coconut source)
+        for powers, c in part.terms.items()))  #276 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #268 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #272 (line in Coconut source)
 
 
-@_coconut_tco  #276 (line in Coconut source)
-def segregate(p: MultiPoly[T.Any]) -> T.Mapping[int, MultiPoly[T.Any]]:  #276 (line in Coconut source)
+@_coconut_tco  #280 (line in Coconut source)
+def segregate(p: MultiPoly[T.Any]) -> T.Mapping[int, MultiPoly[T.Any]]:  #280 (line in Coconut source)
     """
     segregate :: MultiPoly v (1 + m) a -> VPoly (MultiPoly v m a)
     -- as a polynomial in X alone: a mapping from the powers of X to polynomials in the other
     --  variables, whose X is p's Y, and so on
-    """  #281 (line in Coconut source)
-    return _coconut_tail_call_of(frozendict)(_split(p))  #282 (line in Coconut source)
+    """  #285 (line in Coconut source)
+    return _coconut_tail_call_of(frozendict)(_split(p))  #286 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(segregate)  #276 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(segregate)  #280 (line in Coconut source)
 
 
-@_coconut_tco  #285 (line in Coconut source)
-def unsegregate(parts: T.Mapping[int, MultiPoly[T.Any]]) -> MultiPoly[T.Any]:  #285 (line in Coconut source)
+@_coconut_tco  #289 (line in Coconut source)
+def unsegregate(parts: T.Mapping[int, MultiPoly[T.Any]]) -> MultiPoly[T.Any]:  #289 (line in Coconut source)
     """
     unsegregate :: VPoly (MultiPoly v m a) -> MultiPoly v (1 + m) a
-    """  #288 (line in Coconut source)
-    return _coconut_tail_call_of(_joined)(parts)  #289 (line in Coconut source)
+    """  #292 (line in Coconut source)
+    return _coconut_tail_call_of(_joined)(parts)  #293 (line in Coconut source)
 
 
 # Making polynomials:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsegregate)  #285 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsegregate)  #289 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #295 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #299 (line in Coconut source)
 
-@_coconut_tco  #295 (line in Coconut source)
-def toMultiPoly(terms: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut.typing.Iterable[int], _coconut_typevar_A_3])]) -> MultiPoly[_coconut_typevar_A_3]:  #295 (line in Coconut source)
+@_coconut_tco  #303 (line in Coconut source)
+def toMultiPoly(terms: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut.typing.Iterable[int], _coconut_typevar_A_3])]) -> MultiPoly[_coconut_typevar_A_3]:  #299 (line in Coconut source)
     """
     toMultiPoly :: (Eq a, Num a) => v (Vector n Word, a) -> MultiPoly v n a
     -- from lists of powers and their coefficients, which are added if a list is there twice
-    """  #299 (line in Coconut source)
-    return _coconut_tail_call_of(MultiPoly._made)(terms)  #300 (line in Coconut source)
+    """  #303 (line in Coconut source)
+    return _coconut_tail_call_of(MultiPoly._made)(terms)  #304 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMultiPoly)  #295 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMultiPoly)  #299 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #303 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #307 (line in Coconut source)
 
-@_coconut_tco  #303 (line in Coconut source)
-def unMultiPoly(p: MultiPoly[_coconut_typevar_A_4]) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Tuple[int, ...], _coconut_typevar_A_4])]:  #303 (line in Coconut source)
+@_coconut_tco  #311 (line in Coconut source)
+def unMultiPoly(p: MultiPoly[_coconut_typevar_A_4]) -> _coconut.typing.Sequence[(_coconut.typing.Tuple[T.Tuple[int, ...], _coconut_typevar_A_4])]:  #307 (line in Coconut source)
     """
     unMultiPoly :: MultiPoly v n a -> v (Vector n Word, a)
     -- in the order of the powers
-    """  #307 (line in Coconut source)
-    return _coconut_tail_call_of(T.cast(T.Any, p)._sorted)()  #308 (line in Coconut source)
+    """  #311 (line in Coconut source)
+    return _coconut_tail_call_of(T.cast(T.Any, p)._sorted)()  #312 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unMultiPoly)  #303 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unMultiPoly)  #307 (line in Coconut source)
 
 
-@_coconut_tco  #311 (line in Coconut source)
-def variable(i: int) -> MultiPoly[T.Any]:  #311 (line in Coconut source)
+@_coconut_tco  #315 (line in Coconut source)
+def variable(i: int) -> MultiPoly[T.Any]:  #315 (line in Coconut source)
     """
     -- the variable with this number, from 0 for X (which Haskell only has names for up to Z)
-    """  #314 (line in Coconut source)
-    return _coconut_tail_call_of(MultiPoly)(_coconut_frozendict({tuple(_one_at(i)): 1}))  #315 (line in Coconut source)
+    """  #318 (line in Coconut source)
+    return _coconut_tail_call_of(MultiPoly)(_coconut_frozendict({tuple(_one_at(i)): 1}))  #319 (line in Coconut source)
 
 
 #: X, Y, Z :: (Eq a, Num a) => MultiPoly v n a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(variable)  #311 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(variable)  #315 (line in Coconut source)
 
 
-X: MultiPoly[T.Any] = variable(0)  #319 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #319 (line in Coconut source)
-Y: MultiPoly[T.Any] = variable(1)  #320 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #320 (line in Coconut source)
-Z: MultiPoly[T.Any] = variable(2)  #321 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #321 (line in Coconut source)
+X: MultiPoly[T.Any] = variable(0)  #323 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #323 (line in Coconut source)
+Y: MultiPoly[T.Any] = variable(1)  #324 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #324 (line in Coconut source)
+Z: MultiPoly[T.Any] = variable(2)  #325 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #325 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #324 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #328 (line in Coconut source)
 
-@_coconut_tco  #324 (line in Coconut source)
-def monomial(powers: _coconut.typing.Sequence[int], c: _coconut_typevar_A_5) -> MultiPoly[_coconut_typevar_A_5]:  #324 (line in Coconut source)
+@_coconut_tco  #331 (line in Coconut source)
+def monomial(powers: _coconut.typing.Sequence[int], c: _coconut_typevar_A_5) -> MultiPoly[_coconut_typevar_A_5]:  #328 (line in Coconut source)
     """
     monomial :: (Eq a, Num a) => Vector n Word -> a -> MultiPoly v n a
-    """  #327 (line in Coconut source)
-    return _coconut_tail_call_of(toMultiPoly)([(powers, c),])  #328 (line in Coconut source)
+    """  #331 (line in Coconut source)
+    return _coconut_tail_call_of(toMultiPoly)([(powers, c),])  #332 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(monomial)  #324 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(monomial)  #328 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #331 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #335 (line in Coconut source)
 
-def scale(powers: _coconut.typing.Sequence[int], c: _coconut_typevar_A_6, p: MultiPoly[_coconut_typevar_A_6]) -> MultiPoly[_coconut_typevar_A_6]:  #331 (line in Coconut source)
+def scale(powers: _coconut.typing.Sequence[int], c: _coconut_typevar_A_6, p: MultiPoly[_coconut_typevar_A_6]) -> MultiPoly[_coconut_typevar_A_6]:  #335 (line in Coconut source)
     """
     scale :: (Eq a, Num a) => Vector n Word -> a -> MultiPoly v n a -> MultiPoly v n a
     -- p * monomial(powers, c)
-    """  #335 (line in Coconut source)
-    return p * monomial(powers, c)  #336 (line in Coconut source)
+    """  #339 (line in Coconut source)
+    return p * monomial(powers, c)  #340 (line in Coconut source)
 
 
 # Using them:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scale)  #331 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scale)  #335 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #342 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #346 (line in Coconut source)
 
-@_coconut_tco  #342 (line in Coconut source)
-def eval(p: MultiPoly[_coconut_typevar_A_7], values: _coconut.typing.Sequence[_coconut_typevar_A_7]) -> _coconut_typevar_A_7:  #342 (line in Coconut source)
+@_coconut_tco  #350 (line in Coconut source)
+def eval(p: MultiPoly[_coconut_typevar_A_7], values: _coconut.typing.Sequence[_coconut_typevar_A_7]) -> _coconut_typevar_A_7:  #346 (line in Coconut source)
     """
     eval :: Num a => MultiPoly v n a -> Vector n a -> a
     -- with a value for each variable
-    """  #346 (line in Coconut source)
-    return _coconut_tail_call_of(p._at)(values)  #347 (line in Coconut source)
+    """  #350 (line in Coconut source)
+    return _coconut_tail_call_of(p._at)(values)  #351 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(eval)  #342 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(eval)  #346 (line in Coconut source)
 
 
-@_coconut_tco  #350 (line in Coconut source)
-def subst(p: MultiPoly[T.Any], values: _coconut.typing.Sequence[T.Any]) -> T.Any:  #350 (line in Coconut source)
+@_coconut_tco  #354 (line in Coconut source)
+def subst(p: MultiPoly[T.Any], values: _coconut.typing.Sequence[T.Any]) -> T.Any:  #354 (line in Coconut source)
     """
     subst :: (Eq a, Num a) => MultiPoly v n a -> Vector n (MultiPoly w m a) -> MultiPoly w m a
     -- p with other polynomials (of any kind) in the place of its variables
-    """  #354 (line in Coconut source)
-    return _coconut_tail_call_of(p._with_each)(values)  #355 (line in Coconut source)
+    """  #358 (line in Coconut source)
+    return _coconut_tail_call_of(p._with_each)(values)  #359 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(subst)  #350 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(subst)  #354 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #358 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #362 (line in Coconut source)
 
-@_coconut_tco  #358 (line in Coconut source)
-def deriv(i: int, p: MultiPoly[_coconut_typevar_A_8]) -> MultiPoly[_coconut_typevar_A_8]:  #358 (line in Coconut source)
+@_coconut_tco  #366 (line in Coconut source)
+def deriv(i: int, p: MultiPoly[_coconut_typevar_A_8]) -> MultiPoly[_coconut_typevar_A_8]:  #362 (line in Coconut source)
     """
     deriv :: (Eq a, Num a) => Finite n -> MultiPoly v n a -> MultiPoly v n a
     -- with respect to the variable with this number
-    """  #362 (line in Coconut source)
-    return _coconut_tail_call_of(p._derived)(i)  #363 (line in Coconut source)
+    """  #366 (line in Coconut source)
+    return _coconut_tail_call_of(p._derived)(i)  #367 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deriv)  #358 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deriv)  #362 (line in Coconut source)
 
 
-@_coconut_tco  #366 (line in Coconut source)
-def integral(i: int, p: MultiPoly[T.Any]) -> MultiPoly[T.Any]:  #366 (line in Coconut source)
+@_coconut_tco  #370 (line in Coconut source)
+def integral(i: int, p: MultiPoly[T.Any]) -> MultiPoly[T.Any]:  #370 (line in Coconut source)
     """
     integral :: (Fractional a) => Finite n -> MultiPoly v n a -> MultiPoly v n a
     -- with respect to the variable with this number. (Of ints, it has Fractions.)
-    """  #370 (line in Coconut source)
-    return _coconut_tail_call_of(toMultiPoly)(  #371 (line in Coconut source)
-        ((_summed(powers, _one_at(i)), over(c, _power_of(i, powers) + 1))  #372 (line in Coconut source)
-        for powers, c in p.terms.items()))  #373 (line in Coconut source)
+    """  #374 (line in Coconut source)
+    return _coconut_tail_call_of(toMultiPoly)(  #375 (line in Coconut source)
+        ((_summed(powers, _one_at(i)), over(c, _power_of(i, powers) + 1))  #376 (line in Coconut source)
+        for powers, c in p.terms.items()))  #377 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(integral)  #366 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(integral)  #370 (line in Coconut source)
 
 
-__all__ = [  #377 (line in Coconut source)
-    "X",  #378 (line in Coconut source)
-    "Y",  #379 (line in Coconut source)
-    "Z",  #380 (line in Coconut source)
-    "VMultiPoly",  #381 (line in Coconut source)
-    "UMultiPoly",  #382 (line in Coconut source)
-    "MultiPoly",  #383 (line in Coconut source)
-    "segregate",  #384 (line in Coconut source)
-    "unsegregate",  #385 (line in Coconut source)
-    "toMultiPoly",  #386 (line in Coconut source)
-    "unMultiPoly",  #387 (line in Coconut source)
-    "variable",  #388 (line in Coconut source)
-    "monomial",  #389 (line in Coconut source)
-    "scale",  #390 (line in Coconut source)
-    "eval",  #391 (line in Coconut source)
-    "subst",  #392 (line in Coconut source)
-    "deriv",  #393 (line in Coconut source)
-    "integral"]  #394 (line in Coconut source)
+__all__ = [  #381 (line in Coconut source)
+    "X",  #382 (line in Coconut source)
+    "Y",  #383 (line in Coconut source)
+    "Z",  #384 (line in Coconut source)
+    "VMultiPoly",  #385 (line in Coconut source)
+    "UMultiPoly",  #386 (line in Coconut source)
+    "MultiPoly",  #387 (line in Coconut source)
+    "segregate",  #388 (line in Coconut source)
+    "unsegregate",  #389 (line in Coconut source)
+    "toMultiPoly",  #390 (line in Coconut source)
+    "unMultiPoly",  #391 (line in Coconut source)
+    "variable",  #392 (line in Coconut source)
+    "monomial",  #393 (line in Coconut source)
+    "scale",  #394 (line in Coconut source)
+    "eval",  #395 (line in Coconut source)
+    "subst",  #396 (line in Coconut source)
+    "deriv",  #397 (line in Coconut source)
+    "integral"]  #398 (line in Coconut source)

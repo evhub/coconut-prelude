@@ -58,7 +58,9 @@ def _add[Q, A](
         BinaryOp(encode, decode$(tp)),
         noLint,
         (_, answer) => Just(encode(answer)),
-        _run$(flavor, _answer_type(tp), act, shakeRebuildApply(opts, "") == RebuildLater()),
+        _run$(
+            flavor, _answer_type(tp), act, shakeRebuildApply(opts, "") == RebuildLater()
+        ),
     )) `seqM` \pure(askOracle) where:
         location = ruleLocation()
 
@@ -87,7 +89,15 @@ case def _run:
         ),
         kept => \pure(_answered(old, kept, decode(tp, kept))),
     )
-    case(flavor, _, act, _, question, old, _) = act(question) |> fmap$(answer => _answered(
+    case(
+        flavor,
+        _,
+        act,
+        _,
+        question,
+        old,
+        _,
+    ) = act(question) |> fmap$(answer => _answered(
         old, _hashed(answer) if flavor == _Hash() else encode(answer), answer
     ))
 

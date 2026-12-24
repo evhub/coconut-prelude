@@ -438,7 +438,13 @@ def _set_times(
     atime: _datetime.datetime?,
     mtime: _datetime.datetime?,
 ) -> None =
-    _os.utime(path, ns=(_nanoseconds(atime) ?? now.st_atime_ns, _nanoseconds(mtime) ?? now.st_mtime_ns)) where:
+    _os.utime(
+        path,
+        ns=(
+            _nanoseconds(atime) ?? now.st_atime_ns,
+            _nanoseconds(mtime) ?? now.st_mtime_ns,
+        ),
+    ) where:
         now = _os.stat(path)
 
 

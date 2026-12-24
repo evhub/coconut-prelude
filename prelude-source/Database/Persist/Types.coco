@@ -127,8 +127,12 @@ def keyFromValues[R](entity: type[R], values: PersistValue[]) -> Either[str, Key
     keyFromValues :: PersistEntity record => [PersistValue] -> Either Text (Key record)
     """
     (
-        Left(f"a key of {entity.__name__} has {len(key_types)} columns, not {len(values)}")
-        if len(key_types) != len(values) else either(Left, key => Right(Key(entity, key)), made)
+        Left(
+            f"a key of {entity.__name__} has {len(key_types)} columns, not {len(values)}"
+        )
+        if len(key_types) != len(values) else either(
+            Left, key => Right(Key(entity, key)), made
+        )
     ) where:
         key_types = _key_types(entity)
         made = (
@@ -260,7 +264,11 @@ data FieldDef(
     """
 
 
-data UniqueDef(uniqueHaskell: str, uniqueDBName: str, uniqueFields: T.Tuple[(str; str), ...]):
+data UniqueDef(
+    uniqueHaskell: str,
+    uniqueDBName: str,
+    uniqueFields: T.Tuple[(str; str), ...],
+):
     """
     data UniqueDef = UniqueDef
       { uniqueHaskell :: ConstraintNameHS, uniqueDBName :: ConstraintNameDB
@@ -404,10 +412,19 @@ def entityDef(entity: T.Any) -> EntityDef =
         nothing if given.primary else Just(
             _field_def(given, "Id", given.idType)._replace(fieldDB=given.idColumn)
         ),
-        tuple(field for name in given.primary for field in fields if field.fieldHaskell == name),
+        tuple(
+            field
+            for name in given.primary
+            for field in fields
+            if field.fieldHaskell == name
+        ),
         fields,
         tuple(
-            UniqueDef(name, toDatabaseName(name), tuple((field, column(field)) for field in names))
+            UniqueDef(
+                name,
+                toDatabaseName(name),
+                tuple((field, column(field)) for field in names),
+            )
             for name, names in _unique_fields(given.unique)
         ),
         tuple(given.safeToRemove),
@@ -427,7 +444,10 @@ def _field_def(given: _Settings, name: str, tp: T.Any) -> FieldDef =
         given.sqlTypes.get(name) ?? sqlType(tp),
         inner is not tp,
         _maybe(given.defaults.get(name)),
-        Just(args[0]) if origin is Key and name not in given.noReference and not _is_composite(args[0]) else nothing,
+        Just(args[0])
+        if origin is Key and name not in given.noReference and not _is_composite(
+            args[0]
+        ) else nothing,
         _maybe(given.onDelete.get(name)),
         _maybe(given.onUpdate.get(name)),
     ) where:
@@ -447,7 +467,9 @@ def _not_null(tp: T.Any) -> T.Any =
     """What a type that can be null is otherwise, or the type itself."""
     (
         args[0] if (origin is Maybe or origin is Just) and args
-        else T.Union[tuple(arg for arg in args if arg is not type(None))] if origin is T.Union and type(None) in args
+        else T.Union[
+            tuple(arg for arg in args if arg is not type(None))
+        ] if origin is T.Union and type(None) in args
         else tp
     ) where:
         origin, args = type_parts(tp)
@@ -518,7 +540,9 @@ def fromEntityValues[R](
     parseEntityValues :: PersistEntity record => EntityDef -> [PersistValue] -> Either Text (Entity record)
     -- from the columns of keyAndEntityFields
     """
-    either(Left, key => either(Left, x => Right(Entity(key, x)), record), parsed_key) where:
+    either(
+        Left, key => either(Left, x => Right(Entity(key, x)), record), parsed_key
+    ) where:
         definition = entityDef(entity)
         in_record = list(values) if definition.entityPrimary else list(values[1:])
         record = fromPersistValues(entity, in_record)

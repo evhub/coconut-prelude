@@ -198,7 +198,9 @@ def test_recursion() -> None:
 
 
 @do
-async def _logging(description: T.Any) -> IO[(EventNetwork; T.Any; IORef[T.List[T.Any]])]:
+async def _logging(
+    description: T.Any,
+) -> IO[(EventNetwork; T.Any; IORef[T.List[T.Any]])]:
     log = await newIORef([])
     source, fire = await newAddHandler()
     network = await \compile(description(source, x => modifyIORef(log, (. + [x]))))

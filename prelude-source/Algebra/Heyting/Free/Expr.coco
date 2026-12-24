@@ -121,7 +121,11 @@ case def _proves_side:
     case(_, _) = False
 
 
-def _proves_by(known: _Known, entry: (_Formula; _Formula; _Formula), goal: _Formula) -> bool:
+def _proves_by(
+    known: _Known,
+    entry: (_Formula; _Formula; _Formula),
+    goal: _Formula,
+) -> bool:
     """Whether a goal follows from z, for a z that would follow if x implied y, which it does."""
     x, y, z = entry
     rest = known._replace(from_implications=_without(entry, known.from_implications))

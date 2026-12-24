@@ -146,7 +146,9 @@ def sepEndBy(p: T.Any, sep: T.Any) -> T.Any =
             result => after(acc, result.x) if result else pure(Right(_pushed(acc)))
         )
 
-        def after(xs, x) = optional(sep) |> fmap$(more => Left(new) if more else Right(_pushed(new))) where:
+        def after(xs, x) = optional(sep) |> fmap$(
+            more => Left(new) if more else Right(_pushed(new))
+        ) where:
             new = _push(xs, x)
 
 

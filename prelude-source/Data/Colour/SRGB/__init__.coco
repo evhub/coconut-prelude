@@ -78,7 +78,11 @@ def sRGB24reads(s: str) -> T.List[(Colour; str)] =
     """
     sRGB24reads :: ReadS (Colour b)
     """
-    [] if m is None else [(sRGB24(*[int(pair, 16) for pair in m.groups()]), s[m.end() :])] where:
+    (
+        []
+        if m is None
+        else [(sRGB24(*[int(pair, 16) for pair in m.groups()]), s[m.end() :])]
+    ) where:
         m = _re.match("#?" + "([0-9a-fA-F]{2})" * 3, s)
 
 

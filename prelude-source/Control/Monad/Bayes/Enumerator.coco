@@ -94,7 +94,9 @@ def compact[A](weighted: (A; T.Any)$[]) -> T.List[(A; T.Any)]:
     compact :: (Num r, Ord a, Ord r) => [(a, r)] -> [(a, r)]
     -- each value once, with the most likely first
     """
-    totals: T.Dict[T.Any, T.Any] = weighted |> collectby$((def ((x, _)) => x), value_func=(def ((_, w)) => w), reduce_func=(+))
+    totals: T.Dict[T.Any, T.Any] = weighted |> collectby$(
+        (def ((x, _)) => x), value_func=(def ((_, w)) => w), reduce_func=(+)
+    )
     return sorted(sorted(totals.items(), key=.[0]), key=(def ((_, w)) => -w))
 
 

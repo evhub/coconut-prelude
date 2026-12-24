@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x902b3f50
+# __coconut_hash__ = 0x5a6db65c
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Data/Text/Zipper/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -58,7 +58,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -235,317 +235,317 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at)  #84 (line in Coconut sour
 @_coconut_tco  #94 (line in Coconut source)
 def moveCursor(position: (_coconut.typing.Tuple[int, int]), tz: TextZipper) -> TextZipper:  #94 (line in Coconut source)
     """moveCursor :: Monoid a => (Int, Int) -> TextZipper a -> TextZipper a -- if there is such a place"""  #95 (line in Coconut source)
-    _coconut_where_row_0, _coconut_where_column_0 = position  #97 (line in Coconut source)
-    _coconut_where_lines_0 = getText(tz)  #98 (line in Coconut source)
+    _coconut_where_row_0, _coconut_where_column_0 = position  #101 (line in Coconut source)
+    _coconut_where_lines_0 = getText(tz)  #102 (line in Coconut source)
 
 
-    if 0 <= _coconut_where_row_0 < len(_coconut_where_lines_0) and 0 <= _coconut_where_column_0 <= len(_coconut_where_lines_0[_coconut_where_row_0]):  #96 (line in Coconut source)
-        return _coconut_tail_call_of(_at)(_coconut_where_row_0, _coconut_where_column_0, _coconut_where_lines_0, tz)  #96 (line in Coconut source)
-    return tz  #96 (line in Coconut source)
+    if 0 <= _coconut_where_row_0 < len(_coconut_where_lines_0) and 0 <= _coconut_where_column_0 <= len(_coconut_where_lines_0[_coconut_where_row_0]):  #98 (line in Coconut source)
+        return _coconut_tail_call_of(_at)(_coconut_where_row_0, _coconut_where_column_0, _coconut_where_lines_0, tz)  #97 (line in Coconut source)
+    return tz  #98 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveCursor)  #94 (line in Coconut source)
 
 
-@_coconut_tco  #101 (line in Coconut source)
-def moveCursorClosest(position: (_coconut.typing.Tuple[int, int]), tz: TextZipper) -> TextZipper:  #101 (line in Coconut source)
-    """moveCursorClosest :: Monoid a => (Int, Int) -> TextZipper a -> TextZipper a"""  #102 (line in Coconut source)
-    _coconut_where_lines_1 = getText(tz)  #104 (line in Coconut source)
-    _coconut_where_row_1 = min(len(_coconut_where_lines_1) - 1, max(0, position[0]))  #105 (line in Coconut source)
+@_coconut_tco  #105 (line in Coconut source)
+def moveCursorClosest(position: (_coconut.typing.Tuple[int, int]), tz: TextZipper) -> TextZipper:  #105 (line in Coconut source)
+    """moveCursorClosest :: Monoid a => (Int, Int) -> TextZipper a -> TextZipper a"""  #106 (line in Coconut source)
+    _coconut_where_lines_1 = getText(tz)  #108 (line in Coconut source)
+    _coconut_where_row_1 = min(len(_coconut_where_lines_1) - 1, max(0, position[0]))  #109 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_at)(_coconut_where_row_1, min(len(_coconut_where_lines_1[_coconut_where_row_1]), max(0, position[1])), _coconut_where_lines_1, tz)  #103 (line in Coconut source)
+    return _coconut_tail_call_of(_at)(_coconut_where_row_1, min(len(_coconut_where_lines_1[_coconut_where_row_1]), max(0, position[1])), _coconut_where_lines_1, tz)  #107 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveCursorClosest)  #101 (line in Coconut source)
-
-
-@_coconut_tco  #108 (line in Coconut source)
-def moveRight(tz: TextZipper) -> TextZipper:  #108 (line in Coconut source)
-    """moveRight :: Monoid a => TextZipper a -> TextZipper a -- to the next line, from the end of one"""  #109 (line in Coconut source)
-    row, column = cursorPosition(tz)  #110 (line in Coconut source)
-    return _coconut_tail_call_of(moveCursor)((row, column + 1) if tz.toRight else (row + 1, 0), tz)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveCursorClosest)  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveRight)  #108 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def moveRight(tz: TextZipper) -> TextZipper:  #112 (line in Coconut source)
+    """moveRight :: Monoid a => TextZipper a -> TextZipper a -- to the next line, from the end of one"""  #113 (line in Coconut source)
+    row, column = cursorPosition(tz)  #114 (line in Coconut source)
+    return _coconut_tail_call_of(moveCursor)((row, column + 1) if tz.toRight else (row + 1, 0), tz)  #115 (line in Coconut source)
 
 
-@_coconut_tco  #114 (line in Coconut source)
-def moveLeft(tz: TextZipper) -> TextZipper:  #114 (line in Coconut source)
-    """moveLeft :: Monoid a => TextZipper a -> TextZipper a"""  #115 (line in Coconut source)
-    row, column = cursorPosition(tz)  #116 (line in Coconut source)
-    return _coconut_tail_call_of(moveCursor)(  #117 (line in Coconut source)
-        (row, column - 1) if tz.toLeft else (  #118 (line in Coconut source)
-            row - 1, len(tz.above[-1]) if tz.above else 0),  #119 (line in Coconut source)
-        tz)  #121 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveRight)  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveLeft)  #114 (line in Coconut source)
+@_coconut_tco  #118 (line in Coconut source)
+def moveLeft(tz: TextZipper) -> TextZipper:  #118 (line in Coconut source)
+    """moveLeft :: Monoid a => TextZipper a -> TextZipper a"""  #119 (line in Coconut source)
+    row, column = cursorPosition(tz)  #120 (line in Coconut source)
+    return _coconut_tail_call_of(moveCursor)(  #121 (line in Coconut source)
+        (row, column - 1) if tz.toLeft else (  #122 (line in Coconut source)
+            row - 1, len(tz.above[-1]) if tz.above else 0),  #123 (line in Coconut source)
+        tz)  #125 (line in Coconut source)
 
 
-@_coconut_tco  #125 (line in Coconut source)
-def moveUp(tz: TextZipper) -> TextZipper:  #125 (line in Coconut source)
-    """moveUp :: Monoid a => TextZipper a -> TextZipper a -- to the start, from the first line"""  #126 (line in Coconut source)
-    _coconut_where_row_2, _coconut_where_column_1 = cursorPosition(tz)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveLeft)  #118 (line in Coconut source)
 
 
-    if tz.above:  #127 (line in Coconut source)
-        return _coconut_tail_call_of(moveCursorClosest)((_coconut_where_row_2 - 1, _coconut_where_column_1), tz)  #127 (line in Coconut source)
-    return _coconut_tail_call_of(gotoBOL)(tz)  #127 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveUp)  #125 (line in Coconut source)
-
-
-@_coconut_tco  #131 (line in Coconut source)
-def moveDown(tz: TextZipper) -> TextZipper:  #131 (line in Coconut source)
-    """moveDown :: Monoid a => TextZipper a -> TextZipper a -- to the end, from the last line"""  #132 (line in Coconut source)
-    _coconut_where_row_3, _coconut_where_column_2 = cursorPosition(tz)  #134 (line in Coconut source)
+@_coconut_tco  #129 (line in Coconut source)
+def moveUp(tz: TextZipper) -> TextZipper:  #129 (line in Coconut source)
+    """moveUp :: Monoid a => TextZipper a -> TextZipper a -- to the start, from the first line"""  #130 (line in Coconut source)
+    _coconut_where_row_2, _coconut_where_column_1 = cursorPosition(tz)  #132 (line in Coconut source)
 
 
-    if tz.below:  #133 (line in Coconut source)
-        return _coconut_tail_call_of(moveCursorClosest)((_coconut_where_row_3 + 1, _coconut_where_column_2), tz)  #133 (line in Coconut source)
-    return _coconut_tail_call_of(gotoEOL)(tz)  #133 (line in Coconut source)
+    if tz.above:  #131 (line in Coconut source)
+        return _coconut_tail_call_of(moveCursorClosest)((_coconut_where_row_2 - 1, _coconut_where_column_1), tz)  #131 (line in Coconut source)
+    return _coconut_tail_call_of(gotoBOL)(tz)  #131 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveDown)  #131 (line in Coconut source)
-
-
-@_coconut_tco  #137 (line in Coconut source)
-def gotoEOL(tz: TextZipper) -> TextZipper:  #137 (line in Coconut source)
-    """gotoEOL :: Monoid a => TextZipper a -> TextZipper a -- the end of the line"""  #138 (line in Coconut source)
-    return _coconut_tail_call_of(tz._replace)(toLeft=currentLine(tz), toRight="")  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveUp)  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gotoEOL)  #137 (line in Coconut source)
+@_coconut_tco  #135 (line in Coconut source)
+def moveDown(tz: TextZipper) -> TextZipper:  #135 (line in Coconut source)
+    """moveDown :: Monoid a => TextZipper a -> TextZipper a -- to the end, from the last line"""  #136 (line in Coconut source)
+    _coconut_where_row_3, _coconut_where_column_2 = cursorPosition(tz)  #138 (line in Coconut source)
 
 
-@_coconut_tco  #142 (line in Coconut source)
-def gotoBOL(tz: TextZipper) -> TextZipper:  #142 (line in Coconut source)
-    """gotoBOL :: Monoid a => TextZipper a -> TextZipper a -- the beginning of the line"""  #143 (line in Coconut source)
-    return _coconut_tail_call_of(tz._replace)(toLeft="", toRight=currentLine(tz))  #144 (line in Coconut source)
+    if tz.below:  #137 (line in Coconut source)
+        return _coconut_tail_call_of(moveCursorClosest)((_coconut_where_row_3 + 1, _coconut_where_column_2), tz)  #137 (line in Coconut source)
+    return _coconut_tail_call_of(gotoEOL)(tz)  #137 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(moveDown)  #135 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gotoBOL)  #142 (line in Coconut source)
+@_coconut_tco  #141 (line in Coconut source)
+def gotoEOL(tz: TextZipper) -> TextZipper:  #141 (line in Coconut source)
+    """gotoEOL :: Monoid a => TextZipper a -> TextZipper a -- the end of the line"""  #142 (line in Coconut source)
+    return _coconut_tail_call_of(tz._replace)(toLeft=currentLine(tz), toRight="")  #143 (line in Coconut source)
 
 
-@_coconut_tco  #147 (line in Coconut source)
-def gotoEOF(tz: TextZipper) -> TextZipper:  #147 (line in Coconut source)
-    """gotoEOF :: Monoid a => TextZipper a -> TextZipper a -- the end of everything"""  #148 (line in Coconut source)
-    _coconut_where_lines_2 = getText(tz)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gotoEOL)  #141 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_at)(len(_coconut_where_lines_2) - 1, len(_coconut_where_lines_2[-1]), _coconut_where_lines_2, tz)  #149 (line in Coconut source)
+@_coconut_tco  #146 (line in Coconut source)
+def gotoBOL(tz: TextZipper) -> TextZipper:  #146 (line in Coconut source)
+    """gotoBOL :: Monoid a => TextZipper a -> TextZipper a -- the beginning of the line"""  #147 (line in Coconut source)
+    return _coconut_tail_call_of(tz._replace)(toLeft="", toRight=currentLine(tz))  #148 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gotoEOF)  #147 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gotoBOL)  #146 (line in Coconut source)
 
 
-@_coconut_tco  #153 (line in Coconut source)
-def gotoBOF(tz: TextZipper) -> TextZipper:  #153 (line in Coconut source)
-    """gotoBOF :: Monoid a => TextZipper a -> TextZipper a -- the beginning of everything"""  #154 (line in Coconut source)
-    return _coconut_tail_call_of(_at)(0, 0, getText(tz), tz)  #155 (line in Coconut source)
+@_coconut_tco  #151 (line in Coconut source)
+def gotoEOF(tz: TextZipper) -> TextZipper:  #151 (line in Coconut source)
+    """gotoEOF :: Monoid a => TextZipper a -> TextZipper a -- the end of everything"""  #152 (line in Coconut source)
+    _coconut_where_lines_2 = getText(tz)  #154 (line in Coconut source)
+
+
+    return _coconut_tail_call_of(_at)(len(_coconut_where_lines_2) - 1, len(_coconut_where_lines_2[-1]), _coconut_where_lines_2, tz)  #153 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gotoEOF)  #151 (line in Coconut source)
+
+
+@_coconut_tco  #157 (line in Coconut source)
+def gotoBOF(tz: TextZipper) -> TextZipper:  #157 (line in Coconut source)
+    """gotoBOF :: Monoid a => TextZipper a -> TextZipper a -- the beginning of everything"""  #158 (line in Coconut source)
+    return _coconut_tail_call_of(_at)(0, 0, getText(tz), tz)  #159 (line in Coconut source)
 
 
 # Looking:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gotoBOF)  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gotoBOF)  #157 (line in Coconut source)
 
 
-@_coconut_tco  #161 (line in Coconut source)
-def currentChar(tz: TextZipper) -> Maybe[str]:  #161 (line in Coconut source)
-    """currentChar :: TextZipper a -> Maybe Char -- the one after the cursor, in its line"""  #162 (line in Coconut source)
-    if tz.toRight:  #163 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(tz.toRight[0])  #163 (line in Coconut source)
-    return nothing  #163 (line in Coconut source)
+@_coconut_tco  #165 (line in Coconut source)
+def currentChar(tz: TextZipper) -> Maybe[str]:  #165 (line in Coconut source)
+    """currentChar :: TextZipper a -> Maybe Char -- the one after the cursor, in its line"""  #166 (line in Coconut source)
+    if tz.toRight:  #167 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(tz.toRight[0])  #167 (line in Coconut source)
+    return nothing  #167 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(currentChar)  #161 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(currentChar)  #165 (line in Coconut source)
 
 
-@_coconut_tco  #166 (line in Coconut source)
-def nextChar(tz: TextZipper) -> Maybe[str]:  #166 (line in Coconut source)
-    """nextChar :: Monoid a => TextZipper a -> Maybe Char -- the one after that"""  #167 (line in Coconut source)
-    return _coconut_tail_call_of(currentChar)(moveRight(tz))  #168 (line in Coconut source)
+@_coconut_tco  #170 (line in Coconut source)
+def nextChar(tz: TextZipper) -> Maybe[str]:  #170 (line in Coconut source)
+    """nextChar :: Monoid a => TextZipper a -> Maybe Char -- the one after that"""  #171 (line in Coconut source)
+    return _coconut_tail_call_of(currentChar)(moveRight(tz))  #172 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nextChar)  #166 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nextChar)  #170 (line in Coconut source)
 
 
-@_coconut_tco  #171 (line in Coconut source)
-def previousChar(tz: TextZipper) -> Maybe[str]:  #171 (line in Coconut source)
-    """previousChar :: Monoid a => TextZipper a -> Maybe Char -- the one before the cursor"""  #172 (line in Coconut source)
-    if not tz.toLeft and not any(tz.above):  #173 (line in Coconut source)
-        return nothing  #173 (line in Coconut source)
-    return _coconut_tail_call_of(currentChar)(moveLeft(tz))  #173 (line in Coconut source)
+@_coconut_tco  #175 (line in Coconut source)
+def previousChar(tz: TextZipper) -> Maybe[str]:  #175 (line in Coconut source)
+    """previousChar :: Monoid a => TextZipper a -> Maybe Char -- the one before the cursor"""  #176 (line in Coconut source)
+    if not tz.toLeft and not any(tz.above):  #177 (line in Coconut source)
+        return nothing  #177 (line in Coconut source)
+    return _coconut_tail_call_of(currentChar)(moveLeft(tz))  #177 (line in Coconut source)
 
 
 # Changing:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(previousChar)  #171 (line in Coconut source)
-
-
-@_coconut_tco  #179 (line in Coconut source)
-def _insert(line: str, tz: TextZipper) -> TextZipper:  #179 (line in Coconut source)
-    return _coconut_tail_call_of(tz._replace)(toLeft=tz.toLeft + "".join(filter(str.isprintable, line)))  #180 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_insert)  #179 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(previousChar)  #175 (line in Coconut source)
 
 
 @_coconut_tco  #183 (line in Coconut source)
-def insertChar(c: str, tz: TextZipper) -> TextZipper:  #183 (line in Coconut source)
-    """insertChar :: Monoid a => Char -> TextZipper a -> TextZipper a -- unless it can't be shown"""  #184 (line in Coconut source)
-    return _coconut_tail_call_of(insertMany)(c, tz)  #185 (line in Coconut source)
+def _insert(line: str, tz: TextZipper) -> TextZipper:  #183 (line in Coconut source)
+    return _coconut_tail_call_of(tz._replace)(toLeft=tz.toLeft + "".join(filter(str.isprintable, line)))  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertChar)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_insert)  #183 (line in Coconut source)
 
 
-def insertMany(text: str, tz: TextZipper) -> TextZipper:  #188 (line in Coconut source)
-    """insertMany :: Monoid a => a -> TextZipper a -> TextZipper a"""  #189 (line in Coconut source)
-    first, *rest = text.split("\n")  #190 (line in Coconut source)
-    return reduce(  #191 (line in Coconut source)
-        lambda so_far, line: _insert(line, breakLine(so_far)), rest, _insert(first, tz))  #192 (line in Coconut source)
+@_coconut_tco  #187 (line in Coconut source)
+def insertChar(c: str, tz: TextZipper) -> TextZipper:  #187 (line in Coconut source)
+    """insertChar :: Monoid a => Char -> TextZipper a -> TextZipper a -- unless it can't be shown"""  #188 (line in Coconut source)
+    return _coconut_tail_call_of(insertMany)(c, tz)  #189 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertMany)  #188 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertChar)  #187 (line in Coconut source)
 
 
-@_coconut_tco  #196 (line in Coconut source)
-def breakLine(tz: TextZipper) -> TextZipper:  #196 (line in Coconut source)
-    """breakLine :: Monoid a => TextZipper a -> TextZipper a -- unless there are as many lines as there can be"""  #197 (line in Coconut source)
-    _coconut_case_match_to_0 = tz.lineLimit  #198 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #199 (line in Coconut source)
-    if TYPE_CHECKING:  #199 (line in Coconut source)
-        _coconut_match_set_name_limit = _coconut_sentinel  #199 (line in Coconut source)
-        limit = _coconut_sentinel  #199 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #199 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #199 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #199 (line in Coconut source)
-            _coconut_match_set_name_limit = _coconut_match_temp_0[0]  #199 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #199 (line in Coconut source)
-    if _coconut_case_match_check_0:  #199 (line in Coconut source)
-        limit = _coconut_match_set_name_limit  #199 (line in Coconut source)
-    if _coconut_case_match_check_0 and not (len(tz.above) + len(tz.below) + 2 > limit):  #199 (line in Coconut source)
-        _coconut_case_match_check_0 = False  #199 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #199 (line in Coconut source)
-        if TYPE_CHECKING:  #199 (line in Coconut source)
-            assert len(tz.above) + len(tz.below) + 2 > limit  #199 (line in Coconut source)
-        return tz  #199 (line in Coconut source)
-    return _coconut_tail_call_of(tz._replace)(above=(*tz.above, tz.toLeft), toLeft="")  #200 (line in Coconut source)
+def insertMany(text: str, tz: TextZipper) -> TextZipper:  #192 (line in Coconut source)
+    """insertMany :: Monoid a => a -> TextZipper a -> TextZipper a"""  #193 (line in Coconut source)
+    first, *rest = text.split("\n")  #194 (line in Coconut source)
+    return reduce(  #195 (line in Coconut source)
+        lambda so_far, line: _insert(line, breakLine(so_far)), rest, _insert(first, tz))  #196 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakLine)  #196 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertMany)  #192 (line in Coconut source)
 
 
-@_coconut_tco  #203 (line in Coconut source)
-def killToEOL(tz: TextZipper) -> TextZipper:  #203 (line in Coconut source)
-    """killToEOL :: Monoid a => TextZipper a -> TextZipper a -- or the line, if it's empty"""  #204 (line in Coconut source)
-    if currentLine(tz) or not tz.below:  #205 (line in Coconut source)
-        return _coconut_tail_call_of(tz._replace)(toRight="")  #205 (line in Coconut source)
-    return _coconut_tail_call_of(deleteChar)(tz)  #205 (line in Coconut source)
+@_coconut_tco  #200 (line in Coconut source)
+def breakLine(tz: TextZipper) -> TextZipper:  #200 (line in Coconut source)
+    """breakLine :: Monoid a => TextZipper a -> TextZipper a -- unless there are as many lines as there can be"""  #201 (line in Coconut source)
+    _coconut_case_match_to_0 = tz.lineLimit  #202 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #203 (line in Coconut source)
+    if TYPE_CHECKING:  #203 (line in Coconut source)
+        _coconut_match_set_name_limit = _coconut_sentinel  #203 (line in Coconut source)
+        limit = _coconut_sentinel  #203 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #203 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #203 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #203 (line in Coconut source)
+            _coconut_match_set_name_limit = _coconut_match_temp_0[0]  #203 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #203 (line in Coconut source)
+    if _coconut_case_match_check_0:  #203 (line in Coconut source)
+        limit = _coconut_match_set_name_limit  #203 (line in Coconut source)
+    if _coconut_case_match_check_0 and not (len(tz.above) + len(tz.below) + 2 > limit):  #203 (line in Coconut source)
+        _coconut_case_match_check_0 = False  #203 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #203 (line in Coconut source)
+        if TYPE_CHECKING:  #203 (line in Coconut source)
+            assert len(tz.above) + len(tz.below) + 2 > limit  #203 (line in Coconut source)
+        return tz  #203 (line in Coconut source)
+    return _coconut_tail_call_of(tz._replace)(above=(*tz.above, tz.toLeft), toLeft="")  #204 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(killToEOL)  #203 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakLine)  #200 (line in Coconut source)
 
 
-@_coconut_tco  #208 (line in Coconut source)
-def killToBOL(tz: TextZipper) -> TextZipper:  #208 (line in Coconut source)
-    """killToBOL :: Monoid a => TextZipper a -> TextZipper a"""  #209 (line in Coconut source)
-    return _coconut_tail_call_of(tz._replace)(toLeft="")  #210 (line in Coconut source)
+@_coconut_tco  #207 (line in Coconut source)
+def killToEOL(tz: TextZipper) -> TextZipper:  #207 (line in Coconut source)
+    """killToEOL :: Monoid a => TextZipper a -> TextZipper a -- or the line, if it's empty"""  #208 (line in Coconut source)
+    if currentLine(tz) or not tz.below:  #209 (line in Coconut source)
+        return _coconut_tail_call_of(tz._replace)(toRight="")  #209 (line in Coconut source)
+    return _coconut_tail_call_of(deleteChar)(tz)  #209 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(killToBOL)  #208 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(killToEOL)  #207 (line in Coconut source)
 
 
-@_coconut_tco  #213 (line in Coconut source)
-def killToEOF(tz: TextZipper) -> TextZipper:  #213 (line in Coconut source)
-    """killToEOF :: Monoid a => TextZipper a -> TextZipper a"""  #214 (line in Coconut source)
-    return _coconut_tail_call_of(tz._replace)(toRight="", below=())  #215 (line in Coconut source)
+@_coconut_tco  #212 (line in Coconut source)
+def killToBOL(tz: TextZipper) -> TextZipper:  #212 (line in Coconut source)
+    """killToBOL :: Monoid a => TextZipper a -> TextZipper a"""  #213 (line in Coconut source)
+    return _coconut_tail_call_of(tz._replace)(toLeft="")  #214 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(killToEOF)  #213 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(killToBOL)  #212 (line in Coconut source)
 
 
-@_coconut_tco  #218 (line in Coconut source)
-def killToBOF(tz: TextZipper) -> TextZipper:  #218 (line in Coconut source)
-    """killToBOF :: Monoid a => TextZipper a -> TextZipper a"""  #219 (line in Coconut source)
-    return _coconut_tail_call_of(tz._replace)(toLeft="", above=())  #220 (line in Coconut source)
+@_coconut_tco  #217 (line in Coconut source)
+def killToEOF(tz: TextZipper) -> TextZipper:  #217 (line in Coconut source)
+    """killToEOF :: Monoid a => TextZipper a -> TextZipper a"""  #218 (line in Coconut source)
+    return _coconut_tail_call_of(tz._replace)(toRight="", below=())  #219 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(killToBOF)  #218 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(killToEOF)  #217 (line in Coconut source)
 
 
-@_coconut_tco  #223 (line in Coconut source)
-def deleteChar(tz: TextZipper) -> TextZipper:  #223 (line in Coconut source)
-    """deleteChar :: Monoid a => TextZipper a -> TextZipper a -- the one after the cursor"""  #224 (line in Coconut source)
-    if tz.toRight:  #225 (line in Coconut source)
-        return _coconut_tail_call_of(tz._replace)(toRight=tz.toRight[1:])  #225 (line in Coconut source)
-    if tz.below:  #226 (line in Coconut source)
-        return _coconut_tail_call_of(tz._replace)(toRight=tz.below[0], below=tz.below[1:])  #226 (line in Coconut source)
-    return tz  #226 (line in Coconut source)
+@_coconut_tco  #222 (line in Coconut source)
+def killToBOF(tz: TextZipper) -> TextZipper:  #222 (line in Coconut source)
+    """killToBOF :: Monoid a => TextZipper a -> TextZipper a"""  #223 (line in Coconut source)
+    return _coconut_tail_call_of(tz._replace)(toLeft="", above=())  #224 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteChar)  #223 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(killToBOF)  #222 (line in Coconut source)
 
 
-@_coconut_tco  #230 (line in Coconut source)
-def deletePrevChar(tz: TextZipper) -> TextZipper:  #230 (line in Coconut source)
-    """deletePrevChar :: (Eq a, Monoid a) => TextZipper a -> TextZipper a -- the one before the cursor"""  #231 (line in Coconut source)
-    if tz.toLeft or tz.above:  #232 (line in Coconut source)
-        return _coconut_tail_call_of(deleteChar)(moveLeft(tz))  #232 (line in Coconut source)
-    return tz  #232 (line in Coconut source)
+@_coconut_tco  #227 (line in Coconut source)
+def deleteChar(tz: TextZipper) -> TextZipper:  #227 (line in Coconut source)
+    """deleteChar :: Monoid a => TextZipper a -> TextZipper a -- the one after the cursor"""  #228 (line in Coconut source)
+    if tz.toRight:  #229 (line in Coconut source)
+        return _coconut_tail_call_of(tz._replace)(toRight=tz.toRight[1:])  #229 (line in Coconut source)
+    if tz.below:  #230 (line in Coconut source)
+        return _coconut_tail_call_of(tz._replace)(toRight=tz.below[0], below=tz.below[1:])  #230 (line in Coconut source)
+    return tz  #230 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deletePrevChar)  #230 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteChar)  #227 (line in Coconut source)
 
 
-@_coconut_tco  #235 (line in Coconut source)
-def transposeChars(tz: TextZipper) -> TextZipper:  #235 (line in Coconut source)
+@_coconut_tco  #234 (line in Coconut source)
+def deletePrevChar(tz: TextZipper) -> TextZipper:  #234 (line in Coconut source)
+    """deletePrevChar :: (Eq a, Monoid a) => TextZipper a -> TextZipper a -- the one before the cursor"""  #235 (line in Coconut source)
+    if tz.toLeft or tz.above:  #236 (line in Coconut source)
+        return _coconut_tail_call_of(deleteChar)(moveLeft(tz))  #236 (line in Coconut source)
+    return tz  #236 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deletePrevChar)  #234 (line in Coconut source)
+
+
+@_coconut_tco  #239 (line in Coconut source)
+def transposeChars(tz: TextZipper) -> TextZipper:  #239 (line in Coconut source)
     """
     transposeChars :: Monoid a => TextZipper a -> TextZipper a
     -- the ones around the cursor, or at the end of the line, before it
-    """  #239 (line in Coconut source)
-    left, right = tz.toLeft, tz.toRight  #240 (line in Coconut source)
-    if not left or not right and len(left) < 2:  #241 (line in Coconut source)
-        return tz  #242 (line in Coconut source)
-    if right:  #245 (line in Coconut source)
-        return _coconut_tail_call_of(tz._replace)(  #243 (line in Coconut source)
-            toLeft=left[:-1] + right[0] + left[-1], toRight=right[1:])  #244 (line in Coconut source)
-    return _coconut_tail_call_of(tz._replace)(toLeft=left[:-2] + left[-1] + left[-2])  #245 (line in Coconut source)
+    """  #243 (line in Coconut source)
+    left, right = tz.toLeft, tz.toRight  #244 (line in Coconut source)
+    if not left or not right and len(left) < 2:  #245 (line in Coconut source)
+        return tz  #246 (line in Coconut source)
+    if right:  #249 (line in Coconut source)
+        return _coconut_tail_call_of(tz._replace)(  #247 (line in Coconut source)
+            toLeft=left[:-1] + right[0] + left[-1], toRight=right[1:])  #248 (line in Coconut source)
+    return _coconut_tail_call_of(tz._replace)(toLeft=left[:-2] + left[-1] + left[-2])  #249 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transposeChars)  #235 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transposeChars)  #239 (line in Coconut source)
 
 
-__all__ = [  #248 (line in Coconut source)
-    "TextZipper",  #249 (line in Coconut source)
-    "textZipper",  #250 (line in Coconut source)
-    "stringZipper",  #251 (line in Coconut source)
-    "clearZipper",  #252 (line in Coconut source)
-    "getText",  #253 (line in Coconut source)
-    "currentLine",  #254 (line in Coconut source)
-    "cursorPosition",  #255 (line in Coconut source)
-    "lineLengths",  #256 (line in Coconut source)
-    "getLineLimit",  #257 (line in Coconut source)
-    "moveCursor",  #258 (line in Coconut source)
-    "moveCursorClosest",  #259 (line in Coconut source)
-    "moveRight",  #260 (line in Coconut source)
-    "moveLeft",  #261 (line in Coconut source)
-    "moveUp",  #262 (line in Coconut source)
-    "moveDown",  #263 (line in Coconut source)
-    "gotoEOL",  #264 (line in Coconut source)
-    "gotoBOL",  #265 (line in Coconut source)
-    "gotoEOF",  #266 (line in Coconut source)
-    "gotoBOF",  #267 (line in Coconut source)
-    "currentChar",  #268 (line in Coconut source)
-    "nextChar",  #269 (line in Coconut source)
-    "previousChar",  #270 (line in Coconut source)
-    "insertChar",  #271 (line in Coconut source)
-    "insertMany",  #272 (line in Coconut source)
-    "breakLine",  #273 (line in Coconut source)
-    "killToEOL",  #274 (line in Coconut source)
-    "killToBOL",  #275 (line in Coconut source)
-    "killToEOF",  #276 (line in Coconut source)
-    "killToBOF",  #277 (line in Coconut source)
-    "deleteChar",  #278 (line in Coconut source)
-    "deletePrevChar",  #279 (line in Coconut source)
-    "transposeChars"]  #280 (line in Coconut source)
+__all__ = [  #252 (line in Coconut source)
+    "TextZipper",  #253 (line in Coconut source)
+    "textZipper",  #254 (line in Coconut source)
+    "stringZipper",  #255 (line in Coconut source)
+    "clearZipper",  #256 (line in Coconut source)
+    "getText",  #257 (line in Coconut source)
+    "currentLine",  #258 (line in Coconut source)
+    "cursorPosition",  #259 (line in Coconut source)
+    "lineLengths",  #260 (line in Coconut source)
+    "getLineLimit",  #261 (line in Coconut source)
+    "moveCursor",  #262 (line in Coconut source)
+    "moveCursorClosest",  #263 (line in Coconut source)
+    "moveRight",  #264 (line in Coconut source)
+    "moveLeft",  #265 (line in Coconut source)
+    "moveUp",  #266 (line in Coconut source)
+    "moveDown",  #267 (line in Coconut source)
+    "gotoEOL",  #268 (line in Coconut source)
+    "gotoBOL",  #269 (line in Coconut source)
+    "gotoEOF",  #270 (line in Coconut source)
+    "gotoBOF",  #271 (line in Coconut source)
+    "currentChar",  #272 (line in Coconut source)
+    "nextChar",  #273 (line in Coconut source)
+    "previousChar",  #274 (line in Coconut source)
+    "insertChar",  #275 (line in Coconut source)
+    "insertMany",  #276 (line in Coconut source)
+    "breakLine",  #277 (line in Coconut source)
+    "killToEOL",  #278 (line in Coconut source)
+    "killToBOL",  #279 (line in Coconut source)
+    "killToEOF",  #280 (line in Coconut source)
+    "killToBOF",  #281 (line in Coconut source)
+    "deleteChar",  #282 (line in Coconut source)
+    "deletePrevChar",  #283 (line in Coconut source)
+    "transposeChars"]  #284 (line in Coconut source)

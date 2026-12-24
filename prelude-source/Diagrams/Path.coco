@@ -155,7 +155,9 @@ class _DiagramPath:
 
     def __atEnd__(self) -> Point = _drawn_trail(self).__atEnd__()
 
-    def __splitAtParam__(self, t: float) -> (Located[Trail]; Located[Trail]) = _drawn_trail(self).__splitAtParam__(t)
+    def __splitAtParam__(self, t: float) -> (Located[Trail]; Located[Trail]) = (
+        _drawn_trail(self).__splitAtParam__(t)
+    )
 
     def __section__(self, t1: float, t2: float) -> Located[Trail] = _drawn_trail(
         self
@@ -165,7 +167,9 @@ class _DiagramPath:
         self
     ).__reverseDomain__()
 
-    def __arcLengthBounded__(self, eps: float) -> (float; float) = _drawn_trail(self).__arcLengthBounded__(eps)
+    def __arcLengthBounded__(self, eps: float) -> (float; float) = _drawn_trail(
+        self
+    ).__arcLengthBounded__(eps)
 
     def __arcLengthToParam__(self, eps: float, length: float) -> float =
         _drawn_trail(self).__arcLengthToParam__(eps, length)

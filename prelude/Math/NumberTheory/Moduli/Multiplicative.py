@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3956d60c
+# __coconut_hash__ = 0x3f85819e
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Math/NumberTheory/Moduli/Multiplicative.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -283,7 +283,7 @@ if TYPE_CHECKING:  #75 (line in Coconut source)
         raise _coconut.NotImplementedError  #75 (line in Coconut source)
 else:  #75 (line in Coconut source)
     @_coconut_tco  #75 (line in Coconut source)
-    @_coconut_match_params('1 group, r', {"group": 'CyclicGroup', "r": 'int', "return": 'bool'})  #76 (line in Coconut source)
+    @_coconut_match_params('1 group, r', {"group": 'CyclicGroup', "r": 'int', "return": 'bool'})  #75 (line in Coconut source)
     def is_generator(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #75 (line in Coconut source)
 
         _coconut_match_check_0 = False  # type: _coconut.bool  #75 (line in Coconut source)
@@ -381,7 +381,7 @@ else:  #75 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #75 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def is_generator:', _coconut_match_args, _coconut_match_kwargs)  #75 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def is_generator', _coconut_match_args, _coconut_match_kwargs)  #75 (line in Coconut source)
 
 
 
@@ -457,7 +457,7 @@ if TYPE_CHECKING:  #91 (line in Coconut source)
         raise _coconut.NotImplementedError  #91 (line in Coconut source)
 else:  #91 (line in Coconut source)
     @_coconut_tco  #91 (line in Coconut source)
-    @_coconut_match_params('1 group, root, x', {"group": 'CyclicGroup', "root": 'PrimitiveRoot', "x": 'MultMod', "return": 'int'})  #96 (line in Coconut source)
+    @_coconut_match_params('1 group, root, x', {"group": 'CyclicGroup', "root": 'PrimitiveRoot', "x": 'MultMod', "return": 'int'})  #91 (line in Coconut source)
     def discreteLogarithm(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #91 (line in Coconut source)
         """
     discreteLogarithm :: CyclicGroup Integer m -> PrimitiveRoot m -> MultMod m -> Natural
@@ -555,188 +555,192 @@ else:  #91 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #91 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def discreteLogarithm:', _coconut_match_args, _coconut_match_kwargs)  #91 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def discreteLogarithm', _coconut_match_args, _coconut_match_kwargs)  #91 (line in Coconut source)
 
 
 
 
 @_coconut_tco  #104 (line in Coconut source)
-def _logarithm(p: int, k: int, root: PrimitiveRoot, x: MultMod) -> int:  #104 (line in Coconut source)
-    return _coconut_tail_call_of(discrete_logarithm)(  #104 (line in Coconut source)
-        p, k, root.unPrimitiveRoot.multElement.unMod, x.multElement.unMod)  #105 (line in Coconut source)
+def _logarithm(  #104 (line in Coconut source)
+    p: int,  #105 (line in Coconut source)
+    k: int,  #106 (line in Coconut source)
+    root: PrimitiveRoot,  #107 (line in Coconut source)
+    x: MultMod  #108 (line in Coconut source)
+    ) -> int:  #109 (line in Coconut source)
+    return _coconut_tail_call_of(discrete_logarithm)(  #109 (line in Coconut source)
+        p, k, root.unPrimitiveRoot.multElement.unMod, x.multElement.unMod)  #110 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_logarithm)  #104 (line in Coconut source)
 
 
-def discrete_logarithm(p: int, k: int, a: int, b: int) -> int:  #109 (line in Coconut source)
-    """The n with a ** n == b by the modulus p ** k, by Bach's method if k > 1."""  #110 (line in Coconut source)
-    from prelude.Math.NumberTheory.Moduli.Chinese import chinese  #111 (line in Coconut source)
+def discrete_logarithm(p: int, k: int, a: int, b: int) -> int:  #114 (line in Coconut source)
+    """The n with a ** n == b by the modulus p ** k, by Bach's method if k > 1."""  #115 (line in Coconut source)
+    from prelude.Math.NumberTheory.Moduli.Chinese import chinese  #116 (line in Coconut source)
 
-    base = _discrete_logarithm(p, a % p, b % p)  #113 (line in Coconut source)
-    if k == 1:  #114 (line in Coconut source)
-        return base  #115 (line in Coconut source)
-    m = p**(k - 1)  #116 (line in Coconut source)
-    part = _theta(p, m, b) * pow(_theta(p, m, a), -1, m) % m  #117 (line in Coconut source)
-    _coconut_case_match_to_0 = chinese((base, p - 1), (part, m))  #118 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #119 (line in Coconut source)
-    if TYPE_CHECKING:  #119 (line in Coconut source)
-        _coconut_match_set_name_n = _coconut_sentinel  #119 (line in Coconut source)
-        _coconut_match_set_name_order = _coconut_sentinel  #119 (line in Coconut source)
-        n = _coconut_sentinel  #119 (line in Coconut source)
-        order = _coconut_sentinel  #119 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #119 (line in Coconut source)
-        _coconut_match_temp_33 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #119 (line in Coconut source)
-        if _coconut_match_temp_33 is not None:  #119 (line in Coconut source)
-            _coconut_match_temp_34 = _coconut_match_temp_33[0]  #119 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_34, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_34, _coconut.list) or _coconut.isinstance(_coconut_match_temp_34, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_34) == 2):  #119 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_match_temp_34[0]  #119 (line in Coconut source)
-                _coconut_match_set_name_order = _coconut_match_temp_34[1]  #119 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #119 (line in Coconut source)
-    if _coconut_case_match_check_0:  #119 (line in Coconut source)
-        n = _coconut_match_set_name_n  #119 (line in Coconut source)
-        order = _coconut_match_set_name_order  #119 (line in Coconut source)
-    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_34, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_34, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_34, _coconut.str_like_types)):  #119 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Just((n, order)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #119 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #119 (line in Coconut source)
-        return n % order  #120 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #121 (line in Coconut source)
-        error("discreteLogarithm: the logarithms don't fit together")  #122 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(discrete_logarithm)  #109 (line in Coconut source)
+    base = _discrete_logarithm(p, a % p, b % p)  #118 (line in Coconut source)
+    if k == 1:  #119 (line in Coconut source)
+        return base  #120 (line in Coconut source)
+    m = p**(k - 1)  #121 (line in Coconut source)
+    part = _theta(p, m, b) * pow(_theta(p, m, a), -1, m) % m  #122 (line in Coconut source)
+    _coconut_case_match_to_0 = chinese((base, p - 1), (part, m))  #123 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #124 (line in Coconut source)
+    if TYPE_CHECKING:  #124 (line in Coconut source)
+        _coconut_match_set_name_n = _coconut_sentinel  #124 (line in Coconut source)
+        _coconut_match_set_name_order = _coconut_sentinel  #124 (line in Coconut source)
+        n = _coconut_sentinel  #124 (line in Coconut source)
+        order = _coconut_sentinel  #124 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #124 (line in Coconut source)
+        _coconut_match_temp_33 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut_matched_fields  #124 (line in Coconut source)
+        if _coconut_match_temp_33 is not None:  #124 (line in Coconut source)
+            _coconut_match_temp_34 = _coconut_match_temp_33[0]  #124 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_34, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_34, _coconut.list) or _coconut.isinstance(_coconut_match_temp_34, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_34) == 2):  #124 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_match_temp_34[0]  #124 (line in Coconut source)
+                _coconut_match_set_name_order = _coconut_match_temp_34[1]  #124 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #124 (line in Coconut source)
+    if _coconut_case_match_check_0:  #124 (line in Coconut source)
+        n = _coconut_match_set_name_n  #124 (line in Coconut source)
+        order = _coconut_match_set_name_order  #124 (line in Coconut source)
+    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_34, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_34, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_34, _coconut.str_like_types)):  #124 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Just((n, order)):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #124 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #124 (line in Coconut source)
+        return n % order  #125 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #126 (line in Coconut source)
+        error("discreteLogarithm: the logarithms don't fit together")  #127 (line in Coconut source)
 
 
-def _theta(p: int, m: int, a: int) -> int:  #125 (line in Coconut source)
-    return (pow(a, m * (p - 1), m * m * p) - 1) // (m * p) % m  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(discrete_logarithm)  #114 (line in Coconut source)
+
+
+def _theta(p: int, m: int, a: int) -> int:  #130 (line in Coconut source)
+    return (pow(a, m * (p - 1), m * m * p) - 1) // (m * p) % m  #131 (line in Coconut source)
 
 
 #: up to this, a table of the baby steps is small enough
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_theta)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_theta)  #130 (line in Coconut source)
 
 
-_TABLE_LIMIT = 10**12  #130 (line in Coconut source)
+_TABLE_LIMIT = 10**12  #135 (line in Coconut source)
 
 
-@_coconut_tco  #133 (line in Coconut source)
-def _discrete_logarithm(p: int, a: int, b: int) -> int:  #133 (line in Coconut source)
-    if p < _TABLE_LIMIT:  #134 (line in Coconut source)
-        return _coconut_tail_call_of(_baby_steps)(p, a, b)  #134 (line in Coconut source)
-    return _coconut_tail_call_of(_pollard)(p, a, b)  #134 (line in Coconut source)
+@_coconut_tco  #138 (line in Coconut source)
+def _discrete_logarithm(p: int, a: int, b: int) -> int:  #138 (line in Coconut source)
+    if p < _TABLE_LIMIT:  #139 (line in Coconut source)
+        return _coconut_tail_call_of(_baby_steps)(p, a, b)  #139 (line in Coconut source)
+    return _coconut_tail_call_of(_pollard)(p, a, b)  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_discrete_logarithm)  #133 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_discrete_logarithm)  #138 (line in Coconut source)
 
 
-@_coconut_tco  #137 (line in Coconut source)
-def _baby_steps(p: int, a: int, b: int) -> int:  #137 (line in Coconut source)
-    """Shanks's baby steps and giant steps: n as i * m + j."""  #138 (line in Coconut source)
-    m = _isqrt(max(p - 2, 0)) + 1  #139 (line in Coconut source)
-    babies = {x: j for j, x in enumerate(_coconut_iter_getitem(iterate(lambda x: x * a % p, 1 % p), _coconut.slice(None, m)))}  #140 (line in Coconut source)
-    giant = pow(a, -m, p)  #141 (line in Coconut source)
-    found = (  #142 (line in Coconut source)
-        i * m + babies[x]  #143 (line in Coconut source)
-        for i, x in enumerate(_coconut_iter_getitem(iterate(lambda x: x * giant % p, b), _coconut.slice(None, m)))  #144 (line in Coconut source)
-        if x in babies)  #145 (line in Coconut source)
-    n = next(found, None)  #147 (line in Coconut source)
-    if n is not None:  #148 (line in Coconut source)
-        return n  #148 (line in Coconut source)
-    return _coconut_tail_call_of(error)("discreteLogarithm: not a primitive root")  #148 (line in Coconut source)
+@_coconut_tco  #142 (line in Coconut source)
+def _baby_steps(p: int, a: int, b: int) -> int:  #142 (line in Coconut source)
+    """Shanks's baby steps and giant steps: n as i * m + j."""  #143 (line in Coconut source)
+    m = _isqrt(max(p - 2, 0)) + 1  #144 (line in Coconut source)
+    babies = {x: j for j, x in enumerate(_coconut_iter_getitem(iterate(lambda x: x * a % p, 1 % p), _coconut.slice(None, m)))}  #145 (line in Coconut source)
+    giant = pow(a, -m, p)  #146 (line in Coconut source)
+    found = (  #147 (line in Coconut source)
+        i * m + babies[x]  #148 (line in Coconut source)
+        for i, x in enumerate(_coconut_iter_getitem(iterate(lambda x: x * giant % p, b), _coconut.slice(None, m)))  #149 (line in Coconut source)
+        if x in babies)  #150 (line in Coconut source)
+    n = next(found, None)  #152 (line in Coconut source)
+    if n is not None:  #153 (line in Coconut source)
+        return n  #153 (line in Coconut source)
+    return _coconut_tail_call_of(error)("discreteLogarithm: not a primitive root")  #153 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_baby_steps)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_baby_steps)  #142 (line in Coconut source)
 
 
-def _pollard(p: int, a: int, b: int) -> int:  #151 (line in Coconut source)
+def _pollard(p: int, a: int, b: int) -> int:  #156 (line in Coconut source)
     """
     Pollard's rho: a walk through a ** i * b ** j that looks random, until it meets itself, which
     gives an equation for the logarithm.
-    """  #155 (line in Coconut source)
-    from prelude.Math.NumberTheory.Moduli.Equations import solve_linear  #156 (line in Coconut source)
+    """  #160 (line in Coconut source)
+    from prelude.Math.NumberTheory.Moduli.Equations import solve_linear  #161 (line in Coconut source)
 
-    n = p - 1  #158 (line in Coconut source)
+    n = p - 1  #163 (line in Coconut source)
 
-    def step(state: _coconut.typing.Sequence[int]) -> _coconut.typing.Sequence[int]:  #160 (line in Coconut source)
-        x, i, j = state  #161 (line in Coconut source)
-        _coconut_case_match_to_1 = x % 3  #162 (line in Coconut source)
-        _coconut_case_match_check_1 = False  # type: _coconut.bool  #163 (line in Coconut source)
-        if TYPE_CHECKING:  #163 (line in Coconut source)
-            _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #163 (line in Coconut source)
-        if _coconut_case_match_to_1 == 0:  #163 (line in Coconut source)
-            _coconut_case_match_check_1 = True  #163 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #163 (line in Coconut source)
-            return (x * x % p, 2 * i % n, 2 * j % n)  #164 (line in Coconut source)
-        if _coconut_case_match_check_1 is False:  #165 (line in Coconut source)
-            if TYPE_CHECKING:  #165 (line in Coconut source)
-                _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #165 (line in Coconut source)
-            if _coconut_case_match_to_1 == 1:  #165 (line in Coconut source)
-                _coconut_case_match_check_1 = True  #165 (line in Coconut source)
-            if _coconut_case_match_check_1 is True:  #165 (line in Coconut source)
-                return (a * x % p, (i + 1) % n, j)  #166 (line in Coconut source)
-        if _coconut_case_match_check_1 is False:  #167 (line in Coconut source)
-            return (b * x % p, i, (j + 1) % n)  #168 (line in Coconut source)
+    def step(state: _coconut.typing.Sequence[int]) -> _coconut.typing.Sequence[int]:  #165 (line in Coconut source)
+        x, i, j = state  #166 (line in Coconut source)
+        _coconut_case_match_to_1 = x % 3  #167 (line in Coconut source)
+        _coconut_case_match_check_1 = False  # type: _coconut.bool  #168 (line in Coconut source)
+        if TYPE_CHECKING:  #168 (line in Coconut source)
+            _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #168 (line in Coconut source)
+        if _coconut_case_match_to_1 == 0:  #168 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #168 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #168 (line in Coconut source)
+            return (x * x % p, 2 * i % n, 2 * j % n)  #169 (line in Coconut source)
+        if _coconut_case_match_check_1 is False:  #170 (line in Coconut source)
+            if TYPE_CHECKING:  #170 (line in Coconut source)
+                _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #170 (line in Coconut source)
+            if _coconut_case_match_to_1 == 1:  #170 (line in Coconut source)
+                _coconut_case_match_check_1 = True  #170 (line in Coconut source)
+            if _coconut_case_match_check_1 is True:  #170 (line in Coconut source)
+                return (a * x % p, (i + 1) % n, j)  #171 (line in Coconut source)
+        if _coconut_case_match_check_1 is False:  #172 (line in Coconut source)
+            return (b * x % p, i, (j + 1) % n)  #173 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"_coconut": lambda: _coconut, "int": lambda: int})  #160 (line in Coconut source)
-
-
-    @_coconut_tco  #170 (line in Coconut source)
-    def solutions(start: _coconut.typing.Sequence[int]) -> _coconut.typing.Iterable[int]:  #170 (line in Coconut source)
-        if TYPE_CHECKING:  #171 (line in Coconut source)
-            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((step(t), step(step(h)))) for [t, h] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #174 (line in Coconut source)
-        else:  #171 (line in Coconut source)
-            @_coconut_match_params('1 _coconut_match_arg_0')  #171 (line in Coconut source)
-            def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #171 (line in Coconut source)
-                _coconut_match_check_2 = False  #171 (line in Coconut source)
-                if TYPE_CHECKING:  #171 (line in Coconut source)
-                    _coconut_match_set_name_t = _coconut_sentinel  #171 (line in Coconut source)
-                    _coconut_match_set_name_h = _coconut_sentinel  #171 (line in Coconut source)
-                    t = _coconut_sentinel  #171 (line in Coconut source)
-                    h = _coconut_sentinel  #171 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #174 (line in Coconut source)
-
-                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #171 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #171 (line in Coconut source)
-                    _coconut_match_temp_35 = _coconut_match_args[0]  #171 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_35, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_35, _coconut.list) or _coconut.isinstance(_coconut_match_temp_35, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_35) == 2):  #171 (line in Coconut source)
-                        _coconut_match_set_name_t = _coconut_match_temp_35[0]  #171 (line in Coconut source)
-                        _coconut_match_set_name_h = _coconut_match_temp_35[1]  #171 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #171 (line in Coconut source)
-                            _coconut_match_check_2 = True  #171 (line in Coconut source)
-                if _coconut_match_check_2:  #171 (line in Coconut source)
-                    t = _coconut_match_set_name_t  #171 (line in Coconut source)
-                    h = _coconut_match_set_name_h  #171 (line in Coconut source)
-                if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_35, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_35, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_35, _coconut.str_like_types)):  #171 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((t, h)) => (step(t), step(step(h)))), (step(start), step(step(start)))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #171 (line in Coconut source)
-                if _coconut_match_check_2 is False:  #171 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('(def ((t, h)) => (step(t), step(step(h)))), (step(start), step(step(start)))', _coconut_match_args, _coconut_match_kwargs)  #171 (line in Coconut source)
-                return (step(t), step(step(h)))  #174 (line in Coconut source)
-
-        tortoise, hare = next(  #171 (line in Coconut source)
-            ((t, h)  #172 (line in Coconut source)
-            for t, h in iterate(  #173 (line in Coconut source)
-                (((lambda _coconut_lambda_arg_0: ([((step(t), step(step(h)))) for [t, h] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), (step(start), step(step(start))))  #174 (line in Coconut source)
-            if t[0] == h[0]))  #176 (line in Coconut source)
-        _, i1, j1 = tortoise  #178 (line in Coconut source)
-        _, i2, j2 = hare  #179 (line in Coconut source)
-        if _gcd(j1 - j2, n) < _isqrt(n):  #181 (line in Coconut source)
-            return _coconut_tail_call_of(solve_linear)(n, j1 - j2, i1 - i2)  #181 (line in Coconut source)
-        return []  #181 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(solutions, None, lambda: {"_coconut": lambda: _coconut, "int": lambda: int})  #170 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"_coconut": lambda: _coconut, "int": lambda: int})  #165 (line in Coconut source)
 
 
-    starts = (  #184 (line in Coconut source)
-        (pow(a, i, p) * pow(b, j, p) % p, i, j) for i in count() for j in range(i + 1))  #185 (line in Coconut source)
-    return next((x for start in starts for x in solutions(start) if pow(a, x, p) == b))  #187 (line in Coconut source)
+    @_coconut_tco  #175 (line in Coconut source)
+    def solutions(start: _coconut.typing.Sequence[int]) -> _coconut.typing.Iterable[int]:  #175 (line in Coconut source)
+        if TYPE_CHECKING:  #176 (line in Coconut source)
+            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((step(t), step(step(h)))) for [t, h] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #179 (line in Coconut source)
+        else:  #176 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #176 (line in Coconut source)
+            def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #176 (line in Coconut source)
+                if TYPE_CHECKING:  #176 (line in Coconut source)
+                    _coconut_match_set_name_t = _coconut_sentinel  #176 (line in Coconut source)
+                    _coconut_match_set_name_h = _coconut_sentinel  #176 (line in Coconut source)
+                    t = _coconut_sentinel  #176 (line in Coconut source)
+                    h = _coconut_sentinel  #176 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #179 (line in Coconut source)
+
+                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #176 (line in Coconut source)
+                if not (_coconut_match_args_len == 1):  #176 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((t, h))', _coconut_match_args, _coconut_match_kwargs)  #176 (line in Coconut source)
+                _coconut_match_temp_35 = _coconut_match_args[0]  #176 (line in Coconut source)
+                if not (((_coconut.isinstance(_coconut_match_temp_35, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_35, _coconut.list) or _coconut.isinstance(_coconut_match_temp_35, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_35) == 2)):  #176 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((t, h))', _coconut_match_args, _coconut_match_kwargs)  #176 (line in Coconut source)
+                _coconut_match_set_name_t = _coconut_match_temp_35[0]  #176 (line in Coconut source)
+                _coconut_match_set_name_h = _coconut_match_temp_35[1]  #176 (line in Coconut source)
+                if _coconut_match_kwargs:  #176 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('def ((t, h))', _coconut_match_args, _coconut_match_kwargs)  #176 (line in Coconut source)
+                t = _coconut_match_set_name_t  #176 (line in Coconut source)
+                h = _coconut_match_set_name_h  #176 (line in Coconut source)
+                if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_35, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_35, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_35, _coconut.str_like_types)):  #176 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((t, h))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #176 (line in Coconut source)
+                return (step(t), step(step(h)))  #179 (line in Coconut source)
+
+        tortoise, hare = next(  #176 (line in Coconut source)
+            ((t, h)  #177 (line in Coconut source)
+            for t, h in iterate(  #178 (line in Coconut source)
+                (((lambda _coconut_lambda_arg_0: ([((step(t), step(step(h)))) for [t, h] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #179 (line in Coconut source)
+                (step(start), step(step(start))))  #180 (line in Coconut source)
+            if t[0] == h[0]))  #182 (line in Coconut source)
+        _, i1, j1 = tortoise  #184 (line in Coconut source)
+        _, i2, j2 = hare  #185 (line in Coconut source)
+        if _gcd(j1 - j2, n) < _isqrt(n):  #187 (line in Coconut source)
+            return _coconut_tail_call_of(solve_linear)(n, j1 - j2, i1 - i2)  #187 (line in Coconut source)
+        return []  #187 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(solutions, None, lambda: {"_coconut": lambda: _coconut, "int": lambda: int})  #175 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pollard)  #151 (line in Coconut source)
+    starts = (  #190 (line in Coconut source)
+        (pow(a, i, p) * pow(b, j, p) % p, i, j) for i in count() for j in range(i + 1))  #191 (line in Coconut source)
+    return next((x for start in starts for x in solutions(start) if pow(a, x, p) == b))  #193 (line in Coconut source)
 
 
-__all__ = [  #190 (line in Coconut source)
-    "MultMod",  #191 (line in Coconut source)
-    "isMultElement",  #192 (line in Coconut source)
-    "invertGroup",  #193 (line in Coconut source)
-    "PrimitiveRoot",  #194 (line in Coconut source)
-    "isPrimitiveRoot",  #195 (line in Coconut source)
-    "discreteLogarithm"]  #196 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pollard)  #156 (line in Coconut source)
+
+
+__all__ = [  #196 (line in Coconut source)
+    "MultMod",  #197 (line in Coconut source)
+    "isMultElement",  #198 (line in Coconut source)
+    "invertGroup",  #199 (line in Coconut source)
+    "PrimitiveRoot",  #200 (line in Coconut source)
+    "isPrimitiveRoot",  #201 (line in Coconut source)
+    "discreteLogarithm"]  #202 (line in Coconut source)

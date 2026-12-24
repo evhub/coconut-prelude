@@ -267,7 +267,11 @@ case def _as_scientific:
 
 def _aligned(x: Scientific, y: Scientific) -> (int; int; int) =
     """x's and y's coefficients when they both have the smaller of their exponents, and that exponent."""
-    (x.coefficient * 10 ** (x.base10Exponent - e), y.coefficient * 10 ** (y.base10Exponent - e), e) where:
+    (
+        x.coefficient * 10 ** (x.base10Exponent - e),
+        y.coefficient * 10 ** (y.base10Exponent - e),
+        e,
+    ) where:
         e = min(x.base10Exponent, y.base10Exponent)
 
 
@@ -284,7 +288,9 @@ def _times(x: Scientific, y: Scientific) -> Scientific =
 
 
 def _divided(x: Scientific, y: Scientific) -> Scientific =
-    Scientific(q.coefficient, q.base10Exponent + x.base10Exponent - y.base10Exponent) where:
+    Scientific(
+        q.coefficient, q.base10Exponent + x.base10Exponent - y.base10Exponent
+    ) where:
         q = _from_rational(_Fraction(x.coefficient, y.coefficient))
 
 
@@ -377,7 +383,10 @@ def _period(d: int, limit: int?) -> int? =
 
 
 case def _expansion:
-    type(limit: int?, x: _Fraction) -> Either[(Scientific; _Fraction), (Scientific; Maybe[int])]
+    type(
+        limit: int?,
+        x: _Fraction,
+    ) -> Either[(Scientific; _Fraction), (Scientific; Maybe[int])]
     case(limit, x if x < 0) = match _expansion(limit, -x):
         case Left((s, rest)) = Left((-s, -rest))
         case Right((s, repetend)) = Right((-s, repetend))
@@ -403,7 +412,8 @@ def _cut_off(x: _Fraction, places: int) -> Either[(Scientific; _Fraction), T.Any
 
 
 def fromRationalRepetend(
-    limit: Maybe[int], rational: _Fraction | int
+    limit: Maybe[int],
+    rational: _Fraction | int,
 ) -> Either[(Scientific; _Fraction), (Scientific; Maybe[int])] =
     """
     fromRationalRepetend :: Maybe Int -> Rational -> Either (Scientific, Rational) (Scientific, Maybe Int)
@@ -416,7 +426,8 @@ def fromRationalRepetend(
 
 
 def fromRationalRepetendLimited(
-    limit: int, rational: _Fraction | int
+    limit: int,
+    rational: _Fraction | int,
 ) -> Either[(Scientific; _Fraction), (Scientific; Maybe[int])] =
     """
     fromRationalRepetendLimited :: Int -> Rational -> Either (Scientific, Rational) (Scientific, Maybe Int)
@@ -424,7 +435,9 @@ def fromRationalRepetendLimited(
     _expansion(limit, _Fraction(rational))
 
 
-def fromRationalRepetendUnlimited(rational: _Fraction | int) -> (Scientific; Maybe[int]) =
+def fromRationalRepetendUnlimited(
+    rational: _Fraction | int,
+) -> (Scientific; Maybe[int]) =
     """
     fromRationalRepetendUnlimited :: Rational -> (Scientific, Maybe Int)
     -- (1/d can have as many as d - 1 digits)
@@ -440,8 +453,12 @@ def toRationalRepetend(x: Scientific, start: int) -> _Fraction =
     """
     (
         error("toRationalRepetend: Negative repetend index!") if start < 0
-        else error("toRationalRepetend: Repetend index >= than number of digits in the fractional part!") if start >= places
-        else _sign(x) * (fixed + _Fraction(repeating, 10 ** (places - start) - 1)) / 10**start
+        else error(
+            "toRationalRepetend: Repetend index >= than number of digits in the fractional part!"
+        ) if start >= places
+        else _sign(x) * (
+            fixed + _Fraction(repeating, 10 ** (places - start) - 1)
+        ) / 10**start
     ) where:
         places = -x.base10Exponent
         fixed, repeating = divmod(abs(x.coefficient), 10 ** max(places - start, 0))
@@ -465,9 +482,12 @@ def fromFloatDigits(x: float) -> Scientific =
     --  to x: fromFloatDigits(0.1) is a tenth
     """
     (
-        error(f"Data.Scientific.fromFloatDigits: {x} isn't a finite number") if not _math.isfinite(x)
+        error(f"Data.Scientific.fromFloatDigits: {x} isn't a finite number")
+        if not _math.isfinite(x)
         else -fromFloatDigits(-x) if x < 0
-        else Scientific(reduce((n, d) => n * 10 + d, digits, 0), e - len(digits) if x else 0)
+        else Scientific(
+            reduce((n, d) => n * 10 + d, digits, 0), e - len(digits) if x else 0
+        )
     ) where:
         digits, e = floatToDigits(10, abs(x) if _math.isfinite(x) else 0.0)
 

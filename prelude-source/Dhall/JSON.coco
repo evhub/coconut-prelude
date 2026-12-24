@@ -159,7 +159,11 @@ case def _json:
             case Lam(_, Const("Type"), Lam(_, tp, x)) if tp in _json_types() = _made_of(e, _arbitrary(x))
             case _ = Left(CompileError(e, "A function isn't a value"))
     case(e) =
-        Right(String(text)) if text is not None else Left(CompileError(e, "Not a value")) where:
+        (
+            Right(String(text))
+            if text is not None
+            else Left(CompileError(e, "Not a value"))
+        ) where:
             text = temporalToText(e)
 
 
@@ -187,7 +191,7 @@ def _nested(e: Expr, fields: T.Mapping[str, Expr]) -> Either[CompileError, Value
                 return Left(
                     CompileError(
                         e,
-                        f"❰{\pretty(contents)}❱, which is the contents of an inline union, isn't a record",
+                        rf"❰{\pretty(contents)}❱, which is the contents of an inline union, isn't a record",
                     )
                 )
             others = contents.fields if contents is not None else {}

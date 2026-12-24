@@ -46,7 +46,9 @@ data Acquire[A](run: (IO -> IO) -> IO[(A; _Free)]) from Monadic[A]:
     def __pure__[B](x: B) -> Acquire[B] = Acquire(_ => pure((x, _nothing_to_free)))
 
     def __fmap__[B](self, func: A -> B) -> Acquire[B] =
-        Acquire(restore => self.run(restore).__fmap__(def ((x, free)) => (func(x), free)))
+        Acquire(
+            restore => self.run(restore).__fmap__(def ((x, free)) => (func(x), free))
+        )
 
     def __bind__[B](self, func: A -> Acquire[B]) -> Acquire[B] =
         Acquire(restore => self.run(restore).__bind__(def ((x, free)) => (
@@ -106,7 +108,9 @@ def with_[A](resource: Acquire[A], use: A -> T.Any) -> T.Any =
     """
     control(run => mask(restore => (
         asAcquire(resource).run(restore).__bind__(def ((x, free)) => (
-            _freeing(free, restore(run(use(x)))).__bind__(result => free(ReleaseNormal()) `seqM` pure(result))
+            _freeing(free, restore(run(use(x)))).__bind__(
+                result => free(ReleaseNormal()) `seqM` pure(result)
+            )
         ))
     )))
 

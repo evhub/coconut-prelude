@@ -529,7 +529,11 @@ def breakOnEnd(needle: str, haystack: str) -> (str; str) =
     breakOnEnd :: Text -> Text -> (Text, Text)
     -- breakOnEnd("::", "a::b::c") == ("a::b::", "c")
     """
-    ("", haystack) if i < 0 else (haystack[: i + len(needle)], haystack[i + len(needle) :]) where:
+    (
+        ("", haystack)
+        if i < 0
+        else (haystack[: i + len(needle)], haystack[i + len(needle) :])
+    ) where:
         i = haystack.rfind(_nonempty("breakOnEnd", needle))
 
 
@@ -620,7 +624,11 @@ def split(pred: str -> bool, t: str) -> T.List[str] =
     -- splits at every character satisfying pred:
     --  split((=="a"), "aabbaca") == ["", "", "bb", "c", ""]
     """
-    [t[start:stop] for start, stop in _builtins.zip((0,) :: (i + 1 for i in cuts), cuts :: (len(t),))] where:
+    [
+        t[start:stop]
+        for start,
+        stop in _builtins.zip((0,) :: (i + 1 for i in cuts), cuts :: (len(t),))
+    ] where:
         cuts = [i for i, c in enumerate(t) if pred(c)]
 
 

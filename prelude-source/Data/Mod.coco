@@ -53,7 +53,11 @@ data Mod(unMod: int, modulus: int):
 
     def _with(self, func: (int, int) -> int, other: T.Any) -> T.Any =
         """What func makes of both numbers."""
-        NotImplemented if y is NotImplemented else Mod(func(self.unMod, y.unMod), y.modulus) where:
+        (
+            NotImplemented
+            if y is NotImplemented
+            else Mod(func(self.unMod, y.unMod), y.modulus)
+        ) where:
             y = self._of(other)
 
     def __add__(self, other: T.Any) -> T.Self = self._with((+), other)  # type: ignore[override]

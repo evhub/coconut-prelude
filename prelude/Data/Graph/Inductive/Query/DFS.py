@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe01790bd
+# __coconut_hash__ = 0x238e2176
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/DFS.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -58,7 +58,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -150,7 +150,7 @@ _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_var
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #44 (line in Coconut source)
 _coconut_typevar_C_2 = _coconut.typing.TypeVar("_coconut_typevar_C_2", infer_variance=True)  #44 (line in Coconut source)
 
-@_coconut_tco  #44 (line in Coconut source)
+@_coconut_tco  #55 (line in Coconut source)
 def xdffWith(  #44 (line in Coconut source)
     direction: CFun[_coconut_typevar_A_1, _coconut_typevar_B_1, T.List[int]],  #45 (line in Coconut source)
     func: CFun[_coconut_typevar_A_1, _coconut_typevar_B_1, _coconut_typevar_C_2],  #46 (line in Coconut source)
@@ -173,7 +173,7 @@ _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_var
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #59 (line in Coconut source)
 _coconut_typevar_C_3 = _coconut.typing.TypeVar("_coconut_typevar_C_3", infer_variance=True)  #59 (line in Coconut source)
 
-@_coconut_tco  #59 (line in Coconut source)
+@_coconut_tco  #68 (line in Coconut source)
 def xdfsWith(  #59 (line in Coconut source)
     direction: CFun[_coconut_typevar_A_2, _coconut_typevar_B_2, T.List[int]],  #60 (line in Coconut source)
     func: CFun[_coconut_typevar_A_2, _coconut_typevar_B_2, _coconut_typevar_C_3],  #61 (line in Coconut source)
@@ -197,7 +197,7 @@ _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_var
 _coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #75 (line in Coconut source)
 _coconut_typevar_C_4 = _coconut.typing.TypeVar("_coconut_typevar_C_4", infer_variance=True)  #75 (line in Coconut source)
 
-@_coconut_tco  #75 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
 def dfsWith(func: CFun[_coconut_typevar_A_3, _coconut_typevar_B_3, _coconut_typevar_C_4], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_3, _coconut_typevar_B_3]) -> T.List[_coconut_typevar_C_4]:  #75 (line in Coconut source)
     """
     dfsWith :: Graph gr => CFun a b c -> [Node] -> gr a b -> [c]
@@ -212,7 +212,7 @@ _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_var
 _coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #82 (line in Coconut source)
 _coconut_typevar_C_5 = _coconut.typing.TypeVar("_coconut_typevar_C_5", infer_variance=True)  #82 (line in Coconut source)
 
-@_coconut_tco  #82 (line in Coconut source)
+@_coconut_tco  #85 (line in Coconut source)
 def dfsWith_(func: CFun[_coconut_typevar_A_4, _coconut_typevar_B_4, _coconut_typevar_C_5], g: Gr[_coconut_typevar_A_4, _coconut_typevar_B_4]) -> T.List[_coconut_typevar_C_5]:  #82 (line in Coconut source)
     """
     dfsWith' :: Graph gr => CFun a b c -> gr a b -> [c]
@@ -250,7 +250,7 @@ _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_var
 _coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #104 (line in Coconut source)
 _coconut_typevar_C_6 = _coconut.typing.TypeVar("_coconut_typevar_C_6", infer_variance=True)  #104 (line in Coconut source)
 
-@_coconut_tco  #104 (line in Coconut source)
+@_coconut_tco  #107 (line in Coconut source)
 def dffWith(func: CFun[_coconut_typevar_A_5, _coconut_typevar_B_5, _coconut_typevar_C_6], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_5, _coconut_typevar_B_5]) -> T.List[Node[_coconut_typevar_C_6]]:  #104 (line in Coconut source)
     """
     dffWith :: Graph gr => CFun a b c -> [Node] -> gr a b -> [Tree c]
@@ -265,7 +265,7 @@ _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_var
 _coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #111 (line in Coconut source)
 _coconut_typevar_C_7 = _coconut.typing.TypeVar("_coconut_typevar_C_7", infer_variance=True)  #111 (line in Coconut source)
 
-@_coconut_tco  #111 (line in Coconut source)
+@_coconut_tco  #114 (line in Coconut source)
 def dffWith_(func: CFun[_coconut_typevar_A_6, _coconut_typevar_B_6, _coconut_typevar_C_7], g: Gr[_coconut_typevar_A_6, _coconut_typevar_B_6]) -> T.List[Node[_coconut_typevar_C_7]]:  #111 (line in Coconut source)
     """
     dffWith' :: Graph gr => CFun a b c -> gr a b -> [Tree c]
@@ -327,7 +327,7 @@ _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_var
 _coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #149 (line in Coconut source)
 _coconut_typevar_C_8 = _coconut.typing.TypeVar("_coconut_typevar_C_8", infer_variance=True)  #149 (line in Coconut source)
 
-@_coconut_tco  #149 (line in Coconut source)
+@_coconut_tco  #152 (line in Coconut source)
 def udffWith(func: CFun[_coconut_typevar_A_7, _coconut_typevar_B_7, _coconut_typevar_C_8], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_7, _coconut_typevar_B_7]) -> T.List[Node[_coconut_typevar_C_8]]:  #149 (line in Coconut source)
     """
     udffWith :: Graph gr => CFun a b c -> [Node] -> gr a b -> [Tree c]
@@ -342,7 +342,7 @@ _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_var
 _coconut_typevar_B_8 = _coconut.typing.TypeVar("_coconut_typevar_B_8", infer_variance=True)  #156 (line in Coconut source)
 _coconut_typevar_C_9 = _coconut.typing.TypeVar("_coconut_typevar_C_9", infer_variance=True)  #156 (line in Coconut source)
 
-@_coconut_tco  #156 (line in Coconut source)
+@_coconut_tco  #159 (line in Coconut source)
 def udffWith_(func: CFun[_coconut_typevar_A_8, _coconut_typevar_B_8, _coconut_typevar_C_9], g: Gr[_coconut_typevar_A_8, _coconut_typevar_B_8]) -> T.List[Node[_coconut_typevar_C_9]]:  #156 (line in Coconut source)
     """
     udffWith' :: Graph gr => CFun a b c -> gr a b -> [Tree c]
@@ -404,7 +404,7 @@ _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_var
 _coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #194 (line in Coconut source)
 _coconut_typevar_C_10 = _coconut.typing.TypeVar("_coconut_typevar_C_10", infer_variance=True)  #194 (line in Coconut source)
 
-@_coconut_tco  #194 (line in Coconut source)
+@_coconut_tco  #197 (line in Coconut source)
 def rdffWith(func: CFun[_coconut_typevar_A_9, _coconut_typevar_B_9, _coconut_typevar_C_10], vs: _coconut.typing.Iterable[int], g: Gr[_coconut_typevar_A_9, _coconut_typevar_B_9]) -> T.List[Node[_coconut_typevar_C_10]]:  #194 (line in Coconut source)
     """
     rdffWith :: Graph gr => CFun a b c -> [Node] -> gr a b -> [Tree c]
@@ -419,7 +419,7 @@ _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_v
 _coconut_typevar_B_10 = _coconut.typing.TypeVar("_coconut_typevar_B_10", infer_variance=True)  #201 (line in Coconut source)
 _coconut_typevar_C_11 = _coconut.typing.TypeVar("_coconut_typevar_C_11", infer_variance=True)  #201 (line in Coconut source)
 
-@_coconut_tco  #201 (line in Coconut source)
+@_coconut_tco  #204 (line in Coconut source)
 def rdffWith_(func: CFun[_coconut_typevar_A_10, _coconut_typevar_B_10, _coconut_typevar_C_11], g: Gr[_coconut_typevar_A_10, _coconut_typevar_B_10]) -> T.List[Node[_coconut_typevar_C_11]]:  #201 (line in Coconut source)
     """
     rdffWith' :: Graph gr => CFun a b c -> gr a b -> [Tree c]
@@ -538,44 +538,48 @@ def condensation(g: _Graph) -> Gr[T.List[int], Unit]:  #278 (line in Coconut sou
     condensation :: Graph gr => gr a b -> gr [Node] ()
     -- the graph of the strongly connected components, numbered from 1
     """  #282 (line in Coconut source)
-    _coconut_where_vs_0 = (list)(enumerate(scc(g), 1))  #284 (line in Coconut source)
-    _coconut_where_number_0 = {v: n for n, component in _coconut_where_vs_0 for v in component}  #285 (line in Coconut source)
+    _coconut_where_vs_0 = (list)(enumerate(scc(g), 1))  #291 (line in Coconut source)
+    _coconut_where_number_0 = {v: n for n, component in _coconut_where_vs_0 for v in component}  #292 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(mkGraph)(_coconut_where_vs_0, [(c, d, ()) for c, d in dict.fromkeys(((_coconut_where_number_0[v], _coconut_where_number_0[w]) for v, w in edges(g))) if c != d])  #283 (line in Coconut source)
+    return _coconut_tail_call_of(mkGraph)(  #283 (line in Coconut source)
+        _coconut_where_vs_0, [  #284 (line in Coconut source)
+            (c, d, ())  #286 (line in Coconut source)
+            for c, d in dict.fromkeys(((_coconut_where_number_0[v], _coconut_where_number_0[w]) for v, w in edges(g)))  #287 (line in Coconut source)
+            if c != d])  #288 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(condensation)  #278 (line in Coconut source)
 
 
-__all__ = [  #288 (line in Coconut source)
-    "CFun",  #289 (line in Coconut source)
-    "xdffWith",  #290 (line in Coconut source)
-    "xdfsWith",  #291 (line in Coconut source)
-    "dfsWith",  #292 (line in Coconut source)
-    "dfsWith_",  #293 (line in Coconut source)
-    "dfs",  #294 (line in Coconut source)
-    "dfs_",  #295 (line in Coconut source)
-    "dffWith",  #296 (line in Coconut source)
-    "dffWith_",  #297 (line in Coconut source)
-    "dff",  #298 (line in Coconut source)
-    "dff_",  #299 (line in Coconut source)
-    "udfs",  #300 (line in Coconut source)
-    "udfs_",  #301 (line in Coconut source)
-    "udffWith",  #302 (line in Coconut source)
-    "udffWith_",  #303 (line in Coconut source)
-    "udff",  #304 (line in Coconut source)
-    "udff_",  #305 (line in Coconut source)
-    "rdfs",  #306 (line in Coconut source)
-    "rdfs_",  #307 (line in Coconut source)
-    "rdffWith",  #308 (line in Coconut source)
-    "rdffWith_",  #309 (line in Coconut source)
-    "rdff",  #310 (line in Coconut source)
-    "rdff_",  #311 (line in Coconut source)
-    "topsort",  #312 (line in Coconut source)
-    "topsort_",  #313 (line in Coconut source)
-    "scc",  #314 (line in Coconut source)
-    "reachable",  #315 (line in Coconut source)
-    "components",  #316 (line in Coconut source)
-    "noComponents",  #317 (line in Coconut source)
-    "isConnected",  #318 (line in Coconut source)
-    "condensation"]  #319 (line in Coconut source)
+__all__ = [  #295 (line in Coconut source)
+    "CFun",  #296 (line in Coconut source)
+    "xdffWith",  #297 (line in Coconut source)
+    "xdfsWith",  #298 (line in Coconut source)
+    "dfsWith",  #299 (line in Coconut source)
+    "dfsWith_",  #300 (line in Coconut source)
+    "dfs",  #301 (line in Coconut source)
+    "dfs_",  #302 (line in Coconut source)
+    "dffWith",  #303 (line in Coconut source)
+    "dffWith_",  #304 (line in Coconut source)
+    "dff",  #305 (line in Coconut source)
+    "dff_",  #306 (line in Coconut source)
+    "udfs",  #307 (line in Coconut source)
+    "udfs_",  #308 (line in Coconut source)
+    "udffWith",  #309 (line in Coconut source)
+    "udffWith_",  #310 (line in Coconut source)
+    "udff",  #311 (line in Coconut source)
+    "udff_",  #312 (line in Coconut source)
+    "rdfs",  #313 (line in Coconut source)
+    "rdfs_",  #314 (line in Coconut source)
+    "rdffWith",  #315 (line in Coconut source)
+    "rdffWith_",  #316 (line in Coconut source)
+    "rdff",  #317 (line in Coconut source)
+    "rdff_",  #318 (line in Coconut source)
+    "topsort",  #319 (line in Coconut source)
+    "topsort_",  #320 (line in Coconut source)
+    "scc",  #321 (line in Coconut source)
+    "reachable",  #322 (line in Coconut source)
+    "components",  #323 (line in Coconut source)
+    "noComponents",  #324 (line in Coconut source)
+    "isConnected",  #325 (line in Coconut source)
+    "condensation"]  #326 (line in Coconut source)

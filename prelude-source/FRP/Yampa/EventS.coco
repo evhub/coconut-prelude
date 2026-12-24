@@ -64,7 +64,11 @@ def _awaited(past: float, events: Lazy, dt: float, _: T.Any) -> T.Any:
     return (Event([*found]) if found else noEvent, _awaited$(left, rest))
 
 
-def _due(past: float, events: Lazy, found: T.Tuple[T.Any, ...]) -> (T.Tuple[T.Any, ...]; float; Lazy):
+def _due(
+    past: float,
+    events: Lazy,
+    found: T.Tuple[T.Any, ...],
+) -> (T.Tuple[T.Any, ...]; float; Lazy):
     match events():
         case None:
             return (found, 0, events)
@@ -96,7 +100,12 @@ case def delayEventCat:
         raise ValueError(f"delayEventCat: Negative delay ({wait}).")
 
 
-def _delaying(wait: float, waiting: T.Tuple[(float; T.Any), ...], dt: float, e: MaybeEvent[T.Any]) -> T.Any:
+def _delaying(
+    wait: float,
+    waiting: T.Tuple[(float; T.Any), ...],
+    dt: float,
+    e: MaybeEvent[T.Any],
+) -> T.Any:
     nearer = [(left - dt, x) for left, x in waiting]
     found = [x for left, x in nearer if left <= 0]
     after_ = (*nearer$[len(found) :], *([(wait, e.x)] if e `isinstance` Event else []))

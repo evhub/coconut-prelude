@@ -146,7 +146,11 @@ case def _set_field:
 
 def _parse_prefs(contents: str) -> Prefs =
     reduce(
-        (def (prefs, (name, _, value)) => _set_field(name.strip().lower(), value, prefs)),
+        (
+            def (prefs, (name, _, value)) => _set_field(
+                name.strip().lower(), value, prefs
+            )
+        ),
         map(.partition(":"), contents.splitlines()),
         defaultPrefs,
     )

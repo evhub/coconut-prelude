@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x70d0fa57
+# __coconut_hash__ = 0x1e743816
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Data/MultiSet.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -66,7 +66,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -351,7 +351,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(isProperSubsetOf)  #145 (line i
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #156 (line in Coconut source)
 
-@_coconut_tco  #156 (line in Coconut source)
+@_coconut_tco  #159 (line in Coconut source)
 def singleton(x: _coconut_typevar_A_1) -> MultiSet[_coconut_typevar_A_1]:  #156 (line in Coconut source)
     """
     singleton :: a -> MultiSet a
@@ -364,7 +364,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #156 (line in Cocon
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #163 (line in Coconut source)
 
-@_coconut_tco  #163 (line in Coconut source)
+@_coconut_tco  #166 (line in Coconut source)
 def insert(x: _coconut_typevar_A_2, ms: MultiSet[_coconut_typevar_A_2]) -> MultiSet[_coconut_typevar_A_2]:  #163 (line in Coconut source)
     """
     insert :: Ord a => a -> MultiSet a -> MultiSet a
@@ -377,7 +377,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #163 (line in Coconut 
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #170 (line in Coconut source)
 
-@_coconut_tco  #170 (line in Coconut source)
+@_coconut_tco  #174 (line in Coconut source)
 def insertMany(x: _coconut_typevar_A_3, n: int, ms: MultiSet[_coconut_typevar_A_3]) -> MultiSet[_coconut_typevar_A_3]:  #170 (line in Coconut source)
     """
     insertMany :: Ord a => a -> Occur -> MultiSet a -> MultiSet a
@@ -401,7 +401,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_positive)  #178 (line in Cocon
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #181 (line in Coconut source)
 
-@_coconut_tco  #181 (line in Coconut source)
+@_coconut_tco  #185 (line in Coconut source)
 def delete(x: T.Any, ms: MultiSet[_coconut_typevar_A_4]) -> MultiSet[_coconut_typevar_A_4]:  #181 (line in Coconut source)
     """
     delete :: Ord a => a -> MultiSet a -> MultiSet a
@@ -415,7 +415,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(delete)  #181 (line in Coconut 
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #189 (line in Coconut source)
 
-@_coconut_tco  #189 (line in Coconut source)
+@_coconut_tco  #193 (line in Coconut source)
 def deleteMany(x: T.Any, n: int, ms: MultiSet[_coconut_typevar_A_5]) -> MultiSet[_coconut_typevar_A_5]:  #189 (line in Coconut source)
     """
     deleteMany :: Ord a => a -> Occur -> MultiSet a -> MultiSet a
@@ -429,7 +429,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMany)  #189 (line in Coco
 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #197 (line in Coconut source)
 
-@_coconut_tco  #197 (line in Coconut source)
+@_coconut_tco  #201 (line in Coconut source)
 def deleteAll(x: T.Any, ms: MultiSet[_coconut_typevar_A_6]) -> MultiSet[_coconut_typevar_A_6]:  #197 (line in Coconut source)
     """
     deleteAll :: Ord a => a -> MultiSet a -> MultiSet a
@@ -446,7 +446,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteAll)  #197 (line in Cocon
 
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #208 (line in Coconut source)
 
-@_coconut_tco  #208 (line in Coconut source)
+@_coconut_tco  #212 (line in Coconut source)
 def union(ms1: MultiSet[_coconut_typevar_A_7], ms2: MultiSet[_coconut_typevar_A_7]) -> MultiSet[_coconut_typevar_A_7]:  #208 (line in Coconut source)
     """
     union :: Ord a => MultiSet a -> MultiSet a -> MultiSet a
@@ -460,7 +460,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(union)  #208 (line in Coconut s
 
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #216 (line in Coconut source)
 
-@_coconut_tco  #216 (line in Coconut source)
+@_coconut_tco  #219 (line in Coconut source)
 def unions(mss: _coconut.typing.Iterable[MultiSet[_coconut_typevar_A_8]]) -> MultiSet[_coconut_typevar_A_8]:  #216 (line in Coconut source)
     """
     unions :: Ord a => [MultiSet a] -> MultiSet a
@@ -473,7 +473,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(unions)  #216 (line in Coconut 
 
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #223 (line in Coconut source)
 
-@_coconut_tco  #223 (line in Coconut source)
+@_coconut_tco  #227 (line in Coconut source)
 def maxUnion(ms1: MultiSet[_coconut_typevar_A_9], ms2: MultiSet[_coconut_typevar_A_9]) -> MultiSet[_coconut_typevar_A_9]:  #223 (line in Coconut source)
     """
     maxUnion :: Ord a => MultiSet a -> MultiSet a -> MultiSet a
@@ -487,7 +487,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxUnion)  #223 (line in Coconu
 
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #231 (line in Coconut source)
 
-@_coconut_tco  #231 (line in Coconut source)
+@_coconut_tco  #235 (line in Coconut source)
 def difference(ms1: MultiSet[_coconut_typevar_A_10], ms2: MultiSet[T.Any]) -> MultiSet[_coconut_typevar_A_10]:  #231 (line in Coconut source)
     """
     difference :: Ord a => MultiSet a -> MultiSet a -> MultiSet a
@@ -501,7 +501,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(difference)  #231 (line in Coco
 
 _coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #239 (line in Coconut source)
 
-@_coconut_tco  #239 (line in Coconut source)
+@_coconut_tco  #243 (line in Coconut source)
 def intersection(ms1: MultiSet[_coconut_typevar_A_11], ms2: MultiSet[T.Any]) -> MultiSet[_coconut_typevar_A_11]:  #239 (line in Coconut source)
     """
     intersection :: Ord a => MultiSet a -> MultiSet a -> MultiSet a
@@ -518,7 +518,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersection)  #239 (line in Co
 
 _coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #250 (line in Coconut source)
 
-@_coconut_tco  #250 (line in Coconut source)
+@_coconut_tco  #253 (line in Coconut source)
 def filter(pred: _coconut.typing.Callable[[_coconut_typevar_A_12], bool], ms: MultiSet[_coconut_typevar_A_12]) -> MultiSet[_coconut_typevar_A_12]:  #250 (line in Coconut source)
     """
     filter :: (a -> Bool) -> MultiSet a -> MultiSet a
@@ -577,7 +577,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitOccur)  #273 (line in Coco
 _coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #285 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #285 (line in Coconut source)
 
-@_coconut_tco  #285 (line in Coconut source)
+@_coconut_tco  #288 (line in Coconut source)
 def map(func: _coconut.typing.Callable[[_coconut_typevar_A_16], _coconut_typevar_B_0], ms: MultiSet[_coconut_typevar_A_16]) -> MultiSet[_coconut_typevar_B_0]:  #285 (line in Coconut source)
     """
     map :: Ord b => (a -> b) -> MultiSet a -> MultiSet b
@@ -595,7 +595,7 @@ mapMonotonic = map  #293 (line in Coconut source)
 _coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #296 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #296 (line in Coconut source)
 
-@_coconut_tco  #296 (line in Coconut source)
+@_coconut_tco  #299 (line in Coconut source)
 def mapMaybe(func: _coconut.typing.Callable[[_coconut_typevar_A_17], Maybe[_coconut_typevar_B_1]], ms: MultiSet[_coconut_typevar_A_17]) -> MultiSet[_coconut_typevar_B_1]:  #296 (line in Coconut source)
     """
     mapMaybe :: Ord b => (a -> Maybe b) -> MultiSet a -> MultiSet b
@@ -611,479 +611,482 @@ _coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_v
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #305 (line in Coconut source)
 _coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #305 (line in Coconut source)
 
-def mapEither(func: _coconut.typing.Callable[[_coconut_typevar_A_18], Either[_coconut_typevar_B_2, _coconut_typevar_C_0]], ms: MultiSet[_coconut_typevar_A_18]) -> (_coconut.typing.Tuple[MultiSet[_coconut_typevar_B_2], MultiSet[_coconut_typevar_C_0]]):  #305 (line in Coconut source)
+def mapEither(  #305 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_A_18], Either[_coconut_typevar_B_2, _coconut_typevar_C_0]],  #306 (line in Coconut source)
+    ms: MultiSet[_coconut_typevar_A_18]) -> (  #307 (line in Coconut source)
+    _coconut.typing.Tuple[MultiSet[_coconut_typevar_B_2], MultiSet[_coconut_typevar_C_0]]):  #308 (line in Coconut source)
     """
     mapEither :: (Ord b, Ord c) => (a -> Either b c) -> MultiSet a -> (MultiSet b, MultiSet c)
-    """  #308 (line in Coconut source)
-    _coconut_where_results_0 = [(func(x), n) for x, n in ms.occurs.items()]  #313 (line in Coconut source)
+    """  #311 (line in Coconut source)
+    _coconut_where_results_0 = [(func(x), n) for x, n in ms.occurs.items()]  #316 (line in Coconut source)
 
 
-    return (  #309 (line in Coconut source)
-        fromOccurList(((y.x, n) for y, n in _coconut_where_results_0 if (isinstance)(y, Left))),  #310 (line in Coconut source)
-        fromOccurList(((y.x, n) for y, n in _coconut_where_results_0 if (isinstance)(y, Right))))  #311 (line in Coconut source)
+    return (  #312 (line in Coconut source)
+        fromOccurList(((y.x, n) for y, n in _coconut_where_results_0 if (isinstance)(y, Left))),  #313 (line in Coconut source)
+        fromOccurList(((y.x, n) for y, n in _coconut_where_results_0 if (isinstance)(y, Right))))  #314 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapEither)  #305 (line in Coconut source)
 
 
-_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #316 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #316 (line in Coconut source)
+_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #319 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #319 (line in Coconut source)
 
-@_coconut_tco  #316 (line in Coconut source)
-def concatMap(func: _coconut.typing.Callable[[_coconut_typevar_A_19], _coconut.typing.Iterable[_coconut_typevar_B_3]], ms: MultiSet[_coconut_typevar_A_19]) -> MultiSet[_coconut_typevar_B_3]:  #316 (line in Coconut source)
+@_coconut_tco  #322 (line in Coconut source)
+def concatMap(func: _coconut.typing.Callable[[_coconut_typevar_A_19], _coconut.typing.Iterable[_coconut_typevar_B_3]], ms: MultiSet[_coconut_typevar_A_19]) -> MultiSet[_coconut_typevar_B_3]:  #319 (line in Coconut source)
     """
     concatMap :: Ord b => (a -> [b]) -> MultiSet a -> MultiSet b
-    """  #319 (line in Coconut source)
-    return _coconut_tail_call_of(fromOccurList)(((y, n) for x, n in ms.occurs.items() for y in func(x)))  #320 (line in Coconut source)
+    """  #322 (line in Coconut source)
+    return _coconut_tail_call_of(fromOccurList)(((y, n) for x, n in ms.occurs.items() for y in func(x)))  #323 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(concatMap)  #316 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(concatMap)  #319 (line in Coconut source)
 
 
-_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #323 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #323 (line in Coconut source)
+_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #326 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #326 (line in Coconut source)
 
-@_coconut_tco  #323 (line in Coconut source)
-def unionsMap(func: _coconut.typing.Callable[[_coconut_typevar_A_20], MultiSet[_coconut_typevar_B_4]], ms: MultiSet[_coconut_typevar_A_20]) -> MultiSet[_coconut_typevar_B_4]:  #323 (line in Coconut source)
+@_coconut_tco  #329 (line in Coconut source)
+def unionsMap(func: _coconut.typing.Callable[[_coconut_typevar_A_20], MultiSet[_coconut_typevar_B_4]], ms: MultiSet[_coconut_typevar_A_20]) -> MultiSet[_coconut_typevar_B_4]:  #326 (line in Coconut source)
     """
     unionsMap :: Ord b => (a -> MultiSet b) -> MultiSet a -> MultiSet b
-    """  #326 (line in Coconut source)
-    return _coconut_tail_call_of(fromOccurList)(  #327 (line in Coconut source)
-        ((y, n * m) for x, n in ms.occurs.items() for y, m in func(x).occurs.items()))  #328 (line in Coconut source)
+    """  #329 (line in Coconut source)
+    return _coconut_tail_call_of(fromOccurList)(  #330 (line in Coconut source)
+        ((y, n * m) for x, n in ms.occurs.items() for y, m in func(x).occurs.items()))  #331 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionsMap)  #323 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionsMap)  #326 (line in Coconut source)
 
 
-_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #332 (line in Coconut source)
-_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #332 (line in Coconut source)
+_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #335 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #335 (line in Coconut source)
 
-@_coconut_tco  #332 (line in Coconut source)
-def bind(ms: MultiSet[_coconut_typevar_A_21], func: _coconut.typing.Callable[[_coconut_typevar_A_21], MultiSet[_coconut_typevar_B_5]]) -> MultiSet[_coconut_typevar_B_5]:  #332 (line in Coconut source)
+@_coconut_tco  #339 (line in Coconut source)
+def bind(ms: MultiSet[_coconut_typevar_A_21], func: _coconut.typing.Callable[[_coconut_typevar_A_21], MultiSet[_coconut_typevar_B_5]]) -> MultiSet[_coconut_typevar_B_5]:  #335 (line in Coconut source)
     """
     bind :: Ord b => MultiSet a -> (a -> MultiSet b) -> MultiSet b
     -- (it can't be a Monad in Haskell, as b has to be an Ord)
-    """  #336 (line in Coconut source)
-    return _coconut_tail_call_of(unionsMap)(func, ms)  #337 (line in Coconut source)
+    """  #339 (line in Coconut source)
+    return _coconut_tail_call_of(unionsMap)(func, ms)  #340 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bind)  #332 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bind)  #335 (line in Coconut source)
 
 
-_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #340 (line in Coconut source)
+_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #343 (line in Coconut source)
 
-@_coconut_tco  #340 (line in Coconut source)
-def join(mss: MultiSet[MultiSet[_coconut_typevar_A_22]]) -> MultiSet[_coconut_typevar_A_22]:  #340 (line in Coconut source)
+@_coconut_tco  #346 (line in Coconut source)
+def join(mss: MultiSet[MultiSet[_coconut_typevar_A_22]]) -> MultiSet[_coconut_typevar_A_22]:  #343 (line in Coconut source)
     """
     join :: Ord a => MultiSet (MultiSet a) -> MultiSet a
-    """  #343 (line in Coconut source)
-    return _coconut_tail_call_of(unionsMap)(ident, mss)  #344 (line in Coconut source)
+    """  #346 (line in Coconut source)
+    return _coconut_tail_call_of(unionsMap)(ident, mss)  #347 (line in Coconut source)
 
 
 # Folding:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(join)  #340 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(join)  #343 (line in Coconut source)
 
 
-_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #350 (line in Coconut source)
-_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #350 (line in Coconut source)
+_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #353 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #353 (line in Coconut source)
 
-@_coconut_tco  #350 (line in Coconut source)
-def fold(func: _coconut.typing.Callable[[_coconut_typevar_A_23, _coconut_typevar_B_6], _coconut_typevar_B_6], z: _coconut_typevar_B_6, ms: MultiSet[_coconut_typevar_A_23]) -> _coconut_typevar_B_6:  #350 (line in Coconut source)
+@_coconut_tco  #357 (line in Coconut source)
+def fold(func: _coconut.typing.Callable[[_coconut_typevar_A_23, _coconut_typevar_B_6], _coconut_typevar_B_6], z: _coconut_typevar_B_6, ms: MultiSet[_coconut_typevar_A_23]) -> _coconut_typevar_B_6:  #353 (line in Coconut source)
     """
     fold :: (a -> b -> b) -> b -> MultiSet a -> b
     -- a right fold over every occurrence
-    """  #354 (line in Coconut source)
-    return _coconut_tail_call_of(_foldr)(func, z, list(ms))  #355 (line in Coconut source)
+    """  #357 (line in Coconut source)
+    return _coconut_tail_call_of(_foldr)(func, z, list(ms))  #358 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold)  #350 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fold)  #353 (line in Coconut source)
 
 
-_coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #358 (line in Coconut source)
-_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #358 (line in Coconut source)
+_coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #361 (line in Coconut source)
+_coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #361 (line in Coconut source)
 
-@_coconut_tco  #358 (line in Coconut source)
-def foldOccur(func: _coconut.typing.Callable[[_coconut_typevar_A_24, int, _coconut_typevar_B_7], _coconut_typevar_B_7], z: _coconut_typevar_B_7, ms: MultiSet[_coconut_typevar_A_24]) -> _coconut_typevar_B_7:  #358 (line in Coconut source)
+@_coconut_tco  #365 (line in Coconut source)
+def foldOccur(func: _coconut.typing.Callable[[_coconut_typevar_A_24, int, _coconut_typevar_B_7], _coconut_typevar_B_7], z: _coconut_typevar_B_7, ms: MultiSet[_coconut_typevar_A_24]) -> _coconut_typevar_B_7:  #361 (line in Coconut source)
     """
     foldOccur :: (a -> Occur -> b -> b) -> b -> MultiSet a -> b
     -- a right fold over the different elements
-    """  #362 (line in Coconut source)
-    return _coconut_tail_call_of(_Map.foldrWithKey)(func, z, ms.occurs)  #363 (line in Coconut source)
+    """  #365 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.foldrWithKey)(func, z, ms.occurs)  #366 (line in Coconut source)
 
 
 # The smallest and largest elements:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldOccur)  #358 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldOccur)  #361 (line in Coconut source)
 
 
-_coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #369 (line in Coconut source)
+_coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #372 (line in Coconut source)
 
-@_coconut_tco  #369 (line in Coconut source)
-def findMin(ms: MultiSet[_coconut_typevar_A_25]) -> _coconut_typevar_A_25:  #369 (line in Coconut source)
+@_coconut_tco  #375 (line in Coconut source)
+def findMin(ms: MultiSet[_coconut_typevar_A_25]) -> _coconut_typevar_A_25:  #372 (line in Coconut source)
     """
     findMin :: MultiSet a -> a
-    """  #372 (line in Coconut source)
-    if ms:  #375 (line in Coconut source)
-        return _Map.findMin(ms.occurs)[0]  #374 (line in Coconut source)
-    return _coconut_tail_call_of(error)("MultiSet.findMin: empty multiset has no minimal element")  #376 (line in Coconut source)
+    """  #375 (line in Coconut source)
+    if ms:  #378 (line in Coconut source)
+        return _Map.findMin(ms.occurs)[0]  #377 (line in Coconut source)
+    return _coconut_tail_call_of(error)("MultiSet.findMin: empty multiset has no minimal element")  #379 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findMin)  #369 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findMin)  #372 (line in Coconut source)
 
 
-_coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #380 (line in Coconut source)
+_coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #383 (line in Coconut source)
 
-@_coconut_tco  #380 (line in Coconut source)
-def findMax(ms: MultiSet[_coconut_typevar_A_26]) -> _coconut_typevar_A_26:  #380 (line in Coconut source)
+@_coconut_tco  #386 (line in Coconut source)
+def findMax(ms: MultiSet[_coconut_typevar_A_26]) -> _coconut_typevar_A_26:  #383 (line in Coconut source)
     """
     findMax :: MultiSet a -> a
-    """  #383 (line in Coconut source)
-    if ms:  #386 (line in Coconut source)
-        return _Map.findMax(ms.occurs)[0]  #385 (line in Coconut source)
-    return _coconut_tail_call_of(error)("MultiSet.findMax: empty multiset has no maximal element")  #387 (line in Coconut source)
+    """  #386 (line in Coconut source)
+    if ms:  #389 (line in Coconut source)
+        return _Map.findMax(ms.occurs)[0]  #388 (line in Coconut source)
+    return _coconut_tail_call_of(error)("MultiSet.findMax: empty multiset has no maximal element")  #390 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findMax)  #380 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findMax)  #383 (line in Coconut source)
 
 
-_coconut_typevar_A_27 = _coconut.typing.TypeVar("_coconut_typevar_A_27", infer_variance=True)  #391 (line in Coconut source)
+_coconut_typevar_A_27 = _coconut.typing.TypeVar("_coconut_typevar_A_27", infer_variance=True)  #394 (line in Coconut source)
 
-@_coconut_tco  #391 (line in Coconut source)
-def deleteMin(ms: MultiSet[_coconut_typevar_A_27]) -> MultiSet[_coconut_typevar_A_27]:  #391 (line in Coconut source)
+@_coconut_tco  #398 (line in Coconut source)
+def deleteMin(ms: MultiSet[_coconut_typevar_A_27]) -> MultiSet[_coconut_typevar_A_27]:  #394 (line in Coconut source)
     """
     deleteMin :: MultiSet a -> MultiSet a
     -- deletes one occurrence of the smallest element
-    """  #395 (line in Coconut source)
-    if ms:  #396 (line in Coconut source)
-        return _coconut_tail_call_of(delete)(findMin(ms), ms)  #396 (line in Coconut source)
-    return ms  #396 (line in Coconut source)
+    """  #398 (line in Coconut source)
+    if ms:  #399 (line in Coconut source)
+        return _coconut_tail_call_of(delete)(findMin(ms), ms)  #399 (line in Coconut source)
+    return ms  #399 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMin)  #391 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMin)  #394 (line in Coconut source)
 
 
-_coconut_typevar_A_28 = _coconut.typing.TypeVar("_coconut_typevar_A_28", infer_variance=True)  #399 (line in Coconut source)
+_coconut_typevar_A_28 = _coconut.typing.TypeVar("_coconut_typevar_A_28", infer_variance=True)  #402 (line in Coconut source)
 
-@_coconut_tco  #399 (line in Coconut source)
-def deleteMax(ms: MultiSet[_coconut_typevar_A_28]) -> MultiSet[_coconut_typevar_A_28]:  #399 (line in Coconut source)
+@_coconut_tco  #405 (line in Coconut source)
+def deleteMax(ms: MultiSet[_coconut_typevar_A_28]) -> MultiSet[_coconut_typevar_A_28]:  #402 (line in Coconut source)
     """
     deleteMax :: MultiSet a -> MultiSet a
-    """  #402 (line in Coconut source)
-    if ms:  #403 (line in Coconut source)
-        return _coconut_tail_call_of(delete)(findMax(ms), ms)  #403 (line in Coconut source)
-    return ms  #403 (line in Coconut source)
+    """  #405 (line in Coconut source)
+    if ms:  #406 (line in Coconut source)
+        return _coconut_tail_call_of(delete)(findMax(ms), ms)  #406 (line in Coconut source)
+    return ms  #406 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMax)  #399 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMax)  #402 (line in Coconut source)
 
 
-_coconut_typevar_A_29 = _coconut.typing.TypeVar("_coconut_typevar_A_29", infer_variance=True)  #406 (line in Coconut source)
+_coconut_typevar_A_29 = _coconut.typing.TypeVar("_coconut_typevar_A_29", infer_variance=True)  #409 (line in Coconut source)
 
-@_coconut_tco  #406 (line in Coconut source)
-def deleteMinAll(ms: MultiSet[_coconut_typevar_A_29]) -> MultiSet[_coconut_typevar_A_29]:  #406 (line in Coconut source)
+@_coconut_tco  #413 (line in Coconut source)
+def deleteMinAll(ms: MultiSet[_coconut_typevar_A_29]) -> MultiSet[_coconut_typevar_A_29]:  #409 (line in Coconut source)
     """
     deleteMinAll :: MultiSet a -> MultiSet a
     -- deletes every occurrence of the smallest element
-    """  #410 (line in Coconut source)
-    return _coconut_tail_call_of(MultiSet)(_Map.deleteMin(ms.occurs))  #411 (line in Coconut source)
+    """  #413 (line in Coconut source)
+    return _coconut_tail_call_of(MultiSet)(_Map.deleteMin(ms.occurs))  #414 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMinAll)  #406 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMinAll)  #409 (line in Coconut source)
 
 
-_coconut_typevar_A_30 = _coconut.typing.TypeVar("_coconut_typevar_A_30", infer_variance=True)  #414 (line in Coconut source)
+_coconut_typevar_A_30 = _coconut.typing.TypeVar("_coconut_typevar_A_30", infer_variance=True)  #417 (line in Coconut source)
 
-@_coconut_tco  #414 (line in Coconut source)
-def deleteMaxAll(ms: MultiSet[_coconut_typevar_A_30]) -> MultiSet[_coconut_typevar_A_30]:  #414 (line in Coconut source)
+@_coconut_tco  #420 (line in Coconut source)
+def deleteMaxAll(ms: MultiSet[_coconut_typevar_A_30]) -> MultiSet[_coconut_typevar_A_30]:  #417 (line in Coconut source)
     """
     deleteMaxAll :: MultiSet a -> MultiSet a
-    """  #417 (line in Coconut source)
-    return _coconut_tail_call_of(MultiSet)(_Map.deleteMax(ms.occurs))  #418 (line in Coconut source)
+    """  #420 (line in Coconut source)
+    return _coconut_tail_call_of(MultiSet)(_Map.deleteMax(ms.occurs))  #421 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMaxAll)  #414 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteMaxAll)  #417 (line in Coconut source)
 
 
-_coconut_typevar_A_31 = _coconut.typing.TypeVar("_coconut_typevar_A_31", infer_variance=True)  #421 (line in Coconut source)
+_coconut_typevar_A_31 = _coconut.typing.TypeVar("_coconut_typevar_A_31", infer_variance=True)  #424 (line in Coconut source)
 
-def deleteFindMin(ms: MultiSet[_coconut_typevar_A_31]) -> (_coconut.typing.Tuple[_coconut_typevar_A_31, MultiSet[_coconut_typevar_A_31]]):  #421 (line in Coconut source)
+def deleteFindMin(ms: MultiSet[_coconut_typevar_A_31]) -> (_coconut.typing.Tuple[_coconut_typevar_A_31, MultiSet[_coconut_typevar_A_31]]):  #424 (line in Coconut source)
     """
     deleteFindMin :: MultiSet a -> (a, MultiSet a)
-    """  #424 (line in Coconut source)
-    return (findMin(ms), deleteMin(ms))  #425 (line in Coconut source)
+    """  #427 (line in Coconut source)
+    return (findMin(ms), deleteMin(ms))  #428 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMin)  #421 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMin)  #424 (line in Coconut source)
 
 
-_coconut_typevar_A_32 = _coconut.typing.TypeVar("_coconut_typevar_A_32", infer_variance=True)  #428 (line in Coconut source)
+_coconut_typevar_A_32 = _coconut.typing.TypeVar("_coconut_typevar_A_32", infer_variance=True)  #431 (line in Coconut source)
 
-def deleteFindMax(ms: MultiSet[_coconut_typevar_A_32]) -> (_coconut.typing.Tuple[_coconut_typevar_A_32, MultiSet[_coconut_typevar_A_32]]):  #428 (line in Coconut source)
+def deleteFindMax(ms: MultiSet[_coconut_typevar_A_32]) -> (_coconut.typing.Tuple[_coconut_typevar_A_32, MultiSet[_coconut_typevar_A_32]]):  #431 (line in Coconut source)
     """
     deleteFindMax :: MultiSet a -> (a, MultiSet a)
-    """  #431 (line in Coconut source)
-    return (findMax(ms), deleteMax(ms))  #432 (line in Coconut source)
+    """  #434 (line in Coconut source)
+    return (findMax(ms), deleteMax(ms))  #435 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMax)  #428 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteFindMax)  #431 (line in Coconut source)
 
 
-_coconut_typevar_A_33 = _coconut.typing.TypeVar("_coconut_typevar_A_33", infer_variance=True)  #435 (line in Coconut source)
+_coconut_typevar_A_33 = _coconut.typing.TypeVar("_coconut_typevar_A_33", infer_variance=True)  #438 (line in Coconut source)
 
-@_coconut_tco  #435 (line in Coconut source)
-def minView(ms: MultiSet[_coconut_typevar_A_33]) -> Maybe[(_coconut.typing.Tuple[_coconut_typevar_A_33, MultiSet[_coconut_typevar_A_33]])]:  #435 (line in Coconut source)
+@_coconut_tco  #441 (line in Coconut source)
+def minView(ms: MultiSet[_coconut_typevar_A_33]) -> Maybe[(_coconut.typing.Tuple[_coconut_typevar_A_33, MultiSet[_coconut_typevar_A_33]])]:  #438 (line in Coconut source)
     """
     minView :: MultiSet a -> Maybe (a, MultiSet a)
-    """  #438 (line in Coconut source)
-    if ms:  #439 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(deleteFindMin(ms))  #439 (line in Coconut source)
-    return nothing  #439 (line in Coconut source)
+    """  #441 (line in Coconut source)
+    if ms:  #442 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(deleteFindMin(ms))  #442 (line in Coconut source)
+    return nothing  #442 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minView)  #435 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minView)  #438 (line in Coconut source)
 
 
-_coconut_typevar_A_34 = _coconut.typing.TypeVar("_coconut_typevar_A_34", infer_variance=True)  #442 (line in Coconut source)
+_coconut_typevar_A_34 = _coconut.typing.TypeVar("_coconut_typevar_A_34", infer_variance=True)  #445 (line in Coconut source)
 
-@_coconut_tco  #442 (line in Coconut source)
-def maxView(ms: MultiSet[_coconut_typevar_A_34]) -> Maybe[(_coconut.typing.Tuple[_coconut_typevar_A_34, MultiSet[_coconut_typevar_A_34]])]:  #442 (line in Coconut source)
+@_coconut_tco  #448 (line in Coconut source)
+def maxView(ms: MultiSet[_coconut_typevar_A_34]) -> Maybe[(_coconut.typing.Tuple[_coconut_typevar_A_34, MultiSet[_coconut_typevar_A_34]])]:  #445 (line in Coconut source)
     """
     maxView :: MultiSet a -> Maybe (a, MultiSet a)
-    """  #445 (line in Coconut source)
-    if ms:  #446 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(deleteFindMax(ms))  #446 (line in Coconut source)
-    return nothing  #446 (line in Coconut source)
+    """  #448 (line in Coconut source)
+    if ms:  #449 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(deleteFindMax(ms))  #449 (line in Coconut source)
+    return nothing  #449 (line in Coconut source)
 
 
 # Conversions:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxView)  #442 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maxView)  #445 (line in Coconut source)
 
 
-_coconut_typevar_A_35 = _coconut.typing.TypeVar("_coconut_typevar_A_35", infer_variance=True)  #452 (line in Coconut source)
+_coconut_typevar_A_35 = _coconut.typing.TypeVar("_coconut_typevar_A_35", infer_variance=True)  #455 (line in Coconut source)
 
-def toList(ms: MultiSet[_coconut_typevar_A_35]) -> T.List[_coconut_typevar_A_35]:  #452 (line in Coconut source)
+def toList(ms: MultiSet[_coconut_typevar_A_35]) -> T.List[_coconut_typevar_A_35]:  #455 (line in Coconut source)
     """
     toList :: MultiSet a -> [a]
     -- every occurrence, in ascending order
-    """  #456 (line in Coconut source)
-    return list(ms)  #457 (line in Coconut source)
+    """  #459 (line in Coconut source)
+    return list(ms)  #460 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #452 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #455 (line in Coconut source)
 
 
-toAscList = toList  #460 (line in Coconut source)
-elems = toList  #461 (line in Coconut source)
+toAscList = toList  #463 (line in Coconut source)
+elems = toList  #464 (line in Coconut source)
 
 
-_coconut_typevar_A_36 = _coconut.typing.TypeVar("_coconut_typevar_A_36", infer_variance=True)  #464 (line in Coconut source)
+_coconut_typevar_A_36 = _coconut.typing.TypeVar("_coconut_typevar_A_36", infer_variance=True)  #467 (line in Coconut source)
 
-@_coconut_tco  #464 (line in Coconut source)
-def distinctElems(ms: MultiSet[_coconut_typevar_A_36]) -> T.List[_coconut_typevar_A_36]:  #464 (line in Coconut source)
+@_coconut_tco  #470 (line in Coconut source)
+def distinctElems(ms: MultiSet[_coconut_typevar_A_36]) -> T.List[_coconut_typevar_A_36]:  #467 (line in Coconut source)
     """
     distinctElems :: MultiSet a -> [a]
-    """  #467 (line in Coconut source)
-    return _coconut_tail_call_of(_Map.keys)(ms.occurs)  #468 (line in Coconut source)
+    """  #470 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.keys)(ms.occurs)  #471 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(distinctElems)  #464 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(distinctElems)  #467 (line in Coconut source)
 
 
-_coconut_typevar_A_37 = _coconut.typing.TypeVar("_coconut_typevar_A_37", infer_variance=True)  #471 (line in Coconut source)
+_coconut_typevar_A_37 = _coconut.typing.TypeVar("_coconut_typevar_A_37", infer_variance=True)  #474 (line in Coconut source)
 
-@_coconut_tco  #471 (line in Coconut source)
-def fromList(xs: _coconut.typing.Iterable[_coconut_typevar_A_37]) -> MultiSet[_coconut_typevar_A_37]:  #471 (line in Coconut source)
+@_coconut_tco  #477 (line in Coconut source)
+def fromList(xs: _coconut.typing.Iterable[_coconut_typevar_A_37]) -> MultiSet[_coconut_typevar_A_37]:  #474 (line in Coconut source)
     """
     fromList :: Ord a => [a] -> MultiSet a
-    """  #474 (line in Coconut source)
-    return _coconut_tail_call_of(fromOccurList)(((x, 1) for x in xs))  #475 (line in Coconut source)
+    """  #477 (line in Coconut source)
+    return _coconut_tail_call_of(fromOccurList)(((x, 1) for x in xs))  #478 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #471 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #474 (line in Coconut source)
 
 
-fromAscList = fromList  #478 (line in Coconut source)
-fromDistinctAscList = fromList  #479 (line in Coconut source)
+fromAscList = fromList  #481 (line in Coconut source)
+fromDistinctAscList = fromList  #482 (line in Coconut source)
 
 
-_coconut_typevar_A_38 = _coconut.typing.TypeVar("_coconut_typevar_A_38", infer_variance=True)  #482 (line in Coconut source)
+_coconut_typevar_A_38 = _coconut.typing.TypeVar("_coconut_typevar_A_38", infer_variance=True)  #485 (line in Coconut source)
 
-@_coconut_tco  #482 (line in Coconut source)
-def toOccurList(ms: MultiSet[_coconut_typevar_A_38]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_38, int])]:  #482 (line in Coconut source)
+@_coconut_tco  #488 (line in Coconut source)
+def toOccurList(ms: MultiSet[_coconut_typevar_A_38]) -> T.List[(_coconut.typing.Tuple[_coconut_typevar_A_38, int])]:  #485 (line in Coconut source)
     """
     toOccurList :: MultiSet a -> [(a, Occur)]
-    """  #485 (line in Coconut source)
-    return _coconut_tail_call_of(_Map.toList)(ms.occurs)  #486 (line in Coconut source)
+    """  #488 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.toList)(ms.occurs)  #489 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toOccurList)  #482 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toOccurList)  #485 (line in Coconut source)
 
 
-toAscOccurList = toOccurList  #489 (line in Coconut source)
+toAscOccurList = toOccurList  #492 (line in Coconut source)
 
 
-_coconut_typevar_A_39 = _coconut.typing.TypeVar("_coconut_typevar_A_39", infer_variance=True)  #492 (line in Coconut source)
+_coconut_typevar_A_39 = _coconut.typing.TypeVar("_coconut_typevar_A_39", infer_variance=True)  #495 (line in Coconut source)
 
-@_coconut_tco  #492 (line in Coconut source)
-def fromOccurList(items: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_39, int])]) -> MultiSet[_coconut_typevar_A_39]:  #492 (line in Coconut source)
+@_coconut_tco  #499 (line in Coconut source)
+def fromOccurList(items: _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_39, int])]) -> MultiSet[_coconut_typevar_A_39]:  #495 (line in Coconut source)
     """
     fromOccurList :: Ord a => [(a, Occur)] -> MultiSet a
     -- (the occurrences of an element that's there more than once add up)
-    """  #496 (line in Coconut source)
-    return _coconut_tail_call_of(MultiSet)(_Map.fromListWith((_coconut.operator.add), items))  #497 (line in Coconut source)
+    """  #499 (line in Coconut source)
+    return _coconut_tail_call_of(MultiSet)(_Map.fromListWith((_coconut.operator.add), items))  #500 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromOccurList)  #492 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromOccurList)  #495 (line in Coconut source)
 
 
-fromAscOccurList = fromOccurList  #500 (line in Coconut source)
-fromDistinctAscOccurList = fromOccurList  #501 (line in Coconut source)
+fromAscOccurList = fromOccurList  #503 (line in Coconut source)
+fromDistinctAscOccurList = fromOccurList  #504 (line in Coconut source)
 
 
-_coconut_typevar_A_40 = _coconut.typing.TypeVar("_coconut_typevar_A_40", infer_variance=True)  #504 (line in Coconut source)
+_coconut_typevar_A_40 = _coconut.typing.TypeVar("_coconut_typevar_A_40", infer_variance=True)  #507 (line in Coconut source)
 
-def toMap(ms: MultiSet[_coconut_typevar_A_40]) -> T.Mapping[_coconut_typevar_A_40, int]:  #504 (line in Coconut source)
+def toMap(ms: MultiSet[_coconut_typevar_A_40]) -> T.Mapping[_coconut_typevar_A_40, int]:  #507 (line in Coconut source)
     """
     toMap :: MultiSet a -> Map a Occur
-    """  #507 (line in Coconut source)
-    return ms.occurs  #508 (line in Coconut source)
+    """  #510 (line in Coconut source)
+    return ms.occurs  #511 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMap)  #504 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toMap)  #507 (line in Coconut source)
 
 
-_coconut_typevar_A_41 = _coconut.typing.TypeVar("_coconut_typevar_A_41", infer_variance=True)  #511 (line in Coconut source)
+_coconut_typevar_A_41 = _coconut.typing.TypeVar("_coconut_typevar_A_41", infer_variance=True)  #514 (line in Coconut source)
 
-@_coconut_tco  #511 (line in Coconut source)
-def fromMap(m: T.Mapping[_coconut_typevar_A_41, int]) -> MultiSet[_coconut_typevar_A_41]:  #511 (line in Coconut source)
+@_coconut_tco  #518 (line in Coconut source)
+def fromMap(m: T.Mapping[_coconut_typevar_A_41, int]) -> MultiSet[_coconut_typevar_A_41]:  #514 (line in Coconut source)
     """
     fromMap :: Map a Occur -> MultiSet a
     -- from any mapping, which includes Coconut's multisets
-    """  #515 (line in Coconut source)
-    return _coconut_tail_call_of(fromOccurList)(((x, n) for x, n in m.items() if n > 0))  #516 (line in Coconut source)
+    """  #518 (line in Coconut source)
+    return _coconut_tail_call_of(fromOccurList)(((x, n) for x, n in m.items() if n > 0))  #519 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromMap)  #511 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromMap)  #514 (line in Coconut source)
 
 
-_coconut_typevar_A_42 = _coconut.typing.TypeVar("_coconut_typevar_A_42", infer_variance=True)  #519 (line in Coconut source)
+_coconut_typevar_A_42 = _coconut.typing.TypeVar("_coconut_typevar_A_42", infer_variance=True)  #522 (line in Coconut source)
 
-@_coconut_tco  #519 (line in Coconut source)
-def fromOccurMap(m: T.Mapping[_coconut_typevar_A_42, int]) -> MultiSet[_coconut_typevar_A_42]:  #519 (line in Coconut source)
+@_coconut_tco  #526 (line in Coconut source)
+def fromOccurMap(m: T.Mapping[_coconut_typevar_A_42, int]) -> MultiSet[_coconut_typevar_A_42]:  #522 (line in Coconut source)
     """
     fromOccurMap :: Map a Occur -> MultiSet a
     -- for a Data.Map that's known to have no occurrences less than 1
-    """  #523 (line in Coconut source)
-    return _coconut_tail_call_of(MultiSet)(m)  #524 (line in Coconut source)
+    """  #526 (line in Coconut source)
+    return _coconut_tail_call_of(MultiSet)(m)  #527 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromOccurMap)  #519 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromOccurMap)  #522 (line in Coconut source)
 
 
-_coconut_typevar_A_43 = _coconut.typing.TypeVar("_coconut_typevar_A_43", infer_variance=True)  #527 (line in Coconut source)
+_coconut_typevar_A_43 = _coconut.typing.TypeVar("_coconut_typevar_A_43", infer_variance=True)  #530 (line in Coconut source)
 
-@_coconut_tco  #527 (line in Coconut source)
-def toSet(ms: MultiSet[_coconut_typevar_A_43]) -> T.FrozenSet[_coconut_typevar_A_43]:  #527 (line in Coconut source)
+@_coconut_tco  #533 (line in Coconut source)
+def toSet(ms: MultiSet[_coconut_typevar_A_43]) -> T.FrozenSet[_coconut_typevar_A_43]:  #530 (line in Coconut source)
     """
     toSet :: MultiSet a -> Set a
-    """  #530 (line in Coconut source)
-    return _coconut_tail_call_of(_Map.keysSet)(ms.occurs)  #531 (line in Coconut source)
+    """  #533 (line in Coconut source)
+    return _coconut_tail_call_of(_Map.keysSet)(ms.occurs)  #534 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSet)  #527 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toSet)  #530 (line in Coconut source)
 
 
-_coconut_typevar_A_44 = _coconut.typing.TypeVar("_coconut_typevar_A_44", infer_variance=True)  #534 (line in Coconut source)
+_coconut_typevar_A_44 = _coconut.typing.TypeVar("_coconut_typevar_A_44", infer_variance=True)  #537 (line in Coconut source)
 
-@_coconut_tco  #534 (line in Coconut source)
-def fromSet(xs: T.AbstractSet[_coconut_typevar_A_44]) -> MultiSet[_coconut_typevar_A_44]:  #534 (line in Coconut source)
+@_coconut_tco  #540 (line in Coconut source)
+def fromSet(xs: T.AbstractSet[_coconut_typevar_A_44]) -> MultiSet[_coconut_typevar_A_44]:  #537 (line in Coconut source)
     """
     fromSet :: Set a -> MultiSet a
-    """  #537 (line in Coconut source)
-    return _coconut_tail_call_of(fromList)(xs)  #538 (line in Coconut source)
+    """  #540 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)(xs)  #541 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromSet)  #534 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromSet)  #537 (line in Coconut source)
 
 
-def valid(ms: MultiSet[T.Any]) -> bool:  #541 (line in Coconut source)
+def valid(ms: MultiSet[T.Any]) -> bool:  #544 (line in Coconut source)
     """
     valid :: Ord a => MultiSet a -> Bool
     -- whether the elements are in order and occur at least once, which is
     --  always so unless fromOccurMap was given something else
-    """  #546 (line in Coconut source)
-    return _Map.valid(ms.occurs) and all((n > 0 for n in ms.occurs.values()))  #547 (line in Coconut source)
+    """  #549 (line in Coconut source)
+    return _Map.valid(ms.occurs) and all((n > 0 for n in ms.occurs.values()))  #550 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(valid)  #541 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(valid)  #544 (line in Coconut source)
 
 
-__all__ = [  #550 (line in Coconut source)
-    "Occur",  #551 (line in Coconut source)
-    "fromMap",  #552 (line in Coconut source)
-    "MultiSet",  #553 (line in Coconut source)
-    "empty",  #554 (line in Coconut source)
-    "null",  #555 (line in Coconut source)
-    "size",  #556 (line in Coconut source)
-    "distinctSize",  #557 (line in Coconut source)
-    "member",  #558 (line in Coconut source)
-    "notMember",  #559 (line in Coconut source)
-    "occur",  #560 (line in Coconut source)
-    "isSubsetOf",  #561 (line in Coconut source)
-    "isProperSubsetOf",  #562 (line in Coconut source)
-    "singleton",  #563 (line in Coconut source)
-    "insert",  #564 (line in Coconut source)
-    "insertMany",  #565 (line in Coconut source)
-    "delete",  #566 (line in Coconut source)
-    "deleteMany",  #567 (line in Coconut source)
-    "deleteAll",  #568 (line in Coconut source)
-    "union",  #569 (line in Coconut source)
-    "unions",  #570 (line in Coconut source)
-    "maxUnion",  #571 (line in Coconut source)
-    "difference",  #572 (line in Coconut source)
-    "intersection",  #573 (line in Coconut source)
-    "filter",  #574 (line in Coconut source)
-    "partition",  #575 (line in Coconut source)
-    "split",  #576 (line in Coconut source)
-    "splitOccur",  #577 (line in Coconut source)
-    "map",  #578 (line in Coconut source)
-    "mapMonotonic",  #579 (line in Coconut source)
-    "mapMaybe",  #580 (line in Coconut source)
-    "mapEither",  #581 (line in Coconut source)
-    "concatMap",  #582 (line in Coconut source)
-    "unionsMap",  #583 (line in Coconut source)
-    "bind",  #584 (line in Coconut source)
-    "join",  #585 (line in Coconut source)
-    "fold",  #586 (line in Coconut source)
-    "foldOccur",  #587 (line in Coconut source)
-    "findMin",  #588 (line in Coconut source)
-    "findMax",  #589 (line in Coconut source)
-    "deleteMin",  #590 (line in Coconut source)
-    "deleteMax",  #591 (line in Coconut source)
-    "deleteMinAll",  #592 (line in Coconut source)
-    "deleteMaxAll",  #593 (line in Coconut source)
-    "deleteFindMin",  #594 (line in Coconut source)
-    "deleteFindMax",  #595 (line in Coconut source)
-    "minView",  #596 (line in Coconut source)
-    "maxView",  #597 (line in Coconut source)
-    "toList",  #598 (line in Coconut source)
-    "toAscList",  #599 (line in Coconut source)
-    "elems",  #600 (line in Coconut source)
-    "distinctElems",  #601 (line in Coconut source)
-    "fromList",  #602 (line in Coconut source)
-    "fromAscList",  #603 (line in Coconut source)
-    "fromDistinctAscList",  #604 (line in Coconut source)
-    "toOccurList",  #605 (line in Coconut source)
-    "toAscOccurList",  #606 (line in Coconut source)
-    "fromOccurList",  #607 (line in Coconut source)
-    "fromAscOccurList",  #608 (line in Coconut source)
-    "fromDistinctAscOccurList",  #609 (line in Coconut source)
-    "toMap",  #610 (line in Coconut source)
-    "fromOccurMap",  #611 (line in Coconut source)
-    "toSet",  #612 (line in Coconut source)
-    "fromSet",  #613 (line in Coconut source)
-    "valid"]  #614 (line in Coconut source)
+__all__ = [  #553 (line in Coconut source)
+    "Occur",  #554 (line in Coconut source)
+    "fromMap",  #555 (line in Coconut source)
+    "MultiSet",  #556 (line in Coconut source)
+    "empty",  #557 (line in Coconut source)
+    "null",  #558 (line in Coconut source)
+    "size",  #559 (line in Coconut source)
+    "distinctSize",  #560 (line in Coconut source)
+    "member",  #561 (line in Coconut source)
+    "notMember",  #562 (line in Coconut source)
+    "occur",  #563 (line in Coconut source)
+    "isSubsetOf",  #564 (line in Coconut source)
+    "isProperSubsetOf",  #565 (line in Coconut source)
+    "singleton",  #566 (line in Coconut source)
+    "insert",  #567 (line in Coconut source)
+    "insertMany",  #568 (line in Coconut source)
+    "delete",  #569 (line in Coconut source)
+    "deleteMany",  #570 (line in Coconut source)
+    "deleteAll",  #571 (line in Coconut source)
+    "union",  #572 (line in Coconut source)
+    "unions",  #573 (line in Coconut source)
+    "maxUnion",  #574 (line in Coconut source)
+    "difference",  #575 (line in Coconut source)
+    "intersection",  #576 (line in Coconut source)
+    "filter",  #577 (line in Coconut source)
+    "partition",  #578 (line in Coconut source)
+    "split",  #579 (line in Coconut source)
+    "splitOccur",  #580 (line in Coconut source)
+    "map",  #581 (line in Coconut source)
+    "mapMonotonic",  #582 (line in Coconut source)
+    "mapMaybe",  #583 (line in Coconut source)
+    "mapEither",  #584 (line in Coconut source)
+    "concatMap",  #585 (line in Coconut source)
+    "unionsMap",  #586 (line in Coconut source)
+    "bind",  #587 (line in Coconut source)
+    "join",  #588 (line in Coconut source)
+    "fold",  #589 (line in Coconut source)
+    "foldOccur",  #590 (line in Coconut source)
+    "findMin",  #591 (line in Coconut source)
+    "findMax",  #592 (line in Coconut source)
+    "deleteMin",  #593 (line in Coconut source)
+    "deleteMax",  #594 (line in Coconut source)
+    "deleteMinAll",  #595 (line in Coconut source)
+    "deleteMaxAll",  #596 (line in Coconut source)
+    "deleteFindMin",  #597 (line in Coconut source)
+    "deleteFindMax",  #598 (line in Coconut source)
+    "minView",  #599 (line in Coconut source)
+    "maxView",  #600 (line in Coconut source)
+    "toList",  #601 (line in Coconut source)
+    "toAscList",  #602 (line in Coconut source)
+    "elems",  #603 (line in Coconut source)
+    "distinctElems",  #604 (line in Coconut source)
+    "fromList",  #605 (line in Coconut source)
+    "fromAscList",  #606 (line in Coconut source)
+    "fromDistinctAscList",  #607 (line in Coconut source)
+    "toOccurList",  #608 (line in Coconut source)
+    "toAscOccurList",  #609 (line in Coconut source)
+    "fromOccurList",  #610 (line in Coconut source)
+    "fromAscOccurList",  #611 (line in Coconut source)
+    "fromDistinctAscOccurList",  #612 (line in Coconut source)
+    "toMap",  #613 (line in Coconut source)
+    "fromOccurMap",  #614 (line in Coconut source)
+    "toSet",  #615 (line in Coconut source)
+    "fromSet",  #616 (line in Coconut source)
+    "valid"]  #617 (line in Coconut source)

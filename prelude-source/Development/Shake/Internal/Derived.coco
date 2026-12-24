@@ -115,7 +115,11 @@ def writeFileChanged(path: str, text: str) -> Action[Unit] =
 # Temporary files:
 
 
-def _temporary_file(directory: str?) -> str = _tempfile.mkstemp(prefix="extra-file-", dir=directory) |> (def ((handle, path)) => (
+def _temporary_file(
+    directory: str?,
+) -> str = _tempfile.mkstemp(
+    prefix="extra-file-", dir=directory
+) |> (def ((handle, path)) => (
     _os.close(handle), path
 )[1])
 

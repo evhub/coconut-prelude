@@ -260,7 +260,11 @@ def _split(p: Terms) -> Powers =
         p.terms.items()
         |> collectby$(def ((powers, _)) => powers[0] if powers else 0)
         |> .items()
-        |> map$(def ((first, terms)) => (first, p._made((powers[1:], c) for powers, c in terms)))
+        |> map$(
+            def ((first, terms)) => (
+                first, p._made((powers[1:], c) for powers, c in terms)
+            )
+        )
         |> dict
     )
 

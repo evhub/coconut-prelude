@@ -244,7 +244,9 @@ def allocate_(acquire: IO[T.Any], free: IO[T.Any]) -> T.Any =
 def _allocate_type(resource: Acquire[T.Any]) -> T.Any =
     """allocateAcquire, which is in Data.Acquire."""
     liftResourceT(withInternalState(state => mask(restore => (
-        resource.run(restore).__bind__(def ((x, free)) => _register(state, free).__fmap__(key => (key, x)))
+        resource.run(restore).__bind__(
+            def ((x, free)) => _register(state, free).__fmap__(key => (key, x))
+        )
     ))))
 
 

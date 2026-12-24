@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3daae841
+# __coconut_hash__ = 0x18978f7b
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/tests/test_chart.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -50,7 +50,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -414,442 +414,445 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(texts)  #175 (line in Coconut s
 
 
 @_coconut_tco  #189 (line in Coconut source)
-def rendered(x: T.Any, size: (_coconut.typing.Tuple[float, float])=(400, 300)) -> (_coconut.typing.Tuple[T.Any, _coconut.typing.Sequence[T.Any]]):  #189 (line in Coconut source)
-    return _coconut_tail_call_of(drawn)(toRenderable(x).render(size))  #189 (line in Coconut source)
+def rendered(  #189 (line in Coconut source)
+    x: T.Any,  #190 (line in Coconut source)
+    size: (_coconut.typing.Tuple[float, float])=(400, 300)) -> (  #191 (line in Coconut source)
+    _coconut.typing.Tuple[T.Any, _coconut.typing.Sequence[T.Any]]):  #192 (line in Coconut source)
+    return _coconut_tail_call_of(drawn)(toRenderable(x).render(size))  #192 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(rendered)  #189 (line in Coconut source)
 
 
-@_coconut_tco  #192 (line in Coconut source)
-def shown(x: T.Any) -> T.List[str]:  #192 (line in Coconut source)
-    return _coconut_tail_call_of(texts)(rendered(x)[1])  #192 (line in Coconut source)
+@_coconut_tco  #195 (line in Coconut source)
+def shown(x: T.Any) -> T.List[str]:  #195 (line in Coconut source)
+    return _coconut_tail_call_of(texts)(rendered(x)[1])  #195 (line in Coconut source)
 
 
 # Geometry:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shown)  #192 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shown)  #195 (line in Coconut source)
 
 
-def test_geometry() -> None:  #198 (line in Coconut source)
-    r = Rect(Point(0, 0), Point(3, 2))  #199 (line in Coconut source)
-    assert (within)(Point(1, 1), r) and not (within)(Point(4, 1), r)  #200 (line in Coconut source)
-    assert rectPath(r).steps == (  #201 (line in Coconut source)
-        *polyline([Point(0, 0), Point(0, 2), Point(3, 2), Point(3, 0)]).steps,  #202 (line in Coconut source)
-        *close.steps)  #203 (line in Coconut source)
-    assert polyline([Point(0, 0), Point(1, 2)]).steps == (  #205 (line in Coconut source)
-        MoveTo(Point(0, 0)), LineTo(Point(1, 2)))  #206 (line in Coconut source)
-    arcs = makeLinesExplicit(  #208 (line in Coconut source)
-        moveTo(Point(0, 0)).__mappend__(arc(Point(5, 0), 1, 0, math.pi))  #209 (line in Coconut source)
-        ).steps  #210 (line in Coconut source)
-    assert arcs[1] == LineTo(Point(6, 0))  #211 (line in Coconut source)
-    assert len(makeLinesExplicit(arcNeg(Point(5, 0), 1, 0, -math.pi)).steps) == 1  #212 (line in Coconut source)
+def test_geometry() -> None:  #201 (line in Coconut source)
+    r = Rect(Point(0, 0), Point(3, 2))  #202 (line in Coconut source)
+    assert (within)(Point(1, 1), r) and not (within)(Point(4, 1), r)  #203 (line in Coconut source)
+    assert rectPath(r).steps == (  #204 (line in Coconut source)
+        *polyline([Point(0, 0), Point(0, 2), Point(3, 2), Point(3, 0)]).steps,  #205 (line in Coconut source)
+        *close.steps)  #206 (line in Coconut source)
+    assert polyline([Point(0, 0), Point(1, 2)]).steps == (  #208 (line in Coconut source)
+        MoveTo(Point(0, 0)), LineTo(Point(1, 2)))  #209 (line in Coconut source)
+    arcs = makeLinesExplicit(  #211 (line in Coconut source)
+        moveTo(Point(0, 0)).__mappend__(arc(Point(5, 0), 1, 0, math.pi))  #212 (line in Coconut source)
+        ).steps  #213 (line in Coconut source)
+    assert arcs[1] == LineTo(Point(6, 0))  #214 (line in Coconut source)
+    assert len(makeLinesExplicit(arcNeg(Point(5, 0), 1, 0, -math.pi)).steps) == 1  #215 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_geometry)  #198 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_geometry)  #201 (line in Coconut source)
 
 
-def test_matrices() -> None:  #215 (line in Coconut source)
-    m = (  #216 (line in Coconut source)
-        (rotate)(math.pi / 2,  #220 (line in Coconut source)
-        (scale)(Vector(2, 2),  #219 (line in Coconut source)
-        (translate)(Vector(3, 4), identity))))  #218 (line in Coconut source)
-    there = transformP(m, Point(1, 0))  #222 (line in Coconut source)
-    assert (there.x, there.y) == pytest.approx((-8, 8))  #223 (line in Coconut source)
-    back = transformP(invert(m), there)  #224 (line in Coconut source)
-    assert (back.x, back.y) == pytest.approx((1, 0))  #225 (line in Coconut source)
+def test_matrices() -> None:  #218 (line in Coconut source)
+    m = (  #219 (line in Coconut source)
+        (rotate)(math.pi / 2,  #223 (line in Coconut source)
+        (scale)(Vector(2, 2),  #222 (line in Coconut source)
+        (translate)(Vector(3, 4), identity))))  #221 (line in Coconut source)
+    there = transformP(m, Point(1, 0))  #225 (line in Coconut source)
+    assert (there.x, there.y) == pytest.approx((-8, 8))  #226 (line in Coconut source)
+    back = transformP(invert(m), there)  #227 (line in Coconut source)
+    assert (back.x, back.y) == pytest.approx((1, 0))  #228 (line in Coconut source)
 
 
 # Axes:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_matrices)  #215 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_matrices)  #218 (line in Coconut source)
 
 
-def labels_of(xs: _coconut.typing.Sequence[T.Any]) -> T.List[str]:  #231 (line in Coconut source)
-    return [s for row in autoAxis(xs).labels for _, s in row]  #232 (line in Coconut source)
+def labels_of(xs: _coconut.typing.Sequence[T.Any]) -> T.List[str]:  #234 (line in Coconut source)
+    return [s for row in autoAxis(xs).labels for _, s in row]  #235 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(labels_of)  #231 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(labels_of)  #234 (line in Coconut source)
 
 
-def test_number_axes() -> None:  #236 (line in Coconut source)
-    assert labels_of([0.0, 1.0]) == ["0", "0.2", "0.4", "0.6", "0.8", "1"]  #237 (line in Coconut source)
-    assert labels_of([0, 435]) == ["0", "100", "200", "300", "400", "500"]  #238 (line in Coconut source)
-    assert labels_of([3, 3]) == ["2", "3", "4"]  #239 (line in Coconut source)
-    assert labels_of([Percent(0.0), Percent(1.0)])[-1] == "100%"  #240 (line in Coconut source)
-    assert labels_of([LogValue(1), LogValue(1000)]) == [  #241 (line in Coconut source)
-        "1", "5", "10", "50", "100", "500", "1000"]  #242 (line in Coconut source)
-    assert list(stepsInt(5, (0, 7))) == [0, 2, 4, 6, 8]  #244 (line in Coconut source)
-    axis = scaledAxis(LinearAxisParams(), (0.0, 10.0), [3.0,])  #245 (line in Coconut source)
-    assert axis.viewport((100, 200), 5.0) == pytest.approx(150)  #246 (line in Coconut source)
-    assert axis.tropweiv((100, 200), 150) == pytest.approx(5.0)  #247 (line in Coconut source)
+def test_number_axes() -> None:  #239 (line in Coconut source)
+    assert labels_of([0.0, 1.0]) == ["0", "0.2", "0.4", "0.6", "0.8", "1"]  #240 (line in Coconut source)
+    assert labels_of([0, 435]) == ["0", "100", "200", "300", "400", "500"]  #241 (line in Coconut source)
+    assert labels_of([3, 3]) == ["2", "3", "4"]  #242 (line in Coconut source)
+    assert labels_of([Percent(0.0), Percent(1.0)])[-1] == "100%"  #243 (line in Coconut source)
+    assert labels_of([LogValue(1), LogValue(1000)]) == [  #244 (line in Coconut source)
+        "1", "5", "10", "50", "100", "500", "1000"]  #245 (line in Coconut source)
+    assert list(stepsInt(5, (0, 7))) == [0, 2, 4, 6, 8]  #247 (line in Coconut source)
+    axis = scaledAxis(LinearAxisParams(), (0.0, 10.0), [3.0,])  #248 (line in Coconut source)
+    assert axis.viewport((100, 200), 5.0) == pytest.approx(150)  #249 (line in Coconut source)
+    assert axis.tropweiv((100, 200), 150) == pytest.approx(5.0)  #250 (line in Coconut source)
 # an int axis has no ticks beyond its labels
-    ints = autoAxis([0, 12])  #249 (line in Coconut source)
-    ends = [x for x, _ in ints.labels[0]]  #250 (line in Coconut source)
-    assert all((ends[0] <= x <= ends[-1] for x, _ in ints.ticks))  #251 (line in Coconut source)
+    ints = autoAxis([0, 12])  #252 (line in Coconut source)
+    ends = [x for x, _ in ints.labels[0]]  #253 (line in Coconut source)
+    assert all((ends[0] <= x <= ends[-1] for x, _ in ints.ticks))  #254 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_number_axes)  #236 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_number_axes)  #239 (line in Coconut source)
 
 
-@pytest.mark.parametrize("first, last, expected", [(  #254 (line in Coconut source)
-        datetime.date(2025, 1, 3),  #256 (line in Coconut source)
-        datetime.date(2025, 4, 20),  #257 (line in Coconut source)
-        ["Jan-25", "Feb-25", "Mar-25", "Apr-25"]), (  #258 (line in Coconut source)
-        fromGregorian(2025, 1, 3),  #261 (line in Coconut source)
-        fromGregorian(2025, 4, 20),  #262 (line in Coconut source)
-        ["Jan-25", "Feb-25", "Mar-25", "Apr-25"])])  #263 (line in Coconut source)
-def test_time_axes(first: T.Any, last: T.Any, expected: _coconut.typing.Sequence[str]) -> None:  #266 (line in Coconut source)
-    assert labels_of([first, last])[:4] == expected  #267 (line in Coconut source)
-    axis = autoAxis([first, last])  #268 (line in Coconut source)
-    assert type(axis.tropweiv((0, 100), 50)) is type(first)  #269 (line in Coconut source)
+@pytest.mark.parametrize("first, last, expected", [(  #257 (line in Coconut source)
+        datetime.date(2025, 1, 3),  #259 (line in Coconut source)
+        datetime.date(2025, 4, 20),  #260 (line in Coconut source)
+        ["Jan-25", "Feb-25", "Mar-25", "Apr-25"]), (  #261 (line in Coconut source)
+        fromGregorian(2025, 1, 3),  #264 (line in Coconut source)
+        fromGregorian(2025, 4, 20),  #265 (line in Coconut source)
+        ["Jan-25", "Feb-25", "Mar-25", "Apr-25"])])  #266 (line in Coconut source)
+def test_time_axes(first: T.Any, last: T.Any, expected: _coconut.typing.Sequence[str]) -> None:  #269 (line in Coconut source)
+    assert labels_of([first, last])[:4] == expected  #270 (line in Coconut source)
+    axis = autoAxis([first, last])  #271 (line in Coconut source)
+    assert type(axis.tropweiv((0, 100), 50)) is type(first)  #272 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_time_axes)  #254 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_time_axes)  #257 (line in Coconut source)
 
 
-def test_index_axis() -> None:  #272 (line in Coconut source)
-    axis = autoIndexAxis(["a", "b", "c"], [PlotIndex(0), PlotIndex(2)])  #273 (line in Coconut source)
-    assert [s for _, s in axis.labels[0]] == ["a", "b", "c"]  #274 (line in Coconut source)
-    assert addIndexes(["x", "y"]) == [(PlotIndex(0), "x"), (PlotIndex(1), "y")]  #275 (line in Coconut source)
+def test_index_axis() -> None:  #275 (line in Coconut source)
+    axis = autoIndexAxis(["a", "b", "c"], [PlotIndex(0), PlotIndex(2)])  #276 (line in Coconut source)
+    assert [s for _, s in axis.labels[0]] == ["a", "b", "c"]  #277 (line in Coconut source)
+    assert addIndexes(["x", "y"]) == [(PlotIndex(0), "x"), (PlotIndex(1), "y")]  #278 (line in Coconut source)
 
 
 # Grids and renderables:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_index_axis)  #272 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_index_axis)  #275 (line in Coconut source)
 
 
-def test_grids() -> None:  #281 (line in Coconut source)
-    a, b = tval("a"), tval("b")  #282 (line in Coconut source)
-    assert (width((beside)(a, b)), height((beside)(a, b))) == (2, 1)  #283 (line in Coconut source)
-    assert (width((above)(a, b)), height((above)(a, b))) == (1, 2)  #284 (line in Coconut source)
-    assert width(aboveN([besideN([a, b, a]), tspan("c", (3, 1))])) == 3  #285 (line in Coconut source)
-    assert drawn(gridToRenderable(empty).minsize)[0] == (0, 0)  #286 (line in Coconut source)
-    assert width(overlay(a, besideN([a, b]))) == 2  #287 (line in Coconut source)
+def test_grids() -> None:  #284 (line in Coconut source)
+    a, b = tval("a"), tval("b")  #285 (line in Coconut source)
+    assert (width((beside)(a, b)), height((beside)(a, b))) == (2, 1)  #286 (line in Coconut source)
+    assert (width((above)(a, b)), height((above)(a, b))) == (1, 2)  #287 (line in Coconut source)
+    assert width(aboveN([besideN([a, b, a]), tspan("c", (3, 1))])) == 3  #288 (line in Coconut source)
+    assert drawn(gridToRenderable(empty).minsize)[0] == (0, 0)  #289 (line in Coconut source)
+    assert width(overlay(a, besideN([a, b]))) == 2  #290 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_grids)  #281 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_grids)  #284 (line in Coconut source)
 
 
-def test_grid_sizes() -> None:  #290 (line in Coconut source)
-    cell = lambda name, w, h: mapPickFn(const(name), label(FontStyle(), HTA_Left(), VTA_Top(), "x" * w)) if h is None else (  #291 (line in Coconut source)
-        spacer((w, h))._replace(render=(lambda size: pure(lambda p: Just((name, size))))))  #292 (line in Coconut source)
+def test_grid_sizes() -> None:  #293 (line in Coconut source)
+    cell = lambda name, w, h: mapPickFn(const(name), label(FontStyle(), HTA_Left(), VTA_Top(), "x" * w)) if h is None else (  #294 (line in Coconut source)
+        spacer((w, h))._replace(render=(lambda size: pure(lambda p: Just((name, size))))))  #295 (line in Coconut source)
 # what's left over goes to the one with a weight
-    grid = besideN(  #295 (line in Coconut source)
-        [tval(cell("left", 50, 20)), weights((1, 1), tval(cell("right", 30, 40)))])  #296 (line in Coconut source)
-    pick, _ = drawn(gridToRenderable(grid).render((200, 100)))  #298 (line in Coconut source)
-    assert drawn(gridToRenderable(grid).minsize)[0] == (80, 40)  #299 (line in Coconut source)
-    assert pick(Point(10, 10)) == Just(("left", (50, 100)))  #300 (line in Coconut source)
-    assert pick(Point(120, 10)) == Just(("right", (150, 100)))  #301 (line in Coconut source)
-    margins = addMargins((1, 2, 3, 4), spacer((10, 20)))  #302 (line in Coconut source)
-    assert drawn(margins.minsize)[0] == (17, 23)  #303 (line in Coconut source)
+    grid = besideN(  #298 (line in Coconut source)
+        [tval(cell("left", 50, 20)), weights((1, 1), tval(cell("right", 30, 40)))])  #299 (line in Coconut source)
+    pick, _ = drawn(gridToRenderable(grid).render((200, 100)))  #301 (line in Coconut source)
+    assert drawn(gridToRenderable(grid).minsize)[0] == (80, 40)  #302 (line in Coconut source)
+    assert pick(Point(10, 10)) == Just(("left", (50, 100)))  #303 (line in Coconut source)
+    assert pick(Point(120, 10)) == Just(("right", (150, 100)))  #304 (line in Coconut source)
+    margins = addMargins((1, 2, 3, 4), spacer((10, 20)))  #305 (line in Coconut source)
+    assert drawn(margins.minsize)[0] == (17, 23)  #306 (line in Coconut source)
 
 
 # Plots:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_grid_sizes)  #290 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_grid_sizes)  #293 (line in Coconut source)
 
 
-def test_plots_have_values() -> None:  #309 (line in Coconut source)
-    assert (  #310 (line in Coconut source)
-        toPlot(  #311 (line in Coconut source)
-            PlotLines(  #312 (line in Coconut source)
-                "",  #313 (line in Coconut source)
-                [[(1, 2), (3, 4)],],  #314 (line in Coconut source)
-                limit_values=[[(LMin(), LValue(9)), (LMax(), LValue(9))],])  #315 (line in Coconut source)
-        ).all_points  #317 (line in Coconut source)
-        == ([1, 3], [2, 4, 9, 9]))  #318 (line in Coconut source)
-    assert toPlot(PlotPoints("", [(1, 2),])).all_points == ([1,], [2,])  #320 (line in Coconut source)
-    assert toPlot(PlotFillBetween("", [(1, (2, 3)),])).all_points == ([1,], [2, 3])  #321 (line in Coconut source)
-    assert toPlot(PlotHidden([5,], [6,])).all_points == ([5,], [6,])  #322 (line in Coconut source)
-    assert toPlot(PlotCandle("", [Candle(1, 2, 3, 4, 5, 6),])).all_points == ([1,], [2, 6])  #323 (line in Coconut source)
-    assert symErrPoint(1, 2, 0.5, 1).x == ErrValue(0.5, 1, 1.5)  #324 (line in Coconut source)
-    assert toPlot(PlotErrBars("", [symErrPoint(1, 2, 0.5, 1),])).all_points == (  #325 (line in Coconut source)
-        [0.5, 1.5], [1, 3])  #326 (line in Coconut source)
-    assert toPlot(AreaSpots("", [(1, 2, 3),])).all_points == ([1,], [2,])  #328 (line in Coconut source)
-    assert toPlot(PlotVectors("", grid=[(1.0, 1.0),])).all_points == ([1.0,], [1.0,])  #329 (line in Coconut source)
-    assert toPlot(PlotBars(["a",], [(0, [3, 4]), (1, [5, 6])])).all_points == (  #330 (line in Coconut source)
-        [0, 1], [0, 3, 4, 5, 6])  #331 (line in Coconut source)
-    assert toPlot(PlotBars(["a",], [(0, [3, 4]),], style=BarsStacked())).all_points == (  #333 (line in Coconut source)
-        [0,], [0, 3, 7])  #334 (line in Coconut source)
-    assert plotHBars(PlotBars(["a",], [(0, [3, 4]),])).all_points == ([0, 3, 4], [0,])  #336 (line in Coconut source)
-    both = joinPlot(hlinePlot("h", LineStyle(), 1), vlinePlot("v", LineStyle(), 2))  #337 (line in Coconut source)
-    assert (  #338 (line in Coconut source)
-        both.all_points == ([2, 2], [1, 1])  #339 (line in Coconut source)
-        and [title for title, _ in both.legend] == ["h", "v"])  #340 (line in Coconut source)
-    with pytest.raises(TypeError, match="can't be plotted"):  #342 (line in Coconut source)
-        toPlot("nothing")  # type: ignore  #343 (line in Coconut source)
+def test_plots_have_values() -> None:  #312 (line in Coconut source)
+    assert (  #313 (line in Coconut source)
+        toPlot(  #314 (line in Coconut source)
+            PlotLines(  #315 (line in Coconut source)
+                "",  #316 (line in Coconut source)
+                [[(1, 2), (3, 4)],],  #317 (line in Coconut source)
+                limit_values=[[(LMin(), LValue(9)), (LMax(), LValue(9))],])  #318 (line in Coconut source)
+        ).all_points  #320 (line in Coconut source)
+        == ([1, 3], [2, 4, 9, 9]))  #321 (line in Coconut source)
+    assert toPlot(PlotPoints("", [(1, 2),])).all_points == ([1,], [2,])  #323 (line in Coconut source)
+    assert toPlot(PlotFillBetween("", [(1, (2, 3)),])).all_points == ([1,], [2, 3])  #324 (line in Coconut source)
+    assert toPlot(PlotHidden([5,], [6,])).all_points == ([5,], [6,])  #325 (line in Coconut source)
+    assert toPlot(PlotCandle("", [Candle(1, 2, 3, 4, 5, 6),])).all_points == ([1,], [2, 6])  #326 (line in Coconut source)
+    assert symErrPoint(1, 2, 0.5, 1).x == ErrValue(0.5, 1, 1.5)  #327 (line in Coconut source)
+    assert toPlot(PlotErrBars("", [symErrPoint(1, 2, 0.5, 1),])).all_points == (  #328 (line in Coconut source)
+        [0.5, 1.5], [1, 3])  #329 (line in Coconut source)
+    assert toPlot(AreaSpots("", [(1, 2, 3),])).all_points == ([1,], [2,])  #331 (line in Coconut source)
+    assert toPlot(PlotVectors("", grid=[(1.0, 1.0),])).all_points == ([1.0,], [1.0,])  #332 (line in Coconut source)
+    assert toPlot(PlotBars(["a",], [(0, [3, 4]), (1, [5, 6])])).all_points == (  #333 (line in Coconut source)
+        [0, 1], [0, 3, 4, 5, 6])  #334 (line in Coconut source)
+    assert toPlot(PlotBars(["a",], [(0, [3, 4]),], style=BarsStacked())).all_points == (  #336 (line in Coconut source)
+        [0,], [0, 3, 7])  #337 (line in Coconut source)
+    assert plotHBars(PlotBars(["a",], [(0, [3, 4]),])).all_points == ([0, 3, 4], [0,])  #339 (line in Coconut source)
+    both = joinPlot(hlinePlot("h", LineStyle(), 1), vlinePlot("v", LineStyle(), 2))  #340 (line in Coconut source)
+    assert (  #341 (line in Coconut source)
+        both.all_points == ([2, 2], [1, 1])  #342 (line in Coconut source)
+        and [title for title, _ in both.legend] == ["h", "v"])  #343 (line in Coconut source)
+    with pytest.raises(TypeError, match="can't be plotted"):  #345 (line in Coconut source)
+        toPlot("nothing")  # type: ignore  #346 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_plots_have_values)  #309 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_plots_have_values)  #312 (line in Coconut source)
 
 
-def test_histograms() -> None:  #346 (line in Coconut source)
-    assert binBounds(0, 3, 4) == [(0, 0.75), (0.75, 1.5), (1.5, 2.25), (2.25, 3)]  #347 (line in Coconut source)
+def test_histograms() -> None:  #349 (line in Coconut source)
+    assert binBounds(0, 3, 4) == [(0, 0.75), (0.75, 1.5), (1.5, 2.25), (2.25, 3)]  #350 (line in Coconut source)
 # (Haskell's examples)
-    assert histValues(0, 3, 4, [0, 0, 1, 2, 2, 2, 3]) == [  #349 (line in Coconut source)
-        ((0, 0.75), 2), ((0.75, 1.5), 1), ((1.5, 2.25), 3), ((2.25, 3), 1)]  #350 (line in Coconut source)
-    assert ([  #352 (line in Coconut source)
-            n  #354 (line in Coconut source)
-            for _,  #355 (line in Coconut source)
-            n in histWeightedValues(0, 2, 2, [(0.5, 0), (2, 0.5), (1, 1.5), (9, 7)])]  #356 (line in Coconut source)
-        == [2.5, 1])  #358 (line in Coconut source)
-    assert histWithBins([(0, 1), (2, 3)], [(1, 0.5), (1, 1.5), (1, 3)]) == [  #360 (line in Coconut source)
-        ((0, 1), 1), ((2, 3), 1)]  #361 (line in Coconut source)
-    values = [0.0, 1.0, 1.0, 4.0]  #363 (line in Coconut source)
-    assert [y for _, y in histToBins(PlotHist("", values, 2))] == [3, 1]  #364 (line in Coconut source)
-    assert (  #365 (line in Coconut source)
-        [y for _, y in histToBins(defaultNormedPlotHist._replace(values=values, bins=2))]  #366 (line in Coconut source)
-        == [3 / 8, 1 / 8])  #367 (line in Coconut source)
-    assert histToBins(PlotHist("", values, 4, no_zeros=True, range=Just((0, 8)))) == [  #369 (line in Coconut source)
-        ((0, 2), 3), ((4, 6), 1)]  #370 (line in Coconut source)
-    assert histToBins(PlotHist("", [])) == []  #372 (line in Coconut source)
+    assert histValues(0, 3, 4, [0, 0, 1, 2, 2, 2, 3]) == [  #352 (line in Coconut source)
+        ((0, 0.75), 2), ((0.75, 1.5), 1), ((1.5, 2.25), 3), ((2.25, 3), 1)]  #353 (line in Coconut source)
+    assert ([  #355 (line in Coconut source)
+            n  #357 (line in Coconut source)
+            for _,  #358 (line in Coconut source)
+            n in histWeightedValues(0, 2, 2, [(0.5, 0), (2, 0.5), (1, 1.5), (9, 7)])]  #359 (line in Coconut source)
+        == [2.5, 1])  #361 (line in Coconut source)
+    assert histWithBins([(0, 1), (2, 3)], [(1, 0.5), (1, 1.5), (1, 3)]) == [  #363 (line in Coconut source)
+        ((0, 1), 1), ((2, 3), 1)]  #364 (line in Coconut source)
+    values = [0.0, 1.0, 1.0, 4.0]  #366 (line in Coconut source)
+    assert [y for _, y in histToBins(PlotHist("", values, 2))] == [3, 1]  #367 (line in Coconut source)
+    assert (  #368 (line in Coconut source)
+        [y for _, y in histToBins(defaultNormedPlotHist._replace(values=values, bins=2))]  #369 (line in Coconut source)
+        == [3 / 8, 1 / 8])  #370 (line in Coconut source)
+    assert histToBins(PlotHist("", values, 4, no_zeros=True, range=Just((0, 8)))) == [  #372 (line in Coconut source)
+        ((0, 2), 3), ((4, 6), 1)]  #373 (line in Coconut source)
+    assert histToBins(PlotHist("", [])) == []  #375 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_histograms)  #346 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_histograms)  #349 (line in Coconut source)
 
 
-def test_bars_with_labels() -> None:  #375 (line in Coconut source)
-    chart = Layout(plots=[PlotBars(["a", "b"], addLabels(addIndexes([[3, 4], [0, 6]]))),])  #376 (line in Coconut source)
+def test_bars_with_labels() -> None:  #378 (line in Coconut source)
+    chart = Layout(plots=[PlotBars(["a", "b"], addLabels(addIndexes([[3, 4], [0, 6]]))),])  #379 (line in Coconut source)
 # nothing is drawn for a zero
-    assert shown(chart)[:3] == ["3", "4", "6"]  #378 (line in Coconut source)
+    assert shown(chart)[:3] == ["3", "4", "6"]  #381 (line in Coconut source)
 
 
 # Layouts:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bars_with_labels)  #375 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bars_with_labels)  #378 (line in Coconut source)
 
 
-simple = Layout("The title", x_axis=LayoutAxis("across"), y_axis=LayoutAxis("up"), plots=[  #384 (line in Coconut source)
-    PlotLines("first", [[(0.0, 0.0), (10.0, 5.0)],]),  #385 (line in Coconut source)
-    PlotPoints("second", [(5.0, 2.0),]),  #386 (line in Coconut source)
-    PlotPoints("", [(5.0, 2.0),])])  #387 (line in Coconut source)
+simple = Layout("The title", x_axis=LayoutAxis("across"), y_axis=LayoutAxis("up"), plots=[  #387 (line in Coconut source)
+    PlotLines("first", [[(0.0, 0.0), (10.0, 5.0)],]),  #388 (line in Coconut source)
+    PlotPoints("second", [(5.0, 2.0),]),  #389 (line in Coconut source)
+    PlotPoints("", [(5.0, 2.0),])])  #390 (line in Coconut source)
 
 
-def test_layout() -> None:  #391 (line in Coconut source)
-    found = shown(simple)  #392 (line in Coconut source)
-    assert {"The title", "across", "up", "first", "second", "0", "10", "5"} <= set(found)  #393 (line in Coconut source)
-    assert found.count("The title") == found.count("first") == 1  #394 (line in Coconut source)
-    no_legend = shown(simple._replace(legend=nothing))  #395 (line in Coconut source)
-    assert "first" not in no_legend and "The title" in no_legend  #396 (line in Coconut source)
-    assert "The title" not in shown(simple._replace(title=""))  #397 (line in Coconut source)
+def test_layout() -> None:  #394 (line in Coconut source)
+    found = shown(simple)  #395 (line in Coconut source)
+    assert {"The title", "across", "up", "first", "second", "0", "10", "5"} <= set(found)  #396 (line in Coconut source)
+    assert found.count("The title") == found.count("first") == 1  #397 (line in Coconut source)
+    no_legend = shown(simple._replace(legend=nothing))  #398 (line in Coconut source)
+    assert "first" not in no_legend and "The title" in no_legend  #399 (line in Coconut source)
+    assert "The title" not in shown(simple._replace(title=""))  #400 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_layout)  #391 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_layout)  #394 (line in Coconut source)
 
 
-def test_picking() -> None:  #400 (line in Coconut source)
-    pick, _ = rendered(simple)  #401 (line in Coconut source)
-    _coconut_case_match_to_1 = pick(Point(200, 100))  #402 (line in Coconut source)
-    _coconut_case_match_check_1 = False  # type: _coconut.bool  #403 (line in Coconut source)
-    if TYPE_CHECKING:  #403 (line in Coconut source)
-        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #403 (line in Coconut source)
-        _coconut_match_set_name_x = _coconut_sentinel  #403 (line in Coconut source)
-        _coconut_match_set_name_y = _coconut_sentinel  #403 (line in Coconut source)
-        x = _coconut_sentinel  #403 (line in Coconut source)
-        y = _coconut_sentinel  #403 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_1, Just):  #403 (line in Coconut source)
-        _coconut_match_temp_9 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #403 (line in Coconut source)
-        if _coconut_match_temp_9 is not None:  #403 (line in Coconut source)
-            _coconut_match_temp_10 = _coconut_match_temp_9[0]  #403 (line in Coconut source)
-            if _coconut.isinstance(_coconut_match_temp_10, LayoutPick_PlotArea):  #403 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, LayoutPick_PlotArea, 'LayoutPick_PlotArea', 3)  # type: _coconut_matched_fields  #403 (line in Coconut source)
-                if _coconut_match_temp_11 is not None:  #403 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_11[0]  #403 (line in Coconut source)
-                    _coconut_match_set_name_y = _coconut_match_temp_11[1]  #403 (line in Coconut source)
-                    _coconut_case_match_check_1 = True  #403 (line in Coconut source)
-    if _coconut_case_match_check_1:  #403 (line in Coconut source)
-        x = _coconut_match_set_name_x  #403 (line in Coconut source)
-        y = _coconut_match_set_name_y  #403 (line in Coconut source)
-    if _coconut_case_match_check_1 is True:  #403 (line in Coconut source)
-        assert 0 < x < 10 and 0 < y < 5  #404 (line in Coconut source)
-    if _coconut_case_match_check_1 is False:  #405 (line in Coconut source)
-        if TYPE_CHECKING:  #405 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #405 (line in Coconut source)
-        other = _coconut_case_match_to_1  #405 (line in Coconut source)
-        assert False, other  #406 (line in Coconut source)
-    found = {  #407 (line in Coconut source)
-        type(p.x).__name__  #408 (line in Coconut source)
-        for x in range(0, 400, 4)  #409 (line in Coconut source)
-        for y in range(0, 300, 4)  #410 (line in Coconut source)
-        for p in [pick(Point(x, y)),] if  #411 (line in Coconut source)
-        (isinstance)(p, Just)}  #412 (line in Coconut source)
-    assert found == {  #414 (line in Coconut source)
-        type(LayoutPick_Title("")).__name__,  #415 (line in Coconut source)
-        type(LayoutPick_Legend("")).__name__,  #416 (line in Coconut source)
-        type(LayoutPick_XBottomAxis(0)).__name__,  #417 (line in Coconut source)
-        "LayoutPick_YLeftAxis",  #418 (line in Coconut source)
-        "LayoutPick_PlotArea",  #419 (line in Coconut source)
-        "LayoutPick_XBottomAxisTitle",  #420 (line in Coconut source)
-        "LayoutPick_YLeftAxisTitle",}  #421 (line in Coconut source)
+def test_picking() -> None:  #403 (line in Coconut source)
+    pick, _ = rendered(simple)  #404 (line in Coconut source)
+    _coconut_case_match_to_1 = pick(Point(200, 100))  #405 (line in Coconut source)
+    _coconut_case_match_check_1 = False  # type: _coconut.bool  #406 (line in Coconut source)
+    if TYPE_CHECKING:  #406 (line in Coconut source)
+        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #406 (line in Coconut source)
+        _coconut_match_set_name_x = _coconut_sentinel  #406 (line in Coconut source)
+        _coconut_match_set_name_y = _coconut_sentinel  #406 (line in Coconut source)
+        x = _coconut_sentinel  #406 (line in Coconut source)
+        y = _coconut_sentinel  #406 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, Just):  #406 (line in Coconut source)
+        _coconut_match_temp_9 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #406 (line in Coconut source)
+        if _coconut_match_temp_9 is not None:  #406 (line in Coconut source)
+            _coconut_match_temp_10 = _coconut_match_temp_9[0]  #406 (line in Coconut source)
+            if _coconut.isinstance(_coconut_match_temp_10, LayoutPick_PlotArea):  #406 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, LayoutPick_PlotArea, 'LayoutPick_PlotArea', 3)  # type: _coconut_matched_fields  #406 (line in Coconut source)
+                if _coconut_match_temp_11 is not None:  #406 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_11[0]  #406 (line in Coconut source)
+                    _coconut_match_set_name_y = _coconut_match_temp_11[1]  #406 (line in Coconut source)
+                    _coconut_case_match_check_1 = True  #406 (line in Coconut source)
+    if _coconut_case_match_check_1:  #406 (line in Coconut source)
+        x = _coconut_match_set_name_x  #406 (line in Coconut source)
+        y = _coconut_match_set_name_y  #406 (line in Coconut source)
+    if _coconut_case_match_check_1 is True:  #406 (line in Coconut source)
+        assert 0 < x < 10 and 0 < y < 5  #407 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #408 (line in Coconut source)
+        if TYPE_CHECKING:  #408 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #408 (line in Coconut source)
+        other = _coconut_case_match_to_1  #408 (line in Coconut source)
+        assert False, other  #409 (line in Coconut source)
+    found = {  #410 (line in Coconut source)
+        type(p.x).__name__  #411 (line in Coconut source)
+        for x in range(0, 400, 4)  #412 (line in Coconut source)
+        for y in range(0, 300, 4)  #413 (line in Coconut source)
+        for p in [pick(Point(x, y)),] if  #414 (line in Coconut source)
+        (isinstance)(p, Just)}  #415 (line in Coconut source)
+    assert found == {  #417 (line in Coconut source)
+        type(LayoutPick_Title("")).__name__,  #418 (line in Coconut source)
+        type(LayoutPick_Legend("")).__name__,  #419 (line in Coconut source)
+        type(LayoutPick_XBottomAxis(0)).__name__,  #420 (line in Coconut source)
+        "LayoutPick_YLeftAxis",  #421 (line in Coconut source)
+        "LayoutPick_PlotArea",  #422 (line in Coconut source)
+        "LayoutPick_XBottomAxisTitle",  #423 (line in Coconut source)
+        "LayoutPick_YLeftAxisTitle",}  #424 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_picking)  #400 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_picking)  #403 (line in Coconut source)
 
 
-def test_reversed_axes() -> None:  #425 (line in Coconut source)
-    pick, _ = rendered(simple._replace(y_axis=LayoutAxis("up", reverse=True)))  #426 (line in Coconut source)
-    high, low = pick(Point(200, 60)).x, pick(Point(200, 200)).x  #427 (line in Coconut source)
-    assert high.y1 < low.y1, _coconut_assert_msg('high.y1 < low.y1', 'high.y1', high.y1, 'low.y1', low.y1)  #428 (line in Coconut source)
+def test_reversed_axes() -> None:  #428 (line in Coconut source)
+    pick, _ = rendered(simple._replace(y_axis=LayoutAxis("up", reverse=True)))  #429 (line in Coconut source)
+    high, low = pick(Point(200, 60)).x, pick(Point(200, 200)).x  #430 (line in Coconut source)
+    assert high.y1 < low.y1, _coconut_assert_msg('high.y1 < low.y1', 'high.y1', high.y1, 'low.y1', low.y1)  #431 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reversed_axes)  #425 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reversed_axes)  #428 (line in Coconut source)
 
 
-def test_two_axes_and_stacks() -> None:  #431 (line in Coconut source)
-    two = LayoutLR(  #432 (line in Coconut source)
-        "two",  #433 (line in Coconut source)
-        plots=[  #434 (line in Coconut source)
-            Left(PlotLines("l", [[(0.0, 1.0), (1.0, 2.0)],])),  #435 (line in Coconut source)
-            Right(PlotLines("r", [[(0.0, 700.0), (1.0, 900.0)],]))])  #436 (line in Coconut source)
-    assert {"l", "r", "1", "2", "700", "900"} <= set(shown(two))  #439 (line in Coconut source)
-    stacked = StackedLayouts([simple, two])  #440 (line in Coconut source)
-    assert {"The title", "two", "first", "l", "r"} <= set(shown(stacked))  #441 (line in Coconut source)
+def test_two_axes_and_stacks() -> None:  #434 (line in Coconut source)
+    two = LayoutLR(  #435 (line in Coconut source)
+        "two",  #436 (line in Coconut source)
+        plots=[  #437 (line in Coconut source)
+            Left(PlotLines("l", [[(0.0, 1.0), (1.0, 2.0)],])),  #438 (line in Coconut source)
+            Right(PlotLines("r", [[(0.0, 700.0), (1.0, 900.0)],]))])  #439 (line in Coconut source)
+    assert {"l", "r", "1", "2", "700", "900"} <= set(shown(two))  #442 (line in Coconut source)
+    stacked = StackedLayouts([simple, two])  #443 (line in Coconut source)
+    assert {"The title", "two", "first", "l", "r"} <= set(shown(stacked))  #444 (line in Coconut source)
 # one legend for all of them, or one each
-    assert (  #443 (line in Coconut source)
-        shown(stacked).count("first")  #444 (line in Coconut source)
-        == shown(StackedLayouts([simple, two], compress_legend=False)).count("first")  #445 (line in Coconut source)
-        == 1)  #446 (line in Coconut source)
-    assert shown(StackedLayouts([])) == []  #448 (line in Coconut source)
+    assert (  #446 (line in Coconut source)
+        shown(stacked).count("first")  #447 (line in Coconut source)
+        == shown(StackedLayouts([simple, two], compress_legend=False)).count("first")  #448 (line in Coconut source)
+        == 1)  #449 (line in Coconut source)
+    assert shown(StackedLayouts([])) == []  #451 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_two_axes_and_stacks)  #431 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_two_axes_and_stacks)  #434 (line in Coconut source)
 
 
-def test_changing_styles() -> None:  #451 (line in Coconut source)
-    bigger = put(layout_all_font_styles, FontStyle(size=20), simple)  #452 (line in Coconut source)
-    assert (  #453 (line in Coconut source)
-        bigger.title_style.size  #454 (line in Coconut source)
-        == bigger.x_axis.title_style.size  #455 (line in Coconut source)
-        == bigger.y_axis.style.label_style.size  #456 (line in Coconut source)
-        == 20)  #457 (line in Coconut source)
-    assert bigger.legend == Just(LegendStyle(label_style=FontStyle(size=20)))  #459 (line in Coconut source)
-    colored = put(layout_foreground, red, simple)  #460 (line in Coconut source)
-    assert colored.title_style.color == colored.x_axis.style.line_style.color == red  #461 (line in Coconut source)
+def test_changing_styles() -> None:  #454 (line in Coconut source)
+    bigger = put(layout_all_font_styles, FontStyle(size=20), simple)  #455 (line in Coconut source)
+    assert (  #456 (line in Coconut source)
+        bigger.title_style.size  #457 (line in Coconut source)
+        == bigger.x_axis.title_style.size  #458 (line in Coconut source)
+        == bigger.y_axis.style.label_style.size  #459 (line in Coconut source)
+        == 20)  #460 (line in Coconut source)
+    assert bigger.legend == Just(LegendStyle(label_style=FontStyle(size=20)))  #462 (line in Coconut source)
+    colored = put(layout_foreground, red, simple)  #463 (line in Coconut source)
+    assert colored.title_style.color == colored.x_axis.style.line_style.color == red  #464 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_changing_styles)  #451 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_changing_styles)  #454 (line in Coconut source)
 
 
-def test_pie() -> None:  #464 (line in Coconut source)
-    pie = PieLayout("pie", PieChart([PieItem("a", 1), PieItem("b", 2), PieItem("", 3)]))  #465 (line in Coconut source)
-    assert shown(pie) == ["pie", "a", "b"]  #466 (line in Coconut source)
-    assert shown(PieLayout("none", PieChart([]))) == ["none",]  #467 (line in Coconut source)
+def test_pie() -> None:  #467 (line in Coconut source)
+    pie = PieLayout("pie", PieChart([PieItem("a", 1), PieItem("b", 2), PieItem("", 3)]))  #468 (line in Coconut source)
+    assert shown(pie) == ["pie", "a", "b"]  #469 (line in Coconut source)
+    assert shown(PieLayout("none", PieChart([]))) == ["none",]  #470 (line in Coconut source)
 
 
 # Blocks:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pie)  #464 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pie)  #467 (line in Coconut source)
 
 
-@do  #473 (line in Coconut source)
-async def chart() -> T.Any:  #474 (line in Coconut source)
-    await ((_coconut_op_U2e_U7e_U3d)(layout_title, "chart"))  #475 (line in Coconut source)
-    await ((_coconut_op_U2e_U7e_U3d)(  #476 (line in Coconut source)
-        _coconut_forward_compose(laxis_generate, layout_x_axis), _coconut_partial(scaledAxis, LinearAxisParams(), (0.0, 20.0))))  #477 (line in Coconut source)
-    await plot(line("one", [[(0.0, 1.0), (10.0, 2.0)],]))  #479 (line in Coconut source)
-    await plot(  #480 (line in Coconut source)
-        line("two", [[(0.0, 1.0), (10.0, 2.0)],]).__fmap__((_coconut_op_U2e_U7e)(  #481 (line in Coconut source)
-            _coconut_forward_compose(line_width, plot_lines_style), 5)))  #482 (line in Coconut source)
-    await plot(points("three", [(1.0, 1.0),]))  #485 (line in Coconut source)
-    return plot(hlinePlot("", LineStyle(), 1.5))  #486 (line in Coconut source)
+@do  #476 (line in Coconut source)
+async def chart() -> T.Any:  #477 (line in Coconut source)
+    await ((_coconut_op_U2e_U7e_U3d)(layout_title, "chart"))  #478 (line in Coconut source)
+    await ((_coconut_op_U2e_U7e_U3d)(  #479 (line in Coconut source)
+        _coconut_forward_compose(laxis_generate, layout_x_axis), _coconut_partial(scaledAxis, LinearAxisParams(), (0.0, 20.0))))  #480 (line in Coconut source)
+    await plot(line("one", [[(0.0, 1.0), (10.0, 2.0)],]))  #482 (line in Coconut source)
+    await plot(  #483 (line in Coconut source)
+        line("two", [[(0.0, 1.0), (10.0, 2.0)],]).__fmap__((_coconut_op_U2e_U7e)(  #484 (line in Coconut source)
+            _coconut_forward_compose(line_width, plot_lines_style), 5)))  #485 (line in Coconut source)
+    await plot(points("three", [(1.0, 1.0),]))  #488 (line in Coconut source)
+    return plot(hlinePlot("", LineStyle(), 1.5))  #489 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(chart)  #473 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(chart)  #476 (line in Coconut source)
 
 
-def test_blocks() -> None:  #489 (line in Coconut source)
-    made = execEC(chart())  #490 (line in Coconut source)
-    assert made.title == "chart" and len(made.plots) == 4  #491 (line in Coconut source)
-    assert {"one", "two", "three", "20"} <= set(shown(made))  #492 (line in Coconut source)
+def test_blocks() -> None:  #492 (line in Coconut source)
+    made = execEC(chart())  #493 (line in Coconut source)
+    assert made.title == "chart" and len(made.plots) == 4  #494 (line in Coconut source)
+    assert {"one", "two", "three", "20"} <= set(shown(made))  #495 (line in Coconut source)
 
-    @do  #494 (line in Coconut source)
-    async def two_colors() -> T.Any:  #495 (line in Coconut source)
-        await setColors([red, white])  #496 (line in Coconut source)
-        taken = [await takeColor, await takeColor, await takeColor]  #497 (line in Coconut source)
-        await ((_coconut_op_U2e_U7e_U3d)(layout_title, " ".join(("red" if c == red else "white" for c in taken))))  #498 (line in Coconut source)
-        return plot(bars(["a", "b"], [(0, [1, 2]),]))  #499 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(two_colors, None, lambda: {"T": lambda: T})  #494 (line in Coconut source)
+    @do  #497 (line in Coconut source)
+    async def two_colors() -> T.Any:  #498 (line in Coconut source)
+        await setColors([red, white])  #499 (line in Coconut source)
+        taken = [await takeColor, await takeColor, await takeColor]  #500 (line in Coconut source)
+        await ((_coconut_op_U2e_U7e_U3d)(layout_title, " ".join(("red" if c == red else "white" for c in taken))))  #501 (line in Coconut source)
+        return plot(bars(["a", "b"], [(0, [1, 2]),]))  #502 (line in Coconut source)
 
 
-    assert execEC(two_colors()).title == "red white red"  #501 (line in Coconut source)
-
-    @do  #503 (line in Coconut source)
-    async def both() -> T.Any:  #504 (line in Coconut source)
-        await plotLeft(line("l", [[(0.0, 1.0),],]))  #505 (line in Coconut source)
-        return plotRight(line("r", [[(0.0, 1.0),],]))  #506 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(two_colors, None, lambda: {"T": lambda: T})  #497 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(both, None, lambda: {"T": lambda: T})  #503 (line in Coconut source)
+    assert execEC(two_colors()).title == "red white red"  #504 (line in Coconut source)
+
+    @do  #506 (line in Coconut source)
+    async def both() -> T.Any:  #507 (line in Coconut source)
+        await plotLeft(line("l", [[(0.0, 1.0),],]))  #508 (line in Coconut source)
+        return plotRight(line("r", [[(0.0, 1.0),],]))  #509 (line in Coconut source)
 
 
-    assert [type(p) for p in execEC(both(), LayoutLR()).plots] == [Left, Right]  #508 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(both, None, lambda: {"T": lambda: T})  #506 (line in Coconut source)
+
+
+    assert [type(p) for p in execEC(both(), LayoutLR()).plots] == [Left, Right]  #511 (line in Coconut source)
 
 
 # Files:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_blocks)  #489 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_blocks)  #492 (line in Coconut source)
 
 
-def test_svg_file(tmp_path) -> None:  #514 (line in Coconut source)
-    path = str(tmp_path / "chart.svg")  #515 (line in Coconut source)
-    unIO(toFile(FileOptions(size=(300, 200)), path, chart()))  #516 (line in Coconut source)
-    root = ET.parse(path).getroot()  #517 (line in Coconut source)
-    assert (float(root.get("width") or 0), float(root.get("height") or 0)) == (300, 200)  #518 (line in Coconut source)
-    assert {"chart", "one", "two", "three"} <= {  #519 (line in Coconut source)
-        "".join(x.itertext()) for x in root.iter() if x.tag.endswith("text")}  #520 (line in Coconut source)
+def test_svg_file(tmp_path) -> None:  #517 (line in Coconut source)
+    path = str(tmp_path / "chart.svg")  #518 (line in Coconut source)
+    unIO(toFile(FileOptions(size=(300, 200)), path, chart()))  #519 (line in Coconut source)
+    root = ET.parse(path).getroot()  #520 (line in Coconut source)
+    assert (float(root.get("width") or 0), float(root.get("height") or 0)) == (300, 200)  #521 (line in Coconut source)
+    assert {"chart", "one", "two", "three"} <= {  #522 (line in Coconut source)
+        "".join(x.itertext()) for x in root.iter() if x.tag.endswith("text")}  #523 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_svg_file)  #514 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_svg_file)  #517 (line in Coconut source)
 
 
-def test_png_file(tmp_path) -> None:  #524 (line in Coconut source)
-    from prelude.Codec.Picture import convertRGB8  #525 (line in Coconut source)
-    from prelude.Codec.Picture import pixelAt  #525 (line in Coconut source)
-    from prelude.Codec.Picture import readImage  #525 (line in Coconut source)
+def test_png_file(tmp_path) -> None:  #527 (line in Coconut source)
+    from prelude.Codec.Picture import convertRGB8  #528 (line in Coconut source)
+    from prelude.Codec.Picture import pixelAt  #528 (line in Coconut source)
+    from prelude.Codec.Picture import readImage  #528 (line in Coconut source)
 
-    path = str(tmp_path / "red.png")  #527 (line in Coconut source)
-    r = toRenderable(  #528 (line in Coconut source)
-        Layout(  #529 (line in Coconut source)
-            background=FillStyle(red),  #530 (line in Coconut source)
-            plots=[PlotPoints("", [(1.0, 1.0),]),],  #531 (line in Coconut source)
-            plot_background=Just(FillStyle(white))))  #532 (line in Coconut source)
-    pick = unIO(renderableToFile(FileOptions(size=(200, 150)), path, r))  #535 (line in Coconut source)
-    image = (either)(error, convertRGB8, unIO(readImage(path)))  #536 (line in Coconut source)
-    assert (image.imageWidth, image.imageHeight) == (200, 150)  #537 (line in Coconut source)
-    assert tuple(pixelAt(image, 1, 1)) == (255, 0, 0)  #538 (line in Coconut source)
-    inside = [  #539 (line in Coconut source)
-        Point(x, y)  #540 (line in Coconut source)
-        for x in range(200)  #541 (line in Coconut source)
-        for y in range(150)  #542 (line in Coconut source)
-        if (isinstance)(pick(Point(x, y)), Just)]  #543 (line in Coconut source)
-    assert inside  #545 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_png_file)  #524 (line in Coconut source)
+    path = str(tmp_path / "red.png")  #530 (line in Coconut source)
+    r = toRenderable(  #531 (line in Coconut source)
+        Layout(  #532 (line in Coconut source)
+            background=FillStyle(red),  #533 (line in Coconut source)
+            plots=[PlotPoints("", [(1.0, 1.0),]),],  #534 (line in Coconut source)
+            plot_background=Just(FillStyle(white))))  #535 (line in Coconut source)
+    pick = unIO(renderableToFile(FileOptions(size=(200, 150)), path, r))  #538 (line in Coconut source)
+    image = (either)(error, convertRGB8, unIO(readImage(path)))  #539 (line in Coconut source)
+    assert (image.imageWidth, image.imageHeight) == (200, 150)  #540 (line in Coconut source)
+    assert tuple(pixelAt(image, 1, 1)) == (255, 0, 0)  #541 (line in Coconut source)
+    inside = [  #542 (line in Coconut source)
+        Point(x, y)  #543 (line in Coconut source)
+        for x in range(200)  #544 (line in Coconut source)
+        for y in range(150)  #545 (line in Coconut source)
+        if (isinstance)(pick(Point(x, y)), Just)]  #546 (line in Coconut source)
+    assert inside  #548 (line in Coconut source)
 
 
-def test_sparklines(tmp_path) -> None:  #548 (line in Coconut source)
-    spark = SparkLine(smoothSpark, [3, 5, 8, 6])  #549 (line in Coconut source)
-    assert (  #550 (line in Coconut source)
-        sparkSize(spark) == (10, 20) and sparkWidth(SparkLine(barSpark, [1, 2, 3])) == 14)  #551 (line in Coconut source)
-    picture, _ = runBackendR(sparkSize(spark), toRenderable(spark))  #553 (line in Coconut source)
-    assert len(rendered(spark)[1]) == 5  #554 (line in Coconut source)
-    assert len(rendered(SparkLine(barSpark, []))[1]) >= 1  #555 (line in Coconut source)
-    assert picture is not None, _coconut_assert_msg('picture is not None', 'picture', picture)  #556 (line in Coconut source)
-    assert (  #557 (line in Coconut source)
-        unIO(cBackendToFile(FileOptions((10, 20)), toRenderable(spark).render((10, 20)), str(tmp_path / "x.svg")))(  #558 (line in Coconut source)
-            Point(0, 0))  #559 (line in Coconut source)
-        == nothing)  #561 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_png_file)  #527 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sparklines)  #548 (line in Coconut source)
+
+def test_sparklines(tmp_path) -> None:  #551 (line in Coconut source)
+    spark = SparkLine(smoothSpark, [3, 5, 8, 6])  #552 (line in Coconut source)
+    assert (  #553 (line in Coconut source)
+        sparkSize(spark) == (10, 20) and sparkWidth(SparkLine(barSpark, [1, 2, 3])) == 14)  #554 (line in Coconut source)
+    picture, _ = runBackendR(sparkSize(spark), toRenderable(spark))  #556 (line in Coconut source)
+    assert len(rendered(spark)[1]) == 5  #557 (line in Coconut source)
+    assert len(rendered(SparkLine(barSpark, []))[1]) >= 1  #558 (line in Coconut source)
+    assert picture is not None, _coconut_assert_msg('picture is not None', 'picture', picture)  #559 (line in Coconut source)
+    assert (  #560 (line in Coconut source)
+        unIO(cBackendToFile(FileOptions((10, 20)), toRenderable(spark).render((10, 20)), str(tmp_path / "x.svg")))(  #561 (line in Coconut source)
+            Point(0, 0))  #562 (line in Coconut source)
+        == nothing)  #564 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_sparklines)  #551 (line in Coconut source)

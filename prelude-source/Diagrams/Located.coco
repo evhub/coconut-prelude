@@ -73,7 +73,9 @@ data Located[A](loc: Point, unLoc: A):
         self.__atEnd__(), reverseDomain(self.unLoc)
     )
 
-    def __arcLengthBounded__(self, eps: float) -> (float; float) = arcLengthBounded(eps, self.unLoc)
+    def __arcLengthBounded__(self, eps: float) -> (float; float) = arcLengthBounded(
+        eps, self.unLoc
+    )
 
     def __arcLengthToParam__(self, eps: float, length: float) -> float = (
         arcLengthToParam(eps, self.unLoc, length)

@@ -95,7 +95,9 @@ def toString(uuid: UUID) -> str =
     toString :: UUID -> String
     -- in lower case, with hyphens
     """
-    "-".join((digits[:8], digits[8:12], digits[12:16], digits[16:20], digits[20:])) where:
+    "-".join(
+        (digits[:8], digits[8:12], digits[12:16], digits[16:20], digits[20:])
+    ) where:
         digits = f"{uuid.number:032x}"
 
 

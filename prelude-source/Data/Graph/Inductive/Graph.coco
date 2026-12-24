@@ -322,7 +322,9 @@ def delLEdge[A, B](edge: LEdge[B], g: Gr[A, B]) -> Gr[A, B] =
     delLEdge :: (DynGraph gr, Eq b) => LEdge b -> gr a b -> gr a b
     -- deletes one edge with this label, even if there are others
     """
-    _del_edges_to(v, w, (ls => ls if l not in ls else ls[: ls.index(l)] + ls[ls.index(l) + 1 :]), g) where:
+    _del_edges_to(
+        v, w, (ls => ls if l not in ls else ls[: ls.index(l)] + ls[ls.index(l) + 1 :]), g
+    ) where:
         v, w, l = edge
 
 
@@ -394,7 +396,12 @@ def gfiltermap[A, B, C, D](
 
 def _context_in[A, B](c: Context[A, B], g: Gr[T.Any, T.Any]) -> Context[A, B] =
     """A context with only the edges to and from a graph, and any loops."""
-    ([(l, w) for l, w in ps if w in g or w == v], v, a, [(l, w) for l, w in ss if w in g or w == v]) where:
+    (
+        [(l, w) for l, w in ps if w in g or w == v],
+        v,
+        a,
+        [(l, w) for l, w in ss if w in g or w == v],
+    ) where:
         ps, v, a, ss = c
 
 

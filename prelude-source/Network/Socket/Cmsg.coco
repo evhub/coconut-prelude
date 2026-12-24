@@ -55,7 +55,9 @@ CmsgIdIPv6PktInfo: CmsgId = _id("IPPROTO_IPV6", "IPV6_PKTINFO")
 CmsgIdFds: CmsgId = CmsgId(_socket.SOL_SOCKET, _number("SCM_RIGHTS"))
 
 _names: T.Dict[(int; int), str] = {
-    (i.level, i.kind): name for name, i in globals().items() if i `isinstance` CmsgId and i.kind >= 0
+    (i.level, i.kind): name
+    for name, i in globals().items()
+    if i `isinstance` CmsgId and i.kind >= 0
 } | {(-1, -1): "UnsupportedCmsgId"}
 
 

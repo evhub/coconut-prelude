@@ -120,7 +120,9 @@ case def _tree:
         BindNode(tree if at_least_one and not values else AltNode(True, (tree,))) where:
             tree = _tree(func, unreachable, q)
     case(func, unreachable, Many(q, _, _, current)) =
-        BindNode(MultNode((tree, more)) if evalParser(current) `isinstance` Just else tree) where:
+        BindNode(
+            MultNode((tree, more)) if evalParser(current) `isinstance` Just else tree
+        ) where:
             tree = _tree(func, unreachable, current)
             more = AltNode(True, (_tree(func, unreachable, q),))
     case(_, _, _) = MultNode(())
@@ -211,7 +213,9 @@ case def _find:
     """
     type(p: Parser, accepts: Option -> bool) -> Maybe[(Option; _Rebuild)]
     case(Opt(o), accepts if accepts(o)) = Just((o, ident))
-    case(Mapped(func, q), accepts) = _find(q, accepts) |> fmap$(def ((o, put)) => (o, n => Mapped(func, put(n))))
+    case(Mapped(func, q), accepts) = _find(q, accepts) |> fmap$(
+        def ((o, put)) => (o, n => Mapped(func, put(n)))
+    )
     case(Mult(funcs, q), accepts) = (
         _find(funcs, accepts) |> fmap$(def ((o, put)) => (o, n => Mult(put(n), q)))
     ) `alt` (
@@ -219,11 +223,15 @@ case def _find:
     )
     case(Alt(a, b), accepts) = _find(a, accepts) `alt` _find(b, accepts)
     case(Many(inner, values, at_least_one, None), accepts) =
-        _find(inner, accepts) |> fmap$(def ((o, put)) => (o, n => Many(inner, values, at_least_one, put(n))))
+        _find(inner, accepts) |> fmap$(
+            def ((o, put)) => (o, n => Many(inner, values, at_least_one, put(n)))
+        )
     case(Many(inner, values, at_least_one, current), accepts) = (
-        _find(current, accepts) |> fmap$(def ((o, put)) => (o, n => Many(inner, values, at_least_one, put(n))))
+        _find(current, accepts)
+        |> fmap$(def ((o, put)) => (o, n => Many(inner, values, at_least_one, put(n))))
     ) `alt` (
-        evalParser(current) `bind` (x => _find(Many(inner, (x, values), at_least_one, None), accepts))
+        evalParser(current)
+        `bind` (x => _find(Many(inner, (x, values), at_least_one, None), accepts))
     )
     case(_, _) = nothing
 
@@ -375,7 +383,14 @@ def _command_names(o: Option) -> T.Tuple[str, ...] =
 
 case def _take:
     """Uses the option that arg matched, given the name and value in it, and goes on with the rest of the arguments."""
-    type(env: Env, reader: OptReader, put: _Rebuild, word: (str; Maybe[str]), arg: str, rest: T.Any) -> Either
+    type(
+        env: Env,
+        reader: OptReader,
+        put: _Rebuild,
+        word: (str; Maybe[str]),
+        arg: str,
+        rest: T.Any,
+    ) -> Either
     case(
         env,
         OptionReader(_, reader, _, _),
@@ -464,7 +479,11 @@ case def _take_command:
     case(Backtrack(), env, ctx, put, rest) =
         _run(_inside(env, ctx), ctx.info.infoParser, rest, False) |> either$(
             Left,
-            (def ((x, unused, p)) => _run(env._replace(tried=env.tried + (p,)), put(Nil(x)), unused, True)),
+            (
+                def ((x, unused, p)) => _run(
+                    env._replace(tried=env.tried + (p,)), put(Nil(x)), unused, True
+                )
+            ),
         )
 
 
@@ -475,7 +494,8 @@ def _inside(env: Env, ctx: Context) -> Env =
 def _run_all(env: Env, p: Parser, args: T.Any) -> Either[Stopped, T.Any] =
     """The value of p, if it uses all of args."""
     _run(env, p, args, False) |> either$(
-        Left, (def ((x, unused, q)) => _unexpected(env, unused[0], q) if unused else Right(x))
+        Left,
+        (def ((x, unused, q)) => _unexpected(env, unused[0], q) if unused else Right(x)),
     )
 
 
@@ -501,7 +521,11 @@ def commandContext(parser_info: ParserInfo, name: str) -> T.Tuple[Context, ...] 
         env = Env(ParserPrefs(), parser_info.infoPolicy)
 
         def found(match_: T.Any) -> T.Tuple[Context, ...] =
-            (Context(name, dict(reader.commands)[name]),) if reader `isinstance` CmdReader else () where:
+            (
+                (Context(name, dict(reader.commands)[name]),)
+                if reader `isinstance` CmdReader
+                else ()
+            ) where:
                 reader = match_[0].optMain
 
 

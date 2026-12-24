@@ -19,7 +19,9 @@ def qr(m: Matrix) -> (Matrix; Matrix) =
 
 
 def _orthogonalize(
-    columns: Vector[float][], qs: Vector[Vector[float]], rs: Vector[Vector[float]]
+    columns: Vector[float][],
+    qs: Vector[Vector[float]],
+    rs: Vector[Vector[float]],
 ) -> (Vector[Vector[float]]; Vector[Vector[float]]):
     """Takes the first column's direction out of the rest of them, and goes on with those."""
     if not columns:

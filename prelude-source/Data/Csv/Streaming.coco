@@ -78,7 +78,11 @@ def decodeByName(tp: T.Any, lines: str$[]) -> (Header; Records) =
     decodeByNameWith(defaultDecodeOptions, tp, lines)
 
 
-def decodeByNameWith(opts: DecodeOptions, tp: T.Any, lines: str$[]) -> (Header; Records) =
+def decodeByNameWith(
+    opts: DecodeOptions,
+    tp: T.Any,
+    lines: str$[],
+) -> (Header; Records) =
     """
     decodeByNameWith :: FromNamedRecord a => DecodeOptions -> ByteString -> Either String (Header, Records a)
     """
@@ -86,7 +90,9 @@ def decodeByNameWith(opts: DecodeOptions, tp: T.Any, lines: str$[]) -> (Header; 
 
 
 def decodeByNameWithP(
-    parser: NamedRecord -> Either[str, T.Any], opts: DecodeOptions, lines: str$[]
+    parser: NamedRecord -> Either[str, T.Any],
+    opts: DecodeOptions,
+    lines: str$[],
 ) -> (Header; Records):
     """
     decodeByNameWithP :: (NamedRecord -> Parser a) -> DecodeOptions -> ByteString -> Either String (Header, Records a)

@@ -223,7 +223,12 @@ def _public(params: SimpleQuery) -> SimpleQuery = [
 
 def _base_string(cred: Credential, req: Request, body: bytes) -> bytes =
     """What's signed: the method, the URL, and every parameter, in order."""
-    b"&".join(map(paramEncode, (req.method.upper(), url, b"&".join(b"%b=%b" % param for param in params)))) where:
+    b"&".join(
+        map(
+            paramEncode,
+            (req.method.upper(), url, b"&".join(b"%b=%b" % param for param in params)),
+        )
+    ) where:
         scheme, usual_port = (b"https", 443) if req.secure else (b"http", 80)
         port = b"" if req.port == usual_port else b":%d" % req.port
         url = b"%b://%b%b%b" % (scheme, req.host.lower(), port, req.path)
@@ -277,7 +282,11 @@ def _body_hash(req: Request) -> IO[bytes] =
 type _AddAuth = (bytes, Credential, Request) -> Request
 
 
-def _add_auth_header(prefix: bytes, cred: Credential, req: Request) -> Request = _replace_header(
+def _add_auth_header(
+    prefix: bytes,
+    cred: Credential,
+    req: Request,
+) -> Request = _replace_header(
     hAuthorization,
     prefix + b",".join(
         b'%b="%b"' % (paramEncode(k), paramEncode(v))
@@ -473,7 +482,9 @@ def getTemporaryCredential_(
     getTemporaryCredential' :: MonadIO m => (Request -> Request) -> OAuth -> Manager -> m Credential
     -- given what else to do to the request
     """
-    _post(app.oauthRequestUri, hook, sign, manager) `bind` _or_throw$("Gaining OAuth Temporary Credential") where:
+    _post(app.oauthRequestUri, hook, sign, manager) `bind` _or_throw$(
+        "Gaining OAuth Temporary Credential"
+    ) where:
         cred = maybe(
             emptyCredential,
             callback => insert(b"oauth_callback", callback, emptyCredential),
@@ -524,7 +535,10 @@ def authorizeUrl_(
     authorizeUrl' :: (OAuth -> Credential -> SimpleQuery) -> OAuth -> Credential -> String
     -- with other parameters than the application's key
     """
-    app.oauthAuthorizeUri + renderSimpleQuery(True, [*callback, token, *params(app, cred)]).decode() where:
+    (
+        app.oauthAuthorizeUri
+        + renderSimpleQuery(True, [*callback, token, *params(app, cred)]).decode()
+    ) where:
         callback = maybe([], uri => [(b"oauth_callback", uri)], app.oauthCallback)
         token = (b"oauth_token", _get(b"oauth_token", cred))
 
@@ -570,7 +584,12 @@ def getAccessTokenWith(
     getAccessTokenWith :: MonadIO m => AccessTokenRequest -> m (Either (Response ByteString) Credential)
     -- or the response, if it wasn't a success
     """
-    _post(app.oauthAccessTokenUri, params.accessTokenRequestHook, sign, params.accessTokenManager) where:
+    _post(
+        app.oauthAccessTokenUri,
+        params.accessTokenRequestHook,
+        sign,
+        params.accessTokenManager,
+    ) where:
         app = params.accessTokenOAuth
         given = params.accessTokenTemporaryCredential
         cred = (

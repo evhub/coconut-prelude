@@ -43,7 +43,9 @@ def orderAttrs(spec: ((Name | str); (Name | str)[])$[]) -> _AttrOrder =
 
 
 def _ordered(
-    spec: T.Mapping[Name, T.List[Name]], name: Name, attributes: T.Mapping[Name, str]
+    spec: T.Mapping[Name, T.List[Name]],
+    name: Name,
+    attributes: T.Mapping[Name, str],
 ) -> T.List[(Name; str)] = [
     *((key, attributes[key]) for key in first if key in attributes),
     *(sorted((key, value) for key, value in attributes.items() if key not in first)),

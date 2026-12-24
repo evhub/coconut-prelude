@@ -96,7 +96,9 @@ _KINDS: T.Mapping[T.Any, (str; str)] = frozendict({
     PixelCMYK8: ("CMYK", "B"),
     PixelCMYK16: ("CMYK", "H"),
 })
-_TYPES: T.Mapping[(str; str), T.Any] = frozendict({kind: tp for tp, kind in _KINDS.items()})
+_TYPES: T.Mapping[(str; str), T.Any] = frozendict(
+    {kind: tp for tp, kind in _KINDS.items()}
+)
 
 _TOP: T.Mapping[str, int] = frozendict({"B": 255, "H": 65535, "I": 0xFFFFFFFF, "f": 1})
 
@@ -173,14 +175,19 @@ data Image[P](
     def __itraverse__(self, func: (T.Any, T.Any) -> T.Any) -> T.Any =
         \fmap(
             imageFrom$(self.imageWidth, self.imageHeight, like=self.pixelType),
-            traverse((def ((place, px)) => func(place, px)), list(zip(_places(self.imageWidth, self.imageHeight), pixels(self)))),
+            traverse(
+                (def ((place, px)) => func(place, px)),
+                list(zip(_places(self.imageWidth, self.imageHeight), pixels(self))),
+            ),
         )
 
 
 type DynamicImage = Image[T.Any]
 
 
-def _places(width: int, height: int) -> (int; int)$[] = ((x, y) for y in range(height) for x in range(width))
+def _places(width: int, height: int) -> (int; int)$[] = (
+    (x, y) for y in range(height) for x in range(width)
+)
 
 
 def pixels[P](img: Image[P]) -> P$[]:
@@ -241,7 +248,10 @@ def generateImage(func: (int, int) -> T.Any, width: int, height: int) -> Image[T
 
 
 def generateFoldImage(
-    func: (T.Any, int, int) -> (T.Any; T.Any), start: T.Any, width: int, height: int
+    func: (T.Any, int, int) -> (T.Any; T.Any),
+    start: T.Any,
+    width: int,
+    height: int,
 ) -> (T.Any; Image[T.Any]):
     """
     generateFoldImage :: Pixel a => (acc -> Int -> Int -> (acc, a)) -> acc -> Int -> Int -> (acc, Image a)
@@ -259,7 +269,10 @@ def withImage(width: int, height: int, func: (int, int) -> T.Any) -> T.Any =
     withImage :: (Pixel pixel, PrimMonad m) => Int -> Int -> (Int -> Int -> m pixel) -> m (Image pixel)
     -- generateImage, in a monad
     """
-    \fmap(imageFrom$(width, height), traverse((def ((x, y)) => func(x, y)), list(_places(width, height))))
+    \fmap(
+        imageFrom$(width, height),
+        traverse((def ((x, y)) => func(x, y)), list(_places(width, height))),
+    )
 
 
 # Going over the pixels:
@@ -557,11 +570,17 @@ case def _recoded:
     """Components with another number of bits."""
     type(code: str, to: str, data_: T.Any) -> T.Any
     case(code, to, data_ if code == to) = data_
-    case("f", to, data_) = _packed(to, (int(top * max(0, min(1, x))) for x in data_)) where:
+    case("f", to, data_) = _packed(
+        to, (int(top * max(0, min(1, x))) for x in data_)
+    ) where:
         top = _TOP[to]
     case(code, "f", data_) = _packed("f", (x / top for x in data_)) where:
         top = _TOP[code]
-    case(code, to, data_ if _TOP[code] < _TOP[to]) = _packed(to, [x * scale for x in data_]) where:
+    case(
+        code,
+        to,
+        data_ if _TOP[code] < _TOP[to]
+    ) = _packed(to, [x * scale for x in data_]) where:
         scale = _TOP[to] // _TOP[code]
     case(code, to, data_) = _packed(to, [x // scale for x in data_]) where:
         scale = (_TOP[code] + 1) // (_TOP[to] + 1)
@@ -604,7 +623,9 @@ case def _moved:
     case("RGB", "YCbCr", _, [r, g, b]) = (
         [_rgb_to_ycbcr(*px) for px in zip(r, g, b)] |> _planes_of
     )
-    case("RGB", "YCbCrK", top, planes) = [*_moved("RGB", "YCbCr", top, [[top - x for x in plane] for plane in colors]), k] where:
+    case("RGB", "YCbCrK", top, planes) = [
+        *_moved("RGB", "YCbCr", top, [[top - x for x in plane] for plane in colors]), k
+    ] where:
         [*colors, k] = _moved("RGB", "CMYK", top, planes)
     case("RGBA", "YA", top, [r, g, b, a]) = [*_moved("RGB", "Y", top, [r, g, b]), a]
     case("RGBA", to, top, [r, g, b, _]) = _moved("RGB", to, top, [r, g, b])
@@ -718,7 +739,10 @@ def _with_data(img: Image[T.Any], components: T.Any$[]) -> Image[T.Any] =
 
 
 def _each_pixel(func: ((int; int), T.Any) -> T.Any, img: Image[T.Any]) -> T.Any =
-    \fmap(imageFrom$(img.imageWidth, img.imageHeight, like=img.pixelType), traverse(at_place, places)) where:
+    \fmap(
+        imageFrom$(img.imageWidth, img.imageHeight, like=img.pixelType),
+        traverse(at_place, places),
+    ) where:
         places = list(zip(_places(img.imageWidth, img.imageHeight), pixels(img)))
         at_place = def ((place, px)) => func(place, px)
 

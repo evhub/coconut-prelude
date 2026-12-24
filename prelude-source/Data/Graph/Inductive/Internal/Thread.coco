@@ -105,7 +105,10 @@ def _depth_first(
 
 
 def breadthFirst[A, B, S](
-    node: S -> int, following: (S, Context[A, B]) -> S$[], starts: S$[], g: Gr[A, B]
+    node: S -> int,
+    following: (S, Context[A, B]) -> S$[],
+    starts: S$[],
+    g: Gr[A, B],
 ) -> T.List[(S; Context[A, B])] =
     """
     Visit nodes in order of how far they are from the starting ones, where a
@@ -115,7 +118,12 @@ def breadthFirst[A, B, S](
     """
     iterate(
         # (forced, since visiting has to happen in order)
-        layer => [(s, c) for step, before in layer for s in following(step, before) for c in to_list(visit(node(s)))],
+        layer => [
+            (s, c)
+            for step, before in layer
+            for s in following(step, before)
+            for c in to_list(visit(node(s)))
+        ],
         [(s, c) for s in starts for c in to_list(visit(node(s)))],
     ) |> takewhile$(bool) |> flatten |> list where:
         visit = unvisited(g)

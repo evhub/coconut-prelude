@@ -140,7 +140,9 @@ def decodeTerm(encoded: bytes) -> Either[str, Term]:
 data _Break()
 
 _break = _Break()
-_SIZES: T.Dict[int, (int; str)] = {24: (1, "B"), 25: (2, ">H"), 26: (4, ">I"), 27: (8, ">Q")}
+_SIZES: T.Dict[int, (int; str)] = {
+    24: (1, "B"), 25: (2, ">H"), 26: (4, ">I"), 27: (8, ">Q")
+}
 _FLOAT_SIZES: T.Dict[int, (int; str)] = {25: (2, ">e"), 26: (4, ">f"), 27: (8, ">d")}
 
 
@@ -196,7 +198,10 @@ def _simple(data_: bytes, info: int, start: int) -> (Term; int):
 def _items(data_: bytes, start: int, n: int) -> (T.List[Term]; int):
     if n > len(data_) - start:
         raise ValueError("the end of the input is missing")
-    found = scan((def ((_, end), _) => _decoded(data_, end)), range(n), (None, start)) |> list
+    found = (
+        scan((def ((_, end), _) => _decoded(data_, end)), range(n), (None, start))
+        |> list
+    )
     items = [term for term, _ in found[1:]]
     if _break in items:
         raise ValueError("a break that doesn't end anything")

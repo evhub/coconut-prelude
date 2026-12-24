@@ -72,7 +72,10 @@ data MediaType(
     def __matches__(self, other: MediaType, /) -> bool =
         params and (
             other.mainType == _star
-            or (other.mainType == self.mainType and (other.subType == _star or other.subType == self.subType))
+            or (
+                other.mainType == self.mainType
+                and (other.subType == _star or other.subType == self.subType)
+            )
         ) where:
             params = not other.parameters or self.parameters == other.parameters
 

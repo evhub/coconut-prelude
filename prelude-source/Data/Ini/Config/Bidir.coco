@@ -93,7 +93,11 @@ def (part: Lens) <.=?> (description: FieldDescription[T.Any]) -> Field =
 
 def section(name: str, fields: Field$[]) -> Section =
     """section :: Text -> SectionSpec s () -> IniSpec s () -- which can be left out if all of its fields can"""
-    Section(normalize(name), entries, all(f.isMaybe or f.description.fdSkipIfMissing for f in entries)) where:
+    Section(
+        normalize(name),
+        entries,
+        all(f.isMaybe or f.description.fdSkipIfMissing for f in entries),
+    ) where:
         entries = list(fields)
 
 
@@ -153,7 +157,11 @@ def listWithSeparator[A](separator: str, item: FieldValue[A]) -> FieldValue[T.Li
     )
 
 
-def pairWithSeparator[A, B](left: FieldValue[A], separator: str, right: FieldValue[B]) -> FieldValue[(A; B)] =
+def pairWithSeparator[A, B](
+    left: FieldValue[A],
+    separator: str,
+    right: FieldValue[B],
+) -> FieldValue[(A; B)] =
     """pairWithSeparator :: FieldValue l -> Text -> FieldValue r -> FieldValue (l, r)"""
     FieldValue(
         whole => left.fvParse(whole.partition(separator)[0].strip()).__bind__(
@@ -332,7 +340,11 @@ def updateIni[S](value: S, file: Ini[S]) -> Ini[S]:
     ] + added)))
 
 
-def _new_fields(part: Section, value: T.Any, file: Ini[T.Any]) -> T.List[(NormalizedText; IniValue)] = [
+def _new_fields(
+    part: Section,
+    value: T.Any,
+    file: Ini[T.Any],
+) -> T.List[(NormalizedText; IniValue)] = [
     _new_value(f, x, file.policy)
     for f in part.fields
     for x in _emitted(f, value) |> maybe$([], x => [x])
@@ -342,7 +354,11 @@ def _new_fields(part: Section, value: T.Any, file: Ini[T.Any]) -> T.List[(Normal
 ]
 
 
-def _new_value(f: Field, emitted: str, policy: UpdatePolicy) -> (NormalizedText; IniValue):
+def _new_value(
+    f: Field,
+    emitted: str,
+    policy: UpdatePolicy,
+) -> (NormalizedText; IniValue):
     lines = match policy.updateGeneratedCommentPolicy:
         case CommentPolicyNone() = ()
         case CommentPolicyAddFieldComment() = f.description.fdComment
@@ -354,7 +370,10 @@ def _new_value(f: Field, emitted: str, policy: UpdatePolicy) -> (NormalizedText;
 
 
 def _updated(
-    part: Section, found: IniSection, value: T.Any, policy: UpdatePolicy
+    part: Section,
+    found: IniSection,
+    value: T.Any,
+    policy: UpdatePolicy,
 ) -> T.List[(NormalizedText; IniValue)]:
     fields = {f.description.fdName: f for f in part.fields}
 

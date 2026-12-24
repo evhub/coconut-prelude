@@ -106,7 +106,9 @@ def _atomically(durable: bool, path: str, mode: IOMode, action: _Action) -> IO[T
             .__bind__(_ => bracket(openBinaryFile(temp, mode), hClose, inner))
             .__bind__(result => (
                 IO(() => _os.replace(temp, path))
-                .__bind__(_ => unless(not durable, IO(() => _sync_directory(_directory(path)))))
+                .__bind__(
+                    _ => unless(not durable, IO(() => _sync_directory(_directory(path))))
+                )
                 .__fmap__(_ => result)
             ))
         )),

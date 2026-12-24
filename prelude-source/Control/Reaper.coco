@@ -85,7 +85,9 @@ def mkReaper[W, I](settings: ReaperSettings[W, I]) -> IO[Reaper[W, I]] =
 
 
 def _reaper(
-    settings: ReaperSettings[T.Any, T.Any], state: IORef[Maybe[T.Any]], thread: IORef[Maybe[ThreadId]],
+    settings: ReaperSettings[T.Any, T.Any],
+    state: IORef[Maybe[T.Any]],
+    thread: IORef[Maybe[ThreadId]],
 ) -> Reaper[T.Any, T.Any] = Reaper(add, \fmap(workload_of, readIORef(state)), modify, stop, kill) where:
     workload_of = fromMaybe$(settings.reaperEmpty)
 
@@ -120,7 +122,10 @@ def _reaper(
     reaping = reap()
 
 
-def _merged(settings: ReaperSettings[T.Any, T.Any], workload: T.Any) -> (Maybe[T.Any]; bool) =
+def _merged(
+    settings: ReaperSettings[T.Any, T.Any],
+    workload: T.Any,
+) -> (Maybe[T.Any]; bool) =
     (nothing, True) if settings.reaperNull(workload) else (Just(workload), False)
 
 

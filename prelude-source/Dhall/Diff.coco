@@ -79,12 +79,22 @@ case def _inside:
         _around(
             [_diff(x, y) for x, y in zip(xs, ys)], items => _listed("[", ",", "]", items)
         )
-    case(Some(x), Some(y)) = _around([_diff(x, y)], def ([inner]) => _cat("Some ", inner))
-    case(App(f, x), App(g, y) if f == g) = _around([_diff(x, y)], def ([inner]) => _cat(prettyExpr(f), " ", inner))
-    case(Pi(_, a, x), Pi(_, b, y)) = _around([_diff(a, b), _diff(x, y)], def ([domain, result]) => align(_cat(
+    case(Some(x), Some(y)) = _around(
+        [_diff(x, y)], def ([inner]) => _cat("Some ", inner)
+    )
+    case(App(f, x), App(g, y) if f == g) = _around(
+        [_diff(x, y)], def ([inner]) => _cat(prettyExpr(f), " ", inner)
+    )
+    case(
+        Pi(_, a, x),
+        Pi(_, b, y),
+    ) = _around([_diff(a, b), _diff(x, y)], def ([domain, result]) => align(_cat(
         "  ", domain, hardline, "→ ", result
     )))
-    case(Lam(_, a, x), Lam(_, b, y)) = _around([_diff(a, b), _diff(x, y)], def ([domain, result]) => align(_cat(
+    case(
+        Lam(_, a, x),
+        Lam(_, b, y),
+    ) = _around([_diff(a, b), _diff(x, y)], def ([domain, result]) => align(_cat(
         "λ(… : ", domain, ")", hardline, "→ ", result
     )))
     case(x, y) = _both(prettyExpr(x), prettyExpr(y))
@@ -106,7 +116,12 @@ def _fields(
     ys: T.Mapping[str, Expr?],
 ) -> Doc =
     _SAME if not changed else (
-        _listed(start, "|" if start == "<" else ",", end, [*changed, *([_SAME] if len(changed) < len(names) else [])])
+        _listed(
+            start,
+            "|" if start == "<" else ",",
+            end,
+            [*changed, *([_SAME] if len(changed) < len(names) else [])],
+        )
     ) where:
         names = sorted({*xs, *ys})
         changed = [

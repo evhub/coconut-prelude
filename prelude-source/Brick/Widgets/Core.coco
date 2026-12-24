@@ -153,7 +153,10 @@ def textWidth(text: str) -> int =
 def _take_columns(width: int, text: str) -> str =
     """As much of a line as fits."""
     text[:width] if text.isascii() and text.isprintable() else (
-        zip(text, scan((+), map(safeWcwidth, text))) |> takewhile$((def ((_, used)) => used <= width)) |> map$(.[0]) |> "".join
+        zip(text, scan((+), map(safeWcwidth, text)))
+        |> takewhile$((def ((_, used)) => used <= width))
+        |> map$(.[0])
+        |> "".join
     )
 
 
@@ -556,7 +559,9 @@ def _draw_box(
 
 
 def _joined_borders(
-    way: _Direction, images: T.List[Image], borders: T.List[BorderMap[DynBorder]]
+    way: _Direction,
+    images: T.List[Image],
+    borders: T.List[BorderMap[DynBorder]],
 ) -> (T.List[Image]; BorderMap[DynBorder]):
     def add(before: T.Any, item: (Image; BorderMap[DynBorder])) -> T.Any:
         done, last, so_far = before
@@ -577,7 +582,9 @@ def _joined_borders(
 
 
 def _touching(
-    way: _Direction, first: BorderMap[DynBorder], second: BorderMap[DynBorder]
+    way: _Direction,
+    first: BorderMap[DynBorder],
+    second: BorderMap[DynBorder],
 ) -> (IMap[Image]; IMap[Image]; BorderMap[DynBorder]):
     """What to draw again at the end of one and the start of the next, and the borders of both."""
     end, start = (
@@ -656,7 +663,8 @@ def _redrawn_before(way: _Direction, changes: IMap[Image], image: Image) -> Imag
 
 def _redrawn_after(way: _Direction, changes: IMap[Image], image: Image) -> Image =
     image if not changes.runs or not size else way.join([
-        way.cutBefore(size - 1, image), _redrawn(way, changes, way.cutAfter(size - 1, image))
+        way.cutBefore(size - 1, image),
+        _redrawn(way, changes, way.cutAfter(size - 1, image)),
     ]) where:
         size = way.along(image)
 
@@ -925,7 +933,9 @@ def cropBottomTo[N](rows: int, p: Widget[N]) -> Widget[N] =
 # Names, cursors, and the cache:
 
 
-def _image_size(result: Result[T.Any]) -> (int; int) = (imageWidth(result.image), imageHeight(result.image))
+def _image_size(result: Result[T.Any]) -> (int; int) = (
+    imageWidth(result.image), imageHeight(result.image)
+)
 
 
 def reportExtent[N](name: N, p: Widget[N]) -> Widget[N]:
@@ -1116,7 +1126,12 @@ case def _column_after:
     case(_, left, _, _) = left
 
 
-def _scrolled(typ: ViewportType, content: (int; int), vp: Viewport, request: ScrollRequest) -> Viewport:
+def _scrolled(
+    typ: ViewportType,
+    content: (int; int),
+    vp: Viewport,
+    request: ScrollRequest,
+) -> Viewport:
     width, height = vp.vpSize
     return vp._replace(
         vpLeft=vp.vpLeft if typ `isinstance` Vertical else clamp(

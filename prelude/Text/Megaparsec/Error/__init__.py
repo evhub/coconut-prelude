@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc5c3750
+# __coconut_hash__ = 0xf735448d
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Text/Megaparsec/Error/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -60,7 +60,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -488,7 +488,7 @@ else:  #85 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #85 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def mapParseError:', _coconut_match_args, _coconut_match_kwargs)  #85 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def mapParseError', _coconut_match_args, _coconut_match_kwargs)  #85 (line in Coconut source)
 
 
 
@@ -602,7 +602,7 @@ if TYPE_CHECKING:  #121 (line in Coconut source)
         raise _coconut.NotImplementedError  #121 (line in Coconut source)
 else:  #121 (line in Coconut source)
     @_coconut_tco  #121 (line in Coconut source)
-    @_coconut_match_params('0 x, y', {"x": 'Maybe[ErrorItem]', "y": 'Maybe[ErrorItem]', "return": 'Maybe[ErrorItem]'})  #122 (line in Coconut source)
+    @_coconut_match_params('0 x, y', {"x": 'Maybe[ErrorItem]', "y": 'Maybe[ErrorItem]', "return": 'Maybe[ErrorItem]'})  #121 (line in Coconut source)
     def _latest(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #121 (line in Coconut source)
         """The greater of two unexpected items."""  #121 (line in Coconut source)
 
@@ -663,7 +663,7 @@ else:  #121 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #121 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _latest:', _coconut_match_args, _coconut_match_kwargs)  #121 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _latest', _coconut_match_args, _coconut_match_kwargs)  #121 (line in Coconut source)
 
 
 
@@ -693,7 +693,7 @@ if TYPE_CHECKING:  #129 (line in Coconut source)
             _coconut_case_x2_1 = e2.errors  #142 (line in Coconut source)
             return FancyError(_coconut_case_offset_1, _coconut_case_x1_1 | _coconut_case_x2_1)  #142 (line in Coconut source)
         if _coconut.isinstance(e1, FancyError):  #143 (line in Coconut source)
-            _coconut_case_e1_0 = e1  #143 (line in Coconut source)
+            _coconut_case_e1_0 = _coconut_sentinel  #143 (line in Coconut source)
             return _coconut_case_e1_0  #143 (line in Coconut source)
         _coconut_case_e2_0 = _coconut_sentinel  #144 (line in Coconut source)
         return _coconut_case_e2_0  #144 (line in Coconut source)
@@ -828,7 +828,7 @@ else:  #129 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #129 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def mergeError:', _coconut_match_args, _coconut_match_kwargs)  #129 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def mergeError', _coconut_match_args, _coconut_match_kwargs)  #129 (line in Coconut source)
 
 
 
@@ -1221,167 +1221,172 @@ def errorBundlePrettyWith(  #261 (line in Coconut source)
     -- shows each error with a function of the line it's on, its position,
     --  and the error itself
     """  #269 (line in Coconut source)
-    _coconut_where_errors_0 = [bundle.bundleErrors.head,] + bundle.bundleErrors.tail  #271 (line in Coconut source)
-    _coconut_where_sources_0 = _moves(map(errorOffset, _coconut_where_errors_0), _source(bundle.bundlePosState))  #272 (line in Coconut source)
+    _coconut_where_errors_0 = [bundle.bundleErrors.head,] + bundle.bundleErrors.tail  #273 (line in Coconut source)
+    _coconut_where_sources_0 = _moves(map(errorOffset, _coconut_where_errors_0), _source(bundle.bundlePosState))  #274 (line in Coconut source)
 
 
-    return "".join(map(lambda src, err: format(_line_at(src), src.pos, err), _coconut_where_sources_0, _coconut_where_errors_0))  #270 (line in Coconut source)
+    return "".join(  #270 (line in Coconut source)
+        map(lambda src, err: format(_line_at(src), src.pos, err), _coconut_where_sources_0, _coconut_where_errors_0))  #271 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorBundlePrettyWith)  #261 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #275 (line in Coconut source)
-    def _show_line(line: Maybe[str], pos: SourcePos, length: int) -> str:  #275 (line in Coconut source)
-        """The line an error is on, with the error underlined."""  #275 (line in Coconut source)
+if TYPE_CHECKING:  #277 (line in Coconut source)
+    def _show_line(line: Maybe[str], pos: SourcePos, length: int) -> str:  #277 (line in Coconut source)
+        """The line an error is on, with the error underlined."""  #277 (line in Coconut source)
 
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #275 (line in Coconut source)
-            if _coconut.isinstance(line, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(line, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #275 (line in Coconut source)
-                pass  #275 (line in Coconut source)
-            else:  #275 (line in Coconut source)
-                _coconut.match_must_be_total(line)  #275 (line in Coconut source)
-        _coconut_case_fields_3 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #278 (line in Coconut source)
-        _coconut_case_fields_4 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #279 (line in Coconut source)
-        _coconut_case_instance_2 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #278 (line in Coconut source)
-        if _coconut.is_instance(line, _coconut_case_instance_2):  #278 (line in Coconut source)
-            return ""  #278 (line in Coconut source)
-        if _coconut.isinstance(line, Just):  #279 (line in Coconut source)
-            _coconut_case_line_0 = _coconut.fields_of(Just)(line)[0]  #279 (line in Coconut source)
-            _coconut_where_number_0 = str(pos.sourceLine)  #280 (line in Coconut source)
-            _coconut_where_margin_0 = " " * (len(_coconut_where_number_0) + 1)  #281 (line in Coconut source)
-            _coconut_where_before_0 = pos.sourceColumn - 1  #282 (line in Coconut source)
-            _coconut_where_width_0 = max(1, min(length, stringLength(_coconut_case_line_0) - _coconut_where_before_0 + 1))  #283 (line in Coconut source)
-
-
-            return f"{_coconut_where_margin_0}|\n{_coconut_where_number_0} | {_coconut_case_line_0}\n{_coconut_where_margin_0}| {' ' * _coconut_where_before_0}{'^' * _coconut_where_width_0}\n"  #279 (line in Coconut source)
-
-        raise _coconut.NotImplementedError  #275 (line in Coconut source)
-else:  #275 (line in Coconut source)
-    @_coconut_match_params('1 line, pos, length', {"line": 'Maybe[str]', "pos": 'SourcePos', "length": 'int', "return": 'str'})  #275 (line in Coconut source)
-    def _show_line(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #275 (line in Coconut source)
-        """The line an error is on, with the error underlined."""  #275 (line in Coconut source)
-
-        _coconut_match_check_3 = False  # type: _coconut.bool  #275 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #275 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #275 (line in Coconut source)
-        if not _coconut_match_check_3:  #278 (line in Coconut source)
-            if _coconut_match_args_len == 3:  #278 (line in Coconut source)
-                _coconut_match_temp_46 = _coconut_match_args[0]  #278 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_46, Nothing):  #278 (line in Coconut source)
-                    _coconut_match_temp_47 = _coconut_match_fields(_coconut_match_temp_46, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #278 (line in Coconut source)
-                    if _coconut_match_temp_47 is not None:  #278 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #278 (line in Coconut source)
-                            _coconut_match_check_3 = True  #278 (line in Coconut source)
-            if _coconut_match_check_3:  #278 (line in Coconut source)
-
-                return ""  #278 (line in Coconut source)
-
-        if not _coconut_match_check_3:  #279 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("pos" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("length" in _coconut_match_kwargs)):  #279 (line in Coconut source)
-                _coconut_match_temp_48 = _coconut_match_args[0]  #279 (line in Coconut source)
-                _coconut_match_temp_49 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("pos")  #279 (line in Coconut source)
-                _coconut_match_temp_50 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("length")  #279 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_48, Just):  #279 (line in Coconut source)
-                    _coconut_match_temp_51 = _coconut_match_fields(_coconut_match_temp_48, Just, 'Just', 1)  # type: _coconut_matched_fields  #279 (line in Coconut source)
-                    _coconut_match_set_name_pos = _coconut_match_temp_49  #279 (line in Coconut source)
-                    _coconut_match_set_name_length = _coconut_match_temp_50  #279 (line in Coconut source)
-                    if _coconut_match_temp_51 is not None:  #279 (line in Coconut source)
-                        _coconut_match_set_name_line = _coconut_match_temp_51[0]  #279 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #279 (line in Coconut source)
-                            _coconut_match_check_3 = True  #279 (line in Coconut source)
-            if _coconut_match_check_3:  #279 (line in Coconut source)
-                line = _coconut_match_set_name_line  #279 (line in Coconut source)
-                pos = _coconut_match_set_name_pos  #279 (line in Coconut source)
-                length = _coconut_match_set_name_length  #279 (line in Coconut source)
-
-                _coconut_where_number_0 = str(pos.sourceLine)  #280 (line in Coconut source)
-                _coconut_where_margin_0 = " " * (len(_coconut_where_number_0) + 1)  #281 (line in Coconut source)
-                _coconut_where_before_0 = pos.sourceColumn - 1  #282 (line in Coconut source)
-                _coconut_where_width_0 = max(1, min(length, stringLength(line) - _coconut_where_before_0 + 1))  #283 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #277 (line in Coconut source)
+            if _coconut.isinstance(line, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(line, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #277 (line in Coconut source)
+                pass  #277 (line in Coconut source)
+            else:  #277 (line in Coconut source)
+                _coconut.match_must_be_total(line)  #277 (line in Coconut source)
+        _coconut_case_fields_3 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #280 (line in Coconut source)
+        _coconut_case_fields_4 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #281 (line in Coconut source)
+        _coconut_case_instance_2 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #280 (line in Coconut source)
+        if _coconut.is_instance(line, _coconut_case_instance_2):  #280 (line in Coconut source)
+            return ""  #280 (line in Coconut source)
+        if _coconut.isinstance(line, Just):  #281 (line in Coconut source)
+            _coconut_case_line_0 = _coconut.fields_of(Just)(line)[0]  #281 (line in Coconut source)
+            _coconut_where_number_0 = str(pos.sourceLine)  #284 (line in Coconut source)
+            _coconut_where_margin_0 = " " * (len(_coconut_where_number_0) + 1)  #285 (line in Coconut source)
+            _coconut_where_before_0 = pos.sourceColumn - 1  #286 (line in Coconut source)
+            _coconut_where_width_0 = max(1, min(length, stringLength(_coconut_case_line_0) - _coconut_where_before_0 + 1))  #287 (line in Coconut source)
 
 
-                return f"{_coconut_where_margin_0}|\n{_coconut_where_number_0} | {line}\n{_coconut_where_margin_0}| {' ' * _coconut_where_before_0}{'^' * _coconut_where_width_0}\n"  #279 (line in Coconut source)
+            return (f"{_coconut_where_margin_0}|\n{_coconut_where_number_0} | {_coconut_case_line_0}\n{_coconut_where_margin_0}| {' ' * _coconut_where_before_0}{'^' * _coconut_where_width_0}\n")  #282 (line in Coconut source)
+
+        raise _coconut.NotImplementedError  #277 (line in Coconut source)
+else:  #277 (line in Coconut source)
+    @_coconut_match_params('1 line, pos, length', {"line": 'Maybe[str]', "pos": 'SourcePos', "length": 'int', "return": 'str'})  #277 (line in Coconut source)
+    def _show_line(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #277 (line in Coconut source)
+        """The line an error is on, with the error underlined."""  #277 (line in Coconut source)
+
+        _coconut_match_check_3 = False  # type: _coconut.bool  #277 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #277 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #277 (line in Coconut source)
+        if not _coconut_match_check_3:  #280 (line in Coconut source)
+            if _coconut_match_args_len == 3:  #280 (line in Coconut source)
+                _coconut_match_temp_46 = _coconut_match_args[0]  #280 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_46, Nothing):  #280 (line in Coconut source)
+                    _coconut_match_temp_47 = _coconut_match_fields(_coconut_match_temp_46, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #280 (line in Coconut source)
+                    if _coconut_match_temp_47 is not None:  #280 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #280 (line in Coconut source)
+                            _coconut_match_check_3 = True  #280 (line in Coconut source)
+            if _coconut_match_check_3:  #280 (line in Coconut source)
+
+                return ""  #280 (line in Coconut source)
+
+        if not _coconut_match_check_3:  #281 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("pos" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("length" in _coconut_match_kwargs)):  #281 (line in Coconut source)
+                _coconut_match_temp_48 = _coconut_match_args[0]  #281 (line in Coconut source)
+                _coconut_match_temp_49 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("pos")  #281 (line in Coconut source)
+                _coconut_match_temp_50 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("length")  #281 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_48, Just):  #281 (line in Coconut source)
+                    _coconut_match_temp_51 = _coconut_match_fields(_coconut_match_temp_48, Just, 'Just', 1)  # type: _coconut_matched_fields  #281 (line in Coconut source)
+                    _coconut_match_set_name_pos = _coconut_match_temp_49  #281 (line in Coconut source)
+                    _coconut_match_set_name_length = _coconut_match_temp_50  #281 (line in Coconut source)
+                    if _coconut_match_temp_51 is not None:  #281 (line in Coconut source)
+                        _coconut_match_set_name_line = _coconut_match_temp_51[0]  #281 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #281 (line in Coconut source)
+                            _coconut_match_check_3 = True  #281 (line in Coconut source)
+            if _coconut_match_check_3:  #281 (line in Coconut source)
+                line = _coconut_match_set_name_line  #281 (line in Coconut source)
+                pos = _coconut_match_set_name_pos  #281 (line in Coconut source)
+                length = _coconut_match_set_name_length  #281 (line in Coconut source)
+
+                _coconut_where_number_0 = str(pos.sourceLine)  #284 (line in Coconut source)
+                _coconut_where_margin_0 = " " * (len(_coconut_where_number_0) + 1)  #285 (line in Coconut source)
+                _coconut_where_before_0 = pos.sourceColumn - 1  #286 (line in Coconut source)
+                _coconut_where_width_0 = max(1, min(length, stringLength(line) - _coconut_where_before_0 + 1))  #287 (line in Coconut source)
 
 
-        if _coconut_match_check_3 is False:  #275 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _show_line:', _coconut_match_args, _coconut_match_kwargs)  #275 (line in Coconut source)
+                return (f"{_coconut_where_margin_0}|\n{_coconut_where_number_0} | {line}\n{_coconut_where_margin_0}| {' ' * _coconut_where_before_0}{'^' * _coconut_where_width_0}\n")  #282 (line in Coconut source)
+
+
+        if _coconut_match_check_3 is False:  #277 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _show_line', _coconut_match_args, _coconut_match_kwargs)  #277 (line in Coconut source)
 
 
 
 
-def errorBundlePretty(bundle: ParseErrorBundle) -> str:  #286 (line in Coconut source)
+def errorBundlePretty(bundle: ParseErrorBundle) -> str:  #290 (line in Coconut source)
     """
     errorBundlePretty :: (VisualStream s, TraversableStream s, ShowErrorComponent e) => ParseErrorBundle s e -> String
     -- every error, with its position and the line it's on
-    """  #290 (line in Coconut source)
-    return errorBundlePrettyWith(  #291 (line in Coconut source)
-        lambda line, pos, err: (  #292 (line in Coconut source)
-            f"\n{sourcePosPretty(pos)}:\n{_show_line(line, pos, _error_length(err))}{parseErrorTextPretty(err)}"),  #293 (line in Coconut source)
-        bundle  #295 (line in Coconut source)
-        )[1:]  #296 (line in Coconut source)
+    """  #294 (line in Coconut source)
+    return errorBundlePrettyWith(  #295 (line in Coconut source)
+        lambda line, pos, err: (  #296 (line in Coconut source)
+            f"\n{sourcePosPretty(pos)}:\n{_show_line(line, pos, _error_length(err))}{parseErrorTextPretty(err)}"),  #297 (line in Coconut source)
+        bundle  #299 (line in Coconut source)
+        )[1:]  #300 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorBundlePretty)  #286 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorBundlePretty)  #290 (line in Coconut source)
 
 
-@_coconut_tco  #299 (line in Coconut source)
-def errorBundlePrettyForGhcPreProcessors(bundle: ParseErrorBundle) -> str:  #299 (line in Coconut source)
+@_coconut_tco  #303 (line in Coconut source)
+def errorBundlePrettyForGhcPreProcessors(bundle: ParseErrorBundle) -> str:  #303 (line in Coconut source)
     """
     errorBundlePrettyForGhcPreProcessors :: ... => ParseErrorBundle s e -> String
     -- each error as name:line:column:message, as compilers show them
-    """  #303 (line in Coconut source)
-    return _coconut_tail_call_of(errorBundlePrettyWith)(  #304 (line in Coconut source)
-        lambda _, pos, err:  #305 (line in Coconut source)
-            ((lambda lines: lines[0] if len(lines) == 1 else  #307 (line in Coconut source)
-            (lambda message: f"{sourcePosPretty(pos)}:{message}")(  #310 (line in Coconut source)
-            "\n".join(  #307 (line in Coconut source)
-                (" " + line for line in lines))))(  #308 (line in Coconut source)
-            parseErrorTextPretty(err).splitlines())),  #306 (line in Coconut source)
-        bundle)  #312 (line in Coconut source)
+    """  #307 (line in Coconut source)
+    return _coconut_tail_call_of(errorBundlePrettyWith)(  #308 (line in Coconut source)
+        lambda _, pos, err:  #309 (line in Coconut source)
+            ((lambda lines: lines[0] if len(lines) == 1 else  #311 (line in Coconut source)
+            (lambda message: f"{sourcePosPretty(pos)}:{message}")(  #314 (line in Coconut source)
+            "\n".join(  #311 (line in Coconut source)
+                (" " + line for line in lines))))(  #312 (line in Coconut source)
+            parseErrorTextPretty(err).splitlines())),  #310 (line in Coconut source)
+        bundle)  #316 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorBundlePrettyForGhcPreProcessors)  #299 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorBundlePrettyForGhcPreProcessors)  #303 (line in Coconut source)
 
 
-def attachSourcePos(offset: _coconut.typing.Callable[[T.Any], int], xs: _coconut.typing.Iterable[T.Any], pst: PosState) -> (_coconut.typing.Tuple[T.List[(_coconut.typing.Tuple[T.Any, SourcePos])], PosState]):  #316 (line in Coconut source)
+def attachSourcePos(  #320 (line in Coconut source)
+    offset: _coconut.typing.Callable[[T.Any], int],  #321 (line in Coconut source)
+    xs: _coconut.typing.Iterable[T.Any],  #322 (line in Coconut source)
+    pst: PosState) -> (  #323 (line in Coconut source)
+    _coconut.typing.Tuple[T.List[(_coconut.typing.Tuple[T.Any, SourcePos])], PosState]):  #324 (line in Coconut source)
     """
     attachSourcePos :: (Traversable t, TraversableStream s) => (a -> Int) -> t a -> PosState s -> (t (a, SourcePos), PosState s)
     -- pairs each item with the position of its offset (the items must be in
     --  the order of their offsets)
-    """  #321 (line in Coconut source)
-    _coconut_where_items_0 = list(xs)  #323 (line in Coconut source)
-    _coconut_where_start_0 = _source(pst)  #324 (line in Coconut source)
-    _coconut_where_sources_1 = _moves(map(offset, _coconut_where_items_0), _coconut_where_start_0)  #325 (line in Coconut source)
+    """  #329 (line in Coconut source)
+    _coconut_where_items_0 = list(xs)  #331 (line in Coconut source)
+    _coconut_where_start_0 = _source(pst)  #332 (line in Coconut source)
+    _coconut_where_sources_1 = _moves(map(offset, _coconut_where_items_0), _coconut_where_start_0)  #333 (line in Coconut source)
 
 
-    return (list(zip(_coconut_where_items_0, map(((lambda _coconut_obj: _coconut_obj.pos) if TYPE_CHECKING else _coconut.operator.attrgetter("pos")), _coconut_where_sources_1))), _pos_state(([_coconut_where_start_0,] + _coconut_where_sources_1)[-1]))  #322 (line in Coconut source)
+    return (list(zip(_coconut_where_items_0, map(((lambda _coconut_obj: _coconut_obj.pos) if TYPE_CHECKING else _coconut.operator.attrgetter("pos")), _coconut_where_sources_1))), _pos_state(([_coconut_where_start_0,] + _coconut_where_sources_1)[-1]))  #330 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(attachSourcePos)  #316 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(attachSourcePos)  #320 (line in Coconut source)
 
 
-__all__ = [  #328 (line in Coconut source)
-    "Tokens",  #329 (line in Coconut source)
-    "Label",  #330 (line in Coconut source)
-    "EndOfInput",  #331 (line in Coconut source)
-    "ErrorFail",  #332 (line in Coconut source)
-    "ErrorIndentation",  #333 (line in Coconut source)
-    "ErrorCustom",  #334 (line in Coconut source)
-    "TrivialError",  #335 (line in Coconut source)
-    "FancyError",  #336 (line in Coconut source)
-    "ErrorItem",  #337 (line in Coconut source)
-    "ErrorFancy",  #338 (line in Coconut source)
-    "ParseError",  #339 (line in Coconut source)
-    "ParseErrorBundle",  #340 (line in Coconut source)
-    "mapParseError",  #341 (line in Coconut source)
-    "errorOffset",  #342 (line in Coconut source)
-    "setErrorOffset",  #343 (line in Coconut source)
-    "mergeError",  #344 (line in Coconut source)
-    "showErrorComponent",  #345 (line in Coconut source)
-    "errorComponentLen",  #346 (line in Coconut source)
-    "showErrorItem",  #347 (line in Coconut source)
-    "parseErrorTextPretty",  #348 (line in Coconut source)
-    "parseErrorPretty",  #349 (line in Coconut source)
-    "errorBundlePrettyWith",  #350 (line in Coconut source)
-    "errorBundlePretty",  #351 (line in Coconut source)
-    "errorBundlePrettyForGhcPreProcessors",  #352 (line in Coconut source)
-    "attachSourcePos"]  #353 (line in Coconut source)
+__all__ = [  #336 (line in Coconut source)
+    "Tokens",  #337 (line in Coconut source)
+    "Label",  #338 (line in Coconut source)
+    "EndOfInput",  #339 (line in Coconut source)
+    "ErrorFail",  #340 (line in Coconut source)
+    "ErrorIndentation",  #341 (line in Coconut source)
+    "ErrorCustom",  #342 (line in Coconut source)
+    "TrivialError",  #343 (line in Coconut source)
+    "FancyError",  #344 (line in Coconut source)
+    "ErrorItem",  #345 (line in Coconut source)
+    "ErrorFancy",  #346 (line in Coconut source)
+    "ParseError",  #347 (line in Coconut source)
+    "ParseErrorBundle",  #348 (line in Coconut source)
+    "mapParseError",  #349 (line in Coconut source)
+    "errorOffset",  #350 (line in Coconut source)
+    "setErrorOffset",  #351 (line in Coconut source)
+    "mergeError",  #352 (line in Coconut source)
+    "showErrorComponent",  #353 (line in Coconut source)
+    "errorComponentLen",  #354 (line in Coconut source)
+    "showErrorItem",  #355 (line in Coconut source)
+    "parseErrorTextPretty",  #356 (line in Coconut source)
+    "parseErrorPretty",  #357 (line in Coconut source)
+    "errorBundlePrettyWith",  #358 (line in Coconut source)
+    "errorBundlePretty",  #359 (line in Coconut source)
+    "errorBundlePrettyForGhcPreProcessors",  #360 (line in Coconut source)
+    "attachSourcePos"]  #361 (line in Coconut source)

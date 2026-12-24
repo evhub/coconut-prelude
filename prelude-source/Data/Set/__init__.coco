@@ -427,7 +427,10 @@ data Intersection[A](getIntersection: T.AbstractSet[A]) from Wrapper:
         Intersection(intersection(self.getIntersection, other.getIntersection))
 
 
-def spanAntitone(pred: A -> bool, s: T.AbstractSet[A]) -> (T.FrozenSet[A]; T.FrozenSet[A]) =
+def spanAntitone(
+    pred: A -> bool,
+    s: T.AbstractSet[A],
+) -> (T.FrozenSet[A]; T.FrozenSet[A]) =
     """
     spanAntitone :: (a -> Bool) -> Set a -> (Set a, Set a)
     -- splits where pred (true for a prefix of the elements) becomes false

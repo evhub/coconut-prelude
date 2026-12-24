@@ -32,7 +32,9 @@ data PoissonDistribution(poissonLambda: float) from DiscreteDistr:
             0.0 if n < 0
             else _math.exp(-rate) if n == 0
             else 0.0 if rate == 0
-            else _math.exp(-stirlingError(n) - bd0(n, rate)) / _math.sqrt(2 * _math.pi * n)
+            else _math.exp(-stirlingError(n) - bd0(n, rate)) / _math.sqrt(
+                2 * _math.pi * n
+            )
         ) where:
             rate = self.poissonLambda
 

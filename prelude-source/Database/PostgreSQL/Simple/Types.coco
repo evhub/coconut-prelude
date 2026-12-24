@@ -68,7 +68,11 @@ data QualifiedIdentifier(schema: Maybe[str], name: str):
     @staticmethod
     def __fromString__(text: str) -> QualifiedIdentifier =
         """Of "users" or "public.users"."""
-        QualifiedIdentifier(Just(first), second) if dot else QualifiedIdentifier(nothing, first) where:
+        (
+            QualifiedIdentifier(Just(first), second)
+            if dot
+            else QualifiedIdentifier(nothing, first)
+        ) where:
             first, dot, second = text.partition(".")
 
 

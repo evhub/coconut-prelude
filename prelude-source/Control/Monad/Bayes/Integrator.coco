@@ -172,7 +172,12 @@ def histogram(n: int, size: float, m: Measure[float]) -> T.List[(float; float)]:
     ]
 
 
-def plotCdf(n: int, size: float, middle: float, m: Measure[float]) -> T.List[(float; float)] =
+def plotCdf(
+    n: int,
+    size: float,
+    middle: float,
+    m: Measure[float],
+) -> T.List[(float; float)] =
     """
     plotCdf :: Int -> Double -> Double -> Integrator Double -> [(Double, Double)]
     -- the cdf at n places around a number

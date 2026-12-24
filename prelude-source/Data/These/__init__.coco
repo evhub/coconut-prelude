@@ -208,7 +208,9 @@ case def distrThesePair[A, B, C]:
     case(These((a, b), c)) = (These(a, c), These(b, c))
 
 
-def undistrThesePair(pair: (These_[T.Any, T.Any]; These_[T.Any, T.Any])) -> These_[T.Any, T.Any] =
+def undistrThesePair(
+    pair: (These_[T.Any, T.Any]; These_[T.Any, T.Any]),
+) -> These_[T.Any, T.Any] =
     """
     undistrThesePair :: (These a c, These b c) -> These (a, b) c
     -- a pair of heres when both have one, and the first there there is

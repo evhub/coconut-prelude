@@ -218,7 +218,13 @@ def scaled(v: T.Any) -> T.Any =
     scaled :: (Traversable t, Num a) => t a -> t (t a)
     -- the matrix with v along its diagonal, and 0 everywhere else
     """
-    _filled(v, [_filled(v, [x if i == j else 0 for j, _ in enumerate(items)]) for i, x in enumerate(items)]) where:
+    _filled(
+        v,
+        [
+            _filled(v, [x if i == j else 0 for j, _ in enumerate(items)])
+            for i, x in enumerate(items)
+        ],
+    ) where:
         items = list(toList(v))
 
 

@@ -185,7 +185,10 @@ def conjugateGradientAscent(func: T.Any -> T.Any, xs: T.Any) -> T.Any$[] =
         slope = grad(func, xs)
 
 
-def _conjugate_step(func: T.Any -> T.Any, state: (T.Any; T.Any; T.Any)) -> (T.Any; (T.Any; T.Any; T.Any))?:
+def _conjugate_step(
+    func: T.Any -> T.Any,
+    state: (T.Any; T.Any; T.Any),
+) -> (T.Any; (T.Any; T.Any; T.Any))?:
     xs, slope, direction = state
     if any(isNaN(x) for x in toList(xs)):
         return None
@@ -219,7 +222,11 @@ def \eval(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
     func(xs)
 
 
-def constrainedDescent(func: T.Any -> T.Any, constraints: T.List[CC], xs: T.Any) -> (T.Any; T.Any)$[] =
+def constrainedDescent(
+    func: T.Any -> T.Any,
+    constraints: T.List[CC],
+    xs: T.Any,
+) -> (T.Any; T.Any)$[] =
     """
     constrainedDescent :: (Traversable f, RealFloat a, Floating a, Ord a) => (forall s. Reifies s Tape => f (Reverse s a) -> Reverse s a) -> [CC f a] -> f a -> [(a, f a)]
     -- steps downhill (as pairs of what func is, and where) among the places
@@ -235,8 +242,13 @@ case def _descend_within:
     case(func, constraints, xs):
         # first look for a place that's allowed, by making how far the worst constraint is from it a variable
         worst = 1 + max(constraint(xs) for constraint in constraints)
-        relaxed: T.List[CC] = [(def ((slack, ys), constraint=constraint) => constraint(ys) - slack) for constraint in constraints]
-        allowed = _barriers(.[0], relaxed, _Slack(worst, xs)) |> filter$((def ((slack, _)) => slack <= 0))
+        relaxed: T.List[CC] = [
+            (def ((slack, ys), constraint=constraint) => constraint(ys) - slack)
+            for constraint in constraints
+        ]
+        allowed = _barriers(.[0], relaxed, _Slack(worst, xs)) |> filter$(
+            (def ((slack, _)) => slack <= 0)
+        )
         start = next(iter(allowed), None)
         return () if start is None else _barriers(func, constraints, start[1].rest)
 
@@ -253,7 +265,11 @@ data _Slack(slack, rest):
         liftA2(_Slack, func(self.slack), traverse(func, self.rest))
 
 
-def _barriers(func: T.Any -> T.Any, constraints: T.List[CC], xs: T.Any) -> (T.Any; T.Any)$[]:
+def _barriers(
+    func: T.Any -> T.Any,
+    constraints: T.List[CC],
+    xs: T.Any,
+) -> (T.Any; T.Any)$[]:
     """
     Descends with a wall at the edge of each constraint, and then again from
     there with a steeper wall, and so on: what's found gets closer to the edge.

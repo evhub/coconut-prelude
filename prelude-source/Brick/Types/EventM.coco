@@ -41,7 +41,11 @@ def modify[S](func: S -> S) -> EventM[T.Any, S, Unit] =
 get: EventM[T.Any, T.Any, T.Any] = gets(ident)
 
 
-def runEventM[S, A](m: EventM[T.Any, S, A], environment: EventRO[T.Any], state: S) -> IO[(A; S)] =
+def runEventM[S, A](
+    m: EventM[T.Any, S, A],
+    environment: EventRO[T.Any],
+    state: S,
+) -> IO[(A; S)] =
     """Gives the result, and the new state."""
     runStateT(runReaderT(m, environment), state)
 

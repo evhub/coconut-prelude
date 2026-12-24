@@ -242,7 +242,9 @@ nonindentSpaces: Parsec[Unit] = gobbleUpToSpaces(3).__fmap__(const(()))
 # What a parser went over:
 
 
-_here: Parsec[(_State; int)] = _Prim((st, idx) => _Ok((st, idx), idx, st, _unknown(idx, st)))
+_here: Parsec[(_State; int)] = _Prim(
+    (st, idx) => _Ok((st, idx), idx, st, _unknown(idx, st))
+)
 
 
 def _between(start: _State, start_idx: int, end: _State) -> T.List[Tok] =

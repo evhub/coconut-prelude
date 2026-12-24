@@ -28,7 +28,12 @@ def histValues(low: float, high: float, bins: int, xs: float$[]) -> (Range; int)
     histWithBins(binBounds(low, high, bins), ((1, x) for x in xs))
 
 
-def histWeightedValues(low: float, high: float, bins: int, weighted: (float; float)$[]) -> (Range; float)[] =
+def histWeightedValues(
+    low: float,
+    high: float,
+    bins: int,
+    weighted: (float; float)$[],
+) -> (Range; float)[] =
     """
     histWeightedValues :: RealFrac a => a -> a -> Int -> [(Double, a)] -> Vector (Range a, Double)
     -- where each number counts for its weight
@@ -54,7 +59,9 @@ def histWithBins(bins: Range[], weighted: (T.Any; float)$[]) -> (Range; T.Any)[]
 
     totals = (weighted
         |> map$((def ((w, x)) => (bin_of(x), w)))
-        |> collectby$((def ((i, _)) => i), value_func=(def ((_, w)) => w), reduce_func=(+))
+        |> collectby$(
+            (def ((i, _)) => i), value_func=(def ((_, w)) => w), reduce_func=(+)
+        )
     )
     return [(ends, totals.get(i, 0)) for i, ends in enumerate(bins)]
 

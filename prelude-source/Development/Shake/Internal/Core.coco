@@ -472,7 +472,11 @@ def _best_rules(
     UserRules(
         [(version, x) for _, version, _, x in best],
         any(map(_is_versioned, rules)),
-        errorMultipleRulesMatch(type(key).__name__, showKey(key), [Just(name(rule)) for _, _, rule, _ in best]),
+        errorMultipleRulesMatch(
+            type(key).__name__,
+            showKey(key),
+            [Just(name(rule)) for _, _, rule, _ in best],
+        ),
     ) where:
         found = _matches(test, 0, nothing, Unordered(rules))
         level = max((found_level for found_level, _, _, _ in found), default=1.0)
@@ -487,7 +491,12 @@ def getUserRuleList[A](tp: type, test: T.Any -> Maybe[A]) -> Action[T.List[(int;
     getUserRules(tp, (), (_ => ""), test) |> fmap$(.matches)
 
 
-def getUserRuleMaybe[A](tp: type, key: T.Any, name: T.Any -> str, test: T.Any -> Maybe[A]) -> Action[Maybe[(int; A)]] =
+def getUserRuleMaybe[A](
+    tp: type,
+    key: T.Any,
+    name: T.Any -> str,
+    test: T.Any -> Maybe[A],
+) -> Action[Maybe[(int; A)]] =
     """
     getUserRuleMaybe :: (ShakeValue key, Typeable a) => key -> (a -> Maybe String) -> (a -> Maybe b) -> Action (Maybe (Int, b))
     -- the one that matches, if any does; it's an error if more do
@@ -504,7 +513,12 @@ case def _at_most_one:
     case(problem, _) = throwAction(problem)
 
 
-def getUserRuleOne[A](tp: type, key: T.Any, name: T.Any -> str, test: T.Any -> Maybe[A]) -> Action[(int; A)] =
+def getUserRuleOne[A](
+    tp: type,
+    key: T.Any,
+    name: T.Any -> str,
+    test: T.Any -> Maybe[A],
+) -> Action[(int; A)] =
     """
     getUserRuleOne :: (ShakeValue key, Typeable a) => key -> (a -> Maybe String) -> (a -> Maybe b) -> Action (Int, b)
     -- the one that matches; it's an error if none or more do
@@ -666,7 +680,9 @@ def exceptionStack(stack: Stack?, exc: BaseException) -> ShakeException =
     """
     exc if exc `isinstance` ShakeException else ShakeException(
         keys[-1] if keys else "<unknown>",
-        [f"* Depends on: {key}" for key in keys] + (["* Raised the exception:"] if keys else []),
+        [f"* Depends on: {key}" for key in keys] + (
+            ["* Raised the exception:"] if keys else []
+        ),
         exc,
     ) where:
         keys = [showKey(entry.key) for entry in _above(stack)][::-1]
@@ -734,7 +750,10 @@ def _wait(
 
 
 case def _waiting:
-    type(go_on: Either[BaseException, Result] -> IO[Unit], status: Status) -> (Status; IO[Unit])
+    type(
+        go_on: Either[BaseException, Result] -> IO[Unit],
+        status: Status,
+    ) -> (Status; IO[Unit])
     case(go_on, Running(waiting, before)) = (
         Running((*waiting, go_on), before), \pure(())
     )
@@ -768,7 +787,9 @@ def shakeException(
     """
     (
         shared.output(Error(), f"{wrapped}\nContinuing due to staunch mode")
-        if shared.opts.shakeStaunch and shared.opts.shakeVerbosity >= Error() and wrapped is not exc else \pure(())
+        if shared.opts.shakeStaunch and shared.opts.shakeVerbosity >= Error() and wrapped is not exc else \pure(
+            ()
+        )
     ) |> fmap$(_ => wrapped) where:
         wrapped = exceptionStack(stack, exc)
 
@@ -801,7 +822,9 @@ def _settle(
 case def _described_result:
     type(shared: Global, entry: Entry, result: Either[BaseException, Result]) -> str
     case(_, entry, Left(_)) = f"Running -> Failed, {showKey(entry.key)}"
-    case(shared, entry, Right(result)) = f"Running -> Ready, {showKey(entry.key)}\n    = {show(result.value)} {how}" where:
+    case(shared, entry, Right(result)) = (
+        f"Running -> Ready, {showKey(entry.key)}\n    = {show(result.value)} {how}"
+    ) where:
         how = (
             "(changed)" if result.changed == shared.step
             else "(unchanged)" if result.built == shared.step
@@ -842,14 +865,24 @@ def ruleFor(rules: SRules, key: T.Any) -> BuiltinRule:
     return rule
 
 
-def _run_rule(entry: Entry, old: Result?, mode: RunMode) -> Action[Result] = getEnv `bind` (
+def _run_rule(
+    entry: Entry,
+    old: Result?,
+    mode: RunMode,
+) -> Action[Result] = getEnv `bind` (
     env => _running(
         entry, old, mode, ruleFor(env.shared.rules, entry.key), env.shared.time()
     )
 )
 
 
-def _running(entry: Entry, old: Result?, mode: RunMode, rule: BuiltinRule, start: float) -> Action[Result] = within(
+def _running(
+    entry: Entry,
+    old: Result?,
+    mode: RunMode,
+    rule: BuiltinRule,
+    start: float,
+) -> Action[Result] = within(
     ._replace(version=rule.version),
     rule.run(entry.key, nothing if old is None else Just(old.store), mode) `bind` (
         result => _after_rule(entry.key, result.runChanged) `seqM` withEnv(
@@ -959,7 +992,12 @@ case def _demand_all:
     case(_, [], _, _) = \pure(nothing)
     case(env, entries, wanted, on_and_on if len(entries) == 1) =
         _one_by_one(iter(entries), wanted, on_and_on, nothing)
-    case(_, entries, wanted, on_and_on) = capture((env, resume) => newIORef(_Group(len(entries), nothing, (
+    case(
+        _,
+        entries,
+        wanted,
+        on_and_on,
+    ) = capture((env, resume) => newIORef(_Group(len(entries), nothing, (
         found => addPool(
             PoolException if found `isinstance` Just else PoolResume,
             env.shared.pool,
@@ -1022,7 +1060,11 @@ def _build_next(shared: _Shared, i: int) -> Action[Unit] =
 
 
 case def _found:
-    type(wanted: Either[BaseException, Result] -> bool, result: Either[BaseException, Result], g: _Group) -> (_Group; IO[Unit])
+    type(
+        wanted: Either[BaseException, Result] -> bool,
+        result: Either[BaseException, Result],
+        g: _Group,
+    ) -> (_Group; IO[Unit])
     case(_, _, _Group(left, Just(_), _) as g) = (g._replace(left=left - 1), \pure(()))
     case(wanted, result, g if wanted(result)) = (
         g._replace(left=g.left - 1, found=Just(result)), g.resume(Just(result))

@@ -25,7 +25,11 @@ def _split(n: int, xs: T.Any) -> Maybe[(T.Any; T.Any)] =
 
 
 def _zipped(func: (...) -> T.Any, *xss: T.Any$[]) -> Maybe[T.List[T.Any]] =
-    Just([func(*row) for row in zip(*items)]) if all_equal(map(len, items)) else nothing where:
+    (
+        Just([func(*row) for row in zip(*items)])
+        if all_equal(map(len, items))
+        else nothing
+    ) where:
         items = [list(xs) for xs in xss]
 
 

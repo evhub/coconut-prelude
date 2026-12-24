@@ -200,7 +200,10 @@ async def accumB[A](initial: A, event: Event[A -> A]) -> Moment[Behavior[A]]:
 
 
 @do
-async def mapAccum[S, A](initial: S, event: Event[S -> (A; S)]) -> Moment[(Event[A]; Behavior[S])]:
+async def mapAccum[S, A](
+    initial: S,
+    event: Event[S -> (A; S)],
+) -> Moment[(Event[A]; Behavior[S])]:
     """
     mapAccum :: MonadMoment m => acc -> Event (acc -> (x, acc)) -> m (Event x, Behavior acc)
     """

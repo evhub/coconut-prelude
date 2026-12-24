@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8aa385f2
+# __coconut_hash__ = 0x825881f7
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Data/IntervalMap/Lazy.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -67,7 +67,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -274,7 +274,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #85 (l
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #88 (line in Coconut source)
 
-@_coconut_tco  #88 (line in Coconut source)
+@_coconut_tco  #92 (line in Coconut source)
 def whole(x: _coconut_typevar_A_1) -> IntervalMap[T.Any, _coconut_typevar_A_1]:  #88 (line in Coconut source)
     """
     whole :: Ord k => a -> IntervalMap k a
@@ -316,11 +316,14 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #103 (line in Coconu
 _coconut_typevar_K_3 = _coconut.typing.TypeVar("_coconut_typevar_K_3", infer_variance=True)  #111 (line in Coconut source)
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #111 (line in Coconut source)
 
-def fromListWith(func: _coconut.typing.Callable[[_coconut_typevar_A_4, _coconut_typevar_A_4], _coconut_typevar_A_4], items: _coconut.typing.Iterable[(_coconut.typing.Tuple[Interval[_coconut_typevar_K_3], _coconut_typevar_A_4])]) -> IntervalMap[_coconut_typevar_K_3, _coconut_typevar_A_4]:  #111 (line in Coconut source)
+def fromListWith(  #111 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_A_4, _coconut_typevar_A_4], _coconut_typevar_A_4],  #112 (line in Coconut source)
+    items: _coconut.typing.Iterable[(_coconut.typing.Tuple[Interval[_coconut_typevar_K_3], _coconut_typevar_A_4])]  #113 (line in Coconut source)
+    ) -> IntervalMap[_coconut_typevar_K_3, _coconut_typevar_A_4]:  #114 (line in Coconut source)
     """
     fromListWith :: Ord k => (a -> a -> a) -> [(Interval k, a)] -> IntervalMap k a
-    """  #114 (line in Coconut source)
-    return reduce(lambda m, entry: insertWith(func, entry[0], entry[1], m), items, empty)  #115 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    return reduce(lambda m, entry: insertWith(func, entry[0], entry[1], m), items, empty)  #118 (line in Coconut source)
 
 
 # Looking into them:
@@ -329,617 +332,617 @@ def fromListWith(func: _coconut.typing.Callable[[_coconut_typevar_A_4, _coconut_
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromListWith)  #111 (line in Coconut source)
 
 
-def null(m: IntervalMap[T.Any, T.Any]) -> bool:  #121 (line in Coconut source)
+def null(m: IntervalMap[T.Any, T.Any]) -> bool:  #124 (line in Coconut source)
     """
     null :: Ord k => IntervalMap k a -> Bool
-    """  #124 (line in Coconut source)
-    return not m.entries  #125 (line in Coconut source)
+    """  #127 (line in Coconut source)
+    return not m.entries  #128 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #121 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #124 (line in Coconut source)
 
 
-_coconut_typevar_K_4 = _coconut.typing.TypeVar("_coconut_typevar_K_4", infer_variance=True)  #128 (line in Coconut source)
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #128 (line in Coconut source)
+_coconut_typevar_K_4 = _coconut.typing.TypeVar("_coconut_typevar_K_4", infer_variance=True)  #131 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #131 (line in Coconut source)
 
-def _entry_at(end: I.Bound[_coconut_typevar_K_4], m: IntervalMap[_coconut_typevar_K_4, _coconut_typevar_A_5]) -> _coconut.typing.Optional[(_coconut.typing.Tuple[Interval[_coconut_typevar_K_4], _coconut_typevar_A_5])]:  #128 (line in Coconut source)
-    """The last entry that starts at the latest with this lower end."""  #129 (line in Coconut source)
-    found = _starting_by(end, m.entries, _coconut.operator.itemgetter((0)))  #130 (line in Coconut source)
-    return m.entries[found - 1] if found else None  #131 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_entry_at)  #128 (line in Coconut source)
+def _entry_at(end: I.Bound[_coconut_typevar_K_4], m: IntervalMap[_coconut_typevar_K_4, _coconut_typevar_A_5]) -> _coconut.typing.Optional[(_coconut.typing.Tuple[Interval[_coconut_typevar_K_4], _coconut_typevar_A_5])]:  #131 (line in Coconut source)
+    """The last entry that starts at the latest with this lower end."""  #132 (line in Coconut source)
+    found = _starting_by(end, m.entries, _coconut.operator.itemgetter((0)))  #133 (line in Coconut source)
+    return m.entries[found - 1] if found else None  #134 (line in Coconut source)
 
 
-_coconut_typevar_K_5 = _coconut.typing.TypeVar("_coconut_typevar_K_5", infer_variance=True)  #134 (line in Coconut source)
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_entry_at)  #131 (line in Coconut source)
 
-@_coconut_tco  #134 (line in Coconut source)
-def lookup(k: _coconut_typevar_K_5, m: IntervalMap[_coconut_typevar_K_5, _coconut_typevar_A_6]) -> Maybe[_coconut_typevar_A_6]:  #134 (line in Coconut source)
+
+_coconut_typevar_K_5 = _coconut.typing.TypeVar("_coconut_typevar_K_5", infer_variance=True)  #137 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #137 (line in Coconut source)
+
+@_coconut_tco  #140 (line in Coconut source)
+def lookup(k: _coconut_typevar_K_5, m: IntervalMap[_coconut_typevar_K_5, _coconut_typevar_A_6]) -> Maybe[_coconut_typevar_A_6]:  #137 (line in Coconut source)
     """
     lookup :: Ord k => k -> IntervalMap k a -> Maybe a
-    """  #137 (line in Coconut source)
-    return _coconut_tail_call_of(lookupInterval)(I.singleton(k), m)  #138 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return _coconut_tail_call_of(lookupInterval)(I.singleton(k), m)  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookup)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookup)  #137 (line in Coconut source)
 
 
-_coconut_typevar_K_6 = _coconut.typing.TypeVar("_coconut_typevar_K_6", infer_variance=True)  #141 (line in Coconut source)
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #141 (line in Coconut source)
+_coconut_typevar_K_6 = _coconut.typing.TypeVar("_coconut_typevar_K_6", infer_variance=True)  #144 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #144 (line in Coconut source)
 
-@_coconut_tco  #141 (line in Coconut source)
-def lookupInterval(i: Interval[_coconut_typevar_K_6], m: IntervalMap[_coconut_typevar_K_6, _coconut_typevar_A_7]) -> Maybe[_coconut_typevar_A_7]:  #141 (line in Coconut source)
+@_coconut_tco  #148 (line in Coconut source)
+def lookupInterval(i: Interval[_coconut_typevar_K_6], m: IntervalMap[_coconut_typevar_K_6, _coconut_typevar_A_7]) -> Maybe[_coconut_typevar_A_7]:  #144 (line in Coconut source)
     """
     lookupInterval i m is the value of the interval that all of i is in, if there
     is one (which the Haskell package keeps to itself)
-    """  #145 (line in Coconut source)
-    entry = _entry_at(i.lower, m)  #146 (line in Coconut source)
-    if entry is not None and I.isSubsetOf(i, entry[0]):  #147 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(entry[1])  #147 (line in Coconut source)
-    return _coconut_tail_call_of(Nothing)()  #147 (line in Coconut source)
+    """  #148 (line in Coconut source)
+    entry = _entry_at(i.lower, m)  #149 (line in Coconut source)
+    if entry is not None and I.isSubsetOf(i, entry[0]):  #150 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(entry[1])  #150 (line in Coconut source)
+    return _coconut_tail_call_of(Nothing)()  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupInterval)  #141 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupInterval)  #144 (line in Coconut source)
 
 
-_coconut_typevar_K_7 = _coconut.typing.TypeVar("_coconut_typevar_K_7", infer_variance=True)  #150 (line in Coconut source)
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #150 (line in Coconut source)
+_coconut_typevar_K_7 = _coconut.typing.TypeVar("_coconut_typevar_K_7", infer_variance=True)  #153 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #153 (line in Coconut source)
 
-@_coconut_tco  #150 (line in Coconut source)
-def findWithDefault(default: _coconut_typevar_A_8, k: _coconut_typevar_K_7, m: IntervalMap[_coconut_typevar_K_7, _coconut_typevar_A_8]) -> _coconut_typevar_A_8:  #150 (line in Coconut source)
+@_coconut_tco  #156 (line in Coconut source)
+def findWithDefault(default: _coconut_typevar_A_8, k: _coconut_typevar_K_7, m: IntervalMap[_coconut_typevar_K_7, _coconut_typevar_A_8]) -> _coconut_typevar_A_8:  #153 (line in Coconut source)
     """
     findWithDefault :: Ord k => a -> k -> IntervalMap k a -> a
-    """  #153 (line in Coconut source)
-    return _coconut_tail_call_of(maybe)(default, lambda x: x, lookup(k, m))  #154 (line in Coconut source)
+    """  #156 (line in Coconut source)
+    return _coconut_tail_call_of(maybe)(default, lambda x: x, lookup(k, m))  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findWithDefault)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findWithDefault)  #153 (line in Coconut source)
 
 
-_coconut_typevar_K_8 = _coconut.typing.TypeVar("_coconut_typevar_K_8", infer_variance=True)  #157 (line in Coconut source)
+_coconut_typevar_K_8 = _coconut.typing.TypeVar("_coconut_typevar_K_8", infer_variance=True)  #160 (line in Coconut source)
 
-def member(k: _coconut_typevar_K_8, m: IntervalMap[_coconut_typevar_K_8, T.Any]) -> bool:  #157 (line in Coconut source)
+def member(k: _coconut_typevar_K_8, m: IntervalMap[_coconut_typevar_K_8, T.Any]) -> bool:  #160 (line in Coconut source)
     """
     member :: Ord k => k -> IntervalMap k a -> Bool
     -- (also written k in m)
-    """  #161 (line in Coconut source)
-    return bool(lookup(k, m) != Nothing())  #162 (line in Coconut source)
+    """  #164 (line in Coconut source)
+    return bool(lookup(k, m) != Nothing())  #165 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(member)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(member)  #160 (line in Coconut source)
 
 
-_coconut_typevar_K_9 = _coconut.typing.TypeVar("_coconut_typevar_K_9", infer_variance=True)  #165 (line in Coconut source)
+_coconut_typevar_K_9 = _coconut.typing.TypeVar("_coconut_typevar_K_9", infer_variance=True)  #168 (line in Coconut source)
 
-def notMember(k: _coconut_typevar_K_9, m: IntervalMap[_coconut_typevar_K_9, T.Any]) -> bool:  #165 (line in Coconut source)
+def notMember(k: _coconut_typevar_K_9, m: IntervalMap[_coconut_typevar_K_9, T.Any]) -> bool:  #168 (line in Coconut source)
     """
     notMember :: Ord k => k -> IntervalMap k a -> Bool
-    """  #168 (line in Coconut source)
-    return not member(k, m)  #169 (line in Coconut source)
+    """  #171 (line in Coconut source)
+    return not member(k, m)  #172 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(notMember)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(notMember)  #168 (line in Coconut source)
 
 
-_coconut_typevar_K_10 = _coconut.typing.TypeVar("_coconut_typevar_K_10", infer_variance=True)  #172 (line in Coconut source)
+_coconut_typevar_K_10 = _coconut.typing.TypeVar("_coconut_typevar_K_10", infer_variance=True)  #175 (line in Coconut source)
 
-@_coconut_tco  #172 (line in Coconut source)
-def span(m: IntervalMap[_coconut_typevar_K_10, T.Any]) -> Interval[_coconut_typevar_K_10]:  #172 (line in Coconut source)
+@_coconut_tco  #179 (line in Coconut source)
+def span(m: IntervalMap[_coconut_typevar_K_10, T.Any]) -> Interval[_coconut_typevar_K_10]:  #175 (line in Coconut source)
     """
     span :: Ord k => IntervalMap k a -> Interval k
     -- the smallest interval that all of the keys are in
-    """  #176 (line in Coconut source)
-    return _coconut_tail_call_of(IntervalSet.span)(keysSet(m))  #177 (line in Coconut source)
+    """  #179 (line in Coconut source)
+    return _coconut_tail_call_of(IntervalSet.span)(keysSet(m))  #180 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(span)  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(span)  #175 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #180 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #183 (line in Coconut source)
 
-def elems(m: IntervalMap[T.Any, _coconut_typevar_A_9]) -> T.List[_coconut_typevar_A_9]:  #180 (line in Coconut source)
+def elems(m: IntervalMap[T.Any, _coconut_typevar_A_9]) -> T.List[_coconut_typevar_A_9]:  #183 (line in Coconut source)
     """
     elems :: IntervalMap k a -> [a]
-    """  #183 (line in Coconut source)
-    return [x for _, x in m.entries]  #184 (line in Coconut source)
+    """  #186 (line in Coconut source)
+    return [x for _, x in m.entries]  #187 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(elems)  #180 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(elems)  #183 (line in Coconut source)
 
 
-_coconut_typevar_K_11 = _coconut.typing.TypeVar("_coconut_typevar_K_11", infer_variance=True)  #187 (line in Coconut source)
+_coconut_typevar_K_11 = _coconut.typing.TypeVar("_coconut_typevar_K_11", infer_variance=True)  #190 (line in Coconut source)
 
-def keys(m: IntervalMap[_coconut_typevar_K_11, T.Any]) -> T.List[Interval[_coconut_typevar_K_11]]:  #187 (line in Coconut source)
+def keys(m: IntervalMap[_coconut_typevar_K_11, T.Any]) -> T.List[Interval[_coconut_typevar_K_11]]:  #190 (line in Coconut source)
     """
     keys :: IntervalMap k a -> [Interval k]
-    """  #190 (line in Coconut source)
-    return [i for i, _ in m.entries]  #191 (line in Coconut source)
+    """  #193 (line in Coconut source)
+    return [i for i, _ in m.entries]  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(keys)  #187 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(keys)  #190 (line in Coconut source)
 
 
-_coconut_typevar_K_12 = _coconut.typing.TypeVar("_coconut_typevar_K_12", infer_variance=True)  #194 (line in Coconut source)
+_coconut_typevar_K_12 = _coconut.typing.TypeVar("_coconut_typevar_K_12", infer_variance=True)  #197 (line in Coconut source)
 
-@_coconut_tco  #194 (line in Coconut source)
-def keysSet(m: IntervalMap[_coconut_typevar_K_12, T.Any]) -> IntervalSet.IntervalSet[_coconut_typevar_K_12]:  #194 (line in Coconut source)
+@_coconut_tco  #200 (line in Coconut source)
+def keysSet(m: IntervalMap[_coconut_typevar_K_12, T.Any]) -> IntervalSet.IntervalSet[_coconut_typevar_K_12]:  #197 (line in Coconut source)
     """
     keysSet :: Ord k => IntervalMap k a -> IntervalSet k
-    """  #197 (line in Coconut source)
-    return _coconut_tail_call_of(IntervalSet.fromAscList)(keys(m))  #198 (line in Coconut source)
+    """  #200 (line in Coconut source)
+    return _coconut_tail_call_of(IntervalSet.fromAscList)(keys(m))  #201 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(keysSet)  #194 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(keysSet)  #197 (line in Coconut source)
 
 
-_coconut_typevar_K_13 = _coconut.typing.TypeVar("_coconut_typevar_K_13", infer_variance=True)  #201 (line in Coconut source)
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #201 (line in Coconut source)
+_coconut_typevar_K_13 = _coconut.typing.TypeVar("_coconut_typevar_K_13", infer_variance=True)  #204 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #204 (line in Coconut source)
 
-def assocs(m: IntervalMap[_coconut_typevar_K_13, _coconut_typevar_A_10]) -> T.List[(_coconut.typing.Tuple[Interval[_coconut_typevar_K_13], _coconut_typevar_A_10])]:  #201 (line in Coconut source)
+def assocs(m: IntervalMap[_coconut_typevar_K_13, _coconut_typevar_A_10]) -> T.List[(_coconut.typing.Tuple[Interval[_coconut_typevar_K_13], _coconut_typevar_A_10])]:  #204 (line in Coconut source)
     """
     assocs :: IntervalMap k a -> [(Interval k, a)]
-    """  #204 (line in Coconut source)
-    return [*m.entries,]  #205 (line in Coconut source)
+    """  #207 (line in Coconut source)
+    return [*m.entries,]  #208 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(assocs)  #201 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(assocs)  #204 (line in Coconut source)
 
 
-toList = assocs  #208 (line in Coconut source)
-toAscList = assocs  #209 (line in Coconut source)
+toList = assocs  #211 (line in Coconut source)
+toAscList = assocs  #212 (line in Coconut source)
 
 
-_coconut_typevar_K_14 = _coconut.typing.TypeVar("_coconut_typevar_K_14", infer_variance=True)  #212 (line in Coconut source)
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #212 (line in Coconut source)
+_coconut_typevar_K_14 = _coconut.typing.TypeVar("_coconut_typevar_K_14", infer_variance=True)  #215 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #215 (line in Coconut source)
 
-def toDescList(m: IntervalMap[_coconut_typevar_K_14, _coconut_typevar_A_11]) -> T.List[(_coconut.typing.Tuple[Interval[_coconut_typevar_K_14], _coconut_typevar_A_11])]:  #212 (line in Coconut source)
+def toDescList(m: IntervalMap[_coconut_typevar_K_14, _coconut_typevar_A_11]) -> T.List[(_coconut.typing.Tuple[Interval[_coconut_typevar_K_14], _coconut_typevar_A_11])]:  #215 (line in Coconut source)
     """
     toDescList :: IntervalMap k a -> [(Interval k, a)]
-    """  #215 (line in Coconut source)
-    return [*reversed(m.entries),]  #216 (line in Coconut source)
+    """  #218 (line in Coconut source)
+    return [*reversed(m.entries),]  #219 (line in Coconut source)
 
 
 # Changing them:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toDescList)  #212 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toDescList)  #215 (line in Coconut source)
 
 
-_coconut_typevar_K_15 = _coconut.typing.TypeVar("_coconut_typevar_K_15", infer_variance=True)  #222 (line in Coconut source)
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #222 (line in Coconut source)
+_coconut_typevar_K_15 = _coconut.typing.TypeVar("_coconut_typevar_K_15", infer_variance=True)  #225 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #225 (line in Coconut source)
 
-def split(  #222 (line in Coconut source)
-    i: Interval[_coconut_typevar_K_15],  #223 (line in Coconut source)
-    m: IntervalMap[_coconut_typevar_K_15, _coconut_typevar_A_12]) -> (  #224 (line in Coconut source)
-    _coconut.typing.Tuple[IntervalMap[_coconut_typevar_K_15, _coconut_typevar_A_12], IntervalMap[_coconut_typevar_K_15, _coconut_typevar_A_12], IntervalMap[_coconut_typevar_K_15, _coconut_typevar_A_12]]):  #225 (line in Coconut source)
+def split(  #225 (line in Coconut source)
+    i: Interval[_coconut_typevar_K_15],  #226 (line in Coconut source)
+    m: IntervalMap[_coconut_typevar_K_15, _coconut_typevar_A_12]) -> (  #227 (line in Coconut source)
+    _coconut.typing.Tuple[IntervalMap[_coconut_typevar_K_15, _coconut_typevar_A_12], IntervalMap[_coconut_typevar_K_15, _coconut_typevar_A_12], IntervalMap[_coconut_typevar_K_15, _coconut_typevar_A_12]]):  #228 (line in Coconut source)
     """
     split :: Ord k => Interval k -> IntervalMap k a
           -> (IntervalMap k a, IntervalMap k a, IntervalMap k a)
     -- what's before i, in it, and after it, with the intervals that are in more
     --  than one of these cut
-    """  #231 (line in Coconut source)
-    first = max(0, _starting_by(i.lower, m.entries, _coconut.operator.itemgetter((0))) - 1)  #232 (line in Coconut source)
-    last = _starting_by((i.upper[0], I.Closed()), m.entries, _coconut.operator.itemgetter((0)))  #233 (line in Coconut source)
-    before = I.interval(_everything[0], _beyond(i.lower))  #234 (line in Coconut source)
-    after = I.interval(_beyond(i.upper), _everything[1])  #235 (line in Coconut source)
-    return (empty, empty, m) if I.null(i) else (  #236 (line in Coconut source)
-        IntervalMap(m.entries[:first] + _within(before, m.entries[first:last])),  #237 (line in Coconut source)
-        IntervalMap(_within(i, m.entries[first:last])),  #238 (line in Coconut source)
-        IntervalMap(_within(after, m.entries[first:last]) + m.entries[last:]))  #239 (line in Coconut source)
+    """  #234 (line in Coconut source)
+    first = max(0, _starting_by(i.lower, m.entries, _coconut.operator.itemgetter((0))) - 1)  #235 (line in Coconut source)
+    last = _starting_by((i.upper[0], I.Closed()), m.entries, _coconut.operator.itemgetter((0)))  #236 (line in Coconut source)
+    before = I.interval(_everything[0], _beyond(i.lower))  #237 (line in Coconut source)
+    after = I.interval(_beyond(i.upper), _everything[1])  #238 (line in Coconut source)
+    return (empty, empty, m) if I.null(i) else (  #239 (line in Coconut source)
+        IntervalMap(m.entries[:first] + _within(before, m.entries[first:last])),  #240 (line in Coconut source)
+        IntervalMap(_within(i, m.entries[first:last])),  #241 (line in Coconut source)
+        IntervalMap(_within(after, m.entries[first:last]) + m.entries[last:]))  #242 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #222 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #225 (line in Coconut source)
 
 
-_coconut_typevar_K_16 = _coconut.typing.TypeVar("_coconut_typevar_K_16", infer_variance=True)  #243 (line in Coconut source)
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #243 (line in Coconut source)
+_coconut_typevar_K_16 = _coconut.typing.TypeVar("_coconut_typevar_K_16", infer_variance=True)  #246 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #246 (line in Coconut source)
 
-def _within(  #243 (line in Coconut source)
-    i: Interval[_coconut_typevar_K_16],  #244 (line in Coconut source)
-    entries: T.Tuple[(_coconut.typing.Tuple[Interval[_coconut_typevar_K_16], _coconut_typevar_A_13]), ...]  #245 (line in Coconut source)
-    ) -> T.Tuple[(_coconut.typing.Tuple[Interval[_coconut_typevar_K_16], _coconut_typevar_A_13]), ...]:  #246 (line in Coconut source)
-    """The parts of the entries that are in i."""  #247 (line in Coconut source)
-    return tuple(  #248 (line in Coconut source)
-        ((both, x) for j, x in entries for both in (i & j,) if not I.null(both)))  #249 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_within)  #243 (line in Coconut source)
+def _within(  #246 (line in Coconut source)
+    i: Interval[_coconut_typevar_K_16],  #247 (line in Coconut source)
+    entries: T.Tuple[(_coconut.typing.Tuple[Interval[_coconut_typevar_K_16], _coconut_typevar_A_13]), ...]  #248 (line in Coconut source)
+    ) -> T.Tuple[(_coconut.typing.Tuple[Interval[_coconut_typevar_K_16], _coconut_typevar_A_13]), ...]:  #249 (line in Coconut source)
+    """The parts of the entries that are in i."""  #250 (line in Coconut source)
+    return tuple(  #251 (line in Coconut source)
+        ((both, x) for j, x in entries for both in (i & j,) if not I.null(both)))  #252 (line in Coconut source)
 
 
-_coconut_typevar_K_17 = _coconut.typing.TypeVar("_coconut_typevar_K_17", infer_variance=True)  #253 (line in Coconut source)
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #253 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_within)  #246 (line in Coconut source)
 
-@_coconut_tco  #253 (line in Coconut source)
-def insert(i: Interval[_coconut_typevar_K_17], x: _coconut_typevar_A_14, m: IntervalMap[_coconut_typevar_K_17, _coconut_typevar_A_14]) -> IntervalMap[_coconut_typevar_K_17, _coconut_typevar_A_14]:  #253 (line in Coconut source)
+
+_coconut_typevar_K_17 = _coconut.typing.TypeVar("_coconut_typevar_K_17", infer_variance=True)  #256 (line in Coconut source)
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #256 (line in Coconut source)
+
+@_coconut_tco  #259 (line in Coconut source)
+def insert(i: Interval[_coconut_typevar_K_17], x: _coconut_typevar_A_14, m: IntervalMap[_coconut_typevar_K_17, _coconut_typevar_A_14]) -> IntervalMap[_coconut_typevar_K_17, _coconut_typevar_A_14]:  #256 (line in Coconut source)
     """
     insert :: Ord k => Interval k -> a -> IntervalMap k a -> IntervalMap k a
-    """  #256 (line in Coconut source)
-    return _coconut_tail_call_of(alter)(const(Just(x)), i, delete(i, m))  #257 (line in Coconut source)
+    """  #259 (line in Coconut source)
+    return _coconut_tail_call_of(alter)(const(Just(x)), i, delete(i, m))  #260 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #253 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insert)  #256 (line in Coconut source)
 
 
-_coconut_typevar_K_18 = _coconut.typing.TypeVar("_coconut_typevar_K_18", infer_variance=True)  #260 (line in Coconut source)
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #260 (line in Coconut source)
+_coconut_typevar_K_18 = _coconut.typing.TypeVar("_coconut_typevar_K_18", infer_variance=True)  #263 (line in Coconut source)
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #263 (line in Coconut source)
 
-@_coconut_tco  #260 (line in Coconut source)
-def insertWith(  #260 (line in Coconut source)
-    func: _coconut.typing.Callable[[_coconut_typevar_A_15, _coconut_typevar_A_15], _coconut_typevar_A_15],  #261 (line in Coconut source)
-    i: Interval[_coconut_typevar_K_18],  #262 (line in Coconut source)
-    x: _coconut_typevar_A_15,  #263 (line in Coconut source)
-    m: IntervalMap[_coconut_typevar_K_18, _coconut_typevar_A_15]  #264 (line in Coconut source)
-    ) -> IntervalMap[_coconut_typevar_K_18, _coconut_typevar_A_15]:  #265 (line in Coconut source)
+@_coconut_tco  #273 (line in Coconut source)
+def insertWith(  #263 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_A_15, _coconut_typevar_A_15], _coconut_typevar_A_15],  #264 (line in Coconut source)
+    i: Interval[_coconut_typevar_K_18],  #265 (line in Coconut source)
+    x: _coconut_typevar_A_15,  #266 (line in Coconut source)
+    m: IntervalMap[_coconut_typevar_K_18, _coconut_typevar_A_15]  #267 (line in Coconut source)
+    ) -> IntervalMap[_coconut_typevar_K_18, _coconut_typevar_A_15]:  #268 (line in Coconut source)
     """
     insertWith :: Ord k => (a -> a -> a) -> Interval k -> a -> IntervalMap k a -> IntervalMap k a
     -- func(x, old) for the parts of i that have a value already, and x for
     --  the rest of it
-    """  #270 (line in Coconut source)
-    return _coconut_tail_call_of(alter)(lambda old: Just(maybe(x, lambda y: func(x, y), old)), i, m)  #271 (line in Coconut source)
+    """  #273 (line in Coconut source)
+    return _coconut_tail_call_of(alter)(lambda old: Just(maybe(x, lambda y: func(x, y), old)), i, m)  #274 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertWith)  #260 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertWith)  #263 (line in Coconut source)
 
 
-_coconut_typevar_K_19 = _coconut.typing.TypeVar("_coconut_typevar_K_19", infer_variance=True)  #274 (line in Coconut source)
-_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #274 (line in Coconut source)
+_coconut_typevar_K_19 = _coconut.typing.TypeVar("_coconut_typevar_K_19", infer_variance=True)  #277 (line in Coconut source)
+_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #277 (line in Coconut source)
 
-@_coconut_tco  #274 (line in Coconut source)
-def delete(i: Interval[_coconut_typevar_K_19], m: IntervalMap[_coconut_typevar_K_19, _coconut_typevar_A_16]) -> IntervalMap[_coconut_typevar_K_19, _coconut_typevar_A_16]:  #274 (line in Coconut source)
+@_coconut_tco  #280 (line in Coconut source)
+def delete(i: Interval[_coconut_typevar_K_19], m: IntervalMap[_coconut_typevar_K_19, _coconut_typevar_A_16]) -> IntervalMap[_coconut_typevar_K_19, _coconut_typevar_A_16]:  #277 (line in Coconut source)
     """
     delete :: Ord k => Interval k -> IntervalMap k a -> IntervalMap k a
-    """  #277 (line in Coconut source)
-    return _coconut_tail_call_of(alter)(const(Nothing()), i, m)  #278 (line in Coconut source)
+    """  #280 (line in Coconut source)
+    return _coconut_tail_call_of(alter)(const(Nothing()), i, m)  #281 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(delete)  #274 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(delete)  #277 (line in Coconut source)
 
 
-_coconut_typevar_K_20 = _coconut.typing.TypeVar("_coconut_typevar_K_20", infer_variance=True)  #281 (line in Coconut source)
-_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #281 (line in Coconut source)
+_coconut_typevar_K_20 = _coconut.typing.TypeVar("_coconut_typevar_K_20", infer_variance=True)  #284 (line in Coconut source)
+_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #284 (line in Coconut source)
 
-@_coconut_tco  #281 (line in Coconut source)
-def adjust(  #281 (line in Coconut source)
-    func: _coconut.typing.Callable[[_coconut_typevar_A_17], _coconut_typevar_A_17],  #282 (line in Coconut source)
-    i: Interval[_coconut_typevar_K_20],  #283 (line in Coconut source)
-    m: IntervalMap[_coconut_typevar_K_20, _coconut_typevar_A_17]  #284 (line in Coconut source)
-    ) -> IntervalMap[_coconut_typevar_K_20, _coconut_typevar_A_17]:  #285 (line in Coconut source)
+@_coconut_tco  #291 (line in Coconut source)
+def adjust(  #284 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_A_17], _coconut_typevar_A_17],  #285 (line in Coconut source)
+    i: Interval[_coconut_typevar_K_20],  #286 (line in Coconut source)
+    m: IntervalMap[_coconut_typevar_K_20, _coconut_typevar_A_17]  #287 (line in Coconut source)
+    ) -> IntervalMap[_coconut_typevar_K_20, _coconut_typevar_A_17]:  #288 (line in Coconut source)
     """
     adjust :: Ord k => (a -> a) -> Interval k -> IntervalMap k a -> IntervalMap k a
-    """  #288 (line in Coconut source)
-    return _coconut_tail_call_of(update)(lambda x: Just(func(x)), i, m)  #289 (line in Coconut source)
+    """  #291 (line in Coconut source)
+    return _coconut_tail_call_of(update)(lambda x: Just(func(x)), i, m)  #292 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjust)  #281 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjust)  #284 (line in Coconut source)
 
 
-_coconut_typevar_K_21 = _coconut.typing.TypeVar("_coconut_typevar_K_21", infer_variance=True)  #292 (line in Coconut source)
-_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #292 (line in Coconut source)
+_coconut_typevar_K_21 = _coconut.typing.TypeVar("_coconut_typevar_K_21", infer_variance=True)  #295 (line in Coconut source)
+_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #295 (line in Coconut source)
 
-@_coconut_tco  #292 (line in Coconut source)
-def update(  #292 (line in Coconut source)
-    func: _coconut.typing.Callable[[_coconut_typevar_A_18], Maybe[_coconut_typevar_A_18]],  #293 (line in Coconut source)
-    i: Interval[_coconut_typevar_K_21],  #294 (line in Coconut source)
-    m: IntervalMap[_coconut_typevar_K_21, _coconut_typevar_A_18]  #295 (line in Coconut source)
-    ) -> IntervalMap[_coconut_typevar_K_21, _coconut_typevar_A_18]:  #296 (line in Coconut source)
+@_coconut_tco  #302 (line in Coconut source)
+def update(  #295 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_A_18], Maybe[_coconut_typevar_A_18]],  #296 (line in Coconut source)
+    i: Interval[_coconut_typevar_K_21],  #297 (line in Coconut source)
+    m: IntervalMap[_coconut_typevar_K_21, _coconut_typevar_A_18]  #298 (line in Coconut source)
+    ) -> IntervalMap[_coconut_typevar_K_21, _coconut_typevar_A_18]:  #299 (line in Coconut source)
     """
     update :: Ord k => (a -> Maybe a) -> Interval k -> IntervalMap k a -> IntervalMap k a
-    """  #299 (line in Coconut source)
-    return _coconut_tail_call_of(alter)(lambda old: maybe(Nothing(), func, old), i, m)  #300 (line in Coconut source)
+    """  #302 (line in Coconut source)
+    return _coconut_tail_call_of(alter)(lambda old: maybe(Nothing(), func, old), i, m)  #303 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(update)  #292 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(update)  #295 (line in Coconut source)
 
 
-_coconut_typevar_K_22 = _coconut.typing.TypeVar("_coconut_typevar_K_22", infer_variance=True)  #303 (line in Coconut source)
-_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #303 (line in Coconut source)
+_coconut_typevar_K_22 = _coconut.typing.TypeVar("_coconut_typevar_K_22", infer_variance=True)  #306 (line in Coconut source)
+_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #306 (line in Coconut source)
 
-def alter(  #303 (line in Coconut source)
-    func: _coconut.typing.Callable[[Maybe[_coconut_typevar_A_19]], Maybe[_coconut_typevar_A_19]],  #304 (line in Coconut source)
-    i: Interval[_coconut_typevar_K_22],  #305 (line in Coconut source)
-    m: IntervalMap[_coconut_typevar_K_22, _coconut_typevar_A_19]  #306 (line in Coconut source)
-    ) -> IntervalMap[_coconut_typevar_K_22, _coconut_typevar_A_19]:  #307 (line in Coconut source)
+def alter(  #306 (line in Coconut source)
+    func: _coconut.typing.Callable[[Maybe[_coconut_typevar_A_19]], Maybe[_coconut_typevar_A_19]],  #307 (line in Coconut source)
+    i: Interval[_coconut_typevar_K_22],  #308 (line in Coconut source)
+    m: IntervalMap[_coconut_typevar_K_22, _coconut_typevar_A_19]  #309 (line in Coconut source)
+    ) -> IntervalMap[_coconut_typevar_K_22, _coconut_typevar_A_19]:  #310 (line in Coconut source)
     """
     alter :: Ord k => (Maybe a -> Maybe a) -> Interval k -> IntervalMap k a -> IntervalMap k a
     -- func of the value of each interval in i, and of Nothing for the parts of
     --  i that don't have one
-    """  #312 (line in Coconut source)
-    if I.null(i):  #313 (line in Coconut source)
-        return m  #314 (line in Coconut source)
-    before, inside, after = split(i, m)  #315 (line in Coconut source)
-    changed = [  #316 (line in Coconut source)
-        (j, y)  #317 (line in Coconut source)
-        for j, x in inside.entries  #318 (line in Coconut source)
-        for y in mapMaybe(func, [Just(x),])]  #319 (line in Coconut source)
-    gaps = IntervalSet.difference(IntervalSet.singleton(i), keysSet(inside)).intervals  #321 (line in Coconut source)
-    added = [(j, y) for y in mapMaybe(func, [Nothing(),] if gaps else []) for j in gaps]  #322 (line in Coconut source)
-    return IntervalMap(  #323 (line in Coconut source)
-        before.entries  #324 (line in Coconut source)
-        + tuple(sorted(changed + added, key=lambda entry: _low_order(entry[0].lower)))  #325 (line in Coconut source)
-        + after.entries)  #326 (line in Coconut source)
+    """  #315 (line in Coconut source)
+    if I.null(i):  #316 (line in Coconut source)
+        return m  #317 (line in Coconut source)
+    before, inside, after = split(i, m)  #318 (line in Coconut source)
+    changed = [  #319 (line in Coconut source)
+        (j, y)  #320 (line in Coconut source)
+        for j, x in inside.entries  #321 (line in Coconut source)
+        for y in mapMaybe(func, [Just(x),])]  #322 (line in Coconut source)
+    gaps = IntervalSet.difference(IntervalSet.singleton(i), keysSet(inside)).intervals  #324 (line in Coconut source)
+    added = [(j, y) for y in mapMaybe(func, [Nothing(),] if gaps else []) for j in gaps]  #325 (line in Coconut source)
+    return IntervalMap(  #326 (line in Coconut source)
+        before.entries  #327 (line in Coconut source)
+        + tuple(sorted(changed + added, key=lambda entry: _low_order(entry[0].lower)))  #328 (line in Coconut source)
+        + after.entries)  #329 (line in Coconut source)
 
 
 # Combining them:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(alter)  #303 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(alter)  #306 (line in Coconut source)
 
 
-_coconut_typevar_K_23 = _coconut.typing.TypeVar("_coconut_typevar_K_23", infer_variance=True)  #333 (line in Coconut source)
-_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #333 (line in Coconut source)
+_coconut_typevar_K_23 = _coconut.typing.TypeVar("_coconut_typevar_K_23", infer_variance=True)  #336 (line in Coconut source)
+_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #336 (line in Coconut source)
 
-def union(m1: IntervalMap[_coconut_typevar_K_23, _coconut_typevar_A_20], m2: IntervalMap[_coconut_typevar_K_23, _coconut_typevar_A_20]) -> IntervalMap[_coconut_typevar_K_23, _coconut_typevar_A_20]:  #333 (line in Coconut source)
+def union(m1: IntervalMap[_coconut_typevar_K_23, _coconut_typevar_A_20], m2: IntervalMap[_coconut_typevar_K_23, _coconut_typevar_A_20]) -> IntervalMap[_coconut_typevar_K_23, _coconut_typevar_A_20]:  #336 (line in Coconut source)
     """
     union :: Ord k => IntervalMap k a -> IntervalMap k a -> IntervalMap k a
     -- with m1's values where both of them have one
-    """  #337 (line in Coconut source)
-    return reduce(lambda m, entry: insert(entry[0], entry[1], m), m1.entries, m2)  #338 (line in Coconut source)
+    """  #340 (line in Coconut source)
+    return reduce(lambda m, entry: insert(entry[0], entry[1], m), m1.entries, m2)  #341 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(union)  #333 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(union)  #336 (line in Coconut source)
 
 
-_coconut_typevar_K_24 = _coconut.typing.TypeVar("_coconut_typevar_K_24", infer_variance=True)  #341 (line in Coconut source)
-_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #341 (line in Coconut source)
+_coconut_typevar_K_24 = _coconut.typing.TypeVar("_coconut_typevar_K_24", infer_variance=True)  #344 (line in Coconut source)
+_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #344 (line in Coconut source)
 
-def unionWith(  #341 (line in Coconut source)
-    func: _coconut.typing.Callable[[_coconut_typevar_A_21, _coconut_typevar_A_21], _coconut_typevar_A_21],  #342 (line in Coconut source)
-    m1: IntervalMap[_coconut_typevar_K_24, _coconut_typevar_A_21],  #343 (line in Coconut source)
-    m2: IntervalMap[_coconut_typevar_K_24, _coconut_typevar_A_21]  #344 (line in Coconut source)
-    ) -> IntervalMap[_coconut_typevar_K_24, _coconut_typevar_A_21]:  #345 (line in Coconut source)
+def unionWith(  #344 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_A_21, _coconut_typevar_A_21], _coconut_typevar_A_21],  #345 (line in Coconut source)
+    m1: IntervalMap[_coconut_typevar_K_24, _coconut_typevar_A_21],  #346 (line in Coconut source)
+    m2: IntervalMap[_coconut_typevar_K_24, _coconut_typevar_A_21]  #347 (line in Coconut source)
+    ) -> IntervalMap[_coconut_typevar_K_24, _coconut_typevar_A_21]:  #348 (line in Coconut source)
     """
     unionWith :: Ord k => (a -> a -> a) -> IntervalMap k a -> IntervalMap k a -> IntervalMap k a
-    """  #348 (line in Coconut source)
-    return reduce(lambda m, entry: insertWith(func, entry[0], entry[1], m), m1.entries, m2)  #349 (line in Coconut source)
+    """  #351 (line in Coconut source)
+    return reduce(lambda m, entry: insertWith(func, entry[0], entry[1], m), m1.entries, m2)  #352 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionWith)  #341 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionWith)  #344 (line in Coconut source)
 
 
-_coconut_typevar_K_25 = _coconut.typing.TypeVar("_coconut_typevar_K_25", infer_variance=True)  #352 (line in Coconut source)
-_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #352 (line in Coconut source)
+_coconut_typevar_K_25 = _coconut.typing.TypeVar("_coconut_typevar_K_25", infer_variance=True)  #355 (line in Coconut source)
+_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #355 (line in Coconut source)
 
-def unions(maps: _coconut.typing.Iterable[IntervalMap[_coconut_typevar_K_25, _coconut_typevar_A_22]]) -> IntervalMap[_coconut_typevar_K_25, _coconut_typevar_A_22]:  #352 (line in Coconut source)
+def unions(maps: _coconut.typing.Iterable[IntervalMap[_coconut_typevar_K_25, _coconut_typevar_A_22]]) -> IntervalMap[_coconut_typevar_K_25, _coconut_typevar_A_22]:  #355 (line in Coconut source)
     """
     unions :: Ord k => [IntervalMap k a] -> IntervalMap k a
-    """  #355 (line in Coconut source)
-    return reduce(union, maps, empty)  #356 (line in Coconut source)
+    """  #358 (line in Coconut source)
+    return reduce(union, maps, empty)  #359 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unions)  #352 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unions)  #355 (line in Coconut source)
 
 
-_coconut_typevar_K_26 = _coconut.typing.TypeVar("_coconut_typevar_K_26", infer_variance=True)  #359 (line in Coconut source)
-_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #359 (line in Coconut source)
+_coconut_typevar_K_26 = _coconut.typing.TypeVar("_coconut_typevar_K_26", infer_variance=True)  #362 (line in Coconut source)
+_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #362 (line in Coconut source)
 
-def unionsWith(  #359 (line in Coconut source)
-    func: _coconut.typing.Callable[[_coconut_typevar_A_23, _coconut_typevar_A_23], _coconut_typevar_A_23],  #360 (line in Coconut source)
-    maps: _coconut.typing.Iterable[IntervalMap[_coconut_typevar_K_26, _coconut_typevar_A_23]]  #361 (line in Coconut source)
-    ) -> IntervalMap[_coconut_typevar_K_26, _coconut_typevar_A_23]:  #362 (line in Coconut source)
+def unionsWith(  #362 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_A_23, _coconut_typevar_A_23], _coconut_typevar_A_23],  #363 (line in Coconut source)
+    maps: _coconut.typing.Iterable[IntervalMap[_coconut_typevar_K_26, _coconut_typevar_A_23]]  #364 (line in Coconut source)
+    ) -> IntervalMap[_coconut_typevar_K_26, _coconut_typevar_A_23]:  #365 (line in Coconut source)
     """
     unionsWith :: Ord k => (a -> a -> a) -> [IntervalMap k a] -> IntervalMap k a
-    """  #365 (line in Coconut source)
-    return reduce(_coconut_partial(unionWith, func), maps, empty)  #366 (line in Coconut source)
+    """  #368 (line in Coconut source)
+    return reduce(_coconut_partial(unionWith, func), maps, empty)  #369 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionsWith)  #359 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unionsWith)  #362 (line in Coconut source)
 
 
-_coconut_typevar_K_27 = _coconut.typing.TypeVar("_coconut_typevar_K_27", infer_variance=True)  #369 (line in Coconut source)
-_coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #369 (line in Coconut source)
+_coconut_typevar_K_27 = _coconut.typing.TypeVar("_coconut_typevar_K_27", infer_variance=True)  #372 (line in Coconut source)
+_coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #372 (line in Coconut source)
 
-def difference(  #369 (line in Coconut source)
-    m1: IntervalMap[_coconut_typevar_K_27, _coconut_typevar_A_24],  #370 (line in Coconut source)
-    m2: IntervalMap[_coconut_typevar_K_27, T.Any]  #371 (line in Coconut source)
-    ) -> IntervalMap[_coconut_typevar_K_27, _coconut_typevar_A_24]:  #372 (line in Coconut source)
+def difference(  #372 (line in Coconut source)
+    m1: IntervalMap[_coconut_typevar_K_27, _coconut_typevar_A_24],  #373 (line in Coconut source)
+    m2: IntervalMap[_coconut_typevar_K_27, T.Any]  #374 (line in Coconut source)
+    ) -> IntervalMap[_coconut_typevar_K_27, _coconut_typevar_A_24]:  #375 (line in Coconut source)
     """
     difference, (\\\\) :: Ord k => IntervalMap k a -> IntervalMap k b -> IntervalMap k a
-    """  #375 (line in Coconut source)
-    return reduce(lambda m, i: delete(i, m), IntervalSet.toList(keysSet(m2)), m1)  #376 (line in Coconut source)
+    """  #378 (line in Coconut source)
+    return reduce(lambda m, i: delete(i, m), IntervalSet.toList(keysSet(m2)), m1)  #379 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(difference)  #369 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(difference)  #372 (line in Coconut source)
 
 
-_coconut_typevar_K_28 = _coconut.typing.TypeVar("_coconut_typevar_K_28", infer_variance=True)  #379 (line in Coconut source)
-_coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #379 (line in Coconut source)
+_coconut_typevar_K_28 = _coconut.typing.TypeVar("_coconut_typevar_K_28", infer_variance=True)  #382 (line in Coconut source)
+_coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #382 (line in Coconut source)
 
-@_coconut_tco  #379 (line in Coconut source)
-def intersection(  #379 (line in Coconut source)
-    m1: IntervalMap[_coconut_typevar_K_28, _coconut_typevar_A_25],  #380 (line in Coconut source)
-    m2: IntervalMap[_coconut_typevar_K_28, T.Any]  #381 (line in Coconut source)
-    ) -> IntervalMap[_coconut_typevar_K_28, _coconut_typevar_A_25]:  #382 (line in Coconut source)
+@_coconut_tco  #388 (line in Coconut source)
+def intersection(  #382 (line in Coconut source)
+    m1: IntervalMap[_coconut_typevar_K_28, _coconut_typevar_A_25],  #383 (line in Coconut source)
+    m2: IntervalMap[_coconut_typevar_K_28, T.Any]  #384 (line in Coconut source)
+    ) -> IntervalMap[_coconut_typevar_K_28, _coconut_typevar_A_25]:  #385 (line in Coconut source)
     """
     intersection :: Ord k => IntervalMap k a -> IntervalMap k a -> IntervalMap k a
-    """  #385 (line in Coconut source)
-    return _coconut_tail_call_of(intersectionWith)(lambda x, _: x, m1, m2)  #386 (line in Coconut source)
+    """  #388 (line in Coconut source)
+    return _coconut_tail_call_of(intersectionWith)(lambda x, _: x, m1, m2)  #389 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersection)  #379 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersection)  #382 (line in Coconut source)
 
 
-_coconut_typevar_K_29 = _coconut.typing.TypeVar("_coconut_typevar_K_29", infer_variance=True)  #389 (line in Coconut source)
-_coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #389 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #389 (line in Coconut source)
-_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #389 (line in Coconut source)
+_coconut_typevar_K_29 = _coconut.typing.TypeVar("_coconut_typevar_K_29", infer_variance=True)  #392 (line in Coconut source)
+_coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #392 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #392 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #392 (line in Coconut source)
 
-def intersectionWith(  #389 (line in Coconut source)
-    func: _coconut.typing.Callable[[_coconut_typevar_A_26, _coconut_typevar_B_2], _coconut_typevar_C_0],  #390 (line in Coconut source)
-    m1: IntervalMap[_coconut_typevar_K_29, _coconut_typevar_A_26],  #391 (line in Coconut source)
-    m2: IntervalMap[_coconut_typevar_K_29, _coconut_typevar_B_2]  #392 (line in Coconut source)
-    ) -> IntervalMap[_coconut_typevar_K_29, _coconut_typevar_C_0]:  #393 (line in Coconut source)
+def intersectionWith(  #392 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_A_26, _coconut_typevar_B_2], _coconut_typevar_C_0],  #393 (line in Coconut source)
+    m1: IntervalMap[_coconut_typevar_K_29, _coconut_typevar_A_26],  #394 (line in Coconut source)
+    m2: IntervalMap[_coconut_typevar_K_29, _coconut_typevar_B_2]  #395 (line in Coconut source)
+    ) -> IntervalMap[_coconut_typevar_K_29, _coconut_typevar_C_0]:  #396 (line in Coconut source)
     """
     intersectionWith :: Ord k => (a -> b -> c) -> IntervalMap k a -> IntervalMap k b -> IntervalMap k c
-    """  #396 (line in Coconut source)
-    return IntervalMap(tuple(  #397 (line in Coconut source)
-        ((j, func(x, y))  #398 (line in Coconut source)
-        for i, x in m1.entries  #399 (line in Coconut source)
-        for j, y in split(i, m2)[1].entries)))  #400 (line in Coconut source)
+    """  #399 (line in Coconut source)
+    return IntervalMap(tuple(  #400 (line in Coconut source)
+        ((j, func(x, y))  #401 (line in Coconut source)
+        for i, x in m1.entries  #402 (line in Coconut source)
+        for j, y in split(i, m2)[1].entries)))  #403 (line in Coconut source)
 
 
 # Their values and intervals:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersectionWith)  #389 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersectionWith)  #392 (line in Coconut source)
 
 
-_coconut_typevar_K_30 = _coconut.typing.TypeVar("_coconut_typevar_K_30", infer_variance=True)  #407 (line in Coconut source)
-_coconut_typevar_A_27 = _coconut.typing.TypeVar("_coconut_typevar_A_27", infer_variance=True)  #407 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #407 (line in Coconut source)
+_coconut_typevar_K_30 = _coconut.typing.TypeVar("_coconut_typevar_K_30", infer_variance=True)  #410 (line in Coconut source)
+_coconut_typevar_A_27 = _coconut.typing.TypeVar("_coconut_typevar_A_27", infer_variance=True)  #410 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #410 (line in Coconut source)
 
-@_coconut_tco  #407 (line in Coconut source)
-def map(func: _coconut.typing.Callable[[_coconut_typevar_A_27], _coconut_typevar_B_3], m: IntervalMap[_coconut_typevar_K_30, _coconut_typevar_A_27]) -> IntervalMap[_coconut_typevar_K_30, _coconut_typevar_B_3]:  #407 (line in Coconut source)
+@_coconut_tco  #413 (line in Coconut source)
+def map(func: _coconut.typing.Callable[[_coconut_typevar_A_27], _coconut_typevar_B_3], m: IntervalMap[_coconut_typevar_K_30, _coconut_typevar_A_27]) -> IntervalMap[_coconut_typevar_K_30, _coconut_typevar_B_3]:  #410 (line in Coconut source)
     """
     map :: (a -> b) -> IntervalMap k a -> IntervalMap k b
-    """  #410 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(func, m)  # type: ignore  #411 (line in Coconut source)
+    """  #413 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(func, m)  # type: ignore  #414 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #407 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #410 (line in Coconut source)
 
 
-_coconut_typevar_K_31 = _coconut.typing.TypeVar("_coconut_typevar_K_31", infer_variance=True)  #414 (line in Coconut source)
-_coconut_typevar_L_0 = _coconut.typing.TypeVar("_coconut_typevar_L_0", infer_variance=True)  #414 (line in Coconut source)
-_coconut_typevar_A_28 = _coconut.typing.TypeVar("_coconut_typevar_A_28", infer_variance=True)  #414 (line in Coconut source)
+_coconut_typevar_K_31 = _coconut.typing.TypeVar("_coconut_typevar_K_31", infer_variance=True)  #417 (line in Coconut source)
+_coconut_typevar_L_0 = _coconut.typing.TypeVar("_coconut_typevar_L_0", infer_variance=True)  #417 (line in Coconut source)
+_coconut_typevar_A_28 = _coconut.typing.TypeVar("_coconut_typevar_A_28", infer_variance=True)  #417 (line in Coconut source)
 
-@_coconut_tco  #414 (line in Coconut source)
-def mapKeysMonotonic(func: _coconut.typing.Callable[[_coconut_typevar_K_31], _coconut_typevar_L_0], m: IntervalMap[_coconut_typevar_K_31, _coconut_typevar_A_28]) -> IntervalMap[_coconut_typevar_L_0, _coconut_typevar_A_28]:  #414 (line in Coconut source)
+@_coconut_tco  #420 (line in Coconut source)
+def mapKeysMonotonic(func: _coconut.typing.Callable[[_coconut_typevar_K_31], _coconut_typevar_L_0], m: IntervalMap[_coconut_typevar_K_31, _coconut_typevar_A_28]) -> IntervalMap[_coconut_typevar_L_0, _coconut_typevar_A_28]:  #417 (line in Coconut source)
     """
     mapKeysMonotonic :: (Ord k1, Ord k2) => (k1 -> k2) -> IntervalMap k1 a -> IntervalMap k2 a
-    """  #417 (line in Coconut source)
-    return _coconut_tail_call_of(fromList)(((I.mapMonotonic(func, i), x) for i, x in m.entries))  #418 (line in Coconut source)
+    """  #420 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)(((I.mapMonotonic(func, i), x) for i, x in m.entries))  #421 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapKeysMonotonic)  #414 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapKeysMonotonic)  #417 (line in Coconut source)
 
 
-_coconut_typevar_K_32 = _coconut.typing.TypeVar("_coconut_typevar_K_32", infer_variance=True)  #421 (line in Coconut source)
-_coconut_typevar_A_29 = _coconut.typing.TypeVar("_coconut_typevar_A_29", infer_variance=True)  #421 (line in Coconut source)
+_coconut_typevar_K_32 = _coconut.typing.TypeVar("_coconut_typevar_K_32", infer_variance=True)  #424 (line in Coconut source)
+_coconut_typevar_A_29 = _coconut.typing.TypeVar("_coconut_typevar_A_29", infer_variance=True)  #424 (line in Coconut source)
 
-def filter(pred: _coconut.typing.Callable[[_coconut_typevar_A_29], bool], m: IntervalMap[_coconut_typevar_K_32, _coconut_typevar_A_29]) -> IntervalMap[_coconut_typevar_K_32, _coconut_typevar_A_29]:  #421 (line in Coconut source)
+def filter(pred: _coconut.typing.Callable[[_coconut_typevar_A_29], bool], m: IntervalMap[_coconut_typevar_K_32, _coconut_typevar_A_29]) -> IntervalMap[_coconut_typevar_K_32, _coconut_typevar_A_29]:  #424 (line in Coconut source)
     """
     filter :: Ord k => (a -> Bool) -> IntervalMap k a -> IntervalMap k a
-    """  #424 (line in Coconut source)
-    return IntervalMap(tuple(((i, x) for i, x in m.entries if pred(x))))  #425 (line in Coconut source)
+    """  #427 (line in Coconut source)
+    return IntervalMap(tuple(((i, x) for i, x in m.entries if pred(x))))  #428 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(filter)  #421 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(filter)  #424 (line in Coconut source)
 
 
-_coconut_typevar_K_33 = _coconut.typing.TypeVar("_coconut_typevar_K_33", infer_variance=True)  #428 (line in Coconut source)
-_coconut_typevar_A_30 = _coconut.typing.TypeVar("_coconut_typevar_A_30", infer_variance=True)  #428 (line in Coconut source)
+_coconut_typevar_K_33 = _coconut.typing.TypeVar("_coconut_typevar_K_33", infer_variance=True)  #431 (line in Coconut source)
+_coconut_typevar_A_30 = _coconut.typing.TypeVar("_coconut_typevar_A_30", infer_variance=True)  #431 (line in Coconut source)
 
-@_coconut_tco  #428 (line in Coconut source)
-def isSubmapOf(m1: IntervalMap[_coconut_typevar_K_33, _coconut_typevar_A_30], m2: IntervalMap[_coconut_typevar_K_33, _coconut_typevar_A_30]) -> bool:  #428 (line in Coconut source)
+@_coconut_tco  #435 (line in Coconut source)
+def isSubmapOf(m1: IntervalMap[_coconut_typevar_K_33, _coconut_typevar_A_30], m2: IntervalMap[_coconut_typevar_K_33, _coconut_typevar_A_30]) -> bool:  #431 (line in Coconut source)
     """
     isSubmapOf :: (Ord k, Eq a) => IntervalMap k a -> IntervalMap k a -> Bool
     -- whether each interval of m1 is in one of m2's, with the same value
-    """  #432 (line in Coconut source)
-    return _coconut_tail_call_of(isSubmapOfBy)((_coconut.operator.eq), m1, m2)  #433 (line in Coconut source)
+    """  #435 (line in Coconut source)
+    return _coconut_tail_call_of(isSubmapOfBy)((_coconut.operator.eq), m1, m2)  #436 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSubmapOf)  #428 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSubmapOf)  #431 (line in Coconut source)
 
 
-_coconut_typevar_K_34 = _coconut.typing.TypeVar("_coconut_typevar_K_34", infer_variance=True)  #436 (line in Coconut source)
-_coconut_typevar_A_31 = _coconut.typing.TypeVar("_coconut_typevar_A_31", infer_variance=True)  #436 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #436 (line in Coconut source)
+_coconut_typevar_K_34 = _coconut.typing.TypeVar("_coconut_typevar_K_34", infer_variance=True)  #439 (line in Coconut source)
+_coconut_typevar_A_31 = _coconut.typing.TypeVar("_coconut_typevar_A_31", infer_variance=True)  #439 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #439 (line in Coconut source)
 
-def isSubmapOfBy(  #436 (line in Coconut source)
-    func: _coconut.typing.Callable[[_coconut_typevar_A_31, _coconut_typevar_B_4], bool],  #437 (line in Coconut source)
-    m1: IntervalMap[_coconut_typevar_K_34, _coconut_typevar_A_31],  #438 (line in Coconut source)
-    m2: IntervalMap[_coconut_typevar_K_34, _coconut_typevar_B_4]  #439 (line in Coconut source)
-    ) -> bool:  #440 (line in Coconut source)
+def isSubmapOfBy(  #439 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_A_31, _coconut_typevar_B_4], bool],  #440 (line in Coconut source)
+    m1: IntervalMap[_coconut_typevar_K_34, _coconut_typevar_A_31],  #441 (line in Coconut source)
+    m2: IntervalMap[_coconut_typevar_K_34, _coconut_typevar_B_4]  #442 (line in Coconut source)
+    ) -> bool:  #443 (line in Coconut source)
     """
     isSubmapOfBy :: Ord k => (a -> b -> Bool) -> IntervalMap k a -> IntervalMap k b -> Bool
-    """  #443 (line in Coconut source)
-    return all((maybe(False, lambda y: func(x, y), lookupInterval(i, m2)) for i, x in m1.entries))  #444 (line in Coconut source)
+    """  #446 (line in Coconut source)
+    return all((maybe(False, lambda y: func(x, y), lookupInterval(i, m2)) for i, x in m1.entries))  #447 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSubmapOfBy)  #436 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSubmapOfBy)  #439 (line in Coconut source)
 
 
-_coconut_typevar_K_35 = _coconut.typing.TypeVar("_coconut_typevar_K_35", infer_variance=True)  #447 (line in Coconut source)
-_coconut_typevar_A_32 = _coconut.typing.TypeVar("_coconut_typevar_A_32", infer_variance=True)  #447 (line in Coconut source)
+_coconut_typevar_K_35 = _coconut.typing.TypeVar("_coconut_typevar_K_35", infer_variance=True)  #450 (line in Coconut source)
+_coconut_typevar_A_32 = _coconut.typing.TypeVar("_coconut_typevar_A_32", infer_variance=True)  #450 (line in Coconut source)
 
-@_coconut_tco  #447 (line in Coconut source)
-def isProperSubmapOf(m1: IntervalMap[_coconut_typevar_K_35, _coconut_typevar_A_32], m2: IntervalMap[_coconut_typevar_K_35, _coconut_typevar_A_32]) -> bool:  #447 (line in Coconut source)
+@_coconut_tco  #453 (line in Coconut source)
+def isProperSubmapOf(m1: IntervalMap[_coconut_typevar_K_35, _coconut_typevar_A_32], m2: IntervalMap[_coconut_typevar_K_35, _coconut_typevar_A_32]) -> bool:  #450 (line in Coconut source)
     """
     isProperSubmapOf :: (Ord k, Eq a) => IntervalMap k a -> IntervalMap k a -> Bool
-    """  #450 (line in Coconut source)
-    return _coconut_tail_call_of(isProperSubmapOfBy)((_coconut.operator.eq), m1, m2)  #451 (line in Coconut source)
+    """  #453 (line in Coconut source)
+    return _coconut_tail_call_of(isProperSubmapOfBy)((_coconut.operator.eq), m1, m2)  #454 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isProperSubmapOf)  #447 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isProperSubmapOf)  #450 (line in Coconut source)
 
 
-_coconut_typevar_K_36 = _coconut.typing.TypeVar("_coconut_typevar_K_36", infer_variance=True)  #454 (line in Coconut source)
-_coconut_typevar_A_33 = _coconut.typing.TypeVar("_coconut_typevar_A_33", infer_variance=True)  #454 (line in Coconut source)
-_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #454 (line in Coconut source)
+_coconut_typevar_K_36 = _coconut.typing.TypeVar("_coconut_typevar_K_36", infer_variance=True)  #457 (line in Coconut source)
+_coconut_typevar_A_33 = _coconut.typing.TypeVar("_coconut_typevar_A_33", infer_variance=True)  #457 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #457 (line in Coconut source)
 
-@_coconut_tco  #454 (line in Coconut source)
-def isProperSubmapOfBy(  #454 (line in Coconut source)
-    func: _coconut.typing.Callable[[_coconut_typevar_A_33, _coconut_typevar_B_5], bool],  #455 (line in Coconut source)
-    m1: IntervalMap[_coconut_typevar_K_36, _coconut_typevar_A_33],  #456 (line in Coconut source)
-    m2: IntervalMap[_coconut_typevar_K_36, _coconut_typevar_B_5]  #457 (line in Coconut source)
-    ) -> bool:  #458 (line in Coconut source)
+@_coconut_tco  #465 (line in Coconut source)
+def isProperSubmapOfBy(  #457 (line in Coconut source)
+    func: _coconut.typing.Callable[[_coconut_typevar_A_33, _coconut_typevar_B_5], bool],  #458 (line in Coconut source)
+    m1: IntervalMap[_coconut_typevar_K_36, _coconut_typevar_A_33],  #459 (line in Coconut source)
+    m2: IntervalMap[_coconut_typevar_K_36, _coconut_typevar_B_5]  #460 (line in Coconut source)
+    ) -> bool:  #461 (line in Coconut source)
     """
     isProperSubmapOfBy :: Ord k => (a -> b -> Bool) -> IntervalMap k a -> IntervalMap k b -> Bool
     -- (whose intervals also have to be fewer things than m2's)
-    """  #462 (line in Coconut source)
-    if TYPE_CHECKING:  #463 (line in Coconut source)
-        return isSubmapOfBy(func, m1, m2) and IntervalSet.isProperSubsetOf(keysSet(m1), keysSet(m2))  #463 (line in Coconut source)
-    else:  #463 (line in Coconut source)
-        _coconut_tail_operand_0 = isSubmapOfBy(func, m1, m2)  #463 (line in Coconut source)
-        if not _coconut_tail_operand_0:  #463 (line in Coconut source)
-            return _coconut_tail_operand_0  #463 (line in Coconut source)
-        return _coconut_tail_call_of(IntervalSet.isProperSubsetOf)(keysSet(m1), keysSet(m2))  #463 (line in Coconut source)
+    """  #465 (line in Coconut source)
+    if TYPE_CHECKING:  #466 (line in Coconut source)
+        return isSubmapOfBy(func, m1, m2) and IntervalSet.isProperSubsetOf(keysSet(m1), keysSet(m2))  #466 (line in Coconut source)
+    else:  #466 (line in Coconut source)
+        _coconut_tail_operand_0 = isSubmapOfBy(func, m1, m2)  #466 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #466 (line in Coconut source)
+            return _coconut_tail_operand_0  #466 (line in Coconut source)
+        return _coconut_tail_call_of(IntervalSet.isProperSubsetOf)(keysSet(m1), keysSet(m2))  #466 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isProperSubmapOfBy)  #454 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isProperSubmapOfBy)  #457 (line in Coconut source)
 
 
-__all__ = ["_coconut_op_U21", "_coconut_op_U21_U3f",  #466 (line in Coconut source)
-    "IntervalMap",  #469 (line in Coconut source)
-    "empty",  #470 (line in Coconut source)
-    "whole",  #471 (line in Coconut source)
-    "singleton",  #472 (line in Coconut source)
-    "fromList",  #473 (line in Coconut source)
-    "fromListWith",  #474 (line in Coconut source)
-    "null",  #475 (line in Coconut source)
-    "lookup",  #476 (line in Coconut source)
-    "lookupInterval",  #477 (line in Coconut source)
-    "findWithDefault",  #478 (line in Coconut source)
-    "member",  #479 (line in Coconut source)
-    "notMember",  #480 (line in Coconut source)
-    "span",  #481 (line in Coconut source)
-    "elems",  #482 (line in Coconut source)
-    "keys",  #483 (line in Coconut source)
-    "keysSet",  #484 (line in Coconut source)
-    "assocs",  #485 (line in Coconut source)
-    "toList",  #486 (line in Coconut source)
-    "toAscList",  #487 (line in Coconut source)
-    "toDescList",  #488 (line in Coconut source)
-    "split",  #489 (line in Coconut source)
-    "insert",  #490 (line in Coconut source)
-    "insertWith",  #491 (line in Coconut source)
-    "delete",  #492 (line in Coconut source)
-    "adjust",  #493 (line in Coconut source)
-    "update",  #494 (line in Coconut source)
-    "alter",  #495 (line in Coconut source)
-    "union",  #496 (line in Coconut source)
-    "unionWith",  #497 (line in Coconut source)
-    "unions",  #498 (line in Coconut source)
-    "unionsWith",  #499 (line in Coconut source)
-    "difference",  #500 (line in Coconut source)
-    "intersection",  #501 (line in Coconut source)
-    "intersectionWith",  #502 (line in Coconut source)
-    "map",  #503 (line in Coconut source)
-    "mapKeysMonotonic",  #504 (line in Coconut source)
-    "filter",  #505 (line in Coconut source)
-    "isSubmapOf",  #506 (line in Coconut source)
-    "isSubmapOfBy",  #507 (line in Coconut source)
-    "isProperSubmapOf",  #508 (line in Coconut source)
-    "isProperSubmapOfBy"]  #509 (line in Coconut source)
+__all__ = ["_coconut_op_U21", "_coconut_op_U21_U3f",  #469 (line in Coconut source)
+    "IntervalMap",  #472 (line in Coconut source)
+    "empty",  #473 (line in Coconut source)
+    "whole",  #474 (line in Coconut source)
+    "singleton",  #475 (line in Coconut source)
+    "fromList",  #476 (line in Coconut source)
+    "fromListWith",  #477 (line in Coconut source)
+    "null",  #478 (line in Coconut source)
+    "lookup",  #479 (line in Coconut source)
+    "lookupInterval",  #480 (line in Coconut source)
+    "findWithDefault",  #481 (line in Coconut source)
+    "member",  #482 (line in Coconut source)
+    "notMember",  #483 (line in Coconut source)
+    "span",  #484 (line in Coconut source)
+    "elems",  #485 (line in Coconut source)
+    "keys",  #486 (line in Coconut source)
+    "keysSet",  #487 (line in Coconut source)
+    "assocs",  #488 (line in Coconut source)
+    "toList",  #489 (line in Coconut source)
+    "toAscList",  #490 (line in Coconut source)
+    "toDescList",  #491 (line in Coconut source)
+    "split",  #492 (line in Coconut source)
+    "insert",  #493 (line in Coconut source)
+    "insertWith",  #494 (line in Coconut source)
+    "delete",  #495 (line in Coconut source)
+    "adjust",  #496 (line in Coconut source)
+    "update",  #497 (line in Coconut source)
+    "alter",  #498 (line in Coconut source)
+    "union",  #499 (line in Coconut source)
+    "unionWith",  #500 (line in Coconut source)
+    "unions",  #501 (line in Coconut source)
+    "unionsWith",  #502 (line in Coconut source)
+    "difference",  #503 (line in Coconut source)
+    "intersection",  #504 (line in Coconut source)
+    "intersectionWith",  #505 (line in Coconut source)
+    "map",  #506 (line in Coconut source)
+    "mapKeysMonotonic",  #507 (line in Coconut source)
+    "filter",  #508 (line in Coconut source)
+    "isSubmapOf",  #509 (line in Coconut source)
+    "isSubmapOfBy",  #510 (line in Coconut source)
+    "isProperSubmapOf",  #511 (line in Coconut source)
+    "isProperSubmapOfBy"]  #512 (line in Coconut source)

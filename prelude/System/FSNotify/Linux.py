@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x967c6974
+# __coconut_hash__ = 0xaf76da26
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/System/FSNotify/Linux.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -59,7 +59,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -366,123 +366,128 @@ async def _discover(  #184 (line in Coconut source)
         return IO.__pure__(watches)  #194 (line in Coconut source)
     wd, entries = looked  #195 (line in Coconut source)
     if TYPE_CHECKING:  #196 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(callback(Added(os.path.join(path, name), now, _kind(is_dir)))) for [name, is_dir] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #196 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(callback(  #198 (line in Coconut source)
+                    Added(os.path.join(path, name), now, _kind(is_dir)))) for  #199 (line in Coconut source)
+                [name, is_dir] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #198 (line in Coconut source)
     else:  #196 (line in Coconut source)
         @_coconut_tco  #196 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #196 (line in Coconut source)
         def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #196 (line in Coconut source)
-            _coconut_match_check_0 = False  #196 (line in Coconut source)
             if TYPE_CHECKING:  #196 (line in Coconut source)
                 _coconut_match_set_name_name = _coconut_sentinel  #196 (line in Coconut source)
                 _coconut_match_set_name_is_dir = _coconut_sentinel  #196 (line in Coconut source)
                 name = _coconut_sentinel  #196 (line in Coconut source)
                 is_dir = _coconut_sentinel  #196 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #196 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #198 (line in Coconut source)
 
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #196 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #196 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #196 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #196 (line in Coconut source)
-                    _coconut_match_set_name_name = _coconut_match_temp_0[0]  #196 (line in Coconut source)
-                    _coconut_match_set_name_is_dir = _coconut_match_temp_0[1]  #196 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #196 (line in Coconut source)
-                        _coconut_match_check_0 = True  #196 (line in Coconut source)
-            if _coconut_match_check_0:  #196 (line in Coconut source)
-                name = _coconut_match_set_name_name  #196 (line in Coconut source)
-                is_dir = _coconut_match_set_name_is_dir  #196 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #196 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'await mapM_((def ((name, is_dir)) => callback(Added(os.path.join(path, name), now, _kind(is_dir)))), entries)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #196 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #196 (line in Coconut source)
-                raise _coconut_FunctionMatchError('await mapM_((def ((name, is_dir)) => callback(Added(os.path.join(path, name), now, _kind(is_dir)))), entries)', _coconut_match_args, _coconut_match_kwargs)  #196 (line in Coconut source)
-            return _coconut_tail_call_of(callback)(Added(os.path.join(path, name), now, _kind(is_dir)))  #196 (line in Coconut source)
+            if not (_coconut_match_args_len == 1):  #196 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((name, is_dir))', _coconut_match_args, _coconut_match_kwargs)  #196 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #196 (line in Coconut source)
+            if not (((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2)):  #196 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((name, is_dir))', _coconut_match_args, _coconut_match_kwargs)  #196 (line in Coconut source)
+            _coconut_match_set_name_name = _coconut_match_temp_0[0]  #196 (line in Coconut source)
+            _coconut_match_set_name_is_dir = _coconut_match_temp_0[1]  #196 (line in Coconut source)
+            if _coconut_match_kwargs:  #196 (line in Coconut source)
+                raise _coconut_FunctionMatchError('def ((name, is_dir))', _coconut_match_args, _coconut_match_kwargs)  #196 (line in Coconut source)
+            name = _coconut_match_set_name_name  #196 (line in Coconut source)
+            is_dir = _coconut_match_set_name_is_dir  #196 (line in Coconut source)
+            if not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #196 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'def ((name, is_dir))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #196 (line in Coconut source)
+            return _coconut_tail_call_of(callback)(  #198 (line in Coconut source)
+                        Added(os.path.join(path, name), now, _kind(is_dir)))  #199 (line in Coconut source)
 
-    await mapM_((((lambda _coconut_lambda_arg_0: ([(callback(Added(os.path.join(path, name), now, _kind(is_dir)))) for [name, is_dir] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), entries)  #196 (line in Coconut source)
-    watching = {  #197 (line in Coconut source)
-        **watches, wd: _Directory(path, False, _coconut.frozenset([*(name for name, _ in entries)]))}  #198 (line in Coconut source)
-    inner = [os.path.join(path, name) for name, is_dir in entries if is_dir]  #200 (line in Coconut source)
-    return foldM(_coconut_partial(_discover, fd, callback, now), watching, inner)  #201 (line in Coconut source)
+    await mapM_((  #196 (line in Coconut source)
+            ((lambda _coconut_lambda_arg_0: ([(callback(  #198 (line in Coconut source)
+                Added(os.path.join(path, name), now, _kind(is_dir)))) for  #199 (line in Coconut source)
+            [name, is_dir] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)),  #198 (line in Coconut source)
+        entries)  #202 (line in Coconut source)
+    watching = {  #204 (line in Coconut source)
+        **watches, wd: _Directory(path, False, _coconut.frozenset([*(name for name, _ in entries)]))}  #205 (line in Coconut source)
+    inner = [os.path.join(path, name) for name, is_dir in entries if is_dir]  #207 (line in Coconut source)
+    return foldM(_coconut_partial(_discover, fd, callback, now), watching, inner)  #208 (line in Coconut source)
 
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_discover)  #183 (line in Coconut source)
 
 
-def _look(fd: int, path: str) -> _coconut.typing.Optional[(_coconut.typing.Tuple[int, T.List[(_coconut.typing.Tuple[str, bool])]])]:  #204 (line in Coconut source)
-    """A new watch for a directory, and what's in it, unless it isn't there any more (or is a link)."""  #205 (line in Coconut source)
-    try:  #206 (line in Coconut source)
-        if os.path.islink(path):  #207 (line in Coconut source)
-            return None  #208 (line in Coconut source)
-        wd = _watch(fd, path)  #209 (line in Coconut source)
-        with os.scandir(path) as entries:  #210 (line in Coconut source)
-            return (wd, [(e.name, e.is_dir(follow_symlinks=False)) for e in entries])  #211 (line in Coconut source)
-    except OSError:  #212 (line in Coconut source)
-        return None  #213 (line in Coconut source)
+def _look(fd: int, path: str) -> _coconut.typing.Optional[(_coconut.typing.Tuple[int, T.List[(_coconut.typing.Tuple[str, bool])]])]:  #211 (line in Coconut source)
+    """A new watch for a directory, and what's in it, unless it isn't there any more (or is a link)."""  #212 (line in Coconut source)
+    try:  #213 (line in Coconut source)
+        if os.path.islink(path):  #214 (line in Coconut source)
+            return None  #215 (line in Coconut source)
+        wd = _watch(fd, path)  #216 (line in Coconut source)
+        with os.scandir(path) as entries:  #217 (line in Coconut source)
+            return (wd, [(e.name, e.is_dir(follow_symlinks=False)) for e in entries])  #218 (line in Coconut source)
+    except OSError:  #219 (line in Coconut source)
+        return None  #220 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_look)  #204 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_look)  #211 (line in Coconut source)
 
 
-def _directories(path: str) -> _coconut.typing.Iterable[str]:  #216 (line in Coconut source)
-    """The directories in one, at any depth."""  #217 (line in Coconut source)
-    return (filter)(  #218 (line in Coconut source)
-        _coconut_forward_compose(os.path.islink, (_coconut.operator.not_)),  #219 (line in Coconut source)
-        (os.path.join(inside, name) for inside, names, _ in os.walk(path) for name in names))  #218 (line in Coconut source)
+def _directories(path: str) -> _coconut.typing.Iterable[str]:  #223 (line in Coconut source)
+    """The directories in one, at any depth."""  #224 (line in Coconut source)
+    return (filter)(  #225 (line in Coconut source)
+        _coconut_forward_compose(os.path.islink, (_coconut.operator.not_)),  #226 (line in Coconut source)
+        (os.path.join(inside, name) for inside, names, _ in os.walk(path) for name in names))  #225 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_directories)  #216 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_directories)  #223 (line in Coconut source)
 
 
-@do  #223 (line in Coconut source)
-async def _follow(  #224 (line in Coconut source)
-    fd: int,  #225 (line in Coconut source)
-    recursive: bool,  #226 (line in Coconut source)
-    callback: Action,  #227 (line in Coconut source)
-    watches: _Watches  #228 (line in Coconut source)
-    ) -> IO[Unit]:  #229 (line in Coconut source)
-    """Reports events for as long as there's something to watch."""  #230 (line in Coconut source)
-    if not watches:  #231 (line in Coconut source)
-        return pure(())  #232 (line in Coconut source)
-    await threadWaitRead(fd)  #233 (line in Coconut source)
-    raws = await IO(lambda: _raws(os.read(fd, 2**16)))  #234 (line in Coconut source)
-    after = await foldM(_coconut_partial(_handle, fd, recursive, callback), watches, raws)  #235 (line in Coconut source)
-    return _follow(fd, recursive, callback, after)  #236 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_follow)  #223 (line in Coconut source)
-
-
-def _start(fd: int, recursive: bool, path: str) -> _Watches:  #239 (line in Coconut source)
-    """The watches that there are at first."""  #240 (line in Coconut source)
-    root = {_watch(fd, path): _Directory(path, True, _coconut.frozenset())}  #241 (line in Coconut source)
-    if not recursive:  #242 (line in Coconut source)
-        return root  #243 (line in Coconut source)
-    looked = [(sub, _look(fd, sub)) for sub in _directories(path)]  #244 (line in Coconut source)
-    return {**{  #245 (line in Coconut source)
-            found[0]: _Directory(sub, False, _coconut.frozenset())  #247 (line in Coconut source)
-            for sub, found in looked  #248 (line in Coconut source)
-            if found is not None},  #249 (line in Coconut source)
-        **root}  #251 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_start)  #239 (line in Coconut source)
-
-
-@do  #255 (line in Coconut source)
-async def listen(recursive: bool, path: str, callback: Action) -> IO[StopListening]:  #256 (line in Coconut source)
-    """Watches a directory with inotify."""  #257 (line in Coconut source)
-    fd = await IO(lambda: _checked(_libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)))  #258 (line in Coconut source)
-    close = IO(lambda: os.close(fd) or ())  #259 (line in Coconut source)
-    watches = await (  #260 (line in Coconut source)
-        (onException)(IO(lambda: _start(fd, recursive, os.path.realpath(path))), close))  #261 (line in Coconut source)
-    following = await async_(_follow(fd, recursive, callback, watches))  #263 (line in Coconut source)
-    return IO.__pure__(cancel(following).__bind__(lambda _: close))  #264 (line in Coconut source)
+@do  #230 (line in Coconut source)
+async def _follow(  #231 (line in Coconut source)
+    fd: int,  #232 (line in Coconut source)
+    recursive: bool,  #233 (line in Coconut source)
+    callback: Action,  #234 (line in Coconut source)
+    watches: _Watches  #235 (line in Coconut source)
+    ) -> IO[Unit]:  #236 (line in Coconut source)
+    """Reports events for as long as there's something to watch."""  #237 (line in Coconut source)
+    if not watches:  #238 (line in Coconut source)
+        return pure(())  #239 (line in Coconut source)
+    await threadWaitRead(fd)  #240 (line in Coconut source)
+    raws = await IO(lambda: _raws(os.read(fd, 2**16)))  #241 (line in Coconut source)
+    after = await foldM(_coconut_partial(_handle, fd, recursive, callback), watches, raws)  #242 (line in Coconut source)
+    return _follow(fd, recursive, callback, after)  #243 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(listen)  #255 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_follow)  #230 (line in Coconut source)
 
 
-__all__ = [  #267 (line in Coconut source)
-    "available",  #268 (line in Coconut source)
-    "listen"]  #269 (line in Coconut source)
+def _start(fd: int, recursive: bool, path: str) -> _Watches:  #246 (line in Coconut source)
+    """The watches that there are at first."""  #247 (line in Coconut source)
+    root = {_watch(fd, path): _Directory(path, True, _coconut.frozenset())}  #248 (line in Coconut source)
+    if not recursive:  #249 (line in Coconut source)
+        return root  #250 (line in Coconut source)
+    looked = [(sub, _look(fd, sub)) for sub in _directories(path)]  #251 (line in Coconut source)
+    return {**{  #252 (line in Coconut source)
+            found[0]: _Directory(sub, False, _coconut.frozenset())  #254 (line in Coconut source)
+            for sub, found in looked  #255 (line in Coconut source)
+            if found is not None},  #256 (line in Coconut source)
+        **root}  #258 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_start)  #246 (line in Coconut source)
+
+
+@do  #262 (line in Coconut source)
+async def listen(recursive: bool, path: str, callback: Action) -> IO[StopListening]:  #263 (line in Coconut source)
+    """Watches a directory with inotify."""  #264 (line in Coconut source)
+    fd = await IO(lambda: _checked(_libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)))  #265 (line in Coconut source)
+    close = IO(lambda: os.close(fd) or ())  #266 (line in Coconut source)
+    watches = await (  #267 (line in Coconut source)
+        (onException)(IO(lambda: _start(fd, recursive, os.path.realpath(path))), close))  #268 (line in Coconut source)
+    following = await async_(_follow(fd, recursive, callback, watches))  #270 (line in Coconut source)
+    return IO.__pure__(cancel(following).__bind__(lambda _: close))  #271 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(listen)  #262 (line in Coconut source)
+
+
+__all__ = [  #274 (line in Coconut source)
+    "available",  #275 (line in Coconut source)
+    "listen"]  #276 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6d8bb06b
+# __coconut_hash__ = 0x5d6f566a
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Dhall/Freeze.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -333,7 +333,8 @@ if TYPE_CHECKING:  #82 (line in Coconut source)
             _coconut_case_import__1 = _coconut_sentinel  #85 (line in Coconut source)
             return (_frozen(status, _coconut_case_import__1) if (isinstance)(_coconut_case_import__1.type, Remote) else _coconut_case_import__1)  #86 (line in Coconut source)
         if _coconut.isinstance(scope, AllImports):  #88 (line in Coconut source)
-            return _frozen(status, import_)  #88 (line in Coconut source)
+            _coconut_case_import__2 = _coconut_sentinel  #88 (line in Coconut source)
+            return _frozen(status, _coconut_case_import__2)  #88 (line in Coconut source)
 
 
 # How an import is written, without a hash that's wrong being an error or with one:
@@ -342,7 +343,7 @@ if TYPE_CHECKING:  #82 (line in Coconut source)
         raise _coconut.NotImplementedError  #82 (line in Coconut source)
 else:  #82 (line in Coconut source)
     @_coconut_tco  #82 (line in Coconut source)
-    @_coconut_match_params('1 scope, status, import_', {"scope": 'Scope', "status": 'Status', "import_": 'Import', "return": 'Import'})  #83 (line in Coconut source)
+    @_coconut_match_params('1 scope, status, import_', {"scope": 'Scope', "status": 'Status', "import_": 'Import', "return": 'Import'})  #82 (line in Coconut source)
     def _frozen_in(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #82 (line in Coconut source)
 
         _coconut_match_check_0 = False  # type: _coconut.bool  #82 (line in Coconut source)
@@ -415,7 +416,7 @@ else:  #82 (line in Coconut source)
 
 
         if _coconut_match_check_0 is False:  #82 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _frozen_in:', _coconut_match_args, _coconut_match_kwargs)  #82 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _frozen_in', _coconut_match_args, _coconut_match_kwargs)  #82 (line in Coconut source)
 
 
 
@@ -482,12 +483,13 @@ if TYPE_CHECKING:  #97 (line in Coconut source)
                     assert hash_ is not None  #103 (line in Coconut source)
                 return (func(freeze, first, second))  #104 (line in Coconut source)
             return overSubExpressions(_coconut_partial(_within, func, freeze), _coconut_case_e_0)  #106 (line in Coconut source)
-        return overSubExpressions(_coconut_partial(_within, func, freeze), e)  #107 (line in Coconut source)
+        _coconut_case_e_1 = _coconut_sentinel  #107 (line in Coconut source)
+        return overSubExpressions(_coconut_partial(_within, func, freeze), _coconut_case_e_1)  #107 (line in Coconut source)
 
 
 else:  #97 (line in Coconut source)
     @_coconut_tco  #97 (line in Coconut source)
-    @_coconut_match_params('0 func, freeze, e', {"func": '_coconut.typing.Callable[[Freezer, _coconut.typing.Optional[Import], Import], Expr]', "freeze": 'Freezer', "e": 'Expr', "return": 'Expr'})  #98 (line in Coconut source)
+    @_coconut_match_params('0 func, freeze, e', {"func": '_coconut.typing.Callable[[Freezer, _coconut.typing.Optional[Import], Import], Expr]', "freeze": 'Freezer', "e": 'Expr', "return": 'Expr'})  #97 (line in Coconut source)
     def _within(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #97 (line in Coconut source)
         """An expression with a function done to each import, or alternative of two imports."""  #97 (line in Coconut source)
 
@@ -598,7 +600,7 @@ else:  #97 (line in Coconut source)
 
 
         if _coconut_match_check_1 is False:  #97 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _within:', _coconut_match_args, _coconut_match_kwargs)  #97 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _within', _coconut_match_args, _coconut_match_kwargs)  #97 (line in Coconut source)
 
 
 
@@ -617,14 +619,15 @@ if TYPE_CHECKING:  #110 (line in Coconut source)
             return Embed(freeze(import_._replace(hash=hash_)))  #116 (line in Coconut source)
         if first is None:  #117 (line in Coconut source)
             return Embed(freeze(import_))  #117 (line in Coconut source)
-        _coconut_where_left_0, _coconut_where_right_0 = freeze(first), freeze(import_)  #120 (line in Coconut source)
+        _coconut_case_first_0 = _coconut_sentinel  #118 (line in Coconut source)
+        _coconut_where_left_0, _coconut_where_right_0 = freeze(_coconut_case_first_0), freeze(import_)  #120 (line in Coconut source)
 
 
         return Embed(_coconut_where_left_0) if _coconut_where_left_0 == _coconut_where_right_0 else Op("?", Embed(_coconut_where_left_0), Embed(_coconut_where_right_0))  #119 (line in Coconut source)
 
 else:  #110 (line in Coconut source)
     @_coconut_tco  #110 (line in Coconut source)
-    @_coconut_match_params('0 freeze, first, import_', {"freeze": 'Freezer', "first": '_coconut.typing.Optional[Import]', "import_": 'Import', "return": 'Expr'})  #111 (line in Coconut source)
+    @_coconut_match_params('0 freeze, first, import_', {"freeze": 'Freezer', "first": '_coconut.typing.Optional[Import]', "import_": 'Import', "return": 'Expr'})  #110 (line in Coconut source)
     def _secured(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #110 (line in Coconut source)
 
         _coconut_match_check_2 = False  # type: _coconut.bool  #110 (line in Coconut source)
@@ -696,31 +699,34 @@ else:  #110 (line in Coconut source)
 
 
         if _coconut_match_check_2 is False:  #110 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _secured:', _coconut_match_args, _coconut_match_kwargs)  #110 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _secured', _coconut_match_args, _coconut_match_kwargs)  #110 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #119 (line in Coconut source)
+@_coconut_tco  #123 (line in Coconut source)
 def _cached(freeze: Freezer, first: _coconut.typing.Optional[Import], import_: Import) -> Expr:  #123 (line in Coconut source)
-    _coconut_where_frozen_0 = freeze(import_ if first is None else import_._replace(hash=first.hash))  #128 (line in Coconut source)
+    _coconut_where_frozen_0 = freeze(import_ if first is None else import_._replace(hash=first.hash))  #132 (line in Coconut source)
 
 
     if _coconut_where_frozen_0.hash is None or import_.type == Missing():  #125 (line in Coconut source)
         return _coconut_tail_call_of(Embed)(import_)  #125 (line in Coconut source)
-    return _coconut_tail_call_of(Op)("?", Embed(_coconut_where_frozen_0._replace(type=Missing())), Embed(import_._replace(hash=None)))  #126 (line in Coconut source)
+    return _coconut_tail_call_of(Op)(  #126 (line in Coconut source)
+            "?",  #127 (line in Coconut source)
+            Embed(_coconut_where_frozen_0._replace(type=Missing())),  #128 (line in Coconut source)
+            Embed(import_._replace(hash=None)))  #129 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cached)  #123 (line in Coconut source)
 
 
-__all__ = [  #131 (line in Coconut source)
-    "Scope",  #132 (line in Coconut source)
-    "OnlyRemoteImports",  #133 (line in Coconut source)
-    "AllImports",  #134 (line in Coconut source)
-    "Intent",  #135 (line in Coconut source)
-    "Secure",  #136 (line in Coconut source)
-    "Cache",  #137 (line in Coconut source)
-    "freezeImport",  #138 (line in Coconut source)
-    "freezeRemoteImport",  #139 (line in Coconut source)
-    "freezeExpression",  #140 (line in Coconut source)
-    "Freezer"]  #141 (line in Coconut source)
+__all__ = [  #135 (line in Coconut source)
+    "Scope",  #136 (line in Coconut source)
+    "OnlyRemoteImports",  #137 (line in Coconut source)
+    "AllImports",  #138 (line in Coconut source)
+    "Intent",  #139 (line in Coconut source)
+    "Secure",  #140 (line in Coconut source)
+    "Cache",  #141 (line in Coconut source)
+    "freezeImport",  #142 (line in Coconut source)
+    "freezeRemoteImport",  #143 (line in Coconut source)
+    "freezeExpression",  #144 (line in Coconut source)
+    "Freezer"]  #145 (line in Coconut source)

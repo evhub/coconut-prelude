@@ -163,7 +163,13 @@ def _joint_style(shaft: Style) -> Style:
 
 
 def _end(
-    make: ArrowHT, length: float, width: float, outwards: Vector, style: Style, shaft: Style, mirrored: bool
+    make: ArrowHT,
+    length: float,
+    width: float,
+    outwards: Vector,
+    style: Style,
+    shaft: Style,
+    mirrored: bool,
 ) -> (QDiagram; float):
     """A head or a tail, whose joint starts at the origin, and how much of the arrow it takes up."""
     end, joint = make(length, width)

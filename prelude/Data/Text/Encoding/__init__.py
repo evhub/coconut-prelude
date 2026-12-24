@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa388714f
+# __coconut_hash__ = 0xa324cfd8
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../prelude-source/Data/Text/Encoding/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -52,7 +52,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -337,311 +337,320 @@ def decodeASCIIPrefix(bs: bytes) -> (_coconut.typing.Tuple[str, Maybe[(_coconut.
     -- decodes up to the first byte that isn't ASCII, and returns it and what
     --  comes after it
     """  #160 (line in Coconut source)
-    _coconut_where_n_0 = next((i for i, b in enumerate(bs) if b >= 0x80), len(bs))  #162 (line in Coconut source)
+    _coconut_where_n_0 = next((i for i, b in enumerate(bs) if b >= 0x80), len(bs))  #164 (line in Coconut source)
 
 
-    return (bs[:_coconut_where_n_0].decode("ascii"), Just((bs[_coconut_where_n_0], bs[_coconut_where_n_0 + 1:])) if _coconut_where_n_0 < len(bs) else nothing)  #161 (line in Coconut source)
+    return (  #161 (line in Coconut source)
+        bs[:_coconut_where_n_0].decode("ascii"), Just((bs[_coconut_where_n_0], bs[_coconut_where_n_0 + 1:])) if _coconut_where_n_0 < len(bs) else nothing)  #162 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeASCIIPrefix)  #155 (line in Coconut source)
 
 
-@_coconut_tco  #165 (line in Coconut source)
-def encodeUtf8Builder(t: str) -> _Builder:  #165 (line in Coconut source)
+@_coconut_tco  #167 (line in Coconut source)
+def encodeUtf8Builder(t: str) -> _Builder:  #167 (line in Coconut source)
     """
     encodeUtf8Builder :: Text -> ByteString.Builder
-    """  #168 (line in Coconut source)
-    return _coconut_tail_call_of(_byteString)(t.encode("utf-8"))  #169 (line in Coconut source)
+    """  #170 (line in Coconut source)
+    return _coconut_tail_call_of(_byteString)(t.encode("utf-8"))  #171 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeUtf8Builder)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeUtf8Builder)  #167 (line in Coconut source)
 
 
-@_coconut_tco  #172 (line in Coconut source)
-def encodeUtf8BuilderEscaped(escape: _coconut.typing.Callable[[int], _Builder], t: str) -> _Builder:  #172 (line in Coconut source)
+@_coconut_tco  #174 (line in Coconut source)
+def encodeUtf8BuilderEscaped(escape: _coconut.typing.Callable[[int], _Builder], t: str) -> _Builder:  #174 (line in Coconut source)
     """
     encodeUtf8BuilderEscaped :: BoundedPrim Word8 -> Text -> ByteString.Builder
     -- encodes each ASCII character with escape, a function from the
     --  character's byte to a Builder
-    """  #177 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(mconcat([escape(b) if b < 0x80 else _byteString(bytes((b,))) for b in t.encode("utf-8")]), _byteString(  #178 (line in Coconut source)
-        b""))  #179 (line in Coconut source)
+    """  #179 (line in Coconut source)
+    return _coconut_tail_call_of((asTypeOf))(mconcat([escape(b) if b < 0x80 else _byteString(bytes((b,))) for b in t.encode("utf-8")]), _byteString(  #180 (line in Coconut source)
+        b""))  #181 (line in Coconut source)
 
 
 # Decoding UTF-8 that arrives in pieces:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeUtf8BuilderEscaped)  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeUtf8BuilderEscaped)  #174 (line in Coconut source)
 
 
-class Decoding(_coconut.typing.NamedTuple("Decoding", [("text", 'str'), ("undecoded", 'bytes'), ("more", '_coconut.typing.Callable[[bytes], T.Any]')])):  #186 (line in Coconut source)
+class Decoding(_coconut.typing.NamedTuple("Decoding", [("text", 'str'), ("undecoded", 'bytes'), ("more", '_coconut.typing.Callable[[bytes], T.Any]')])):  #188 (line in Coconut source)
     """
     data Decoding = Some Text ByteString (ByteString -> Decoding)
     -- the text decoded so far, the bytes at the end that are the start of a
     --  character, and a function that decodes the next piece of input
-    """  #191 (line in Coconut source)
-    __slots__ = ()  #186 (line in Coconut source)
-    _coconut_is_data = True  #186 (line in Coconut source)
-    __match_args__ = ('text', 'undecoded', 'more')  #186 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #186 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #186 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #186 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #186 (line in Coconut source)
-    def __eq__(self, other):  #186 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #186 (line in Coconut source)
-    def __hash__(self):  #186 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #186 (line in Coconut source)
-    if not TYPE_CHECKING:  #186 (line in Coconut source)
-        text: str  #186 (line in Coconut source)
-        undecoded: bytes  #186 (line in Coconut source)
-        more: _coconut.typing.Callable[[bytes], T.Any]  #186 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #186 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #186 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #186 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #186 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (text, undecoded, more,) = _coconut.data_field_getters(3)  #186 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #186 (line in Coconut source)
+    """  #193 (line in Coconut source)
+    __slots__ = ()  #188 (line in Coconut source)
+    _coconut_is_data = True  #188 (line in Coconut source)
+    __match_args__ = ('text', 'undecoded', 'more')  #188 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #188 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #188 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #188 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #188 (line in Coconut source)
+    def __eq__(self, other):  #188 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #188 (line in Coconut source)
+    def __hash__(self):  #188 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #188 (line in Coconut source)
+    if not TYPE_CHECKING:  #188 (line in Coconut source)
+        text: str  #188 (line in Coconut source)
+        undecoded: bytes  #188 (line in Coconut source)
+        more: _coconut.typing.Callable[[bytes], T.Any]  #188 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #188 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #188 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #188 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #188 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (text, undecoded, more,) = _coconut.data_field_getters(3)  #188 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #188 (line in Coconut source)
 
-    def __repr__(self) -> str:  #192 (line in Coconut source)
-        return f"Some({self.text!r}, {self.undecoded!r}, _)"  #192 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('text', 'undecoded', 'more'))  #192 (line in Coconut source)
-
-Some = Decoding  #195 (line in Coconut source)
+    def __repr__(self) -> str:  #194 (line in Coconut source)
+        return f"Some({self.text!r}, {self.undecoded!r}, _)"  #194 (line in Coconut source)
 
 
-@_coconut_tco  #198 (line in Coconut source)
-def streamDecodeUtf8With(on_error: OnDecodeError, bs: bytes) -> Decoding:  #198 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('text', 'undecoded', 'more'))  #194 (line in Coconut source)
+
+Some = Decoding  #197 (line in Coconut source)
+
+
+@_coconut_tco  #200 (line in Coconut source)
+def streamDecodeUtf8With(on_error: OnDecodeError, bs: bytes) -> Decoding:  #200 (line in Coconut source)
     """
     streamDecodeUtf8With :: OnDecodeError -> ByteString -> Decoding
-    """  #201 (line in Coconut source)
-    _coconut_where_n_1 = len(bs) - _incomplete(bs)  #203 (line in Coconut source)
+    """  #203 (line in Coconut source)
+    _coconut_where_n_1 = len(bs) - _incomplete(bs)  #209 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(Some)(decodeUtf8With(on_error, bs[:_coconut_where_n_1]), bs[_coconut_where_n_1:], lambda more: streamDecodeUtf8With(on_error, bs[_coconut_where_n_1:] + more))  #202 (line in Coconut source)
+    return _coconut_tail_call_of(Some)(  #204 (line in Coconut source)
+        decodeUtf8With(on_error, bs[:_coconut_where_n_1]),  #205 (line in Coconut source)
+        bs[_coconut_where_n_1:],  #206 (line in Coconut source)
+        lambda more: streamDecodeUtf8With(on_error, bs[_coconut_where_n_1:] + more))  #207 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(streamDecodeUtf8With)  #198 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(streamDecodeUtf8With)  #200 (line in Coconut source)
 
 
-@_coconut_tco  #206 (line in Coconut source)
-def streamDecodeUtf8(bs: bytes) -> Decoding:  #206 (line in Coconut source)
+@_coconut_tco  #212 (line in Coconut source)
+def streamDecodeUtf8(bs: bytes) -> Decoding:  #212 (line in Coconut source)
     """
     streamDecodeUtf8 :: ByteString -> Decoding
     -- raises a UnicodeException on invalid UTF-8
-    """  #210 (line in Coconut source)
-    return _coconut_tail_call_of(streamDecodeUtf8With)(strictDecode, bs)  #211 (line in Coconut source)
+    """  #216 (line in Coconut source)
+    return _coconut_tail_call_of(streamDecodeUtf8With)(strictDecode, bs)  #217 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(streamDecodeUtf8)  #206 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(streamDecodeUtf8)  #212 (line in Coconut source)
 
 
-def _incomplete(bs: bytes) -> int:  #214 (line in Coconut source)
-    """How many bytes at the end of bs are the start of a character."""  #215 (line in Coconut source)
-    return next((  #216 (line in Coconut source)
-            n  #218 (line in Coconut source)
-            for n in range(1, min(3, len(bs)) + 1)  #219 (line in Coconut source)
-            if not safe_call(_decode_prefix, bs[-n:]).result_or(True)),  #220 (line in Coconut source)
-        0)  #222 (line in Coconut source)
+def _incomplete(bs: bytes) -> int:  #220 (line in Coconut source)
+    """How many bytes at the end of bs are the start of a character."""  #221 (line in Coconut source)
+    return next((  #222 (line in Coconut source)
+            n  #224 (line in Coconut source)
+            for n in range(1, min(3, len(bs)) + 1)  #225 (line in Coconut source)
+            if not safe_call(_decode_prefix, bs[-n:]).result_or(True)),  #226 (line in Coconut source)
+        0)  #228 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_incomplete)  #214 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_incomplete)  #220 (line in Coconut source)
 
 
-def _decode_prefix(bs: bytes) -> bool:  #226 (line in Coconut source)
-    """Whether anything in bs can be decoded (raises an error if nothing ever could be)."""  #227 (line in Coconut source)
-    return _codecs.utf_8_decode(bs, "strict", False)[1] > 0  #228 (line in Coconut source)
+def _decode_prefix(bs: bytes) -> bool:  #232 (line in Coconut source)
+    """Whether anything in bs can be decoded (raises an error if nothing ever could be)."""  #233 (line in Coconut source)
+    return _codecs.utf_8_decode(bs, "strict", False)[1] > 0  #234 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decode_prefix)  #226 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decode_prefix)  #232 (line in Coconut source)
 
 
-class Utf8State(_coconut.typing.NamedTuple("Utf8State", [("undecoded", 'bytes')])):  #231 (line in Coconut source)
+class Utf8State(_coconut.typing.NamedTuple("Utf8State", [("undecoded", 'bytes')])):  #237 (line in Coconut source)
     """
     data Utf8State
     -- the start of a character that the next chunk should continue
-    """  #235 (line in Coconut source)
+    """  #241 (line in Coconut source)
 
 
 #: startUtf8State :: Utf8State
-    __slots__ = ()  #231 (line in Coconut source)
-    _coconut_is_data = True  #231 (line in Coconut source)
-    __match_args__ = ('undecoded',)  #231 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #231 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #231 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #231 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #231 (line in Coconut source)
-    def __eq__(self, other):  #231 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #231 (line in Coconut source)
-    def __hash__(self):  #231 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #231 (line in Coconut source)
-    if not TYPE_CHECKING:  #231 (line in Coconut source)
-        undecoded: bytes  #231 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #231 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #231 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #231 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #231 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #231 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (undecoded,) = _coconut.data_field_getters(1)  #231 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #231 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('undecoded',))  #231 (line in Coconut source)
+    __slots__ = ()  #237 (line in Coconut source)
+    _coconut_is_data = True  #237 (line in Coconut source)
+    __match_args__ = ('undecoded',)  #237 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #237 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #237 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #237 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #237 (line in Coconut source)
+    def __eq__(self, other):  #237 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #237 (line in Coconut source)
+    def __hash__(self):  #237 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #237 (line in Coconut source)
+    if not TYPE_CHECKING:  #237 (line in Coconut source)
+        undecoded: bytes  #237 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #237 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #237 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #237 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #237 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #237 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (undecoded,) = _coconut.data_field_getters(1)  #237 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #237 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('undecoded',))  #237 (line in Coconut source)
 
-startUtf8State: Utf8State = Utf8State(b"")  #239 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #239 (line in Coconut source)
+startUtf8State: Utf8State = Utf8State(b"")  #245 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #245 (line in Coconut source)
 
 
-def validateUtf8More(state: Utf8State, bs: bytes) -> (_coconut.typing.Tuple[int, Maybe[Utf8State]]):  #242 (line in Coconut source)
+def validateUtf8More(state: Utf8State, bs: bytes) -> (_coconut.typing.Tuple[int, Maybe[Utf8State]]):  #248 (line in Coconut source)
     """
     validateUtf8More :: Utf8State -> ByteString -> (Int, Maybe Utf8State)
     -- how much of bs is valid (negative if a character started in an earlier
     --  chunk isn't), and the state to go on from, unless what comes next is
     --  invalid
-    """  #248 (line in Coconut source)
-    _coconut_where_whole_0 = state.undecoded + bs  #253 (line in Coconut source)
-    _coconut_where_n_2 = _valid_length(_coconut_where_whole_0)  #254 (line in Coconut source)
+    """  #254 (line in Coconut source)
+    _coconut_where_whole_0 = state.undecoded + bs  #259 (line in Coconut source)
+    _coconut_where_n_2 = _valid_length(_coconut_where_whole_0)  #260 (line in Coconut source)
 
 
-    return (  #249 (line in Coconut source)
-        _coconut_where_n_2 - len(state.undecoded),  #250 (line in Coconut source)
-        Just(Utf8State(_coconut_where_whole_0[_coconut_where_n_2:])) if _coconut_where_n_2 + _incomplete(_coconut_where_whole_0) == len(_coconut_where_whole_0) else nothing)  #251 (line in Coconut source)
+    return (  #255 (line in Coconut source)
+        _coconut_where_n_2 - len(state.undecoded),  #256 (line in Coconut source)
+        Just(Utf8State(_coconut_where_whole_0[_coconut_where_n_2:])) if _coconut_where_n_2 + _incomplete(_coconut_where_whole_0) == len(_coconut_where_whole_0) else nothing)  #257 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(validateUtf8More)  #242 (line in Coconut source)
-
-
-def _valid_length(bs: bytes) -> int:  #257 (line in Coconut source)
-    _coconut_where_error_0 = safe_call(bs.decode, "utf-8").error  #259 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(validateUtf8More)  #248 (line in Coconut source)
 
 
-    return _coconut_where_error_0.start if (isinstance)(_coconut_where_error_0, UnicodeDecodeError) else len(bs)  #258 (line in Coconut source)
+def _valid_length(bs: bytes) -> int:  #263 (line in Coconut source)
+    _coconut_where_error_0 = safe_call(bs.decode, "utf-8").error  #265 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_valid_length)  #257 (line in Coconut source)
+
+    return _coconut_where_error_0.start if (isinstance)(_coconut_where_error_0, UnicodeDecodeError) else len(bs)  #264 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_valid_length)  #263 (line in Coconut source)
 
 
-@_coconut_tco  #262 (line in Coconut source)
-def validateUtf8Chunk(bs: bytes) -> (_coconut.typing.Tuple[int, Maybe[Utf8State]]):  #262 (line in Coconut source)
+@_coconut_tco  #268 (line in Coconut source)
+def validateUtf8Chunk(bs: bytes) -> (_coconut.typing.Tuple[int, Maybe[Utf8State]]):  #268 (line in Coconut source)
     """
     validateUtf8Chunk :: ByteString -> (Int, Maybe Utf8State)
-    """  #265 (line in Coconut source)
-    return _coconut_tail_call_of(validateUtf8More)(startUtf8State, bs)  #266 (line in Coconut source)
+    """  #271 (line in Coconut source)
+    return _coconut_tail_call_of(validateUtf8More)(startUtf8State, bs)  #272 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(validateUtf8Chunk)  #262 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(validateUtf8Chunk)  #268 (line in Coconut source)
 
 
-def decodeUtf8More(state: Utf8State, bs: bytes) -> (_coconut.typing.Tuple[StrictBuilder, bytes, Maybe[Utf8State]]):  #269 (line in Coconut source)
+def decodeUtf8More(  #275 (line in Coconut source)
+    state: Utf8State,  #276 (line in Coconut source)
+    bs: bytes) -> (  #277 (line in Coconut source)
+    _coconut.typing.Tuple[StrictBuilder, bytes, Maybe[Utf8State]]):  #278 (line in Coconut source)
     """
     decodeUtf8More :: Utf8State -> ByteString -> (StrictBuilder, ByteString, Maybe Utf8State)
     -- the text decoded, what's left of bs, and the state to go on from,
     --  unless what's left is invalid
-    """  #274 (line in Coconut source)
-    _coconut_where_whole_1 = state.undecoded + bs  #276 (line in Coconut source)
-    _coconut_where_n_3 = _valid_length(_coconut_where_whole_1)  #277 (line in Coconut source)
-    _coconut_where_new_state_0 = validateUtf8More(state, bs)[1]  #278 (line in Coconut source)
+    """  #283 (line in Coconut source)
+    _coconut_where_whole_1 = state.undecoded + bs  #289 (line in Coconut source)
+    _coconut_where_n_3 = _valid_length(_coconut_where_whole_1)  #290 (line in Coconut source)
+    _coconut_where_new_state_0 = validateUtf8More(state, bs)[1]  #291 (line in Coconut source)
 
 
-    return (textToStrictBuilder(_coconut_where_whole_1[:_coconut_where_n_3].decode("utf-8")), _coconut_where_whole_1[max(_coconut_where_n_3, len(state.undecoded)):] if _coconut_where_n_3 else bs, _coconut_where_new_state_0)  #275 (line in Coconut source)
+    return (  #284 (line in Coconut source)
+        textToStrictBuilder(_coconut_where_whole_1[:_coconut_where_n_3].decode("utf-8")),  #285 (line in Coconut source)
+        _coconut_where_whole_1[max(_coconut_where_n_3, len(state.undecoded)):] if _coconut_where_n_3 else bs, _coconut_where_new_state_0)  #286 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf8More)  #269 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf8More)  #275 (line in Coconut source)
 
 
-@_coconut_tco  #281 (line in Coconut source)
-def decodeUtf8Chunk(bs: bytes) -> (_coconut.typing.Tuple[StrictBuilder, bytes, Maybe[Utf8State]]):  #281 (line in Coconut source)
+@_coconut_tco  #294 (line in Coconut source)
+def decodeUtf8Chunk(bs: bytes) -> (_coconut.typing.Tuple[StrictBuilder, bytes, Maybe[Utf8State]]):  #294 (line in Coconut source)
     """
     decodeUtf8Chunk :: ByteString -> (StrictBuilder, ByteString, Maybe Utf8State)
-    """  #284 (line in Coconut source)
-    return _coconut_tail_call_of(decodeUtf8More)(startUtf8State, bs)  #285 (line in Coconut source)
+    """  #297 (line in Coconut source)
+    return _coconut_tail_call_of(decodeUtf8More)(startUtf8State, bs)  #298 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf8Chunk)  #281 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf8Chunk)  #294 (line in Coconut source)
 
 
-StrictTextBuilder = StrictBuilder  #288 (line in Coconut source)
+StrictTextBuilder = StrictBuilder  #301 (line in Coconut source)
 
 #: textToStrictBuilder :: Text -> StrictBuilder
-textToStrictBuilder = fromText  #291 (line in Coconut source)
+textToStrictBuilder = fromText  #304 (line in Coconut source)
 #: strictBuilderToText :: StrictBuilder -> Text
-strictBuilderToText = toLazyText  #293 (line in Coconut source)
+strictBuilderToText = toLazyText  #306 (line in Coconut source)
 
 
-@_coconut_tco  #296 (line in Coconut source)
-def encodeUtf16BE(t: str) -> bytes:  #296 (line in Coconut source)
+@_coconut_tco  #309 (line in Coconut source)
+def encodeUtf16BE(t: str) -> bytes:  #309 (line in Coconut source)
     """
     encodeUtf16BE :: Text -> ByteString
-    """  #299 (line in Coconut source)
-    return _coconut_tail_call_of(t.encode)("utf-16-be")  #300 (line in Coconut source)
+    """  #312 (line in Coconut source)
+    return _coconut_tail_call_of(t.encode)("utf-16-be")  #313 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeUtf16BE)  #296 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeUtf16BE)  #309 (line in Coconut source)
 
 
-@_coconut_tco  #303 (line in Coconut source)
-def decodeUtf16BE(b: bytes) -> str:  #303 (line in Coconut source)
+@_coconut_tco  #316 (line in Coconut source)
+def decodeUtf16BE(b: bytes) -> str:  #316 (line in Coconut source)
     """
     decodeUtf16BE :: ByteString -> Text
-    """  #306 (line in Coconut source)
-    return _coconut_tail_call_of(b.decode)("utf-16-be")  #307 (line in Coconut source)
+    """  #319 (line in Coconut source)
+    return _coconut_tail_call_of(b.decode)("utf-16-be")  #320 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf16BE)  #303 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf16BE)  #316 (line in Coconut source)
 
 
-@_coconut_tco  #310 (line in Coconut source)
-def encodeUtf32BE(t: str) -> bytes:  #310 (line in Coconut source)
+@_coconut_tco  #323 (line in Coconut source)
+def encodeUtf32BE(t: str) -> bytes:  #323 (line in Coconut source)
     """
     encodeUtf32BE :: Text -> ByteString
-    """  #313 (line in Coconut source)
-    return _coconut_tail_call_of(t.encode)("utf-32-be")  #314 (line in Coconut source)
+    """  #326 (line in Coconut source)
+    return _coconut_tail_call_of(t.encode)("utf-32-be")  #327 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeUtf32BE)  #310 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeUtf32BE)  #323 (line in Coconut source)
 
 
-@_coconut_tco  #317 (line in Coconut source)
-def decodeUtf32BE(b: bytes) -> str:  #317 (line in Coconut source)
+@_coconut_tco  #330 (line in Coconut source)
+def decodeUtf32BE(b: bytes) -> str:  #330 (line in Coconut source)
     """
     decodeUtf32BE :: ByteString -> Text
-    """  #320 (line in Coconut source)
-    return _coconut_tail_call_of(b.decode)("utf-32-be")  #321 (line in Coconut source)
+    """  #333 (line in Coconut source)
+    return _coconut_tail_call_of(b.decode)("utf-32-be")  #334 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf32BE)  #317 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf32BE)  #330 (line in Coconut source)
 
 
-__all__ = [  #324 (line in Coconut source)
-    "encodeUtf8",  #325 (line in Coconut source)
-    "decodeUtf8",  #326 (line in Coconut source)
-    "decodeUtf8_",  #327 (line in Coconut source)
-    "decodeUtf8Lenient",  #328 (line in Coconut source)
-    "encodeUtf16LE",  #329 (line in Coconut source)
-    "decodeUtf16LE",  #330 (line in Coconut source)
-    "encodeUtf32LE",  #331 (line in Coconut source)
-    "decodeUtf32LE",  #332 (line in Coconut source)
-    "decodeLatin1",  #333 (line in Coconut source)
-    "decodeASCII",  #334 (line in Coconut source)
-    "decodeUtf8With",  #335 (line in Coconut source)
-    "decodeUtf16LEWith",  #336 (line in Coconut source)
-    "decodeUtf16BEWith",  #337 (line in Coconut source)
-    "decodeUtf32LEWith",  #338 (line in Coconut source)
-    "decodeUtf32BEWith",  #339 (line in Coconut source)
-    "decodeUtf16BE",  #340 (line in Coconut source)
-    "decodeUtf32BE",  #341 (line in Coconut source)
-    "encodeUtf16BE",  #342 (line in Coconut source)
-    "encodeUtf32BE",  #343 (line in Coconut source)
-    "encodeUtf8Builder",  #344 (line in Coconut source)
-    "encodeUtf8BuilderEscaped",  #345 (line in Coconut source)
-    "decodeASCII_",  #346 (line in Coconut source)
-    "decodeASCIIPrefix",  #347 (line in Coconut source)
-    "Decoding",  #348 (line in Coconut source)
-    "Some",  #349 (line in Coconut source)
-    "streamDecodeUtf8",  #350 (line in Coconut source)
-    "streamDecodeUtf8With",  #351 (line in Coconut source)
-    "validateUtf8Chunk",  #352 (line in Coconut source)
-    "Utf8State",  #353 (line in Coconut source)
-    "startUtf8State",  #354 (line in Coconut source)
-    "validateUtf8More",  #355 (line in Coconut source)
-    "decodeUtf8Chunk",  #356 (line in Coconut source)
-    "decodeUtf8More",  #357 (line in Coconut source)
-    "StrictBuilder",  #358 (line in Coconut source)
-    "StrictTextBuilder",  #359 (line in Coconut source)
-    "textToStrictBuilder",  #360 (line in Coconut source)
-    "strictBuilderToText"]  #361 (line in Coconut source)
+__all__ = [  #337 (line in Coconut source)
+    "encodeUtf8",  #338 (line in Coconut source)
+    "decodeUtf8",  #339 (line in Coconut source)
+    "decodeUtf8_",  #340 (line in Coconut source)
+    "decodeUtf8Lenient",  #341 (line in Coconut source)
+    "encodeUtf16LE",  #342 (line in Coconut source)
+    "decodeUtf16LE",  #343 (line in Coconut source)
+    "encodeUtf32LE",  #344 (line in Coconut source)
+    "decodeUtf32LE",  #345 (line in Coconut source)
+    "decodeLatin1",  #346 (line in Coconut source)
+    "decodeASCII",  #347 (line in Coconut source)
+    "decodeUtf8With",  #348 (line in Coconut source)
+    "decodeUtf16LEWith",  #349 (line in Coconut source)
+    "decodeUtf16BEWith",  #350 (line in Coconut source)
+    "decodeUtf32LEWith",  #351 (line in Coconut source)
+    "decodeUtf32BEWith",  #352 (line in Coconut source)
+    "decodeUtf16BE",  #353 (line in Coconut source)
+    "decodeUtf32BE",  #354 (line in Coconut source)
+    "encodeUtf16BE",  #355 (line in Coconut source)
+    "encodeUtf32BE",  #356 (line in Coconut source)
+    "encodeUtf8Builder",  #357 (line in Coconut source)
+    "encodeUtf8BuilderEscaped",  #358 (line in Coconut source)
+    "decodeASCII_",  #359 (line in Coconut source)
+    "decodeASCIIPrefix",  #360 (line in Coconut source)
+    "Decoding",  #361 (line in Coconut source)
+    "Some",  #362 (line in Coconut source)
+    "streamDecodeUtf8",  #363 (line in Coconut source)
+    "streamDecodeUtf8With",  #364 (line in Coconut source)
+    "validateUtf8Chunk",  #365 (line in Coconut source)
+    "Utf8State",  #366 (line in Coconut source)
+    "startUtf8State",  #367 (line in Coconut source)
+    "validateUtf8More",  #368 (line in Coconut source)
+    "decodeUtf8Chunk",  #369 (line in Coconut source)
+    "decodeUtf8More",  #370 (line in Coconut source)
+    "StrictBuilder",  #371 (line in Coconut source)
+    "StrictTextBuilder",  #372 (line in Coconut source)
+    "textToStrictBuilder",  #373 (line in Coconut source)
+    "strictBuilderToText"]  #374 (line in Coconut source)

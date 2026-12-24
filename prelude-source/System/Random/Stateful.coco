@@ -94,7 +94,9 @@ class IOGenM[G]:
     def __init__(self, unIOGenM: IORef[G]) -> None:
         self.unIOGenM = unIOGenM
 
-    def __modifyGen__[A](self, func: G -> (A; G)) -> IO[A] = readIORef(self.unIOGenM) `bind` _step$(writeIORef$(self.unIOGenM), func)
+    def __modifyGen__[A](self, func: G -> (A; G)) -> IO[A] = (
+        readIORef(self.unIOGenM) `bind` _step$(writeIORef$(self.unIOGenM), func)
+    )
 
     def __thaw__(self, g: G) -> IO[IOGenM[G]] = newIOGenM(g)
 
@@ -108,7 +110,9 @@ class AtomicGenM[G]:
     def __init__(self, unAtomicGenM: IORef[G]) -> None:
         self.unAtomicGenM = unAtomicGenM
 
-    def __modifyGen__[A](self, func: G -> (A; G)) -> IO[A] = atomicModifyIORef(self.unAtomicGenM, func ..> swap)
+    def __modifyGen__[A](self, func: G -> (A; G)) -> IO[A] = atomicModifyIORef(
+        self.unAtomicGenM, func ..> swap
+    )
 
     def __thaw__(self, g: G) -> IO[AtomicGenM[G]] = newAtomicGenM(g)
 
@@ -121,7 +125,9 @@ class STGenM[G]:
     def __init__(self, unSTGenM: STRef[G]) -> None:
         self.unSTGenM = unSTGenM
 
-    def __modifyGen__[A](self, func: G -> (A; G)) -> IO[A] = IOGenM(self.unSTGenM).__modifyGen__(func)
+    def __modifyGen__[A](self, func: G -> (A; G)) -> IO[A] = IOGenM(
+        self.unSTGenM
+    ).__modifyGen__(func)
 
     def __thaw__(self, g: G) -> IO[STGenM[G]] = newSTGenM(g)
 
@@ -135,7 +141,9 @@ class TGenM[G]:
     def __init__(self, unTGenM: TVar[G]) -> None:
         self.unTGenM = unTGenM
 
-    def __modifyGen__[A](self, func: G -> (A; G)) -> STM[A] = readTVar(self.unTGenM) `bind` _step$(writeTVar$(self.unTGenM), func)
+    def __modifyGen__[A](self, func: G -> (A; G)) -> STM[A] = (
+        readTVar(self.unTGenM) `bind` _step$(writeTVar$(self.unTGenM), func)
+    )
 
     def __thaw__(self, g: G) -> STM[TGenM[G]] = newTGenM(g)
 

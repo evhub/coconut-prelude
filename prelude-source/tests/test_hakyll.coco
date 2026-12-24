@@ -367,7 +367,10 @@ def _new_store() -> T.Any = unIO(Stores.new(True, "_teststore"))
 def _provider() -> T.Any = unIO(newProvider(_new_store(), _ => pure(False), "data"))[0]
 
 
-def _compile(name: str, compiler: Compiler[T.Any]) -> T.Any = unIO(runCompiler(compiler, CompilerRead(
+def _compile(
+    name: str,
+    compiler: Compiler[T.Any],
+) -> T.Any = unIO(runCompiler(compiler, CompilerRead(
     _CONFIG, fromFilePath(name), _provider(), frozenset(), mempty, _new_store(),
     unIO(Logger.new(Logger.Error())),
 )))
@@ -385,7 +388,10 @@ def _errors(name: str, compiler: Compiler[T.Any]) -> str[]:
     return compilerErrorMessages(result.errors)
 
 
-def _run(rules: Rules[T.Any], mode: RunMode = RunModeNormal()) -> (T.Any; T.List[(T.Any; str)]):
+def _run(
+    rules: Rules[T.Any],
+    mode: RunMode = RunModeNormal(),
+) -> (T.Any; T.List[(T.Any; str)]):
     logger, messages = unIO(Logger.newInMem)
     code, _ = unIO(run(mode, _CONFIG, logger, rules))
     return code, unIO(messages)
@@ -397,7 +403,9 @@ def _failures(messages: T.List[(T.Any; str)]) -> T.List[str] = [
 
 
 def _made(messages: T.List[(T.Any; str)]) -> T.List[str] = sorted(
-    text.split()[-1] for _, text in messages if text.startswith(("  updated ", "  cached "))
+    text.split()[-1]
+    for _, text in messages
+    if text.startswith(("  updated ", "  cached "))
 )
 
 
@@ -784,7 +792,10 @@ def test_template_lists() -> None:
     ).itemBody == "<p>Hello</p>\n"
 
 
-def _filled(text: str, context: Context[str] = defaultContext) -> Compiler[str] = applyTemplate(
+def _filled(
+    text: str,
+    context: Context[str] = defaultContext,
+) -> Compiler[str] = applyTemplate(
     readTemplate(text), context, Item(fromFilePath("example.md"), "body")
 ).__fmap__(.itemBody)
 
@@ -854,7 +865,9 @@ def _feed(render: T.Any, title: str) -> Compiler[Item[str]] = render(
 )
 
 
-def _with_url(compiler: Compiler[T.Any]) -> T.Any = unIO(runCompiler(compiler, CompilerRead(
+def _with_url(
+    compiler: Compiler[T.Any],
+) -> T.Any = unIO(runCompiler(compiler, CompilerRead(
     _CONFIG, fromFilePath("feed.xml"), _provider(), frozenset(), idRoute, _new_store(),
     unIO(Logger.new(Logger.Error())),
 )))

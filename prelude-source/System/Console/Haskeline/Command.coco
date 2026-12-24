@@ -67,7 +67,11 @@ data KeyMap[A](lookupKM: Key -> Maybe[(bool; A)]):
     """
 
     def __fmap__[B](self, func: A -> B) -> KeyMap[B] =
-        KeyMap(key => self.lookupKM(key).__fmap__((def ((consumed, x)) => (consumed, func(x)))))
+        KeyMap(
+            key => self.lookupKM(key).__fmap__(
+                (def ((consumed, x)) => (consumed, func(x)))
+            )
+        )
 
 
 union CmdM[A] from Monadic[A]:
@@ -451,7 +455,11 @@ def _all_previous(line: Graphemes, log: HistLog) -> T.Iterator[(Graphemes; HistL
         yield from _all_previous(*found)
 
 
-def _in_history[S](forward: bool, state: S, find: (Graphemes, HistLog) -> Maybe[(S; HistLog)]) -> CmdM[Maybe[S]]:
+def _in_history[S](
+    forward: bool,
+    state: S,
+    find: (Graphemes, HistLog) -> Maybe[(S; HistLog)],
+) -> CmdM[Maybe[S]]:
     """Look through the history, backwards or forwards, from the line that's shown."""
 
     def look(editor: Editor) -> (CmdM[Maybe[S]]; Editor) =
@@ -510,7 +518,10 @@ data SearchMode(searchTerm: Graphemes, foundHistory: InsertMode, forward: bool):
     """
     data SearchMode = SearchMode {searchTerm :: [Grapheme], foundHistory :: InsertMode, direction :: Direction}
     """
-    def beforeCursor(self, prefix: Prefix) -> Graphemes = self.foundHistory.beforeCursor((
+    def beforeCursor(
+        self,
+        prefix: Prefix,
+    ) -> Graphemes = self.foundHistory.beforeCursor((
         *("(i-search)`" if self.forward else "(reverse-i-search)`"),
         *self.searchTerm,
         *"': ",

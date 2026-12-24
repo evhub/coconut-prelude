@@ -90,7 +90,11 @@ def bimapAccumM(
     """
     bimapAccumM :: (Monad m, Bitraversable t) => (a -> b -> m (a, c)) -> (a -> d -> m (a, e)) -> a -> t b d -> m (a, t c e)
     """
-    bitraverse(step(f), step(g), x) |> runStateT$(?, init) |> fmap$(.[::-1]) where:
+    (
+        bitraverse(step(f), step(g), x)
+        |> runStateT$(?, init)
+        |> fmap$(.[::-1])
+    ) where:
         step = (h => (a => StateT(s => h(s, a) |> fmap$(.[::-1]))))
 
 

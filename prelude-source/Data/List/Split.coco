@@ -226,7 +226,10 @@ case def _apply_delim_policy:
     case(_, chunks) = chunks
 
 
-def _apply_blank_policy(s: Splitter, chunks: T.List[(str; T.Any)]) -> T.List[(str; T.Any)] =
+def _apply_blank_policy(
+    s: Splitter,
+    chunks: T.List[(str; T.Any)],
+) -> T.List[(str; T.Any)] =
     [
         chunk
         for i, chunk in enumerate(chunks)
@@ -246,7 +249,11 @@ def split(s: Splitter, xs: A$[]) -> T.List[T.Any] =
         _chunks(s, items)
         |> _apply_delim_policy$(s.delim_policy)
         |> _apply_blank_policy$(s)
-        |> map$(chunk => rebuild(xs, chunk[1]) if xs `isinstance` (str, tuple) else list(chunk[1]))
+        |> map$(
+            chunk => rebuild(xs, chunk[1]) if xs `isinstance` (str, tuple) else list(
+                chunk[1]
+            )
+        )
         |> list
     ) where:
         items = xs if xs `isinstance` (str, tuple, list) else list(xs)

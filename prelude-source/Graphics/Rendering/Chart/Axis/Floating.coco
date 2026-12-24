@@ -137,7 +137,11 @@ la_nLabels: Lens = field("nLabels")
 la_nTicks: Lens = field("nTicks")
 
 
-def scaledAxis(params: LinearAxisParams, ends: (T.Any; T.Any), xs: T.Any[]) -> AxisData[T.Any]:
+def scaledAxis(
+    params: LinearAxisParams,
+    ends: (T.Any; T.Any),
+    xs: T.Any[],
+) -> AxisData[T.Any]:
     """
     scaledAxis :: RealFloat a => LinearAxisParams a -> (a, a) -> AxisFn a
     -- an axis that has at least the numbers between two of them

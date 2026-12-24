@@ -111,7 +111,11 @@ def _probe(terminal: Terminal, name: str) -> bytes? =
 
 
 def _require(terminal: Terminal, name: str) -> bytes =
-    output if output is not None else error(f'Terminal does not define required capability "{name}"') where:
+    (
+        output
+        if output is not None
+        else error(f'Terminal does not define required capability "{name}"')
+    ) where:
         output = _probe(terminal, name)
 
 
@@ -319,7 +323,10 @@ async def _reserve_terminfo(name: str, fd: int, mode: ColorMode) -> IO[Output]:
             await writeIORef(state, initialAssumedState)
         return pure(())
 
-    def context(output: Output, region: DisplayRegion) -> IO[DisplayContext] = IO(() => DisplayContext(
+    def context(
+        output: Output,
+        region: DisplayRegion,
+    ) -> IO[DisplayContext] = IO(() => DisplayContext(
         contextDevice=output,
         contextRegion=region,
         writeMoveCursor=(x, y) => move(y, x) if move is not None else b"",
@@ -360,7 +367,9 @@ async def _reserve_terminfo(name: str, fd: int, mode: ColorMode) -> IO[Output]:
 
 #: What turns each mode on and off, in terminals like xterm.
 _switches: T.Dict[Mode, (bytes; bytes)] = {
-    Mouse(): (b"\x1b[?1000h\x1b[?1002h\x1b[?1006h", b"\x1b[?1000l\x1b[?1002l\x1b[?1006l"),
+    Mouse(): (
+        b"\x1b[?1000h\x1b[?1002h\x1b[?1006h", b"\x1b[?1000l\x1b[?1002l\x1b[?1006l"
+    ),
     Focus(): (b"\x1b[?1004h", b"\x1b[?1004l"),
     BracketedPaste(): (b"\x1b[?2004h", b"\x1b[?2004l"),
 }

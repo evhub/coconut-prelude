@@ -168,7 +168,11 @@ def mapArray[I, E, F](func: E -> F, arr: MArray[I, E]) -> IO[MArray[I, F]] =
     )
 
 
-def mapIndices[I, J, E](bnds: (I; I), func: I -> J, arr: MArray[J, E]) -> IO[MArray[I, E]] =
+def mapIndices[I, J, E](
+    bnds: (I; I),
+    func: I -> J,
+    arr: MArray[J, E],
+) -> IO[MArray[I, E]] =
     """
     mapIndices :: (MArray a e m, Ix i, Ix j) => (i, i) -> (i -> j) -> a j e -> m (a i e)
     -- a new array with bounds bnds, whose element at i is arr's at func(i)

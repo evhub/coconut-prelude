@@ -495,7 +495,8 @@ def _fused_with(finish: T.Any, source: _C, sink: _C) -> _C = _Under(
 
 
 def fuseBothMaybe[A, B, C, R, S](
-    source: ConduitT[A, B, R], sink: ConduitT[B, C, S]
+    source: ConduitT[A, B, R],
+    sink: ConduitT[B, C, S],
 ) -> ConduitT[A, C, (Maybe[R]; S)] =
     """
     fuseBothMaybe :: Monad m => ConduitT a b m r1 -> ConduitT b c m r2 -> ConduitT a c m (Maybe r1, r2)
@@ -506,7 +507,10 @@ def fuseBothMaybe[A, B, C, R, S](
     )
 
 
-def fuseBoth[A, B, C, R, S](source: ConduitT[A, B, R], sink: ConduitT[B, C, S]) -> ConduitT[A, C, (R; S)] =
+def fuseBoth[A, B, C, R, S](
+    source: ConduitT[A, B, R],
+    sink: ConduitT[B, C, S],
+) -> ConduitT[A, C, (R; S)] =
     """
     fuseBoth :: Monad m => ConduitT a b m r1 -> ConduitT b c m r2 -> ConduitT a c m (r1, r2)
     -- fuse, with source's result as well: it's run to its end, even if sink
@@ -539,7 +543,8 @@ def fuseUpstream[A, B, C, R](
 
 
 def fuseReturnLeftovers[A, B, C, R](
-    source: ConduitT[A, B, T.Any], sink: ConduitT[B, C, R]
+    source: ConduitT[A, B, T.Any],
+    sink: ConduitT[B, C, R],
 ) -> ConduitT[A, C, (R; T.List[B])] =
     """
     fuseReturnLeftovers :: Monad m => ConduitT a b m () -> ConduitT b c m r -> ConduitT a c m (r, [b])
@@ -562,7 +567,10 @@ def fuseLeftovers[A, B, C, R](
     -- fuse, where func makes what to put back from what sink put back
     """
     fuseReturnLeftovers(source, sink) `bind` (def ((result, leftovers)) => (
-        _Under(_in_order(_Leftover, list(reversed(list(func(leftovers))))), _Then(_ => _Return(result)))
+        _Under(
+            _in_order(_Leftover, list(reversed(list(func(leftovers))))),
+            _Then(_ => _Return(result)),
+        )
     ))
 
 
@@ -609,7 +617,8 @@ def unsealConduitT[I, O, R](p: SealedConduitT[I, O, R]) -> ConduitT[I, O, R] =
 
 
 def connectResumeConduit[A, B, R](
-    source: SealedConduitT[A, B, T.Any], sink: ConduitT[B, T.Any, R]
+    source: SealedConduitT[A, B, T.Any],
+    sink: ConduitT[B, T.Any, R],
 ) -> ConduitT[A, T.Any, (SealedConduitT[A, B, T.Any]; R)] =
     """
     connectResumeConduit :: Monad m => SealedConduitT a b m () -> ConduitT b Void m r -> ConduitT a Void m (SealedConduitT a b m (), r)
@@ -651,7 +660,9 @@ operator =$$+-
 (=$$++) = connectResumeConduit
 
 
-def (source: ConduitT[T.Any, T.Any, T.Any]) $$+ (sink: ConduitT[T.Any, T.Any, T.Any]) -> T.Any =
+def (
+    source: ConduitT[T.Any, T.Any, T.Any],
+) $$+ (sink: ConduitT[T.Any, T.Any, T.Any]) -> T.Any =
     """
     ($$+) :: Monad m => ConduitT () a m () -> ConduitT a Void m b -> m (SealedConduitT () a m (), b)
     -- connect, with what's left of source, to go on from with $$++ or $$+-
@@ -659,7 +670,9 @@ def (source: ConduitT[T.Any, T.Any, T.Any]) $$+ (sink: ConduitT[T.Any, T.Any, T.
     connectResume(sealConduitT(source), sink)
 
 
-def (source: SealedConduitT[T.Any, T.Any, T.Any]) $$+- (sink: ConduitT[T.Any, T.Any, T.Any]) -> T.Any =
+def (
+    source: SealedConduitT[T.Any, T.Any, T.Any],
+) $$+- (sink: ConduitT[T.Any, T.Any, T.Any]) -> T.Any =
     """
     ($$+-) :: Monad m => SealedConduitT () a m () -> ConduitT a Void m b -> m b
     -- connects what was left of a source for the last time
@@ -668,7 +681,7 @@ def (source: SealedConduitT[T.Any, T.Any, T.Any]) $$+- (sink: ConduitT[T.Any, T.
 
 
 def (
-    source: SealedConduitT[T.Any, T.Any, T.Any]
+    source: SealedConduitT[T.Any, T.Any, T.Any],
 ) $=+ (p: ConduitT[T.Any, T.Any, T.Any]) -> SealedConduitT[T.Any, T.Any, T.Any] =
     """
     ($=+) :: Monad m => SealedConduitT () a m () -> ConduitT a b m () -> SealedConduitT () b m ()
@@ -678,7 +691,7 @@ def (
 
 
 def (
-    source: ConduitT[T.Any, T.Any, T.Any]
+    source: ConduitT[T.Any, T.Any, T.Any],
 ) =$$+ (sink: ConduitT[T.Any, T.Any, T.Any]) -> ConduitT[T.Any, T.Any, T.Any] =
     """
     (=$$+) :: Monad m => ConduitT a b m () -> ConduitT b Void m r -> ConduitT a Void m (SealedConduitT a b m (), r)
@@ -688,7 +701,7 @@ def (
 
 
 def (
-    source: SealedConduitT[T.Any, T.Any, T.Any]
+    source: SealedConduitT[T.Any, T.Any, T.Any],
 ) =$$+- (sink: ConduitT[T.Any, T.Any, T.Any]) -> ConduitT[T.Any, T.Any, T.Any] =
     """
     (=$$+-) :: Monad m => SealedConduitT i o m () -> ConduitT o Void m r -> ConduitT i Void m r
@@ -709,7 +722,11 @@ def unconsEitherM(source: SealedConduitT[T.Any, T.Any, T.Any]) -> T.Any =
     unconsEitherM :: Monad m => SealedConduitT () o m r -> m (Either r (o, SealedConduitT () o m r))
     -- unconsM, with the source's result if it has ended
     """
-    runConduit(_next_output(source.conduit).__fmap__(fmap$(def ((x, rest)) => (x, SealedConduitT(rest)))))
+    runConduit(
+        _next_output(source.conduit).__fmap__(
+            fmap$(def ((x, rest)) => (x, SealedConduitT(rest)))
+        )
+    )
 
 
 def _next_output(source: _C) -> ConduitT[T.Any, T.Any, Either[T.Any, (T.Any; _C)]] =
@@ -780,7 +797,10 @@ def mapInputM[O, R](
     """
     mapInputM :: Monad m => (i1 -> m i2) -> (i2 -> m (Maybe i1)) -> ConduitT i2 o m r -> ConduitT i1 o m r
     """
-    _Under(p, _Feed(await_ `bind` changed, x => _Action(back(x)) `bind` _maybe_do$(_Leftover))) where:
+    _Under(
+        p,
+        _Feed(await_ `bind` changed, x => _Action(back(x)) `bind` _maybe_do$(_Leftover)),
+    ) where:
         case def changed:
             type(x: Maybe[T.Any]) -> _C
             case(Just(x)) = _Action(func(x)).__fmap__(Just)
@@ -1042,12 +1062,16 @@ def _pass_through(
 
     case def go_on:
         type(stepped: Stepped[T.Any, T.Any, T.Any]) -> _C
-        case(Finished(result)) = send `bind` (_ => _Action(final(result)) `bind` const(_forward))
+        case(Finished(result)) = send `bind` (
+            _ => _Action(final(result)) `bind` const(_forward)
+        )
         case(PutBack(x, rest)) = _pass_through(final, unsent, (x, unused), rest)
         case(Awaited(resume) if unused) = _pass_through(
             final, unsent, unused[1], resume(Just(unused[0]))
         )
-        case(Awaited(resume)) = send `bind` (_ => _await_with(x => _pass_through(final, x, (), resume(x))))
+        case(Awaited(resume)) = send `bind` (
+            _ => _await_with(x => _pass_through(final, x, (), resume(x)))
+        )
         case(Yielded(_, _)):
             raise TypeError("passthroughSink: the sink yields")
 

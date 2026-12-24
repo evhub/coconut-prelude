@@ -137,7 +137,11 @@ def somewhere(func: T.Any -> Maybe, x: T.Any) -> Maybe =
 
 def _somewhere(func: T.Any -> Maybe, x: T.Any) -> (bool; T.Any) =
     """Whether func succeeded anywhere in x, and the result."""
-    (True, result.x) if (result := func(x)) `isinstance` Just else (any(changes), _refill(x, results)) where:
+    (
+        (True, result.x)
+        if (result := func(x)) `isinstance` Just
+        else (any(changes), _refill(x, results))
+    ) where:
         changes_and_results = [_somewhere(func, child) for child in _children(x)]
         changes = [changed for changed, _ in changes_and_results]
         results = [y for _, y in changes_and_results]

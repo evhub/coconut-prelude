@@ -242,7 +242,9 @@ def decodeBitmapWithMetadata(contents: bytes) -> Either[str, (Image[T.Any]; Meta
     )
 
 
-def decodeBitmapWithPaletteAndMetadata(contents: bytes) -> Either[str, (PalettedImage; Metadatas)] =
+def decodeBitmapWithPaletteAndMetadata(
+    contents: bytes,
+) -> Either[str, (PalettedImage; Metadatas)] =
     """
     decodeBitmapWithPaletteAndMetadata :: ByteString -> Either String (PalettedImage, Metadatas)
     """

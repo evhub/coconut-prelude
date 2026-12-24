@@ -135,7 +135,11 @@ def _arc_steps(angle: float, radius: float, tolerance: float) -> int =
 
 
 def strokeCurves(
-    width: float, join: Join, caps: (Cap; Cap), curves: Curve$[], tolerance: float = _TOLERANCE
+    width: float,
+    join: Join,
+    caps: (Cap; Cap),
+    curves: Curve$[],
+    tolerance: float = _TOLERANCE,
 ) -> T.List[Curve] =
     """The lines around what a pen of some width draws, along each run of curves."""
     [
@@ -153,7 +157,12 @@ def strokeCurves(
 
 
 def _outline(
-    radius: float, join: Join, caps: (Cap; Cap), groups: T.List[Samples], is_closed: bool, tolerance: float
+    radius: float,
+    join: Join,
+    caps: (Cap; Cap),
+    groups: T.List[Samples],
+    is_closed: bool,
+    tolerance: float,
 ) -> T.List[Curve]:
     """What's around curves that are joined: two loops if they are one themselves, and otherwise one, that goes there and back."""
     there = [group for group in groups if group]
@@ -203,7 +212,14 @@ def _side(
 
 case def _corner:
     """What's between the ends of two lines beside a place where the direction changes."""
-    type(join: Join, radius: float, tolerance: float, place: complex, before: complex, after: complex) -> T.List[
+    type(
+        join: Join,
+        radius: float,
+        tolerance: float,
+        place: complex,
+        before: complex,
+        after: complex,
+    ) -> T.List[
         complex
     ]
     case(_, _, _, _, before, after if (before.conjugate() * after).real > 0.9999) = []
@@ -342,7 +358,12 @@ def _between(
 # For shapes:
 
 
-def strokize(width: StrokeWidth, join: Join, caps: (Cap; Cap), shape: Shape) -> T.List[Primitive] =
+def strokize(
+    width: StrokeWidth,
+    join: Join,
+    caps: (Cap; Cap),
+    shape: Shape,
+) -> T.List[Primitive] =
     """
     strokize :: Geometry geom => StrokeWidth -> Join -> (Cap, Cap) -> geom -> [Primitive]
     -- what's around the shape that a pen of some width draws, to be filled
@@ -351,7 +372,12 @@ def strokize(width: StrokeWidth, join: Join, caps: (Cap; Cap), shape: Shape) -> 
 
 
 def dashedStrokize(
-    offset: float, pattern: DashPattern, width: StrokeWidth, join: Join, caps: (Cap; Cap), shape: Shape
+    offset: float,
+    pattern: DashPattern,
+    width: StrokeWidth,
+    join: Join,
+    caps: (Cap; Cap),
+    shape: Shape,
 ) -> T.List[T.List[Primitive]] =
     """
     dashedStrokize

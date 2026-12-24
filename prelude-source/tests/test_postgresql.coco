@@ -848,7 +848,10 @@ data Color(name: str):
     def __toPGField__(self) -> T.Any = toField(self.name.lower())
 
     @staticmethod
-    def __fromPGField__(f: T.Any, value: Maybe[bytes]) -> T.Any = fromField(str)(f, value) >>>= (text => (
+    def __fromPGField__(
+        f: T.Any,
+        value: Maybe[bytes],
+    ) -> T.Any = fromField(str)(f, value) >>>= (text => (
         returnError(ConversionFailed, f, "not a color", Color) if text == "loud"
         else fromField(str)(f, value) |> fmap$(Color)
     ))

@@ -49,8 +49,13 @@ case def itraverse:
         traverse(key => func(key, t[key]), keys) |> fmap$(
             vals => rebuild(t, zip(keys, vals))
         )
-    case(func, t if t `defines` "__traverse__") = traverse((def ((i, x)) => func(i, x)), _numbered(t))
-    case(func, t) = traverse((def ((i, x)) => func(i, x)), list(enumerate(toList(t)))) |> fmap$(rebuild$(t))
+    case(func, t if t `defines` "__traverse__") = traverse(
+        (def ((i, x)) => func(i, x)), _numbered(t)
+    )
+    case(func, t) = (
+        traverse((def ((i, x)) => func(i, x)), list(enumerate(toList(t))))
+        |> fmap$(rebuild$(t))
+    )
 
 
 def ifor(t: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any =
@@ -64,7 +69,11 @@ imapM = itraverse
 iforM = ifor
 
 
-def imapAccumL(func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any), init: T.Any, t: T.Any) -> (T.Any; T.Any) =
+def imapAccumL(
+    func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any),
+    init: T.Any,
+    t: T.Any,
+) -> (T.Any; T.Any) =
     """
     imapAccumL :: TraversableWithIndex i t => (i -> s -> a -> (s, b)) -> s -> t a -> (s, t b)
     """
@@ -74,7 +83,11 @@ def imapAccumL(func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any), init: T.Any, t: T.
         )
 
 
-def imapAccumR(func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any), init: T.Any, t: T.Any) -> (T.Any; T.Any) =
+def imapAccumR(
+    func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any),
+    init: T.Any,
+    t: T.Any,
+) -> (T.Any; T.Any) =
     """
     imapAccumR :: TraversableWithIndex i t => (i -> s -> a -> (s, b)) -> s -> t a -> (s, t b)
     """
@@ -108,7 +121,10 @@ class _IdentityWithIndex:
 @instance(Array)
 class _ArrayWithIndex:
     def __itraverse__(self: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any =
-        traverse((def ((i, x)) => func(i, x) |> fmap$(y => (i, y))), assocs(self)) |> fmap$(array$(self.arrBounds))
+        (
+            traverse((def ((i, x)) => func(i, x) |> fmap$(y => (i, y))), assocs(self))
+            |> fmap$(array$(self.arrBounds))
+        )
 
 
 def _tree_from(

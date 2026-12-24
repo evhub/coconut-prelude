@@ -15,7 +15,10 @@ def _check(tree: T.Any, expected: T.Dict[int, T.Any]) -> None:
     assert tree == inttree.fromDict(expected)
 
 
-def _step(state: (T.Any; T.Dict[int, int]), op: (int; int)) -> (T.Any; T.Dict[int, int]) =
+def _step(
+    state: (T.Any; T.Dict[int, int]),
+    op: (int; int),
+) -> (T.Any; T.Dict[int, int]) =
     tree, expected = state
     key, n = op
     after = (

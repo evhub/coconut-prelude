@@ -48,7 +48,11 @@ def _multiples[A](norm: A -> T.Any, xs: A$[], p: A) -> A$[] =
 
 
 def _distinct[A](xs: A$[]) -> A$[] =
-    xs |> _groupby |> map$(def ((x, _)) => x)
+    (
+        xs
+        |> _groupby
+        |> map$(def ((x, _)) => x)
+    )
 
 
 def smoothOver_[A](norm: A -> T.Any, basis: SmoothBasis[A]) -> A$[] =

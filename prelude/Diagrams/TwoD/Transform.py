@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x94adc491
+# __coconut_hash__ = 0xdccb8f9e
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Transform.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -55,7 +55,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -112,7 +112,7 @@ from prelude.Linear.V2 import V2  #26 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #29 (line in Coconut source)
 
-@_coconut_tco  #29 (line in Coconut source)
+@_coconut_tco  #33 (line in Coconut source)
 def rotateBy(turns: float, x: _coconut_typevar_A_0) -> _coconut_typevar_A_0:  #29 (line in Coconut source)
     """
     rotateBy :: Transformable t => n -> t -> t
@@ -158,7 +158,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotationAround)  #50 (line in C
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #57 (line in Coconut source)
 
-@_coconut_tco  #57 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
 def rotateAround(p: Point, a: Angle, x: _coconut_typevar_A_1) -> _coconut_typevar_A_1:  #57 (line in Coconut source)
     """
     rotateAround :: Transformable t => P2 n -> Angle n -> t -> t
@@ -183,7 +183,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotationTo)  #64 (line in Cocon
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #72 (line in Coconut source)
 
-@_coconut_tco  #72 (line in Coconut source)
+@_coconut_tco  #75 (line in Coconut source)
 def rotateTo(d: Direction, x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #72 (line in Coconut source)
     """
     rotateTo :: Transformable t => Direction V2 n -> t -> t
@@ -216,7 +216,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(scalingX)  #85 (line in Coconut
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #92 (line in Coconut source)
 
-@_coconut_tco  #92 (line in Coconut source)
+@_coconut_tco  #95 (line in Coconut source)
 def scaleX(s: float, x: _coconut_typevar_A_3) -> _coconut_typevar_A_3:  #92 (line in Coconut source)
     """
     scaleX :: Transformable t => n -> t -> t
@@ -240,7 +240,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(scalingY)  #99 (line in Coconut
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #106 (line in Coconut source)
 
-@_coconut_tco  #106 (line in Coconut source)
+@_coconut_tco  #109 (line in Coconut source)
 def scaleY(s: float, x: _coconut_typevar_A_4) -> _coconut_typevar_A_4:  #106 (line in Coconut source)
     """
     scaleY :: Transformable t => n -> t -> t
@@ -253,7 +253,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleY)  #106 (line in Coconut 
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #113 (line in Coconut source)
 
-@_coconut_tco  #113 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
 def scaleToX(width: float, x: _coconut_typevar_A_5) -> _coconut_typevar_A_5:  #113 (line in Coconut source)
     """
     scaleToX :: (Enveloped t, Transformable t) => n -> t -> t
@@ -267,7 +267,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleToX)  #113 (line in Coconu
 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #121 (line in Coconut source)
 
-@_coconut_tco  #121 (line in Coconut source)
+@_coconut_tco  #124 (line in Coconut source)
 def scaleToY(height: float, x: _coconut_typevar_A_6) -> _coconut_typevar_A_6:  #121 (line in Coconut source)
     """
     scaleToY :: (Enveloped t, Transformable t) => n -> t -> t
@@ -280,7 +280,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleToY)  #121 (line in Coconu
 
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #128 (line in Coconut source)
 
-@_coconut_tco  #128 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
 def scaleUToX(width: float, x: _coconut_typevar_A_7) -> _coconut_typevar_A_7:  #128 (line in Coconut source)
     """
     scaleUToX :: (Enveloped t, Transformable t) => n -> t -> t
@@ -294,7 +294,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleUToX)  #128 (line in Cocon
 
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #136 (line in Coconut source)
 
-@_coconut_tco  #136 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
 def scaleUToY(height: float, x: _coconut_typevar_A_8) -> _coconut_typevar_A_8:  #136 (line in Coconut source)
     """
     scaleUToY :: (Enveloped t, Transformable t) => n -> t -> t
@@ -318,7 +318,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(translationX)  #143 (line in Co
 
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #150 (line in Coconut source)
 
-@_coconut_tco  #150 (line in Coconut source)
+@_coconut_tco  #153 (line in Coconut source)
 def translateX(d: float, x: _coconut_typevar_A_9) -> _coconut_typevar_A_9:  #150 (line in Coconut source)
     """
     translateX :: Transformable t => n -> t -> t
@@ -342,7 +342,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(translationY)  #157 (line in Co
 
 _coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #164 (line in Coconut source)
 
-@_coconut_tco  #164 (line in Coconut source)
+@_coconut_tco  #167 (line in Coconut source)
 def translateY(d: float, x: _coconut_typevar_A_10) -> _coconut_typevar_A_10:  #164 (line in Coconut source)
     """
     translateY :: Transformable t => n -> t -> t
@@ -367,7 +367,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(scalingRotationTo)  #171 (line 
 
 _coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #179 (line in Coconut source)
 
-@_coconut_tco  #179 (line in Coconut source)
+@_coconut_tco  #182 (line in Coconut source)
 def scaleRotateTo(v: Vector, x: _coconut_typevar_A_11) -> _coconut_typevar_A_11:  #179 (line in Coconut source)
     """
     scaleRotateTo :: Transformable t => V2 n -> t -> t
@@ -393,7 +393,7 @@ reflectionXY = Transformation(0, 1, 1, 0, 0, 0)  #196 (line in Coconut source)
 
 _coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #199 (line in Coconut source)
 
-@_coconut_tco  #199 (line in Coconut source)
+@_coconut_tco  #202 (line in Coconut source)
 def reflectX(x: _coconut_typevar_A_12) -> _coconut_typevar_A_12:  #199 (line in Coconut source)
     """
     reflectX :: Transformable t => t -> t
@@ -406,7 +406,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(reflectX)  #199 (line in Coconu
 
 _coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #206 (line in Coconut source)
 
-@_coconut_tco  #206 (line in Coconut source)
+@_coconut_tco  #209 (line in Coconut source)
 def reflectY(x: _coconut_typevar_A_13) -> _coconut_typevar_A_13:  #206 (line in Coconut source)
     """
     reflectY :: Transformable t => t -> t
@@ -419,7 +419,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(reflectY)  #206 (line in Coconu
 
 _coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #213 (line in Coconut source)
 
-@_coconut_tco  #213 (line in Coconut source)
+@_coconut_tco  #216 (line in Coconut source)
 def reflectXY(x: _coconut_typevar_A_14) -> _coconut_typevar_A_14:  #213 (line in Coconut source)
     """
     reflectXY :: Transformable t => t -> t
@@ -445,7 +445,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(reflectionAbout)  #220 (line in
 
 _coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #229 (line in Coconut source)
 
-@_coconut_tco  #229 (line in Coconut source)
+@_coconut_tco  #232 (line in Coconut source)
 def reflectAbout(p: Point, d: Direction, x: _coconut_typevar_A_15) -> _coconut_typevar_A_15:  #229 (line in Coconut source)
     """
     reflectAbout :: Transformable t => P2 n -> Direction V2 n -> t -> t
@@ -470,7 +470,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(shearingX)  #236 (line in Cocon
 
 _coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #244 (line in Coconut source)
 
-@_coconut_tco  #244 (line in Coconut source)
+@_coconut_tco  #247 (line in Coconut source)
 def shearX(d: float, x: _coconut_typevar_A_16) -> _coconut_typevar_A_16:  #244 (line in Coconut source)
     """
     shearX :: Transformable t => n -> t -> t
@@ -494,7 +494,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(shearingY)  #251 (line in Cocon
 
 _coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #258 (line in Coconut source)
 
-@_coconut_tco  #258 (line in Coconut source)
+@_coconut_tco  #261 (line in Coconut source)
 def shearY(d: float, x: _coconut_typevar_A_17) -> _coconut_typevar_A_17:  #258 (line in Coconut source)
     """
     shearY :: Transformable t => n -> t -> t

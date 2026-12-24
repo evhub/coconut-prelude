@@ -36,7 +36,12 @@ def hashOf(key: T.Any) -> int = hash(key) % 2**64
 def _child(hashed: int, depth: int) -> int = hashed >> depth * _bits & 2**_bits - 1
 
 
-def _find(root: TVar[T.Any], hashed: int, log: T.Any, depth: int = 0) -> (TVar[T.Any]; T.Any; int):
+def _find(
+    root: TVar[T.Any],
+    hashed: int,
+    log: T.Any,
+    depth: int = 0,
+) -> (TVar[T.Any]; T.Any; int):
     """The node that something with a hash would be at, or the branch that has none for it, and how deep that is."""
     node = _read(root, log)
     match node:

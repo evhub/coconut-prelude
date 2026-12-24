@@ -65,10 +65,26 @@ case def _made:
     ) -> TypeInfo
     case(conn, oid, "A", delim, name, elem, _) =
         Array(oid, "A", delim, name, _type_info(conn, Oid(int(elem))))
-    case(conn, oid, "R", delim, name, _, _) = Range(oid, "R", delim, name, _type_info(conn, _number(_rows(
+    case(
+        conn,
+        oid,
+        "R",
+        delim,
+        name,
+        _,
+        _,
+    ) = Range(oid, "R", delim, name, _type_info(conn, _number(_rows(
         conn, f"SELECT rngsubtype FROM pg_range WHERE rngtypid = {oid.unwrap()}"
     ))))
-    case(conn, oid, "C", delim, name, _, relid) = Composite(oid, "C", delim, name, Oid(int(relid)), [
+    case(
+        conn,
+        oid,
+        "C",
+        delim,
+        name,
+        _,
+        relid,
+    ) = Composite(oid, "C", delim, name, Oid(int(relid)), [
         Attribute(attribute, _type_info(conn, Oid(int(tp)))) for attribute, tp in _rows(
             conn,
             f"SELECT attname, atttypid FROM pg_attribute WHERE attrelid = {relid}"

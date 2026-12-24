@@ -15,7 +15,11 @@ from prelude.Graphics.Rendering.Chart.Geometry import Point, Rect
 from prelude.Graphics.Rendering.Chart.Plot.Types import Plot, mapXY
 
 
-data PlotPoints[X, Y](title: str = "", values: (X; Y)[] = (), style: PointStyle = PointStyle()):
+data PlotPoints[X, Y](
+    title: str = "",
+    values: (X; Y)[] = (),
+    style: PointStyle = PointStyle(),
+):
     """
     data PlotPoints x y = PlotPoints {_plot_points_title, _plot_points_style, _plot_points_values}
     """

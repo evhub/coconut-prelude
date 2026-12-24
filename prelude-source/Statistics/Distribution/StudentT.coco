@@ -38,11 +38,17 @@ data StudentT(studentTndf: float) from ContDistr:
     def __complCumulative__(self, x: float) -> float = self.__cumulative__(-x)
 
     def __logDensity__(self, x: float) -> float =
-        -log1p(x * x / n) * 0.5 * (1 + n) - logBeta(0.5, 0.5 * n) - 0.5 * _math.log(n) where:
+        (
+            -log1p(x * x / n) * 0.5 * (1 + n)
+            - logBeta(0.5, 0.5 * n)
+            - 0.5 * _math.log(n)
+        ) where:
             n = self.studentTndf
 
     def __quantile__(self, p: float) -> float =
-        _math.copysign(_math.sqrt(n * (1 - x) / x) if x > 0 else _math.inf, p - 0.5) where:
+        _math.copysign(
+            _math.sqrt(n * (1 - x) / x) if x > 0 else _math.inf, p - 0.5
+        ) where:
             n = self.studentTndf
             x = invIncompleteBeta(0.5 * n, 0.5, 2 * min(p, 1 - p))
 
@@ -68,7 +74,11 @@ data StudentT(studentTndf: float) from ContDistr:
         )
 
     def __entropy__(self) -> float =
-        0.5 * (n + 1) * (digamma((1 + n) / 2) - digamma(n / 2)) + 0.5 * _math.log(n) + logBeta(n / 2, 0.5) where:
+        (
+            0.5 * (n + 1) * (digamma((1 + n) / 2) - digamma(n / 2))
+            + 0.5 * _math.log(n)
+            + logBeta(n / 2, 0.5)
+        ) where:
             n = self.studentTndf
 
     def __showsPrec__(self, d: int) -> ShowS = shown("studentT", *self)(d)

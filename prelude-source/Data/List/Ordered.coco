@@ -94,7 +94,13 @@ def _past(
 ) -> _Head = _head(rest) if is_past else head
 
 
-def _combine(moves: _Moves, keeps: (bool; bool), cmp: _Cmp, xs: T.Any$[], ys: T.Any$[]) -> T.Any$[]:
+def _combine(
+    moves: _Moves,
+    keeps: (bool; bool),
+    cmp: _Cmp,
+    xs: T.Any$[],
+    ys: T.Any$[],
+) -> T.Any$[]:
     """Combines two lists, keeping what's left of each when the other ends if keeps says so."""
     x_items, y_items = iter(xs), iter(ys)
 
@@ -289,7 +295,12 @@ def _entry(key: T.Any -> T.Any, i: int, it: T.Iterator[T.Any]) -> T.Tuple[_Entry
     tuple((key(x), i, x, it) for x in it$[:1])
 
 
-def _started(heap: H.Heap[_Entry], waiting: _Head, others: T.Iterator[_Entry], with_equals: bool) -> (H.Heap[_Entry]; _Head):
+def _started(
+    heap: H.Heap[_Entry],
+    waiting: _Head,
+    others: T.Iterator[_Entry],
+    with_equals: bool,
+) -> (H.Heap[_Entry]; _Head):
     """Adds the lists to the heap that could have the next item, given the first one that isn't in it."""
     match waiting:
         case (entry,) if (
@@ -302,7 +313,11 @@ def _started(heap: H.Heap[_Entry], waiting: _Head, others: T.Iterator[_Entry], w
             return (heap, waiting)
 
 
-def _popped(heap: H.Heap[_Entry], done: T.Tuple[_Entry, ...], with_equals: bool) -> (T.Tuple[_Entry, ...]; H.Heap[_Entry]) =
+def _popped(
+    heap: H.Heap[_Entry],
+    done: T.Tuple[_Entry, ...],
+    with_equals: bool,
+) -> (T.Tuple[_Entry, ...]; H.Heap[_Entry]) =
     """Takes out the entry with the first item, and any whose items are equal to it."""
     (
         (done, heap)

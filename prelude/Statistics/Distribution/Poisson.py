@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5ccf656a
+# __coconut_hash__ = 0x3243e9d4
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../prelude-source/Statistics/Distribution/Poisson.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -140,97 +140,98 @@ class PoissonDistribution(_coconut.typing.NamedTuple("PoissonDistribution", [("p
     @_coconut_tco  #29 (line in Coconut source)
     def __probability__(self, n: int) -> float:  #29 (line in Coconut source)
 # (Loader's algorithm)
-        _coconut_where_rate_0 = self.poissonLambda  #37 (line in Coconut source)
+        _coconut_where_rate_0 = self.poissonLambda  #39 (line in Coconut source)
 
         if n < 0:  #32 (line in Coconut source)
             return 0.0  #32 (line in Coconut source)
         if n == 0:  #33 (line in Coconut source)
             return _coconut_tail_call_of(_math.exp)(-_coconut_where_rate_0)  #33 (line in Coconut source)
-        return 0.0 if _coconut_where_rate_0 == 0 else _math.exp(-stirlingError(n) - bd0(n, _coconut_where_rate_0)) / _math.sqrt(2 * _math.pi * n)  #35 (line in Coconut source)
+        return 0.0 if _coconut_where_rate_0 == 0 else _math.exp(-stirlingError(n) - bd0(n, _coconut_where_rate_0)) / _math.sqrt(  #35 (line in Coconut source)
+                2 * _math.pi * n)  #36 (line in Coconut source)
 
 
-    def __logProbability__(self, n: int) -> float:  #39 (line in Coconut source)
-        _coconut_where_rate_1 = self.poissonLambda  #45 (line in Coconut source)
+    def __logProbability__(self, n: int) -> float:  #41 (line in Coconut source)
+        _coconut_where_rate_1 = self.poissonLambda  #47 (line in Coconut source)
 
-        return (  #40 (line in Coconut source)
-            -_math.inf if n < 0 or _coconut_where_rate_1 == 0 and n > 0  #41 (line in Coconut source)
-            else -_coconut_where_rate_1 if n == 0  #42 (line in Coconut source)
-            else _math.log(_coconut_where_rate_1) * n - logFactorial(n) - _coconut_where_rate_1)  #43 (line in Coconut source)
-
-
-    @_coconut_tco  #47 (line in Coconut source)
-    def __cumulative__(self, x: float) -> float:  #47 (line in Coconut source)
-        if x < 0:  #50 (line in Coconut source)
-            return 0.0  #50 (line in Coconut source)
-        if x == _math.inf:  #52 (line in Coconut source)
-            return 1.0  #52 (line in Coconut source)
-        return _coconut_tail_call_of(complIncompleteGamma)(_math.floor(x) + 1, self.poissonLambda)  #53 (line in Coconut source)
+        return (  #42 (line in Coconut source)
+            -_math.inf if n < 0 or _coconut_where_rate_1 == 0 and n > 0  #43 (line in Coconut source)
+            else -_coconut_where_rate_1 if n == 0  #44 (line in Coconut source)
+            else _math.log(_coconut_where_rate_1) * n - logFactorial(n) - _coconut_where_rate_1)  #45 (line in Coconut source)
 
 
-    @_coconut_tco  #56 (line in Coconut source)
-    def __complCumulative__(self, x: float) -> float:  #56 (line in Coconut source)
-        if x < 0:  #59 (line in Coconut source)
-            return 1.0  #59 (line in Coconut source)
-        if x == _math.inf:  #61 (line in Coconut source)
-            return 0.0  #61 (line in Coconut source)
-        return _coconut_tail_call_of(incompleteGamma)(_math.floor(x) + 1, self.poissonLambda)  #62 (line in Coconut source)
+    @_coconut_tco  #49 (line in Coconut source)
+    def __cumulative__(self, x: float) -> float:  #49 (line in Coconut source)
+        if x < 0:  #52 (line in Coconut source)
+            return 0.0  #52 (line in Coconut source)
+        if x == _math.inf:  #54 (line in Coconut source)
+            return 1.0  #54 (line in Coconut source)
+        return _coconut_tail_call_of(complIncompleteGamma)(_math.floor(x) + 1, self.poissonLambda)  #55 (line in Coconut source)
 
 
-    @_coconut_tco  #65 (line in Coconut source)
-    def __genDiscreteVar__(self, gen: T.Any) -> T.Any:  #65 (line in Coconut source)
-        return _coconut_tail_call_of(_poisson)(self.poissonLambda, gen)  #65 (line in Coconut source)
+    @_coconut_tco  #58 (line in Coconut source)
+    def __complCumulative__(self, x: float) -> float:  #58 (line in Coconut source)
+        if x < 0:  #61 (line in Coconut source)
+            return 1.0  #61 (line in Coconut source)
+        if x == _math.inf:  #63 (line in Coconut source)
+            return 0.0  #63 (line in Coconut source)
+        return _coconut_tail_call_of(incompleteGamma)(_math.floor(x) + 1, self.poissonLambda)  #64 (line in Coconut source)
 
 
-    def __mean__(self) -> float:  #67 (line in Coconut source)
-        return self.poissonLambda  #67 (line in Coconut source)
+    @_coconut_tco  #67 (line in Coconut source)
+    def __genDiscreteVar__(self, gen: T.Any) -> T.Any:  #67 (line in Coconut source)
+        return _coconut_tail_call_of(_poisson)(self.poissonLambda, gen)  #67 (line in Coconut source)
 
 
-    def __variance__(self) -> float:  #69 (line in Coconut source)
+    def __mean__(self) -> float:  #69 (line in Coconut source)
         return self.poissonLambda  #69 (line in Coconut source)
 
 
-    @_coconut_tco  #71 (line in Coconut source)
-    def __entropy__(self) -> float:  #71 (line in Coconut source)
-        return _coconut_tail_call_of(summedEntropy)(self, 0, _math.inf)  #71 (line in Coconut source)
+    def __variance__(self) -> float:  #71 (line in Coconut source)
+        return self.poissonLambda  #71 (line in Coconut source)
 
 
     @_coconut_tco  #73 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #73 (line in Coconut source)
-        return _coconut_tail_call_of(shown("poisson", *self))(d)  #73 (line in Coconut source)
+    def __entropy__(self) -> float:  #73 (line in Coconut source)
+        return _coconut_tail_call_of(summedEntropy)(self, 0, _math.inf)  #73 (line in Coconut source)
+
+
+    @_coconut_tco  #75 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #75 (line in Coconut source)
+        return _coconut_tail_call_of(shown("poisson", *self))(d)  #75 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('poissonLambda',))  #73 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('poissonLambda',))  #75 (line in Coconut source)
 
-@_coconut_tco  #76 (line in Coconut source)
-def poisson(rate: float) -> PoissonDistribution:  #76 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def poisson(rate: float) -> PoissonDistribution:  #78 (line in Coconut source)
     """
     poisson :: Double -> PoissonDistribution
     -- how many times it happens on average
-    """  #80 (line in Coconut source)
-    return _coconut_tail_call_of(required)(f"poisson: lambda must be non-negative. Got {rate}", poissonE(rate))  #81 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    return _coconut_tail_call_of(required)(f"poisson: lambda must be non-negative. Got {rate}", poissonE(rate))  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(poisson)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(poisson)  #78 (line in Coconut source)
 
 
-@_coconut_tco  #84 (line in Coconut source)
-def poissonE(rate: float) -> Maybe[PoissonDistribution]:  #84 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
+def poissonE(rate: float) -> Maybe[PoissonDistribution]:  #86 (line in Coconut source)
     """
     poissonE :: Double -> Maybe PoissonDistribution
-    """  #87 (line in Coconut source)
-    if rate >= 0:  #88 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(PoissonDistribution(float(rate)))  #88 (line in Coconut source)
-    return nothing  #88 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    if rate >= 0:  #90 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(PoissonDistribution(float(rate)))  #90 (line in Coconut source)
+    return nothing  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(poissonE)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(poissonE)  #86 (line in Coconut source)
 
 
-readable_function(poisson, 1)  #91 (line in Coconut source)
+readable_function(poisson, 1)  #93 (line in Coconut source)
 
 
-__all__ = [  #94 (line in Coconut source)
-    "PoissonDistribution",  #95 (line in Coconut source)
-    "poisson",  #96 (line in Coconut source)
-    "poissonE"]  #97 (line in Coconut source)
+__all__ = [  #96 (line in Coconut source)
+    "PoissonDistribution",  #97 (line in Coconut source)
+    "poisson",  #98 (line in Coconut source)
+    "poissonE"]  #99 (line in Coconut source)

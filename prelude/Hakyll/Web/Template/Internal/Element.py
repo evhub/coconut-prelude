@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x47b052bd
+# __coconut_hash__ = 0x2b1435c8
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../../../../prelude-source/Hakyll/Web/Template/Internal/Element.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -53,7 +53,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -161,7 +161,7 @@ class _coconut_union_TemplateExpr(_coconut.union_base):  #31 (line in Coconut so
             raise _coconut.NotImplementedError  #40 (line in Coconut source)
     else:  #40 (line in Coconut source)
         @_coconut_tco  #40 (line in Coconut source)
-        @_coconut_match_params('1 self', {"return": 'str'}, classdict=_coconut.locals())  #41 (line in Coconut source)
+        @_coconut_match_params('1 self', {"return": 'str'}, classdict=_coconut.locals())  #40 (line in Coconut source)
         def __show__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #40 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #40 (line in Coconut source)
@@ -216,7 +216,7 @@ class _coconut_union_TemplateExpr(_coconut.union_base):  #31 (line in Coconut so
 
 
             if _coconut_match_check_0 is False:  #40 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def __show__:', _coconut_match_args, _coconut_match_kwargs)  #40 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def __show__', _coconut_match_args, _coconut_match_kwargs)  #40 (line in Coconut source)
 
 
 
@@ -592,244 +592,248 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #108 (
 
 
 @do  #113 (line in Coconut source)
-async def _between(start: str, end: str, inner: _coconut.typing.Callable[[], Parsec[T.Any]]) -> Parsec[(_coconut.typing.Tuple[bool, T.Any, bool])]:  #114 (line in Coconut source)
-    """Something in $s, and whether the spaces before and after those are to be trimmed."""  #115 (line in Coconut source)
-    before = await _trim_open  #116 (line in Coconut source)
-    await string(start)  #117 (line in Coconut source)
-    x = await inner()  #118 (line in Coconut source)
-    await string(end)  #119 (line in Coconut source)
-    after = await _trim_close  #120 (line in Coconut source)
-    return pure((before, x, after))  #121 (line in Coconut source)
+async def _between(  #114 (line in Coconut source)
+    start: str,  #115 (line in Coconut source)
+    end: str,  #116 (line in Coconut source)
+    inner: _coconut.typing.Callable[[], Parsec[T.Any]]  #117 (line in Coconut source)
+    ) -> Parsec[(_coconut.typing.Tuple[bool, T.Any, bool])]:  #118 (line in Coconut source)
+    """Something in $s, and whether the spaces before and after those are to be trimmed."""  #119 (line in Coconut source)
+    before = await _trim_open  #120 (line in Coconut source)
+    await string(start)  #121 (line in Coconut source)
+    x = await inner()  #122 (line in Coconut source)
+    await string(end)  #123 (line in Coconut source)
+    after = await _trim_close  #124 (line in Coconut source)
+    return pure((before, x, after))  #125 (line in Coconut source)
 
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_between)  #113 (line in Coconut source)
 
 
-_nothing: _coconut.typing.Callable[[], Parsec[T.Any]] = lambda: T.cast(T.Any, pure(()))  #124 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #124 (line in Coconut source)
+_nothing: _coconut.typing.Callable[[], Parsec[T.Any]] = lambda: T.cast(T.Any, pure(()))  #128 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #128 (line in Coconut source)
 
 
-@do  #127 (line in Coconut source)
-async def _expr_element() -> Parsec[_Elements]:  #128 (line in Coconut source)
-    before, found, after = await _between("", "", lambda: _expr)  #129 (line in Coconut source)
-    return pure([*_left(before), Expr(found), *_right(after)])  #130 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_expr_element)  #127 (line in Coconut source)
-
-
-@do  #133 (line in Coconut source)
-async def _partial_element() -> Parsec[_Elements]:  #134 (line in Coconut source)
-    before, found, after = await _between("partial(", ")", lambda: _expr)  #135 (line in Coconut source)
-    return pure([*_left(before), Partial(found), *_right(after)])  #136 (line in Coconut source)
+@do  #131 (line in Coconut source)
+async def _expr_element() -> Parsec[_Elements]:  #132 (line in Coconut source)
+    before, found, after = await _between("", "", lambda: _expr)  #133 (line in Coconut source)
+    return pure([*_left(before), Expr(found), *_right(after)])  #134 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_partial_element)  #133 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_expr_element)  #131 (line in Coconut source)
 
 
-@do  #139 (line in Coconut source)
-async def _clause(name: str) -> Parsec[(_coconut.typing.Tuple[bool, _Elements, bool])]:  #140 (line in Coconut source)
-    before, _, after = await _between(name, "", _nothing)  #141 (line in Coconut source)
-    elements = await templateElems  #142 (line in Coconut source)
-    return pure((before, elements, after))  #143 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_clause)  #139 (line in Coconut source)
-
-
-@do  #146 (line in Coconut source)
-async def _block(  #147 (line in Coconut source)
-    start: str,  #148 (line in Coconut source)
-    middle: str,  #149 (line in Coconut source)
-    end: str,  #150 (line in Coconut source)
-    make: _coconut.typing.Callable[[TemplateExpr, _coconut.typing.Sequence[TemplateElement], Maybe[_coconut.typing.Sequence[TemplateElement]]], TemplateElement]  #151 (line in Coconut source)
-    ) -> Parsec[_Elements]:  #152 (line in Coconut source)
-    """An if or a for, which might have an else or a sep."""  #153 (line in Coconut source)
-    before, head, after = await _between(start + "(", ")", lambda: _expr)  #154 (line in Coconut source)
-    first = await templateElems  #155 (line in Coconut source)
-    other = await optionMaybe(try_(_clause(middle)))  #156 (line in Coconut source)
-    before_end, _, after_end = await _between(end, "", _nothing)  #157 (line in Coconut source)
-    body, rest = _branches(first, other, before_end)  #158 (line in Coconut source)
-    return pure(  #159 (line in Coconut source)
-        [*_left(before), make(head, [*_right(after), *body], rest), *_right(after_end)])  #160 (line in Coconut source)
+@do  #137 (line in Coconut source)
+async def _partial_element() -> Parsec[_Elements]:  #138 (line in Coconut source)
+    before, found, after = await _between("partial(", ")", lambda: _expr)  #139 (line in Coconut source)
+    return pure([*_left(before), Partial(found), *_right(after)])  #140 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_block)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_partial_element)  #137 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #164 (line in Coconut source)
-    def _branches(first: _Elements, other: Maybe[(_coconut.typing.Tuple[bool, _Elements, bool])], trims: bool) -> (_coconut.typing.Tuple[_Elements, Maybe[_coconut.typing.Sequence[TemplateElement]]]):  #164 (line in Coconut source)
-        """What's in both parts of a block, and at their ends."""  #164 (line in Coconut source)
-
-        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #164 (line in Coconut source)
-            if _coconut.isinstance(other, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #164 (line in Coconut source)
-                pass  #164 (line in Coconut source)
-            elif _coconut.isinstance(other, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #164 (line in Coconut source)
-                _coconut.match_unhandled(other)  #164 (line in Coconut source)
-                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Just)(other)[0]  #164 (line in Coconut source)
-                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 3:  #164 (line in Coconut source)
-                    pass  #164 (line in Coconut source)
-                else:  #164 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #164 (line in Coconut source)
-            else:  #164 (line in Coconut source)
-                _coconut.match_must_be_total(other)  #164 (line in Coconut source)
-        _coconut_case_fields_0 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #169 (line in Coconut source)
-        _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #170 (line in Coconut source)
-        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #169 (line in Coconut source)
-        if _coconut.is_instance(other, _coconut_case_instance_0):  #169 (line in Coconut source)
-            return ([*first, *_left(trims)], Nothing())  #169 (line in Coconut source)
-        if _coconut.isinstance(other, Just) and _coconut.bool():  #170 (line in Coconut source)
-            _coconut_case_item_0 = _coconut.fields_of(Just)(other)[0]  #170 (line in Coconut source)
-            assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_0, (_coconut.str, _coconut.bytes))  #170 (line in Coconut source)
-            assert _coconut.len(_coconut_case_item_0) == 3  #170 (line in Coconut source)
-            before = _coconut_case_item_0[0]  # pyright: ignore[reportGeneralTypeIssues]  #170 (line in Coconut source)
-            second = _coconut_case_item_0[1]  # pyright: ignore[reportGeneralTypeIssues]  #170 (line in Coconut source)
-            after = _coconut_case_item_0[2]  # pyright: ignore[reportGeneralTypeIssues]  #170 (line in Coconut source)
-            return ([*first, *_left(before)], Just([*_right(after), *second, *_left(trims)]))  #171 (line in Coconut source)
-
-
-        raise _coconut.NotImplementedError  #164 (line in Coconut source)
-else:  #164 (line in Coconut source)
-    @_coconut_match_params('2 first, other, trims', {"first": '_Elements', "other": 'Maybe[(_coconut.typing.Tuple[bool, _Elements, bool])]', "trims": 'bool', "return": '(_coconut.typing.Tuple[_Elements, Maybe[_coconut.typing.Sequence[TemplateElement]]])'})  #164 (line in Coconut source)
-    def _branches(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #164 (line in Coconut source)
-        """What's in both parts of a block, and at their ends."""  #164 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #164 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #164 (line in Coconut source)
-
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #164 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #164 (line in Coconut source)
-        if not _coconut_match_check_1:  #169 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #169 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("first" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("trims" in _coconut_match_kwargs)):  #169 (line in Coconut source)
-                _coconut_match_set_name_first = _coconut_match_args[0]  #169 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[1]  #169 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("trims")  #169 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_8, Nothing):  #169 (line in Coconut source)
-                    _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_8, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #169 (line in Coconut source)
-                    _coconut_match_set_name_trims = _coconut_match_temp_9  #169 (line in Coconut source)
-                    if _coconut_match_temp_10 is not None:  #169 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #169 (line in Coconut source)
-                            _coconut_match_check_1 = True  #169 (line in Coconut source)
-            if _coconut_match_check_1:  #169 (line in Coconut source)
-                first = _coconut_match_set_name_first  #169 (line in Coconut source)
-                trims = _coconut_match_set_name_trims  #169 (line in Coconut source)
-
-                return ([*first, *_left(trims)], Nothing())  #169 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #170 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #170 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("first" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("trims" in _coconut_match_kwargs)):  #170 (line in Coconut source)
-                _coconut_match_set_name_first = _coconut_match_args[0]  #170 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_args[1]  #170 (line in Coconut source)
-                _coconut_match_temp_12 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("trims")  #170 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_11, Just):  #170 (line in Coconut source)
-                    _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_11, Just, 'Just', 1)  # type: _coconut_matched_fields  #170 (line in Coconut source)
-                    _coconut_match_set_name_trims = _coconut_match_temp_12  #170 (line in Coconut source)
-                    if _coconut_match_temp_13 is not None:  #170 (line in Coconut source)
-                        _coconut_match_temp_14 = _coconut_match_temp_13[0]  #170 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14, _coconut.list) or _coconut.isinstance(_coconut_match_temp_14, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_14) == 3):  #170 (line in Coconut source)
-                            _coconut_match_set_name_before = _coconut_match_temp_14[0]  #170 (line in Coconut source)
-                            _coconut_match_set_name_second = _coconut_match_temp_14[1]  #170 (line in Coconut source)
-                            _coconut_match_set_name_after = _coconut_match_temp_14[2]  #170 (line in Coconut source)
-                            if not _coconut_match_kwargs:  #170 (line in Coconut source)
-                                _coconut_match_check_1 = True  #170 (line in Coconut source)
-            if _coconut_match_check_1:  #170 (line in Coconut source)
-                first = _coconut_match_set_name_first  #170 (line in Coconut source)
-                before = _coconut_match_set_name_before  #170 (line in Coconut source)
-                second = _coconut_match_set_name_second  #170 (line in Coconut source)
-                after = _coconut_match_set_name_after  #170 (line in Coconut source)
-                trims = _coconut_match_set_name_trims  #170 (line in Coconut source)
-                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_14, _coconut.str_like_types)):  #170 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _branches:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #170 (line in Coconut source)
-
-                return ([*first, *_left(before)], Just([*_right(after), *second, *_left(trims)]))  #171 (line in Coconut source)
+@do  #143 (line in Coconut source)
+async def _clause(name: str) -> Parsec[(_coconut.typing.Tuple[bool, _Elements, bool])]:  #144 (line in Coconut source)
+    before, _, after = await _between(name, "", _nothing)  #145 (line in Coconut source)
+    elements = await templateElems  #146 (line in Coconut source)
+    return pure((before, elements, after))  #147 (line in Coconut source)
 
 
 
-        if _coconut_match_check_1 is False:  #164 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _branches:', _coconut_match_args, _coconut_match_kwargs)  #164 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_clause)  #143 (line in Coconut source)
+
+
+@do  #150 (line in Coconut source)
+async def _block(  #151 (line in Coconut source)
+    start: str,  #152 (line in Coconut source)
+    middle: str,  #153 (line in Coconut source)
+    end: str,  #154 (line in Coconut source)
+    make: _coconut.typing.Callable[[TemplateExpr, _coconut.typing.Sequence[TemplateElement], Maybe[_coconut.typing.Sequence[TemplateElement]]], TemplateElement]  #155 (line in Coconut source)
+    ) -> Parsec[_Elements]:  #156 (line in Coconut source)
+    """An if or a for, which might have an else or a sep."""  #157 (line in Coconut source)
+    before, head, after = await _between(start + "(", ")", lambda: _expr)  #158 (line in Coconut source)
+    first = await templateElems  #159 (line in Coconut source)
+    other = await optionMaybe(try_(_clause(middle)))  #160 (line in Coconut source)
+    before_end, _, after_end = await _between(end, "", _nothing)  #161 (line in Coconut source)
+    body, rest = _branches(first, other, before_end)  #162 (line in Coconut source)
+    return pure(  #163 (line in Coconut source)
+        [*_left(before), make(head, [*_right(after), *body], rest), *_right(after_end)])  #164 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_block)  #150 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #168 (line in Coconut source)
+    def _branches(first: _Elements, other: Maybe[(_coconut.typing.Tuple[bool, _Elements, bool])], trims: bool) -> (_coconut.typing.Tuple[_Elements, Maybe[_coconut.typing.Sequence[TemplateElement]]]):  #168 (line in Coconut source)
+        """What's in both parts of a block, and at their ends."""  #168 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #168 (line in Coconut source)
+            if _coconut.isinstance(other, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #168 (line in Coconut source)
+                pass  #168 (line in Coconut source)
+            elif _coconut.isinstance(other, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #168 (line in Coconut source)
+                _coconut.match_unhandled(other)  #168 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Just)(other)[0]  #168 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 3:  #168 (line in Coconut source)
+                    pass  #168 (line in Coconut source)
+                else:  #168 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #168 (line in Coconut source)
+            else:  #168 (line in Coconut source)
+                _coconut.match_must_be_total(other)  #168 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #175 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #176 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #175 (line in Coconut source)
+        if _coconut.is_instance(other, _coconut_case_instance_0):  #175 (line in Coconut source)
+            return ([*first, *_left(trims)], Nothing())  #175 (line in Coconut source)
+        if _coconut.isinstance(other, Just) and _coconut.bool():  #176 (line in Coconut source)
+            _coconut_case_item_0 = _coconut.fields_of(Just)(other)[0]  #176 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_0, (_coconut.str, _coconut.bytes))  #176 (line in Coconut source)
+            assert _coconut.len(_coconut_case_item_0) == 3  #176 (line in Coconut source)
+            before = _coconut_case_item_0[0]  # pyright: ignore[reportGeneralTypeIssues]  #176 (line in Coconut source)
+            second = _coconut_case_item_0[1]  # pyright: ignore[reportGeneralTypeIssues]  #176 (line in Coconut source)
+            after = _coconut_case_item_0[2]  # pyright: ignore[reportGeneralTypeIssues]  #176 (line in Coconut source)
+            return ([*first, *_left(before)], Just([*_right(after), *second, *_left(trims)]))  #177 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #168 (line in Coconut source)
+else:  #168 (line in Coconut source)
+    @_coconut_match_params('2 first, other, trims', {"first": '_Elements', "other": 'Maybe[(_coconut.typing.Tuple[bool, _Elements, bool])]', "trims": 'bool', "return": '(_coconut.typing.Tuple[_Elements, Maybe[_coconut.typing.Sequence[TemplateElement]]])'})  #168 (line in Coconut source)
+    def _branches(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #168 (line in Coconut source)
+        """What's in both parts of a block, and at their ends."""  #168 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #168 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #168 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #168 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #168 (line in Coconut source)
+        if not _coconut_match_check_1:  #175 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #175 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("first" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("trims" in _coconut_match_kwargs)):  #175 (line in Coconut source)
+                _coconut_match_set_name_first = _coconut_match_args[0]  #175 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[1]  #175 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("trims")  #175 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, Nothing):  #175 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_8, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #175 (line in Coconut source)
+                    _coconut_match_set_name_trims = _coconut_match_temp_9  #175 (line in Coconut source)
+                    if _coconut_match_temp_10 is not None:  #175 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #175 (line in Coconut source)
+                            _coconut_match_check_1 = True  #175 (line in Coconut source)
+            if _coconut_match_check_1:  #175 (line in Coconut source)
+                first = _coconut_match_set_name_first  #175 (line in Coconut source)
+                trims = _coconut_match_set_name_trims  #175 (line in Coconut source)
+
+                return ([*first, *_left(trims)], Nothing())  #175 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #176 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #176 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("first" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("trims" in _coconut_match_kwargs)):  #176 (line in Coconut source)
+                _coconut_match_set_name_first = _coconut_match_args[0]  #176 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[1]  #176 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("trims")  #176 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_11, Just):  #176 (line in Coconut source)
+                    _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_11, Just, 'Just', 1)  # type: _coconut_matched_fields  #176 (line in Coconut source)
+                    _coconut_match_set_name_trims = _coconut_match_temp_12  #176 (line in Coconut source)
+                    if _coconut_match_temp_13 is not None:  #176 (line in Coconut source)
+                        _coconut_match_temp_14 = _coconut_match_temp_13[0]  #176 (line in Coconut source)
+                        if ((_coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14, _coconut.list) or _coconut.isinstance(_coconut_match_temp_14, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_14) == 3):  #176 (line in Coconut source)
+                            _coconut_match_set_name_before = _coconut_match_temp_14[0]  #176 (line in Coconut source)
+                            _coconut_match_set_name_second = _coconut_match_temp_14[1]  #176 (line in Coconut source)
+                            _coconut_match_set_name_after = _coconut_match_temp_14[2]  #176 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #176 (line in Coconut source)
+                                _coconut_match_check_1 = True  #176 (line in Coconut source)
+            if _coconut_match_check_1:  #176 (line in Coconut source)
+                first = _coconut_match_set_name_first  #176 (line in Coconut source)
+                before = _coconut_match_set_name_before  #176 (line in Coconut source)
+                second = _coconut_match_set_name_second  #176 (line in Coconut source)
+                after = _coconut_match_set_name_after  #176 (line in Coconut source)
+                trims = _coconut_match_set_name_trims  #176 (line in Coconut source)
+                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_14, _coconut.str_like_types)):  #176 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _branches\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #176 (line in Coconut source)
+
+                return ([*first, *_left(before)], Just([*_right(after), *second, *_left(trims)]))  #177 (line in Coconut source)
+
+
+
+        if _coconut_match_check_1 is False:  #168 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _branches', _coconut_match_args, _coconut_match_kwargs)  #168 (line in Coconut source)
 
 
 
 
-@do  #175 (line in Coconut source)
-async def _call() -> Parsec[TemplateExpr]:  #176 (line in Coconut source)
-    key = await metadataKey  #177 (line in Coconut source)
-    await char("(")  #178 (line in Coconut source)
-    await spaces  #179 (line in Coconut source)
-    args = await sepBy(_expr, _comma)  #180 (line in Coconut source)
-    await spaces  #181 (line in Coconut source)
-    await char(")")  #182 (line in Coconut source)
-    return pure(Call(key, args))  #183 (line in Coconut source)
+@do  #181 (line in Coconut source)
+async def _call() -> Parsec[TemplateExpr]:  #182 (line in Coconut source)
+    key = await metadataKey  #183 (line in Coconut source)
+    await char("(")  #184 (line in Coconut source)
+    await spaces  #185 (line in Coconut source)
+    args = await sepBy(_expr, _comma)  #186 (line in Coconut source)
+    await spaces  #187 (line in Coconut source)
+    await char(")")  #188 (line in Coconut source)
+    return pure(Call(key, args))  #189 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_call)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_call)  #181 (line in Coconut source)
 
 
-@do  #186 (line in Coconut source)
-async def _comma_() -> Parsec[T.Any]:  #187 (line in Coconut source)
-    await spaces  #188 (line in Coconut source)
-    await char(",")  #189 (line in Coconut source)
-    return spaces  #190 (line in Coconut source)
-
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_comma_)  #186 (line in Coconut source)
-
-
-_comma: Parsec[T.Any] = try_(_comma_())  #193 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #193 (line in Coconut source)
-
-
-@do  #196 (line in Coconut source)
-async def _string_literal() -> Parsec[TemplateExpr]:  #197 (line in Coconut source)
-    await char('"')  #198 (line in Coconut source)
-    text = await many(noneOf('"').__bind__(lambda c: anyChar if c == "\\" else pure(c)))  #199 (line in Coconut source)
-    await char('"')  #200 (line in Coconut source)
-    return pure(StringLiteral("".join(text)))  #201 (line in Coconut source)
+@do  #192 (line in Coconut source)
+async def _comma_() -> Parsec[T.Any]:  #193 (line in Coconut source)
+    await spaces  #194 (line in Coconut source)
+    await char(",")  #195 (line in Coconut source)
+    return spaces  #196 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_string_literal)  #196 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_comma_)  #192 (line in Coconut source)
 
 
-_expr: Parsec[TemplateExpr] = choice([  #204 (line in Coconut source)
-    _string_literal(), try_(_call()), try_(metadataKey.__fmap__(Ident))])  #205 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #204 (line in Coconut source)
+_comma: Parsec[T.Any] = try_(_comma_())  #199 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #199 (line in Coconut source)
+
+
+@do  #202 (line in Coconut source)
+async def _string_literal() -> Parsec[TemplateExpr]:  #203 (line in Coconut source)
+    await char('"')  #204 (line in Coconut source)
+    text = await many(noneOf('"').__bind__(lambda c: anyChar if c == "\\" else pure(c)))  #205 (line in Coconut source)
+    await char('"')  #206 (line in Coconut source)
+    return pure(StringLiteral("".join(text)))  #207 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_string_literal)  #202 (line in Coconut source)
+
+
+_expr: Parsec[TemplateExpr] = choice([  #210 (line in Coconut source)
+    _string_literal(), try_(_call()), try_(metadataKey.__fmap__(Ident))])  #211 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #210 (line in Coconut source)
 
 #: templateElems :: Parser [TemplateElement]
-templateElems: Parsec[_Elements] = many(choice([  #209 (line in Coconut source)
-    many1(noneOf("$")).__fmap__(lambda text: [Chunk("".join(text)),]),  #210 (line in Coconut source)
-    try_(string("$$")).__fmap__(lambda _: [Escaped(),]),  #211 (line in Coconut source)
-    try_(_block("if", "else", "endif", If)),  #212 (line in Coconut source)
-    try_(_block("for", "sep", "endfor", For)),  #213 (line in Coconut source)
-    try_(_partial_element()),  #214 (line in Coconut source)
-    try_(_expr_element())  #215 (line in Coconut source)
-    ])).__fmap__(_coconut_base_compose(flatten, (list, 0, False)))  #216 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #209 (line in Coconut source)
+templateElems: Parsec[_Elements] = many(choice([  #215 (line in Coconut source)
+    many1(noneOf("$")).__fmap__(lambda text: [Chunk("".join(text)),]),  #216 (line in Coconut source)
+    try_(string("$$")).__fmap__(lambda _: [Escaped(),]),  #217 (line in Coconut source)
+    try_(_block("if", "else", "endif", If)),  #218 (line in Coconut source)
+    try_(_block("for", "sep", "endfor", For)),  #219 (line in Coconut source)
+    try_(_partial_element()),  #220 (line in Coconut source)
+    try_(_expr_element())  #221 (line in Coconut source)
+    ])).__fmap__(_coconut_base_compose(flatten, (list, 0, False)))  #222 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #215 (line in Coconut source)
 
 
-__all__ = [  #219 (line in Coconut source)
-    "TemplateKey",  #220 (line in Coconut source)
-    "TemplateExpr",  #221 (line in Coconut source)
-    "Ident",  #222 (line in Coconut source)
-    "Call",  #223 (line in Coconut source)
-    "StringLiteral",  #224 (line in Coconut source)
-    "TemplateElement",  #225 (line in Coconut source)
-    "Chunk",  #226 (line in Coconut source)
-    "Expr",  #227 (line in Coconut source)
-    "Escaped",  #228 (line in Coconut source)
-    "If",  #229 (line in Coconut source)
-    "For",  #230 (line in Coconut source)
-    "Partial",  #231 (line in Coconut source)
-    "TrimL",  #232 (line in Coconut source)
-    "TrimR",  #233 (line in Coconut source)
-    "parseTemplateElemsFile",  #234 (line in Coconut source)
-    "templateElems"]  #235 (line in Coconut source)
+__all__ = [  #225 (line in Coconut source)
+    "TemplateKey",  #226 (line in Coconut source)
+    "TemplateExpr",  #227 (line in Coconut source)
+    "Ident",  #228 (line in Coconut source)
+    "Call",  #229 (line in Coconut source)
+    "StringLiteral",  #230 (line in Coconut source)
+    "TemplateElement",  #231 (line in Coconut source)
+    "Chunk",  #232 (line in Coconut source)
+    "Expr",  #233 (line in Coconut source)
+    "Escaped",  #234 (line in Coconut source)
+    "If",  #235 (line in Coconut source)
+    "For",  #236 (line in Coconut source)
+    "Partial",  #237 (line in Coconut source)
+    "TrimL",  #238 (line in Coconut source)
+    "TrimR",  #239 (line in Coconut source)
+    "parseTemplateElemsFile",  #240 (line in Coconut source)
+    "templateElems"]  #241 (line in Coconut source)

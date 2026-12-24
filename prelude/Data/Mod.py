@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf5d258bb
+# __coconut_hash__ = 0x441d4b96
 
-# Compiled with Coconut version 3.4.0-post_dev39
+# Compiled with Coconut version 3.4.0-post_dev44
 # This file was compiled from ../../prelude-source/Data/Mod.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev44', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -63,7 +63,7 @@ if not TYPE_CHECKING:
                                 _coconut_v_type.__module__ = _coconut_full_module_name
                 _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _coconut_except_star, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if not TYPE_CHECKING:
     if _coconut_pop_path:
         _coconut_sys.path.pop(0)
@@ -228,240 +228,243 @@ class Mod(_coconut_data_fields_Mod):  #30 (line in Coconut source)
 
     def _with(self, func: _coconut.typing.Callable[[int, int], int], other: T.Any) -> T.Any:  #54 (line in Coconut source)
         """What func makes of both numbers."""  #55 (line in Coconut source)
-        _coconut_where_y_0 = self._of(other)  #57 (line in Coconut source)
+        _coconut_where_y_0 = self._of(other)  #61 (line in Coconut source)
 
-        return NotImplemented if _coconut_where_y_0 is NotImplemented else Mod(func(self.unMod, _coconut_where_y_0.unMod), _coconut_where_y_0.modulus)  #56 (line in Coconut source)
-
-
-    @_coconut_tco  # type: ignore[override]  #59 (line in Coconut source)
-    def __add__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #59 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.add), other)  # type: ignore[override]  #59 (line in Coconut source)
+        return (  #56 (line in Coconut source)
+            NotImplemented  #57 (line in Coconut source)
+            if _coconut_where_y_0 is NotImplemented  #58 (line in Coconut source)
+            else Mod(func(self.unMod, _coconut_where_y_0.unMod), _coconut_where_y_0.modulus))  #59 (line in Coconut source)
 
 
-    __radd__ = __add__  # type: ignore  #61 (line in Coconut source)
-
-    @_coconut_tco  #63 (line in Coconut source)
-    def __sub__(self, other: T.Any) -> T.Self:  #63 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut_minus), other)  #63 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #63 (line in Coconut source)
+    def __add__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #63 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.add), other)  # type: ignore[override]  #63 (line in Coconut source)
 
 
-    @_coconut_tco  #65 (line in Coconut source)
-    def __rsub__(self, other: T.Any) -> T.Self:  #65 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)(flip((_coconut_minus)), other)  #65 (line in Coconut source)
+    __radd__ = __add__  # type: ignore  #65 (line in Coconut source)
+
+    @_coconut_tco  #67 (line in Coconut source)
+    def __sub__(self, other: T.Any) -> T.Self:  #67 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut_minus), other)  #67 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore[override]  #67 (line in Coconut source)
-    def __mul__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #67 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.mul), other)  # type: ignore[override]  #67 (line in Coconut source)
+    @_coconut_tco  #69 (line in Coconut source)
+    def __rsub__(self, other: T.Any) -> T.Self:  #69 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)(flip((_coconut_minus)), other)  #69 (line in Coconut source)
 
 
-    __rmul__ = __mul__  # type: ignore  #69 (line in Coconut source)
-
-    def __truediv__(self, other: T.Any) -> T.Any:  #71 (line in Coconut source)
-        _coconut_where_y_1 = self._of(other)  #74 (line in Coconut source)
-
-        return (NotImplemented if _coconut_where_y_1 is NotImplemented else self * _recip(_coconut_where_y_1))  #72 (line in Coconut source)
+    @_coconut_tco  # type: ignore[override]  #71 (line in Coconut source)
+    def __mul__(self, other: T.Any) -> T.Self:  # type: ignore[override]  #71 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.mul), other)  # type: ignore[override]  #71 (line in Coconut source)
 
 
-    def __rtruediv__(self, other: T.Any) -> T.Self:  #76 (line in Coconut source)
-        return self._of(other) / self  #76 (line in Coconut source)
+    __rmul__ = __mul__  # type: ignore  #73 (line in Coconut source)
+
+    def __truediv__(self, other: T.Any) -> T.Any:  #75 (line in Coconut source)
+        _coconut_where_y_1 = self._of(other)  #78 (line in Coconut source)
+
+        return (NotImplemented if _coconut_where_y_1 is NotImplemented else self * _recip(_coconut_where_y_1))  #76 (line in Coconut source)
 
 
-    def __pow__(self, n: int) -> T.Self:  #78 (line in Coconut source)
-        if n < 0:  #79 (line in Coconut source)
-            return _recip(self)**-n  # type: ignore  #80 (line in Coconut source)
-        return Mod(pow(self.unMod, n, self.modulus), self.modulus)  # type: ignore  #81 (line in Coconut source)
+    def __rtruediv__(self, other: T.Any) -> T.Self:  #80 (line in Coconut source)
+        return self._of(other) / self  #80 (line in Coconut source)
 
 
-    def __neg__(self) -> T.Self:  # type: ignore  #83 (line in Coconut source)
-        return Mod(-self.unMod, self.modulus)  # type: ignore  #83 (line in Coconut source)
+    def __pow__(self, n: int) -> T.Self:  #82 (line in Coconut source)
+        if n < 0:  #83 (line in Coconut source)
+            return _recip(self)**-n  # type: ignore  #84 (line in Coconut source)
+        return Mod(pow(self.unMod, n, self.modulus), self.modulus)  # type: ignore  #85 (line in Coconut source)
 
 
-    def __pos__(self) -> T.Self:  #85 (line in Coconut source)
-        return self  #85 (line in Coconut source)
+    def __neg__(self) -> T.Self:  # type: ignore  #87 (line in Coconut source)
+        return Mod(-self.unMod, self.modulus)  # type: ignore  #87 (line in Coconut source)
+
+
+    def __pos__(self) -> T.Self:  #89 (line in Coconut source)
+        return self  #89 (line in Coconut source)
 
 # (as in Haskell, where abs(x) * signum(x) == x is all that's asked of them)
 
-    def __abs__(self) -> T.Self:  #88 (line in Coconut source)
-        return self  #88 (line in Coconut source)
+    def __abs__(self) -> T.Self:  #92 (line in Coconut source)
+        return self  #92 (line in Coconut source)
 
 
-    def __signum__(self) -> T.Self:  # type: ignore  #90 (line in Coconut source)
-        return Mod(1, self.modulus)  # type: ignore  #90 (line in Coconut source)
+    def __signum__(self) -> T.Self:  # type: ignore  #94 (line in Coconut source)
+        return Mod(1, self.modulus)  # type: ignore  #94 (line in Coconut source)
 
 
-    def __int__(self) -> int:  #92 (line in Coconut source)
-        return self.unMod  #92 (line in Coconut source)
+    def __int__(self) -> int:  #96 (line in Coconut source)
+        return self.unMod  #96 (line in Coconut source)
 
 
-    def __bool__(self) -> bool:  #94 (line in Coconut source)
-        return self.unMod != 0  #94 (line in Coconut source)
+    def __bool__(self) -> bool:  #98 (line in Coconut source)
+        return self.unMod != 0  #98 (line in Coconut source)
 
 
-    def __show__(self) -> str:  #96 (line in Coconut source)
-        return f"({self.unMod} `modulo` {self.modulus})"  #96 (line in Coconut source)
+    def __show__(self) -> str:  #100 (line in Coconut source)
+        return f"({self.unMod} `modulo` {self.modulus})"  #100 (line in Coconut source)
 
 
-    def __succ__(self) -> T.Self:  #98 (line in Coconut source)
-        if self.unMod == self.modulus - 1:  #99 (line in Coconut source)
-            raise ValueError("succ: tried to take the succ of the largest Mod")  #100 (line in Coconut source)
-        return self + 1  #101 (line in Coconut source)
+    def __succ__(self) -> T.Self:  #102 (line in Coconut source)
+        if self.unMod == self.modulus - 1:  #103 (line in Coconut source)
+            raise ValueError("succ: tried to take the succ of the largest Mod")  #104 (line in Coconut source)
+        return self + 1  #105 (line in Coconut source)
 
 
-    def __pred__(self) -> T.Self:  #103 (line in Coconut source)
-        if self.unMod == 0:  #104 (line in Coconut source)
-            raise ValueError("pred: tried to take the pred of the smallest Mod")  #105 (line in Coconut source)
-        return self - 1  #106 (line in Coconut source)
+    def __pred__(self) -> T.Self:  #107 (line in Coconut source)
+        if self.unMod == 0:  #108 (line in Coconut source)
+            raise ValueError("pred: tried to take the pred of the smallest Mod")  #109 (line in Coconut source)
+        return self - 1  #110 (line in Coconut source)
 
 
-    def __fromEnum__(self) -> int:  #108 (line in Coconut source)
-        return self.unMod  #108 (line in Coconut source)
+    def __fromEnum__(self) -> int:  #112 (line in Coconut source)
+        return self.unMod  #112 (line in Coconut source)
 
 
-    def _range(self, step: int, last: int) -> _coconut.typing.Sequence[T.Self]:  # type: ignore  #110 (line in Coconut source)
-        return ((map)(_coconut_complex_partial(Mod, {1: self.modulus}, 2, ()), range(self.unMod, last + (1 if step > 0 else -1), step)))  # type: ignore  #110 (line in Coconut source)
-
-
-    @_coconut_tco  #115 (line in Coconut source)
-    def __enumFrom__(self) -> _coconut.typing.Sequence[T.Self]:  #115 (line in Coconut source)
-        return _coconut_tail_call_of(self._range)(1, self.modulus - 1)  #115 (line in Coconut source)
-
-
-    @_coconut_tco  #117 (line in Coconut source)
-    def __enumFromTo__(self, last: T.Self) -> _coconut.typing.Sequence[T.Self]:  #117 (line in Coconut source)
-        return _coconut_tail_call_of(self._range)(1, last.unMod)  #117 (line in Coconut source)
+    def _range(self, step: int, last: int) -> _coconut.typing.Sequence[T.Self]:  # type: ignore  #114 (line in Coconut source)
+        return ((map)(_coconut_complex_partial(Mod, {1: self.modulus}, 2, ()), range(self.unMod, last + (1 if step > 0 else -1), step)))  # type: ignore  #114 (line in Coconut source)
 
 
     @_coconut_tco  #119 (line in Coconut source)
-    def __enumFromThen__(self, second: T.Self) -> _coconut.typing.Sequence[T.Self]:  #119 (line in Coconut source)
-        step = second.unMod - self.unMod  #120 (line in Coconut source)
-        return _coconut_tail_call_of(self._range)(step, self.modulus - 1 if step > 0 else 0)  #121 (line in Coconut source)
+    def __enumFrom__(self) -> _coconut.typing.Sequence[T.Self]:  #119 (line in Coconut source)
+        return _coconut_tail_call_of(self._range)(1, self.modulus - 1)  #119 (line in Coconut source)
+
+
+    @_coconut_tco  #121 (line in Coconut source)
+    def __enumFromTo__(self, last: T.Self) -> _coconut.typing.Sequence[T.Self]:  #121 (line in Coconut source)
+        return _coconut_tail_call_of(self._range)(1, last.unMod)  #121 (line in Coconut source)
 
 
     @_coconut_tco  #123 (line in Coconut source)
-    def __enumFromThenTo__(self, second: T.Self, last: T.Self) -> _coconut.typing.Sequence[T.Self]:  #123 (line in Coconut source)
-        return _coconut_tail_call_of(self._range)(second.unMod - self.unMod, last.unMod)  #124 (line in Coconut source)
+    def __enumFromThen__(self, second: T.Self) -> _coconut.typing.Sequence[T.Self]:  #123 (line in Coconut source)
+        step = second.unMod - self.unMod  #124 (line in Coconut source)
+        return _coconut_tail_call_of(self._range)(step, self.modulus - 1 if step > 0 else 0)  #125 (line in Coconut source)
 
 
-    def __minBound__(self) -> T.Self:  # type: ignore  #126 (line in Coconut source)
-        return Mod(0, self.modulus)  # type: ignore  #126 (line in Coconut source)
+    @_coconut_tco  #127 (line in Coconut source)
+    def __enumFromThenTo__(self, second: T.Self, last: T.Self) -> _coconut.typing.Sequence[T.Self]:  #127 (line in Coconut source)
+        return _coconut_tail_call_of(self._range)(second.unMod - self.unMod, last.unMod)  #128 (line in Coconut source)
 
 
-    def __maxBound__(self) -> T.Self:  # type: ignore  #128 (line in Coconut source)
-        return Mod(-1, self.modulus)  # type: ignore  #128 (line in Coconut source)
+    def __minBound__(self) -> T.Self:  # type: ignore  #130 (line in Coconut source)
+        return Mod(0, self.modulus)  # type: ignore  #130 (line in Coconut source)
+
+
+    def __maxBound__(self) -> T.Self:  # type: ignore  #132 (line in Coconut source)
+        return Mod(-1, self.modulus)  # type: ignore  #132 (line in Coconut source)
 
 # Semiring, Ring, GcdDomain, and Euclidean:
 
 
-    def __plus__(self, other: T.Any) -> T.Self:  #132 (line in Coconut source)
-        return self + other  #132 (line in Coconut source)
+    def __plus__(self, other: T.Any) -> T.Self:  #136 (line in Coconut source)
+        return self + other  #136 (line in Coconut source)
 
 
-    def __times__(self, other: T.Any) -> T.Self:  #134 (line in Coconut source)
-        return self * other  #134 (line in Coconut source)
+    def __times__(self, other: T.Any) -> T.Self:  #138 (line in Coconut source)
+        return self * other  #138 (line in Coconut source)
 
 
-    def __negate__(self) -> T.Self:  #136 (line in Coconut source)
-        return -self  #136 (line in Coconut source)
+    def __negate__(self) -> T.Self:  #140 (line in Coconut source)
+        return -self  #140 (line in Coconut source)
 
 
-    def __fromNatural__(self, n: int) -> T.Self:  # type: ignore  #138 (line in Coconut source)
-        return Mod(n, self.modulus)  # type: ignore  #138 (line in Coconut source)
+    def __fromNatural__(self, n: int) -> T.Self:  # type: ignore  #142 (line in Coconut source)
+        return Mod(n, self.modulus)  # type: ignore  #142 (line in Coconut source)
 
 
-    @_coconut_tco  #140 (line in Coconut source)
-    def __divide__(self, other: T.Any) -> Maybe[T.Self]:  #140 (line in Coconut source)
-        """Some z with z * other == self, if there's one (even if other has no inverse)."""  #141 (line in Coconut source)
-        y = self._of(other)  #142 (line in Coconut source)
-        common = _gcd(y.unMod, y.modulus)  #143 (line in Coconut source)
-        if self.unMod % common:  #144 (line in Coconut source)
-            return nothing  #145 (line in Coconut source)
-        m = y.modulus // common  #146 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(Mod(self.unMod // common * (_inverse(y.unMod // common, m) or 0), y.modulus))  # type: ignore  #147 (line in Coconut source)
+    @_coconut_tco  #144 (line in Coconut source)
+    def __divide__(self, other: T.Any) -> Maybe[T.Self]:  #144 (line in Coconut source)
+        """Some z with z * other == self, if there's one (even if other has no inverse)."""  #145 (line in Coconut source)
+        y = self._of(other)  #146 (line in Coconut source)
+        common = _gcd(y.unMod, y.modulus)  #147 (line in Coconut source)
+        if self.unMod % common:  #148 (line in Coconut source)
+            return nothing  #149 (line in Coconut source)
+        m = y.modulus // common  #150 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(Mod(self.unMod // common * (_inverse(y.unMod // common, m) or 0), y.modulus))  # type: ignore  #151 (line in Coconut source)
 
 
-    def __gcd__(self, other: T.Any) -> T.Self:  #151 (line in Coconut source)
-        y = self._of(other)  #152 (line in Coconut source)
-        return Mod(_gcd(self.unMod, y.unMod, y.modulus), y.modulus)  # type: ignore  #153 (line in Coconut source)
+    def __gcd__(self, other: T.Any) -> T.Self:  #155 (line in Coconut source)
+        y = self._of(other)  #156 (line in Coconut source)
+        return Mod(_gcd(self.unMod, y.unMod, y.modulus), y.modulus)  # type: ignore  #157 (line in Coconut source)
 
 
-    def __quotRem__(self, other: T.Any) -> (_coconut.typing.Tuple[T.Self, T.Self]):  #155 (line in Coconut source)
-        nil: T.Any = Mod(0, self.modulus)  #156 (line in Coconut source)
-        _coconut_case_match_to_1 = self.__divide__(other)  #157 (line in Coconut source)
-        _coconut_case_match_check_1 = False  # type: _coconut.bool  #158 (line in Coconut source)
-        if TYPE_CHECKING:  #158 (line in Coconut source)
-            _coconut_match_set_name_q = _coconut_sentinel  #158 (line in Coconut source)
-            q = _coconut_sentinel  #158 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_1, Just):  #158 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #158 (line in Coconut source)
-            if _coconut_match_temp_2 is not None:  #158 (line in Coconut source)
-                _coconut_match_set_name_q = _coconut_match_temp_2[0]  #158 (line in Coconut source)
-                _coconut_case_match_check_1 = True  #158 (line in Coconut source)
-        if _coconut_case_match_check_1:  #158 (line in Coconut source)
-            q = _coconut_match_set_name_q  #158 (line in Coconut source)
-        if _coconut_case_match_check_1 is True:  #158 (line in Coconut source)
-            return q, nil  #159 (line in Coconut source)
-        if _coconut_case_match_check_1 is False:  #160 (line in Coconut source)
-            return nil, self  #161 (line in Coconut source)
+    def __quotRem__(self, other: T.Any) -> (_coconut.typing.Tuple[T.Self, T.Self]):  #159 (line in Coconut source)
+        nil: T.Any = Mod(0, self.modulus)  #160 (line in Coconut source)
+        _coconut_case_match_to_1 = self.__divide__(other)  #161 (line in Coconut source)
+        _coconut_case_match_check_1 = False  # type: _coconut.bool  #162 (line in Coconut source)
+        if TYPE_CHECKING:  #162 (line in Coconut source)
+            _coconut_match_set_name_q = _coconut_sentinel  #162 (line in Coconut source)
+            q = _coconut_sentinel  #162 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, Just):  #162 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut_matched_fields  #162 (line in Coconut source)
+            if _coconut_match_temp_2 is not None:  #162 (line in Coconut source)
+                _coconut_match_set_name_q = _coconut_match_temp_2[0]  #162 (line in Coconut source)
+                _coconut_case_match_check_1 = True  #162 (line in Coconut source)
+        if _coconut_case_match_check_1:  #162 (line in Coconut source)
+            q = _coconut_match_set_name_q  #162 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #162 (line in Coconut source)
+            return q, nil  #163 (line in Coconut source)
+        if _coconut_case_match_check_1 is False:  #164 (line in Coconut source)
+            return nil, self  #165 (line in Coconut source)
 
 
-    def __degree__(self) -> int:  #163 (line in Coconut source)
-        return _gcd(self.unMod, self.modulus) % self.modulus  #163 (line in Coconut source)
+    def __degree__(self) -> int:  #167 (line in Coconut source)
+        return _gcd(self.unMod, self.modulus) % self.modulus  #167 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unMod', 'modulus'))  #163 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unMod', 'modulus'))  #167 (line in Coconut source)
 
-def _recip(x: Mod) -> Mod:  #166 (line in Coconut source)
-    inverse = _inverse(x.unMod, x.modulus)  #167 (line in Coconut source)
-    if inverse is None:  #168 (line in Coconut source)
-        raise ZeroDivisionError(  #169 (line in Coconut source)
-            f"recip: {x.unMod} is not coprime with the modulus {x.modulus}")  #170 (line in Coconut source)
-    return Mod(inverse, x.modulus)  #172 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_recip)  #166 (line in Coconut source)
+def _recip(x: Mod) -> Mod:  #170 (line in Coconut source)
+    inverse = _inverse(x.unMod, x.modulus)  #171 (line in Coconut source)
+    if inverse is None:  #172 (line in Coconut source)
+        raise ZeroDivisionError(  #173 (line in Coconut source)
+            f"recip: {x.unMod} is not coprime with the modulus {x.modulus}")  #174 (line in Coconut source)
+    return Mod(inverse, x.modulus)  #176 (line in Coconut source)
 
 
-def unMod(x: Mod) -> int:  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_recip)  #170 (line in Coconut source)
+
+
+def unMod(x: Mod) -> int:  #179 (line in Coconut source)
     """
     unMod :: Mod m -> Natural
     -- the canonical representative, from 0 to one less than the modulus
-    """  #179 (line in Coconut source)
-    return x.unMod  #180 (line in Coconut source)
+    """  #183 (line in Coconut source)
+    return x.unMod  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unMod)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unMod)  #179 (line in Coconut source)
 
 
-@_coconut_tco  #183 (line in Coconut source)
-def invertMod(x: Mod) -> Maybe[Mod]:  #183 (line in Coconut source)
+@_coconut_tco  #187 (line in Coconut source)
+def invertMod(x: Mod) -> Maybe[Mod]:  #187 (line in Coconut source)
     """
     invertMod :: KnownNat m => Mod m -> Maybe (Mod m)
     -- 1 / x, if x is coprime with the modulus
-    """  #187 (line in Coconut source)
-    _coconut_where_inverse_0 = _inverse(x.unMod, x.modulus)  #189 (line in Coconut source)
+    """  #191 (line in Coconut source)
+    _coconut_where_inverse_0 = _inverse(x.unMod, x.modulus)  #193 (line in Coconut source)
 
 
-    if _coconut_where_inverse_0 is None:  #188 (line in Coconut source)
-        return nothing  #188 (line in Coconut source)
-    return _coconut_tail_call_of(Just)(Mod(_coconut_where_inverse_0, x.modulus))  #188 (line in Coconut source)
+    if _coconut_where_inverse_0 is None:  #192 (line in Coconut source)
+        return nothing  #192 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(Mod(_coconut_where_inverse_0, x.modulus))  #192 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(invertMod)  #183 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(invertMod)  #187 (line in Coconut source)
 
 
-def _coconut_op_U5e_U25(x: Mod, n: int) -> Mod:  #192 (line in Coconut source)
+def _coconut_op_U5e_U25(x: Mod, n: int) -> Mod:  #196 (line in Coconut source)
     """
     (^%) :: (KnownNat m, Integral a) => Mod m -> a -> Mod m
     -- x ** n, for any int n: a negative one inverts x first
-    """  #196 (line in Coconut source)
-    return x**n  #197 (line in Coconut source)
+    """  #200 (line in Coconut source)
+    return x**n  #201 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U25)  #192 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U5e_U25)  #196 (line in Coconut source)
 
 
-__all__ = ["_coconut_op_U5e_U25",  #200 (line in Coconut source)
-    "Mod",  #202 (line in Coconut source)
-    "unMod",  #203 (line in Coconut source)
-    "invertMod"]  #204 (line in Coconut source)
+__all__ = ["_coconut_op_U5e_U25",  #204 (line in Coconut source)
+    "Mod",  #206 (line in Coconut source)
+    "unMod",  #207 (line in Coconut source)
+    "invertMod"]  #208 (line in Coconut source)
