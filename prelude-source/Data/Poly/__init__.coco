@@ -1,0 +1,270 @@
+"""
+Data.Poly (the poly package): polynomials.
+
+    p = X ** 2 - 1                              # 1 * X^2 + 0 * X + (-1)
+    p * (X + 2)                                 # 1 * X^3 + 2 * X^2 + (-1) * X + (-2)
+    eval(p, 3), subst(p, X + 1), deriv(p)       # 8, 1 * X^2 + 2 * X + 0, 2 * X + 0
+    gcd(p, X ** 2 + 2 * X + 1)                  # 1 * X + 1, by Data.Euclidean's gcd
+    p // (X + Fraction(1, 2)), p % (X + 5)      # with a Field's coefficients, or if they divide
+
+A Poly has all of its coefficients, starting with the constant one; Data.Poly.Sparse's have only
+those that aren't zero, Data.Poly.Multi's have any number of variables, and Data.Poly.Laurent's
+can have negative powers. Data.Poly.Orthogonal has the famous families.
+
+Coefficients can be numbers, or anything else in Data.Semiring: bools, Mod(3, 7), and so on. An int
+in a polynomial with other coefficients stands for that semiring's number, as a literal does in
+Haskell, so there's one X for all of them, and Data.Poly.Semiring's functions are these ones.
+"""
+
+import typing as T
+from itertools import takewhile as _takewhile
+
+from prelude.base.classes import asTypeOf
+from prelude.base.types import Just, Maybe, nothing, Unit
+from prelude.Data.Poly.Internal import (
+    Arithmetic,
+    Powers,
+    alike,
+    common_divisor,
+    divided,
+    horner,
+    is_zero,
+    over,
+    plain,
+    quot_rem,
+    scaled,
+    shows_terms,
+)
+from prelude.Data.Euclidean import quotRem as _quotRem
+from prelude.Data.Semiring import plus, times, zero
+
+
+@derive_data_methods
+data Poly[A](unPoly: T.Any) from Arithmetic:
+    """
+    data Poly v a = Poly {unPoly :: v a}
+    -- made by toPoly, X, and arithmetic; its field is a tuple of coefficients, from the constant
+    --  one, whose last isn't zero
+    """
+
+    def __iter__(self) -> T.Iterator[A] = iter(self.unPoly)
+
+    def __len__(self) -> int = len(self.unPoly)
+
+    def __getitem__(self, i: T.Any) -> T.Any = self.unPoly[i]
+
+    def __contains__(self, c: T.Any) -> bool = c in self.unPoly
+
+    @staticmethod
+    def _constant(c: T.Any) -> Poly[T.Any] = Poly(() if is_zero(c) else (c,))
+
+    def _coefficients(self) -> A[] = self.unPoly
+
+    def _key(self) -> T.Any = (
+        self.unPoly[0] if len(self) == 1 else self.unPoly if self else 0
+    )
+
+    def _each(self, func: T.Any -> T.Any) -> T.Any = toPoly(func(c) for c in self)
+
+    def __eq__(self, other: T.Any) -> bool = self._equals(other)
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __hash__(self) -> int = self._hash()
+
+    def __lt__(self, other: T.Any) -> bool = [*self] < [*self._of(other)]
+
+    def __le__(self, other: T.Any) -> bool = [*self] <= [*self._of(other)]
+
+    def __gt__(self, other: T.Any) -> bool = [*self] > [*self._of(other)]
+
+    def __ge__(self, other: T.Any) -> bool = [*self] >= [*self._of(other)]
+
+    def __repr__(self) -> str = self.__showsPrec__(0)("")
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        shows_terms([([i], c) for i, c in enumerate(self)], d)
+
+    @staticmethod
+    def __fromList__(xs: T.List[T.Any]) -> Poly[T.Any] = toPoly(xs)
+
+    def __toList__(self) -> A[] = [*self]
+
+    def __rnf__(self) -> Unit = consume(self.unPoly) |> const(())
+
+    # Semiring, Ring, GcdDomain, and Euclidean:
+
+    def __plus__(self, other: T.Any) -> T.Any =
+        xs, ys = alike(self.unPoly, other.unPoly)
+        shorter, longer = min(len(xs), len(ys)), max(xs, ys, key=len)
+        toPoly([*map((+) if plain(xs, ys) else plus, xs, ys), *longer[shorter:]])
+
+    def __times__(self, other: T.Any) -> T.Any =
+        toPoly(_convolution(*alike(self.unPoly, other.unPoly)))
+
+    def _powers(self) -> Powers =
+        {i: c for i, c in enumerate(alike(self.unPoly)[0]) if not is_zero(c)}
+
+    def _both(self, other: T.Any) -> (Powers; Powers) =
+        xs, ys = alike(self.unPoly, other.unPoly)
+        (Poly(xs)._powers(), Poly(ys)._powers())
+
+    def __quotRem__(self, other: T.Any) -> T.Any =
+        q, r = quot_rem(*self._both(self._of(other)))
+        (_from_powers(q), _from_powers(r))
+
+    def __degree__(self) -> int = max(len(self) - 1, 0)
+
+    def __divide__(self, other: T.Any) -> T.Any = fmap(
+        _from_powers, divided(*self._both(self._of(other)))
+    )
+
+    def __gcd__(self, other: T.Any) -> T.Any =
+        common = _from_powers(common_divisor(*self._both(self._of(other))))
+        common._signed(common.unPoly[-1]) if common else common
+
+
+def _convolution(xs: T.Any[], ys: T.Any[]) -> T.Any[]:
+    """The products of the coefficients whose powers have each sum."""
+    if not xs or not ys:
+        return []
+    backwards = ys[::-1]
+    top = len(ys) - 1
+
+    def total(k: int) -> T.Any =
+        first, last = max(k - top, 0), min(k + 1, len(xs))
+        products = (xs[first:last], backwards[top - k + first : top - k + last])
+        sum(map((*), *products)) if numbers else reduce(plus, map(times, *products))
+
+    numbers = plain(xs, ys)
+    return [total(k) for k in range(len(xs) + top)]
+
+
+def _from_powers(powers: Powers) -> Poly[T.Any]:
+    if not powers:
+        return Poly(())
+    nought = zero `asTypeOf` next(iter(powers.values()))
+    return toPoly(powers.get(i, nought) for i in range(max(powers) + 1))
+
+
+type VPoly[A] = Poly[A]
+type UPoly[A] = Poly[A]
+
+
+#: X :: (Eq a, Num a) => Poly v a
+#: -- (compare with it to match it as Haskell's pattern does)
+X: Poly[T.Any] = Poly((0, 1))
+
+
+def toPoly[A](cs: A$[]) -> Poly[A] =
+    """
+    toPoly :: (Eq a, Num a) => v a -> Poly v a
+    -- from the coefficients, starting with the constant one; zeros at the end are dropped
+    """
+    known, _ = alike([*cs])
+    zeros = len([*_takewhile(is_zero, reversed(known))])
+    Poly(tuple(known[: len(known) - zeros]))
+
+
+def unPoly[A](p: Poly[A]) -> A[] =
+    """
+    unPoly :: Poly v a -> v a
+    """
+    p.unPoly
+
+
+def leading[A](p: Poly[A]) -> Maybe[(int; A)] =
+    """
+    leading :: Poly v a -> Maybe (Word, a)
+    -- the highest power and its coefficient
+    """
+    Just((len(p) - 1, p[-1])) if p else nothing
+
+
+def monomial[A](power: int, c: A) -> Poly[A] =
+    """
+    monomial :: (Eq a, Num a) => Word -> a -> Poly v a
+    -- c * X^power
+    """
+    scale(power, c, Poly((1,)))
+
+
+def scale[A](power: int, c: A, p: Poly[A]) -> Poly[A] =
+    """
+    scale :: (Eq a, Num a) => Word -> a -> Poly v a -> Poly v a
+    -- p * c * X^power
+    """
+    T.cast(T.Any, toPoly)([0] * power + [*(p * Poly._constant(c))])
+
+
+def \eval[A](p: Poly[A], x: A) -> A =
+    """
+    eval :: Num a => Poly v a -> a -> a
+    """
+    horner(p.unPoly, x)
+
+
+def subst(p: Poly[T.Any], q: T.Any) -> T.Any =
+    """
+    subst :: (Eq a, Num a) => Poly v a -> Poly w a -> Poly w a
+    -- p with q in the place of X
+    """
+    reduce((so_far, c) => so_far * q + c, reversed(p.unPoly), q * 0)
+
+
+def deriv[A](p: Poly[A]) -> Poly[A] =
+    """
+    deriv :: (Eq a, Num a) => Poly v a -> Poly v a
+    """
+    toPoly(scaled(i, c) for i, c in enumerate(p) if i)
+
+
+def integral(p: Poly[T.Any]) -> Poly[T.Any] =
+    """
+    integral :: (Eq a, Fractional a) => Poly v a -> Poly v a
+    -- whose constant is zero. (Of ints, it has Fractions.)
+    """
+    toPoly([0, *(over(c, i + 1) for i, c in enumerate(p))])
+
+
+def quotRemFractional(p: Poly[T.Any], q: Poly[T.Any]) -> (Poly[T.Any]; Poly[T.Any]) =
+    """
+    quotRemFractional :: (Eq a, Fractional a) => Poly v a -> Poly v a -> (Poly v a, Poly v a)
+    """
+    _quotRem(p, q)
+
+
+def denseToSparse(p: Poly[T.Any]) -> T.Any =
+    """
+    denseToSparse :: (Eq a, Num a) => Poly v a -> Data.Poly.Sparse.Poly v a
+    """
+    from prelude.Data.Poly.Sparse import toPoly as sparse
+    sparse(enumerate(p))
+
+
+def sparseToDense(p: T.Any) -> Poly[T.Any] =
+    """
+    sparseToDense :: Num a => Data.Poly.Sparse.Poly v a -> Poly v a
+    """
+    from prelude.Data.Poly.Sparse import unPoly as terms
+    _from_powers(dict(terms(p)))
+
+
+__all__ = [
+    "VPoly",
+    "UPoly",
+    "X",
+    "Poly",
+    "toPoly",
+    "unPoly",
+    "leading",
+    "monomial",
+    "scale",
+    "eval",
+    "subst",
+    "deriv",
+    "integral",
+    "quotRemFractional",
+    "denseToSparse",
+    "sparseToDense",
+]

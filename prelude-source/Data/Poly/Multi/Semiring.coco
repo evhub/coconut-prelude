@@ -1,0 +1,45 @@
+"""
+Data.Poly.Multi.Semiring (from the poly package): Data.Poly.Multi, whose
+functions work with any semiring already.
+"""
+
+from prelude.Data.Poly.Multi import (
+    X,
+    Y,
+    Z,
+    VMultiPoly,
+    UMultiPoly,
+    MultiPoly,
+    segregate,
+    unsegregate,
+    toMultiPoly,
+    unMultiPoly,
+    variable,
+    monomial,
+    scale,
+    \eval,
+    subst,
+    deriv,
+    integral,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "X",
+    "Y",
+    "Z",
+    "VMultiPoly",
+    "UMultiPoly",
+    "MultiPoly",
+    "segregate",
+    "unsegregate",
+    "toMultiPoly",
+    "unMultiPoly",
+    "variable",
+    "monomial",
+    "scale",
+    "eval",
+    "subst",
+    "deriv",
+    "integral",
+]

@@ -1,0 +1,194 @@
+"""
+Data.BloomFilter (the bloomfilter package): sets that take very few bits for
+each element, but that sometimes say that something is in them when it isn't.
+Import it qualified:
+
+    import prelude.Data.BloomFilter as Bloom
+    from prelude.Data.BloomFilter.Easy import easyList
+    from prelude.Data.BloomFilter.Hash import cheapHashes
+
+    words = easyList(0.01, ["ant", "bee", "cat"])       # wrong one time in 100
+    "bee" in words                                      # True
+    "dog" in words                                      # almost certainly False
+
+    Bloom.fromList(cheapHashes$(3), 1024, range(100))   # three hashes, 1024 bits
+
+A filter can't list its elements, or forget one. What's added to one makes a new
+one; Data.BloomFilter.Mutable has filters that change, in IO or ST.
+"""
+
+import typing as T
+
+import prelude.Data.BloomFilter.Hash  # NOQA (it has to be imported before the type with its name is)
+import prelude.Data.BloomFilter.Mutable as _M
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Nothing, Unit
+from prelude.Data.BloomFilter.Mutable import Hash, MBloom
+
+_unfold: T.Any = unfold
+
+
+@derive_data_methods
+data Bloom[A](hashes: T.Any, bitArray: T.Any):
+    """
+    data Bloom a
+    -- made by fromList, empty, and so on; its fields are the function that gives
+    --  something's hashes, and the bits, in bytes
+    """
+
+    def __contains__(self, x: T.Any) -> bool = elem(x, self)
+
+    def __repr__(self) -> str = f"Bloom {{ {length(self)} bits }} "
+
+    def __show__(self) -> str = repr(self)
+
+    def __rnf__(self) -> Unit = ()
+
+
+# Mutable filters:
+
+
+def freeze[A](mb: MBloom[A]) -> IO[Bloom[A]] =
+    """
+    freeze :: MBloom s a -> ST s (Bloom a)
+    """
+    IO(() => Bloom(mb.hashes, bytes(mb.bits)))
+
+
+#: unsafeFreeze :: MBloom s a -> ST s (Bloom a)
+#: -- (this copies too, so it's just as safe)
+unsafeFreeze = freeze
+
+
+def thaw[A](bloom: Bloom[A]) -> IO[MBloom[A]] =
+    """
+    thaw :: Bloom a -> ST s (MBloom s a)
+    """
+    IO(() => MBloom(bloom.hashes, bytearray(bloom.bitArray)))
+
+
+def create[A](hashes: A -> Hash[], bits: int, body: MBloom[A] -> IO[T.Any]) -> Bloom[A] =
+    """
+    create :: (a -> [Hash]) -> Int -> (forall s. MBloom s a -> ST s ()) -> Bloom a
+    -- a filter that body puts things into
+    """
+    _M.new(hashes, bits) |> _filled$(body)
+
+
+def _filled[A](body: MBloom[A] -> IO[T.Any], start: IO[MBloom[A]]) -> Bloom[A]:
+    mb = unIO(start)
+    unIO(body(mb))
+    return unIO(freeze(mb))
+
+
+def modify[A](body: MBloom[A] -> IO[T.Any], bloom: Bloom[A]) -> Bloom[A] =
+    """
+    modify :: (forall s. MBloom s a -> ST s z) -> Bloom a -> Bloom a
+    """
+    thaw(bloom) |> _filled$(body)
+
+
+# Making filters:
+
+
+def empty(hashes: T.Any -> Hash[], bits: int) -> Bloom[T.Any] =
+    """
+    empty :: (a -> [Hash]) -> Int -> Bloom a
+    -- the number of bits is rounded up to a power of two
+    """
+    fromList(hashes, bits, [])
+
+
+def singleton[A](hashes: A -> Hash[], bits: int, x: A) -> Bloom[A] =
+    """
+    singleton :: (a -> [Hash]) -> Int -> a -> Bloom a
+    """
+    fromList(hashes, bits, [x])
+
+
+def fromList[A](hashes: A -> Hash[], bits: int, xs: A$[]) -> Bloom[A] =
+    """
+    fromList :: (a -> [Hash]) -> Int -> [a] -> Bloom a
+    """
+    create(hashes, bits, _M._insert_all$(?, xs))
+
+
+def \unfold[A, S](
+    hashes: A -> Hash[],
+    bits: int,
+    step: S -> Maybe[(A; S)],
+    start: S,
+) -> Bloom[A] =
+    """
+    unfold :: (a -> [Hash]) -> Int -> (b -> Maybe (a, b)) -> b -> Bloom a
+    -- of what step makes from each state, until it gives Nothing
+    """
+
+    def next_element(s: S) -> (A; S)? = match step(s):
+        case Just(found) = found
+        case Nothing() = None
+
+    fromList(hashes, bits, _unfold(next_element, start))
+
+
+def insert[A](x: A, bloom: Bloom[A]) -> Bloom[A] =
+    """
+    insert :: a -> Bloom a -> Bloom a
+    -- (which copies all of the bits, so insertList is better for more than one)
+    """
+    insertList([x], bloom)
+
+
+def insertList[A](xs: A$[], bloom: Bloom[A]) -> Bloom[A] =
+    """
+    insertList :: [a] -> Bloom a -> Bloom a
+    """
+    modify(_M._insert_all$(?, xs), bloom)
+
+
+# Looking into them:
+
+
+def elem[A](x: A, bloom: Bloom[A]) -> bool =
+    """
+    elem :: a -> Bloom a -> Bool
+    -- false only if x isn't there. (So is `x in bloom`.)
+    """
+    _M._has(bloom.hashes, bloom.bitArray, x)
+
+
+def notElem[A](x: A, bloom: Bloom[A]) -> bool =
+    """
+    notElem :: a -> Bloom a -> Bool
+    """
+    not elem(x, bloom)
+
+
+def length(bloom: Bloom[T.Any]) -> int =
+    """
+    length :: Bloom a -> Int
+    -- how many bits it has
+    """
+    len(bloom.bitArray) * 8
+
+
+__all__ = [
+    "Hash",
+    "MBloom",
+    "unsafeFreeze",
+    "Bloom",
+    "freeze",
+    "thaw",
+    "create",
+    "modify",
+    "empty",
+    "singleton",
+    "fromList",
+    "unfold",
+    "insert",
+    "insertList",
+    "elem",
+    "notElem",
+    "length",
+]

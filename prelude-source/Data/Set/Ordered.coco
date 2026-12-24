@@ -1,0 +1,260 @@
+"""
+Data.Set.Ordered (the ordered-containers package): sets that remember the order
+that their elements were inserted in. Import it qualified:
+
+    import prelude.Data.Set.Ordered as OSet
+    from prelude.Data.Set.Ordered import operator >|, operator |<>
+
+    words = OSet.fromList("the cat and the dog".split())
+    toList(words)                         # ["the", "cat", "and", "dog"]
+    toList(words >| "the")                # ["cat", "and", "dog", "the"]
+    OSet.findIndex("and", words)          # Just(2)
+
+Two sets with the same elements in different orders are different. Of Haskell's
+operators, those that Coconut can write are the same: the pipe is on the side
+of the set whose order wins. The others are
+
+    x <| s          cons(x, s)              a new element goes first; an old one stays where it is
+    s |> x          snoc(s, x)              a new element goes last; an old one stays where it is
+    s1 |/\\ s2       intersectionL(s1, s2)   in s1's order
+    s1 /\\| s2       intersectionR(s1, s2)   in s2's order
+    s1 \\\\ s2       difference(s1, s2)
+"""
+
+import typing as T
+
+from prelude.base.show import showParen, showsPrec, showString
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Map.Util import BiasL, BiasR, Index  # NOQA (re-exported)
+from prelude.Data.Map.Util import operator |<, operator >|, operator |<>, operator <>|  # NOQA (re-exported)
+
+
+# (type checkers take what a data type iterates over from its fields' types)
+@derive_data_methods
+data OSet[A](entries: T.Any):
+    """
+    data OSet a
+    -- made by fromList, singleton, or empty; its field is a frozendict, whose
+    --  keys are the elements, in order
+    """
+
+    def __iter__(self) -> T.Iterator[A] = iter(self.entries)
+
+    def __len__(self) -> int = len(self.entries)
+
+    def __bool__(self) -> bool = bool(self.entries)
+
+    def __getitem__(self, i: T.Any) -> T.Any = [*self.entries][i]
+
+    def __contains__(self, x: T.Any) -> bool = x in self.entries
+
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` OSet and [*self] == [*other]
+    )
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(tuple([*self]))
+
+    def __lt__(self, other: T.Any) -> bool = [*self] < [*other]
+
+    def __le__(self, other: T.Any) -> bool = [*self] <= [*other]
+
+    def __gt__(self, other: T.Any) -> bool = [*self] > [*other]
+
+    def __ge__(self, other: T.Any) -> bool = [*self] >= [*other]
+
+    def __repr__(self) -> str = f"fromList({[*self]!r})"
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        showParen(d > 10, showString("fromList ") <.. showsPrec(11, [*self]))
+
+    @staticmethod
+    def __fromList__(xs: T.List[T.Any]) -> OSet[T.Any] = fromList(xs)
+
+    def __toList__(self) -> A[] = [*self]
+
+    # (for BiasL and BiasR)
+
+    def _empty(self) -> T.Any = empty
+
+    def _single(self, x: T.Any) -> T.Any = singleton(x)
+
+    def __unionWithL__(self, _func: T.Any, other: T.Any) -> T.Any = OSet(
+        fd{**self.entries, **other.entries}
+    )
+
+    def __unionWithR__(self, _func: T.Any, other: T.Any) -> T.Any = OSet(
+        fd{**difference(self, other).entries, **other.entries}
+    )
+
+
+# Making sets:
+
+
+#: empty :: OSet a
+empty: OSet[T.Any] = OSet(fd{})
+
+
+def singleton[A](x: A) -> OSet[A] =
+    """
+    singleton :: a -> OSet a
+    """
+    fromList([x])
+
+
+def fromList[A](xs: A$[]) -> OSet[A] =
+    """
+    fromList :: Ord a => [a] -> OSet a
+    -- an element that's there twice has its first place
+    """
+    OSet(fd{x: () for x in xs})
+
+
+def cons[A](x: A, s: OSet[A]) -> OSet[A] =
+    """
+    (<|) :: Ord a => a -> OSet a -> OSet a
+    -- puts a new element first, and leaves an old one where it is
+    """
+    s if x in s else x |< s
+
+
+def snoc[A](s: OSet[A], x: A) -> OSet[A] =
+    """
+    (|>) :: Ord a => OSet a -> a -> OSet a
+    -- puts a new element last, and leaves an old one where it is
+    """
+    s if x in s else OSet(fd{**s.entries, x: ()})
+
+
+# Combining them:
+
+
+def difference[A](s1: OSet[A], s2: OSet[T.Any]) -> OSet[A] =
+    """
+    (\\\\) :: Ord a => OSet a -> OSet a -> OSet a
+    """
+    \filter(x => x not in s2, s1)
+
+
+def intersectionL[A](s1: OSet[A], s2: OSet[T.Any]) -> OSet[A] =
+    """
+    (|/\\) :: Ord a => OSet a -> OSet a -> OSet a
+    -- in the first set's order
+    """
+    \filter((. in s2), s1)
+
+
+def intersectionR[A](s1: OSet[T.Any], s2: OSet[A]) -> OSet[A] =
+    """
+    (/\\|) :: Ord a => OSet a -> OSet a -> OSet a
+    -- in the second set's order
+    """
+    intersectionL(s2, s1)
+
+
+# Changing them:
+
+
+def delete[A](x: T.Any, s: OSet[A]) -> OSet[A] =
+    """
+    delete :: Ord a => a -> OSet a -> OSet a
+    """
+    \filter((.!=x), s) if x in s else s
+
+
+def \filter[A](pred: A -> bool, s: OSet[A]) -> OSet[A] =
+    """
+    filter :: Ord a => (a -> Bool) -> OSet a -> OSet a
+    """
+    fromList(x for x in s if pred(x))
+
+
+# Looking into them:
+
+
+def null(s: OSet[T.Any]) -> bool =
+    """
+    null :: OSet a -> Bool
+    """
+    not s
+
+
+def size(s: OSet[T.Any]) -> int =
+    """
+    size :: OSet a -> Int
+    """
+    len(s)
+
+
+def member(x: T.Any, s: OSet[T.Any]) -> bool =
+    """
+    member :: Ord a => a -> OSet a -> Bool
+    """
+    x in s
+
+
+def notMember(x: T.Any, s: OSet[T.Any]) -> bool =
+    """
+    notMember :: Ord a => a -> OSet a -> Bool
+    """
+    x not in s
+
+
+def findIndex(x: T.Any, s: OSet[T.Any]) -> Maybe[Index] =
+    """
+    findIndex :: Ord a => a -> OSet a -> Maybe Index
+    """
+    Just([*s].index(x)) if x in s else nothing
+
+
+def elemAt[A](s: OSet[A], i: Index) -> Maybe[A] =
+    """
+    elemAt :: OSet a -> Index -> Maybe a
+    """
+    Just([*s][i]) if 0 <= i < len(s) else nothing
+
+
+def toAscList[A](s: OSet[A]) -> A[] =
+    """
+    toAscList :: OSet a -> [a]
+    -- in the elements' own order (toList gives them in the set's)
+    """
+    T.cast(T.Any, sorted)(s)
+
+
+def toSet[A](s: OSet[A]) -> T.FrozenSet[A] =
+    """
+    toSet :: OSet a -> Set a
+    """
+    frozenset(s)
+
+
+__all__ = [
+    (|<).__name__,
+    (>|).__name__,
+    (<>|).__name__,
+    (|<>).__name__,
+    "BiasL",
+    "BiasR",
+    "Index",
+    "OSet",
+    "empty",
+    "singleton",
+    "fromList",
+    "cons",
+    "snoc",
+    "difference",
+    "intersectionL",
+    "intersectionR",
+    "delete",
+    "filter",
+    "null",
+    "size",
+    "member",
+    "notMember",
+    "findIndex",
+    "elemAt",
+    "toAscList",
+    "toSet",
+]

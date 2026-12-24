@@ -1,0 +1,153 @@
+"""
+Text.EditDistance (the edit-distance package): how much has to be done to a str
+to make it into another one, where each kind of change can have a cost of its
+own.
+
+    levenshteinDistance(defaultEditCosts, "witch", "kitsch") == 2
+    restrictedDamerauLevenshteinDistance(defaultEditCosts, "teh", "the") == 1
+
+    vowels = VariableCost(c => 1 if c in "aeiou" else 5)
+    levenshteinDistance(defaultEditCosts._replace(deletionCosts=vowels), "queue", "q") == 4
+
+With the default costs, a whole row is worked out in one step, on the bits of an
+int, so strs of thousands of characters are fast. (Data.Text.Metrics has other
+distances.)
+"""
+
+import typing as T
+
+
+union Costs[A]:
+    """
+    data Costs a = ConstantCost Int | VariableCost (a -> Int)
+    """
+
+    data ConstantCost(constant: int)
+    data VariableCost(cost: A -> int)
+
+
+data EditCosts(
+    deletionCosts: Costs[str] = ConstantCost(1),
+    insertionCosts: Costs[str] = ConstantCost(1),
+    substitutionCosts: Costs[(str; str)] = ConstantCost(1),
+    transpositionCosts: Costs[(str; str)] = ConstantCost(1),
+):
+    """
+    data EditCosts = EditCosts {
+        deletionCosts      :: Costs Char,           -- of a character of the first str
+        insertionCosts     :: Costs Char,           -- of a character of the second
+        substitutionCosts  :: Costs (Char, Char),   -- of the first's for the second's
+        transpositionCosts :: Costs (Char, Char)    -- of two that are swapped, in the first's order
+    }
+    """
+
+
+#: defaultEditCosts :: EditCosts
+#: -- where everything costs 1
+defaultEditCosts = EditCosts()
+
+
+case def _cost[A]:
+    """What a change of x costs."""
+    type(costs: Costs[A], x: A) -> int
+    case(ConstantCost(c), _) = c
+    case(VariableCost(cost), x) = cost(x)
+
+
+def levenshteinDistance(costs: EditCosts, a: str, b: str) -> int =
+    """
+    levenshteinDistance :: EditCosts -> String -> String -> Int
+    -- by deleting, inserting, and substituting characters
+    """
+    _bits(False, a, b) if costs == defaultEditCosts else _table(costs, False, a, b)
+
+
+def restrictedDamerauLevenshteinDistance(costs: EditCosts, a: str, b: str) -> int =
+    """
+    restrictedDamerauLevenshteinDistance :: EditCosts -> String -> String -> Int
+    -- by swapping two characters that are side by side as well, which can't be
+    --  changed again
+    """
+    _bits(True, a, b) if costs == defaultEditCosts else _table(costs, True, a, b)
+
+
+# A row of the table for each character of b, from the one or two rows before it:
+
+
+type _Row = int[]
+
+
+def _table(costs: EditCosts, swaps: bool, a: str, b: str) -> int =
+    first = [*scan((+), a |> map$(_cost$(costs.deletionCosts)), 0)]
+    rows: (_Row; _Row) = reduce(_next_row$(costs, swaps, a), zip([""] :: b, b), (first, first))
+    rows[1][-1]
+
+
+def _next_row(
+    costs: EditCosts,
+    swaps: bool,
+    a: str,
+    rows: (_Row; _Row),
+    chars: (str; str),
+) -> (_Row; _Row):
+    older, row = rows
+    before, y = chars
+    insertion = _cost(costs.insertionCosts, y)
+
+    def cell(left: int, i: int) -> int:
+        x = a[i]
+        return min(
+            left + _cost(costs.deletionCosts, x),
+            row[i + 1] + insertion,
+            row[i] + (0 if x == y else _cost(costs.substitutionCosts, (x, y))),
+            *(
+                [older[i - 1] + _cost(costs.transpositionCosts, (a[i - 1], x))]
+                if swaps and i and x == before and a[i - 1] == y
+                else []
+            ),
+        )
+
+    return row, [*scan(cell, range(len(a)), row[0] + insertion)]
+
+
+# Myers's and Hyyrö's algorithms, where an int's bits say where the numbers in a row go up by one, and
+#  where they go down:
+
+
+data _State(ups: int, downs: int, same: int, matches: int, distance: int)
+
+
+def _bits(swaps: bool, a: str, b: str) -> int:
+    if not a:
+        return len(b)
+    full = (1 << len(a)) - 1
+    places: T.Mapping[str, int] = mapreduce((def ((i, x)) => (x, 1 << i)), enumerate(a), reduce_func=(|))
+
+    def step(state: _State, y: str) -> _State:
+        _State(ups, downs, same, before, distance) = state
+        matches = places.get(y, 0)
+        swapped = ((~same & matches) << 1) & before if swaps else 0
+        level = (((matches & ups) + ups) ^ ups | matches | downs | swapped) & full
+        up = downs | full & ~(level | ups)
+        down = level & ups
+        up_next = (up << 1 | 1) & full
+        return _State(
+            (down << 1) & full | full & ~(level | up_next),
+            level & up_next,
+            level,
+            matches,
+            distance + (up >> (len(a) - 1) & 1) - (down >> (len(a) - 1) & 1),
+        )
+
+    return reduce(step, b, _State(full, 0, 0, 0, len(a))).distance
+
+
+__all__ = [
+    "ConstantCost",
+    "VariableCost",
+    "Costs",
+    "EditCosts",
+    "defaultEditCosts",
+    "levenshteinDistance",
+    "restrictedDamerauLevenshteinDistance",
+]

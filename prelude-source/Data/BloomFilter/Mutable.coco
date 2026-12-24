@@ -1,0 +1,111 @@
+"""
+Data.BloomFilter.Mutable (from the bloomfilter package): Bloom filters that
+change, in IO or ST (see Data.BloomFilter).
+
+    @do
+    async def seen_twice(words):
+        seen = await new(cheapHashes$(4), 4096)
+        ...
+        if await elem(word, seen): ...
+        await insert(seen, word)
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+
+#: a 32-bit hash
+type Hash = int
+
+
+class MBloom[A]:
+    """
+    data MBloom s a
+    -- made by new, or by Data.BloomFilter's thaw
+    """
+    __slots__ = ("hashes", "bits")
+
+    def __init__(self, hashes: A -> Hash[], bits: bytearray) -> None:
+        self.hashes = hashes  # NOQA (setting the fields of a new object)
+        self.bits = bits  # NOQA (setting the fields of a new object)
+
+    def __repr__(self) -> str = f"MBloom {{ {length(self)} bits }} "
+
+    def __show__(self) -> str = repr(self)
+
+
+def _power_of_two(n: int) -> int =
+    """The least power of two that's no less than n."""
+    1 << (n - 1).bit_length()
+
+
+def _places(hashes: T.Any -> Hash[], bits: bytes | bytearray, x: T.Any) -> int$[] =
+    """The bits that belong to x."""
+    mask = len(bits) * 8 - 1
+    (h & mask for h in hashes(x))
+
+
+def _has(hashes: T.Any -> Hash[], bits: bytes | bytearray, x: T.Any) -> bool =
+    all(bits[i >> 3] >> (i & 7) & 1 for i in _places(hashes, bits, x))
+
+
+def _insert_all[A](mb: MBloom[A], xs: A$[]) -> IO[Unit]:
+    def set_bit(i: int) -> None:
+        mb.bits[i >> 3] |= 1 << (i & 7)  # NOQA (a mutable filter)
+
+    return IO(
+        () => xs |> map$(x => _places(mb.hashes, mb.bits, x)) |> flatten |> map$(
+            set_bit
+        ) |> consume |> const(())
+    )
+
+
+def new[A](hashes: A -> Hash[], bits: int) -> IO[MBloom[A]] =
+    """
+    new :: (a -> [Hash]) -> Int -> ST s (MBloom s a)
+    -- an empty filter. The number of bits is rounded up to a power of two (and
+    --  there are at least 64)
+    """
+    size = max(64, _power_of_two(max(1, min(bits, 2**32))))
+    IO(() => MBloom(hashes, bytearray(size // 8)))
+
+
+def insert[A](mb: MBloom[A], x: A) -> IO[Unit] =
+    """
+    insert :: MBloom s a -> a -> ST s ()
+    """
+    _insert_all(mb, [x])
+
+
+def elem[A](x: A, mb: MBloom[A]) -> IO[bool] =
+    """
+    elem :: a -> MBloom s a -> ST s Bool
+    """
+    IO(() => _has(mb.hashes, mb.bits, x))
+
+
+def length(mb: MBloom[T.Any]) -> int =
+    """
+    length :: MBloom s a -> Int
+    -- how many bits it has
+    """
+    len(mb.bits) * 8
+
+
+def bitArray(mb: MBloom[T.Any]) -> bytearray =
+    """
+    bitArray :: MBloom s a -> STUArray s Int Hash
+    """
+    mb.bits
+
+
+__all__ = [
+    "Hash",
+    "MBloom",
+    "new",
+    "insert",
+    "elem",
+    "length",
+    "bitArray",
+]

@@ -1,0 +1,72 @@
+"""
+Data.BloomFilter.Easy (from the bloomfilter package): Bloom filters that are as
+big as they need to be for how often they may be wrong (see Data.BloomFilter).
+
+    primes = easyList(0.001, takeWhile((. < 1000), map(unPrime, Primes.primes)))
+    97 in primes, 99 in primes              # True, and probably False
+    suggestSizing(1000, 0.01)               # (16384, 7): the bits and the hashes
+"""
+
+from math import ceil as _ceil, log as _log
+
+from prelude.base.types import Either, error, Left, Right
+from prelude.Data.BloomFilter import (
+    Bloom,
+    elem,  # NOQA (re-exported)
+    fromList as _fromList,
+    length,  # NOQA (re-exported)
+    notElem,  # NOQA (re-exported)
+)
+from prelude.Data.BloomFilter.Hash import cheapHashes
+from prelude.Data.BloomFilter.Mutable import _power_of_two
+
+
+def easyList[A](errRate: float, xs: A[]) -> Bloom[A] =
+    """
+    easyList :: Hashable a => Double -> [a] -> Bloom a
+    -- a filter of xs, that's wrong about this much (between 0 and 1) of what
+    --  isn't there
+    """
+    bits, amount = suggestSizing(len(xs), errRate) if xs else (1, 1)
+    _fromList(cheapHashes$(amount), bits, xs)
+
+
+def safeSuggestSizing(capacity: int, errRate: float) -> Either[str, (int; int)]:
+    """
+    safeSuggestSizing :: Int -> Double -> Either String (Int, Int)
+    -- how many bits and hashes to have for this many elements
+    """
+    if capacity <= 0:
+        return Left("invalid capacity")
+    if errRate <= 0 or errRate >= 1:
+        return Left("invalid error rate")
+    needed, amount = min(
+        (-k * capacity / _log(1 - errRate ** (1 / k)), k) for k in range(1, 101)
+    )
+    bits = _power_of_two(_ceil(needed))
+    return (
+        Left("capacity too large to represent")
+        if bits > 0xFFFFFFFF
+        else Right((bits, amount))
+    )
+
+
+def suggestSizing(capacity: int, errRate: float) -> (int; int) =
+    """
+    suggestSizing :: Int -> Double -> (Int, Int)
+    -- safeSuggestSizing, with an ErrorCall if something is wrong
+    """
+    match safeSuggestSizing(capacity, errRate):
+        case Right(sizing) = sizing
+        case Left(message) = error(f"Data.BloomFilter.Util.suggestSizing: {message}")
+
+
+__all__ = [
+    "Bloom",
+    "elem",
+    "notElem",
+    "length",
+    "easyList",
+    "safeSuggestSizing",
+    "suggestSizing",
+]

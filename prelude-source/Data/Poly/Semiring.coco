@@ -1,0 +1,101 @@
+"""
+Data.Poly.Semiring (from the poly package): Data.Poly, whose functions work with any semiring
+already, and multiplying by way of discrete Fourier transforms, in a Field that has roots of one:
+
+    root = n => Mod(3, 257) ** (256 // n)       # whose nth power is the first that's 1
+    dftMult(root, p, q) == p * q                # if they have less than 256 coefficients in all
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf
+from prelude.base.types import error
+from prelude.Data.Field import recip
+from prelude.Data.Poly.Internal import alike
+from prelude.Data.Semiring import fromInteger, minus, one, plus, times
+from prelude.Data.Poly import (
+    VPoly,
+    UPoly,
+    X,
+    Poly,
+    toPoly,
+    unPoly,
+    leading,
+    monomial,
+    scale,
+    \eval,
+    subst,
+    deriv,
+    integral,
+    quotRemFractional,
+    denseToSparse,
+    sparseToDense,
+)  # NOQA (re-exported)
+
+
+#: timesRing :: (Eq a, Ring a) => Poly v a -> Poly v a -> Poly v a
+#: -- multiplication, which Haskell has a faster way to do in a Ring
+def timesRing(p: Poly[T.Any], q: Poly[T.Any]) -> Poly[T.Any] = p * q
+
+
+def dft(root: T.Any, xs: T.Any[]) -> T.Any[]:
+    """
+    dft :: Ring a => a -> v a -> v a
+    -- the discrete Fourier transform of a list whose length, n, is a power of two, where n is the
+    --  first power of root that's one
+    """
+    if bin(len(xs)).count("1") != 1:
+        error("dft: only vectors of length 2^n are supported")
+    if len(xs) == 1:
+        return xs
+    evens = dft(root `times` root, xs[::2])
+    odds = dft(root `times` root, xs[1::2])
+    turned = [*map(times, odds, one `asTypeOf` root |> iterate$(times$(root)))]
+    return [*map(plus, evens, turned), *map(minus, evens, turned)]
+
+
+def inverseDft(root: T.Any, ys: T.Any[]) -> T.Any[] =
+    """
+    inverseDft :: Field a => a -> v a -> v a
+    -- undoes dft, with the same root
+    """
+    share = recip(fromInteger(len(ys)) `asTypeOf` root)
+    [y `times` share for y in dft(recip(root), ys)]
+
+
+def dftMult(root: int -> T.Any, p: Poly[T.Any], q: Poly[T.Any]) -> Poly[T.Any] =
+    """
+    dftMult :: (Eq a, Field a) => (Int -> a) -> Poly v a -> Poly v a -> Poly v a
+    -- p * q, given a function from a power of two, n, to a number whose nth power is the first
+    --  that's one
+    """
+    size = 1 << (max(len(p) + len(q), 1) - 1).bit_length()
+    unit = root(size)
+    transformed = [
+        dft(unit, alike([*cs, *([0] * (size - len(cs)))], [unit])[0]) for cs in (p, q)
+    ]
+    toPoly(inverseDft(unit, [*map(times, *transformed)]))
+
+
+__all__ = [
+    "timesRing",
+    "dft",
+    "inverseDft",
+    "dftMult",
+    "VPoly",
+    "UPoly",
+    "X",
+    "Poly",
+    "toPoly",
+    "unPoly",
+    "leading",
+    "monomial",
+    "scale",
+    "eval",
+    "subst",
+    "deriv",
+    "integral",
+    "quotRemFractional",
+    "denseToSparse",
+    "sparseToDense",
+]

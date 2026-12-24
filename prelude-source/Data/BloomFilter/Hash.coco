@@ -1,0 +1,208 @@
+"""
+Data.BloomFilter.Hash (from the bloomfilter package): Bob Jenkins's lookup3
+hashes, which are the same every time that a program runs, and the same as
+Haskell's.
+
+    hash32("hello"), hash64("hello")
+    cheapHashes(3, "hello")               # three hashes for little more than the price of one
+
+Instances: bools, ints, floats, strs, bytes, (), pairs and other tuples, lists,
+Maybe, Either, and Ordering. A type of your own is Hashable if it has
+__hashSalt32__(salt), and it can have a better __hashSalt64__(salt) too, which
+is otherwise made of two of the others.
+"""
+
+import typing as T
+from struct import iter_unpack as _iter_unpack, pack as _pack
+
+from prelude.base.classes import _is_plain_tuple
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import Just, Left, Nothing, Ordering, Right
+from prelude.base.enum import fromEnum
+
+
+class Hashable(T.Protocol):
+    """
+    class Hashable a where
+        hashIO32 :: a -> Word32 -> IO Word32
+        hashIO64 :: a -> Word64 -> IO Word64
+    """
+    def __hashSalt32__(self, salt: int, /) -> int: ...
+
+
+# lookup3 (which Bob Jenkins put in the public domain), on 32-bit words:
+
+type _Words = (int; int; int)
+
+_M = 0xFFFFFFFF
+
+
+def _rot(x: int, k: int) -> int = (x << k | x >> (32 - k)) & _M
+
+
+def _mix(state: _Words, block: _Words) -> _Words:
+    """Adds three words to the state, and scatters their bits."""
+    a, b, c = ((x + y) & _M for x, y in zip(state, block))
+    a1 = (a - c & _M) ^ _rot(c, 4)
+    c1 = c + b & _M
+    b1 = (b - a1 & _M) ^ _rot(a1, 6)
+    a2 = a1 + c1 & _M
+    c2 = (c1 - b1 & _M) ^ _rot(b1, 8)
+    b2 = b1 + a2 & _M
+    a3 = (a2 - c2 & _M) ^ _rot(c2, 16)
+    c3 = c2 + b2 & _M
+    b3 = (b2 - a3 & _M) ^ _rot(a3, 19)
+    a4 = a3 + c3 & _M
+    c4 = (c3 - b3 & _M) ^ _rot(b3, 4)
+    return a4, b3 + a4 & _M, c4
+
+
+def _final(state: _Words, block: _Words) -> _Words:
+    """Adds the last three words, and makes every bit of c depend on every bit of the state."""
+    a, b, c = ((x + y) & _M for x, y in zip(state, block))
+    c1 = (c ^ b) - _rot(b, 14) & _M
+    a1 = (a ^ c1) - _rot(c1, 11) & _M
+    b1 = (b ^ a1) - _rot(a1, 25) & _M
+    c2 = (c1 ^ b1) - _rot(b1, 16) & _M
+    a2 = (a1 ^ c2) - _rot(c2, 4) & _M
+    b2 = (b1 ^ a2) - _rot(a2, 14) & _M
+    return a2, b2, (c2 ^ b2) - _rot(b2, 24) & _M
+
+
+def _lookup3(key: bytes, low: int, high: int) -> (int; int):
+    """hashlittle2: two hashes of the bytes, from two seeds. The first is hashlittle's, if high is 0."""
+    start = 0xDEADBEEF + len(key) + low & _M
+    state = (start, start, start + high & _M)
+    if not key:
+        return state[2], state[1]
+    *blocks, last = _iter_unpack("<3I", key.ljust(-(-len(key) // 12) * 12, b"\0"))
+    _, b, c = _final(reduce(_mix, blocks, state), last)
+    return c, b
+
+
+def _hash32(key: bytes, salt: int) -> int = _lookup3(key, salt, 0)[0]
+
+
+def _hash64(key: bytes, salt: int) -> int = c | b << 32 where:
+    c, b = _lookup3(key, salt & _M, salt >> 32)
+
+
+# What each type's bytes are:
+
+
+case def _stored:
+    """The bytes that Haskell keeps something in, or None if it isn't Storable."""
+    type(x: T.Any) -> bytes?
+    case(x `isinstance` bytes) = x
+    case(x `isinstance` bool) = _pack("<i", x)
+    case(n `isinstance` int if -2**63 <= n < 2**63) = _pack("<q", n)
+    case(x `isinstance` float) = _pack("<d", x)
+    case(s `isinstance` str) = s.encode("utf-32-le", "surrogatepass")
+    case(_) = None
+
+
+case def _stored_all:
+    """The bytes of an array of them, if they're all Storable."""
+    type(xs: T.Any[]) -> bytes?
+    case(xs) = None if None in parts else b"".join(parts) where:  # type: ignore
+        parts = [_stored(x) for x in xs]
+
+
+def _is_list(xs: T.Any) -> bool = (
+    xs `isinstance` T.Sequence and not xs `isinstance` tuple
+)
+
+
+def _words_of(n: int) -> bytes =
+    """A long int (without its sign), a word at a time."""
+    n.to_bytes(-(-n.bit_length() // 32) * 4, "little")
+
+
+case def hashSalt32:
+    """
+    hashSalt32 :: Hashable a => Word32 -> a -> Word32
+    """
+    type(salt: int, x: T.Any) -> int
+    case(salt, x if x `defines` "__hashSalt32__") = method(x, "__hashSalt32__")(salt)
+    case(salt, x if _stored(x) is not None) = _hash32(T.cast(bytes, _stored(x)), salt)
+    case(salt, n `isinstance` int) = _hash32(
+        _words_of(abs(n)), salt ^ 0x3ECE731E if n < 0 else salt
+    )
+    case(salt, xs `_is_list`) = (
+        reduce(hashSalt32, xs, salt) if stored is None else _hash32(stored, salt)
+    ) where:
+        stored = _stored_all(xs)
+    case(salt, ()) = salt
+    case(salt, Nothing()) = salt
+    case(salt, Just(x)) = hashSalt32(salt, x)
+    case(salt, Left(x)) = hashSalt32(salt, x)
+    case(salt, Right(y)) = hashSalt32(salt + 1 & _M, y)
+    case(salt, x `isinstance` Ordering) = hashSalt32(salt, fromEnum(x))
+    case(salt, xs `_is_plain_tuple`) = reduce(hashSalt32, xs, salt)
+    case(_, x) = noInstance("Hashable", x)
+
+
+case def hashSalt64:
+    """
+    hashSalt64 :: Hashable a => Word64 -> a -> Word64
+    """
+    type(salt: int, x: T.Any) -> int
+    case(salt, x if x `defines` "__hashSalt64__") = method(x, "__hashSalt64__")(salt)
+    case(salt, x if _stored(x) is not None) = _hash64(T.cast(bytes, _stored(x)), salt)
+    case(salt, xs `_is_list` if _stored_all(xs) is not None) = _hash64(
+        T.cast(bytes, _stored_all(xs)), salt
+    )
+    case(salt, Nothing()) = salt
+    case(salt, Just(x)) = hashSalt64(salt, x)
+    case(salt, Left(x)) = hashSalt64(salt, x)
+    case(salt, Right(y)) = hashSalt64(salt + 1 & 0xFFFFFFFFFFFFFFFF, y)
+    case(salt, x `isinstance` Ordering) = hashSalt64(salt, fromEnum(x))
+    case(salt, (x, y)) = hashSalt64(hashSalt64(salt, x), y)
+    case(salt, x) = hashSalt32(salt >> 32, x) << 32 | hashSalt32(salt & _M, x)
+
+
+def hash32(x: T.Any) -> int =
+    """
+    hash32 :: Hashable a => a -> Word32
+    """
+    hashSalt32(0x16FC397C, x)
+
+
+def hash64(x: T.Any) -> int =
+    """
+    hash64 :: Hashable a => a -> Word64
+    """
+    hashSalt64(0x16FC397CF62F64D3, x)
+
+
+def hashes(n: int, x: T.Any) -> int[] =
+    """
+    hashes :: Hashable a => Int -> a -> [Word32]
+    -- n different hashes of x (cheapHashes is faster, and as good for a Bloom filter)
+    """
+    (
+        0x3F56DA2D
+        |> iterate$(hashSalt32$(?, x))
+        |> .$[1 : n + 1]
+        |> list
+    )
+
+
+def cheapHashes(n: int, x: T.Any) -> int[] =
+    """
+    cheapHashes :: Hashable a => Int -> a -> [Word32]
+    -- n different hashes of x, which are all made from one of 64 bits
+    """
+    both = hashSalt64(0x9150A946C4A8966E, x)
+    [(both >> 32) + ((both & _M) >> i) & _M for i in range(n)]
+
+
+__all__ = [
+    "Hashable",
+    "hash32",
+    "hash64",
+    "hashSalt32",
+    "hashSalt64",
+    "hashes",
+    "cheapHashes",
+]

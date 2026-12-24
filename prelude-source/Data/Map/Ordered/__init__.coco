@@ -1,0 +1,366 @@
+"""
+Data.Map.Ordered (the ordered-containers package): maps that remember the
+order that their keys were inserted in. Import it qualified:
+
+    import prelude.Data.Map.Ordered as OMap
+    from prelude.Data.Map import operator !, operator !?
+    from prelude.Data.Map.Ordered import operator >|, operator <>|
+
+    menu = OMap.fromList([("soup", 4), ("bread", 2)])
+    menu >| ("tea", 1)                    # fromList [("soup",4),("bread",2),("tea",1)]
+    menu >| ("soup", 5)                   # fromList [("bread",2),("soup",5)]
+    OMap.snoc(menu, ("soup", 5))          # fromList [("soup",5),("bread",2)]
+    menu ! "bread"                        # 2
+
+As a Functor and so on, a map holds its values, in order; it iterates over its
+pairs; and two maps with the same pairs in different orders are different.
+
+Of Haskell's operators, those that Coconut can write are the same: the pipe is
+on the side of the map whose order wins. The others are
+
+    kv <| m         cons(kv, m)             a new key goes first; an old one stays where it is
+    m |> kv         snoc(m, kv)             a new key goes last; an old one stays where it is
+    m1 |/\\ m2       intersectionL(m1, m2)   m1's order and values
+    m1 /\\| m2       intersectionR(m1, m2)   m2's order, with m1's values
+    m1 \\\\ m2       difference(m1, m2)
+"""
+
+import typing as T
+
+import prelude.Data.Map as _Map
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import traverse
+from prelude.base.show import showParen, showsPrec, showString
+from prelude.base.types import error, Just, Maybe, Nothing, nothing
+from prelude.Data.Map import operator !, operator !?  # NOQA (re-exported)
+from prelude.Data.Map.Util import BiasL, BiasR, Index  # NOQA (re-exported)
+from prelude.Data.Map.Util import operator |<, operator >|, operator |<>, operator <>|  # NOQA (re-exported)
+
+
+# (type checkers take what a data type iterates over from its fields' types)
+@derive_data_methods
+data OMap[K, V](entries: T.Any):
+    """
+    data OMap k v
+    -- made by fromList, singleton, or empty; its field is a frozendict, whose
+    --  order is the map's
+    """
+
+    def __iter__(self) -> T.Iterator[(K; V)] = iter(self.entries.items())
+
+    def __len__(self) -> int = len(self.entries)
+
+    def __bool__(self) -> bool = bool(self.entries)
+
+    def __getitem__(self, k: T.Any) -> T.Any = self.entries[k]
+
+    def __contains__(self, k: T.Any) -> bool = k in self.entries
+
+    def __at__(self, k: T.Any) -> V:
+        match lookup(k, self):
+            case Just(v):
+                return v
+            case Nothing():
+                error("OMap.!: given key is not an element in the map")
+
+    def __atMaybe__(self, k: T.Any) -> Maybe[V] = lookup(k, self)
+
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` OMap and [*self] == [*other]
+    )
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(tuple(assocs(self)))
+
+    def __lt__(self, other: T.Any) -> bool = [*self] < [*other]
+
+    def __le__(self, other: T.Any) -> bool = [*self] <= [*other]
+
+    def __gt__(self, other: T.Any) -> bool = [*self] > [*other]
+
+    def __ge__(self, other: T.Any) -> bool = [*self] >= [*other]
+
+    def __repr__(self) -> str = f"fromList({assocs(self)!r})"
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        showParen(d > 10, showString("fromList ") <.. showsPrec(11, assocs(self)))
+
+    @staticmethod
+    def __fromList__(xs: T.List[T.Any]) -> OMap[T.Any, T.Any] = fromList(xs)
+
+    def __toList__(self) -> V[] = [*self.entries.values()]
+
+    def __fmap__[W](self, func: V -> W) -> OMap[K, W] = OMap(
+        fd{k: func(v) for k, v in self}
+    )
+
+    def __traverse__(self, func: T.Any -> T.Any) -> T.Any =
+        traverse(
+            (def ((k, v)) => fmap(new => (k, new), func(v))), assocs(self)
+        ) |> fmap$(fromList)
+
+    # (for BiasL and BiasR)
+
+    def _empty(self) -> T.Any = empty
+
+    def _single(self, kv: T.Any) -> T.Any = singleton(kv)
+
+    def __unionWithL__(self, func: T.Any, other: T.Any) -> T.Any = unionWithL(
+        func, self, other
+    )
+
+    def __unionWithR__(self, func: T.Any, other: T.Any) -> T.Any = unionWithR(
+        func, self, other
+    )
+
+
+# Making maps:
+
+
+#: empty :: OMap k v
+empty: OMap[T.Any, T.Any] = OMap(fd{})
+
+
+def singleton[K, V](kv: (K; V)) -> OMap[K, V] =
+    """
+    singleton :: (k, v) -> OMap k v
+    """
+    OMap(fd{kv[0]: kv[1]})
+
+
+def fromList[K, V](xs: (K; V)$[]) -> OMap[K, V] =
+    """
+    fromList :: Ord k => [(k, v)] -> OMap k v
+    -- a key that's there twice has its first place and its last value
+    """
+    OMap(frozendict(xs))
+
+
+def cons[K, V](kv: (K; V), m: OMap[K, V]) -> OMap[K, V] =
+    """
+    (<|) :: Ord k => (k, v) -> OMap k v -> OMap k v
+    -- puts a new key first, and changes an old one's value where it is
+    """
+    snoc(m, kv) if kv[0] in m else kv |< m
+
+
+def snoc[K, V](m: OMap[K, V], kv: (K; V)) -> OMap[K, V] =
+    """
+    (|>) :: Ord k => OMap k v -> (k, v) -> OMap k v
+    -- puts a new key last, and changes an old one's value where it is
+    """
+    OMap(fd{**m.entries, kv[0]: kv[1]})
+
+
+# Combining them:
+
+
+def unionWithL[K, V](
+    func: (K, V, V) -> V,
+    m1: OMap[K, V],
+    m2: OMap[K, V],
+) -> OMap[K, V] =
+    """
+    unionWithL :: Ord k => (k -> v -> v -> v) -> OMap k v -> OMap k v -> OMap k v
+    -- where a key is in both, it has its place in the first
+    """
+    OMap(
+        fd{
+            **{k: func(k, v, m2[k]) if k in m2 else v for k, v in m1},
+            **difference(m2, m1).entries,
+        }
+    )
+
+
+def unionWithR[K, V](
+    func: (K, V, V) -> V,
+    m1: OMap[K, V],
+    m2: OMap[K, V],
+) -> OMap[K, V] =
+    """
+    unionWithR :: Ord k => (k -> v -> v -> v) -> OMap k v -> OMap k v -> OMap k v
+    -- where a key is in both, it has its place in the second
+    """
+    OMap(
+        fd{
+            **difference(m1, m2).entries,
+            **{k: func(k, m1[k], v) if k in m1 else v for k, v in m2},
+        }
+    )
+
+
+def difference[K, V](m1: OMap[K, V], m2: OMap[K, T.Any]) -> OMap[K, V] =
+    """
+    (\\\\) :: Ord k => OMap k v -> OMap k v' -> OMap k v
+    """
+    \filter((k, _) => k not in m2, m1)
+
+
+def intersectionL[K, V](m1: OMap[K, V], m2: OMap[K, T.Any]) -> OMap[K, V] =
+    """
+    (|/\\) :: Ord k => OMap k v -> OMap k v' -> OMap k v
+    -- the first map's values, in its order
+    """
+    \filter((k, _) => k in m2, m1)
+
+
+def intersectionR[K, V](m1: OMap[K, V], m2: OMap[K, T.Any]) -> OMap[K, V] =
+    """
+    (/\\|) :: Ord k => OMap k v -> OMap k v' -> OMap k v
+    -- the first map's values, in the second's order
+    """
+    intersectionWith((_, _w, v) => v, m2, m1)
+
+
+def intersectionWith[K, V, W, X](
+    func: (K, V, W) -> X,
+    m1: OMap[K, V],
+    m2: OMap[K, W],
+) -> OMap[K, X] =
+    """
+    intersectionWith :: Ord k => (k -> v -> v' -> v'') -> OMap k v -> OMap k v' -> OMap k v''
+    -- in the first map's order
+    """
+    OMap(fd{k: func(k, v, m2[k]) for k, v in m1 if k in m2})
+
+
+# Changing them:
+
+
+def delete[K, V](k: T.Any, m: OMap[K, V]) -> OMap[K, V] =
+    """
+    delete :: Ord k => k -> OMap k v -> OMap k v
+    """
+    \filter((k2, _) => k2 != k, m) if k in m else m
+
+
+def \filter[K, V](pred: (K, V) -> bool, m: OMap[K, V]) -> OMap[K, V] =
+    """
+    filter :: Ord k => (k -> v -> Bool) -> OMap k v -> OMap k v
+    """
+    OMap(fd{k: v for k, v in m if pred(k, v)})
+
+
+def alter[K, V](func: Maybe[V] -> Maybe[V], k: K, m: OMap[K, V]) -> OMap[K, V] =
+    """
+    alter :: Ord k => (Maybe v -> Maybe v) -> k -> OMap k v -> OMap k v
+    -- changes, inserts, or deletes the value of a key; a new one goes last
+    """
+    match func(lookup(k, m)):
+        case Just(v) = snoc(m, (k, v))
+        case Nothing() = delete(k, m)
+
+
+# Looking into them:
+
+
+def null(m: OMap[T.Any, T.Any]) -> bool =
+    """
+    null :: OMap k v -> Bool
+    """
+    not m
+
+
+def size(m: OMap[T.Any, T.Any]) -> int =
+    """
+    size :: OMap k v -> Int
+    """
+    len(m)
+
+
+def member(k: T.Any, m: OMap[T.Any, T.Any]) -> bool =
+    """
+    member :: Ord k => k -> OMap k v -> Bool
+    """
+    k in m
+
+
+def notMember(k: T.Any, m: OMap[T.Any, T.Any]) -> bool =
+    """
+    notMember :: Ord k => k -> OMap k v -> Bool
+    """
+    k not in m
+
+
+def lookup[V](k: T.Any, m: OMap[T.Any, V]) -> Maybe[V] =
+    """
+    lookup :: Ord k => k -> OMap k v -> Maybe v
+    """
+    _Map.lookup(k, m.entries)
+
+
+def findIndex(k: T.Any, m: OMap[T.Any, T.Any]) -> Maybe[Index] =
+    """
+    findIndex :: Ord k => k -> OMap k v -> Maybe Index
+    """
+    Just([*m.entries].index(k)) if k in m else nothing
+
+
+def elemAt[K, V](m: OMap[K, V], i: Index) -> Maybe[(K; V)] =
+    """
+    elemAt :: OMap k v -> Index -> Maybe (k, v)
+    """
+    Just(assocs(m)[i]) if 0 <= i < len(m) else nothing
+
+
+def assocs[K, V](m: OMap[K, V]) -> (K; V)[] =
+    """
+    assocs :: OMap k v -> [(k, v)]
+    -- in the order of the map
+    """
+    [*m]
+
+
+def toAscList[K, V](m: OMap[K, V]) -> (K; V)[] =
+    """
+    toAscList :: OMap k v -> [(k, v)]
+    -- in the order of the keys
+    """
+    _Map.toAscList(m.entries)
+
+
+def toMap[K, V](m: OMap[K, V]) -> T.Mapping[K, V] =
+    """
+    toMap :: OMap k v -> Map k v
+    """
+    m.entries
+
+
+__all__ = [
+    (|<).__name__,
+    (>|).__name__,
+    (<>|).__name__,
+    (|<>).__name__,
+    "BiasL",
+    "BiasR",
+    "Index",
+    "empty",
+    (!).__name__,
+    (!?).__name__,
+    "OMap",
+    "singleton",
+    "fromList",
+    "cons",
+    "snoc",
+    "unionWithL",
+    "unionWithR",
+    "difference",
+    "intersectionL",
+    "intersectionR",
+    "intersectionWith",
+    "delete",
+    "filter",
+    "alter",
+    "null",
+    "size",
+    "member",
+    "notMember",
+    "lookup",
+    "findIndex",
+    "elemAt",
+    "assocs",
+    "toAscList",
+    "toMap",
+]

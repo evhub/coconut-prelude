@@ -13,13 +13,10 @@ _instances: T.Dict[type, T.Dict[str, T.Any]] = {}
 _STATIC = (staticmethod, classmethod)
 
 
-def _declared(x: T.Any, name: str) -> T.Any:
-    """
-    The method called name in the instances declared for x's type (or, for a
-    static method, for x itself if it's a type), or None if there isn't one.
-    """
-    cls = x if x `isinstance` type else type(x)
-    found = next(
+@memoize(4096)
+def _found(cls: type, name: str) -> T.Any =
+    """What's called name in the instances declared for a type or the ones it's from, or None."""
+    next(
         (
             _instances[base][name]
             for base in cls.__mro__
@@ -27,6 +24,15 @@ def _declared(x: T.Any, name: str) -> T.Any:
         ),
         None,
     )
+
+
+def _declared(x: T.Any, name: str) -> T.Any:
+    """
+    The method called name in the instances declared for x's type (or, for a
+    static method, for x itself if it's a type), or None if there isn't one.
+    """
+    cls = x if x `isinstance` type else type(x)
+    found = _found(cls, name)
     if found is None or cls is x and not found `isinstance` _STATIC:
         return None
     return found.__get__(None if cls is x else x, cls)
@@ -59,6 +65,7 @@ def noInstance(cls_name: str, x: T.Any) -> T.NoReturn:
 
 def _declare(cls: type, methods: T.Dict[str, T.Any]) -> None:
     _instances.update({cls: {**_instances.get(cls, {}), **methods}})  # NOQA (declaring an instance is the point)
+    _found.cache_clear()
 
 
 def instance[C <: type](*types: T.Any) -> C -> C:

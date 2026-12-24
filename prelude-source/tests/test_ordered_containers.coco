@@ -1,0 +1,338 @@
+"""Tests for Data.Map.Ordered, Data.Set.Ordered, Data.SortedList, Text.EditDistance, and Data.BloomFilter."""
+
+
+import itertools
+import struct
+import typing as T
+
+
+import prelude.Data.BloomFilter as Bloom
+import prelude.Data.BloomFilter.Mutable as MBloom
+import prelude.Data.Map.Ordered as OMap
+import prelude.Data.Set.Ordered as OSet
+import prelude.Data.SortedList as SL
+from prelude import (
+    do,
+    pure,
+    \fmap,
+    Just,
+    Left,
+    mempty,
+    nothing,
+    Right,
+    show,
+    toList,
+    traverse,
+    unIO,
+    operator <>,
+)
+from prelude.Control.Monad.ST import runST
+from prelude.Data.BloomFilter.Easy import easyList, safeSuggestSizing, suggestSizing
+from prelude.Data.BloomFilter.Hash import (
+    cheapHashes,
+    hash32,
+    hash64,
+    hashes,
+    hashSalt32,
+    hashSalt64,
+)
+from prelude.Data.Map.Ordered import (
+    BiasL,
+    BiasR,
+    operator !,
+    operator !?,
+    operator <>|,
+    operator >|,
+    operator |<,
+    operator |<>,
+)
+from prelude.Data.Ord import Down
+from prelude.Data.Text.Metrics import damerauLevenshtein, levenshtein
+from prelude.Test.QuickCheck import isSuccess, quickCheckResult
+from prelude.Text.EditDistance import (
+    defaultEditCosts,
+    EditCosts,
+    levenshteinDistance,
+    restrictedDamerauLevenshteinDistance,
+    VariableCost,
+)
+from prelude.Text.Read import read
+
+
+# Data.Map.Ordered:
+
+
+menu = OMap.fromList([("soup", 4), ("bread", 2)])
+other = OMap.fromList([("tea", 1), ("soup", 9)])
+
+
+def test_ordered_map_inserting():
+    assert show(menu >| ("tea", 1)) == 'fromList [("soup",4),("bread",2),("tea",1)]'
+    assert OMap.assocs(menu >| ("soup", 5)) == [("bread", 2), ("soup", 5)]
+    assert OMap.assocs(("bread", 0) |< menu) == [("bread", 0), ("soup", 4)]
+    assert OMap.assocs(OMap.snoc(menu, ("soup", 5))) == [("soup", 5), ("bread", 2)]
+    assert OMap.assocs(OMap.snoc(menu, ("tea", 5)))[-1] == ("tea", 5)
+    assert OMap.assocs(OMap.cons(("bread", 3), menu)) == [("soup", 4), ("bread", 3)]
+    assert OMap.assocs(OMap.cons(("tea", 5), menu))[0] == ("tea", 5)
+    assert OMap.fromList([(1, "a"), (2, "b"), (1, "c")]) == OMap.fromList(
+        [(1, "c"), (2, "b")]
+    )
+
+
+def test_ordered_map_combining():
+    # (the pipe is on the side of the order that wins, and the first one's values win)
+    assert OMap.assocs(menu |<> other) == [("soup", 4), ("bread", 2), ("tea", 1)]
+    assert OMap.assocs(menu <>| other) == [("bread", 2), ("tea", 1), ("soup", 4)]
+    assert OMap.unionWithR((k, a, b) => a * 10 + b, menu, other) ! "soup" == 49
+    assert OMap.assocs(OMap.unionWithL((k, a, b) => a * 10 + b, menu, other))[0] == (
+        "soup", 49
+    )
+    assert OMap.assocs(OMap.difference(menu, other)) == [("bread", 2)]
+    both = OMap.fromList([("tea", 0), ("bread", 0), ("soup", 0)])
+    assert OMap.intersectionL(menu, both) == menu
+    assert OMap.assocs(OMap.intersectionR(menu, both)) == [("bread", 2), ("soup", 4)]
+    assert OMap.assocs(OMap.intersectionWith((k, a, b) => (k, a, b), menu, other)) == [
+        ("soup", ("soup", 4, 9))
+    ]
+
+
+def test_ordered_map_bias():
+    words = OMap.fromList([(1, "a"), (2, "b")])
+    more = OMap.fromList([(3, "c"), (1, "d")])
+    assert (BiasL(words) <> BiasL(more)).unbiased == OMap.fromList(
+        [(1, "ad"), (2, "b"), (3, "c")]
+    )
+    assert (BiasR(words) <> BiasR(more)).unbiased == OMap.fromList(
+        [(2, "b"), (3, "c"), (1, "ad")]
+    )
+    assert BiasL(words) <> mempty == BiasL(words) == mempty <> BiasL(words)
+    letters = BiasR(OSet.fromList("ab")) <> BiasR(OSet.fromList("ca"))
+    assert toList(letters.unbiased) == ["b", "c", "a"]
+
+
+def test_ordered_map_looking():
+    assert menu ! "bread" == 2
+    assert menu !? "tea" == nothing
+    assert OMap.lookup("soup", menu) == Just(4)
+    assert "soup" in menu and OMap.notMember("tea", menu)
+    assert (OMap.findIndex("bread", menu), OMap.findIndex("tea", menu)) == (
+        Just(1), nothing
+    )
+    assert (OMap.elemAt(menu, 1), OMap.elemAt(menu, 2)) == (Just(("bread", 2)), nothing)
+    assert OMap.toAscList(menu) == [("bread", 2), ("soup", 4)]
+    assert OMap.toMap(menu) == {"bread": 2, "soup": 4}
+    assert OMap.null(OMap.empty) and OMap.size(menu) == 2
+
+
+def test_ordered_map_changing():
+    assert OMap.alter(fmap$((.+1)), "soup", menu) ! "soup" == 5
+    assert OMap.alter(const(nothing), "soup", menu) == OMap.singleton(("bread", 2))
+    assert OMap.alter(const(Just(1)), "tea", menu) == menu >| ("tea", 1)
+    assert OMap.delete("tea", menu) == menu
+    assert OMap.filter((k, v) => v > 2, menu) == OMap.singleton(("soup", 4))
+
+
+def test_ordered_map_instances():
+    assert menu != OMap.fromList([("bread", 2), ("soup", 4)])
+    assert OMap.toMap(menu) == OMap.toMap(OMap.fromList([("bread", 2), ("soup", 4)]))
+    assert toList(fmap((.*2), menu)) == [8, 4]
+    assert traverse(x => Just(x) if x > 3 else nothing, menu) == nothing
+    assert traverse(x => Just(-x), menu) == Just(
+        OMap.fromList([("soup", -4), ("bread", -2)])
+    )
+    assert read(show(menu), OMap.OMap[str, int]) == menu
+    assert OMap.fromList([(1, 2)]) < OMap.fromList([(1, 3)])
+
+
+# Data.Set.Ordered:
+
+
+words = OSet.fromList("the cat and the dog".split())
+
+
+def test_ordered_set():
+    assert toList(words) == ["the", "cat", "and", "dog"]
+    assert toList(words `OSet.snoc` "the") == toList(words)
+    assert OSet.cons("dog", words) == words
+    assert OSet.elemAt(OSet.cons("a", words), 0) == Just("a")
+    assert OSet.toAscList(words) == ["and", "cat", "dog", "the"]
+    assert OSet.toSet(words) == {"the", "cat", "and", "dog"}
+    assert (OSet.findIndex("and", words), OSet.elemAt(words, 3)) == (
+        Just(2), Just("dog")
+    )
+    assert show([words]) == '[fromList ["the","cat","and","dog"]]'
+    assert read(show(words), OSet.OSet[str]) == words
+    assert "cat" in words and OSet.notMember("a", words)
+
+
+def test_ordered_set_operators():
+    # (the maps' operators, which are the sets' too)
+    letters = OSet.fromList("abc")
+    assert toList(letters >| "a") == [*"bca"]
+    assert toList("c" |< letters) == [*"cab"]
+    assert toList(letters |<> OSet.fromList("xb")) == [*"abcx"]
+    assert toList(letters <>| OSet.fromList("xb")) == [*"acxb"]
+    assert toList(OSet.intersectionL(letters, OSet.fromList("cxa"))) == [*"ac"]
+    assert toList(OSet.intersectionR(letters, OSet.fromList("cxa"))) == [*"ca"]
+    assert toList(OSet.difference(letters, OSet.fromList("b"))) == [*"ac"]
+
+
+# Data.SortedList:
+
+
+ages = SL.toSortedList([31, 7, 52, 7])
+doubling = SL.iterate((2*.), 1)
+
+
+def test_sorted_list():
+    assert show(ages) == "[7,7,31,52]"
+    assert SL.insert(40, ages) <> SL.toSortedList([1, 60]) == SL.toSortedList(
+        [1, 7, 7, 31, 40, 52, 60]
+    )
+    assert SL.uncons(ages) == Just((7, SL.toSortedList([7, 31, 52])))
+    assert SL.uncons(SL.toSortedList([])) == nothing
+    assert toList(SL.delete(7, ages)) == [7, 31, 52]
+    assert toList(SL.deleteAll(7, ages)) == [31, 52]
+    assert SL.delete(8, ages) == ages
+    assert toList(SL.nub(ages)) == [7, 31, 52]
+    assert [toList(f(31, ages)) for f in (SL.filterLT, SL.filterLE, SL.filterGE, SL.filterGT)] == [
+        [7, 7], [7, 7, 31], [31, 52], [52]
+    ]
+    assert toList(SL.map((-), ages)) == [-52, -31, -7, -7]
+    assert SL.reverse(ages) == SL.toSortedList([Down(x) for x in ages])
+    assert SL.reverseDown(SL.reverse(ages)) == ages
+    assert SL.partition((.>10), ages) == (SL.toSortedList([31, 52]), SL.replicate(2, 7))
+    assert toList(SL.findIndices((.>10), ages)) == [2, 3]
+    assert toList(SL.intersect(ages, SL.toSortedList([7, 52, 1]))) == [7, 7, 52]
+    assert toList(SL.union(ages, SL.toSortedList([8, 8, 7]))) == [7, 7, 8, 31, 52]
+    assert toList(SL.liftA2((+), SL.toSortedList([1, 10]), SL.toSortedList([1, 5]))) == [
+        2, 6, 11, 15
+    ]
+    assert SL.traverse(x => Just(-x), ages) == Just(SL.map((-), ages))
+    assert not SL.isSorted(SL.unsafeToSortedList([2, 1]))
+
+
+def test_sorted_lists_can_go_on_forever():
+    assert toList(SL.take(5, doubling)) == [1, 2, 4, 8, 16]
+    assert toList(SL.take(7, doubling <> SL.iterate((3*.), 1))) == [1, 1, 2, 3, 4, 8, 9]
+    assert 64 in doubling and 65 not in doubling
+    assert toList(SL.takeWhile((.<20), SL.insert(5, doubling))) == [1, 2, 4, 5, 8, 16]
+    assert toList(SL.take(3, SL.dropWhile((.<5), doubling))) == [8, 16, 32]
+    assert toList(SL.filterLT(5, doubling)) == [1, 2, 4]
+    assert toList(SL.take(3, SL.repeat(1))) == [1, 1, 1]
+    # (unfoldr stops where the next one is less)
+    assert [*SL.unfoldr(x => Just((x % 5, x + 1)), 2)] == [2, 3, 4]
+
+
+def test_sorted_list_laws():
+    def sorts(xs: T.List[int], ys: T.List[int], x: int) -> bool =
+        (
+            toList(sorted_xs <> SL.toSortedList(ys)) == sorted([*xs, *ys])
+            and toList(SL.insert(x, sorted_xs)) == sorted([*xs, x])
+            and SL.delete(x, SL.insert(x, sorted_xs)) == sorted_xs
+            and SL.elemOrd(x, sorted_xs) == (x in xs)
+        ) where:
+            sorted_xs = SL.toSortedList(xs)
+
+    assert isSuccess(unIO(quickCheckResult(sorts)))
+
+
+# Text.EditDistance:
+
+
+#: like the default, but not known to be, so that the other algorithm is used
+all_ones = EditCosts(VariableCost(const(1)))
+
+
+def test_edit_distance():
+    assert levenshteinDistance(defaultEditCosts, "witch", "kitsch") == 2
+    assert levenshteinDistance(defaultEditCosts, "teh", "the") == 2
+    assert restrictedDamerauLevenshteinDistance(defaultEditCosts, "teh", "the") == 1
+    vowels = VariableCost(def (c: str) => 1 if c in "aeiou" else 5)
+    assert levenshteinDistance(
+        defaultEditCosts._replace(deletionCosts=vowels), "queue", "q"
+    ) == 4
+    dear = defaultEditCosts._replace(substitutionCosts=VariableCost(def ((x, y)) => 9))
+    assert levenshteinDistance(dear, "abc", "axc") == 2
+
+
+def test_both_algorithms_agree():
+    strs = ["".join(cs) for n in range(5) for cs in itertools.product("abc", repeat=n)][
+        ::3
+    ]
+    pairs = [*itertools.product(strs, repeat=2)]
+    plain = [levenshtein(a, b) for a, b in pairs]
+    swapping = [damerauLevenshtein(a, b) for a, b in pairs]
+    assert [levenshteinDistance(defaultEditCosts, a, b) for a, b in pairs] == plain
+    assert [levenshteinDistance(all_ones, a, b) for a, b in pairs] == plain
+    assert (
+        [restrictedDamerauLevenshteinDistance(defaultEditCosts, a, b) for a, b in pairs]
+        == swapping
+    )
+    assert (
+        [restrictedDamerauLevenshteinDistance(all_ones, a, b) for a, b in pairs]
+        == swapping
+    )
+
+
+# Data.BloomFilter:
+
+
+def test_lookup3():
+    # (from running Bob Jenkins's own C, and his examples)
+    seventy = b"Four score and seven years ago"
+    assert hashSalt32(0, seventy) == 0x17770551
+    assert hashSalt32(1, seventy) == 0xCD628161
+    assert hashSalt64(0, b"") == 0xDEADBEEFDEADBEEF
+    assert hashSalt64(0xDEADBEEF << 32, b"") == 0xDEADBEEF << 32 | 0xBD5B7DDE
+    assert hashSalt64(0, seventy) & 0xFFFFFFFF == 0x17770551
+
+
+def test_what_is_hashed():
+    assert hash64(5) == hash64(struct.pack("<q", 5))
+    assert hash64("hé") == hash64("hé".encode("utf-32-le"))
+    assert hash64([1, 2]) == hash64(struct.pack("<2q", 1, 2))
+    assert hash32(1.5) == hash32(struct.pack("<d", 1.5))
+    assert hash32(Just("a")) == hash32("a") == hash32(Left("a"))
+    assert hash32(Right("a")) != hash32("a")
+    assert (
+        len({hash64(x) for x in [(), (1, 2), (1, 2, 3), 2**70, -2**70, True, [()]]}) == 6
+    )
+    assert len(set(hashes(5, "a"))) == len(set(cheapHashes(5, "a"))) == 5
+
+
+def test_bloom_filters():
+    ants = easyList(0.01, ["ant", "bee", "cat"])
+    assert all(word in ants for word in ["ant", "bee", "cat"])
+    assert "dog" not in ants
+    assert show(ants) == "Bloom { 64 bits } "
+    numbers = easyList(0.01, range(2000))
+    assert all(n in numbers for n in range(2000))
+    assert sum(n in numbers for n in range(2000, 12000)) < 200
+    assert Bloom.length(Bloom.empty(cheapHashes$(2), 100)) == 128
+    down = Bloom.unfold(cheapHashes$(2), 512, n => Just((n, n - 1)) if n else nothing, 5)
+    assert [n for n in range(10) if n in down] == [1, 2, 3, 4, 5]
+    assert Bloom.insert(5, Bloom.fromList(cheapHashes$(2), 512, [1, 2, 3, 4])) == down
+    assert Bloom.notElem(9, down)
+
+
+def test_bloom_sizes():
+    assert suggestSizing(1000, 0.01) == (16384, 7)
+    assert safeSuggestSizing(0, 0.1) == Left("invalid capacity")
+    assert safeSuggestSizing(10, 1.5) == Left("invalid error rate")
+    assert safeSuggestSizing(10**9, 0.001) == Left("capacity too large to represent")
+
+
+def test_mutable_bloom_filters():
+    @do
+    async def repeated(xs: str):
+        seen = await MBloom.new(cheapHashes$(4), 1024)
+        first = await MBloom.elem(xs[0], seen)
+        await MBloom.insert(seen, xs[0])
+        again = await MBloom.elem(xs[0], seen)
+        frozen = await Bloom.freeze(seen)
+        copied = await Bloom.thaw(frozen)
+        await MBloom.insert(copied, xs[1])
+        return pure((first, again, xs[1] in frozen, MBloom.length(copied)))
+
+    assert runST(repeated("ab")) == (False, True, False, 1024)

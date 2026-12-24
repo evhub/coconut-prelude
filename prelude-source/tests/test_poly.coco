@@ -1,0 +1,260 @@
+"""Tests for Data.Poly and the modules in it."""
+
+import random
+import typing as T
+from fractions import Fraction
+
+import pytest
+
+import prelude.Data.Poly as P
+import prelude.Data.Poly.Laurent as L
+import prelude.Data.Poly.Multi as M
+import prelude.Data.Poly.Multi.Laurent as ML
+import prelude.Data.Poly.Orthogonal as Orthogonal
+import prelude.Data.Poly.Sparse as Sparse
+import prelude.Data.Poly.Sparse.Laurent as SL
+from prelude import Just, nothing, show
+from prelude.Data.Euclidean import coprime, degree, divide, \gcd, \lcm, quotRem
+from prelude.Data.Mod import Mod
+from prelude.Data.Poly.Laurent import operator ^-
+from prelude.Data.Poly.Semiring import dft, dftMult, inverseDft
+from prelude.Data.Semiring import isOne, isZero, one, times, zero
+from prelude.tests.helpers import raised
+
+X, Y, Z = M.X, M.Y, M.Z
+half = Fraction(1, 2)
+
+
+def test_dense():
+    x = P.X
+    p = x**2 - 1
+    assert show(p * (x + 2)) == "1 * X^3 + 2 * X^2 + (-1) * X + (-2)"
+    assert show(Just(p)) == "Just (1 * X^2 + 0 * X + (-1))"
+    assert show([x * 0, x * 0 + 3]) == "[0,3]"
+    assert P.eval(p, 3) == 8
+    assert P.subst(p, x + 1) == x * (x + 2)
+    assert P.deriv(p) == 2 * x
+    assert P.integral(p) == Fraction(1, 3) * x**3 - x
+    assert P.unPoly(P.toPoly([1, 2, 0])) == (1, 2)
+    assert (P.leading(p), P.leading(x - x)) == (Just((2, 1)), nothing)
+    assert P.scale(2, 3, p) == 3 * x**4 - 3 * x**2
+    assert P.monomial(3, 5) == 5 * x**3
+    assert P.X**0 == 1 and len({x, x + 0}) == 1
+    assert hash(P.toPoly([3])) == hash(3)
+
+
+def test_dividing():
+    x = P.X
+    p = x**2 - 1
+    assert quotRem(p, x + half) == (x - half, Fraction(-3, 4))
+    assert (p // (x + 1), p % (x + 5)) == (x - 1, 24)
+    assert (divide(p, x - 1), divide(p, x + 5)) == (Just(x + 1), nothing)
+    assert (degree(p), degree(x * 0)) == (2, 0)
+    assert \gcd(p, x**2 + 2 * x + 1) == x + 1
+    assert \gcd(6 * x, 4 * x**2) == 2 * x
+    # (a gcd of ints' polynomials doesn't start with a negative one)
+    assert \gcd(1 - x, 1 - x**2) == x - 1
+    # (and one of Fractions' starts with 1)
+    assert \gcd((x + half) * (x - 1), (3 * x - 3) * half) == x - 1
+    assert \lcm(x + 1, p) == p
+    assert coprime(x, x + 1) and not coprime(x, 2 * x)
+    assert "Field" in str(raised(=> quotRem(p, 2 * x + 1)))
+    assert raised(=> quotRem(p, x * 0)) `isinstance` ZeroDivisionError
+
+
+def test_other_coefficients():
+    m = P.X * Mod(3, 7) + 5
+    assert P.unPoly(m) == (Mod(5, 7), Mod(3, 7))
+    assert m**7 == Mod(3, 7) * P.X**7 + 5
+    assert P.eval(m, 2) == Mod(4, 7)
+    assert quotRem(m * m + 1, m) == (m, Mod(1, 7) + 0 * P.X)
+    either = P.X * True + True
+    assert either * either == P.X**2 + P.X + either
+    assert P.eval(either, False) is True
+    assert P.toPoly([one, 2.5]) == P.toPoly([1.0, 2.5])
+    assert isZero(m - m) and isOne(m**0)
+    assert (P.X + 1) `times` one == P.X + 1 and (P.X + zero) == P.X
+
+
+def test_sparse():
+    x = Sparse.X
+    far = x**1000 + 1
+    assert show(far * far) == "1 * X^2000 + 2 * X^1000 + 1"
+    assert Sparse.toPoly([(0, 1), (3, 2)]) == 2 * x**3 + 1
+    assert Sparse.unPoly(far) == [(0, 1), (1000, 1)]
+    assert Sparse.leading(far) == Just((1000, 1))
+    assert Sparse.eval(far, -1) == 2
+    assert Sparse.deriv(far) == 1000 * x**999
+    assert Sparse.integral(2 * x) == x**2
+    assert Sparse.subst(x**2, P.X + 1) == (P.X + 1) ** 2
+    assert Sparse.scale(2, 3, x) == 3 * x**3
+    assert P.denseToSparse(P.X**2 - 1) == x**2 - 1
+    assert P.sparseToDense(x**3 + half) == P.X**3 + half
+    assert quotRem(x**3 + 1, x + 1) == (x**2 - x + 1, 0)
+    assert \gcd(x**60 - 1, x**24 - 1) == x**12 - 1
+
+
+def test_multivariate():
+    p = (X + Y) ** 2
+    assert show(p) == "1 * X^2 + 2 * X * Y + 1 * Y^2"
+    assert show((X + Y + Z) ** 2) == (
+        "1 * X^2 + 2 * X * Y + 2 * X * Z + 1 * Y^2 + 2 * Y * Z + 1 * Z^2"
+    )
+    assert show(M.variable(3) * X) == "1 * X * X3"
+    assert M.eval(p, [2, 3]) == 25
+    assert M.subst(p, [X, X * Z]) == X**2 * (1 + Z) ** 2
+    assert (M.deriv(0, X * Y**2), M.deriv(1, X * Y**2)) == (Y**2, 2 * X * Y)
+    assert M.integral(1, 2 * X * Y) == X * Y**2
+    assert M.unMultiPoly(X * Y + 2) == [((0, 0), 2), ((1, 1), 1)]
+    assert M.toMultiPoly([((1, 0), 3), ([1], 4)]) == 7 * X
+    assert M.scale([0, 1], 3, X) == M.monomial([1, 1], 3)
+    assert raised(=> M.eval(p, [2])) `isinstance` ValueError
+
+
+def test_multivariate_dividing():
+    p = (X + Y) ** 2
+    assert (divide(p, X + Y), divide(p, X - Y)) == (Just(X + Y), nothing)
+    assert \gcd(p, X**2 - Y**2) == X + Y
+    assert \lcm(X * Y, Y * Z) == X * Y * Z
+    assert coprime(X, Y)
+    assert M.segregate(p) == {0: X**2, 1: 2 * X, 2: M.toMultiPoly([([], 1)])}
+    assert M.unsegregate(M.segregate(p)) == p
+    assert raised(=> quotRem(p, X)) `isinstance` TypeError
+
+
+def test_laurent():
+    x = L.X
+    assert show(x + x**-1) == "1 * X + 0 + 1 * X^-1"
+    assert ((x ^- 2) + 1) * (x - (x ^- 1)) == x - (x ^- 3)
+    assert L.eval(x**-1 + 1, 2) == Fraction(3, 2)
+    assert L.deriv(x**-1) == -x**-2
+    assert L.unLaurent(x**-1 + x) == (-1, P.X**2 + 1)
+    assert L.toLaurent(-1, P.X**2) == x == P.X + x - P.X
+    assert L.leading(x**-3) == Just((-3, 1))
+    assert L.subst(P.X**2 + 1, x**-1) == x**-2 + 1
+    assert divide(x - x**-1, x + 1) == Just(1 - x**-1)
+    assert "unit coefficient" in str(raised(=> (x + 1) ** -1))
+
+
+def test_sparse_laurent():
+    x = SL.X
+    assert show((x**-2 + 1) * (x - x**-1)) == "1 * X + (-1) * X^-3"
+    assert SL.eval(x**-1 + 1, 2) == Fraction(3, 2)
+    assert SL.unLaurent(x**-1 + x) == (-1, Sparse.X**2 + 1)
+    assert SL.toLaurent(-1, Sparse.X**2) == x
+    assert SL.leading(x**-3 + x**-4) == Just((-3, 1))
+    assert SL.deriv(x**-2) == SL.monomial(-3, -2)
+
+
+def test_multivariate_laurent():
+    x, y = ML.X, ML.Y
+    assert show((x**-1 + y) * (x + y**-1)) == "1 * X * Y + 2 + 1 * X^-1 * Y^-1"
+    assert ML.unMultiLaurent(x**-1 * y + x) == ((-1, 0), X**2 + Y)
+    assert ML.toMultiLaurent([-1, 0], X**2 + Y) == x**-1 * y + x
+    assert ML.unsegregate(ML.segregate(x**-1 + y)) == x**-1 + y
+    assert X + y**-1 == x + y**-1
+    assert ML.eval(x * y**-1, [half, 3]) == Fraction(1, 6)
+    assert ML.deriv(1, x * y**-1) == -x * y**-2
+
+
+def _random(variables: T.Any[], lowest: int, choose: random.Random) -> T.Any =
+    """A polynomial with up to three terms."""
+    sum(
+        [
+            choose.randint(-4, 4) * reduce(
+                (*), [x ** choose.randint(lowest, 3) for x in variables]
+            )
+            for _ in range(3)
+        ],
+        variables[0] * 0,
+    )
+
+
+@pytest.mark.parametrize(
+    "variables, lowest",
+    [
+        ([P.X], 0),
+        ([Sparse.X], 0),
+        ([X, Y], 0),
+        ([X, Y, Z], 0),
+        ([L.X], -2),
+        ([ML.X, ML.Y], -2),
+    ],
+)
+def test_ring_and_gcd_laws(variables, lowest):
+    choose = random.Random(5)
+
+    def lawful(_: int) -> bool:
+        a, b, c = (_random(variables, lowest, choose) for _ in range(3))
+        common = \gcd(a * c, b * c)
+        return (
+            a * (b + c) == a * b + a * c
+            and a - b + b == a
+            and a * b == b * a
+            and a * b * c == a * (b * c)
+            and (not c or divide(a * c, c) == Just(a) and divide(common, c) != nothing)
+            and (
+                not common
+                or nothing not in (divide(a * c, common), divide(b * c, common))
+            )
+        )
+
+    assert all(map(lawful, range(40)))
+
+
+def test_fourier():
+    root = n => Mod(3, 257) ** (256 // n)
+    numbers = [Mod(i, 257) for i in range(8)]
+    assert inverseDft(root(8), dft(root(8), numbers)) == numbers
+    assert dft(-1, [1, 2]) == [3, -1]
+    choose = random.Random(6)
+    p, q = (
+        P.toPoly(Mod(choose.randrange(257), 257) for _ in range(k)) for k in (20, 33)
+    )
+    assert dftMult(root, p, q) == p * q
+    assert "2^n" in str(raised(=> dft(1, [1, 2, 3])))
+
+
+# As in the package's tests: each family solves its differential equation, and is right at 1.
+
+
+def _solves(polys: T.Any, equation: T.Any) -> bool =
+    all(equation(n, y) == 0 for n, y in enumerate(polys$[:8]))
+
+
+def test_orthogonal_equations():
+    x, d = P.X, P.deriv
+    a, b = Fraction(1, 3), Fraction(5, 2)
+    assert _solves(Orthogonal.legendre, (n, y) => d((1 - x**2) * d(y)) + n * (n + 1) * y)
+    assert _solves(
+        Orthogonal.chebyshev1, (n, y) => (1 - x**2) * d(d(y)) - x * d(y) + n * n * y
+    )
+    assert _solves(
+        Orthogonal.chebyshev2,
+        (n, y) => (1 - x**2) * d(d(y)) - 3 * x * d(y) + n * (n + 2) * y,
+    )
+    assert _solves(Orthogonal.hermitePhys, (n, y) => d(d(y)) - 2 * x * d(y) + 2 * n * y)
+    assert _solves(Orthogonal.hermiteProb, (n, y) => d(d(y)) - x * d(y) + n * y)
+    assert _solves(
+        Orthogonal.laguerreGen(a), (n, y) => x * d(d(y)) + (1 + a - x) * d(y) + n * y
+    )
+    assert _solves(
+        Orthogonal.jacobi(a, b),
+        (n, y) => (1 - x**2) * d(d(y)) + (b - a - (a + b + 2) * x) * d(y) + n * (
+            n + a + b + 1
+        ) * y,
+    )
+    assert _solves(
+        Orthogonal.gegenbauer(a),
+        (n, y) => (1 - x**2) * d(d(y)) - (2 * a + 1) * x * d(y) + n * (n + 2 * a) * y,
+    )
+
+
+def test_orthogonal_values():
+    assert [P.eval(y, 1) for y in Orthogonal.legendre$[:6]] == [1] * 6
+    assert [P.eval(y, 1) for y in Orthogonal.legendreShifted$[:6]] == [1] * 6
+    assert [P.eval(y, 1) for y in Orthogonal.chebyshev2$[:6]] == [1, 2, 3, 4, 5, 6]
+    assert show(Orthogonal.chebyshev1$[3]) == "4 * X^3 + 0 * X^2 + (-3) * X + 0"
+    first, second = Orthogonal.legendre$[2], Orthogonal.legendre$[3]
+    area = P.integral(first * second)
+    assert P.eval(area, 1) == P.eval(area, -1)

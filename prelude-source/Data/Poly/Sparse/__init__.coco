@@ -1,0 +1,126 @@
+"""
+Data.Poly.Sparse (from the poly package): polynomials that have only the coefficients that aren't
+zero, for when the powers are far apart (see Data.Poly).
+
+    X ** 1000 + 1                           # 1 * X^1000 + 1
+    toPoly([(0, 1), (3, 2)])                # 2 * X^3 + 1
+
+A Poly here is Data.Poly.Multi's MultiPoly in one variable.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Euclidean import quotRem as _quotRem
+from prelude.Data.Poly import denseToSparse, sparseToDense  # NOQA (re-exported)
+import prelude.Data.Poly.Multi as _Multi
+from prelude.Data.Poly.Multi import MultiPoly
+
+#: type Poly v a = MultiPoly v 1 a
+Poly = MultiPoly
+type VPoly[A] = MultiPoly[A]
+type UPoly[A] = MultiPoly[A]
+
+
+#: X :: (Eq a, Num a) => Poly v a
+X: MultiPoly[T.Any] = _Multi.X
+
+
+def toPoly[A](terms: (int; A)$[]) -> MultiPoly[A] =
+    """
+    toPoly :: (Eq a, Num a) => v (Word, a) -> Poly v a
+    -- from powers and their coefficients, which are added if a power is there twice
+    """
+    _Multi.toMultiPoly(((power,), c) for power, c in terms)
+
+
+def unPoly[A](p: MultiPoly[A]) -> (int; A)[] =
+    """
+    unPoly :: Poly v a -> v (Word, a)
+    -- in the order of the powers
+    """
+    [(powers[0] if powers else 0, c) for powers, c in _Multi.unMultiPoly(p)]
+
+
+def leading[A](p: MultiPoly[A]) -> Maybe[(int; A)] =
+    """
+    leading :: Poly v a -> Maybe (Word, a)
+    -- the highest power and its coefficient
+    """
+    Just(unPoly(p)[-1]) if p else nothing
+
+
+def monomial[A](power: int, c: A) -> MultiPoly[A] =
+    """
+    monomial :: (Eq a, Num a) => Word -> a -> Poly v a
+    -- c * X^power
+    """
+    toPoly([(power, c)])
+
+
+def scale[A](power: int, c: A, p: MultiPoly[A]) -> MultiPoly[A] =
+    """
+    scale :: (Eq a, Num a) => Word -> a -> Poly v a -> Poly v a
+    -- p * c * X^power
+    """
+    p * monomial(power, c)
+
+
+def \eval[A](p: MultiPoly[A], x: A) -> A =
+    """
+    eval :: Num a => Poly v a -> a -> a
+    """
+    _Multi.\eval(p, [x])
+
+
+def subst(p: MultiPoly[T.Any], q: T.Any) -> T.Any =
+    """
+    subst :: (Eq a, Num a) => Poly v a -> Poly w a -> Poly w a
+    -- p with q in the place of X
+    """
+    _Multi.subst(p, [q])
+
+
+def deriv[A](p: MultiPoly[A]) -> MultiPoly[A] =
+    """
+    deriv :: (Eq a, Num a) => Poly v a -> Poly v a
+    """
+    _Multi.deriv(0, p)
+
+
+def integral(p: MultiPoly[T.Any]) -> MultiPoly[T.Any] =
+    """
+    integral :: Fractional a => Poly v a -> Poly v a
+    -- whose constant is zero. (Of ints, it has Fractions.)
+    """
+    _Multi.integral(0, p)
+
+
+def quotRemFractional(
+    p: MultiPoly[T.Any],
+    q: MultiPoly[T.Any],
+) -> (MultiPoly[T.Any]; MultiPoly[T.Any]) =
+    """
+    quotRemFractional :: (Eq a, Fractional a) => Poly v a -> Poly v a -> (Poly v a, Poly v a)
+    """
+    _quotRem(p, q)
+
+
+__all__ = [
+    "Poly",
+    "VPoly",
+    "UPoly",
+    "X",
+    "denseToSparse",
+    "sparseToDense",
+    "toPoly",
+    "unPoly",
+    "leading",
+    "monomial",
+    "scale",
+    "eval",
+    "subst",
+    "deriv",
+    "integral",
+    "quotRemFractional",
+]

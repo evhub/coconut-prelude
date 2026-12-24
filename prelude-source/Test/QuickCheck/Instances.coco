@@ -53,7 +53,13 @@ import prelude.Data.Interval as _I
 import prelude.Data.IntervalMap.Lazy as _IntervalMap
 import prelude.Data.IntervalSet as _IntervalSet
 import prelude.Data.MultiSet as _MultiSet
+import prelude.Data.Map.Ordered as _OMap
 import prelude.Data.OrdPSQ as _OrdPSQ
+import prelude.Data.Poly as _Poly
+import prelude.Data.Poly.Laurent as _Laurent
+import prelude.Data.Poly.Multi as _MultiPoly
+import prelude.Data.Set.Ordered as _OSet
+import prelude.Data.SortedList as _SortedList
 
 
 def _via(
@@ -214,6 +220,46 @@ _via(
     (k=int, a=int) => T.List[T.Tuple[_I.Interval[k], a]],
     _IntervalMap.fromList,
     _IntervalMap.toList,
+)
+
+
+# Ordered containers, and polynomials:
+
+
+_via(_OMap.OMap, (k=int, a=int) => T.List[T.Tuple[k, a]], _OMap.fromList, _OMap.assocs)
+_via(_OSet.OSet, (a=int) => T.List[a], _OSet.fromList, toList)
+_via(
+    _SortedList.SortedList,
+    (a=int) => T.List[a],
+    _SortedList.toSortedList,
+    _SortedList.fromSortedList,
+)
+_via(_Poly.Poly, (a=int) => T.List[a], _Poly.toPoly, _Poly.unPoly ..> list)
+
+
+def _multi_poly(xs: T.List[T.Any]) -> T.Any =
+    """In X and Y, with few enough terms, whose powers are small enough, to multiply them."""
+    _MultiPoly.toMultiPoly(((p % 5, q % 5), c) for (p, q), c in xs[:6])
+
+
+_via(
+    _MultiPoly.MultiPoly,
+    (a=int) => T.List[T.Tuple[T.Tuple[int, int], a]],
+    _multi_poly,
+    p => [(_powers_of_two(powers), c) for powers, c in _MultiPoly.unMultiPoly(p)],
+)
+
+
+def _powers_of_two(powers: int[]) -> (int; int) =
+    p, q = (*powers, 0, 0)[:2]
+    (p, q)
+
+
+_via(
+    _Laurent.Laurent,
+    (a=int) => T.Tuple[int, T.List[a]],
+    (def ((offset, xs)) => _Laurent.toLaurent(offset, _Poly.toPoly(xs))),
+    p => (p.offset, [*p.poly]),
 )
 
 

@@ -33,10 +33,16 @@ from prelude.Data.Functor.Identity import Identity
 from prelude.Data.Functor.Reverse import Reverse
 from prelude.Data.Int import Int8
 from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Map.Ordered import OMap
 from prelude.Data.Monoid import All, Any, First, Sum
+from prelude.Data.Poly import Poly
+from prelude.Data.Poly.Laurent import Laurent
+from prelude.Data.Poly.Multi import MultiPoly
 from prelude.Data.Proxy import Proxy
 from prelude.Data.Semigroup import Max, Min
 from prelude.Data.Traversable import fmapDefault, foldMapDefault
+from prelude.Data.Set.Ordered import OSet
+from prelude.Data.SortedList import SortedList
 from prelude.Data.These import These
 from prelude.Data.Tree import Tree
 from prelude.Data.Word import Word8
@@ -140,6 +146,32 @@ def test_semigroups(tp: T.Any) -> None = _holds(
 def test_numbers(tp: T.Any) -> None = _holds(
     ordLaws(tp), numLaws(tp), semiringLaws(tp), showReadLaws(tp)
 )
+
+
+def test_ordered_containers() -> None = _holds(
+    eqLaws(OMap[int, str]),
+    showReadLaws(OMap[int, str]),
+    functorLaws(OMap[int, T.Any]),
+    foldableLaws(OMap[int, T.Any]),
+    ordLaws(OSet[int]),
+    showReadLaws(OSet[int]),
+    ordLaws(SortedList[int]),
+    monoidLaws(SortedList[int]),
+    commutativeMonoidLaws(SortedList[int]),
+)
+
+
+@pytest.mark.parametrize("tp", [Poly[int], MultiPoly[int], Laurent[int], Poly[Word8]])
+def test_polynomials(tp: T.Any) -> None = _holds(
+    eqLaws(tp), semiringLaws(tp), ringLaws(tp)
+)
+
+
+@pytest.mark.parametrize("tp", [Poly[int], MultiPoly[int], Laurent[int], Poly[Fraction]])
+def test_dividing_polynomials(tp: T.Any) -> None = _holds(gcdDomainLaws(tp))
+
+
+def test_polynomials_of_a_field() -> None = _holds(euclideanLaws(Poly[Fraction]))
 
 
 @pytest.mark.parametrize("tp", [int, Word8, Int8])

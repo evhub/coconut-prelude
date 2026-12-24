@@ -1,0 +1,466 @@
+"""
+Data.SortedList (the sorted-list package): lists that are always in order, so
+that looking for something in one, or for its smallest elements, is fast.
+Import it qualified:
+
+    import prelude.Data.SortedList as SL
+
+    ages = SL.toSortedList([31, 7, 52, 7])      # shown as [7,7,31,52]
+    SL.insert(40, ages) <> SL.toSortedList([1, 60])
+    SL.filterGE(30, ages)                       # [31,52]
+    fst(just(SL.uncons(ages)))                  # 7
+
+A SortedList can go on forever, like SL.iterate((2 * .), 1); taking elements from
+the front of it, or merging it with another one, only makes as many as are
+needed. It's Foldable, but not a Functor, since map might change the order:
+use SL.map.
+"""
+
+import typing as T
+from bisect import bisect_left as _bisect_left, bisect_right as _bisect_right
+from heapq import merge as _merge
+from itertools import (
+    count as _count,
+    groupby as _groupby,
+    repeat as _forever,
+    takewhile as _takewhile,
+)
+
+from prelude.base.classes import \fmap, \liftA2 as _liftA2
+from prelude.base.foldable import traverse as _traverse
+from prelude.base.show import showsPrec
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.Ord import Down
+
+# (this module has its own)
+_map: T.Any = map
+_filter: T.Any = filter
+
+
+@derive_data_methods
+data SortedList[A](elements: T.Any):
+    """
+    data SortedList a
+    -- made by toSortedList; its field is a tuple, or, if it might go on
+    --  forever, another reusable iterable
+    """
+
+    def __iter__(self) -> T.Iterator[A] = iter(self.elements)
+
+    def __len__(self) -> int = len(self.elements)
+
+    def __bool__(self) -> bool = not null(self)
+
+    def __getitem__(self, i: T.Any) -> T.Any = self.elements[i]
+
+    def __contains__(self, x: T.Any) -> bool = elemOrd(x, self)
+
+    def __eq__(self, other: T.Any) -> bool = (
+        other `isinstance` SortedList and [*self] == [*other]
+    )
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(tuple([*self]))
+
+    def __lt__(self, other: T.Any) -> bool = [*self] < [*other]
+
+    def __le__(self, other: T.Any) -> bool = [*self] <= [*other]
+
+    def __gt__(self, other: T.Any) -> bool = [*self] > [*other]
+
+    def __ge__(self, other: T.Any) -> bool = [*self] >= [*other]
+
+    def __repr__(self) -> str = f"toSortedList({[*self]!r})"
+
+    def __showsPrec__(self, d: int) -> str -> str = showsPrec(d, [*self])
+
+    @staticmethod
+    def __fromList__(xs: T.List[T.Any]) -> SortedList[T.Any] = toSortedList(xs)
+
+    def __toList__(self) -> T.Any = fromSortedList(self)
+
+    def __mappend__(self, other: SortedList[A]) -> SortedList[A] =
+        # (sorted finds the two runs, and merges them)
+        SortedList(
+            tuple(T.cast(T.Any, sorted)(self.elements + other.elements))
+            if _finite(self) and _finite(other)
+            else reiterable(_merge(self, other))  # type: ignore
+        )
+
+    @staticmethod
+    def __mempty__() -> SortedList[T.Any] = SortedList(())
+
+
+def _finite(xs: SortedList[T.Any]) -> bool = xs.elements `isinstance` tuple
+
+
+def _below(x: T.Any, xs: SortedList[T.Any]) -> int =
+    """How many elements are less than x."""
+    (
+        _bisect_left(xs.elements, x) if _finite(xs)
+        else len(takeWhile((.<x), xs))
+    )
+
+
+def _up_to(x: T.Any, xs: SortedList[T.Any]) -> int =
+    """How many elements are no more than x."""
+    (
+        _bisect_right(xs.elements, x) if _finite(xs)
+        else len(takeWhile((.<=x), xs))
+    )
+
+
+# From and to lists:
+
+
+def toSortedList[A](xs: A$[]) -> SortedList[A] =
+    """
+    toSortedList :: Ord a => [a] -> SortedList a
+    """
+    SortedList(tuple(T.cast(T.Any, sorted)(xs)))
+
+
+def fromSortedList[A](xs: SortedList[A]) -> A[] =
+    """
+    fromSortedList :: SortedList a -> [a]
+    -- (a lazy list, if it might go on forever)
+    """
+    list(xs) if _finite(xs) else xs.elements
+
+
+def unsafeToSortedList[A](xs: A$[]) -> SortedList[A] =
+    """
+    unsafeToSortedList :: [a] -> SortedList a
+    -- of a list that's in order already, which isn't checked
+    """
+    SortedList(tuple(xs))
+
+
+def isSorted(xs: SortedList[T.Any]) -> bool =
+    """
+    isSorted :: Ord a => SortedList a -> Bool
+    -- always true, unless unsafeToSortedList was given something else
+    """
+    all(_map((<=), xs.elements, xs.elements$[1:]))
+
+
+# Making them:
+
+
+def singleton[A](x: A) -> SortedList[A] =
+    """
+    singleton :: a -> SortedList a
+    """
+    SortedList((x,))
+
+
+def repeat[A](x: A) -> SortedList[A] =
+    """
+    repeat :: a -> SortedList a
+    -- x forever
+    """
+    SortedList(reiterable(_forever(x)))
+
+
+def replicate[A](n: int, x: A) -> SortedList[A] =
+    """
+    replicate :: Int -> a -> SortedList a
+    """
+    SortedList((x,) * n)
+
+
+def unfoldr[A, S](step: S -> Maybe[(A; S)], start: S) -> SortedList[A] =
+    """
+    unfoldr :: Ord a => (b -> Maybe (a, b)) -> b -> SortedList a
+    -- what step makes from each state, for as long as it keeps increasing (or
+    --  staying the same)
+    """
+
+    def onward(state: ((A;)?; S)) -> (A; ((A;)?; S))? =
+        last, s = state
+        match step(s):
+            case Just((x, s2)) = (x, ((x,), s2)) if last is None or last[0] <= x else None  # type: ignore
+            case Nothing() = None
+
+    SortedList(reiterable(unfold(onward, (None, start))))
+
+
+def \iterate[A](func: A -> A, x: A) -> SortedList[A] =
+    """
+    iterate :: Ord a => (a -> a) -> a -> SortedList a
+    -- x, func(x), func(func(x)), and so on, for as long as it increases
+    """
+    unfoldr(y => Just((y, func(y))), x)
+
+
+# Looking into them:
+
+
+def null(xs: SortedList[T.Any]) -> bool =
+    """
+    null :: SortedList a -> Bool
+    """
+    not [*xs.elements$[:1]]
+
+
+def uncons[A](xs: SortedList[A]) -> Maybe[(A; SortedList[A])] =
+    """
+    uncons :: SortedList a -> Maybe (a, SortedList a)
+    -- the smallest element, and the rest
+    """
+    nothing if null(xs) else Just((xs.elements$[0], drop(1, xs)))
+
+
+def elemOrd(x: T.Any, xs: SortedList[T.Any]) -> bool =
+    """
+    elemOrd :: Ord a => a -> SortedList a -> Bool
+    -- whether x is in it, without looking at everything (so is `x in xs`)
+    """
+    [*xs.elements$[i : i + 1]] == [x] where:
+        i = _below(x, xs)
+
+
+def findIndices(pred: T.Any -> bool, xs: SortedList[T.Any]) -> SortedList[int] =
+    """
+    findIndices :: (a -> Bool) -> SortedList a -> SortedList Int
+    """
+    _keeping(xs, zip(_count(), xs) |> _filter$(.[1] ..> pred) |> _map$(.[0]))
+
+
+def _keeping(xs: SortedList[T.Any], ys: T.Any$[]) -> SortedList[T.Any] =
+    """Elements that are in order, all at once only if xs was."""
+    SortedList(tuple(ys) if _finite(xs) else reiterable(ys))
+
+
+# Changing them:
+
+
+def insert[A](x: A, xs: SortedList[A]) -> SortedList[A] =
+    """
+    insert :: Ord a => a -> SortedList a -> SortedList a
+    """
+    before, after = splitAt(_below(x, xs), xs)
+    _joined(before, singleton(x), after)
+
+
+def _joined(*parts: SortedList[T.Any]) -> SortedList[T.Any] =
+    """Lists that are each no more than the next. Only the last can go on forever."""
+    _keeping(parts[-1], parts |> _map$(.elements) |> flatten)
+
+
+def delete[A](x: A, xs: SortedList[A]) -> SortedList[A] =
+    """
+    delete :: Ord a => a -> SortedList a -> SortedList a
+    -- deletes one occurrence of x, if there is one
+    """
+    before, after = splitAt(_below(x, xs), xs)
+    _joined(before, drop(1, after)) if [*after.elements$[:1]] == [x] else xs
+
+
+def deleteAll[A](x: A, xs: SortedList[A]) -> SortedList[A] =
+    """
+    deleteAll :: Ord a => a -> SortedList a -> SortedList a
+    """
+    _joined(filterLT(x, xs), filterGT(x, xs))
+
+
+def take[A](n: int, xs: SortedList[A]) -> SortedList[A] =
+    """
+    take :: Int -> SortedList a -> SortedList a
+    """
+    SortedList(tuple(xs.elements$[: max(n, 0)]))
+
+
+def drop[A](n: int, xs: SortedList[A]) -> SortedList[A] =
+    """
+    drop :: Int -> SortedList a -> SortedList a
+    """
+    _keeping(xs, xs.elements$[max(n, 0) :])
+
+
+def splitAt[A](n: int, xs: SortedList[A]) -> (SortedList[A]; SortedList[A]) =
+    """
+    splitAt :: Int -> SortedList a -> (SortedList a, SortedList a)
+    """
+    (take(n, xs), drop(n, xs))
+
+
+def span[A](pred: A -> bool, xs: SortedList[A]) -> (SortedList[A]; SortedList[A]) =
+    """
+    span :: (a -> Bool) -> SortedList a -> (SortedList a, SortedList a)
+    """
+    first = takeWhile(pred, xs)
+    (first, drop(len(first), xs))
+
+
+def takeWhile[A](pred: A -> bool, xs: SortedList[A]) -> SortedList[A] =
+    """
+    takeWhile :: (a -> Bool) -> SortedList a -> SortedList a
+    -- (what this gives is always finished, even if xs isn't)
+    """
+    SortedList(tuple(_takewhile(pred, xs)))
+
+
+def dropWhile[A](pred: A -> bool, xs: SortedList[A]) -> SortedList[A] =
+    """
+    dropWhile :: (a -> Bool) -> SortedList a -> SortedList a
+    """
+    span(pred, xs)[1]
+
+
+def partition[A](pred: A -> bool, xs: SortedList[A]) -> (SortedList[A]; SortedList[A]) =
+    """
+    partition :: (a -> Bool) -> SortedList a -> (SortedList a, SortedList a)
+    """
+    (\filter(pred, xs), \filter(x => not pred(x), xs))
+
+
+def \filter[A](pred: A -> bool, xs: SortedList[A]) -> SortedList[A] =
+    """
+    filter :: (a -> Bool) -> SortedList a -> SortedList a
+    """
+    _keeping(xs, (x for x in xs if pred(x)))
+
+
+def filterLT[A](x: A, xs: SortedList[A]) -> SortedList[A] =
+    """
+    filterLT :: Ord a => a -> SortedList a -> SortedList a
+    -- the elements that are less than x
+    """
+    take(_below(x, xs), xs)
+
+
+def filterGT[A](x: A, xs: SortedList[A]) -> SortedList[A] =
+    """
+    filterGT :: Ord a => a -> SortedList a -> SortedList a
+    """
+    drop(_up_to(x, xs), xs)
+
+
+def filterLE[A](x: A, xs: SortedList[A]) -> SortedList[A] =
+    """
+    filterLE :: Ord a => a -> SortedList a -> SortedList a
+    """
+    take(_up_to(x, xs), xs)
+
+
+def filterGE[A](x: A, xs: SortedList[A]) -> SortedList[A] =
+    """
+    filterGE :: Ord a => a -> SortedList a -> SortedList a
+    """
+    drop(_below(x, xs), xs)
+
+
+def nub[A](xs: SortedList[A]) -> SortedList[A] =
+    """
+    nub :: Eq a => SortedList a -> SortedList a
+    """
+    _keeping(xs, _groupby(xs) |> _map$(.[0]))
+
+
+def \map[A, B](func: A -> B, xs: SortedList[A]) -> SortedList[B] =
+    """
+    map :: Ord b => (a -> b) -> SortedList a -> SortedList b
+    -- (which has to sort them again)
+    """
+    toSortedList(func(x) for x in xs)
+
+
+#: mapDec :: Ord b => (a -> b) -> SortedList a -> SortedList b
+#: -- map, for functions that turn the order around, in Haskell; here, both are as fast
+mapDec = \map
+
+
+def \reverse[A](xs: SortedList[A]) -> SortedList[Down[A]] =
+    """
+    reverse :: SortedList a -> SortedList (Down a)
+    """
+    SortedList(tuple(Down(x) for x in [*xs][::-1]))
+
+
+def reverseDown[A](xs: SortedList[Down[A]]) -> SortedList[A] =
+    """
+    reverseDown :: SortedList (Down a) -> SortedList a
+    """
+    SortedList(tuple(down.getDown for down in [*xs][::-1]))
+
+
+def \liftA2[A, B, C](
+    func: (A, B) -> C,
+    xs: SortedList[A],
+    ys: SortedList[B],
+) -> SortedList[C] =
+    """
+    liftA2 :: Ord c => (a -> b -> c) -> SortedList a -> SortedList b -> SortedList c
+    """
+    toSortedList(_liftA2(func, [*xs], [*ys]))
+
+
+def traverse(func: T.Any -> T.Any, xs: SortedList[T.Any]) -> T.Any =
+    """
+    traverse :: (Monad m, Ord b) => (a -> m b) -> SortedList a -> m (SortedList b)
+    -- starting with the largest element
+    """
+    fmap(toSortedList, _traverse(func, [*xs][::-1]))
+
+
+# As sets:
+
+
+def intersect[A](xs: SortedList[A], ys: SortedList[A]) -> SortedList[A] =
+    """
+    intersect :: Ord a => SortedList a -> SortedList a -> SortedList a
+    -- the elements of xs that are in ys too
+    """
+    \filter(elemOrd$(?, ys), xs)
+
+
+def \union[A](xs: SortedList[A], ys: SortedList[A]) -> SortedList[A] =
+    """
+    union :: Ord a => SortedList a -> SortedList a -> SortedList a
+    -- xs, and one of each element that's only in ys
+    """
+    xs.__mappend__(\filter(y => not elemOrd(y, xs), nub(ys)))
+
+
+__all__ = [
+    "SortedList",
+    "toSortedList",
+    "fromSortedList",
+    "unsafeToSortedList",
+    "isSorted",
+    "singleton",
+    "repeat",
+    "replicate",
+    "unfoldr",
+    "iterate",
+    "null",
+    "uncons",
+    "elemOrd",
+    "findIndices",
+    "insert",
+    "delete",
+    "deleteAll",
+    "take",
+    "drop",
+    "splitAt",
+    "span",
+    "takeWhile",
+    "dropWhile",
+    "partition",
+    "filter",
+    "filterLT",
+    "filterGT",
+    "filterLE",
+    "filterGE",
+    "nub",
+    "map",
+    "mapDec",
+    "reverse",
+    "reverseDown",
+    "liftA2",
+    "traverse",
+    "intersect",
+    "union",
+]

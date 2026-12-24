@@ -1,0 +1,106 @@
+"""
+Data.Map.Util (from the ordered-containers package): what Data.Map.Ordered and
+Data.Set.Ordered share.
+
+Haskell has two ways to combine ordered containers, which differ in whose
+order wins for what's in both of them, so neither has a Monoid of its own.
+BiasL(m) and BiasR(m) (Haskell's Bias L and Bias R) have one:
+
+    BiasL(xs) <> BiasL(ys)          # BiasL(xs |<> ys)
+    BiasR(xs) <> BiasR(ys)          # BiasR(xs <>| ys)
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend
+from prelude.base.newtype import Newtype
+
+#: a place in an ordered container, from 0
+type Index = int
+
+operator |<
+operator >|
+operator |<>
+operator <>|
+
+
+class _Ordered(T.Protocol):
+    """What BiasL and BiasR can hold."""
+    def __unionWithL__(self, func: T.Any, other: T.Any, /) -> T.Any: ...
+    def __unionWithR__(self, func: T.Any, other: T.Any, /) -> T.Any: ...
+
+
+def (x: T.Any) |< (xs: T.Any) =
+    """
+    (|<) :: Ord a => a -> OSet a -> OSet a
+    (|<) :: Ord k => (k, v) -> OMap k v -> OMap k v
+    -- puts something first, whether or not it was there before
+    """
+    xs._single(x) |<> xs
+
+
+def (xs: T.Any) >| (x: T.Any) =
+    """
+    (>|) :: Ord a => OSet a -> a -> OSet a
+    (>|) :: Ord k => OMap k v -> (k, v) -> OMap k v
+    -- puts something last, whether or not it was there before
+    """
+    xs.__unionWithR__((_, _old, new) => new, xs._single(x))
+
+
+def (xs: T.Any) |<> (ys: T.Any) =
+    """
+    (|<>) :: Ord a => OSet a -> OSet a -> OSet a
+    (|<>) :: Ord k => OMap k v -> OMap k v -> OMap k v
+    -- the first, and then what's only in the second
+    """
+    xs.__unionWithL__((_, x, _y) => x, ys)
+
+
+def (xs: T.Any) <>| (ys: T.Any) =
+    """
+    (<>|) :: Ord a => OSet a -> OSet a -> OSet a
+    (<>|) :: Ord k => OMap k v -> OMap k v -> OMap k v
+    -- what's only in the first, and then the second (with a map's values from the first)
+    """
+    xs.__unionWithR__((_, x, _y) => x, ys)
+
+
+def _combined(_: T.Any, x: T.Any, y: T.Any) -> T.Any = mappend(x, y)
+
+
+data BiasL[A](unbiased: A) from Newtype:
+    """
+    newtype Bias L a = Bias {unbiased :: a}
+    -- the Monoid where the order of the left one wins
+    """
+
+    def __mappend__(self, other: BiasL[A]) -> BiasL[A] =
+        ours = T.cast(_Ordered, self.unbiased)
+        BiasL(ours.__unionWithL__(_combined, other.unbiased))
+
+    def __mempty__(self) -> BiasL[T.Any] = BiasL(T.cast(T.Any, self.unbiased)._empty())
+
+
+data BiasR[A](unbiased: A) from Newtype:
+    """
+    newtype Bias R a = Bias {unbiased :: a}
+    -- the Monoid where the order of the right one wins
+    """
+
+    def __mappend__(self, other: BiasR[A]) -> BiasR[A] =
+        ours = T.cast(_Ordered, self.unbiased)
+        BiasR(ours.__unionWithR__(_combined, other.unbiased))
+
+    def __mempty__(self) -> BiasR[T.Any] = BiasR(T.cast(T.Any, self.unbiased)._empty())
+
+
+__all__ = [
+    "Index",
+    "BiasL",
+    "BiasR",
+    (|<).__name__,
+    (>|).__name__,
+    (|<>).__name__,
+    (<>|).__name__,
+]

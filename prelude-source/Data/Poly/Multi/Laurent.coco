@@ -1,0 +1,226 @@
+"""
+Data.Poly.Multi.Laurent (from the poly package): polynomials in any number of variables that can
+have negative powers (see Data.Poly.Multi).
+
+    (X ** -1 + Y) * (X + Y ** -1)           # 1 * X * Y + 2 + 1 * X^-1 * Y^-1
+
+A variable, or a product of them, can have a negative power, or be written with Haskell's operator
+for that: X ^- 1 is X ** -1.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import error, Unit
+from prelude.Data.Euclidean import divide as _divide, \gcd as _gcd, \lcm as _lcm
+from prelude.Data.Poly.Multi import (
+    MultiPoly,
+    Terms,
+    toMultiPoly,
+    _padded,
+    _split,
+    _summed,
+    _width,
+)
+from prelude.Data.Semiring import isOne
+
+operator ^-
+
+
+@derive_data_methods
+data MultiLaurent[A](terms: T.Any) from Terms:
+    """
+    data MultiLaurent v n a
+    -- made by toMultiLaurent, the variables, and arithmetic; its field is a mapping from powers,
+    --  without the zeros at the end, to coefficients
+    """
+
+    def __iter__(self) -> T.Iterator[T.Any] = iter(self._sorted())
+
+    def __len__(self) -> int = len(self.terms)
+
+    def __getitem__(self, i: T.Any) -> T.Any = self._sorted()[i]
+
+    def __contains__(self, term: T.Any) -> bool = term in self._sorted()
+
+    def _of(self, other: T.Any) -> T.Any =
+        # (a MultiPoly is a MultiLaurent too)
+        MultiLaurent(other.terms) if other `isinstance` MultiPoly else super()._of(other)
+
+    def __eq__(self, other: T.Any) -> bool = self._equals(other)
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __hash__(self) -> int = self._hash()
+
+    def __lt__(self, other: T.Any) -> bool = [*self] < [*other]
+
+    def __le__(self, other: T.Any) -> bool = [*self] <= [*other]
+
+    def __gt__(self, other: T.Any) -> bool = [*self] > [*other]
+
+    def __ge__(self, other: T.Any) -> bool = [*self] >= [*other]
+
+    def __repr__(self) -> str = self._shows(0)("")
+
+    def __showsPrec__(self, d: int) -> str -> str = self._shows(d)
+
+    @staticmethod
+    def __fromList__(xs: T.List[T.Any]) -> MultiLaurent[T.Any] = MultiLaurent._made(xs)
+
+    def __rnf__(self) -> Unit = ()
+
+    def _reciprocal(self) -> T.Any = match [*self.terms.items()]:
+        case [(powers, c)] if isOne(c) = (
+            MultiLaurent(fd{tuple(-n for n in powers): c})
+        )
+        case _ = error("(^-) can be applied only to a monom with unit coefficient")
+
+    # GcdDomain, where every monomial with a unit for its coefficient is a unit:
+
+    def __divide__(self, other: T.Any) -> T.Any =
+        (offset1, poly1), (offset2, poly2) = map(unMultiLaurent, (self, self._of(other)))
+        fmap(
+            q => toMultiLaurent(_summed(offset1, [-n for n in offset2]), q),
+            _divide(poly1, poly2),
+        )
+
+    def __gcd__(self, other: T.Any) -> T.Any = _of_polys(_gcd, self, self._of(other))
+
+    def __lcm__(self, other: T.Any) -> T.Any = _of_polys(_lcm, self, self._of(other))
+
+
+type VMultiLaurent[A] = MultiLaurent[A]
+type UMultiLaurent[A] = MultiLaurent[A]
+
+
+def _of_polys(
+    func: T.Any,
+    p: MultiLaurent[T.Any],
+    q: MultiLaurent[T.Any],
+) -> MultiLaurent[T.Any] =
+    toMultiLaurent([], func(unMultiLaurent(p)[1], unMultiLaurent(q)[1]))
+
+
+def toMultiLaurent[A](offset: int[], p: MultiPoly[A]) -> MultiLaurent[A] =
+    """
+    toMultiLaurent :: Vector n Int -> MultiPoly v n a -> MultiLaurent v n a
+    -- p times each variable to the power that's in a list
+    """
+    MultiLaurent._made((_summed(powers, offset), c) for powers, c in p.terms.items())
+
+
+def unMultiLaurent[A](p: MultiLaurent[A]) -> (int[]; MultiPoly[A]) =
+    """
+    unMultiLaurent :: MultiLaurent v n a -> (Vector n Int, MultiPoly v n a)
+    -- the lowest power of each variable, and what's left without them
+    """
+    terms = p.terms.items()
+    lowest = tuple(
+        min(powers)
+        for powers in zip(*[_padded(_width(p), powers) for powers, _ in terms])
+    )
+    (
+        lowest,
+        toMultiPoly((_summed(powers, [-n for n in lowest]), c) for powers, c in terms),
+    )
+
+
+def variable(i: int) -> MultiLaurent[T.Any] =
+    """
+    -- the variable with this number, from 0 for X (which Haskell only has names for up to Z)
+    """
+    monomial([0] * i + [1], 1)
+
+
+def monomial[A](powers: int[], c: A) -> MultiLaurent[A] =
+    """
+    monomial :: (Eq a, Semiring a) => Vector n Int -> a -> MultiLaurent v n a
+    """
+    MultiLaurent._made([(powers, c)])
+
+
+#: X, Y, Z :: (Eq a, Semiring a) => MultiLaurent v n a
+X: MultiLaurent[T.Any] = variable(0)
+Y: MultiLaurent[T.Any] = variable(1)
+Z: MultiLaurent[T.Any] = variable(2)
+
+
+def (x: T.Any) ^- (n: int) =
+    """
+    (^-) :: (Eq a, Semiring a) => MultiLaurent v n a -> Int -> MultiLaurent v n a
+    -- x ** -n, for a variable or a product of them
+    """
+    x**-n
+
+
+def scale[A](powers: int[], c: A, p: MultiLaurent[A]) -> MultiLaurent[A] =
+    """
+    scale :: (Eq a, Semiring a) => Vector n Int -> a -> MultiLaurent v n a -> MultiLaurent v n a
+    -- p * monomial(powers, c)
+    """
+    p * monomial(powers, c)
+
+
+def \eval[A](p: MultiLaurent[A], values: A[]) -> A =
+    """
+    eval :: Field a => MultiLaurent v n a -> Vector n a -> a
+    -- with a value for each variable. (A negative power of an int is a Fraction.)
+    """
+    p._at(values)
+
+
+def subst(p: MultiPoly[T.Any], values: T.Any[]) -> T.Any =
+    """
+    subst :: (Eq a, Semiring a) => MultiPoly v n a -> Vector n (MultiLaurent w n a) -> MultiLaurent w n a
+    -- p, a MultiPoly, with others in the place of its variables
+    """
+    p._with_each(values)
+
+
+def deriv[A](i: int, p: MultiLaurent[A]) -> MultiLaurent[A] =
+    """
+    deriv :: (Eq a, Ring a) => Finite n -> MultiLaurent v n a -> MultiLaurent v n a
+    -- with respect to the variable with this number
+    """
+    p._derived(i)
+
+
+def segregate(p: MultiLaurent[T.Any]) -> T.Mapping[int, MultiLaurent[T.Any]] =
+    """
+    segregate :: MultiLaurent v (1 + m) a -> VLaurent (MultiLaurent v m a)
+    -- a mapping from the powers of X to polynomials in the other variables (see Data.Poly.Multi)
+    """
+    frozendict(_split(p))
+
+
+def unsegregate(parts: T.Mapping[int, MultiLaurent[T.Any]]) -> MultiLaurent[T.Any] =
+    """
+    unsegregate :: VLaurent (MultiLaurent v m a) -> MultiLaurent v (1 + m) a
+    """
+    MultiLaurent._made(
+        ((first, *powers), c)
+        for first, part in parts.items()
+        for powers, c in part.terms.items()
+    )
+
+
+__all__ = [
+    (^-).__name__,
+    "X",
+    "Y",
+    "Z",
+    "VMultiLaurent",
+    "UMultiLaurent",
+    "MultiLaurent",
+    "toMultiLaurent",
+    "unMultiLaurent",
+    "variable",
+    "monomial",
+    "scale",
+    "eval",
+    "subst",
+    "deriv",
+    "segregate",
+    "unsegregate",
+]

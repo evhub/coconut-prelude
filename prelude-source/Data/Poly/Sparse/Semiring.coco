@@ -1,0 +1,43 @@
+"""
+Data.Poly.Sparse.Semiring (from the poly package): Data.Poly.Sparse, whose
+functions work with any semiring already.
+"""
+
+from prelude.Data.Poly.Sparse import (
+    Poly,
+    VPoly,
+    UPoly,
+    X,
+    denseToSparse,
+    sparseToDense,
+    toPoly,
+    unPoly,
+    leading,
+    monomial,
+    scale,
+    \eval,
+    subst,
+    deriv,
+    integral,
+    quotRemFractional,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "Poly",
+    "VPoly",
+    "UPoly",
+    "X",
+    "denseToSparse",
+    "sparseToDense",
+    "toPoly",
+    "unPoly",
+    "leading",
+    "monomial",
+    "scale",
+    "eval",
+    "subst",
+    "deriv",
+    "integral",
+    "quotRemFractional",
+]

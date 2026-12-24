@@ -1,0 +1,140 @@
+"""
+Data.Poly.Orthogonal (from the poly package): the classical orthogonal polynomials. Each is an
+infinite lazy list of Data.Poly's, from the one whose degree is 0.
+
+    chebyshev1$[3]                          # 4 * X^3 + 0 * X^2 + (-3) * X + 0
+    legendre$[:3] |> list                   # with Fractions for coefficients
+    jacobi(Fraction(1, 2), 1)$[4]
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.Data.Poly import Poly, X, subst, toPoly
+from prelude.Data.Poly.Internal import exactly
+
+
+type _Polys = Poly[T.Any]$[]
+
+
+def _recurring(
+    first: Poly[T.Any],
+    second: Poly[T.Any],
+    after: (int, Poly[T.Any], Poly[T.Any]) -> Poly[T.Any],
+) -> _Polys =
+    """The polynomials that come from the two before each of them and the number of the last."""
+    (first, second, 1) |> iterate$(
+        def ((older, last, n)) => (last, after(n, older, last), n + 1)
+    ) |> map$(.[0]) |> reiterable
+
+
+def _exact(x: T.Any) -> T.Any = _Fraction(x) if x `isinstance` int else x
+
+
+_one = toPoly([1])
+
+
+def _shifted_after(n: int, older: Poly[T.Any], last: Poly[T.Any]) -> Poly[T.Any] =
+    toPoly(exactly(c, n + 1) for c in ((2 + 4 * n) * X - 1 - 2 * n) * last - n * older)
+
+
+#: legendreShifted :: (Eq a, Euclidean a, Ring a) => [Poly v a]
+#: -- orthogonal between 0 and 1, with ints for coefficients
+legendreShifted: _Polys = _recurring(_one, 2 * X - 1, _shifted_after)
+
+#: legendre :: (Eq a, Field a) => [Poly v a]
+#: -- orthogonal between -1 and 1
+legendre: _Polys = (
+    legendreShifted
+    |> map$(subst$(?, toPoly([_Fraction(1, 2)] * 2)))
+    |> reiterable
+)
+
+
+def jacobi(alpha: T.Any, beta: T.Any) -> _Polys:
+    """
+    jacobi :: (Eq a, Field a) => a -> a -> [Poly v a]
+    -- orthogonal between -1 and 1, weighted by (1 - x) ** alpha * (1 + x) ** beta
+    """
+    a = _exact(alpha)
+    b = _exact(beta)
+
+    def after(m: int, older: Poly[T.Any], last: Poly[T.Any]) -> Poly[T.Any]:
+        n = m + 1
+        both = 2 * n + a + b
+        lead = 2 * n * (n + a + b) * (both - 2)
+        q = (both - 1) / lead
+        return (
+            toPoly([q * (a * a - b * b), q * (both * (both - 2))]) * last
+            - 2 * (n + a - 1) * (n + b - 1) * both / lead * older
+        )
+
+    return _recurring(_one, toPoly([(a - b) / 2, (a + b + 2) / 2]), after)
+
+
+def gegenbauer(alpha: T.Any) -> _Polys =
+    """
+    gegenbauer :: (Eq a, Field a) => a -> [Poly v a]
+    -- jacobi(alpha - 1/2, alpha - 1/2)
+    """
+    jacobi(half, half) where:
+        half = _exact(alpha) - _Fraction(1, 2)
+
+
+def _chebyshev_after(
+    _: int,
+    older: Poly[T.Any],
+    last: Poly[T.Any],
+) -> Poly[T.Any] = 2 * X * last - older
+
+
+#: chebyshev1 :: (Eq a, Ring a) => [Poly v a]
+#: -- of the first kind
+chebyshev1: _Polys = _recurring(_one, X, _chebyshev_after)
+
+#: chebyshev2 :: (Eq a, Ring a) => [Poly v a]
+#: -- of the second kind
+chebyshev2: _Polys = _recurring(_one, 2 * X, _chebyshev_after)
+
+#: hermiteProb :: (Eq a, Ring a) => [Poly v a]
+#: -- as probabilists define them
+hermiteProb: _Polys = _recurring(_one, X, (n, older, last) => X * last - n * older)
+
+#: hermitePhys :: (Eq a, Ring a) => [Poly v a]
+#: -- as physicists define them
+hermitePhys: _Polys = _recurring(
+    _one, 2 * X, (n, older, last) => 2 * X * last - 2 * n * older
+)
+
+
+def laguerreGen(alpha: T.Any) -> _Polys =
+    """
+    laguerreGen :: (Eq a, Field a) => a -> [Poly v a]
+    """
+    a = _exact(alpha)
+    _recurring(
+        _one,
+        1 + a - X,
+        (n, older, last) => (
+            toPoly([(2 * n + 1 + a) / (n + 1), _Fraction(-1, n + 1)]) * last
+            - (n + a) / (n + 1) * older
+        ),
+    )
+
+
+#: laguerre :: (Eq a, Field a) => [Poly v a]
+laguerre: _Polys = laguerreGen(0)
+
+
+__all__ = [
+    "legendre",
+    "legendreShifted",
+    "chebyshev1",
+    "chebyshev2",
+    "hermiteProb",
+    "hermitePhys",
+    "laguerre",
+    "jacobi",
+    "gegenbauer",
+    "laguerreGen",
+]

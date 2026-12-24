@@ -1,0 +1,346 @@
+"""
+What the kinds of polynomials share: the coefficients' arithmetic, which can be any semiring's;
+the operators, which come from __plus__, __times__, and the rest of Data.Semiring's methods; and
+division and greatest common divisors in one variable, on dicts from powers to coefficients.
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import asTypeOf, Polymorphic
+from prelude.base.show import showParen, showsPrec, showString
+from prelude.base.types import error, Just, Maybe, Nothing, nothing
+from prelude.Data.Euclidean import divide, \gcd, \lcm
+from prelude.Data.Semiring import (
+    fromInteger,
+    isOne,
+    isZero,
+    minus,
+    negate,
+    plus,
+    times,
+    zero,
+)
+
+#: Python's own numbers, whose arithmetic is faster than the classes'
+_NUMBERS = frozenset([int, float, complex, _Fraction])
+
+
+# Coefficients. An int beside something else stands for that semiring's number (as a literal does in Haskell), and so do zero
+#  and one, which is what alike sees to:
+
+
+def _literal(c: T.Any) -> bool = type(c) is int or c `isinstance` Polymorphic
+
+
+def alike(cs: T.Any[], ds: T.Any[] = ()) -> (T.Any[]; T.Any[]):
+    """Two lists of coefficients, with any literals as the others' type."""
+    known = next((c for c in [*cs, *ds] if not _literal(c)), 0)
+
+    def as_known(c: T.Any) -> T.Any = (
+        c `asTypeOf` known if c `isinstance` Polymorphic
+        else fromInteger(c) `asTypeOf` known if type(c) is int and type(known) is not int
+        else c
+    )
+
+    return [as_known(c) for c in cs], [as_known(c) for c in ds]
+
+
+def is_zero(c: T.Any) -> bool =
+    c == 0 if type(c) in _NUMBERS else not c if c `isinstance` Arithmetic else isZero(c)
+
+
+def plain(*coefficients: T.Any[]) -> bool =
+    """Whether these are all Python's own numbers."""
+    all(type(c) in _NUMBERS for cs in coefficients for c in cs)
+
+
+def scaled(n: int, c: T.Any) -> T.Any =
+    """An int times a coefficient."""
+    n * c if type(c) in _NUMBERS else (fromInteger(n) `asTypeOf` c) `times` c
+
+
+case def over:
+    """A coefficient divided by an int, as a Fraction if it's an int itself."""
+    type(c: T.Any, n: int) -> T.Any
+    case(c `isinstance` int, n) = _Fraction(c, n)
+    case(c, n) = exactly(c, fromInteger(n) `asTypeOf` c)
+
+
+def exactly(x: T.Any, y: T.Any) -> T.Any =
+    """x / y, in a Field, or where nothing is left over."""
+    match _ratio(x, y):
+        case Just(q) = q
+        case Nothing() = error(
+            f"{x!r} can't be divided by {y!r} (dividing polynomials takes coefficients from a Field, such as Fractions)"
+        )
+
+
+# Showing:
+
+
+type Term = (int[]; T.Any)
+
+
+def _factor(i: int, power: int) -> str =
+    " * " + ("XYZ"[i] if i < 3 else f"X{i}") + ("" if power == 1 else f"^{power}")
+
+
+def _shows_term(powers: int[], c: T.Any) -> str -> str =
+    factors = "".join(_factor(i, power) for i, power in enumerate(powers) if power)
+    showsPrec(7, c) <.. (factors+.)
+
+
+def shows_terms(terms: Term[], d: int) -> str -> str =
+    """Shows terms, of which each has its power of X, of Y, and so on, from the last."""
+    match terms:
+        case [] = showString("0")
+        case [(powers, c)] if not any(powers) = showsPrec(d, c)
+        case _ = showParen(
+            d > 0,
+            [_shows_term(powers, c) for powers, c in reversed(terms)]
+            |> reduce$((left, right) => right ..> showString(" + ") ..> left)
+        )
+
+
+# Operators:
+
+
+class Arithmetic:
+    """
+    The base class of a kind of polynomial, which defines _constant, _coefficients, __plus__,
+    __times__, and _each (which changes all of the coefficients).
+    """
+    __slots__ = ()
+
+    @staticmethod
+    def _constant(c: T.Any) -> T.Any =
+        """The polynomial that's always c."""
+        NotImplemented
+
+    def _coefficients(self) -> T.Any[] = NotImplemented
+
+    def _key(self) -> T.Any =
+        """What's the same for polynomials that are equal, and hashes the same."""
+        NotImplemented
+
+    def _each(self, func: T.Any -> T.Any) -> T.Self = NotImplemented
+
+    def _signed(self, leading: T.Any) -> T.Self =
+        """Itself, or its negation if its leading coefficient is a number below zero."""
+        -self if type(leading) in _NUMBERS and leading < 0 else self
+
+    def __plus__(self, other: T.Any) -> T.Self = NotImplemented
+
+    def __times__(self, other: T.Any) -> T.Self = NotImplemented
+
+    def __negate__(self) -> T.Self = self._each(negated)
+
+    def __fromNatural__(self, n: int) -> T.Self =
+        cs = self._coefficients()
+        self._constant(alike([n], cs)[0][0])
+
+    def _of(self, other: T.Any) -> T.Any =
+        """Another polynomial of this kind, or a coefficient as one."""
+        (
+            other if type(other) is type(self)
+            else NotImplemented if other `isinstance` Arithmetic
+            else self._constant(other)
+        )
+
+    def _with(self, func: T.Any -> T.Any, other: T.Any) -> T.Any =
+        NotImplemented if y is NotImplemented else func(y) where:
+            y = self._of(other)
+
+    def _equals(self, other: T.Any) -> bool =
+        self._with(
+            y => self._key() == y._key(), other
+        ) if other `isinstance` Arithmetic or type(other) in _NUMBERS else False
+
+    def _hash(self) -> int = hash(self._key())
+
+    def __bool__(self) -> bool = bool(self._coefficients())
+
+    def __add__(self, other: T.Any) -> T.Self = self._with(self.__plus__, other)
+
+    def __radd__(self, other: T.Any) -> T.Self = self._with(.__plus__(self), other)
+
+    def __sub__(self, other: T.Any) -> T.Self = self._with(
+        y => self.__plus__(-y), other
+    )
+
+    def __rsub__(self, other: T.Any) -> T.Self = self._with(.__plus__(-self), other)
+
+    def __mul__(self, other: T.Any) -> T.Self = self._with(self.__times__, other)
+
+    def __rmul__(self, other: T.Any) -> T.Self = self._with(.__times__(self), other)
+
+    def __neg__(self) -> T.Self = self.__negate__()
+
+    def __pos__(self) -> T.Self = self
+
+    def __abs__(self) -> T.Self = self
+
+    def __signum__(self) -> T.Self = self.__fromNatural__(1)
+
+    def __floordiv__(self, other: T.Any) -> T.Self = self.__quotRem__(other)[0]
+
+    def __mod__(self, other: T.Any) -> T.Self = self.__quotRem__(other)[1]
+
+    def __quotRem__(self, other: T.Any) -> (T.Self; T.Self) = NotImplemented
+
+    def __pow__(self, n: int) -> T.Self:
+        if n < 0:
+            return self._reciprocal() ** -n
+        if n == 0:
+            return self.__fromNatural__(1)
+        half = self ** (n // 2)
+        return half * half * self if n % 2 else half * half
+
+    def _reciprocal(self) -> T.Self = error("Negative exponent")
+
+
+def negated(c: T.Any) -> T.Any = -c if type(c) in _NUMBERS else negate(c)
+
+
+def horner(cs: T.Any[], x: T.Any) -> T.Any:
+    """What a polynomial, with these coefficients from the lowest, is at x."""
+    known, (at,) = alike(cs, [x])
+    if plain(known, [at]):
+        return reduce((so_far, c) => so_far * at + c, reversed(known), 0)
+    return reduce(
+        (so_far, c) => (so_far `times` at) `plus` c, reversed(known), zero `asTypeOf` at
+    )
+
+
+# Polynomials in one variable, as dicts from powers to coefficients (that aren't zero, and are alike):
+
+
+type Powers = T.Mapping[int, T.Any]
+
+
+def _arithmetic(c: T.Any) -> ((T.Any, T.Any) -> T.Any; (T.Any, T.Any) -> T.Any) =
+    """Subtraction and multiplication for coefficients like c, with Python's own for its numbers."""
+    ((-), (*)) if type(c) in _NUMBERS else (minus, times)
+
+
+def _less_multiple(xs: Powers, ys: Powers, shift: int, c: T.Any) -> Powers =
+    """xs - ys * c * X^shift"""
+    less, by = _arithmetic(c)
+    changed = {
+        p + shift: less(xs[p + shift], by(y, c)) if p + shift in xs else negated(
+            by(y, c)
+        )
+        for p, y in ys.items()
+    }
+    {p: x for p, x in {**xs, **changed}.items() if p not in changed or not is_zero(x)}
+
+
+def _ratio(x: T.Any, y: T.Any) -> Maybe[T.Any] =
+    """x / y, if it's exact."""
+    (
+        divide(x, y) if type(x) is not int or type(y) is not int
+        else nothing if x % y
+        else Just(x // y)
+    )
+
+
+def _divided(xs: Powers, ys: Powers, quotient: Powers = fd{}) -> (Maybe[Powers]; Powers):
+    """
+    By long division: the quotient and what's left, which starts lower than ys does. There's no
+    quotient if some coefficient can't be divided.
+    """
+    if not ys:
+        raise ZeroDivisionError("divide by zero")
+    top = max(ys)
+    if not xs or max(xs) < top:
+        return Just(quotient), xs
+    match _ratio(xs[max(xs)], ys[top]):
+        case Just(q):
+            shift = max(xs) - top
+            return _divided(_less_multiple(xs, ys, shift, q), ys, {**quotient, shift: q})
+        case Nothing():
+            return nothing, xs
+
+
+def quot_rem(xs: Powers, ys: Powers) -> (Powers; Powers) =
+    match _divided(xs, ys):
+        case (Just(q), r) = (q, r)
+        case (Nothing(), r) = exactly(r[max(r)], ys[max(ys)])
+
+
+def divided(xs: Powers, ys: Powers) -> Maybe[Powers] =
+    """xs / ys, if nothing is left over."""
+    match _divided(xs, ys):
+        case (Just(q), r) if not r = Just(q)
+        case _ = nothing
+
+
+def _content(xs: Powers) -> T.Any =
+    """What divides every coefficient."""
+    reduce(\gcd, xs.values())
+
+
+def _times_all(xs: Powers, c: T.Any) -> Powers =
+    _, by = _arithmetic(c)
+    {p: by(x, c) for p, x in xs.items()}
+
+
+def _primitive(xs: Powers) -> Powers =
+    """xs over what divides every coefficient, so that they stay small."""
+    xs if isOne(content) else {p: exactly(x, content) for p, x in xs.items()} where:
+        content = _content(xs)
+
+
+def _whole(xs: Powers) -> Powers =
+    """A multiple of a polynomial of Fractions that has ints, which are faster, and stay smaller."""
+    {p: int(x * common) for p, x in xs.items()} where:
+        common = reduce(\lcm, [_Fraction(x).denominator for x in xs.values()])
+
+
+def _monic(xs: Powers) -> Powers =
+    """xs over its highest power's coefficient."""
+    {p: _Fraction(x, xs[max(xs)]) for p, x in xs.items()}
+
+
+def common_divisor(xs: Powers, ys: Powers) -> Powers:
+    """The greatest common divisor."""
+    if not xs or not ys:
+        return xs or ys
+    if any(type(c) is _Fraction for c in [*xs.values(), *ys.values()]):
+        return _monic(common_divisor(_whole(xs), _whole(ys)))
+    common = \gcd(_content(xs), _content(ys))
+    if len(xs) == 1 or len(ys) == 1:
+        return {min(*xs, *ys): common}
+    lower, higher = sorted((_primitive(xs), _primitive(ys)), key=max)
+    return _times_all(_euclid(higher, lower), common)
+
+
+def _euclid(xs: Powers, ys: Powers) -> Powers:
+    """Euclid's algorithm, on polynomials that nothing divides every coefficient of."""
+    if not ys:
+        return xs
+    if max(ys) == 0:
+        return _primitive(ys)
+    rest = _remainder(xs, ys)
+    return _euclid(ys, _primitive(rest) if rest else rest)
+
+
+def _remainder(xs: Powers, ys: Powers) -> Powers:
+    """What's left of xs, or, where a coefficient of ys doesn't divide its own, of some multiple."""
+    if not xs or max(xs) < max(ys):
+        return xs
+    x = xs[max(xs)]
+    y = ys[max(ys)]
+    shift = max(xs) - max(ys)
+    match _ratio(x, y):
+        case Just(q):
+            return _remainder(_less_multiple(xs, ys, shift, q), ys)
+        case Nothing():
+            both = \lcm(x, y)
+            return _remainder(
+                _less_multiple(
+                    _times_all(xs, exactly(both, x)), ys, shift, exactly(both, y)
+                ),
+                ys,
+            )

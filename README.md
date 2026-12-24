@@ -157,6 +157,9 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.Version` | `Version`, `showVersion`, and `parseVersion` (a `ReadP` parser) |
 | `prelude.Data.List.NonEmpty` | Non-empty lists |
 | `prelude.Data.Text` (`.IO`, `.IO.Utf8`, `.Read`, `.Encoding`, `.Encoding.Error`, `.Lazy.Builder`) | The text package's API on `str` (import it qualified): `splitOn`, `breakOn`, `strip`, `justifyLeft`, `toCaseFold`, `commonPrefixes`, …; `decimal`/`signed`/`rational` readers; `encodeUtf8`/`decodeUtf8_`, `decodeUtf8With` (`lenientDecode`, `ignore`, …), and `streamDecodeUtf8` for input in pieces; a `Builder` with a constant-time `<>` (with `.Int` and `.RealFloat`) |
+| `prelude.Data.Map.Ordered`, `prelude.Data.Set.Ordered`, `prelude.Data.SortedList` | Maps and sets that keep the order of insertion (ordered-containers): `menu >\| ("tea", 1)`, `m1 \|<> m2`, …; and lists that are always sorted, and can be infinite (sorted-list) |
+| `prelude.Data.BloomFilter` (`.Easy`, `.Mutable`, `.Hash`) | Sets in very little memory that are sometimes wrong about what's in them (the bloomfilter package): `easyList(0.01, words)` |
+| `prelude.Text.EditDistance` | How many edits there are between two strings, with a cost for each kind (the edit-distance package) |
 | `prelude.Data.Text.Metrics` | How different two texts are (the text-metrics package): `levenshtein`, `damerauLevenshtein`, `hamming`, `jaro`, `jaroWinkler`, `overlap`, `jaccard` |
 | `prelude.Data.ByteString` (`.Char8`, `.Lazy`, `.Short`, `.Builder`) | The bytestring API on `bytes` (import it qualified): Word8 elements as ints, or as one-character strs in `Char8` (`pack`/`unpack`, `split`, `breakSubstring`, `spanEnd`, `unfoldrN`, `readInt`, `words`/`lines`, binary file and handle I/O, …); `Builder` puts a long ByteString together in linear time, with encodings for every size of number (`word16BE`, `doubleLE`, `intDec`, `wordHex`, …) |
 | `prelude.Data.Hashable` | `hash`, `hashWithSalt`, and `Hashed`: hashes that are the same every time a program runs |
@@ -360,6 +363,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Numeric.Integration.TanhSinh`, `prelude.Math.Integrators` (`.StormerVerlet`) | Integrals (the integration package), and how a physical system moves (from the monad-bayes package) |
 | `prelude.Numeric.Log` (`.Signed`), `prelude.Data.ExactPi` | Numbers kept as their logarithms, for products of many probabilities (the log-domain package), and exact multiples of powers of pi (exact-pi) |
 | `prelude.Data.Interval`, `.IntegerInterval`, `.IntervalSet`, `.IntervalMap.Lazy`, `.IntervalRelation`, `.ExtendedReal` | Intervals, whose ends can be open, closed, or infinite (data-interval, extended-reals): `0 <=..< 10`, arithmetic, `member`, `intersection`, comparisons of all their elements (`<!`) or of some (`<?`), Allen's relations, sets of intervals, and maps from them |
+| `prelude.Data.Poly` (`.Sparse`, `.Multi`, `.Laurent`, `.Multi.Laurent`, `.Orthogonal`, …) | Polynomials (the poly package), in one variable or many, whose coefficients can be from any semiring: `(X + Y) ** 2`, `eval`, `subst`, `deriv`, `integral`, `gcd`, `quotRem`, negative powers, and Legendre's, Chebyshev's, Hermite's, … |
 | `prelude.Data.Mod` | Integers by a modulus (the mod package): `Mod(3, 10) ** -1` |
 | `prelude.Math.NumberTheory` (`.Primes`, `.ArithmeticFunctions`, `.Moduli`, `.Quadratic.GaussianIntegers`, `.Recurrences`, `.Zeta`, `.DirichletCharacters`, `.Roots`, …) | Number theory (arithmoi, integer-roots): `factorise(2 ** 64 + 1)`, `primes$[10 ** 6]`, primality with a proof, counting primes, totients and divisors (also by a sieve, or backwards), square roots, equations, and discrete logarithms by a modulus, Gaussian and Eisenstein integers, and sequences such as `partition`, `bernoulli`, and `stirling2` |
 | `prelude.Linear` (`.V2`, `.V3`, `.V4`, `.Matrix`, `.Quaternion`, `.Affine`, `.Projection`, `.Plucker`, `.V`, …) | Vectors, matrices, and quaternions (the linear package): `V2(1, 2) + V2(3, 4)`, `dot`, `cross`, `norm`, `m !* v`, `inv33`, `luSolve`, `rotate`, `slerp`, `lookAt`, optics like `_xy`, … |
@@ -490,6 +494,13 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.48.0
+
+- New: `Data.Poly` (**poly**): dense, sparse, multivariate, and Laurent polynomials, their gcds, and `Data.Poly.Orthogonal`'s lazy lists. There's one `X` and one `eval` for each kind, rather than two for `Num` and `Semiring`, and polynomials with ints for coefficients can be divided where the result is exact.
+- New: `Data.Map.Ordered` and `Data.Set.Ordered` (**ordered-containers**). Their operators (`|<`, `>|`, `|<>`, `<>|`) are the same ones, since Coconut's can't be told apart by module.
+- New: `Data.SortedList` (**sorted-list**), `Text.EditDistance` (**edit-distance**), and `Data.BloomFilter` (**bloomfilter**), whose hashes are the same as those of Haskell's.
+- Looking up type class methods is a little faster.
 
 ## Changes in 0.47.0
 

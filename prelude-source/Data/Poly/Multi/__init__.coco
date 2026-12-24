@@ -1,0 +1,395 @@
+"""
+Data.Poly.Multi (from the poly package): polynomials in any number of variables.
+
+    p = (X + Y) ** 2                        # 1 * X^2 + 2 * X * Y + 1 * Y^2
+    eval(p, [2, 3])                         # 25
+    subst(p, [X, X * Z]), deriv(1, p)       # with respect to Y: 2 * X + 2 * Y
+    gcd(p, X ** 2 - Y ** 2)                 # 1 * X + 1 * Y, by Data.Euclidean's gcd
+
+A MultiPoly has a coefficient for each list of powers (of X, of Y, and so on) that it has, which
+is its Haskell type's n long; here, a list stands for any longer one that ends in zeros, so there's
+no need to say how many variables there are. variable(i) is the variable with a number, which is
+shown as X3, X4, and so on after Z. See Data.Poly for what coefficients can be.
+"""
+
+import typing as T
+from itertools import zip_longest as _zip_longest
+
+from prelude.base.classes import asTypeOf, \fmap
+from prelude.base.types import Maybe, Unit
+from prelude.Data.Poly.Internal import (
+    Arithmetic,
+    Powers,
+    Term,
+    alike,
+    common_divisor,
+    divided,
+    exactly,
+    is_zero,
+    over,
+    plain,
+    quot_rem,
+    scaled,
+    shows_terms,
+)
+from prelude.Data.Semiring import one, plus, power as _power, times, zero
+
+
+type _Terms = T.Mapping[T.Tuple[int, ...], T.Any]
+
+
+def _trimmed(powers: int$[]) -> T.Tuple[int, ...] =
+    """Powers without the zeros at the end."""
+    all_powers = tuple(powers)
+    last = max((i for i, power in enumerate(all_powers) if power), default=-1)
+    all_powers[: last + 1]
+
+
+def _summed(xs: int[], ys: int[]) -> T.Tuple[int, ...] =
+    _trimmed(x + y for x, y in _zip_longest(xs, ys, fillvalue=0))
+
+
+def _width(*polys: Terms) -> int =
+    """How many variables there are."""
+    max((len(powers) for p in polys for powers in p.terms), default=0)
+
+
+def _padded(width: int, powers: int[]) -> T.Tuple[int, ...] =
+    (*powers, *([0] * (width - len(powers))))
+
+
+class Terms(Arithmetic):
+    """The base class of MultiPoly and MultiLaurent, whose field, terms, is a frozendict."""
+    __slots__ = ()
+
+    terms: T.Any
+
+    @classmethod
+    def _made(cls, terms: (int$[]; T.Any)$[]) -> T.Self =
+        """From terms, adding those with the same powers, and dropping zeros."""
+        entries = [*terms]
+        known, _ = alike([c for _, c in entries])
+        summed: _Terms = mapreduce(
+            (def ((powers, c)) => (_trimmed(powers), c)),
+            zip([powers for powers, _ in entries], known),
+            reduce_func=plus,
+        )
+        cls(fd{powers: c for powers, c in summed.items() if not is_zero(c)})  # type: ignore
+
+    @classmethod
+    def _constant(cls, c: T.Any) -> T.Self = cls(fd{} if is_zero(c) else fd{(): c})  # type: ignore
+
+    def _coefficients(self) -> T.Any[] = [*self.terms.values()]
+
+    def _key(self) -> T.Any =
+        self.terms[()] if [*self.terms] == [()] else self.terms if self.terms else 0
+
+    def _each(self, func: T.Any -> T.Any) -> T.Self = self._made(
+        (powers, func(c)) for powers, c in self.terms.items()
+    )
+
+    def _sorted(self) -> Term[] =
+        """The terms from the lowest powers of X, and so on, with a power for each variable."""
+        width = _width(self)
+        sorted(
+            [(_padded(width, powers), c) for powers, c in self.terms.items()], key=.[0]
+        )
+
+    def _shows(self, d: int) -> str -> str = shows_terms(self._sorted(), d)
+
+    def __plus__(self, other: T.Any) -> T.Self = self._made(
+        [*self.terms.items(), *other.terms.items()]
+    )
+
+    def __times__(self, other: T.Any) -> T.Self =
+        xs, ys = alike(self._coefficients(), other._coefficients())
+        self._made(
+            (_summed(p, q), x `times` y)
+            for p, x in zip(self.terms, xs)
+            for q, y in zip(other.terms, ys)
+        )
+
+    def _at(self, values: T.Any[]) -> T.Any:
+        """What it comes to when each variable has a value from the coefficients' semiring."""
+        cs, xs = alike(self._coefficients(), values)
+        if plain(cs, xs):
+            return self._total(cs, xs, 0, (+), (*), _raised)
+        return self._total(cs, xs, zero `asTypeOf` xs[0], plus, times, _raised)
+
+    def _with_each(self, values: T.Any[]) -> T.Any =
+        """Itself with a polynomial in the place of each variable."""
+        self._total(self._coefficients(), values, values[0] * 0, (+), (*), (**))
+
+    def _total(
+        self,
+        cs: T.Any[],
+        values: T.Any[],
+        start: T.Any,
+        add: (T.Any, T.Any) -> T.Any,
+        mul: (T.Any, T.Any) -> T.Any,
+        raised: (T.Any, int) -> T.Any,
+    ) -> T.Any:
+        if len(values) < _width(self):
+            raise ValueError(f"{_width(self)} variables, but only {len(values)} values")
+        return reduce(
+            add,
+            (
+                reduce(mul, (raised(x, n) for x, n in zip(values, powers) if n), c)
+                for powers, c in zip(self.terms, cs)
+            ),
+            start,
+        )
+
+    def _derived(self, i: int) -> T.Self = self._made(
+        (_summed(powers, _one_at(i, -1)), scaled(_power_of(i, powers), c))
+        for powers, c in self.terms.items()
+        if _power_of(i, powers)
+    )
+
+
+def _one_at(i: int, n: int = 1) -> int[] = [0] * i + [n]
+
+
+def _power_of(i: int, powers: int[]) -> int = powers[i] if i < len(powers) else 0
+
+
+case def _raised:
+    """A number to a power, exactly, or anything else in a semiring to one."""
+    type(x: T.Any, n: int) -> T.Any
+    case(x, n if n < 0) = _raised(
+        over(1, x) if x `isinstance` int else exactly(one `asTypeOf` x, x), -n
+    )
+    case(x, n) = x**n if plain([x]) else _power(x, n)
+
+
+@derive_data_methods
+data MultiPoly[A](terms: T.Any) from Terms:
+    """
+    data MultiPoly v n a
+    -- made by toMultiPoly, the variables, and arithmetic; its field is a mapping from powers,
+    --  without the zeros at the end, to coefficients
+    """
+
+    def __iter__(self) -> T.Iterator[T.Any] = iter(unMultiPoly(self))
+
+    def __len__(self) -> int = len(self.terms)
+
+    def __getitem__(self, i: T.Any) -> T.Any = unMultiPoly(self)[i]
+
+    def __contains__(self, term: T.Any) -> bool = term in unMultiPoly(self)
+
+    def __eq__(self, other: T.Any) -> bool = self._equals(other)
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __hash__(self) -> int = self._hash()
+
+    def __lt__(self, other: T.Any) -> bool = [*self] < [*other]
+
+    def __le__(self, other: T.Any) -> bool = [*self] <= [*other]
+
+    def __gt__(self, other: T.Any) -> bool = [*self] > [*other]
+
+    def __ge__(self, other: T.Any) -> bool = [*self] >= [*other]
+
+    def __repr__(self) -> str = self._shows(0)("")
+
+    def __showsPrec__(self, d: int) -> str -> str = self._shows(d)
+
+    @staticmethod
+    def __fromList__(xs: T.List[T.Any]) -> MultiPoly[T.Any] = toMultiPoly(xs)
+
+    def __rnf__(self) -> Unit = ()
+
+    # GcdDomain, and, in one variable, Euclidean:
+
+    def __quotRem__(self, other: T.Any) -> T.Any =
+        q, r = quot_rem(*_in_one(self, self._of(other)))
+        (_from_one(q), _from_one(r))
+
+    def __degree__(self) -> int = max(
+        (powers[0] if powers else 0 for powers in self.terms), default=0
+    )
+
+    def __divide__(self, other: T.Any) -> T.Any = _divided(self, self._of(other))
+
+    def __gcd__(self, other: T.Any) -> T.Any =
+        common = _common_divisor(self, self._of(other))
+        common._signed(common._sorted()[-1][1]) if common else common
+
+
+type VMultiPoly[A] = MultiPoly[A]
+type UMultiPoly[A] = MultiPoly[A]
+
+
+# In one variable, or, for more, in the first one, with polynomials in the others as coefficients:
+
+
+def _in_one(*polys: MultiPoly[T.Any]) -> Powers[] =
+    if _width(*polys) > 1:
+        raise TypeError(
+            "only polynomials in one variable have a quotient and a remainder"
+        )
+    xs, ys = alike(*[p._coefficients() for p in polys])
+    [
+        {powers[0] if powers else 0: c for powers, c in zip(p.terms, cs)}
+        for p, cs in zip(polys, (xs, ys))
+    ]
+
+
+def _from_one(powers: Powers) -> MultiPoly[T.Any] = toMultiPoly(
+    ((p,), c) for p, c in powers.items()
+)
+
+
+def _divided(xs: MultiPoly[T.Any], ys: MultiPoly[T.Any]) -> Maybe[MultiPoly[T.Any]] =
+    if _width(xs, ys) > 1:
+        return fmap(_joined, divided(_split(xs), _split(ys)))
+    fmap(_from_one, divided(*_in_one(xs, ys)))
+
+
+def _common_divisor(xs: MultiPoly[T.Any], ys: MultiPoly[T.Any]) -> MultiPoly[T.Any] =
+    if _width(xs, ys) > 1:
+        return _joined(common_divisor(_split(xs), _split(ys)))
+    _from_one(common_divisor(*_in_one(xs, ys)))
+
+
+def _split(p: Terms) -> Powers =
+    """By the power of X, what it's multiplied by, whose X is p's Y."""
+    (
+        p.terms.items()
+        |> collectby$(def ((powers, _)) => powers[0] if powers else 0)
+        |> .items()
+        |> map$(def ((first, terms)) => (first, p._made((powers[1:], c) for powers, c in terms)))
+        |> dict
+    )
+
+
+def _joined(parts: Powers) -> MultiPoly[T.Any] =
+    MultiPoly._made(
+        ((first, *powers), c)
+        for first, part in parts.items()
+        for powers, c in part.terms.items()
+    )
+
+
+def segregate(p: MultiPoly[T.Any]) -> T.Mapping[int, MultiPoly[T.Any]] =
+    """
+    segregate :: MultiPoly v (1 + m) a -> VPoly (MultiPoly v m a)
+    -- as a polynomial in X alone: a mapping from the powers of X to polynomials in the other
+    --  variables, whose X is p's Y, and so on
+    """
+    frozendict(_split(p))
+
+
+def unsegregate(parts: T.Mapping[int, MultiPoly[T.Any]]) -> MultiPoly[T.Any] =
+    """
+    unsegregate :: VPoly (MultiPoly v m a) -> MultiPoly v (1 + m) a
+    """
+    _joined(parts)
+
+
+# Making polynomials:
+
+
+def toMultiPoly[A](terms: (int$[]; A)$[]) -> MultiPoly[A] =
+    """
+    toMultiPoly :: (Eq a, Num a) => v (Vector n Word, a) -> MultiPoly v n a
+    -- from lists of powers and their coefficients, which are added if a list is there twice
+    """
+    MultiPoly._made(terms)
+
+
+def unMultiPoly[A](p: MultiPoly[A]) -> (T.Tuple[int, ...]; A)[] =
+    """
+    unMultiPoly :: MultiPoly v n a -> v (Vector n Word, a)
+    -- in the order of the powers
+    """
+    T.cast(T.Any, p)._sorted()
+
+
+def variable(i: int) -> MultiPoly[T.Any] =
+    """
+    -- the variable with this number, from 0 for X (which Haskell only has names for up to Z)
+    """
+    MultiPoly(fd{tuple(_one_at(i)): 1})
+
+
+#: X, Y, Z :: (Eq a, Num a) => MultiPoly v n a
+X: MultiPoly[T.Any] = variable(0)
+Y: MultiPoly[T.Any] = variable(1)
+Z: MultiPoly[T.Any] = variable(2)
+
+
+def monomial[A](powers: int[], c: A) -> MultiPoly[A] =
+    """
+    monomial :: (Eq a, Num a) => Vector n Word -> a -> MultiPoly v n a
+    """
+    toMultiPoly([(powers, c)])
+
+
+def scale[A](powers: int[], c: A, p: MultiPoly[A]) -> MultiPoly[A] =
+    """
+    scale :: (Eq a, Num a) => Vector n Word -> a -> MultiPoly v n a -> MultiPoly v n a
+    -- p * monomial(powers, c)
+    """
+    p * monomial(powers, c)
+
+
+# Using them:
+
+
+def \eval[A](p: MultiPoly[A], values: A[]) -> A =
+    """
+    eval :: Num a => MultiPoly v n a -> Vector n a -> a
+    -- with a value for each variable
+    """
+    p._at(values)
+
+
+def subst(p: MultiPoly[T.Any], values: T.Any[]) -> T.Any =
+    """
+    subst :: (Eq a, Num a) => MultiPoly v n a -> Vector n (MultiPoly w m a) -> MultiPoly w m a
+    -- p with other polynomials (of any kind) in the place of its variables
+    """
+    p._with_each(values)
+
+
+def deriv[A](i: int, p: MultiPoly[A]) -> MultiPoly[A] =
+    """
+    deriv :: (Eq a, Num a) => Finite n -> MultiPoly v n a -> MultiPoly v n a
+    -- with respect to the variable with this number
+    """
+    p._derived(i)
+
+
+def integral(i: int, p: MultiPoly[T.Any]) -> MultiPoly[T.Any] =
+    """
+    integral :: (Fractional a) => Finite n -> MultiPoly v n a -> MultiPoly v n a
+    -- with respect to the variable with this number. (Of ints, it has Fractions.)
+    """
+    toMultiPoly(
+        (_summed(powers, _one_at(i)), over(c, _power_of(i, powers) + 1))
+        for powers, c in p.terms.items()
+    )
+
+
+__all__ = [
+    "X",
+    "Y",
+    "Z",
+    "VMultiPoly",
+    "UMultiPoly",
+    "MultiPoly",
+    "segregate",
+    "unsegregate",
+    "toMultiPoly",
+    "unMultiPoly",
+    "variable",
+    "monomial",
+    "scale",
+    "eval",
+    "subst",
+    "deriv",
+    "integral",
+]

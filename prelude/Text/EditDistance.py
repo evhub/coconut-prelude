@@ -1,0 +1,525 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0xb0f16445
+
+# Compiled with Coconut version 3.4.0-post_dev39
+# This file was compiled from ../../prelude-source/Text/EditDistance.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Text.EditDistance (the edit-distance package): how much has to be done to a str
+to make it into another one, where each kind of change can have a cost of its
+own.
+
+    levenshteinDistance(defaultEditCosts, "witch", "kitsch") == 2
+    restrictedDamerauLevenshteinDistance(defaultEditCosts, "teh", "the") == 1
+
+    vowels = VariableCost(c => 1 if c in "aeiou" else 5)
+    levenshteinDistance(defaultEditCosts._replace(deletionCosts=vowels), "queue", "q") == 4
+
+With the default costs, a whole row is worked out in one step, on the bits of an
+int, so strs of thousands of characters are fast. (Data.Text.Metrics has other
+distances.)
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+TYPE_CHECKING = False
+if not TYPE_CHECKING:
+    import os as _coconut_os
+    _coconut_header_info = ('3.4.0-post_dev39', '39', True)
+    _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+    _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+    _coconut_pop_path = False
+    _coconut_other_header = None
+    if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+        # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+        #  use the header that was already loaded for this package if there is one, since running it again would give
+        #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+        _coconut_other_header = _coconut_cached__coconut__
+        if _coconut_other_header is not None:
+            _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+        if _coconut_loaded_header is not None:
+            _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+        else:
+            _coconut_sys.modules.pop('__coconut__', None)
+            _coconut_sys.path.insert(0, _coconut_file_dir)
+            _coconut_pop_path = True
+            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+                _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+                import __coconut__ as _coconut__coconut__
+                _coconut__coconut__.__name__ = _coconut_full_module_name
+                for _coconut_v in vars(_coconut__coconut__).values():
+                    if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                        try:
+                            _coconut_v.__module__ = _coconut_full_module_name
+                        except AttributeError:
+                            _coconut_v_type = type(_coconut_v)
+                            if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                                _coconut_v_type.__module__ = _coconut_full_module_name
+                _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if not TYPE_CHECKING:
+    if _coconut_pop_path:
+        _coconut_sys.path.pop(0)
+        _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+        if _coconut_loaded_header is not None:
+            _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+            _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+            _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_other_header
+if not TYPE_CHECKING:
+    try:
+        __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+    except NameError:
+        pass
+    else:
+        if __file__ and '__coconut_cache__' in __file__:
+            _coconut_file_comps = []
+            while __file__:
+                __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+                if not _coconut_file_comp:
+                    _coconut_file_comps.append(__file__)
+                    break
+                if _coconut_file_comp != '__coconut_cache__':
+                    _coconut_file_comps.append(_coconut_file_comp)
+            __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #17 (line in Coconut source)
+    import typing as T  #17 (line in Coconut source)
+else:  #17 (line in Coconut source)
+    try:  #17 (line in Coconut source)
+        T = _coconut.typing  #17 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #17 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #17 (line in Coconut source)
+
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #20 (line in Coconut source)
+class _coconut_union_Costs(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #20 (line in Coconut source)
+    """
+    data Costs a = ConstantCost Int | VariableCost (a -> Int)
+    """  #23 (line in Coconut source)
+
+    __slots__ = ()  #20 (line in Coconut source)
+    if TYPE_CHECKING:  #20 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Type[_coconut_union_Costs[_coconut.typing.Any]], ...]]'  #20 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Costs[_coconut.typing.Any]]]'  #20 (line in Coconut source)
+    else:  #20 (line in Coconut source)
+        _coconut_union_variants = ('ConstantCost', 'VariableCost')  #20 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('Costs'))(_coconut_union_Costs)  #20 (line in Coconut source)
+if TYPE_CHECKING:  #25 (line in Coconut source)
+    class _coconut_data_fields_ConstantCost(_coconut.typing.Tuple['int'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #25 (line in Coconut source)
+        __match_args__ = ('constant',)  #25 (line in Coconut source)
+        def __new__(cls, constant: 'int') -> 'ConstantCost[_coconut.typing.Any]':  #25 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #25 (line in Coconut source)
+        @_coconut.property  #25 (line in Coconut source)
+        def constant(self) -> 'int':  #25 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #25 (line in Coconut source)
+else:  #25 (line in Coconut source)
+    class _coconut_data_fields_ConstantCost(_coconut.typing.NamedTuple("ConstantCost", [("constant", 'int')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #25 (line in Coconut source)
+        __slots__ = ()  #25 (line in Coconut source)
+class ConstantCost(_coconut_union_Costs[_coconut_typevar_A_0], _coconut_data_fields_ConstantCost[_coconut_typevar_A_0], _coconut.union_variant):  #25 (line in Coconut source)
+    __slots__ = ()  #25 (line in Coconut source)
+    _coconut_is_data = True  #25 (line in Coconut source)
+    __match_args__ = ('constant',)  #25 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #25 (line in Coconut source)
+    def __eq__(self, other):  #25 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #25 (line in Coconut source)
+    def __hash__(self):  #25 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #25 (line in Coconut source)
+    if not TYPE_CHECKING:  #25 (line in Coconut source)
+        constant: int  #25 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #25 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #25 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #25 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (constant,) = _coconut.data_field_getters(1)  #25 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('constant',))  #25 (line in Coconut source)
+if TYPE_CHECKING:  #26 (line in Coconut source)
+    class _coconut_data_fields_VariableCost(_coconut.typing.Tuple['_coconut.typing.Callable[[_coconut_typevar_A_0], int]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #26 (line in Coconut source)
+        __match_args__ = ('cost',)  #26 (line in Coconut source)
+        def __new__(cls, cost: '_coconut.typing.Callable[[_coconut_typevar_A_0], int]'):  #26 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #26 (line in Coconut source)
+        @_coconut.property  #26 (line in Coconut source)
+        def cost(self) -> '_coconut.typing.Callable[[_coconut_typevar_A_0], int]':  #26 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #26 (line in Coconut source)
+else:  #26 (line in Coconut source)
+    class _coconut_data_fields_VariableCost(_coconut.typing.NamedTuple("VariableCost", [("cost", '_coconut.typing.Callable[[_coconut_typevar_A_0], int]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #26 (line in Coconut source)
+        __slots__ = ()  #26 (line in Coconut source)
+class VariableCost(_coconut_union_Costs[_coconut_typevar_A_0], _coconut_data_fields_VariableCost[_coconut_typevar_A_0], _coconut.union_variant):  #26 (line in Coconut source)
+    __slots__ = ()  #26 (line in Coconut source)
+    _coconut_is_data = True  #26 (line in Coconut source)
+    __match_args__ = ('cost',)  #26 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #26 (line in Coconut source)
+    def __eq__(self, other):  #26 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #26 (line in Coconut source)
+    def __hash__(self):  #26 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #26 (line in Coconut source)
+    if not TYPE_CHECKING:  #26 (line in Coconut source)
+        cost: _coconut.typing.Callable[[_coconut_typevar_A_0], int]  #26 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #26 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #26 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (cost,) = _coconut.data_field_getters(1)  #26 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('cost',))  #26 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #20 (line in Coconut source)
+    Costs = _coconut.typing.Union[ConstantCost[_coconut_typevar_A_0], VariableCost[_coconut_typevar_A_0]]  #20 (line in Coconut source)
+else:  #20 (line in Coconut source)
+    _coconut_union_Costs.__union_variants__ = (ConstantCost, VariableCost)  #20 (line in Coconut source)
+    _coconut_union_Costs.__union__ = _coconut_union_Costs  #20 (line in Coconut source)
+    Costs = _coconut_union_Costs  #20 (line in Coconut source)
+
+class EditCosts(_coconut.typing.NamedTuple("EditCosts", [("deletionCosts", 'Costs[str]'), ("insertionCosts", 'Costs[str]'), ("substitutionCosts", 'Costs[(_coconut.typing.Tuple[str, str])]'), ("transpositionCosts", 'Costs[(_coconut.typing.Tuple[str, str])]')])):  #29 (line in Coconut source)
+    """
+    data EditCosts = EditCosts {
+        deletionCosts      :: Costs Char,           -- of a character of the first str
+        insertionCosts     :: Costs Char,           -- of a character of the second
+        substitutionCosts  :: Costs (Char, Char),   -- of the first's for the second's
+        transpositionCosts :: Costs (Char, Char)    -- of two that are swapped, in the first's order
+    }
+    """  #42 (line in Coconut source)
+
+
+#: defaultEditCosts :: EditCosts
+#: -- where everything costs 1
+    __slots__ = ()  #29 (line in Coconut source)
+    _coconut_is_data = True  #29 (line in Coconut source)
+    __match_args__ = ('deletionCosts', 'insertionCosts', 'substitutionCosts', 'transpositionCosts')  #29 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #29 (line in Coconut source)
+    def __eq__(self, other):  #29 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #29 (line in Coconut source)
+    def __hash__(self):  #29 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #29 (line in Coconut source)
+    if not TYPE_CHECKING:  #29 (line in Coconut source)
+        deletionCosts: Costs[str]  #29 (line in Coconut source)
+        insertionCosts: Costs[str]  #29 (line in Coconut source)
+        substitutionCosts: Costs[(_coconut.typing.Tuple[str, str])]  #29 (line in Coconut source)
+        transpositionCosts: Costs[(_coconut.typing.Tuple[str, str])]  #29 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #29 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #29 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #29 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #29 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #29 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (deletionCosts, insertionCosts, substitutionCosts, transpositionCosts,) = _coconut.data_field_getters(4)  #29 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #29 (line in Coconut source)
+    def __new__(cls,  #29 (line in Coconut source)
+        deletionCosts: Costs[str]=ConstantCost(1),  #30 (line in Coconut source)
+        insertionCosts: Costs[str]=ConstantCost(1),  #31 (line in Coconut source)
+        substitutionCosts: Costs[(_coconut.typing.Tuple[str, str])]=ConstantCost(1),  #32 (line in Coconut source)
+        transpositionCosts: Costs[(_coconut.typing.Tuple[str, str])]=ConstantCost(1)):  #33 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (deletionCosts, insertionCosts, substitutionCosts, transpositionCosts))  #29 (line in Coconut source)
+    if not TYPE_CHECKING:  #29 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3]}  #29 (line in Coconut source)
+        _field_defaults = {"deletionCosts": __new__.__defaults__[0], "insertionCosts": __new__.__defaults__[1], "substitutionCosts": __new__.__defaults__[2], "transpositionCosts": __new__.__defaults__[3]}  #29 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('deletionCosts', 'insertionCosts', 'substitutionCosts', 'transpositionCosts'))  #29 (line in Coconut source)
+
+defaultEditCosts = EditCosts()  #47 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #50 (line in Coconut source)
+    _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #50 (line in Coconut source)
+    @_coconut_tco  #50 (line in Coconut source)
+    def _cost(costs: Costs[_coconut_typevar_A_1], x: _coconut_typevar_A_1) -> int:  #50 (line in Coconut source)
+        """What a change of x costs."""  #50 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #50 (line in Coconut source)
+            if _coconut.isinstance(costs, ConstantCost) or _coconut.isinstance(costs, VariableCost):  #50 (line in Coconut source)
+                pass  #50 (line in Coconut source)
+            else:  #50 (line in Coconut source)
+                _coconut.match_must_be_total(costs)  #50 (line in Coconut source)
+        if _coconut.isinstance(costs, ConstantCost):  #53 (line in Coconut source)
+            c = costs.constant  #53 (line in Coconut source)
+            return c  #53 (line in Coconut source)
+        if _coconut.isinstance(costs, VariableCost):  #54 (line in Coconut source)
+            cost = costs.cost  #54 (line in Coconut source)
+            return cost(x)  #54 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #50 (line in Coconut source)
+else:  #50 (line in Coconut source)
+    @_coconut_tco  #50 (line in Coconut source)
+    @_coconut_match_params('1 costs, x', {"return": 'int'})  #51 (line in Coconut source)
+    def _cost(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #50 (line in Coconut source)
+        """What a change of x costs."""  #50 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #50 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #50 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #50 (line in Coconut source)
+        if not _coconut_match_check_0:  #53 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #53 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #53 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, ConstantCost):  #53 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is ConstantCost and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, ConstantCost, 'ConstantCost', 1)  #53 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #53 (line in Coconut source)
+                        _coconut_match_set_name_c = _coconut_match_temp_1[0]  #53 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #53 (line in Coconut source)
+                            _coconut_match_check_0 = True  #53 (line in Coconut source)
+            if _coconut_match_check_0:  #53 (line in Coconut source)
+                c = _coconut_match_set_name_c  #53 (line in Coconut source)
+
+                return c  #53 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #54 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #54 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #54 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #54 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, VariableCost):  #54 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is VariableCost and _coconut.len(_coconut_match_temp_2) == 1 else _coconut_match_data_fields(_coconut_match_temp_2, VariableCost, 'VariableCost', 1)  #54 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_3  #54 (line in Coconut source)
+                    if _coconut_match_temp_4 is not None:  #54 (line in Coconut source)
+                        _coconut_match_set_name_cost = _coconut_match_temp_4[0]  #54 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #54 (line in Coconut source)
+                            _coconut_match_check_0 = True  #54 (line in Coconut source)
+            if _coconut_match_check_0:  #54 (line in Coconut source)
+                cost = _coconut_match_set_name_cost  #54 (line in Coconut source)
+                x = _coconut_match_set_name_x  #54 (line in Coconut source)
+
+                return _coconut_tail_call_of(cost)(x)  #54 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #50 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _cost[A]:', _coconut_match_args, _coconut_match_kwargs)  #50 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #57 (line in Coconut source)
+def levenshteinDistance(costs: EditCosts, a: str, b: str) -> int:  #57 (line in Coconut source)
+    """
+    levenshteinDistance :: EditCosts -> String -> String -> Int
+    -- by deleting, inserting, and substituting characters
+    """  #61 (line in Coconut source)
+    if costs == defaultEditCosts:  #62 (line in Coconut source)
+        return _coconut_tail_call_of(_bits)(False, a, b)  #62 (line in Coconut source)
+    return _coconut_tail_call_of(_table)(costs, False, a, b)  #62 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(levenshteinDistance)  #57 (line in Coconut source)
+
+
+@_coconut_tco  #65 (line in Coconut source)
+def restrictedDamerauLevenshteinDistance(costs: EditCosts, a: str, b: str) -> int:  #65 (line in Coconut source)
+    """
+    restrictedDamerauLevenshteinDistance :: EditCosts -> String -> String -> Int
+    -- by swapping two characters that are side by side as well, which can't be
+    --  changed again
+    """  #70 (line in Coconut source)
+    if costs == defaultEditCosts:  #71 (line in Coconut source)
+        return _coconut_tail_call_of(_bits)(True, a, b)  #71 (line in Coconut source)
+    return _coconut_tail_call_of(_table)(costs, True, a, b)  #71 (line in Coconut source)
+
+
+# A row of the table for each character of b, from the one or two rows before it:
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(restrictedDamerauLevenshteinDistance)  #65 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #77 (line in Coconut source)
+    _Row = _coconut.TypeAliasType("_Row", '_coconut.typing.Sequence[int]')  # type: _coconut.typing.TypeAlias  #77 (line in Coconut source)
+else:  #77 (line in Coconut source)
+    _Row = _coconut_type_alias('_Row', '_coconut.typing.Sequence[int]', _coconut.globals())  #77 (line in Coconut source)
+
+
+
+def _table(costs: EditCosts, swaps: bool, a: str, b: str) -> int:  #80 (line in Coconut source)
+    first = [*scan((_coconut.operator.add), (map)(_coconut_partial(_cost, costs.deletionCosts), a), 0),]  #81 (line in Coconut source)
+    rows: (_coconut.typing.Tuple[_Row, _Row]) = reduce(_coconut_partial(_next_row, costs, swaps, a), zip(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: ["",], _coconut_eager_thunk(lambda: b)))), b), (first, first))  #82 (line in Coconut source)
+    return rows[1][-1]  #83 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_table)  #80 (line in Coconut source)
+
+
+def _next_row(  #86 (line in Coconut source)
+    costs: EditCosts,  #87 (line in Coconut source)
+    swaps: bool,  #88 (line in Coconut source)
+    a: str,  #89 (line in Coconut source)
+    rows: (_coconut.typing.Tuple[_Row, _Row]),  #90 (line in Coconut source)
+    chars: (_coconut.typing.Tuple[str, str])) -> (  #91 (line in Coconut source)
+    _coconut.typing.Tuple[_Row, _Row]):  #92 (line in Coconut source)
+    older, row = rows  #93 (line in Coconut source)
+    before, y = chars  #94 (line in Coconut source)
+    insertion = _cost(costs.insertionCosts, y)  #95 (line in Coconut source)
+
+    def cell(left: int, i: int) -> int:  #97 (line in Coconut source)
+        x = a[i]  #98 (line in Coconut source)
+        return min(  #99 (line in Coconut source)
+            left + _cost(costs.deletionCosts, x),  #100 (line in Coconut source)
+            row[i + 1] + insertion,  #101 (line in Coconut source)
+            row[i] + (0 if x == y else _cost(costs.substitutionCosts, (x, y))), *(  #102 (line in Coconut source)
+                [older[i - 1] + _cost(costs.transpositionCosts, (a[i - 1], x)),]  #104 (line in Coconut source)
+                if swaps and i and x == before and a[i - 1] == y  #105 (line in Coconut source)
+                else []))  #106 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(cell, None, lambda: {"int": lambda: int})  #97 (line in Coconut source)
+
+
+    return row, [*scan(cell, range(len(a)), row[0] + insertion),]  #110 (line in Coconut source)
+
+
+# Myers's and Hyyrö's algorithms, where an int's bits say where the numbers in a row go up by one, and
+#  where they go down:
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_row)  #86 (line in Coconut source)
+
+
+class _State(_coconut.typing.NamedTuple("_State", [("ups", 'int'), ("downs", 'int'), ("same", 'int'), ("matches", 'int'), ("distance", 'int')])):  #117 (line in Coconut source)
+    __slots__ = ()  #117 (line in Coconut source)
+    _coconut_is_data = True  #117 (line in Coconut source)
+    __match_args__ = ('ups', 'downs', 'same', 'matches', 'distance')  #117 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #117 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #117 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #117 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #117 (line in Coconut source)
+    def __eq__(self, other):  #117 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #117 (line in Coconut source)
+    def __hash__(self):  #117 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #117 (line in Coconut source)
+    if not TYPE_CHECKING:  #117 (line in Coconut source)
+        ups: int  #117 (line in Coconut source)
+        downs: int  #117 (line in Coconut source)
+        same: int  #117 (line in Coconut source)
+        matches: int  #117 (line in Coconut source)
+        distance: int  #117 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #117 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #117 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #117 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #117 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #117 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (ups, downs, same, matches, distance,) = _coconut.data_field_getters(5)  #117 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #117 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('ups', 'downs', 'same', 'matches', 'distance'))  #117 (line in Coconut source)
+
+
+def _bits(swaps: bool, a: str, b: str) -> int:  #120 (line in Coconut source)
+    if not a:  #121 (line in Coconut source)
+        return len(b)  #122 (line in Coconut source)
+    full = (1 << len(a)) - 1  #123 (line in Coconut source)
+    if TYPE_CHECKING:  #124 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((x, 1 << i)) for [i, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #124 (line in Coconut source)
+    else:  #124 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #124 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #124 (line in Coconut source)
+            _coconut_match_check_1 = False  #124 (line in Coconut source)
+            if TYPE_CHECKING:  #124 (line in Coconut source)
+                _coconut_match_set_name_i = _coconut_sentinel  #124 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #124 (line in Coconut source)
+                i = _coconut_sentinel  #124 (line in Coconut source)
+                x = _coconut_sentinel  #124 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #124 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #124 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #124 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0]  #124 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2):  #124 (line in Coconut source)
+                    _coconut_match_set_name_i = _coconut_match_temp_5[0]  #124 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_5[1]  #124 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #124 (line in Coconut source)
+                        _coconut_match_check_1 = True  #124 (line in Coconut source)
+            if _coconut_match_check_1:  #124 (line in Coconut source)
+                i = _coconut_match_set_name_i  #124 (line in Coconut source)
+                x = _coconut_match_set_name_x  #124 (line in Coconut source)
+            if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #124 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'places: T.Mapping[str, int] = mapreduce((def ((i, x)) => (x, 1 << i)), enumerate(a), reduce_func=(|))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #124 (line in Coconut source)
+            if _coconut_match_check_1 is False:  #124 (line in Coconut source)
+                raise _coconut_FunctionMatchError('places: T.Mapping[str, int] = mapreduce((def ((i, x)) => (x, 1 << i)), enumerate(a), reduce_func=(|))', _coconut_match_args, _coconut_match_kwargs)  #124 (line in Coconut source)
+            return (x, 1 << i)  #124 (line in Coconut source)
+
+    places: T.Mapping[str, int] = mapreduce((((lambda _coconut_lambda_arg_0: ([((x, 1 << i)) for [i, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), enumerate(a), reduce_func=(_coconut.operator.or_))  #124 (line in Coconut source)
+
+    def step(state: _State, y: str) -> _State:  #126 (line in Coconut source)
+        _coconut_match_to_0 = state  #127 (line in Coconut source)
+        _coconut_match_check_2 = False  #127 (line in Coconut source)
+        if TYPE_CHECKING:  #127 (line in Coconut source)
+            _coconut_match_set_name_ups = _coconut_sentinel  #127 (line in Coconut source)
+            _coconut_match_set_name_downs = _coconut_sentinel  #127 (line in Coconut source)
+            _coconut_match_set_name_same = _coconut_sentinel  #127 (line in Coconut source)
+            _coconut_match_set_name_before = _coconut_sentinel  #127 (line in Coconut source)
+            _coconut_match_set_name_distance = _coconut_sentinel  #127 (line in Coconut source)
+            ups = _coconut_sentinel  #127 (line in Coconut source)
+            downs = _coconut_sentinel  #127 (line in Coconut source)
+            same = _coconut_sentinel  #127 (line in Coconut source)
+            before = _coconut_sentinel  #127 (line in Coconut source)
+            distance = _coconut_sentinel  #127 (line in Coconut source)
+        if _coconut.isinstance(_coconut_match_to_0, _State):  #127 (line in Coconut source)
+            _coconut_match_temp_6 = _coconut_match_to_0 if _coconut_type(_coconut_match_to_0) is _State and _coconut.len(_coconut_match_to_0) == 5 else _coconut_match_data_fields(_coconut_match_to_0, _State, '_State', 5)  #127 (line in Coconut source)
+            if _coconut_match_temp_6 is not None:  #127 (line in Coconut source)
+                _coconut_match_set_name_ups = _coconut_match_temp_6[0]  #127 (line in Coconut source)
+                _coconut_match_set_name_downs = _coconut_match_temp_6[1]  #127 (line in Coconut source)
+                _coconut_match_set_name_same = _coconut_match_temp_6[2]  #127 (line in Coconut source)
+                _coconut_match_set_name_before = _coconut_match_temp_6[3]  #127 (line in Coconut source)
+                _coconut_match_set_name_distance = _coconut_match_temp_6[4]  #127 (line in Coconut source)
+                _coconut_match_check_2 = True  #127 (line in Coconut source)
+        if _coconut_match_check_2:  #127 (line in Coconut source)
+            ups = _coconut_match_set_name_ups  #127 (line in Coconut source)
+            downs = _coconut_match_set_name_downs  #127 (line in Coconut source)
+            same = _coconut_match_set_name_same  #127 (line in Coconut source)
+            before = _coconut_match_set_name_before  #127 (line in Coconut source)
+            distance = _coconut_match_set_name_distance  #127 (line in Coconut source)
+        if _coconut_match_check_2 is False:  #127 (line in Coconut source)
+            raise _coconut_MatchError('_State(ups, downs, same, before, distance) = state', _coconut_match_to_0)  #127 (line in Coconut source)
+        elif TYPE_CHECKING:  #127 (line in Coconut source)
+            try: assert _coconut.isinstance(state, _State)  #127 (line in Coconut source)
+            finally: pass  #127 (line in Coconut source)
+
+        matches = places.get(y, 0)  #128 (line in Coconut source)
+        swapped = ((~same & matches) << 1) & before if swaps else 0  #129 (line in Coconut source)
+        level = (((matches & ups) + ups) ^ ups | matches | downs | swapped) & full  #130 (line in Coconut source)
+        up = downs | full & ~(level | ups)  #131 (line in Coconut source)
+        down = level & ups  #132 (line in Coconut source)
+        up_next = (up << 1 | 1) & full  #133 (line in Coconut source)
+        return _State(  #134 (line in Coconut source)
+            (down << 1) & full | full & ~(level | up_next),  #135 (line in Coconut source)
+            level & up_next,  #136 (line in Coconut source)
+            level,  #137 (line in Coconut source)
+            matches,  #138 (line in Coconut source)
+            distance + (up >> (len(a) - 1) & 1) - (down >> (len(a) - 1) & 1))  #139 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(step, None, lambda: {"_State": lambda: _State, "str": lambda: str})  #126 (line in Coconut source)
+
+
+    return reduce(step, b, _State(full, 0, 0, 0, len(a))).distance  #142 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bits)  #120 (line in Coconut source)
+
+
+__all__ = [  #145 (line in Coconut source)
+    "ConstantCost",  #146 (line in Coconut source)
+    "VariableCost",  #147 (line in Coconut source)
+    "Costs",  #148 (line in Coconut source)
+    "EditCosts",  #149 (line in Coconut source)
+    "defaultEditCosts",  #150 (line in Coconut source)
+    "levenshteinDistance",  #151 (line in Coconut source)
+    "restrictedDamerauLevenshteinDistance"]  #152 (line in Coconut source)

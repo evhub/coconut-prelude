@@ -1,0 +1,200 @@
+"""
+Data.Poly.Laurent (from the poly package): polynomials that can have negative powers (see
+Data.Poly).
+
+    (X ** -2 + 1) * (X - X ** -1)           # 1 * X + 0 * X^-1 + ... + (-1) * X^-3
+    eval(X ** -1 + 1, 2)                    # Fraction(3, 2)
+
+A power of X can be negative, or be written with Haskell's operator for that: X ^- 1 is X ** -1.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import error, Maybe, Unit
+import prelude.Data.Poly as _Poly
+from prelude.Data.Euclidean import divide as _divide, \gcd as _gcd, \lcm as _lcm
+from prelude.Data.Poly import Poly, toPoly
+from prelude.Data.Poly.Internal import Arithmetic, is_zero, scaled, shows_terms
+from prelude.Data.Poly.Multi import _raised
+from prelude.Data.Poly.Multi.Laurent import operator ^-  # NOQA (re-exported)
+from prelude.Data.Semiring import isOne, times
+
+
+@derive_data_methods
+data Laurent[A](offset: T.Any, poly: T.Any) from Arithmetic:
+    """
+    data Laurent v a
+    -- made by toLaurent, X, and arithmetic; its fields are the lowest power, and a Poly whose
+    --  constant isn't zero to multiply it by
+    """
+
+    def __iter__(self) -> T.Iterator[(int; A)] = enumerate(self.poly, self.offset)
+
+    def __len__(self) -> int = len(self.poly)
+
+    def __getitem__(self, i: T.Any) -> T.Any = [*self][i]
+
+    def __contains__(self, term: T.Any) -> bool = term in [*self]
+
+    def _of(self, other: T.Any) -> T.Any =
+        # (a Poly is a Laurent too)
+        toLaurent(0, other) if other `isinstance` Poly else super()._of(other)
+
+    @staticmethod
+    def _constant(c: T.Any) -> Laurent[T.Any] = Laurent(0, Poly._constant(c))
+
+    def _coefficients(self) -> T.Any[] = self.poly.unPoly
+
+    def _key(self) -> T.Any = (
+        (self.offset, self.poly) if self.offset else self.poly._key()
+    )
+
+    def _each(self, func: T.Any -> T.Any) -> T.Any = toLaurent(
+        self.offset, self.poly._each(func)
+    )
+
+    def __eq__(self, other: T.Any) -> bool = self._equals(other)
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __hash__(self) -> int = self._hash()
+
+    def __lt__(self, other: T.Any) -> bool = unLaurent(self) < unLaurent(self._of(other))
+
+    def __le__(self, other: T.Any) -> bool = unLaurent(self) <= unLaurent(
+        self._of(other)
+    )
+
+    def __gt__(self, other: T.Any) -> bool = unLaurent(self) > unLaurent(self._of(other))
+
+    def __ge__(self, other: T.Any) -> bool = unLaurent(self) >= unLaurent(
+        self._of(other)
+    )
+
+    def __repr__(self) -> str = self.__showsPrec__(0)("")
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        shows_terms([([power], c) for power, c in self], d)
+
+    def __rnf__(self) -> Unit = ()
+
+    # Semiring, Ring, and GcdDomain, where X is a unit:
+
+    def __plus__(self, other: T.Any) -> T.Any =
+        lowest = min(self.offset, other.offset)
+        toLaurent(lowest, self._from_power(lowest) + other._from_power(lowest))
+
+    def _from_power(self, lowest: int) -> Poly[T.Any] =
+        """What X ** lowest is multiplied by to make it."""
+        toPoly([0] * (self.offset - lowest) + [*self.poly])
+
+    def __times__(self, other: T.Any) -> T.Any = toLaurent(
+        self.offset + other.offset, self.poly * other.poly
+    )
+
+    def _reciprocal(self) -> T.Any = (
+        Laurent(-self.offset, self.poly) if len(self) == 1 and isOne(self.poly[0])
+        else error("(^-) can be applied only to a monom with unit coefficient")
+    )
+
+    def __divide__(self, other: T.Any) -> T.Any =
+        q = self._of(other)
+        fmap(toLaurent$(self.offset - q.offset), _divide(self.poly, q.poly))
+
+    def __gcd__(self, other: T.Any) -> T.Any = toLaurent(
+        0, _gcd(self.poly, self._of(other).poly)
+    )
+
+    def __lcm__(self, other: T.Any) -> T.Any = toLaurent(
+        0, _lcm(self.poly, self._of(other).poly)
+    )
+
+
+type VLaurent[A] = Laurent[A]
+type ULaurent[A] = Laurent[A]
+
+
+def toLaurent[A](offset: int, p: Poly[A]) -> Laurent[A] =
+    """
+    toLaurent :: (Eq a, Semiring a) => Int -> Poly v a -> Laurent v a
+    -- p * X^offset
+    """
+    zeros = next((i for i, c in enumerate(p) if not is_zero(c)), len(p))
+    Laurent(offset + zeros if p else 0, Poly(p.unPoly[zeros:]))
+
+
+def unLaurent[A](p: Laurent[A]) -> (int; Poly[A]) =
+    """
+    unLaurent :: Laurent v a -> (Int, Poly v a)
+    -- the lowest power, and what's left without it
+    """
+    (p.offset, p.poly)
+
+
+#: X :: (Eq a, Semiring a) => Laurent v a
+X: Laurent[T.Any] = Laurent(1, Poly((1,)))
+
+
+def leading[A](p: Laurent[A]) -> Maybe[(int; A)] =
+    """
+    leading :: Laurent v a -> Maybe (Int, a)
+    -- the highest power and its coefficient
+    """
+    fmap((def ((power, c)) => (power + p.offset, c)), _Poly.leading(p.poly))
+
+
+def monomial[A](power: int, c: A) -> Laurent[A] =
+    """
+    monomial :: (Eq a, Semiring a) => Int -> a -> Laurent v a
+    -- c * X^power
+    """
+    toLaurent(power, Poly._constant(c))
+
+
+def scale[A](power: int, c: A, p: Laurent[A]) -> Laurent[A] =
+    """
+    scale :: (Eq a, Semiring a) => Int -> a -> Laurent v a -> Laurent v a
+    -- p * c * X^power
+    """
+    p * monomial(power, c)
+
+
+def \eval[A](p: Laurent[A], x: A) -> A =
+    """
+    eval :: Field a => Laurent v a -> a -> a
+    -- (a negative power of an int is a Fraction)
+    """
+    _Poly.\eval(p.poly, x) `times` _raised(x, p.offset)
+
+
+def subst(p: Poly[T.Any], q: T.Any) -> T.Any =
+    """
+    subst :: (Eq a, Semiring a) => Poly v a -> Laurent w a -> Laurent w a
+    -- p, a Data.Poly Poly, with q in the place of X
+    """
+    _Poly.subst(p, q)
+
+
+def deriv[A](p: Laurent[A]) -> Laurent[A] =
+    """
+    deriv :: (Eq a, Ring a) => Laurent v a -> Laurent v a
+    """
+    toLaurent(p.offset - 1, toPoly(scaled(power, c) for power, c in p))
+
+
+__all__ = [
+    (^-).__name__,
+    "VLaurent",
+    "ULaurent",
+    "X",
+    "Laurent",
+    "toLaurent",
+    "unLaurent",
+    "leading",
+    "monomial",
+    "scale",
+    "eval",
+    "subst",
+    "deriv",
+]

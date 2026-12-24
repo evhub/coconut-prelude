@@ -1,0 +1,108 @@
+"""
+Data.Poly.Sparse.Laurent (from the poly package): polynomials that can have negative powers, and
+that have only the coefficients that aren't zero (see Data.Poly.Sparse).
+
+    (X ** -2 + 1) * (X - X ** -1)           # 1 * X + (-1) * X^-3
+
+A Laurent here is Data.Poly.Multi.Laurent's MultiLaurent in one variable.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+import prelude.Data.Poly.Multi.Laurent as _Multi
+from prelude.Data.Poly.Multi import MultiPoly
+from prelude.Data.Poly.Multi.Laurent import MultiLaurent, operator ^-  # NOQA (re-exported)
+
+#: type Laurent v a = MultiLaurent v 1 a
+Laurent = MultiLaurent
+type VLaurent[A] = MultiLaurent[A]
+type ULaurent[A] = MultiLaurent[A]
+
+
+#: X :: (Eq a, Semiring a) => Laurent v a
+X: MultiLaurent[T.Any] = _Multi.X
+
+
+def toLaurent[A](offset: int, p: MultiPoly[A]) -> MultiLaurent[A] =
+    """
+    toLaurent :: Int -> Poly v a -> Laurent v a
+    -- p, a Data.Poly.Sparse Poly, times X^offset
+    """
+    _Multi.toMultiLaurent([offset], p)
+
+
+def unLaurent[A](p: MultiLaurent[A]) -> (int; MultiPoly[A]) =
+    """
+    unLaurent :: Laurent v a -> (Int, Poly v a)
+    -- the lowest power, and what's left without it
+    """
+    offset, poly = _Multi.unMultiLaurent(p)
+    (offset[0] if offset else 0, poly)
+
+
+def leading[A](p: MultiLaurent[A]) -> Maybe[(int; A)] =
+    """
+    leading :: Laurent v a -> Maybe (Int, a)
+    -- the highest power and its coefficient
+    """
+    if not p:
+        return nothing
+    powers, c = p[-1]
+    Just((powers[0] if powers else 0, c))
+
+
+def monomial[A](power: int, c: A) -> MultiLaurent[A] =
+    """
+    monomial :: (Eq a, Semiring a) => Int -> a -> Laurent v a
+    -- c * X^power
+    """
+    _Multi.monomial([power], c)
+
+
+def scale[A](power: int, c: A, p: MultiLaurent[A]) -> MultiLaurent[A] =
+    """
+    scale :: (Eq a, Semiring a) => Int -> a -> Laurent v a -> Laurent v a
+    -- p * c * X^power
+    """
+    p * monomial(power, c)
+
+
+def \eval[A](p: MultiLaurent[A], x: A) -> A =
+    """
+    eval :: Field a => Laurent v a -> a -> a
+    -- (a negative power of an int is a Fraction)
+    """
+    _Multi.\eval(p, [x])
+
+
+def subst(p: MultiPoly[T.Any], q: T.Any) -> T.Any =
+    """
+    subst :: (Eq a, Semiring a) => Poly v a -> Laurent w a -> Laurent w a
+    -- p, a Data.Poly.Sparse Poly, with q in the place of X
+    """
+    _Multi.subst(p, [q])
+
+
+def deriv[A](p: MultiLaurent[A]) -> MultiLaurent[A] =
+    """
+    deriv :: (Eq a, Ring a) => Laurent v a -> Laurent v a
+    """
+    _Multi.deriv(0, p)
+
+
+__all__ = [
+    (^-).__name__,
+    "Laurent",
+    "VLaurent",
+    "ULaurent",
+    "X",
+    "toLaurent",
+    "unLaurent",
+    "leading",
+    "monomial",
+    "scale",
+    "eval",
+    "subst",
+    "deriv",
+]
