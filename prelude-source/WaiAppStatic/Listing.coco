@@ -1,0 +1,133 @@
+"""
+WaiAppStatic.Listing (the wai-app-static package): a page of what's in a folder.
+"""
+
+import typing as T
+import urllib.parse as _parse
+
+from prelude.base.classes import mappend, seqM
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Right
+from prelude.Data.Time import defaultTimeLocale, formatTime, posixSecondsToUTCTime
+from prelude.Lucid import *
+from prelude.WaiAppStatic.Types import File, Folder, Piece, Pieces
+
+_STYLE = """
+table { margin: 0 auto; width: 760px; border-collapse: collapse; font-family: sans-serif; }
+table, th, td { border: 1px solid #353948; }
+td.size { text-align: right; font-size: 0.7em; width: 50px }
+td.date { text-align: right; font-size: 0.7em; width: 130px }
+td { padding-right: 1em; padding-left: 1em; }
+th.first { background-color: white; width: 24px }
+td.first { padding-right: 0; padding-left: 0; text-align: center }
+tr { background-color: white; }
+tr.alt { background-color: #A3B5BA }
+th { background-color: #3C4569; color: white; font-size: 1.125em; }
+h1 { width: 760px; margin: 1em auto; font-size: 1em; font-family: sans-serif }
+img { width: 20px }
+a { text-decoration: none }
+"""
+
+
+def defaultListing(pieces: Pieces, folder: Folder) -> IO[bytes] =
+    """
+    defaultListing :: Listing
+    -- a table of the folder's folders and files, with links to them, and to the
+    --  folders that it's in
+    """
+    IO(() => _page([piece.name for piece in pieces], folder) |> renderBS)
+
+
+def _page(names: str[], folder: Folder) -> Html[T.Any]:
+    path = [name for name in names if name]
+    has_slash = not names or not names[-1]
+    icon = name => "../" * (len(names) - 1) + f".hidden/{name}.png"
+    parents: Either[Piece, File][] = [Left(Piece(".."))] if path else []
+    rows = [*parents, *sorted(folder.folderContents, key=_sort_key)]
+    # (relative to a path with no slash at its end, a name is next to the folder, rather than in it)
+    within = "" if has_slash else _quoted(names[-1]) + "/"
+    return doctypehtml_(
+        head_(
+            meta_([charset_("utf-8")]),
+            title_("/".join(names) or "root folder"),
+            style_(_STYLE),
+        ),
+        body_(
+            h1_(_breadcrumbs(["root", *path], has_slash)),
+            table_(
+                thead_(
+                    tr_(
+                        th_([class_("first")], img_([src_(icon("haskell")), alt_("")])),
+                        *map(th_, ["Name", "Modified", "Size"]),
+                    )
+                ),
+                tbody_(mapM_(_row$(within, icon("folder")), enumerate(rows))),
+            ),
+        ),
+    )
+
+
+def _quoted(name: str) -> str = _parse.quote(name, safe="")
+
+
+case def _sort_key:
+    type(entry: Either[Piece, File]) -> (int; str)
+    case(Left(folder)) = (0, folder.name)
+    case(Right(file)) = (1, file.fileName.name)
+
+
+def _breadcrumbs(names: str[], has_slash: bool) -> Html[T.Any]:
+    """Links to all of the folders on the way, but for the one that's shown."""
+    *above, here = names
+
+    def link((i, name)) = a_([href_("../" * (len(above) - i - (0 if has_slash else 1)) or ".")], name) `mappend` toHtml(" / ")
+
+    return mapM_(link, enumerate(above)) `seqM` toHtml(here)
+
+
+def _row(within: str, icon: str, numbered: (int; Either[Piece, File])) -> Html[T.Any]:
+    i, entry = numbered
+    name, picture, modified, size = _cells(icon, entry)
+    return tr_(
+        [class_("alt")] if i % 2 else [],
+        td_([class_("first")], picture),
+        td_(a_([href_(within + (name if name == ".." else _quoted(name)))], name)),
+        td_([class_("date")], modified),
+        td_([class_("size")], size),
+    )
+
+
+case def _cells:
+    type(icon: str, entry: Either[Piece, File]) -> (str; T.Any; str; str)
+    case(icon, Left(folder)) = (
+        folder.name, img_([src_(icon), alt_("Folder")]), "", ""
+    )
+    case(_, Right(file)) = (
+        file.fileName.name,
+        "",
+        _shown_time(file.fileGetModified),
+        _shown_size(file.fileGetSize),
+    )
+
+
+case def _shown_time:
+    type(modified: T.Any) -> str
+    case(Just(seconds)) = formatTime(
+        defaultTimeLocale, "%d-%b-%Y %X", posixSecondsToUTCTime(seconds)
+    )
+    case(_) = ""
+
+
+case def _shown_size:
+    type(size: int, unit: str = ...) -> str
+    case(size, unit="B" if size > 1024 and unit != "GB") = _shown_size(
+        size // 1024, _UNITS[_UNITS.index(unit) + 1]
+    )
+    case(size, unit="B") = f"{size:,} {unit}"
+
+
+_UNITS = ("B", "KB", "MB", "GB")
+
+
+__all__ = ["defaultListing"]

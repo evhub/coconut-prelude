@@ -1,0 +1,153 @@
+"""
+WaiAppStatic.Storage.Filesystem (the wai-app-static package): the files in a
+folder.
+"""
+
+import base64 as _base64
+import hashlib as _hashlib
+import os as _os
+import stat as _stat
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, maybe, nothing, Right
+from prelude.Data.Maybe import catMaybes
+from prelude.Network.Mime import defaultMimeLookup
+from prelude.Network.Wai import responseFile
+from prelude.WaiAppStatic.Listing import defaultListing
+from prelude.WaiAppStatic.Types import (
+    File,
+    Folder,
+    LookupResult,
+    LRFile,
+    LRFolder,
+    LRNotFound,
+    MaxAgeForever,
+    NoMaxAge,
+    Piece,
+    Pieces,
+    StaticSettings,
+)
+
+#: type ETagLookup = FilePath -> IO (Maybe ByteString)
+#: -- a hash of what's in a file
+type ETagLookup = str -> IO[Maybe[bytes]]
+
+
+def defaultWebAppSettings(root: str) -> StaticSettings =
+    """
+    defaultWebAppSettings :: FilePath -> StaticSettings
+    -- for the files of a web application, whose names change if they do:
+    --  browsers can keep them forever. Folders aren't served.
+    """
+    webAppSettingsWithLookup(root, _hash_if_exists)
+
+
+def webAppSettingsWithLookup(root: str, etag_lookup: ETagLookup) -> StaticSettings =
+    """
+    webAppSettingsWithLookup :: FilePath -> ETagLookup -> StaticSettings
+    -- with another way to find the files' hashes, such as one that remembers them
+    """
+    StaticSettings(
+        ssLookupFile=pieces => IO(() => _found_file(etag_lookup, root, pieces)),
+        ssGetMimeType=_mime_type,
+        ssIndices=[],
+        ssListing=nothing,
+        ssMaxAge=MaxAgeForever(),
+        ssMkRedirect=defaultMkRedirect,
+        ssUseHash=True,
+    )
+
+
+def defaultFileServerSettings(root: str) -> StaticSettings =
+    """
+    defaultFileServerSettings :: FilePath -> StaticSettings
+    -- for a folder of any files: browsers ask whether they've changed, and
+    --  folders show their index.html, or what's in them
+    """
+    StaticSettings(
+        ssLookupFile=pieces => IO(() => _found(_hash_if_exists, root, pieces)),
+        ssGetMimeType=_mime_type,
+        ssIndices=[Piece("index.html"), Piece("index.htm")],
+        ssListing=Just(defaultListing),
+        ssMaxAge=NoMaxAge(),
+        ssMkRedirect=defaultMkRedirect,
+    )
+
+
+def _mime_type(file: File) -> IO[bytes] = IO(() => defaultMimeLookup(file.fileName.name))
+
+
+def defaultMkRedirect(pieces: Pieces, new_path: bytes) -> bytes =
+    """
+    defaultMkRedirect :: Pieces -> ByteString -> ByteString
+    -- relative to the path that was asked for, so that it doesn't matter where
+    --  the application is
+    """
+    b"../" * (len(pieces) - 1) + new_path.removeprefix(b"/") or b"."
+
+
+def _path_of(root: str, pieces: Pieces) -> str = _os.path.join(
+    root, *(piece.name for piece in pieces)
+)
+
+
+def _name_of(pieces: Pieces) -> Piece = pieces[-1] if pieces else Piece("")
+
+
+def _found_file(etag_lookup: ETagLookup, root: str, pieces: Pieces) -> LookupResult =
+    maybe(
+        LRNotFound(),
+        LRFile,
+        _file_at(etag_lookup, _path_of(root, pieces), _name_of(pieces)),
+    )
+
+
+def _file_at(etag_lookup: ETagLookup, path: str, name: Piece) -> Maybe[File]:
+    """The file at a path, if that's what's there."""
+    info = safe_call(_os.stat, path).handle((OSError, ValueError), const(None)).unwrap()
+    return nothing if info is None or not _stat.S_ISREG(info.st_mode) else Just(
+        File(
+            info.st_size,
+            (status, headers) => responseFile(status, headers, path),
+            name,
+            etag_lookup(path),
+            Just(int(info.st_mtime)),
+        )
+    )
+
+
+def _found(etag_lookup: ETagLookup, root: str, pieces: Pieces) -> LookupResult:
+    """The file or folder at a path."""
+    path = _path_of(root, pieces)
+    if not _os.path.isdir(path):
+        return _found_file(etag_lookup, root, pieces)
+
+    def entry(name: str) -> Maybe[Either[Piece, File]] = (
+        Just(Left(Piece(name))) if _os.path.isdir(_os.path.join(path, name))
+        else \fmap(Right, _file_at(etag_lookup, _os.path.join(path, name), Piece(name)))
+    )
+
+    entries = [entry(name) for name in _os.listdir(path) if not name.startswith(".")]
+    return LRFolder(Folder([*catMaybes(entries)]))
+
+
+def hashOf(contents: bytes) -> bytes =
+    """The MD5 of some bytes, in base 64."""
+    _hashlib.md5(contents, usedforsecurity=False).digest() |> _base64.b64encode
+
+
+def _hash_if_exists(path: str) -> IO[Maybe[bytes]]:
+    def hashed() -> Maybe[bytes]:
+        with \open(path, "rb") as file:
+            return Just(hashOf(file.read()))
+
+    return IO(() => safe_call(hashed).handle(OSError, const(nothing)).unwrap())
+
+
+__all__ = [
+    "ETagLookup",
+    "defaultWebAppSettings",
+    "defaultFileServerSettings",
+    "webAppSettingsWithLookup",
+]

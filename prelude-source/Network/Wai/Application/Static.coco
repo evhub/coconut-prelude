@@ -1,0 +1,304 @@
+"""
+Network.Wai.Application.Static (the wai-app-static package): an application
+that serves files.
+
+    run(3000, staticApp(defaultFileServerSettings("public")))   # with index.html, or a list of what's in a folder
+    run(3000, staticApp(defaultWebAppSettings("static")))       # files that browsers can keep, and no folders
+    run(3000, staticApp(embeddedSettings([("index.html", b"<p>Hello")])))
+
+It knows when a browser has a file already, and never serves hidden files, or
+anything outside of the folder. WaiAppStatic.Types has the settings, and
+WaiAppStatic.CmdLine a command: python -m prelude.WaiAppStatic.CmdLine -d public
+
+Network.Wai.Middleware.Static is for an application that has some files too.
+"""
+
+import base64 as _base64
+import email.utils as _email
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.Data.List import lookup
+from prelude.Network.HTTP.Types.Header import (
+    Header,
+    hCacheControl,
+    hContentType,
+    hETag,
+    hIfModifiedSince,
+    hIfNoneMatch,
+    hLastModified,
+)
+from prelude.Network.HTTP.Types.Status import (
+    Status, status200, status302, status304, status403, status404, status405,
+)
+from prelude.Network.HTTP.Types.URI import (
+    encodePathSegments,
+    encodePathSegmentsRelative,
+    renderQuery,
+)
+from prelude.Data.ByteString.Builder import toLazyByteString
+from prelude.Network.Wai import Application, Request, Response, responseLBS
+from prelude.WaiAppStatic.Storage.Embedded import embeddedSettings
+from prelude.WaiAppStatic.Storage.Filesystem import (
+    defaultFileServerSettings, defaultWebAppSettings, webAppSettingsWithLookup,
+)
+from prelude.WaiAppStatic.Types import (
+    File,
+    Folder,
+    LookupResult,
+    LRFile,
+    LRFolder,
+    LRNotFound,
+    MaxAge,
+    MaxAgeForever,
+    MaxAgeSeconds,
+    NoCache,
+    NoMaxAge,
+    NoStore,
+    Pieces,
+    StaticSettings,
+    toPieces,
+)
+
+
+def staticApp(settings: StaticSettings) -> Application =
+    """
+    staticApp :: StaticSettings -> Application
+    """
+    (req, respond) => _answer(settings, req).__bind__(
+        found => maybe(_not_found(settings), const, \fmap(respond, found))(req, respond)
+    )
+
+
+def _not_found(settings: StaticSettings) -> Application = maybe(
+    (_, respond) => respond(_plain(status404, b"File not found")),
+    ident,
+    settings.ss404Handler,
+)
+
+
+def _plain(status: Status, message: bytes, *headers: (T.Any; bytes)) -> Response =
+    responseLBS(status, [(hContentType, b"text/plain"), *headers], message)
+
+
+def _redirect(location: bytes) -> Response = _plain(
+    status302, b"Redirect", ("Location", location)
+)
+
+
+def _answer(settings: StaticSettings, req: Request) -> IO[Maybe[Response]]:
+    """What there is for a request, or Nothing if there isn't anything."""
+    if req.requestMethod not in (b"GET", b"HEAD"):
+        return _done(
+            _plain(status405, b"Only GET or HEAD is supported", ("Allow", b"GET, HEAD"))
+        )
+    match tuple(req.pathInfo):
+        case (".hidden", name) if name in _ICONS:
+            return _done(
+                responseLBS(status200, [(hContentType, b"image/png")], _ICONS[name])
+            )
+        case _:
+            return maybe(
+                _done(_plain(status403, b"Forbidden")),
+                _answer_pieces$(settings, req),
+                toPieces(req.pathInfo),
+            )
+
+
+def _done(res: Response) -> IO[Maybe[Response]] = IO(() => Just(res))
+
+
+def _answer_pieces(
+    settings: StaticSettings,
+    req: Request,
+    pieces: Pieces,
+) -> IO[Maybe[Response]]:
+    if any(not piece.name for piece in pieces[:-1]):
+        # (a//b is a/b)
+        names = [piece.name for piece in pieces if piece.name] + [""] * (
+            not pieces[-1].name
+        )
+        path = (
+            encodePathSegments(names)
+            |> toLazyByteString
+            |> settings.ssMkRedirect$(pieces)
+        )
+        return _done(_redirect(path + renderQuery(True, req.queryString)))
+    return _look_up(settings, pieces).__bind__(_respond_with$(settings, req, pieces))
+
+
+@do
+async def _look_up(settings: StaticSettings, pieces: Pieces) -> IO[(LookupResult; bool)]:
+    """What's at a path, and whether it's the index of the folder that is."""
+    result = await settings.ssLookupFile(pieces)
+    if result `isinstance` LRFile:
+        return IO(() => (result, False))
+    folder = [piece for piece in pieces if piece.name]
+    index = await _first_found(
+        settings, [[*folder, name] for name in settings.ssIndices]
+    )
+    return IO(() => (result, False) if index `isinstance` LRNotFound else (index, True))
+
+
+case def _first_found:
+    type(settings: StaticSettings, paths: Pieces[]) -> IO[LookupResult]
+    case(_, []) = IO(LRNotFound)
+    case(settings, [path] + rest) = settings.ssLookupFile(path).__bind__(
+        found => _first_found(settings, rest) if found `isinstance` LRNotFound else IO(
+            () => found
+        )
+    )
+
+
+case def _respond_with:
+    type(
+        settings: StaticSettings,
+        req: Request,
+        pieces: Pieces,
+        found: (LookupResult; bool),
+    ) -> IO[Maybe[Response]]
+    case(_, _, _, (LRNotFound(), _)) = IO(() => nothing)
+    case(settings, req, _, (LRFile(_) or LRFolder(_), is_index) if (
+        settings.ssAddTrailingSlash
+        and (is_index or settings.ssListing `isinstance` Just)
+        and not req.rawPathInfo.endswith(b"/")
+    )) = _done(_redirect(req.rawPathInfo + b"/" + req.rawQueryString))
+    case(settings, _, pieces, (LRFile(file), True) if settings.ssRedirectToIndex) = (
+        # (relative to a path with no slash at its end, a name is next to the folder, rather than in it)
+        [*(piece.name for piece in pieces[-1:] if piece.name), file.fileName.name]
+        |> encodePathSegmentsRelative
+        |> toLazyByteString
+        |> _redirect
+        |> _done
+    )
+    case(settings, req, _, (LRFile(file), _)) = _serve_file(settings, req, file)
+    case(
+        settings,
+        _,
+        pieces,
+        (LRFolder(folder), _),
+    ) = _serve_folder(settings, pieces, folder)
+
+
+def _serve_folder(settings: StaticSettings, pieces: Pieces, folder: Folder) -> IO[Maybe[Response]] = maybe(
+    _done(_plain(status403, b"Directory listings disabled")),
+    listing => \fmap(
+        page => Just(responseLBS(
+            status200,
+            [(hContentType, b"text/html; charset=utf-8")],
+            page if page `isinstance` bytes else toLazyByteString(page),
+        )),
+        listing(pieces, folder),
+    ),
+    settings.ssListing,
+)
+
+
+@do
+async def _serve_file(
+    settings: StaticSettings,
+    req: Request,
+    file: File,
+) -> IO[Maybe[Response]]:
+    etag = await (file.fileGetHash if settings.ssUseHash else IO(() => nothing))
+    headers, has_it = _validated(req, file.fileGetModified, etag)
+    if has_it:
+        return _done(responseLBS(status304, headers, b""))
+    mime_type = await settings.ssGetMimeType(file)
+    return _done(file.fileToResponse(
+        status200,
+        [(hContentType, mime_type), *_cache_headers(settings.ssMaxAge), *headers],
+    ))
+
+
+case def _validated:
+    """The header that a browser can ask about next time, and whether what it has already is the same."""
+    type(req: Request, modified: Maybe[int], etag: Maybe[bytes]) -> (Header[]; bool)
+    case(req, _, Just(etag)) = (
+        [(hETag, b'"' + etag + b'"')],
+        maybe(
+            False,
+            given => etag in _tags(given),
+            lookup(hIfNoneMatch, req.requestHeaders),
+        ),
+    )
+    case(req, Just(seconds), _) = (
+        [(hLastModified, _email.formatdate(seconds, usegmt=True).encode())],
+        maybe(
+            False,
+            given => _seconds_of(given) == seconds,
+            lookup(hIfModifiedSince, req.requestHeaders),
+        ),
+    )
+    case(_, _, _) = ([], False)
+
+
+def _tags(given: bytes) -> bytes[] = [
+    tag.strip().removeprefix(b"W/").strip(b'"') for tag in given.split(b",")
+]
+
+
+def _seconds_of(date: bytes) -> float? = (
+    safe_call(() => _email.parsedate_to_datetime(date.decode("latin-1")).timestamp())
+    .handle((TypeError, ValueError, IndexError, OverflowError), const(None))
+    .unwrap()
+)
+
+
+case def _cache_headers:
+    type(max_age: MaxAge) -> Header[]
+    case(NoMaxAge()) = []
+    case(MaxAgeSeconds(seconds)) = [
+        (hCacheControl, f"public, max-age={seconds}".encode())
+    ]
+    case(MaxAgeForever()) = [(hCacheControl, b"public, max-age=31536000")]
+    case(NoStore()) = [(hCacheControl, b"no-store")]
+    case(NoCache()) = [(hCacheControl, b"no-cache")]
+
+
+# the pictures in WaiAppStatic.Listing's pages, from the wai-app-static package
+_ICONS = frozendict({
+    "folder.png": _base64.b64decode("""
+    iVBORw0KGgoAAAANSUhEUgAAABQAAAARCAYAAADdRIy+AAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAGBwAA
+    BgcB33z5UwAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAAARdEVYdFRpdGxlAEZvbGRl
+    ciBJY29uXjg7WQAAABR0RVh0QXV0aG9yAEpha3ViIFN0ZWluZXLm+/cvAAAAIXRFWHRTb3VyY2UAaHR0cDov
+    L2ppbW1hYy5tdXNpY2hhbGwuY3ppZuNeAAAASXRFWHRDb3B5cmlnaHQAUHVibGljIERvbWFpbiBodHRwOi8v
+    Y3JlYXRpdmVjb21tb25zLm9yZy9saWNlbnNlcy9wdWJsaWNkb21haW4vWcP+ygAAAjlJREFUOI2VlLFuFDEQ
+    hr/x7t4lkAOEFCGlSR9RgKDjFZBoqKh5FESRJkKK8ggp6ChJQ8kLgISQgkQUHYiCZC/c7toeeyguuVxyAY6R
+    XNiyvxn//9hiZmxvb79dXV29q6rknDEzzIycM3Vdfx0Oh482NzeNBaIEGAwGN81szXuPqqKqpJTIOVOW5Q1V
+    3QA+Lgzsui465+i6bg4oIiuDweD11tbWkXNORAQRwTlHXdffDw8Pn+7s7NgFoPdeq6rirMIYIymlKRTYqOua
+    oigoioKyLKmqClX9FmNcAU4uA0NVVXwZXSOVtyY6YpgzssxIl0GyICq44FDu3G7WH+4+e7nXjZswGv6on5cA
+    bdvGpaUlUn+N+w/u0fg0o4rM6STnS33gsQH10Wj45sVjO9MwqCpV1eN4HBl7XUT/afiYKTQ1AA4gToJevyJo
+    /i+YJiMbBM3nwK7rNKVEr99H8+LAoJk2JHql0AX9BTNtoymRrcD+0b7ZICVDc0bTZHPhHE0bx1Og9z60EUyK
+    iwezkZJNHDfIZlcmFIGTJtRTYAghdVEopCToJHPKC700AMxg3MaTKTDGGLpUUiQhXmgZsD9MZte7mGh8HM1e
+    mdZ6VAoOu4w5B1xRtAE+Kt14NAJwIrLsvXcNA6IJQTNBbW5ENWKaH5qMo+Mm/jz4cCAiyyUQ9/f3d9P66Imr
+    3xeWs0xMODXAJqZMqxMQJh8EAtEt77fj5tPnvVfvgCh2apuIXAeWgWL+Yn+NBLRmNgb4DWJAqxV9fs6eAAAA
+    AElFTkSuQmCC
+    """),
+    "haskell.png": _base64.b64decode("""
+    iVBORw0KGgoAAAANSUhEUgAAABAAAAAMCAYAAABr5z2BAAAAAXNSR0IArs4c6QAAAAZiS0dEAP8A/wD/oL2n
+    kwAAAAlwSFlzAAAN1wAADdcBQiibeAAAAAd0SU1FB9sBFA4nKcTfqDcAAAAZdEVYdENvbW1lbnQAQ3JlYXRl
+    ZCB3aXRoIEdJTVBXgQ4XAAACBklEQVQoz4WRTUiTARjHf3t1azVbLMp9sM3EucvY2BqlIDPUg4LBjNaHXQSh
+    BjsMokC6V1AgpdUQu1nECGll64MOBhseQsYM9bJKo0ltYtRKbQ73vh2sDZHsOf0Pz/Pj9zyPrH/ggZRfK6DR
+    7Ob4sVbC0RgANouJtiYX/6tKk1nLYGgUAL1uH4X1dSYSs8Qmp6mrMXDAqN0WIPi8LTjt9QCEhiN4WxrYU7WL
+    oigyODJGURS3BcgkSZI+f1mix3+ZfL6A22nlVHc71+9uWHV3HuFo6yGy375vGVbIKzcAAI+exrhxKwzAheBp
+    3meXmEjMUiEIXOvrZWZujp8rq5sAapWqDJAkifN9AySmUuxU7uDOzYtcGQqTW16l1qjjUuAk6eziJoBSrkD4
+    524yWSnPL2R4PfGWGm311i/8DU+exUlMpQAInO1ibPwNueWy8sMXcdz2etKZxdIqapVqwyCT/UpoOAKAy2FF
+    Z9IST8wA0OE5iEZdRVEUuX0/isfpoNFho9Fhw2W1IEiSxNX+e/zKr6FUKggGTjAUfg6AWb+fXl8H/jOdAHxc
+    yPAqnsRiNGAxGjDpqxEi0TjJP+r+3i6isUlyP1YQBBnBHi9yeQUNDiuew3YARl/GmU9nyjdIvftEW7MbzV41
+    zR4nI4/HaXLbsFnM1Jn1pcZzvnYAxKJIcvYDtSYdAL8BNKG6SA8DtB4AAAAASUVORK5CYII=
+    """),
+})
+
+
+__all__ = [
+    "staticApp",
+    "defaultWebAppSettings",
+    "webAppSettingsWithLookup",
+    "defaultFileServerSettings",
+    "embeddedSettings",
+    "StaticSettings",
+]

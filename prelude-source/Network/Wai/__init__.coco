@@ -18,7 +18,8 @@ more, such as gzip$(defaultGzipSettings) or logStdout, from the modules of
 Network.Wai.Middleware. Web.Scotty makes applications out of routes.
 """
 
-import prelude.Network.Wai.Middleware  # NOQA (first, since importing it later would hide the type Middleware)
+import prelude.Network.Wai.Application  # NOQA (first, since importing it later would hide the type Application)
+import prelude.Network.Wai.Middleware  # NOQA (likewise)
 import prelude.Network.Wai.Request  # NOQA (likewise)
 from prelude.Network.Wai.Internal import (
     StreamingBody,

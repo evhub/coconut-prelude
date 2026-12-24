@@ -1,0 +1,135 @@
+"""
+WaiAppStatic.CmdLine (the wai-app-static package): a command that serves a
+folder.
+
+    python -m prelude.WaiAppStatic.CmdLine --docroot public --port 8000
+"""
+
+import os as _os
+
+from prelude.base.classes import bind, seqM
+from prelude.base.io import IO, putStrLn, unsafePerformIO
+from prelude.base.types import Just, Maybe, nothing, Unit
+from prelude.Control.Monad import unless
+from prelude.Data.Maybe import catMaybes
+from prelude.Network.Mime import defaultMimeMap, defaultMimeType, mimeByExt
+from prelude.Network.Wai import Application, Middleware
+from prelude.Network.Wai.Application.Static import defaultFileServerSettings, staticApp
+from prelude.Network.Wai.Handler.Warp import (
+    defaultSettings,
+    runSettings,
+    setHost,
+    setPort,
+)
+from prelude.Network.Wai.Middleware.Gzip import defaultGzipSettings, gzip, GzipCompress
+from prelude.Network.Wai.Middleware.RequestLogger import logStdout
+from prelude.Options.Applicative import (
+    abortOption,
+    auto,
+    execParser,
+    fullDesc,
+    \help,
+    hidden,
+    info,
+    long,
+    many,
+    maybeReader,
+    metavar,
+    option,
+    Parser,
+    progDesc, short, showDefault, ShowHelpText, strOption, switch, value,
+)
+from prelude.util import curried
+from prelude.WaiAppStatic.Types import toPiece
+from prelude.base.operators import operator <>, operator <$>, operator <*>
+
+
+data Args(
+    docroot: str,
+    index: str[],
+    port: int,
+    noindex: bool,
+    quiet: bool,
+    verbose: bool,
+    mime: (str; str)[],
+    host: str,
+):
+    """
+    data Args = Args {docroot :: FilePath, index :: [FilePath], port :: Int, noindex :: Bool, quiet :: Bool, verbose :: Bool, mime :: [(String, String)], host :: String}
+    """
+
+
+def _shown(name: str, what: str) = (
+    long(name) <> short(name[0]) <> metavar(name.upper()) <> help(what)
+)
+
+
+_args: Parser = (
+    curried(Args)
+    <$> strOption(_shown("docroot", "The folder to serve") <> value(".") <> showDefault)
+    <*> many(strOption(_shown("index", "The name of a file to show for its folder (index.html and index.htm by default)")))
+    <*> option(auto, _shown("port", "The port to listen on") <> value(3000) <> showDefault)
+    <*> switch(long("noindex") <> short("n") <> help("List what's in every folder, even if it has an index"))
+    <*> switch(long("quiet") <> short("q") <> help("Don't say what's being served"))
+    <*> switch(long("verbose") <> short("v") <> help("Log requests"))
+    <*> many(option(maybeReader(_mime_pair), _shown("mime", "Another type of file, such as wat=text/plain")))
+    <*> strOption(_shown("host", "What to listen on: an address, or * for all of them") <> value("*") <> showDefault)
+) where:
+    def _mime_pair(given: str) -> Maybe[(str; str)]:
+        extension, equals, mime_type = given.partition("=")
+        return Just((extension, mime_type)) if equals else nothing
+
+
+def appOf(args: Args) -> Application =
+    """The application for a command's arguments, without any middleware."""
+    staticApp(defaultFileServerSettings(args.docroot)._replace(
+        ssIndices=[] if args.noindex else catMaybes(
+            map(toPiece, args.index or ["index.html", "index.htm"])
+        ),
+        ssGetMimeType=file => IO(() => mimeByExt(types, defaultMimeType, file.fileName.name)),
+    )) where:
+        types = {
+            **defaultMimeMap,
+            **{extension: mime_type.encode() for extension, mime_type in args.mime},
+        }
+
+
+def runCommandLine(middleware: Args -> Middleware) -> IO[Unit] =
+    """
+    runCommandLine :: (Args -> Middleware) -> IO ()
+    -- the command, with something more
+    """
+    execParser(info(help_option <*> _args, fullDesc <> progDesc("Serve a folder"))) `bind` serve where:
+        # (-h is --host)
+        help_option = abortOption(
+            ShowHelpText(nothing), long("help") <> help("Show this help text") <> hidden
+        )
+
+        def serve(args: Args) -> IO[Unit]:
+            indices = (
+                "no"
+                if args.noindex
+                else str([*args.index] or ["index.html", "index.htm"])
+            )
+            says = f"Serving directory {_os.path.realpath(args.docroot)} on port {args.port} with {indices} index files."
+            app = (
+                appOf(args)
+                |> middleware(args)
+                |> (logStdout if args.verbose else ident)
+                |> gzip(defaultGzipSettings._replace(gzipFiles=GzipCompress()))
+            )
+            return unless(args.quiet, putStrLn(says)) `seqM` runSettings(
+                defaultSettings |> setPort$(args.port) |> setHost$(args.host), app
+            )
+
+
+#: main :: IO ()
+#: -- the warp-static program
+main: IO[Unit] = runCommandLine(const(ident))
+
+
+if __name__ == "__main__":
+    unsafePerformIO(main)
+
+
+__all__ = ["runCommandLine", "Args", "main"]

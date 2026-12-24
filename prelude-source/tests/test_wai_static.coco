@@ -1,0 +1,265 @@
+"""Tests for Network.Wai.Application.Static and WaiAppStatic (the wai-app-static package)."""
+
+import os
+import typing as T
+import urllib.request
+
+import pytest
+
+from prelude import IO, Just, Left, nothing, Right, unIO
+from prelude.Codec.Compression.GZip import compress
+from prelude.Data.CaseInsensitive import mk
+from prelude.Network.HTTP.Types import status418
+from prelude.Network.Wai import defaultRequest, Request, responseLBS
+from prelude.Network.Wai.Application.Static import *
+from prelude.Network.Wai.Handler.Warp import withApplication
+from prelude.Network.Wai.Test import request, runSession, setRawPathInfo, SResponse
+from prelude.WaiAppStatic.CmdLine import appOf, Args
+from prelude.WaiAppStatic.Storage.Embedded import EmbeddableEntry, mkSettings
+from prelude.WaiAppStatic.Types import *
+
+EMPTY = b'"1B2M2Y8AsgTpgAmY7PhCfg=="'
+
+
+@pytest.fixture
+def root(tmp_path: T.Any) -> str:
+    files = {
+        "a/b": "",
+        "index/index.html": "an index",
+        "a b/c&d?.txt": "odd",
+        ".secret": "hidden",
+        "big.txt": "x" * 3000,
+    }
+    consume((tmp_path / path).parent.mkdir(exist_ok=True) for path in files)
+    consume((tmp_path / path).write_text(contents) for path, contents in files.items())
+    os.utime(tmp_path / "a/b", (1000000000, 1000000000))
+    return str(tmp_path)
+
+
+def get(settings: StaticSettings, path: str, **headers: str) -> SResponse =
+    ask(settings, setRawPathInfo(defaultRequest, path)._replace(
+        requestHeaders=[
+            (mk(name.replace("_", "-").encode()), given.encode())
+            for name, given in headers.items()
+        ]
+    ))
+
+
+def ask(settings: StaticSettings, req: Request) -> SResponse = unIO(
+    runSession(request(req), staticApp(settings))
+)
+
+
+def header(name: str, res: SResponse) -> bytes? = dict(
+    (str(key.original, "ascii").lower(), given) for key, given in res.simpleHeaders
+).get(name.lower())
+
+
+def seen(res: SResponse) -> (int; bytes) = (res.simpleStatus.statusCode, res.simpleBody)
+
+
+def test_pieces() -> None:
+    assert toPieces(["a", ""]) == Just([Piece("a"), Piece("")]) and toPieces([]) == Just(
+        []
+    )
+    assert [toPiece(name) for name in ("..", ".git", "a/b", "a\0")] == [nothing] * 4
+    assert fromPiece(unsafeToPiece("..")) == ".."
+
+
+def test_web_app(root: str) -> None:
+    settings = defaultWebAppSettings(root)
+    codes = {path: get(settings, path).simpleStatus.statusCode for path in (
+        "..",
+        ".",
+        ".secret",
+        "a/%2e%2e/a/b",
+        "a%2f..%2fbig.txt",
+        "none",
+        "a",
+        "",
+        "a/b/",
+        "a%00",
+        ".hidden/folder.png",
+        ".hidden/haskell.png",
+    )}
+    assert codes == {
+        "..": 403,
+        ".": 403,
+        ".secret": 403,
+        "a/%2e%2e/a/b": 403,
+        "a%2f..%2fbig.txt": 403,
+        "none": 404,
+        "a": 404,
+        "": 404,
+        "a/b/": 404, "a%00": 403, ".hidden/folder.png": 200, ".hidden/haskell.png": 200,
+    }
+    res = get(settings, "a/b")
+    assert (header("ETag", res), header("Last-Modified", res)) == (EMPTY, None)
+    assert header("Cache-Control", res) == b"public, max-age=31536000"
+    assert (
+        ask(
+            settings, defaultRequest._replace(requestMethod=b"POST")
+        ).simpleStatus.statusCode
+        == 405
+    )
+
+
+def test_etags(root: str) -> None:
+    tried = {given: get(defaultWebAppSettings(root), "a/b", If_None_Match=given).simpleStatus.statusCode for given in (
+        "cached",
+        "",
+        EMPTY.decode(),
+        f'"other", W/{EMPTY.decode()}',
+        EMPTY.decode().strip('"'),
+    )}
+    assert [*tried.values()] == [200, 200, 304, 304, 304]
+
+
+def test_dates(root: str) -> None:
+    settings = defaultFileServerSettings(root)
+    date = "Sun, 09 Sep 2001 01:46:40 GMT"
+    tried = [
+        get(settings, "a/b", If_Modified_Since=given)
+        for given in ("123", "", "Sun, 09 Sep 2001 01:46:41 GMT", date)
+    ]
+    assert [res.simpleStatus.statusCode for res in tried] == [200, 200, 200, 304]
+    assert (
+        header("Last-Modified", tried[0]) == date.encode()
+        and header("Cache-Control", tried[3]) is None
+    )
+
+
+def test_redirects(root: str) -> None:
+    settings = defaultFileServerSettings(root)
+    slashed = settings._replace(ssAddTrailingSlash=True)
+    absolute = settings._replace(ssMkRedirect=(_, path) => b"http://example.com" + path)
+    tried = [
+        (settings, "/a//b"),
+        (settings, "//a/"),
+        (absolute, "a//b/c"),
+        (slashed, "/a"),
+        (slashed, "/index"),
+        (settings._replace(ssRedirectToIndex=True), "/index"),
+        (settings._replace(ssRedirectToIndex=True), "/index/"),
+    ]
+    found = [get(used, path) for used, path in tried]
+    assert all(res.simpleStatus.statusCode == 302 for res in found)
+    # (from /a//b, .. is /a/, and ../.. is /)
+    assert [header("Location", res) for res in found] == [
+        b"../../a/b",
+        b"../../a/",
+        b"http://example.com/a/b/c",
+        b"/a/",
+        b"/index/",
+        b"index/index.html",
+        b"index.html",
+    ]
+    assert seen(get(slashed, "/index/")) == (200, b"an index")
+
+
+def test_listing(root: str) -> None:
+    settings = defaultFileServerSettings(root)
+    top, inside, odd = [
+        get(settings, path).simpleBody.decode() for path in ("", "a/", "a b")
+    ]
+    assert (
+        ".secret" not in top and ">..<" not in top and '<a href="index">index</a>' in top
+    )
+    assert "<title>root folder</title>" in top and "3,000 B" not in top and "2 KB" in top
+    assert (
+        '<img src="../.hidden/haskell.png"' in inside
+        and '<img src="../.hidden/folder.png" alt="Folder"' in inside
+    )
+    assert (
+        '<a href="b">b</a>' in inside
+        and '<a href="..">..</a>' in inside
+        and "09-Sep-2001 01:46:40" in inside
+    )
+    assert (
+        '<a href="a%20b/c%26d%3F.txt">c&amp;d?.txt</a>' in odd
+        and '<a href=".">root</a> / a b' in odd
+    )
+    assert seen(get(settings, "index")) == (200, b"an index")
+    assert seen(get(settings._replace(ssListing=nothing), "a"))[0] == 403
+
+
+def test_not_found(root: str) -> None:
+    settings = defaultWebAppSettings(root)._replace(
+        ss404Handler=Just(
+            (_, respond) => respond(responseLBS(status418, [], b"nothing"))
+        )
+    )
+    assert seen(get(settings, "none")) == (418, b"nothing")
+
+
+def test_embedded() -> None:
+    settings = embeddedSettings(
+        [("index.html", b"top"), ("docs/a.txt", b"some"), ("docs/deep/b.css", b"p {}")]
+    )
+    assert [seen(get(settings, path)) for path in ("", "docs/a.txt", "docs/deep/b.css", "docs/none", "docs/a.txt/")] == [
+        (200, b"top"),
+        (200, b"some"),
+        (200, b"p {}"),
+        (404, b"File not found"),
+        (404, b"File not found"),
+    ]
+    listed = get(settings, "docs/").simpleBody
+    assert (
+        b'<a href="a.txt">' in listed
+        and b'<a href="deep">' in listed
+        and b"index.html" not in listed
+    )
+    assert header("Content-Type", get(settings, "docs/deep/b.css")) == b"text/css"
+
+
+def test_embeddable_entries() -> None:
+    entries = [
+        EmbeddableEntry("e1.txt", b"text/plain", Left(("Etag 1", b"A" * 1000))),
+        EmbeddableEntry("e2.txt", b"text/plain", Left(("Etag 2", b"ABC"))),
+        EmbeddableEntry("dir/e3.txt", b"xxx", Left(("", b"A" * 1000))),
+        EmbeddableEntry("e4.css", b"text/css", Right(IO(() => ("Etag 4", b"Q" * 2000)))),
+        EmbeddableEntry("foo/index.html", b"text/html", Right(IO(() => ("", b"index")))),
+    ]
+    settings = mkSettings(entries)._replace(ssIndices=[Piece("index.html")])
+    found = [
+        get(settings, path)
+        for path in ("e1.txt", "e2.txt", "dir/e3.txt", "e4.css", "foo/")
+    ]
+    assert [(res.simpleBody, header("Content-Encoding", res), header("ETag", res)) for res in found] == [
+        (compress(b"A" * 1000), b"gzip", b'"Etag 1"'),
+        (b"ABC", None, b'"Etag 2"'),
+        (b"A" * 1000, None, None),
+        (b"Q" * 2000, None, b'"Etag 4"'),
+        (b"index", None, None),
+    ]
+    assert [header("Content-Type", res) for res in found[2:4]] == [b"xxx", b"text/css"]
+    assert (
+        get(settings, "e1.txt", If_None_Match='"Etag 1"').simpleStatus.statusCode == 304
+    )
+    assert get(settings, "dir").simpleStatus.statusCode == 404
+
+
+def test_command_and_server(root: str) -> None:
+    args = Args(root, [], 0, False, True, False, [("txt", "text/x-mine")], "*")
+
+    def fetched(port: int) -> IO[T.Any]:
+        def fetch() -> (bytes; str?; bytes):
+            asked = urllib.request.Request(
+                f"http://127.0.0.1:{port}/big.txt", headers={"Range": "bytes=0-4"}
+            )
+            with urllib.request.urlopen(asked) as part, urllib.request.urlopen(
+                f"http://127.0.0.1:{port}/index/"
+            ) as page:
+                return part.read(), part.headers["Content-Type"], page.read()
+
+        return IO(fetch)
+
+    assert unIO(withApplication(IO(() => appOf(args)), fetched)) == (
+        b"xxxxx", "text/x-mine", b"an index"
+    )
+    assert (
+        b"<table"
+        in get(
+            defaultFileServerSettings(root)._replace(ssIndices=[]), "index"
+        ).simpleBody
+    )

@@ -121,6 +121,7 @@ prelude-source/
 ├── Toml/                    # the tomland package: Type (TOML, whose `nested` is the form that codecs read; Edsl is separate, since its `table` isn't Codec's), Parser (on Megaparsec; Validate puts the items together), Codec (BiMap, Combinator, Generic; a TomlState writes)
 ├── Dhall/                   # the dhall package: Syntax (Expr, whose subexpressions `_SHAPES` finds; Builtin and Op stand for Haskell's constructor of each), Parser (on Megaparsec), Eval (normalizes by evaluation: values are Exprs too, with functions for binders), TypeCheck, Import (its own cache and checks for remote imports), Binary (on Codec.CBOR), Pretty, Diff, Lint, Freeze, Format, JSON, JSONToDhall, Yaml, and Marshal (Internal's Decoders and Encoders, which `auto` and `inject` make from a type)
 ├── Validation/, Refined/    # an Either that collects errors (validation-selective); values with a predicate, which is a value that has __validate__ (refined)
+├── WaiAppStatic/            # the wai-app-static package: Types (settings, and files wherever they're from), Storage (Filesystem, Embedded), Listing, and CmdLine; Network/Wai/Application/Static is the application
 ├── Witherable.coco          # filtering containers with effects
 ├── Extra.coco               # everything the extra package adds, from the Extra modules
 ├── Options/                 # Options.Applicative (the optparse-applicative package): Types, Common (the parser), Builder, Extra (running and failing), Help, BashCompletion

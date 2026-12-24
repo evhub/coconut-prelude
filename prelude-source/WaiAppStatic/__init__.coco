@@ -1,0 +1,4 @@
+"""
+WaiAppStatic (the wai-app-static package): what Network.Wai.Application.Static
+is made of, for serving files from somewhere else, or listing them differently.
+"""

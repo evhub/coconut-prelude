@@ -1,0 +1,174 @@
+"""
+WaiAppStatic.Types (the wai-app-static package): files and folders, wherever
+they're from, and the settings of an application that serves them.
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.deriving import deriving, Ord
+from prelude.base.foldable import mapM
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Maybe, nothing
+from prelude.Network.HTTP.Types.Header import ResponseHeaders
+from prelude.Network.HTTP.Types.Status import Status
+from prelude.Network.Mime import MimeType
+from prelude.Network.Wai import Application, Response
+
+
+@deriving(Ord)
+data Piece(name: str):
+    """
+    newtype Piece
+    -- a part of a path, which toPiece makes sure is safe
+    """
+
+
+def fromPiece(piece: Piece) -> str =
+    """
+    fromPiece :: Piece -> Text
+    """
+    piece.name
+
+
+case def toPiece:
+    """
+    toPiece :: Text -> Maybe Piece
+    -- Nothing for what starts with a period, or has a slash in it, either of
+    --  which could be a way out of the folder that's served (or to something
+    --  hidden in it)
+    """
+    type(name: str) -> Maybe[Piece]
+    case(name if name.startswith(".") or not _BAD.isdisjoint(name)) = nothing
+    case(name) = Just(Piece(name))
+
+
+# (a backslash or a colon can be a way out on Windows, and no file can have a null in its name)
+_BAD = frozenset("/\0" if _os.name != "nt" else "/\0\\:")
+
+
+def unsafeToPiece(name: str) -> Piece =
+    """
+    unsafeToPiece :: Text -> Piece
+    -- without checking it
+    """
+    Piece(name)
+
+
+#: type Pieces = [Piece]
+#: -- the path of a request; the folder that's served is []
+type Pieces = Piece[]
+
+
+def toPieces(names: str[]) -> Maybe[Pieces] =
+    """
+    toPieces :: [Text] -> Maybe Pieces
+    """
+    Just([]) if not names else mapM(toPiece, names)
+
+
+union MaxAge:
+    """
+    data MaxAge = NoMaxAge | MaxAgeSeconds Int | MaxAgeForever | NoStore | NoCache
+    -- for how long a browser can use a file without asking for it again.
+    --  MaxAgeForever is a year, NoStore never keeps it, and NoCache always asks
+    --  whether it's changed.
+    """
+    data NoMaxAge()
+    data MaxAgeSeconds(seconds: int)
+    data MaxAgeForever()
+    data NoStore()
+    data NoCache()
+
+
+#: type FolderName = Piece
+type FolderName = Piece
+
+
+data File(
+    fileGetSize: int,
+    fileToResponse: (Status, ResponseHeaders) -> Response,
+    fileName: Piece,
+    fileGetHash: IO[Maybe[bytes]],
+    fileGetModified: Maybe[int],
+):
+    """
+    data File = File {fileGetSize :: Integer, fileToResponse :: Status -> ResponseHeaders -> Response, fileName :: Piece, fileGetHash :: IO (Maybe ByteString), fileGetModified :: Maybe EpochTime}
+    """
+
+
+data Folder(folderContents: Either[FolderName, File][]):
+    """
+    data Folder = Folder {folderContents :: [Either FolderName File]}
+    """
+
+
+union LookupResult:
+    """
+    data LookupResult = LRFile File | LRFolder Folder | LRNotFound
+    """
+    data LRFile(file: File)
+    data LRFolder(folder: Folder)
+    data LRNotFound()
+
+
+#: type Listing = Pieces -> Folder -> IO Builder
+#: -- the page for a folder, in HTML; its bytes, or a Builder of them
+type Listing = (Pieces, Folder) -> IO[T.Any]
+
+
+data StaticSettings(
+    ssLookupFile: Pieces -> IO[LookupResult],
+    ssGetMimeType: File -> IO[MimeType],
+    ssIndices: Pieces,
+    ssListing: Maybe[Listing],
+    ssMaxAge: MaxAge,
+    ssMkRedirect: (Pieces, bytes) -> bytes,
+    ssRedirectToIndex: bool = False,
+    ssUseHash: bool = False,
+    ssAddTrailingSlash: bool = False,
+    ss404Handler: Maybe[Application] = nothing,
+):
+    """
+    data StaticSettings
+    -- change some with ._replace(...):
+    --  * ssLookupFile: finds a file or a folder
+    --  * ssGetMimeType: a file's type
+    --  * ssIndices: the names of files to give for the folders they're in,
+    --    the first that there is
+    --  * ssListing: a page of what's in a folder, if it has none of those
+    --  * ssMaxAge: how long browsers can keep things
+    --  * ssMkRedirect: from the path that was asked for, and another, a URL
+    --  * ssRedirectToIndex: whether to redirect from a folder to its index,
+    --    rather than give it
+    --  * ssUseHash: whether browsers ask if a file's changed by its contents
+    --    (an ETag) rather than when it was modified
+    --  * ssAddTrailingSlash: whether folders' paths have to end with a slash,
+    --    which makes links in their index.html work
+    --  * ss404Handler: what answers when there's nothing there
+    """
+
+
+__all__ = [
+    "Piece",
+    "toPiece",
+    "fromPiece",
+    "unsafeToPiece",
+    "Pieces",
+    "toPieces",
+    "MaxAge",
+    "NoMaxAge",
+    "MaxAgeSeconds",
+    "MaxAgeForever",
+    "NoStore",
+    "NoCache",
+    "FolderName",
+    "Folder",
+    "File",
+    "LookupResult",
+    "LRFile",
+    "LRFolder",
+    "LRNotFound",
+    "Listing",
+    "StaticSettings",
+]

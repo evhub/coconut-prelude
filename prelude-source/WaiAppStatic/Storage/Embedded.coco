@@ -1,0 +1,147 @@
+"""
+WaiAppStatic.Storage.Embedded (the wai-app-static package): files that are in
+the program itself, or made when they're asked for.
+"""
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, nothing, Right
+from prelude.Codec.Compression.GZip import compress
+from prelude.Data.ByteString.Builder import byteString
+from prelude.Network.Mime import defaultMimeLookup, MimeType
+from prelude.Network.Wai import responseBuilder
+from prelude.WaiAppStatic.Storage.Filesystem import (
+    defaultFileServerSettings, defaultWebAppSettings, hashOf,
+)
+from prelude.WaiAppStatic.Types import (
+    File,
+    Folder,
+    LookupResult,
+    LRFile,
+    LRFolder,
+    LRNotFound,
+    Piece,
+    Pieces,
+    StaticSettings,
+)
+
+
+def embeddedSettings(files: (str; bytes)[]) -> StaticSettings =
+    """
+    embeddedSettings :: [(FilePath, ByteString)] -> StaticSettings
+    -- files by their paths, served as defaultFileServerSettings does
+
+    embeddedSettings([("index.html", b"<p>Hello"), ("css/a.css", b"p {color: red}")])
+    """
+    defaultFileServerSettings("")._replace(
+        ssLookupFile=pieces => IO(() => _found(contents, pieces)), ssUseHash=True
+    ) where:
+        contents = frozendict({
+            tuple(part for part in path.split("/") if part): _file_of(
+                path.rsplit("/", 1)[-1], given
+            )
+            for path, given in files
+        })
+
+
+def _file_of(name: str, contents: bytes) -> File = File(
+    len(contents),
+    (status, headers) => responseBuilder(status, headers, byteString(contents)),
+    Piece(name),
+    IO(() => Just(hashOf(contents))),
+    nothing,
+)
+
+
+def _found(files: frozendict[(str; ...), File], pieces: Pieces) -> LookupResult:
+    path = tuple(piece.name for piece in pieces if piece.name)
+    is_folder = not pieces or not pieces[-1].name
+    if path in files:
+        return LRNotFound() if is_folder else LRFile(files[path])
+    inside = {parts[len(path)]: parts for parts in files if parts[: len(path)] == path}
+    if path and not inside:
+        return LRNotFound()
+    entries: Either[Piece, File][] = [
+        Right(files[parts]) if len(parts) == len(path) + 1 else Left(Piece(name))
+        for name, parts in inside.items()
+    ]
+    return LRFolder(Folder(entries))
+
+
+#: type Etag = Text
+#: -- "" for none
+type Etag = str
+
+
+data EmbeddableEntry(
+    eLocation: str,
+    eMimeType: MimeType,
+    eContent: Either[(Etag; bytes), IO[(Etag; bytes)]],
+):
+    """
+    data EmbeddableEntry = EmbeddableEntry {eLocation :: Text, eMimeType :: MimeType, eContent :: Either (Etag, ByteString) (IO (Etag, ByteString))}
+    -- what's at a path: Left has something that doesn't change, and Right makes
+    --  it anew each time that it's asked for
+    """
+
+
+def mkSettings(entries: EmbeddableEntry[]) -> StaticSettings =
+    """
+    mkSettings :: [EmbeddableEntry] -> StaticSettings
+    -- text that doesn't change is compressed once, here, if that makes it
+    --  shorter, and always given that way (every browser can read it). Folders
+    --  aren't served.
+    """
+    defaultWebAppSettings("")._replace(
+        ssLookupFile=lookup_file, ssGetMimeType=mime_type
+    ) where:
+        types = frozendict({entry.eLocation: entry.eMimeType for entry in entries})
+        files = frozendict({entry.eLocation: _embedded(entry) for entry in entries})
+
+        def lookup_file(pieces: Pieces) -> IO[LookupResult] = (
+            \fmap(LRFile, files[path]) if path in files else IO(LRNotFound)
+        ) where:
+            path = "/".join(piece.name for piece in pieces)
+
+        def mime_type(file: File) -> IO[MimeType] = IO(
+            () => types.get(file.fileName.name) ?? defaultMimeLookup(file.fileName.name)
+        )
+
+
+def _embedded(entry: EmbeddableEntry) -> IO[File]:
+    match entry.eContent:
+        case Left((etag, contents)):
+            file = _entry_file(
+                entry.eLocation, etag, *_compressed(entry.eMimeType, contents)
+            )
+            return IO(() => file)
+        case Right(make):
+            return \fmap(given => _entry_file(entry.eLocation, *given), make)
+
+
+def _entry_file(location: str, etag: Etag, contents: bytes, headers: (str; bytes)[] = ()) -> File = File(
+    len(contents),
+    (status, others) => responseBuilder(status, [*others, *headers], byteString(contents)),
+    Piece(location),
+    IO(() => _maybe_tag(etag)),
+    nothing,
+)
+
+
+def _maybe_tag(etag: Etag) -> Maybe[bytes] = Just(etag.encode()) if etag else nothing
+
+
+_COMPRESSIBLE = frozenset(
+    {b"application/json", b"application/javascript", b"application/ecmascript"}
+)
+
+
+def _compressed(mime_type: MimeType, contents: bytes) -> (bytes; (str; bytes)[]):
+    if mime_type.startswith(b"text/") or mime_type in _COMPRESSIBLE:
+        shorter = compress(contents)
+        if len(shorter) < len(contents):
+            return shorter, [("Content-Encoding", b"gzip")]
+    return contents, []
+
+
+__all__ = ["embeddedSettings", "Etag", "EmbeddableEntry", "mkSettings"]
