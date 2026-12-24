@@ -1,0 +1,28 @@
+"""
+Database.Redis.Cluster.HashSlot: which of a cluster's 16384 slots a key is in.
+"""
+
+from binascii import crc_hqx
+
+#: newtype HashSlot = HashSlot Word16
+type HashSlot = int
+
+_NUM_SLOTS = 16384
+
+
+def keyToSlot(key: bytes) -> HashSlot =
+    """
+    keyToSlot :: ByteString -> HashSlot
+    -- Redis' hash of a key, or of only what's between its first { and the }
+    --  after that, if there is anything: with it, keys can be put into the
+    --  same slot, which commands that take several keys need
+    """
+    crc_hqx(_hashed(key), 0) % _NUM_SLOTS
+
+
+def _hashed(key: bytes) -> bytes =
+    tag if tag and close else key where:
+        tag, close, _ = key.partition(b"{")[2].partition(b"}")
+
+
+__all__ = ["HashSlot", "keyToSlot"]

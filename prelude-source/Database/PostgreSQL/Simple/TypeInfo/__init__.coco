@@ -1,0 +1,86 @@
+"""
+Database.PostgreSQL.Simple.TypeInfo: what a type in the database is, which is
+looked up once for each connection, unless every database has it.
+"""
+
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import maybe
+import prelude.Database.PostgreSQL.LibPQ as PQ
+from prelude.Database.PostgreSQL.LibPQ.Types import Oid
+from prelude.Database.PostgreSQL.Simple.Internal import (
+    Connection, _error_of, \exec as _exec, fatalError
+)
+from prelude.Database.PostgreSQL.Simple.TypeInfo.Static import staticTypeInfo
+from prelude.Database.PostgreSQL.Simple.TypeInfo.Types import (
+    Array, Attribute, Basic, Composite, Range, TypeInfo,
+)
+
+
+def getTypeInfo(conn: Connection, oid: Oid) -> IO[TypeInfo] =
+    """
+    getTypeInfo :: Connection -> Oid -> IO TypeInfo
+    """
+    IO(() => _type_info(conn, oid))
+
+
+def _type_info(conn: Connection, oid: Oid) -> TypeInfo =
+    (
+        maybe(None, ident, staticTypeInfo(oid))
+        ?? conn.connectionObjects.get(oid)
+        ?? _looked_up(conn, oid)
+    )
+
+
+def _rows(conn: Connection, sql: str) -> T.List[T.List[str]]:
+    result = unIO(_exec(conn, sql))
+    if result.status != PQ.TuplesOk():
+        raise _error_of(result.diagnostics, result.status)
+    return [[(value ?? b"").decode() for value in row] for row in result.rows]
+
+
+def _looked_up(conn: Connection, oid: Oid) -> TypeInfo:
+    found = _rows(
+        conn,
+        "SELECT typcategory, typdelim, typname, typelem, typrelid FROM pg_type"
+        + f" WHERE oid = {oid.unwrap()}",
+    )
+    if not found:
+        raise fatalError("invalid type oid")
+    info = _made(conn, oid, *found[0])
+    conn.connectionObjects[oid] = info  # NOQA (a cache)
+    return info
+
+
+case def _made:
+    type(
+        conn: Connection,
+        oid: Oid,
+        category: str,
+        delim: str,
+        name: str,
+        elem: str,
+        relid: str,
+    ) -> TypeInfo
+    case(conn, oid, "A", delim, name, elem, _) =
+        Array(oid, "A", delim, name, _type_info(conn, Oid(int(elem))))
+    case(conn, oid, "R", delim, name, _, _) = Range(oid, "R", delim, name, _type_info(conn, _number(_rows(
+        conn, f"SELECT rngsubtype FROM pg_range WHERE rngtypid = {oid.unwrap()}"
+    ))))
+    case(conn, oid, "C", delim, name, _, relid) = Composite(oid, "C", delim, name, Oid(int(relid)), [
+        Attribute(attribute, _type_info(conn, Oid(int(tp)))) for attribute, tp in _rows(
+            conn,
+            f"SELECT attname, atttypid FROM pg_attribute WHERE attrelid = {relid}"
+            + " AND attnum > 0 AND NOT attisdropped ORDER BY attnum",
+        )
+    ])
+    case(_, oid, category, delim, name, _, _) = Basic(oid, category, delim, name)
+
+
+def _number(rows: T.List[T.List[str]]) -> Oid = Oid(int(rows[0][0]))
+
+
+__all__ = [
+    "getTypeInfo", "TypeInfo", "Basic", "Array", "Range", "Composite", "Attribute"
+]

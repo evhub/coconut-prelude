@@ -1,0 +1,26 @@
+"""
+Database.PostgreSQL.Simple.SqlQQ: queries over several lines.
+"""
+
+import re as _re
+
+from prelude.Database.PostgreSQL.Simple.Types import Query
+
+
+# (text in quotes, or a name in them, or comments and spaces)
+_PARTS = _re.compile(r"""('(?:[^']|'')*'|"(?:[^"]|"")*")|(?:--[^\n]*|\s)+""")
+
+
+def sql(text: str) -> Query =
+    """
+    sql :: QuasiQuoter
+    -- a query with only as many spaces as it needs, and without its comments,
+    --  for a shorter log; a quasiquoter in Haskell, which this doesn't need to
+    --  be, since a query with \"\"\" around it is one without this too
+    """
+    _PARTS.sub(found => found[1] ?? " ", text).strip()
+
+
+__all__ = [
+    "sql",
+]

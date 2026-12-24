@@ -1,0 +1,1793 @@
+"""
+Tests of Database.Redis, mostly hedis' own, on a Redis server that's started for
+them (without one, only the tests that don't need any are run).
+"""
+
+from contextlib import suppress
+import queue
+import shutil
+import socket
+import subprocess
+import threading
+import time
+import typing as T
+
+import pytest
+
+from prelude import (
+    Just,
+    Left,
+    Right,
+    do,
+    either,
+    \fmap,
+    liftA2,
+    mapM,
+    mappend,
+    mempty,
+    nothing,
+    pure,
+    seqM,
+)
+from prelude.Control.Concurrent.Async import async_, cancel, waitCatch
+from prelude.Control.Concurrent.STM import atomically
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad import replicateM
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Database.Redis.Cluster import (
+    CrossSlotException, UnsupportedClusterCommandException,
+)
+from prelude.Database.Redis.Cluster.Command import (
+    CommandInfo,
+    LastKeyPosition,
+    MinimumRequired,
+    Required,
+    UnlimitedKeys,
+    keysForRequest,
+    newInfoMap,
+)
+from prelude.Database.Redis.Commands.Connection import ping
+from prelude.Database.Redis.Core import runRedisInternal
+from prelude.Database.Redis.Types import encode
+from prelude.base.io import IO, unIO
+from prelude.System.Timeout import timeout
+from prelude.tests.helpers import raised
+import prelude.Database.Redis as Redis
+import prelude.Database.Redis.Sentinel as Sentinel
+
+SERVER = shutil.which("redis-server")
+
+needs_server = pytest.mark.skipif(SERVER is None, reason="there's no redis-server")
+
+type Pairs = (T.Any; T.Any)[]
+
+
+def free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def answers(port: int) -> bool:
+    with suppress(OSError):
+        socket.create_connection(("127.0.0.1", port), 1).close()
+        return True
+    return False
+
+
+class Server:
+    """A redis-server on a free port, while a with block runs."""
+
+    def __init__(self, folder: T.Any, *args: str, config: str? = None) -> None:
+        self.port = free_port()  # NOQA (which server this is)
+        self.info = Redis.defaultConnectInfo._replace(  # NOQA (which server this is)
+            connectAddr=Redis.ConnectAddrHostPort("127.0.0.1", self.port)
+        )
+        self.process = subprocess.Popen(  # NOQA (which server this is)
+            [
+                SERVER or "", *([config] if config else []), "--port", str(self.port), "--dir", str(folder),
+                *([] if config else ["--save", "", "--enable-debug-command", "yes"]), *args,
+            ],
+            stdout=subprocess.DEVNULL,
+        )
+
+    def __enter__(self) -> T.Any:
+        deadline = time.monotonic() + 20
+        while not answers(self.port) and time.monotonic() < deadline:
+            time.sleep(0.02)
+        return self
+
+    def __exit__(self, *_: T.Any) -> None:
+        self.process.terminate()
+        self.process.wait()
+
+
+@pytest.fixture(scope="module")
+def server(tmp_path_factory: T.Any) -> T.Any$[]:
+    if SERVER is None:
+        pytest.skip("there's no redis-server")
+    with Server(tmp_path_factory.mktemp("redis")) as running:
+        yield running
+
+
+@pytest.fixture
+def conn(server: T.Any) -> T.Any$[]:
+    opened = unIO(Redis.checkedConnect(server.info))
+    unIO(Redis.runRedis(opened, Redis.flushall))
+    yield opened
+    unIO(Redis.disconnect(opened))
+
+
+def run(
+    conn: Redis.Connection,
+    redis: T.Any,
+) -> T.Any = unIO(Redis.runRedis(conn, redis))
+
+
+def okay(_: T.Any) -> bool = True
+
+
+def checked(conn: Redis.Connection, pairs: Pairs) -> None:
+    """Run commands one after the other, and compare what they say with what's expected."""
+    results = run(conn, mapM((.[0]), pairs))
+    assert [
+        "?" if callable(expected) and result and expected(result.x) else result
+        for result, (_, expected) in zip(results, pairs)
+    ] == ["?" if callable(expected) else Right(expected) for _, expected in pairs]
+
+
+@needs_server
+def test_copy(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.set("dolly", "sheep"), Redis.Ok()),
+    (Redis.copy("dolly", "clone"), True),
+    (Redis.get("clone"), Just(b"sheep")),
+    (Redis.copy("dolly", "clone"), False),
+    (
+        Redis.copyOpts(
+            "dolly", "clone", Redis.defaultCopyOpts._replace(copyReplace=True)
+        ),
+        True,
+    ),
+])
+
+
+@needs_server
+def test_keys_noncluster(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.set("key", "value"), Redis.Ok()),
+    (Redis.keys("*"), [b"key"]),
+    (Redis.randomkey, Just(b"key")),
+    (Redis.move("key", 13), True),
+    (Redis.select(13), Redis.Ok()),
+    (Redis.get("key"), Just(b"value")),
+    (Redis.select(0), Redis.Ok()),
+])
+
+
+@needs_server
+def test_object(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.set("key", "value"), Redis.Ok()),
+    (Redis.objectRefcount("key"), 1),
+    (Redis.objectEncoding("key"), okay),
+    (Redis.objectIdletime("key"), 0),
+])
+
+
+@needs_server
+def test_strings(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.setnx("key", "value"), True),
+    (Redis.getset("key", "hello"), Just(b"value")),
+    (Redis.append("key", "world"), 10),
+    (Redis.strlen("key"), 10),
+    (Redis.setrange("key", 0, "hello"), 10),
+    (Redis.getrange("key", 0, 4), b"hello"),
+    (Redis.substr("key", 0, 4), b"hello"),
+    (Redis.mset([("{same}k1", "v1"), ("{same}k2", "v2")]), Redis.Ok()),
+    (Redis.msetnx([("{same}k1", "v1"), ("{same}k2", "v2")]), False),
+    (Redis.mget(["key"]), [Just(b"helloworld")]),
+    (Redis.setex("key", 1, "42"), Redis.Ok()),
+    (Redis.psetex("key", 1000, "42"), Redis.Ok()),
+    (Redis.decr("key"), 41),
+    (Redis.decrby("key", 1), 40),
+    (Redis.incr("key"), 41),
+    (Redis.incrby("key", 1), 42),
+    (Redis.incrbyfloat("key", 1), 43),
+    (Redis.del_(["key"]), 1),
+    (Redis.setbit("key", 42, "1"), 0),
+    (Redis.getbit("key", 42), 1),
+    (Redis.bitcount("key"), 1),
+    (Redis.bitcountRange("key", 0, -1), 1),
+])
+
+
+@needs_server
+def test_bitops(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.set("{same}k1", "a"), Redis.Ok()),
+    (Redis.set("{same}k2", "b"), Redis.Ok()),
+    (Redis.bitopAnd("{same}k3", ["{same}k1", "{same}k2"]), 1),
+    (Redis.bitopOr("{same}k3", ["{same}k1", "{same}k2"]), 1),
+    (Redis.bitopXor("{same}k3", ["{same}k1", "{same}k2"]), 1),
+    (Redis.bitopNot("{same}k3", "{same}k1"), 1),
+])
+
+
+@needs_server
+def test_lists(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.lpushx("notAKey", ["-"]), 0),
+    (Redis.rpushx("notAKey", ["-"]), 0),
+    (Redis.lpush("key", ["value"]), 1),
+    (Redis.lpop("key"), Just(b"value")),
+    (Redis.rpush("key", ["value"]), 1),
+    (Redis.rpop("key"), Just(b"value")),
+    (Redis.rpush("key", ["v2"]), 1),
+    (Redis.linsertBefore("key", "v2", "v1"), 2),
+    (Redis.linsertAfter("key", "v2", "v3"), 3),
+    (Redis.lindex("key", 0), Just(b"v1")),
+    (Redis.lrange("key", 0, -1), [b"v1", b"v2", b"v3"]),
+    (Redis.lset("key", 1, "v2"), Redis.Ok()),
+    (Redis.lrem("key", 0, "v2"), 1),
+    (Redis.llen("key"), 2),
+    (Redis.ltrim("key", 0, 1), Redis.Ok()),
+    (Redis.del_(["key"]), okay),
+    (Redis.lpush("key", ["value3", "value2", "value1"]), 3),
+    (Redis.lpopCount("key", 2), [b"value1", b"value2"]),
+    (Redis.lpush("key", ["value2", "value1"]), 3),
+    (Redis.rpopCount("key", 2), [b"value3", b"value2"]),
+    (Redis.del_(["key"]), okay),
+    (Redis.lpush("key", ["value3", "value2", "value1"]), 3),
+    (Redis.lpopCount("key", 4), [b"value1", b"value2", b"value3"]),
+    (Redis.del_(["key"]), okay),
+])
+
+
+@needs_server
+def test_list_commands(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.rpush("mylist", ["a", "b", "c", "d", "1", "2", "3", "4", "3", "3", "3"]), 11),
+    (Redis.lpos("mylist", "3"), Just(6)),
+    (Redis.lposCount("mylist", "3", 0), [6, 8, 9, 10]),
+    (
+        Redis.lposOpts("mylist", "3", Redis.defaultLPosOpts._replace(lposRank=Just(2))),
+        Just(8),
+    ),
+    (Redis.rpush("{same}src", ["one", "two", "three"]), 3),
+    (
+        Redis.lmove("{same}src", "{same}dst", Redis.ListLeft(), Redis.ListRight()),
+        Just(b"one"),
+    ),
+    (Redis.lrange("{same}src", 0, -1), [b"two", b"three"]),
+    (Redis.lrange("{same}dst", 0, -1), [b"one"]),
+    (Redis.rpush("{same}src2", ["one", "two", "three"]), 3),
+    (
+        Redis.blmove("{same}src2", "{same}dst2", Redis.ListRight(), Redis.ListLeft(), 1),
+        Just(b"three"),
+    ),
+    (Redis.lrange("{same}src2", 0, -1), [b"one", b"two"]),
+    (Redis.lrange("{same}dst2", 0, -1), [b"three"]),
+])
+
+
+@needs_server
+def test_bpop(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.lpush("{same}key", ["v3", "v2", "v1"]), 3),
+    (Redis.blpop(["{same}key"], 1), Just((b"{same}key", b"v1"))),
+    (Redis.brpop(["{same}key"], 1), Just((b"{same}key", b"v3"))),
+    (Redis.rpush("{same}k1", ["v1", "v2"]), 2),
+    (Redis.brpoplpush("{same}k1", "{same}k2", 1), Just(b"v2")),
+    (Redis.rpoplpush("{same}k1", "{same}k2"), Just(b"v1")),
+])
+
+
+@needs_server
+def test_smismember(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.sadd("myset", ["one"]), 1),
+    (Redis.smismember("myset", ["one", "notamember"]), [True, False]),
+])
+
+
+@needs_server
+def test_set_algebra(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.sadd("{same}s1", ["member"]), 1),
+    (Redis.sdiff(["{same}s1", "{same}s2"]), [b"member"]),
+    (Redis.sunion(["{same}s1", "{same}s2"]), [b"member"]),
+    (Redis.sinter(["{same}s1", "{same}s2"]), []),
+    (Redis.sdiffstore("{same}s3", ["{same}s1", "{same}s2"]), 1),
+    (Redis.sunionstore("{same}s3", ["{same}s1", "{same}s2"]), 1),
+    (Redis.sinterstore("{same}s3", ["{same}s1", "{same}s2"]), 0),
+])
+
+
+@needs_server
+def test_zsets(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.zadd("key", [(1, "v1"), (2, "v2"), (40, "v3")]), 3),
+    (Redis.zcard("key"), 3),
+    (Redis.zscore("key", "v3"), Just(40)),
+    (Redis.zincrby("key", 2, "v3"), 42),
+    (Redis.zrank("key", "v1"), Just(0)),
+    (Redis.zrevrank("key", "v1"), Just(2)),
+    (Redis.zcount("key", 10, 100), 1),
+    (Redis.zrange("key", 0, 1), [b"v1", b"v2"]),
+    (Redis.zrevrange("key", 0, 1), [b"v3", b"v2"]),
+    (Redis.zrangeWithscores("key", 0, 1), [(b"v1", 1), (b"v2", 2)]),
+    (Redis.zrevrangeWithscores("key", 0, 1), [(b"v3", 42), (b"v2", 2)]),
+    (Redis.zrangebyscore("key", 0.5, 1.5), [b"v1"]),
+    (Redis.zrangebyscoreWithscores("key", 0.5, 1.5), [(b"v1", 1)]),
+    (
+        Redis.zrangebyscoreWithscores("key", -Redis.inf, Redis.inf),
+        [(b"v1", 1.0), (b"v2", 2.0), (b"v3", 42.0)],
+    ),
+    (Redis.zrangebyscoreLimit("key", 0.5, 2.5, 0, 1), [b"v1"]),
+    (Redis.zrangebyscoreWithscoresLimit("key", 0.5, 2.5, 0, 1), [(b"v1", 1)]),
+    (Redis.zrevrangebyscore("key", 1.5, 0.5), [b"v1"]),
+    (Redis.zrevrangebyscoreWithscores("key", 1.5, 0.5), [(b"v1", 1)]),
+    (Redis.zrevrangebyscoreLimit("key", 2.5, 0.5, 0, 1), [b"v2"]),
+    (Redis.zrevrangebyscoreWithscoresLimit("key", 2.5, 0.5, 0, 1), [(b"v2", 2)]),
+    (Redis.zrem("key", ["v2"]), 1),
+    (Redis.zremrangebyscore("key", 10, 100), 1),
+    (Redis.zremrangebyrank("key", 0, 0), 1),
+])
+
+
+@needs_server
+def test_zstore(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.zadd("{same}k1", [(1, "v1"), (2, "v2")]), okay),
+    (Redis.zadd("{same}k2", [(2, "v2"), (3, "v3")]), okay),
+    (Redis.zinterstore("{same}newkey", ["{same}k1", "{same}k2"], Redis.Sum()), 1),
+    (
+        Redis.zinterstoreWeights(
+            "{same}newkey", [("{same}k1", 1), ("{same}k2", 2)], Redis.Max()
+        ),
+        1,
+    ),
+    (Redis.zunionstore("{same}newkey", ["{same}k1", "{same}k2"], Redis.Sum()), 3),
+    (
+        Redis.zunionstoreWeights(
+            "{same}newkey", [("{same}k1", 1), ("{same}k2", 2)], Redis.Min()
+        ),
+        3,
+    ),
+])
+
+
+@needs_server
+def test_zadd(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.zadd("set", [(42, "2")]), 1),
+    (
+        Redis.zaddOpts(
+            "set",
+            [(44, "6")],
+            Redis.defaultZaddOpts._replace(zaddSizeCondition=Just(Redis.CGT())),
+        ),
+        1,
+    ),
+    (
+        Redis.zaddOpts(
+            "set",
+            [(46, "7")],
+            Redis.defaultZaddOpts._replace(zaddSizeCondition=Just(Redis.CLT())),
+        ),
+        1,
+    ),
+])
+
+
+@needs_server
+def test_expire_time(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.set("mykey", "Hello"), Redis.Ok()),
+    (Redis.expireat("mykey", 33177117420), True),
+    (Redis.expiretime("mykey"), 33177117420),
+    (Redis.pexpireat("mykey", 33177117420000), True),
+    (Redis.pexpiretime("mykey"), 33177117420000),
+])
+
+
+@needs_server
+def test_sintercard(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.sadd("{same}bikes:racing:france", ["bike:1", "bike:2", "bike:3"]), 3),
+    (Redis.sadd("{same}bikes:racing:usa", ["bike:1", "bike:4"]), 2),
+    (Redis.sadd("{same}bikes:racing:japan", ["bike:1", "bike:3"]), 2),
+    (
+        Redis.sintercard(
+            [
+                "{same}bikes:racing:france",
+                "{same}bikes:racing:usa",
+                "{same}bikes:racing:japan",
+            ]
+        ),
+        1,
+    ),
+    (
+        Redis.sintercardOpts(
+            [
+                "{same}bikes:racing:france",
+                "{same}bikes:racing:usa",
+                "{same}bikes:racing:japan",
+            ],
+            Redis.defaultSintercardOpts._replace(sintercardLimit=Just(1)),
+        ),
+        1,
+    ),
+])
+
+
+@needs_server
+def test_lmpop(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.lmpop(["non1", "non2"], Redis.ListLeft()), nothing),
+    (Redis.lpush("mylist", ["one", "two", "three", "four", "five"]), 5),
+    (Redis.lmpop(["mylist"], Redis.ListLeft()), Just((b"mylist", [b"five"]))),
+    (Redis.lrange("mylist", 0, -1), [b"four", b"three", b"two", b"one"]),
+    (Redis.lpush("mylist2", ["a", "b", "c", "d", "e"]), 5),
+    (Redis.lpush("mylist3", ["one", "two", "three", "four", "five"]), 5),
+    (
+        Redis.lmpopCount(["mylist", "mylist2"], Redis.ListRight(), 3),
+        Just((b"mylist", [b"one", b"two", b"three"])),
+    ),
+    (
+        Redis.blmpopCount(1, ["mylist3", "mylist2"], Redis.ListRight(), 5),
+        Just((b"mylist3", [b"one", b"two", b"three", b"four", b"five"])),
+    ),
+    (
+        Redis.blmpopCount(1, ["mylist3", "mylist2"], Redis.ListRight(), 10),
+        Just((b"mylist2", [b"a", b"b", b"c", b"d", b"e"])),
+    ),
+])
+
+
+@needs_server
+def test_zmpop(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.zadd("{same}zset1", [(1, "one"), (2, "two"), (3, "three")]), 3),
+    (Redis.zadd("{same}zset2", [(10, "ten")]), 1),
+    (
+        Redis.zmpop(["{same}zset1", "{same}zset2"], Redis.ZPopMax()),
+        Just(
+            Redis.ZPopResponse(
+                zPopResponseKey=Just(b"{same}zset1"), zPopResponseValues=[(b"three", 3)]
+            )
+        ),
+    ),
+    (
+        Redis.zmpopCount(["{same}zset1", "{same}zset2"], Redis.ZPopMin(), 2),
+        Just(
+            Redis.ZPopResponse(
+                zPopResponseKey=Just(b"{same}zset1"),
+                zPopResponseValues=[(b"one", 1), (b"two", 2)],
+            )
+        ),
+    ),
+    (
+        Redis.bzmpopCount(1, ["{same}zset1", "{same}zset2"], Redis.ZPopMax(), 2),
+        Just(
+            Redis.ZPopResponse(
+                zPopResponseKey=Just(b"{same}zset2"), zPopResponseValues=[(b"ten", 10)]
+            )
+        ),
+    ),
+])
+
+
+@needs_server
+def test_select(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.select(13), Redis.Ok()),
+    (Redis.select(0), Redis.Ok()),
+])
+
+
+@needs_server
+def test_client_name(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.clientGetname, nothing),
+    (Redis.clientSetname("FooBar"), Redis.Ok()),
+    (Redis.clientGetname, Just(b"FooBar")),
+])
+
+
+@needs_server
+def test_config(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.configGet(["requirepass"]), [(b"requirepass", b"")]),
+    (Redis.configSet("requirepass", "pass"), Redis.Ok()),
+    (Redis.auth("pass"), Redis.Ok()),
+    (Redis.configSet("requirepass", ""), Redis.Ok()),
+])
+
+
+@needs_server
+def test_flushall(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.flushall, Redis.Ok()),
+    (Redis.flushdb, Redis.Ok()),
+])
+
+
+@needs_server
+def test_info(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.info, okay),
+    (Redis.lastsave, okay),
+    (Redis.dbsize, 0),
+    (Redis.configResetstat, Redis.Ok()),
+])
+
+
+@needs_server
+def test_slowlog(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.slowlogReset, Redis.Ok()),
+    (Redis.slowlogGet(5), []),
+    (Redis.slowlogLen, 0),
+])
+
+
+@needs_server
+def test_sscan(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.sadd("set", ["1"]), 1),
+    (Redis.sscan("set", Redis.cursor0), (Redis.cursor0, [b"1"])),
+])
+
+
+@needs_server
+def test_hscan(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.hset("hash", [("k", "v")]), 1),
+    (Redis.hscan("hash", Redis.cursor0), (Redis.cursor0, [(b"k", b"v")])),
+])
+
+
+@needs_server
+def test_zscan(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.zadd("zset", [(42, "2")]), 1),
+    (Redis.zscan("zset", Redis.cursor0), (Redis.cursor0, [(b"2", 42)])),
+])
+
+
+@needs_server
+def test_xcreate_group(conn: Redis.Connection) -> None = checked(conn, [
+    (
+        Redis.xgroupCreateOpts(
+            "somestream8",
+            "somegroup",
+            "0",
+            Redis.XGroupCreateOpts(
+                xGroupCreateMkStream=True, xGroupCreateEntriesRead=Just("1234")
+            ),
+        ),
+        Redis.Ok(),
+    ),
+])
+
+
+@needs_server
+def test_force_error_reply(conn: Redis.Connection) -> None:
+    checked(conn, [(Redis.set("key", "value"), Redis.Ok())])
+    # (it isn't a hash)
+    result = run(conn, Redis.hkeys("key"))
+    assert result.x.message.startswith(b"WRONGTYPE")
+    assert not result
+
+
+@needs_server
+def test_pipelining(conn: Redis.Connection) -> None:
+    assert run(conn, replicateM(100, ping)) == [Right(Redis.Pong())] * 100
+    assert run(conn, liftA2((,), Redis.set("a", "1"), Redis.get("a"))) == (
+        Right(Redis.Ok()), Right(Just(b"1"))
+    )
+
+
+@needs_server
+def test_constant_space_pipelining(conn: Redis.Connection) -> None:
+    # (more replies than would fit into the server's and the socket's buffers)
+    assert run(conn, replicateM(20000, Redis.echo("x" * 100)) |> fmap$(len)) == 20000
+
+
+@needs_server
+def test_geo(conn: Redis.Connection) -> None:
+    cities = "{geo}cities"
+    palermo = (13.361389, 38.115556, "Palermo")
+    near = Redis.GeoSearchByRadius(200, Redis.GeoKilometers())
+    checked(conn, [
+        (Redis.geoadd(cities, [palermo, (15.087269, 37.502669, "Catania")]), 2),
+        (
+            Redis.geoaddOpts(
+                cities, [palermo, (12.496366, 41.902782, "Rome")],
+                Redis.defaultGeoAddOpts._replace(
+                    geoAddCondition=Just(Redis.Nx()), geoAddChange=True
+                ),
+            ), 1
+        ),
+        (
+            Redis.geodist(cities, "Palermo", "Rome", Just(Redis.GeoKilometers())),
+            distance => distance.x > 400
+        ),
+        (
+            Redis.geoaddOpts(
+                cities, [(9.19, 45.4642, "Milan")],
+                Redis.defaultGeoAddOpts._replace(geoAddCondition=Just(Redis.Xx())),
+            ), 0
+        ),
+        (
+            Redis.geodist(cities, "Palermo", "Catania", nothing),
+            distance => abs(distance.x - 166274.1516) < 1000
+        ),
+        (
+            Redis.geopos(cities, ["Palermo", "Catania", "Atlantis"]),
+            places => (
+                [place.x.geoLongitude for place in places[:2]] == pytest.approx(
+                    [13.361389, 15.087269]
+                )
+                and [place.x.geoLatitude for place in places[:2]] == pytest.approx(
+                    [38.115556, 37.502669]
+                )
+                and places[2] == nothing
+            )
+        ),
+        (
+            Redis.geoSearch(cities, Redis.GeoSearchFromMember("Palermo"), near, (
+                Redis.defaultGeoSearchOpts._replace(
+                    geoSearchWithDist=True, geoSearchOrder=Just(Redis.GeoAsc())
+                )
+            )),
+            found => (
+                [x.geoLocationMember for x in found] == [b"Palermo", b"Catania"]
+                and found[0].geoLocationDist.x < 0.001
+                and found[0].geoLocationCoordinates == nothing
+            )
+        ),
+        (
+            Redis.geoSearch(cities, Redis.GeoSearchFromMember("Palermo"), near, (
+                Redis.defaultGeoSearchOpts._replace(
+                    geoSearchWithCoord=True,
+                    geoSearchWithHash=True,
+                    geoSearchCount=Just(1),
+                )
+            )),
+            found => (
+                len(found) == 1 and found[0].geoLocationDist == nothing
+                and found[0].geoLocationCoordinates.x.geoLatitude == pytest.approx(
+                    38.115556
+                )
+                and found[0].geoLocationHash != nothing
+            )
+        ),
+        (
+            Redis.geoSearchStore(
+                "{geo}near", cities, Redis.GeoSearchFromLonLat(15, 37), near,
+                Redis.defaultGeoSearchStoreOpts._replace(geoSearchStoreStoredist=True),
+            ), 2
+        ),
+        (
+            Redis.zrangeWithscores("{geo}near", 0, -1),
+            found => (
+                [name for name, _ in found] == [b"Catania", b"Palermo"]
+                and found[0][1] < found[1][1]
+            )
+        ),
+    ])
+
+
+@needs_server
+def test_wait(conn: Redis.Connection) -> None:
+    checked(conn, [(Redis.set("wait:key", "value"), Redis.Ok()), (Redis.wait(0, 0), 0)])
+    # (which came with Redis 7.2)
+    match run(conn, Redis.waitaof(0, 0, 0)):
+        case Left(Redis.Error(message)):
+            assert b"unknown command" in message
+        case result:
+            assert result == Right(Redis.WaitAofResult(0, 0))
+
+
+@needs_server
+def test_keys(conn: Redis.Connection) -> None:
+    checked(conn, [
+        (Redis.set("{same}key", "value"), Redis.Ok()),
+        (Redis.get("{same}key"), Just(b"value")),
+        (Redis.exists("{same}key"), True),
+        (Redis.exists("{same}other"), False),
+        (Redis.expire("{same}key", 1), True),
+        (Redis.pexpire("{same}key", 1000), True),
+        (Redis.ttl("{same}key"), (. in (0, 1))),
+        (Redis.pttl("{same}key"), left => 500 < left <= 1000),
+        (Redis.persist("{same}key"), True),
+    ])
+    dumped = run(conn, Redis.dump("{same}key")).x
+    checked(conn, [
+        (Redis.restore("{same}key'", 0, dumped), Redis.Ok()),
+        (Redis.rename("{same}key", "{same}key'"), Redis.Ok()),
+        (Redis.renamenx("{same}key'", "{same}key"), True),
+        (Redis.del_(["{same}key"]), 1),
+    ])
+
+
+@needs_server
+def test_expire_at(conn: Redis.Connection) -> None:
+    expiry = int(time.time()) + 2
+    checked(conn, [
+        (Redis.set("key", "value"), Redis.Ok()),
+        (Redis.expireat("key", expiry), True),
+        (Redis.pexpireat("key", expiry * 1000), True),
+    ])
+
+
+@needs_server
+def test_sort(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.lpush("ids", ["1", "2", "3"]), 3),
+    (Redis.sort("ids", Redis.defaultSortOpts), [b"1", b"2", b"3"]),
+    (Redis.sortStore("ids", "anotherKey", Redis.defaultSortOpts), 3),
+    (Redis.mset([
+        ("weight_1", "1"), ("weight_2", "2"), ("weight_3", "3"),
+        ("object_1", "foo"), ("object_2", "bar"), ("object_3", "baz"),
+    ]), Redis.Ok()),
+    (Redis.sort("ids", Redis.defaultSortOpts._replace(
+        sortOrder=Redis.Desc(), sortAlpha=True, sortLimit=(1, 2),
+        sortBy=Just("weight_*"), sortGet=["#", "object_*"],
+    )), [b"2", b"bar", b"1", b"foo"]),
+])
+
+
+@needs_server
+def test_get_type(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.getType("key"), Redis.NoType()),
+    *flatten(
+        [(create, okay), (Redis.getType("key"), kind), (Redis.del_(["key"]), 1)]
+        for create, kind in [
+            (Redis.set("key", "value"), Redis.String()),
+            (Redis.hset("key", [("field", "value")]), Redis.Hash()),
+            (Redis.lpush("key", ["value"]), Redis.List()),
+            (Redis.sadd("key", ["member"]), Redis.Set()),
+            (Redis.zadd("key", [(42, "member"), (12.3, "value")]), Redis.ZSet()),
+            (Redis.xadd("key", "*", [("field", "value")]), Redis.Stream()),
+        ]
+    ),
+])
+
+
+@needs_server
+def test_string_commands(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.set("mykey", "Hello"), Redis.Ok()),
+    (Redis.getdel("mykey"), Just(b"Hello")),
+    (Redis.get("mykey"), nothing),
+    (Redis.set("mykey", "Hello"), Redis.Ok()),
+    (
+        Redis.getexOpts("mykey", Redis.defaultGetExOpts._replace(getExSeconds=Just(10))),
+        Just(b"Hello")
+    ),
+    (Redis.ttl("mykey"), left => 0 <= left <= 10),
+])
+
+
+@needs_server
+def test_random_fields(conn: Redis.Connection) -> None:
+    coin = [(b"heads", b"obverse"), (b"tails", b"reverse"), (b"edge", b"null")]
+    sides = [side for side, _ in coin]
+    checked(conn, [
+        (Redis.hset("coin", coin), 3),
+        (Redis.hrandfield("coin"), field => field.x in sides),
+        (
+            Redis.hrandfieldCount("coin", 2),
+            fields => len(set(fields)) == len(fields) == 2 and set(fields) <= set(sides)
+        ),
+        (
+            Redis.hrandfieldCountWithValues("coin", 2),
+            fields => len(fields) == 2 and set(fields) <= set(coin)
+        ),
+    ])
+
+
+@needs_server
+def test_sets(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.sadd("set", ["member"]), 1),
+    (Redis.sismember("set", "member"), True),
+    (Redis.scard("set"), 1),
+    (Redis.smembers("set"), [b"member"]),
+    (Redis.srandmember("set"), Just(b"member")),
+    (Redis.spop("set"), Just(b"member")),
+    (Redis.srem("set", ["member"]), 0),
+    (Redis.smove("{same}set", "{same}set'", "member"), False),
+    (Redis.sadd("set", ["member1", "member2"]), 2),
+    (Redis.spopN("set", 2), popped => sorted(popped) == [b"member1", b"member2"]),
+    (Redis.sadd("set", ["member1", "member2"]), 2),
+    (Redis.srandmemberN("set", 2), found => sorted(found) == [b"member1", b"member2"]),
+])
+
+
+@needs_server
+def test_random_members(conn: Redis.Connection) -> None:
+    scores = [(b"one", 1), (b"two", 2), (b"three", 3)]
+    names = {name for name, _ in scores}
+    checked(conn, [
+        (Redis.zadd("zset", [(score, name) for name, score in scores]), 3),
+        (Redis.zrandmember("zset"), member => member.x in names),
+        (
+            Redis.zrandmemberN("zset", 2),
+            found => len(found) == 2 and set(found) <= names,
+        ),
+        (
+            Redis.zrandmemberWithscores("zset", 2),
+            found => len(found) == 2 and set(found) <= set(scores)
+        ),
+    ])
+
+
+@needs_server
+def test_sorted_set_commands(conn: Redis.Connection) -> None:
+    both = ["{same}zset1", "{same}zset2"]
+    checked(conn, [
+        (Redis.zadd("{same}zset1", [(1, "one"), (2, "two"), (3, "three")]), 3),
+        (Redis.zadd("{same}zset2", [(1, "one"), (2, "two")]), 2),
+        (Redis.zdiff(both), [b"three"]),
+        (Redis.zdiffWithscores(both), [(b"three", 3)]),
+        (Redis.zdiffstore("{same}out", both), 1),
+        (Redis.zrangeWithscores("{same}out", 0, -1), [(b"three", 3)]),
+        (Redis.zinter(both), [b"one", b"two"]),
+        (Redis.zinterWithscores(both), [(b"one", 2), (b"two", 4)]),
+        (Redis.zinterWithscoresOpts(both, Redis.defaultZAggregateOpts._replace(
+            zAggregateWeights=[2, 3], zAggregateAggregate=Redis.Max()
+        )), [(b"one", 3), (b"two", 6)]),
+        (Redis.zunion(both), [b"one", b"three", b"two"]),
+        (Redis.zunionWithscores(both), [(b"one", 2), (b"three", 3), (b"two", 4)]),
+        (Redis.zmscore("{same}zset1", ["one", "notamember"]), [Just(1), nothing]),
+        (Redis.zrangestore("{same}newzset", "{same}zset1", 2, -1), 1),
+        (Redis.zrange("{same}newzset", 0, -1), [b"three"]),
+    ])
+
+
+@needs_server
+def test_transaction(conn: Redis.Connection) -> None:
+    checked(conn, [
+        (Redis.watch(["{same}k1", "{same}k2"]), Redis.Ok()),
+        (Redis.unwatch, Redis.Ok()),
+        (Redis.set("{same}foo", "foo"), Redis.Ok()),
+        (Redis.set("{same}bar", "bar"), Redis.Ok()),
+    ])
+
+    @do
+    async def both() -> Redis.RedisTx[T.Any]:
+        foo = await Redis.get("{same}foo")
+        bar = await Redis.get("{same}bar")
+        return pure(liftA2((,), foo, bar))
+
+    assert run(conn, Redis.multiExec(both())) == Redis.TxSuccess(
+        (Just(b"foo"), Just(b"bar"))
+    )
+
+    @do
+    async def meddled() -> Redis.Redis[T.Any]:
+        await Redis.watch(["{same}foo"])
+        # (another connection changes what's watched)
+        await liftIO(IO(() => run(conn, Redis.set("{same}foo", "changed"))))
+        return Redis.multiExec(both())
+
+    assert run(conn, meddled()) == Redis.TxAborted()
+
+    @do
+    async def mistaken() -> Redis.RedisTx[T.Any]:
+        return Redis.lpush("{same}foo", ["x"])
+
+    assert run(conn, Redis.multiExec(mistaken())) |> isinstance$(?, Redis.TxError)
+
+
+@needs_server
+def test_set_options(conn: Redis.Connection) -> None:
+    options = [
+        dict(setUnixSeconds=Just(int(time.time()) + 2000)),
+        dict(setMilliseconds=Just(20000)),
+        dict(setKeepTTL=True),
+    ]
+    checked(conn, [
+        (Redis.set("hello", "hi"), Redis.Ok()),
+        *(
+            (
+                Redis.setOpts("hello", "hi", Redis.defaultSetOpts._replace(**option)),
+                Redis.Ok(),
+            )
+            for option in options
+        ),
+        (Redis.ttl("hello"), left => 0 < left <= 20),
+        (Redis.setGet("hello", "henlo"), b"hi"),
+        (
+            Redis.setGetOpts(
+                "hello",
+                "henlo2",
+                Redis.defaultSetOpts._replace(setCondition=Just(Redis.Nx())),
+            ), b"henlo"
+        ),
+        (Redis.get("hello"), Just(b"henlo")),
+    ])
+
+
+@needs_server
+def test_functions(conn: Redis.Connection) -> None:
+    library = """#!lua name=mylib
+    redis.register_function('myfunc', function(keys, args) return args[1] end)
+    redis.register_function{
+        function_name='myro', flags={ 'no-writes' },
+        callback=function(keys, args) return redis.call('GET', keys[1]) end
+    }"""
+    several = reply => reply `isinstance` Redis.MultiBulk
+    checked(conn, [
+        (Redis.functionFlushOpts(Redis.FlushOptsSync()), Redis.Ok()),
+        (Redis.functionLoad(library), b"mylib"),
+        (Redis.fcall(bytes, "myfunc", [], ["hello"]), b"hello"),
+        (Redis.set("mykey", "value"), Redis.Ok()),
+        (Redis.fcallReadonly(bytes, "myro", ["mykey"], []), b"value"),
+        (Redis.functionList, several),
+        (Redis.functionListOpts(Redis.defaultFunctionListOpts._replace(
+            functionListLibraryName=Just("mylib"), functionListWithCode=True
+        )), several),
+        (Redis.functionStats, several),
+    ])
+    dumped = run(conn, Redis.functionDump).x
+    checked(conn, [
+        (Redis.functionDelete("mylib"), Redis.Ok()),
+        (Redis.functionRestore(dumped), Redis.Ok()),
+        (Redis.fcall(str, "myfunc", [], ["hello"]), "hello"),
+        (Redis.functionFlushOpts(Redis.FlushOptsSync()), Redis.Ok()),
+    ])
+    # (there's nothing to kill)
+    assert not run(conn, Redis.functionKill)
+
+
+@needs_server
+def test_command_list(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.commandList, (b"get" in .)),
+    (
+        Redis.commandListOpts(Just(Redis.CommandListFilterByPattern("x*"))),
+        names => b"xadd" in names and b"get" not in names
+    ),
+    (
+        Redis.commandListOpts(Just(Redis.CommandListFilterByAclCat("connection"))),
+        (b"ping" in .),
+    ),
+    (Redis.command, infos => any(info.name == b"get" for info in infos)),
+])
+
+
+@needs_server
+def test_scans(conn: Redis.Connection) -> None:
+    matching = (pattern) => Redis.defaultScanOpts._replace(scanMatch=Just(pattern))
+    checked(conn, [
+        (Redis.set("key", "value"), Redis.Ok()),
+        (Redis.scan(Redis.cursor0), (Redis.cursor0, [b"key"])),
+        (
+            Redis.scanOpts(Redis.cursor0, matching("k*"), nothing),
+            (Redis.cursor0, [b"key"]),
+        ),
+        (Redis.scanOpts(Redis.cursor0, matching("not*"), nothing), (Redis.cursor0, [])),
+    ])
+
+
+@needs_server
+def test_zrangelex(conn: Redis.Connection) -> None:
+    lex = Redis.zrangebylex$("zrangebylex")
+    checked(conn, [
+        (
+            Redis.zadd(
+                "zrangebylex", [(10, "aaa"), (10, "abb"), (10, "ccc"), (10, "ddd")]
+            ),
+            4,
+        ),
+        (lex(Redis.Incl("aaa"), Redis.Incl("bbb")), [b"aaa", b"abb"]),
+        (lex(Redis.Excl("aaa"), Redis.Excl("ddd")), [b"abb", b"ccc"]),
+        (lex(Redis.Minr(), Redis.Maxr()), [b"aaa", b"abb", b"ccc", b"ddd"]),
+        (
+            Redis.zrangebylexLimit("zrangebylex", Redis.Minr(), Redis.Maxr(), 2, 1),
+            [b"ccc"],
+        ),
+    ])
+
+
+def added(stream: str, ids: int$[]) -> Pairs =
+    """Entries, whose field and value are called after their position."""
+    [
+        (
+            Redis.xadd(stream, str(entry), [(f"key{i}", f"value{i}")]),
+            f"{entry}-0".encode(),
+        )
+        for i, entry in enumerate(ids, 1)
+    ]
+
+
+def record(entry: int, *pairs: (bytes; bytes)) -> Redis.StreamsRecord =
+    Redis.StreamsRecord(f"{entry}-0".encode(), list(pairs))
+
+
+@needs_server
+def test_xadd_read(conn: Redis.Connection) -> None:
+    trimmed = (approx) => Redis.defaultXAddOpts._replace(
+        xAddTrimOpts=Just(Redis.trimOpts(Redis.TrimMaxlen(1), approx))
+    )
+    checked(conn, [
+        (
+            Redis.xadd("{same}stream", "123", [("key", "value"), ("key2", "value2")]),
+            b"123-0"
+        ),
+        (Redis.xadd("{same}other", "456", [("key1", "value1")]), b"456-0"),
+        (
+            Redis.xaddOpts("{same}third", "*", [("k", "v")], trimmed(Redis.TrimExact())),
+            okay,
+        ),
+        (
+            Redis.xaddOpts(
+                "{same}third", "*", [("k", "v")], trimmed(Redis.TrimApprox(nothing))
+            ),
+            okay
+        ),
+        (Redis.xread([("{same}stream", "0"), ("{same}other", "0")]), Just([
+            Redis.XReadResponse(
+                b"{same}stream", [record(123, (b"key", b"value"), (b"key2", b"value2"))]
+            ),
+            Redis.XReadResponse(b"{same}other", [record(456, (b"key1", b"value1"))]),
+        ])),
+        (Redis.xread([("{same}stream", "123")]), nothing),
+        (Redis.xlen("{same}stream"), 1),
+    ])
+
+
+@needs_server
+def test_xgroups(conn: Redis.Connection) -> None:
+    first = record(121, (b"key1", b"value1"))
+    second = record(122, (b"key2", b"value2"))
+    checked(conn, [
+        *added("stream", [121, 122]),
+        (Redis.xgroupCreate("stream", "group", "0"), Redis.Ok()),
+        (Redis.xgroupCreateOpts("new", "group", "0", Redis.defaultXGroupCreateOpts._replace(
+            xGroupCreateMkStream=True, xGroupCreateEntriesRead=Just("1234")
+        )), Redis.Ok()),
+        (
+            Redis.xreadGroupOpts("group", "one", [("stream", ">")], (
+                Redis.defaultXReadGroupOpts._replace(xReadGroupCount=Just(1))
+            )), Just([Redis.XReadResponse(b"stream", [first])])
+        ),
+        (
+            Redis.xreadGroup("group", "two", [("stream", ">")]),
+            Just([Redis.XReadResponse(b"stream", [second])])
+        ),
+        (Redis.xreadGroup("group", "two", [("stream", ">")]), nothing),
+        (
+            Redis.xpendingSummary("stream", "group"),
+            Redis.XPendingSummaryResponse(
+                2, b"121-0", b"122-0", [(b"one", 1), (b"two", 1)]
+            )
+        ),
+        (
+            Redis.xpendingDetail(
+                "stream", "group", "121", "121", 10, Redis.defaultXPendingDetailOpts
+            ),
+            found => [(x.messageId, x.consumer) for x in found] == [(b"121-0", b"one")]
+        ),
+        (
+            Redis.xclaim("stream", "group", "two", 0, Redis.defaultXClaimOpts, ["121"]),
+            [first],
+        ),
+        (
+            Redis.xclaimJustIds(
+                "stream", "group", "two", 0, Redis.defaultXClaimOpts, ["121"]
+            ),
+            [b"121-0"]
+        ),
+        (
+            Redis.xautoclaim("stream", "group", "three", 0, "0"),
+            Redis.XAutoclaimResult(b"0-0", [first, second], [])
+        ),
+        (
+            Redis.xautoclaimJustIds("stream", "group", "three", 0, "0"),
+            Redis.XAutoclaimResult(b"0-0", [b"121-0", b"122-0"], [])
+        ),
+        (Redis.xack("stream", "group", ["121", "122"]), 2),
+        (Redis.xgroupDelConsumer("stream", "group", "three"), 0),
+        (Redis.xgroupDestroy("stream", "group"), True),
+    ])
+
+
+@needs_server
+def test_xinfo(conn: Redis.Connection) -> None:
+    checked(conn, [
+        *added("stream", [121, 122]),
+        (Redis.xgroupCreate("stream", "group", "0"), Redis.Ok()),
+        (Redis.xreadGroup("group", "one", [("stream", ">")]), okay),
+        (
+            Redis.xinfoConsumers("stream", "group"),
+            found => [
+                (x.xinfoConsumerName, x.xinfoConsumerNumPendingMessages) for x in found
+            ] == [(b"one", 2)]
+        ),
+        (
+            Redis.xinfoGroups("stream"),
+            found => [
+                (
+                    x.xinfoGroupsGroupName,
+                    x.xinfoGroupsNumConsumers,
+                    x.xinfoGroupsNumPendingMessages,
+                )
+                for x in found
+            ] == [(b"group", 1, 2)]
+        ),
+        (
+            Redis.xinfoStream("stream"),
+            info => (
+                info.xinfoStreamLength == 2 and info.xinfoStreamNumGroups == 1
+                and info.xinfoStreamFirstEntry == record(121, (b"key1", b"value1"))
+            )
+        ),
+    ])
+
+
+@needs_server
+def test_xrange(conn: Redis.Connection) -> None:
+    second = record(122, (b"key2", b"value2"))
+    third = record(123, (b"key3", b"value3"))
+    checked(conn, [
+        *added("stream", [121, 122, 123, 124]),
+        (Redis.xrange("stream", "122", "123", nothing), [second, third]),
+        (Redis.xrange("stream", "122", "123", Just(1)), [second]),
+        (Redis.xrevRange("stream", "123", "122", nothing), [third, second]),
+    ])
+
+
+@needs_server
+def test_xdel_trim(conn: Redis.Connection) -> None = checked(conn, [
+    *added("stream", [121, 122, 123, 124, 125]),
+    (Redis.xdel("stream", ["122"]), 1),
+    (Redis.xlen("stream"), 4),
+    (Redis.xtrim("stream", Redis.trimOpts(Redis.TrimMaxlen(2), Redis.TrimExact())), 2),
+    (
+        Redis.xtrim("stream", Redis.trimOpts(Redis.TrimMinId("125"), Redis.TrimExact())),
+        1,
+    ),
+])
+
+
+@needs_server
+def test_server(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.time, now => abs(now[0] - time.time()) < 5),
+    (Redis.slaveof("no", "one"), Redis.Ok()),
+    (Redis.dbsize, 0),
+    (Redis.save, Redis.Ok()),
+    (Redis.lastsave, okay),
+    (Redis.info, (b"redis_version" in .)),
+    (Redis.set("key", "value"), Redis.Ok()),
+    (Redis.debugObject("key"), (b"encoding:embstr" in .)),
+    (Redis.clientId, okay),
+    (Redis.clientUnpause, Redis.Ok()),
+])
+
+
+@needs_server
+def test_hashes(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.hset("key", [("field", "another")]), 1),
+    (Redis.hset("key", [("field", "another")]), 0),
+    (Redis.hset("key", [("field", "value")]), 0),
+    (Redis.hsetnx("key", "field", "value"), False),
+    (Redis.hexists("key", "field"), True),
+    (Redis.hlen("key"), 1),
+    (Redis.hget("key", "field"), Just(b"value")),
+    (Redis.hmget("key", ["field", "-"]), [Just(b"value"), nothing]),
+    (Redis.hgetall("key"), [(b"field", b"value")]),
+    (Redis.hkeys("key"), [b"field"]),
+    (Redis.hvals("key"), [b"value"]),
+    (Redis.hdel("key", ["field"]), 1),
+    (Redis.hmset("key", [("field", "40")]), Redis.Ok()),
+    (Redis.hincrby("key", "field", 2), 42),
+    (Redis.hincrbyfloat("key", "field", 2), 44),
+])
+
+
+@needs_server
+def test_hyper_log_log(conn: Redis.Connection) -> None = checked(conn, [
+    (Redis.pfadd("{same}hll1", ["a"]), 1),
+    (Redis.pfcount(["{same}hll1"]), 1),
+    (Redis.pfadd("{same}hll1", ["a"]), 0),
+    (Redis.pfadd("{same}hll2", ["b"]), 1),
+    (Redis.pfcount(["{same}hll1", "{same}hll2"]), 2),
+    (Redis.pfmerge("{same}hll3", ["{same}hll1", "{same}hll2"]), b"OK"),
+    (Redis.pfcount(["{same}hll3"]), 2),
+])
+
+
+# Connections:
+
+
+@needs_server
+def test_authentication(server: T.Any, conn: Redis.Connection) -> None:
+    connected = (**options) => unIO(Redis.withCheckedConnect(
+        server.info._replace(**options), opened => Redis.runRedis(opened, ping)
+    ))
+    checked(conn, [(Redis.configSet("requirepass", "pass"), Redis.Ok())])
+    assert connected(connectAuth=Just("pass")) == Right(Redis.Pong())
+    denied = connected()
+    checked(conn, [
+        (Redis.auth("pass"), Redis.Ok()),
+        (Redis.configSet("requirepass", ""), Redis.Ok()),
+    ])
+    assert "NOAUTH" in repr(denied)
+    # (now, there's no password)
+    unexpected = raised(() => connected(connectAuth=Just("pass")))
+    assert unexpected `isinstance` Redis.ConnectAuthError
+    assert b"without any password configured" in unexpected.args[0].message
+    allowed = ["ACL", "SETUSER", "test", "on", ">pass", "~*", "&*", "+@all"]
+    checked(conn, [(Redis.sendRequest(Redis.Status, allowed), Redis.Ok())])
+    test = dict(connectAuth=Just("pass"), connectUsername=Just("test"))
+    assert connected(**test) == Right(Redis.Pong())
+    wrong = raised(
+        () => connected(connectAuth=Just("pass"), connectUsername=Just("other"))
+    )
+    assert wrong `isinstance` Redis.ConnectAuthError
+
+
+@needs_server
+def test_databases(server: T.Any, conn: Redis.Connection) -> None:
+    checked(conn, [(Redis.set("connect", "value"), Redis.Ok())])
+    connected = database => unIO(Redis.withCheckedConnect(
+        server.info._replace(connectDatabase=database),
+        opened => Redis.runRedis(opened, Redis.get("connect")),
+    ))
+    assert connected(0) == Right(Just(b"value"))
+    assert connected(1) == Right(nothing)
+    assert raised(() => connected(100)) `isinstance` Redis.ConnectSelectError
+
+
+@needs_server
+def test_quit(server: T.Any) -> None:
+    conn = unIO(Redis.connect(server.info._replace(connectMaxConnections=1)))
+    checked(conn, [(Redis.quit, Redis.Ok())])
+    # (its connection is gone, which is noticed by whoever uses it next, once)
+    assert raised(() => run(conn, ping)) `isinstance` Redis.ConnectionLostException
+    checked(conn, [(ping, Redis.Pong())])
+
+
+def test_no_server() -> None:
+    info = Redis.defaultConnectInfo._replace(
+        connectAddr=Redis.ConnectAddrHostPort("127.0.0.1", free_port())
+    )
+    assert raised(() => unIO(Redis.checkedConnect(info))) `isinstance` OSError
+
+
+@needs_server
+def test_shared_between_threads(conn: Redis.Connection) -> None:
+    def added(n: int) -> T.Any = run(conn, mapM(_ => Redis.incr("count"), range(100)))
+    with thread_map.multiple_sequential_calls(max_workers=8):
+        replies = list(thread_map(added, range(16)))
+    assert sorted(reply.x for reply in flatten(replies)) == list(range(1, 1601))
+
+
+def test_urls() -> None:
+    parsed = url => Redis.parseConnectInfo(url) |> fmap$(info => (
+        info.connectAddr, info.connectUsername, info.connectAuth, info.connectDatabase
+    ))
+    assert parsed("redis://username:password@host:42/2") == Right(
+        (Redis.ConnectAddrHostPort("host", 42), Just("username"), Just("password"), 2)
+    )
+    assert parsed("redis://:password@host") == Right(
+        (Redis.ConnectAddrHostPort("host", 6379), nothing, Just("password"), 0)
+    )
+    assert parsed("redis://") == Right(
+        (Redis.ConnectAddrHostPort("localhost", 6379), nothing, nothing, 0)
+    )
+    assert (
+        either(
+            const(nothing), .connectTLSParams, Redis.parseConnectInfo("rediss://host")
+        )
+        != nothing
+    )
+    assert parsed("redis-socket:///path/to.sock?database=2") == Right(
+        (Redis.ConnectAddrUnixSocket("/path/to.sock"), nothing, nothing, 2)
+    )
+    assert parsed("http://host") == Left("Wrong scheme http:")
+    assert parsed("redis://host/two") `isinstance` Left
+
+
+@needs_server
+def test_hooks(server: T.Any) -> None:
+    seen: T.List[str] = []
+    noted = name => (hooked => x => IO(() => seen.append(name)) `seqM` hooked(x))
+    hooks = Redis.Hooks(
+        sendRequestHook=noted("request"),
+        sendPubSubHook=noted("pubsub"),
+        callbackHook=noted("callback"),
+        sendHook=noted("send"),
+        receiveHook=received => IO(() => seen.append("receive")) `seqM` received,
+    )
+    conn = unIO(Redis.connect(server.info._replace(connectHooks=hooks)))
+    counts = () => dict(collectby(ident, seen, reduce_func=(+), value_func=const(1)))
+    checked(conn, [(Redis.flushdb, Redis.Ok()), (Redis.set("key", "value"), Redis.Ok())])
+    assert counts() == dict(request=2, send=2, receive=2)
+
+    with meanwhile(() => publish_soon(conn, "hooks", "hi")):
+        unIO(Redis.runRedis(conn, Redis.pubSub(
+            Redis.subscribe(["hooks"]), _ => pure(Redis.unsubscribe(["hooks"]))
+        )))
+    assert counts()["pubsub"] == 2 and counts()["callback"] == 1
+
+
+# Publishing and subscribing:
+
+
+class meanwhile:
+    """Do something in another thread, while a with block runs."""
+
+    def __init__(self, func: () -> T.Any) -> None:
+        self.thread = threading.Thread(target=func)  # NOQA (which thread it is)
+
+    def __enter__(self) -> None:
+        self.thread.start()
+
+    def __exit__(self, *_: T.Any) -> None:
+        self.thread.join(10)
+
+
+def publish_soon(conn: Redis.Connection, channel: str, message: str) -> None:
+    """Publish something, as soon as someone listens to its channel."""
+    while run(conn, Redis.publish(channel, message)) == Right(0):
+        time.sleep(0.01)
+
+
+@needs_server
+def test_pub_sub(conn: Redis.Connection) -> None:
+    received: T.List[Redis.Message] = []
+
+    @do
+    async def callback(message: Redis.Message) -> IO[Redis.PubSub]:
+        await IO(() => received.append(message))
+        changes = match message:
+            case Redis.ChannelMessage(==b"chan1", _) = (
+                Redis.unsubscribe(["chan1"]) `mappend` Redis.subscribe(["chan2"])
+            )
+            case Redis.ChannelMessage(_, _) = Redis.unsubscribe(["chan2"])
+            case Redis.PMessage(_, _, _) = Redis.punsubscribe([])
+        return pure(changes)
+
+    def publish() -> None:
+        for_each = Redis.publish ..> run$(conn)
+        publish_soon(conn, "chan1", "hello")
+        publish_soon(conn, "chan2", "there")
+        for_each("pattern:x", "world")
+
+    with meanwhile(publish):
+        run(conn, Redis.pubSub(
+            Redis.subscribe(["chan1"]) `mappend` Redis.psubscribe(["pattern:*"]),
+            callback,
+        ))
+    assert received == [
+        Redis.ChannelMessage(b"chan1", b"hello"),
+        Redis.ChannelMessage(b"chan2", b"there"),
+        Redis.PMessage(b"pattern:*", b"pattern:x", b"world"),
+    ]
+    # (this doesn't wait for anything)
+    assert run(conn, Redis.pubSub(mempty, callback)) == ()
+
+
+class Listening:
+    """A controller whose callbacks are called for as long as a with block runs."""
+
+    def __init__(
+        self,
+        conn: Redis.Connection,
+        channels: Pairs = (),
+        patterns: Pairs = (),
+    ) -> None:
+        self.conn = conn  # NOQA (which connection it is)
+        self.ctrl = unIO(Redis.newPubSubController(channels, patterns))  # NOQA (which it is)
+        self.loaded = threading.Event()  # NOQA (which it is)
+        self.thread = unIO(async_(  # NOQA (which it is)
+            Redis.pubSubForever(conn, self.ctrl, IO(self.loaded.set))
+        ))
+
+    def __enter__(self) -> T.Any:
+        assert self.loaded.wait(10)
+        return self
+
+    def __exit__(self, *_: T.Any) -> None:
+        unIO(cancel(self.thread))
+
+    def says(self, channel: str, message: str) -> None:
+        run(self.conn, Redis.publish(channel, message))
+
+    def channels(self) -> set[bytes] =
+        \set(run(self.conn, Redis.sendRequest(type bytes[], ["PUBSUB", "CHANNELS"])).x)
+
+
+def into(messages: queue.Queue[T.Any], label: str) -> T.Any =
+    """A callback that notes what it's called with."""
+    (*args) => IO(() => messages.put((label, *args)))
+
+
+def next_messages(messages: queue.Queue[T.Any], n: int) -> set[T.Any] =
+    \set(messages.get(timeout=10) for _ in range(n))
+
+
+@needs_server
+def test_controller(conn: Redis.Connection) -> None:
+    messages: queue.Queue[T.Any] = queue.Queue()
+    first = label => into(messages, label)
+    with Listening(
+        conn,
+        [("foo1", first("Foo1")), ("foo2", first("Foo2"))],
+        [("bar1:*", first("Bar1")), ("bar2:*", first("Bar2"))],
+    ) as listening:
+        ctrl = listening.ctrl
+        assert listening.channels() == {b"foo1", b"foo2"}
+        listening.says("foo1", "Hello")
+        assert next_messages(messages, 1) == {("Foo1", b"Hello")}
+        listening.says("bar2:zzz", "World")
+        assert next_messages(messages, 1) == {("Bar2", b"bar2:zzz", b"World")}
+
+        # subscribe to some of them again
+        unIO(Redis.addChannelsAndWait(
+            ctrl, [("foo1", first("NewFoo1"))], [("bar1:*", first("NewBar1"))]
+        ))
+        assert listening.channels() == {b"foo1", b"foo2"}
+        listening.says("foo1", "abcdef")
+        assert next_messages(messages, 2) == {
+            ("Foo1", b"abcdef"), ("NewFoo1", b"abcdef")
+        }
+
+        # and unsubscribe
+        unIO(
+            Redis.removeChannelsAndWait(ctrl, ["foo1", "unused"], ["bar1:*", "unused:*"])
+        )
+        assert listening.channels() == {b"foo2"}
+        listening.says("bar1:x", "nobody")
+        listening.says("foo2", "12345")
+        listening.says("bar2:aaa", "0987")
+        assert next_messages(messages, 2) == {
+            ("Foo2", b"12345"), ("Bar2", b"bar2:aaa", b"0987")
+        }
+        assert unIO(Redis.currentChannels(ctrl)) == [b"foo2"]
+        assert unIO(Redis.currentPChannels(ctrl)) == [b"bar2:*"]
+
+
+@needs_server
+def test_unregister(conn: Redis.Connection) -> None:
+    messages: queue.Queue[T.Any] = queue.Queue()
+    with Listening(conn) as listening:
+        add = unIO <.. Redis.addChannelsAndWait$(listening.ctrl)
+        label = into$(messages)
+        add([("abc", label("Abc")), ("xyz", label("Xyz"))], [("def:*", label("Def"))])
+        unregister = add(
+            [("abc", label("Abc2")), ("123", label("123"))],
+            [("def:*", label("Def2")), ("890:*", label("890"))],
+        )
+        assert listening.channels() == {b"abc", b"xyz", b"123"}
+        listening.says("abc", "World")
+        assert next_messages(messages, 2) == {("Abc", b"World"), ("Abc2", b"World")}
+        listening.says("def:b", "World3")
+        assert next_messages(messages, 2) == {
+            ("Def", b"def:b", b"World3"), ("Def2", b"def:b", b"World3")
+        }
+        unIO(unregister)
+        deadline = time.monotonic() + 10
+        while listening.channels() != {b"abc", b"xyz"} and time.monotonic() < deadline:
+            time.sleep(0.01)
+        listening.says("abc", "World5")
+        listening.says("def:c", "World6")
+        assert next_messages(messages, 2) == {
+            ("Abc", b"World5"), ("Def", b"def:c", b"World6")
+        }
+        assert messages.empty()
+
+
+@needs_server
+def test_error_in_callback(conn: Redis.Connection) -> None:
+    fails = ValueError ..> throwIO
+    with Listening(conn, [("foo", fails)]) as listening:
+        listening.says("foo", "Hello")
+        result = unIO(waitCatch(listening.thread))
+    assert result `isinstance` Left
+    assert repr(result.x) == repr(ValueError(b"Hello"))
+
+
+def test_pending_channels() -> None:
+    ctrl = unIO(Redis.newPubSubController([], []))
+    ignore = (*_) => pure(())
+    unIO(Redis.addChannels(ctrl, [("chan", ignore)], [("pattern:*", ignore)]))
+    assert unIO(Redis.pendingChannels(ctrl)) == {b"chan"}
+    assert unIO(Redis.pendingPatternChannels(ctrl)) == {b"pattern:*"}
+    unIO(Redis.removeChannels(ctrl, ["chan"], ["pattern:*"]))
+    assert not unIO(Redis.pendingChannels(ctrl))
+    assert not unIO(Redis.pendingPatternChannels(ctrl))
+
+
+@needs_server
+def test_with_pub_sub(conn: Redis.Connection) -> None:
+    with meanwhile(() => publish_soon(conn, "foo9", "bar")):
+        received = unIO(Redis.withPubSub(conn, ["foo9"], ["foo1*"], atomically))
+    assert received == Redis.ChannelMessage(b"foo9", b"bar")
+    with meanwhile(() => publish_soon(conn, "foo100", "bar")):
+        received_too = unIO(Redis.withPubSub(conn, ["foo9"], ["foo1*"], atomically))
+    assert received_too == Redis.PMessage(b"foo1*", b"foo100", b"bar")
+    waited = Redis.withPubSub(
+        conn, ["foo9"], [], fetch => timeout(50000, atomically(fetch))
+    )
+    assert unIO(waited) == nothing
+
+
+# Clusters, and sentinels:
+
+
+def test_hash_slots() -> None:
+    # (from the cluster specification)
+    assert Redis.keyToSlot(b"123456789") == 0x31C3
+    assert Redis.keyToSlot(b"{user1000}.following") == Redis.keyToSlot(
+        b"{user1000}.followers"
+    )
+    assert Redis.keyToSlot(b"foo{{bar}}zap") == Redis.keyToSlot(b"{bar")
+    assert Redis.keyToSlot(b"foo{}{bar}") != Redis.keyToSlot(b"bar")
+
+
+def test_keys_for_request() -> None:
+    infos = newInfoMap([
+        CommandInfo(b"get", Required(2), [], 1, LastKeyPosition(1), 1),
+        CommandInfo(b"mset", MinimumRequired(3), [], 1, UnlimitedKeys(0), 2),
+        CommandInfo(b"blpop", MinimumRequired(3), [], 1, UnlimitedKeys(1), 1),
+        CommandInfo(b"ping", MinimumRequired(1), [], 0, LastKeyPosition(0), 0),
+    ])
+    keys = line => keysForRequest(infos, line.encode().split())
+    assert keys("GET a") == Just([b"a"])
+    assert keys("mset a 1 b 2") == Just([b"a", b"b"])
+    assert keys("BLPOP a b 5") == Just([b"a", b"b"])
+    assert keys("PING") == Just([])
+    assert keys("OBJECT encoding a") == Just([b"a"])
+    assert keys("EVAL script 2 a b c") == Just([b"a", b"b"])
+    assert keys("ZUNION 2 a b WEIGHTS 1 2") == Just([b"a", b"b"])
+    assert keys("XREAD COUNT 2 STREAMS a b 0 0") == Just([b"a", b"b"])
+    assert keys("XREADGROUP GROUP g c STREAMS a >") == Just([b"a"])
+    assert keys("UNHEARD of") == nothing
+
+
+@pytest.fixture(scope="module")
+def cluster(tmp_path_factory: T.Any) -> T.Any$[]:
+    """Three nodes that have a third of the slots each."""
+    if SERVER is None:
+        pytest.skip("there's no redis-server")
+    buses = [free_port() for _ in range(3)]
+    servers = [
+        Server(
+            tmp_path_factory.mktemp("node"), "--cluster-enabled", "yes",
+            "--cluster-port", str(bus),
+        ) for bus in buses
+    ]
+    with servers[0], servers[1], servers[2]:
+        says = (server, *args) => unIO(Redis.withConnect(
+            server.info,
+            conn => Redis.runRedis(
+                conn, Redis.sendRequest(Redis.Reply, ["CLUSTER", *args])
+            ),
+        ))
+        for_each = (func) => list(map(func, enumerate(servers)))
+        for_each((def ((i, server)) => says(
+            server, "ADDSLOTSRANGE", 5461 * i, 16383 if i == 2 else 5461 * (i + 1) - 1
+        )))
+        for_each((def ((i, server)) => says(server, "SET-CONFIG-EPOCH", i + 1)))
+        for_each((def ((i, server)) => says(
+            servers[0], "MEET", "127.0.0.1", server.port, buses[i]
+        )))
+        ready = () => all(
+            b"cluster_state:ok" in info and b"cluster_known_nodes:3" in info for info in (
+                says(server, "INFO").x.contents.x for server in servers
+            )
+        )
+        deadline = time.monotonic() + 30
+        while not ready() and time.monotonic() < deadline:
+            time.sleep(0.05)
+        yield servers
+
+
+@needs_server
+def test_cluster(cluster: T.Any) -> None:
+    conn = unIO(Redis.checkedConnectCluster(cluster[1].info))
+    names = [f"key{i}" for i in range(50)]
+    checked(conn, [
+        (Redis.flushall, Redis.Ok()),
+        *((Redis.set(name, name), Redis.Ok()) for name in names),
+    ])
+    # (which are sent to all of the nodes together)
+    assert run(conn, mapM(Redis.get, names)) == [
+        Right(Just(name.encode())) for name in names
+    ]
+    assert all(
+        unIO(
+            Redis.withConnect(server.info, one => Redis.runRedis(one, Redis.dbsize))
+        ).x > 0
+        for server in cluster
+    )
+    checked(conn, [
+        (Redis.mset([("{same}a", "1"), ("{same}b", "2")]), Redis.Ok()),
+        (Redis.mget(["{same}a", "{same}b"]), [Just(b"1"), Just(b"2")]),
+        (Redis.eval(int, "return redis.call('INCR', KEYS[1])", ["{same}a"], []), 2),
+    ])
+    assert (
+        raised(() => run(conn, Redis.mget(["a", "b"]))) `isinstance` CrossSlotException
+    )
+    assert raised(
+        () => run(conn, Redis.sendRequest(bytes, ["UNHEARD", "of"]))
+    ) `isinstance` UnsupportedClusterCommandException
+
+    @do
+    async def both() -> Redis.RedisTx[T.Any]:
+        first = await Redis.incr("{same}a")
+        second = await Redis.incr("{same}b")
+        return pure(liftA2((,), first, second))
+
+    assert run(conn, Redis.multiExec(both())) == Redis.TxSuccess((3, 3))
+    unIO(Redis.disconnect(conn))
+
+
+@needs_server
+def test_moved_slot(cluster: T.Any) -> None:
+    """A slot that's given to another node, while a connection remembers the old one."""
+    conn = unIO(Redis.connectCluster(cluster[0].info))
+    slot = Redis.keyToSlot(b"moving")
+    old, new = cluster[slot // 5461], cluster[(slot // 5461 + 1) % 3]
+    ask = (server, redis) => unIO(
+        Redis.withConnect(server.info, one => Redis.runRedis(one, redis))
+    )
+    id_of = server => ask(server, Redis.sendRequest(bytes, ["CLUSTER", "MYID"])).x
+    checked(conn, [(Redis.set("moving", "1"), Redis.Ok())])
+
+    # while it moves, new keys are already at the new node
+    assert ask(new, Redis.clusterSetSlotImporting(slot, id_of(old))) == Right(Redis.Ok())
+    assert ask(old, Redis.clusterSetSlotMigrating(slot, id_of(new))) == Right(Redis.Ok())
+    checked(conn, [
+        (Redis.get("moving"), Just(b"1")),
+        (Redis.set("{moving}new", "2"), Redis.Ok()),
+        (Redis.get("{moving}new"), Just(b"2")),
+    ])
+    assert (
+        ask(old, Redis.migrate("127.0.0.1", str(new.port), "moving", 0, 1000))
+        == Right(Redis.Ok())
+    )
+    checked(conn, [(Redis.get("moving"), Just(b"1"))])
+
+    # and then the slot is
+    each_told = [
+        ask(server, Redis.clusterSetSlotNode(slot, id_of(new))) for server in (new, old)
+    ]
+    assert each_told == [Right(Redis.Ok())] * 2
+    checked(conn, [
+        (Redis.get("moving"), Just(b"1")),
+        (Redis.incr("moving"), 2),
+        (Redis.mget(["moving", "{moving}new"]), [Just(b"2"), Just(b"2")]),
+    ])
+    unIO(Redis.disconnect(conn))
+
+
+@needs_server
+def test_not_a_cluster(server: T.Any) -> None:
+    assert (
+        raised(() => unIO(Redis.connectCluster(server.info)))
+        `isinstance` Redis.ClusterConnectError
+    )
+
+
+@needs_server
+def test_sentinel(tmp_path: T.Any) -> None:
+    """A sentinel that makes the replica the master when the old one is gone."""
+    with Server(tmp_path) as old, Server(
+        tmp_path,
+        "--replicaof",
+        "127.0.0.1",
+        str(old.port),
+        "--dbfilename",
+        "replica.rdb",
+    ) as new:
+        config = tmp_path / "sentinel.conf"
+        config.write_text(f"""
+            sentinel monitor main 127.0.0.1 {old.port} 1
+            sentinel down-after-milliseconds main 300
+            sentinel failover-timeout main 2000
+        """)
+        with Server(tmp_path, "--sentinel", config=str(config)) as sentinel:
+            address = ("127.0.0.1", sentinel.port)
+            nowhere = ("127.0.0.1", free_port())
+            conn = unIO(
+                Sentinel.connect(
+                    Sentinel.SentinelConnectInfo([nowhere, address], "main")
+                )
+            )
+            says = redis => unIO(Sentinel.runRedis(conn, redis))
+            assert says(Redis.set("key", "value")) == Right(Redis.Ok())
+            assert raised(() => unIO(Sentinel.connect(
+                Sentinel.SentinelConnectInfo([nowhere, address], "other")
+            ))) `isinstance` Sentinel.NoSentinels
+            known = () => unIO(Redis.withConnect(sentinel.info, one => Redis.runRedis(
+                one,
+                Redis.sendRequest(type Redis.Reply[], ["SENTINEL", "replicas", "main"]),
+            ))).x
+            deadline = time.monotonic() + 60
+            while not known() and time.monotonic() < deadline:
+                time.sleep(0.05)
+            old.process.kill()
+            set_again = () => raised(() => says(Redis.set("key", "again"))) is None and (
+                says(Redis.set("key", "again")) == Right(Redis.Ok())
+            )
+            while not set_again() and time.monotonic() < deadline:
+                time.sleep(0.1)
+            assert says(Redis.get("key")) == Right(Just(b"again"))
+            assert unIO(Redis.withConnect(
+                new.info, one => Redis.runRedis(one, Redis.get("key"))
+            )) == Right(Just(b"again"))
+
+
+# Commands that only newer servers have (or ones with modules), by what's sent to
+# them, and how their replies are read:
+
+
+data Pretended(replies: Redis.Reply[], sent: T.List[str]):
+    """A connection to a server that always says the same."""
+    @property
+    def hooks(self) -> Redis.Hooks = Redis.defaultHooks
+
+    def exchange(self, requests: bytes[][]) -> T.List[Redis.Reply]:
+        self.sent.extend(b" ".join(request).decode() for request in requests)
+        return list(self.replies)
+
+
+def told(redis: T.Any, reply: Redis.Reply = Redis.Error(b"")) -> (str; T.Any):
+    """What a command sends, and its result for a reply."""
+    server = Pretended([reply], [])
+    result = unIO(runRedisInternal(T.cast(T.Any, server), redis))
+    return (server.sent[0], result)
+
+
+def bulks(*args: T.Any) -> Redis.Reply = Redis.MultiBulk(Just([
+    Redis.Integer(arg) if arg `isinstance` int
+    else Redis.Bulk(Just(arg.encode())) if arg `isinstance` str
+    else arg for arg in args
+]))
+
+
+def test_search_commands() -> None:
+    fields = [
+        Redis.FTCreateTextField(
+            Redis.FTFieldName("title"),
+            Redis.defaultFTTextFieldOpts._replace(ftTextFieldWeight=Just(5.0)),
+        ),
+        Redis.FTCreateTagField(
+            Redis.FTFieldNameAs("$.tag", "tag"), Redis.defaultFTTagFieldOpts
+        ),
+    ]
+    create = Redis.ftCreateOpts("idx", fields, Redis.defaultFTCreateOpts._replace(
+        ftCreateOn=Just(Redis.FTOnHash()),
+        ftCreatePrefixes=["doc:"],
+        ftCreateStopwords=Just([]),
+    ))
+    assert told(create, Redis.SingleLine(b"OK")) == (
+        "FT.CREATE idx ON HASH PREFIX 1 doc: STOPWORDS 0 SCHEMA title TEXT WEIGHT 5.0 $.tag AS tag TAG",
+        Right(Redis.Ok()),
+    )
+    search = Redis.ftSearchOpts("idx", "hello", Redis.defaultFTSearchOpts._replace(
+        ftSearchReturnFields=[
+            Redis.FTReturnFieldNamed("title"), Redis.FTReturnFieldAs("$.a", "b")
+        ],
+        ftSearchLimit=Just((0, 10)),
+        ftSearchParams=[("x", "1"), ("y", "2")],
+    ))
+    assert told(search)[0] == (
+        "FT.SEARCH idx hello RETURN 4 title $.a AS b LIMIT 0 10 PARAMS 4 x 1 y 2"
+    )
+    aggregate = Redis.ftAggregateOpts("idx", "*", Redis.defaultFTAggregateOpts._replace(
+        ftAggregateSortBy=Just((
+            [
+                Redis.FTSortProperty("@a", Just(Redis.Desc())),
+                Redis.FTSortProperty("@b", nothing),
+            ],
+            Just(5),
+        )),
+    ))
+    assert told(aggregate)[0] == "FT.AGGREGATE idx * SORTBY 3 @a DESC @b MAX 5"
+
+
+def test_time_series_commands() -> None:
+    opts = Redis.defaultTsRangeOpts._replace(tsRangeFilterByValue=Just((1.0, 2.0)))
+    assert told(Redis.tsRangeOpts("key", "-", "+", opts))[0] == (
+        "TS.RANGE key - + FILTER_BY_VALUE 1.0 2.0"
+    )
+    assert (
+        encode(Redis.TsAggregators([Redis.TsAggMin(), Redis.TsAggMax()])) == b"min,max"
+    )
+
+
+def test_newer_commands() -> None:
+    assert told(Redis.zrevrankWithScore("key", "x"), bulks(3, "2.5")) == (
+        "ZREVRANK key x WITHSCORE", Right(Just((3, 2.5)))
+    )
+    assert told(Redis.clusterSetSlotStable(7))[0] == "CLUSTER SETSLOT 7 STABLE"
+    assert told(Redis.blpopFloat(["a", "b"], 0.5))[0] == "BLPOP a b 0.5"
+    stats = Redis.clusterSlotStatsSlotsRange(0, 1)
+    metrics = bulks(
+        "key-count", 2, "cpu-usec", 5, "network-bytes-in", 6, "network-bytes-out", 7
+    )
+    asked, found = told(stats, bulks(bulks(0, metrics)))
+    assert asked == "CLUSTER SLOT-STATS SLOTSRANGE 0 1"
+    assert "KeyCount=Just(x=2)" in repr(found) and found `isinstance` Right

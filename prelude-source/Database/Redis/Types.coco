@@ -1,0 +1,356 @@
+"""
+Database.Redis.Types: how values are written as the arguments of commands, and
+read from replies. What a reply is read as is a type: bytes, str, int, float,
+bool, Status, Reply (anything at all), Maybe[A], A[], (A; B), (A; B)[], or a data
+type of your own, whose fields are what's in a list. Such a type can have a static
+__decode__(reply, *args) method, where args are its type arguments; `record` makes
+one from the names of its fields.
+"""
+
+import typing as T
+from collections.abc import Sequence as _Sequence
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.instances import defines, method
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    either,
+    maybe,
+    nothing,
+)
+from prelude.Database.Redis.Protocol import (
+    Bulk, Integer, MultiBulk, Reply, SingleLine,
+)
+from prelude.typevars import TypeForm
+from prelude.util import field_types, type_parts
+
+#: Haskell's ByteString: a str is sent as UTF-8
+type ByteString = bytes | str
+
+
+# Arguments:
+
+
+case def encode:
+    """
+    encode :: RedisArg a => a -> ByteString
+    -- overridden by the __encode__ method
+    """
+    type(x: T.Any) -> bytes
+    case(x `isinstance` bytes) = x
+    case(x `isinstance` str) = x.encode()
+    case(x if x `defines` "__encode__") = method(x, "__encode__")()
+    case(x `isinstance` int) = b"%d" % x
+    case(x `isinstance` float) = {"inf": b"+inf"}.get(shown, shown.encode()) where:
+        shown = repr(float(x))
+    case(x `isinstance` (bytearray, memoryview)) = bytes(x)
+    case(x):
+        raise TypeError(f"no RedisArg instance for {type(x).__name__}")
+
+
+# Results:
+
+
+type _Decoder[A] = Reply -> Either[Reply, A]
+
+
+def decode[A](tp: TypeForm[A], reply: Reply) -> Either[Reply, A] =
+    """
+    decode :: RedisResult a => Reply -> Either Reply a
+    -- overridden by a static __decode__ method
+    """
+    decoder(tp)(reply)
+
+
+@memoize(1024)
+def _decoder(tp: T.Any) -> _Decoder[T.Any] =
+    _decoder_of(origin, args) where:
+        origin, args = type_parts(tp)
+
+
+def decoder[A](tp: TypeForm[A]) -> Reply -> Either[Reply, A] =
+    """decode, for a type; it's only worked out once for each."""
+    _decoder(tp)
+
+
+case def _decoder_of:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> _Decoder[T.Any]
+    case(
+        origin,
+        args if origin `defines` "__decode__"
+    ) = r => method(origin, "__decode__")(r, *args)
+    case(origin, _ if origin in (T.Any, object, Reply)) = Right
+    case(==bytes, _) = _bytes
+    case(==str, _) = _text
+    case(==bool, _) = _bool
+    case(==int, _) = _int
+    case(==float, _) = _float
+    case(origin, args if origin in (Maybe, Just)) =
+        inner = decoder(args[0])
+        r => Right(nothing) if r `isinstance` (Bulk, MultiBulk) and r[0] == nothing else (
+            inner(r) |> fmap$(Just)
+        )
+    case(==tuple, args if args[-1:] != (...,)) = _product$(
+        tuple(map(decoder, args))
+    )
+    case(origin, args if origin in (list, _Sequence, tuple)) = _list_of(args[0])
+    case(origin, args if origin `isinstance` type and origin `issubclass` tuple) =
+        _by_position$(origin, args)
+    case(origin, _):
+        raise TypeError(f"no RedisResult instance for {origin}")
+
+
+case def _contents:
+    type(r: Reply) -> bytes?
+    case(Bulk(Just(s))) = s
+    case(SingleLine(s)) = s
+    case(_) = None
+
+
+def _converted(convert: bytes -> T.Any, r: Reply) -> Either[Reply, T.Any]:
+    """A reply that's bytes, converted, unless it can't be."""
+    s = _contents(r)
+    try:
+        return Left(r) if s is None else Right(convert(s))
+    except ValueError:
+        return Left(r)
+
+
+_bytes: _Decoder[bytes] = _converted$(ident)
+_text: _Decoder[str] = _converted$(bytes.decode)
+_float: _Decoder[float] = _converted$(float)
+
+
+case def _int:
+    type(r: Reply) -> Either[Reply, int]
+    case(Integer(n)) = Right(n)
+    case(r) = _converted(int, r)
+
+
+case def _bool:
+    type(r: Reply) -> Either[Reply, bool]
+    case(Integer(n) if n in (0, 1)) = Right(n == 1)
+    # (which is what a script's false is)
+    case(Bulk(Nothing())) = Right(False)
+    case(r) = Left(r)
+
+
+def _all(results: Either[Reply, T.Any][]) -> Either[Reply, T.List[T.Any]] =
+    """All of the values, or the first reply that isn't one."""
+    next((r for r in results if r `isinstance` Left), None) ?? Right(
+        [r[0] for r in results]
+    )
+
+
+case def _product:
+    type(parts: T.Tuple[_Decoder[T.Any], ...], r: Reply) -> Either[Reply, T.Any]
+    case(parts, MultiBulk(Just(rs)) if len(rs) == len(parts)) =
+        _all([part(x) for part, x in zip(parts, rs)]) |> fmap$(tuple)
+    case(_, r) = Left(r)
+
+
+def _list_of(tp: T.Any) -> _Decoder[T.Any] =
+    """A list; one of pairs is usually sent as if it were a list of what's in them."""
+    _pairs$(inner, tuple(map(decoder, args))) if (
+        origin is tuple and len(args) == 2 and args[1] is not ...
+    ) else _list$(inner) where:
+        origin, args = type_parts(tp)
+        inner = decoder(tp)
+
+
+case def _list:
+    type(inner: _Decoder[T.Any], r: Reply) -> Either[Reply, T.List[T.Any]]
+    case(inner, MultiBulk(Just(rs))) = _all([inner(x) for x in rs])
+    case(_, r) = Left(r)
+
+
+case def _pairs:
+    type(
+        inner: _Decoder[T.Any],
+        parts: T.Tuple[_Decoder[T.Any], ...],
+        r: Reply,
+    ) -> Either[Reply, T.List[T.Any]]
+    case(inner, _, MultiBulk(Just(rs)) if rs and rs[0] `isinstance` MultiBulk) =
+        _all([inner(x) for x in rs])
+    case(_, (first, second), MultiBulk(Just(rs)) if len(rs) % 2 == 0) =
+        _all([
+            _all([first(x), second(y)]) |> fmap$(tuple)
+            for x, y in zip(rs[::2], rs[1::2])
+        ])
+    case(_, _, r) = Left(r)
+
+
+case def namedReplies:
+    """A reply that's a list of names, with the value of each after it, or of pairs of them."""
+    type(r: Reply | T.Mapping[bytes, Reply]) -> Either[Reply, dict[bytes, Reply]]
+    case(r `isinstance` T.Mapping) = Right(dict(r))
+    case(r) = decode(type (bytes; Reply)[], r) |> fmap$(dict)
+
+
+def record[A](
+    tp: type[A],
+    names: str[],
+    r: Reply | T.Mapping[bytes, Reply],
+) -> Either[Reply, A] =
+    """
+    A data type from such a reply: names is what each of its fields is called
+    there. A field that's a Maybe[A] is Nothing if it's not there, or it's
+    something else.
+    """
+    namedReplies(r) `bind` (found => _made(
+        *type_parts(tp),
+        [found.get(name.encode()) ?? found.get(name.lower().encode()) for name in names],
+        r,
+    ))
+
+
+def _made(
+    cls: T.Any,
+    args: T.Tuple[T.Any, ...],
+    values: (Reply?)[],
+    whole: T.Any,
+) -> Either[Reply, T.Any] =
+    """A data type, from what the server said about each of its fields."""
+    _all([
+        _field(whole, value, tp)
+        for value, tp in zip_longest(values, field_types(cls, args).values())
+    ]) |> fmap$(xs => cls(*xs))
+
+
+case def _by_position:
+    """A data type from a list of what its fields are, where the last few can be missing."""
+    type(cls: T.Any, args: T.Tuple[T.Any, ...], r: Reply) -> Either[Reply, T.Any]
+    case(cls, args, MultiBulk(Just(rs)) as r) = _made(
+        cls, args, rs[: len(cls._fields)], r
+    )
+    case(_, _, r) = Left(r)
+
+
+case def _field:
+    type(whole: Reply, value: Reply?, tp: T.Any) -> Either[Reply, T.Any]
+    case(_, value, tp if type_parts(tp)[0] is Maybe) = Right(
+        nothing if value is None else either(const(nothing), ident, decode(tp, value))
+    )
+    # (such as for the messages that Redis has only listed since version 7)
+    case(_, None, tp if type_parts(tp)[0] in (list, _Sequence)) = Right([])
+    case(whole, None, _) = Left(whole)
+    case(_, value, tp) = decode(tp, value)
+
+
+def enumerated[A](values: dict[int | bytes, A], r: Reply) -> Either[Reply, A] =
+    """A reply that's one of these numbers or words."""
+    Right(values[key]) if key in values else Left(r) where:
+        key: T.Any = r.n if r `isinstance` Integer else _contents(r)
+
+
+def option(value: Maybe[T.Any], *name: str) -> T.List[T.Any] =
+    """The arguments for an option, if there's a value: its name, and the value."""
+    maybe([], x => [*name, x], value)
+
+
+def pair(value: Maybe[(T.Any; T.Any)], name: str) -> T.List[T.Any] =
+    """The arguments for an option that has two values."""
+    maybe([], both => [name, *both], value)
+
+
+def counted(name: str, values: T.Any[]) -> T.List[T.Any] =
+    """The arguments for an option with any number of values, that says how many."""
+    [name, len(values), *values] if values else []
+
+
+def flag(on: bool, name: str) -> T.List[T.Any] =
+    """The argument for an option that can be on."""
+    [name] if on else []
+
+
+# What commands result in:
+
+
+union Status:
+    """
+    data Status = Ok | Pong | Status ByteString
+    -- (Haskell's Status ByteString is a StatusOf here)
+    """
+    data Ok()
+    data Pong()
+    data StatusOf(status: bytes)
+
+    with:
+        @staticmethod
+        def __decode__(r: Reply) -> Either[Reply, Status] =
+            Right(_STATUSES.get(r.line) ?? StatusOf(r.line)) if r `isinstance` SingleLine else (
+                Left(r)
+            )
+
+
+_STATUSES: dict[bytes, Status] = {b"OK": Ok(), b"PONG": Pong()}
+
+
+union RedisType:
+    """
+    data RedisType = None | String | Hash | List | Set | ZSet | Stream | VectorSet
+    -- (Haskell's None is NoType here)
+    """
+    data NoType()
+    data String()
+    data Hash()
+    data List()
+    data Set()
+    data ZSet()
+    data Stream()
+    data VectorSet()
+
+    with:
+        @staticmethod
+        def __decode__(r: Reply) -> Either[Reply, RedisType] =
+            (
+                Right(_TYPES[r.line])
+                if r `isinstance` SingleLine and r.line in _TYPES
+                else Left(r)
+            )
+
+
+_TYPES: dict[bytes, RedisType] = {
+    b"none": NoType(),
+    b"string": String(),
+    b"hash": Hash(),
+    b"list": List(),
+    b"set": Set(),
+    b"zset": ZSet(),
+    b"stream": Stream(),
+    b"vector": VectorSet(),
+    b"vectorset": VectorSet(),
+}
+
+
+__all__ = [
+    "ByteString",
+    "encode",
+    "decode",
+    "decoder",
+    "namedReplies",
+    "record",
+    "enumerated",
+    "option",
+    "pair",
+    "counted",
+    "flag",
+    "Status",
+    "Ok",
+    "Pong",
+    "StatusOf",
+    "RedisType",
+    "NoType",
+    "String",
+    "Hash",
+    "List",
+    "Set",
+    "ZSet",
+    "Stream",
+    "VectorSet",
+]

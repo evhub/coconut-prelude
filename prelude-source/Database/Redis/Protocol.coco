@@ -1,0 +1,95 @@
+"""
+Database.Redis.Protocol: what goes over the wire between Redis and its
+clients: requests, which are lists of bytes, and replies.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+
+
+union Reply:
+    """
+    data Reply = SingleLine ByteString | Error ByteString | Integer Integer
+               | Bulk (Maybe ByteString) | MultiBulk (Maybe [Reply])
+    -- low-level representation of replies from the Redis server
+    """
+    data SingleLine(line: bytes)
+    data Error(message: bytes)
+    data Integer(n: int)
+    data Bulk(contents: Maybe[bytes])
+    data MultiBulk(replies: Maybe[Reply[]])
+
+
+class BadReply(Exception):
+    """What the server sent isn't a reply."""
+
+
+def renderRequest(request: bytes[]) -> bytes =
+    """
+    renderRequest :: [ByteString] -> ByteString
+    """
+    b"".join([
+        b"*%d\r\n" % len(request),
+        *(b"$%d\r\n%b\r\n" % (len(arg), arg) for arg in request),
+    ])
+
+
+def _exactly(reader: T.Any, size: int) -> bytes:
+    """The next size bytes, which a line's end has to come after."""
+    contents = reader.read(size + 2)
+    if len(contents) < size + 2:
+        raise EOFError()
+    if not contents.endswith(b"\r\n"):
+        raise BadReply(contents[-2:])
+    return contents[:-2]
+
+
+def reply(reader: T.Any) -> Reply:
+    """
+    reply :: Scanner Reply
+    -- the next reply from a file that's open for reading bytes. It raises
+    --  EOFError if that ends too early, and BadReply if this isn't a reply
+    """
+    line = reader.readline()
+    if not line.endswith(b"\r\n"):
+        raise BadReply(line) if line.endswith(b"\n") else EOFError()
+    return _reply(line[:1], line[1:-2], reader)
+
+
+case def _reply:
+    """The rest of a reply, from the first character of its first line, and what's after that."""
+    type(kind: bytes, line: bytes, reader: T.Any) -> Reply
+    case(b"$", line, reader) = Bulk(
+        nothing if size < 0 else Just(_exactly(reader, size))
+    ) where:
+        size = _number(line)
+    case(b"+", line, _) = SingleLine(line)
+    case(b":", line, _) = Integer(_number(line))
+    case(b"*", line, reader) = MultiBulk(
+        nothing if size < 0 else Just([reply(reader) for _ in range(size)])
+    ) where:
+        size = _number(line)
+    case(b"-", line, _) = Error(line)
+    case(kind, line, _):
+        raise BadReply(kind + line)
+
+
+def _number(line: bytes) -> int:
+    try:
+        return int(line)
+    except ValueError:
+        raise BadReply(line) from None
+
+
+__all__ = [
+    "Reply",
+    "SingleLine",
+    "Error",
+    "Integer",
+    "Bulk",
+    "MultiBulk",
+    "BadReply",
+    "reply",
+    "renderRequest",
+]

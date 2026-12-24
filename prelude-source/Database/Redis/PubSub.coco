@@ -1,0 +1,706 @@
+"""
+Database.Redis.PubSub: messages that are sent to everyone who has subscribed
+to a channel. There are three ways to receive them:
+
+- pubSub(subscribe(["news"]), callback) uses a connection until the callback
+  has unsubscribed from everything.
+- pubSubForever has one connection for all of a program's subscriptions, which
+  are kept in a PubSubController, where threads can add and remove them.
+- withPubSub(conn, ["news"], [], receive => ...) gives a function an STM action
+  that waits for the next message.
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    asTypeOf, bind, \fmap, mappend, pure, seqM, void,
+)
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, either, maybe
+from prelude.Control.Concurrent.Async import (
+    concurrently, waitEitherCatch, waitEitherCatchSTM, withAsync,
+)
+from prelude.Control.Concurrent.STM import (
+    STM,
+    TBQueue,
+    TVar,
+    atomically,
+    flushTBQueue,
+    modifyTVar_,
+    newTBQueue,
+    newTQueueIO,
+    newTVar,
+    orElse,
+    readTBQueue,
+    readTQueue,
+    readTVar,
+    readTVarIO,
+    retry,
+    writeTBQueue,
+    writeTQueue,
+    writeTVar,
+)
+from prelude.Control.Exception import finally_, throwIO
+from prelude.Control.Monad import forever, mapM_
+from prelude.Database.Redis.Connection import Connection, withRawConnection
+from prelude.Database.Redis.Core import Redis, reRedis, sendRequest
+from prelude.Database.Redis.Protocol import MultiBulk, Reply, renderRequest
+from prelude.Database.Redis.Types import ByteString, decode, encode
+from prelude.Control.Monad.Trans.Reader import ReaderT
+import prelude.Database.Redis.ProtocolPipelining as _PP
+
+
+# What to subscribe to:
+
+#: the channels of a command; None is for not using the command at all, since
+#: unsubscribing from no channels means all of them
+type _Channels = T.Tuple[bytes, ...]?
+
+
+def _joined(xs: _Channels, ys: _Channels) -> _Channels = (
+    ys if xs is None else xs if ys is None else (*xs, *ys)
+)
+
+
+def _unjoined(xs: _Channels, ys: _Channels) -> _Channels = (
+    () if () in (xs, ys) else _joined(xs, ys)
+)
+
+
+data PubSub(
+    subs: _Channels = None,
+    unsubs: _Channels = None,
+    psubs: _Channels = None,
+    punsubs: _Channels = None,
+):
+    """
+    data PubSub
+    -- changes to what a connection is subscribed to, which can be combined with
+    --  <>. mempty, or PubSub(), changes nothing
+    """
+    @staticmethod
+    def __mempty__() -> PubSub = PubSub()
+
+    def __mappend__(self, other: T.Any) -> PubSub = (
+        PubSub(
+            _joined(self.subs, other.subs),
+            _unjoined(self.unsubs, other.unsubs),
+            _joined(self.psubs, other.psubs),
+            _unjoined(self.punsubs, other.punsubs),
+        ) if other `isinstance` PubSub else self
+    )
+
+    def requests(self) -> T.List[bytes[]] =
+        """The commands for them."""
+        [
+            (name, *channels)
+            for name, channels in zip(_COMMANDS, self)
+            if channels is not None
+        ]
+
+    def awaited(self) -> int = len(self.subs ?? ()) + len(self.psubs ?? ())
+
+
+_COMMANDS = (b"SUBSCRIBE", b"UNSUBSCRIBE", b"PSUBSCRIBE", b"PUNSUBSCRIBE")
+
+
+def _encoded(channels: ByteString$[]) -> T.Tuple[bytes, ...] = tuple(
+    map(encode, channels)
+)
+
+
+def subscribe(channels: ByteString[]) -> PubSub =
+    """
+    subscribe :: [ByteString] -> PubSub
+    """
+    PubSub(subs=_encoded(channels) or None)
+
+
+def unsubscribe(channels: ByteString[]) -> PubSub =
+    """
+    unsubscribe :: [ByteString] -> PubSub
+    -- from every channel, if there aren't any here
+    """
+    PubSub(unsubs=_encoded(channels))
+
+
+def psubscribe(patterns: ByteString[]) -> PubSub =
+    """
+    psubscribe :: [ByteString] -> PubSub
+    -- to all channels whose names match a pattern, such as "news.*"
+    """
+    PubSub(psubs=_encoded(patterns) or None)
+
+
+def punsubscribe(patterns: ByteString[]) -> PubSub =
+    """
+    punsubscribe :: [ByteString] -> PubSub
+    -- from every pattern, if there aren't any here
+    """
+    PubSub(punsubs=_encoded(patterns))
+
+
+def _dropped(channels: bytes[], patterns: bytes[]) -> PubSub =
+    """Unsubscribe from these only, even if there aren't any."""
+    PubSub(unsubs=tuple(channels) or None, punsubs=tuple(patterns) or None)
+
+
+# Messages:
+
+
+union Message:
+    """
+    data Message = Message  {msgChannel, msgMessage :: ByteString}
+                 | PMessage {msgPattern, msgChannel, msgMessage :: ByteString}
+    -- (Haskell's Message constructor is a ChannelMessage here)
+    """
+    data ChannelMessage(msgChannel: bytes, msgMessage: bytes)
+    data PMessage(msgPattern: bytes, msgChannel: bytes, msgMessage: bytes)
+
+
+union _PubSubReply:
+    data _Subscribed(channel: bytes)
+    data _PSubscribed(pattern: bytes)
+    data _Unsubscribed(channel: bytes, left: int)
+    data _PUnsubscribed(pattern: bytes, left: int)
+    data _Msg(message: Message)
+
+
+_KINDS: dict[bytes, (T.Any; T.Any[])] = {
+    b"message": (ChannelMessage ..> _Msg, (bytes, bytes)),
+    b"pmessage": (PMessage ..> _Msg, (bytes, bytes, bytes)),
+    b"subscribe": ((name, _) => _Subscribed(name), (bytes, int)),
+    b"psubscribe": ((name, _) => _PSubscribed(name), (bytes, int)),
+    # (without a name if it wasn't subscribed to anything)
+    b"unsubscribe": (
+        (name, left) => _Unsubscribed(maybe(b"", ident, name), left), (Maybe[bytes], int)
+    ),
+    b"punsubscribe": (
+        (name, left) => _PUnsubscribed(maybe(b"", ident, name), left),
+        (Maybe[bytes], int),
+    ),
+}
+
+
+def _decodeMsg(reply: Reply) -> _PubSubReply:
+    match reply:
+        case MultiBulk(Just([kind, *rest])):
+            make, types = _KINDS.get(
+                either(const(b""), ident, decode(bytes, kind)), (None, ())
+            )
+            values = [decode(tp, r) for tp, r in zip(types, rest)]
+            if make is not None and all(value `isinstance` Right for value in values):
+                return make(*(value[0] for value in values))
+        case _:
+            pass
+    raise ValueError(f"Hedis: expected pub/sub-message but got: {reply!r}")
+
+
+def publish(channel: ByteString, message: ByteString) -> Redis[Either[Reply, int]] =
+    """
+    publish :: RedisCtx m f => ByteString -> ByteString -> m (f Integer)
+    -- sends a message to a channel, resulting in how many received it
+    """
+    sendRequest(int, ["PUBLISH", channel, message])
+
+
+def _change(conn: _PP.Connection, changes: PubSub) -> IO[Unit] =
+    """Send the commands for some changes."""
+    mapM_(hook(renderRequest ..> _PP.send$(conn)), changes.requests()) where:
+        hook = conn.hooks.sendPubSubHook
+
+
+# One connection for one callback:
+
+
+def pubSub(initial: PubSub, callback: Message -> IO[PubSub]) -> Redis[Unit] =
+    """
+    pubSub :: PubSub -> (Message -> IO PubSub) -> Redis ()
+    -- listens to published messages: the callback is given each one, and
+    --  results in what to subscribe to or unsubscribe from next. This goes on
+    --  until it isn't subscribed to anything anymore
+    """
+    pure(()) if changes == PubSub() else reRedis(ReaderT(
+        env => _listening(env.anyConnection, env.hooks.callbackHook(callback), changes, 0)
+    )) where:
+        changes = _as_changes(initial)
+
+
+@do
+async def _listening(
+    conn: _PP.Connection,
+    callback: Message -> IO[PubSub],
+    changes: PubSub,
+    pending: int,
+) -> IO[Unit]:
+    await _change(conn, changes)
+    return _received(conn, callback, pending + changes.awaited())
+
+
+@do
+async def _received(
+    conn: _PP.Connection,
+    callback: Message -> IO[PubSub],
+    pending: int,
+) -> IO[Unit]:
+    """Handle replies, where so many subscriptions haven't been confirmed yet."""
+    match await fmap(_decodeMsg, _PP.recv(conn)):
+        case _Msg(message):
+            changes = await callback(message)
+            return _listening(conn, callback, _as_changes(changes), pending)
+        case _Subscribed(*_) | _PSubscribed(*_):
+            return _received(conn, callback, pending - 1)
+        case _Unsubscribed(_, left) | _PUnsubscribed(_, left):
+            return (
+                pure(())
+                if left == 0 and pending == 0
+                else _received(conn, callback, pending)
+            )
+
+
+def _as_changes(changes: T.Any) -> PubSub = PubSub() `mappend` changes
+
+
+# One connection for everything:
+
+type RedisChannel = ByteString
+type RedisPChannel = ByteString
+type MessageCallback = bytes -> IO[T.Any]
+type PMessageCallback = (bytes, bytes) -> IO[T.Any]
+type UnregisterCallbacksAction = IO[Unit]
+
+type _Callbacks = T.Mapping[bytes, T.Tuple[(int; T.Any), ...]]
+
+
+data _ChannelData(
+    subscribed: TVar[_Callbacks],
+    toSubscribe: TVar[frozenset[bytes]],
+    toRemove: TVar[frozenset[bytes]],
+):
+    """
+    The callbacks of each channel, and the channels that Redis hasn't
+    confirmed yet that it's subscribed to, or not anymore.
+    """
+
+
+data PubSubController(
+    changes: TBQueue[PubSub],
+    channels: _ChannelData,
+    patterns: _ChannelData,
+    lastUsedCallbackId: TVar[int],
+):
+    """
+    data PubSubController
+    -- which callbacks are registered for which channels
+    """
+
+    def __repr__(self) -> str = "<PubSubController>"
+
+
+@do
+async def _newChannelData(initial: (ByteString; T.Any)[]) -> STM[_ChannelData]:
+    subscribed = await newTVar(_added({}, 0, initial))
+    subscribing = await newTVar(frozenset())
+    removing = await newTVar(frozenset())
+    return pure(_ChannelData(subscribed, subscribing, removing))
+
+
+def _added(
+    callbacks: _Callbacks,
+    ident_: int,
+    new: (ByteString; T.Any)[],
+) -> _Callbacks =
+    reduce(
+        (def (seen, (name, callback)) => frozendict({
+            **seen, name: (*seen.get(name, ()), (ident_, callback))
+        })),
+        [(encode(channel), callback) for channel, callback in new],
+        frozendict(callbacks),
+    )
+
+
+def newPubSubController(
+    channels: (RedisChannel; MessageCallback)[],
+    patterns: (RedisPChannel; PMessageCallback)[],
+) -> IO[PubSubController] =
+    """
+    newPubSubController :: MonadIO m => [(RedisChannel, MessageCallback)] -> [(RedisPChannel, PMessageCallback)] -> m PubSubController
+    -- with the first subscriptions: to channels, and to patterns
+    """
+    atomically(_new_controller(channels, patterns))
+
+
+@do
+async def _new_controller(channels: T.Any, patterns: T.Any) -> STM[PubSubController]:
+    changes = await newTBQueue(10)
+    last = await newTVar(0)
+    of_channels = await _newChannelData(channels)
+    of_patterns = await _newChannelData(patterns)
+    return pure(PubSubController(changes, of_channels, of_patterns, last))
+
+
+def currentChannels(ctrl: PubSubController) -> IO[bytes[]] =
+    """
+    currentChannels :: MonadIO m => PubSubController -> m [RedisChannel]
+    -- the channels that have callbacks
+    """
+    readTVarIO(ctrl.channels.subscribed) |> fmap$(list)
+
+
+def currentPChannels(ctrl: PubSubController) -> IO[bytes[]] =
+    """
+    currentPChannels :: MonadIO m => PubSubController -> m [RedisPChannel]
+    -- the patterns that have callbacks
+    """
+    readTVarIO(ctrl.patterns.subscribed) |> fmap$(list)
+
+
+def pendingChannels(ctrl: PubSubController) -> IO[frozenset[bytes]] =
+    """
+    pendingChannels :: MonadIO m => PubSubController -> m (HashSet RedisChannel)
+    -- the channels that Redis hasn't confirmed yet
+    """
+    readTVarIO(ctrl.channels.toSubscribe)
+
+
+def pendingPatternChannels(ctrl: PubSubController) -> IO[frozenset[bytes]] =
+    """
+    pendingPatternChannels :: MonadIO m => PubSubController -> m (HashSet RedisPChannel)
+    """
+    readTVarIO(ctrl.patterns.toSubscribe)
+
+
+@do
+async def _add_to(
+    data_: _ChannelData,
+    ident_: int,
+    new: (ByteString; T.Any)[],
+) -> STM[T.List[bytes]]:
+    """Register callbacks, resulting in the channels that are new."""
+    callbacks = await readTVar(data_.subscribed)
+    pending = await readTVar(data_.toSubscribe)
+    unknown = [
+        name for name in dict.fromkeys(encode(channel) for channel, _ in new)
+        if name not in callbacks and name not in pending
+    ]
+    await writeTVar(data_.subscribed, _added(callbacks, ident_, new))
+    await writeTVar(data_.toSubscribe, pending | set(unknown))
+    return pure(unknown)
+
+
+@do
+async def _add(ctrl: PubSubController, channels: T.Any, patterns: T.Any) -> STM[int]:
+    ident_ = await fmap((.+1), readTVar(ctrl.lastUsedCallbackId))
+    await writeTVar(ctrl.lastUsedCallbackId, ident_)
+    new = await _add_to(ctrl.channels, ident_, channels)
+    new_patterns = await _add_to(ctrl.patterns, ident_, patterns)
+    await writeTBQueue(ctrl.changes, subscribe(new) `mappend` psubscribe(new_patterns))
+    return pure(ident_)
+
+
+@do
+async def addChannels(
+    ctrl: PubSubController,
+    channels: (RedisChannel; MessageCallback)[],
+    patterns: (RedisPChannel; PMessageCallback)[],
+) -> IO[UnregisterCallbacksAction]:
+    """
+    addChannels :: MonadIO m => PubSubController -> [(RedisChannel, MessageCallback)] -> [(RedisPChannel, PMessageCallback)] -> m UnregisterCallbacksAction
+    -- adds callbacks, resulting in an action that removes them again (and no
+    --  others, even of the same channels)
+    """
+    if not channels and not patterns:
+        return pure(pure(()) `asTypeOf` _NOTHING)
+    ident_ = await atomically(_add(ctrl, channels, patterns))
+    return pure(atomically(_unregister(ctrl, channels, patterns, ident_)))
+
+
+_NOTHING: IO[Unit] = IO(() => ())
+
+
+def _waiting_for(var: TVar[frozenset[bytes]], names: bytes$[]) -> STM[Unit] =
+    """Wait until none of these are in a set."""
+    readTVar(var) `bind` (left => pure(()) if left.isdisjoint(names) else retry)
+
+
+@do
+async def addChannelsAndWait(
+    ctrl: PubSubController,
+    channels: (RedisChannel; MessageCallback)[],
+    patterns: (RedisPChannel; PMessageCallback)[],
+) -> IO[UnregisterCallbacksAction]:
+    """
+    addChannelsAndWait :: MonadIO m => PubSubController -> [(RedisChannel, MessageCallback)] -> [(RedisPChannel, PMessageCallback)] -> m UnregisterCallbacksAction
+    -- addChannels, waiting until Redis has confirmed them. (This waits forever
+    --  if pubSubForever isn't running)
+    """
+    unregister = await addChannels(ctrl, channels, patterns)
+    await atomically(
+        _waiting_for(ctrl.channels.toSubscribe, _encoded(name for name, _ in channels))
+        `seqM` _waiting_for(
+            ctrl.patterns.toSubscribe, _encoded(name for name, _ in patterns)
+        )
+    )
+    return pure(unregister)
+
+
+@do
+async def _remove_from(
+    data_: _ChannelData,
+    channels: ByteString[],
+) -> STM[T.List[bytes]]:
+    callbacks = await readTVar(data_.subscribed)
+    pending = await readTVar(data_.toSubscribe)
+    known = [name for name in _encoded(channels) if name in callbacks or name in pending]
+    await writeTVar(data_.subscribed, _without(callbacks, known))
+    await writeTVar(data_.toSubscribe, pending.difference(known))
+    await modifyTVar_(data_.toRemove, .union(known))
+    return pure(known)
+
+
+def _without(callbacks: _Callbacks, names: bytes[]) -> _Callbacks = frozendict({
+    name: funcs for name, funcs in callbacks.items() if name not in names
+})
+
+
+@do
+async def _remove(
+    ctrl: PubSubController,
+    channels: ByteString[],
+    patterns: ByteString[],
+) -> STM[(bytes[]; bytes[])]:
+    old = await _remove_from(ctrl.channels, channels)
+    old_patterns = await _remove_from(ctrl.patterns, patterns)
+    await writeTBQueue(ctrl.changes, _dropped(old, old_patterns))
+    return pure((old, old_patterns))
+
+
+def removeChannels(
+    ctrl: PubSubController,
+    channels: RedisChannel[],
+    patterns: RedisPChannel[],
+) -> IO[Unit] =
+    """
+    removeChannels :: MonadIO m => PubSubController -> [RedisChannel] -> [RedisPChannel] -> m ()
+    -- unsubscribes from channels, removing all of their callbacks
+    """
+    (
+        void(atomically(_remove(ctrl, channels, patterns)))
+        if channels or patterns
+        else _NOTHING
+    )
+
+
+@do
+async def removeChannelsAndWait(
+    ctrl: PubSubController,
+    channels: RedisChannel[],
+    patterns: RedisPChannel[],
+) -> IO[Unit]:
+    """
+    removeChannelsAndWait :: MonadIO m => PubSubController -> [RedisChannel] -> [RedisPChannel] -> m ()
+    -- removeChannels, waiting until Redis has confirmed it
+    """
+    old, old_patterns = await atomically(_remove(ctrl, channels, patterns))
+    return atomically(
+        _waiting_for(ctrl.channels.toRemove, old)
+        `seqM` _waiting_for(ctrl.patterns.toRemove, old_patterns)
+    )
+
+
+@do
+async def _unregister_from(
+    data_: _ChannelData,
+    channels: (ByteString; T.Any)[],
+    ident_: int,
+) -> STM[T.List[bytes]]:
+    """Remove the callbacks that were registered together, resulting in the channels that have none now."""
+    callbacks = await readTVar(data_.subscribed)
+    names = [
+        name for name in _encoded(name for name, _ in channels) if name in callbacks
+    ]
+    left = {
+        name: tuple(entry for entry in callbacks[name] if entry[0] != ident_)
+        for name in names
+    }
+    empty = [name for name, funcs in left.items() if not funcs]
+    await writeTVar(data_.subscribed, _without({**callbacks, **left}, empty))
+    await modifyTVar_(data_.toSubscribe, .difference(empty))
+    return pure(empty)
+
+
+@do
+async def _unregister(
+    ctrl: PubSubController,
+    channels: T.Any,
+    patterns: T.Any,
+    ident_: int,
+) -> STM[Unit]:
+    empty = await _unregister_from(ctrl.channels, channels, ident_)
+    empty_patterns = await _unregister_from(ctrl.patterns, patterns, ident_)
+    return writeTBQueue(ctrl.changes, _dropped(empty, empty_patterns))
+
+
+# (from the thread that receives messages)
+
+
+def _call_all(conn: _PP.Connection, message: Message, callbacks: T.Any) -> IO[T.Any] =
+    conn.hooks.callbackHook(
+        msg => mapM_((entry => entry[1](msg)), callbacks) |> fmap$(const(PubSub()))
+    )(message)
+
+
+case def _dispatched:
+    type(ctrl: PubSubController, conn: _PP.Connection, reply: _PubSubReply) -> IO[T.Any]
+    case(ctrl, conn, _Msg(message)) =
+        data_, name, args = (
+            (ctrl.channels, message.msgChannel, ())
+            if message `isinstance` ChannelMessage
+            else (ctrl.patterns, message.msgPattern, (message.msgChannel,))
+        )
+        readTVarIO(data_.subscribed) `bind` (callbacks => _call_all(
+            conn,
+            message,
+            [
+                (ident_, def (msg) => func(*args, msg.msgMessage))
+                for ident_, func in callbacks.get(name, ())
+            ],
+        ))
+    case(ctrl, _, _Subscribed(name)) = _confirmed(ctrl.channels.toSubscribe, name)
+    case(ctrl, _, _PSubscribed(name)) = _confirmed(ctrl.patterns.toSubscribe, name)
+    case(ctrl, _, _Unsubscribed(name, _)) = _confirmed(ctrl.channels.toRemove, name)
+    case(ctrl, _, _PUnsubscribed(name, _)) = _confirmed(ctrl.patterns.toRemove, name)
+
+
+def _confirmed(var: TVar[frozenset[bytes]], name: bytes) -> IO[Unit] =
+    atomically(modifyTVar_(var, .difference([name])))
+
+
+@do
+async def _start_over(ctrl: PubSubController) -> STM[Unit]:
+    """Subscribe to everything, on a new connection."""
+    await flushTBQueue(ctrl.changes)
+    channels = await readTVar(ctrl.channels.subscribed)
+    patterns = await readTVar(ctrl.patterns.subscribed)
+    await writeTBQueue(
+        ctrl.changes, subscribe(list(channels)) `mappend` psubscribe(list(patterns))
+    )
+    await writeTVar(ctrl.channels.toSubscribe, frozenset(channels))
+    return writeTVar(ctrl.patterns.toSubscribe, frozenset(patterns))
+
+
+def pubSubForever(
+    conn: Connection,
+    ctrl: PubSubController,
+    onInitialLoad: IO[T.Any],
+) -> IO[Unit] =
+    """
+    pubSubForever :: Connection -> PubSubController -> IO () -> IO ()
+    -- calls the controller's callbacks for messages, and runs an action when
+    --  Redis has confirmed all of its first subscriptions. It only ends with an
+    --  exception, such as when the connection is lost, after which it can be
+    --  started again: the controller still knows all of the subscriptions
+    """
+    withRawConnection(conn, raw => _forever(raw, ctrl, onInitialLoad))
+
+
+@do
+async def _forever(
+    conn: _PP.Connection,
+    ctrl: PubSubController,
+    onInitialLoad: IO[T.Any],
+) -> IO[Unit]:
+    await atomically(_start_over(ctrl))
+    listening = forever(fmap(_decodeMsg, _PP.recv(conn)) `bind` _dispatched$(ctrl, conn))
+    sending = forever(atomically(readTBQueue(ctrl.changes)) `bind` _change$(conn))
+    return withAsync(
+        listening,
+        listener => withAsync(
+            sending, sender => _supervised(ctrl, listener, sender, onInitialLoad)
+        ),
+    )
+
+
+@do
+async def _supervised(
+    ctrl: PubSubController,
+    listener: T.Any,
+    sender: T.Any,
+    onInitialLoad: IO[T.Any],
+) -> IO[Unit]:
+    loaded = (
+        _waiting_all(ctrl.channels.toSubscribe)
+        `seqM` _waiting_all(ctrl.patterns.toSubscribe)
+    )
+    first = await atomically(
+        (waitEitherCatchSTM(listener, sender) |> fmap$(Left))
+        `orElse` (loaded |> fmap$(Right))
+    )
+    # (if one of them failed, that's what this waits for next)
+    await (void(onInitialLoad) if first `isinstance` Right else _NOTHING)
+    ended = await waitEitherCatch(listener, sender)
+    return either(throwIO, const(_NOTHING), ended[0])
+
+
+def _waiting_all(var: TVar[frozenset[bytes]]) -> STM[Unit] =
+    readTVar(var) `bind` (left => retry if left else pure(()))
+
+
+# One connection for one function:
+
+
+def withPubSub[R](
+    conn: Connection,
+    channels: ByteString[],
+    patterns: ByteString[],
+    action: STM[Message] -> IO[R],
+) -> IO[R] =
+    """
+    withPubSub :: Connection -> [ByteString] -> [ByteString] -> (STM Message -> IO r) -> IO r
+    -- subscribes to channels and patterns while a function runs, that's given
+    --  what waits for the next message
+    """
+    withRawConnection(conn, raw => _with_messages(raw, channels, patterns, action))
+
+
+@do
+async def _with_messages(
+    conn: _PP.Connection,
+    channels: ByteString[],
+    patterns: ByteString[],
+    action: T.Any,
+) -> IO[T.Any]:
+    messages = await newTQueueIO
+    await _change(conn, subscribe(channels) `mappend` psubscribe(patterns))
+    done = _change(conn, _dropped(_encoded(channels), _encoded(patterns)))
+    _, result = await concurrently(
+        _queueing(conn, messages) if channels or patterns else _NOTHING,
+        action(readTQueue(messages)) `finally_` done,
+    )
+    return pure(result)
+
+
+@do
+async def _queueing(conn: _PP.Connection, messages: T.Any) -> IO[Unit]:
+    match await fmap(_decodeMsg, _PP.recv(conn)):
+        case _Msg(message):
+            await atomically(writeTQueue(messages, message))
+            return _queueing(conn, messages)
+        case _Unsubscribed(_, 0) | _PUnsubscribed(_, 0):
+            return pure(())
+        case _:
+            return _queueing(conn, messages)
+
+
+__all__ = [
+    "PubSub", "subscribe", "unsubscribe", "psubscribe", "punsubscribe", "Message",
+    "ChannelMessage", "PMessage", "publish", "pubSub", "RedisChannel", "RedisPChannel",
+    "MessageCallback",
+    "PMessageCallback",
+    "UnregisterCallbacksAction",
+    "PubSubController",
+    "newPubSubController", "currentChannels", "currentPChannels", "pendingChannels",
+    "pendingPatternChannels", "addChannels", "addChannelsAndWait", "removeChannels",
+    "removeChannelsAndWait", "pubSubForever", "withPubSub",
+]

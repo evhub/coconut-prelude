@@ -1,0 +1,934 @@
+"""
+Database.Redis.Commands.SortedSets: sets whose members have scores, which
+they're sorted by.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, nothing
+from prelude.Database.Redis.Commands.Keys import (
+    _addScanOpts, Cursor, defaultScanOpts, ScanOpts,
+)
+from prelude.Database.Redis.Commands.Strings import Condition, SizeCondition
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Types import pair, ByteString, encode, flag, option
+
+
+def bzpopmax(
+    keys: ByteString[],
+    timeout: float,
+) -> Returning[Maybe[(bytes; bytes; float)]] =
+    """
+    bzpopmax :: RedisCtx m f => NonEmpty ByteString -> Double -> m (f (Maybe (ByteString,
+        ByteString, Double)))
+    -- remove and return the member with the highest score from one or more sorted
+    --  sets, or block until one is available
+    """
+    sendRequest(type Maybe[(bytes; bytes; float)], ["BZPOPMAX", *keys, timeout])
+
+
+def bzpopmin(
+    keys: ByteString[],
+    timeout: float,
+) -> Returning[Maybe[(bytes; bytes; float)]] =
+    """
+    bzpopmin :: RedisCtx m f => NonEmpty ByteString -> Double -> m (f (Maybe (ByteString,
+        ByteString, Double)))
+    -- remove and return the member with the lowest score from one or more sorted
+    --  sets, or block until one is available
+    """
+    sendRequest(type Maybe[(bytes; bytes; float)], ["BZPOPMIN", *keys, timeout])
+
+
+data ZaddOpts(
+    zaddCondition: Maybe[Condition] = nothing,
+    zaddSizeCondition: Maybe[SizeCondition] = nothing,
+    zaddChange: bool = False,
+    zaddIncrement: bool = False,
+):
+    """
+    data ZaddOpts = ZaddOpts {..}
+    -- add one or more members to a sorted set, or update its score if it already
+    --  exists
+    """
+
+
+#: defaultZaddOpts :: ZaddOpts
+defaultZaddOpts: ZaddOpts = ZaddOpts()
+
+
+def zadd(key: ByteString, scoreMembers: (float; ByteString)[]) -> Returning[int] =
+    """
+    zadd :: RedisCtx m f => ByteString -> [(Double, ByteString)] -> m (f Integer)
+    -- add one or more members to a sorted set, or update its score if it already
+    --  exists
+    """
+    zaddOpts(key, scoreMembers, defaultZaddOpts)
+
+
+def zaddOpts(
+    key: ByteString,
+    scoreMembers: (float; ByteString)[],
+    opts: ZaddOpts,
+) -> Returning[int] =
+    """
+    zaddOpts :: RedisCtx m f => ByteString -> [(Double, ByteString)] -> ZaddOpts -> m (f Integer)
+    """
+    sendRequest(
+        int,
+        [
+            "ZADD",
+            key,
+            *option(opts.zaddCondition),
+            *option(opts.zaddSizeCondition),
+            *flag(opts.zaddChange, "CH"),
+            *flag(opts.zaddIncrement, "INCR"),
+            *flatten(scoreMembers),
+        ],
+    )
+
+
+def zcard(key: ByteString) -> Returning[int] =
+    """
+    zcard :: RedisCtx m f => ByteString -> m (f Integer)
+    -- get the number of members in a sorted set
+    """
+    sendRequest(int, ["ZCARD", key])
+
+
+def zcount(key: ByteString, min_: float, max_: float) -> Returning[int] =
+    """
+    zcount :: RedisCtx m f => ByteString -> Double -> Double -> m (f Integer)
+    -- count the members in a sorted set with scores within the given values
+    """
+    sendRequest(int, ["ZCOUNT", key, min_, max_])
+
+
+def _zAggregateKeysArgs(cmd: ByteString, keys: ByteString[]) -> T.List[T.Any] =
+    [cmd, len(keys), *keys]
+
+
+def zdiff(keys: ByteString[]) -> Returning[bytes[]] =
+    """
+    zdiff :: RedisCtx m f => NonEmpty ByteString -> m (f [ByteString])
+    -- returns the difference between multiple sorted sets
+    """
+    sendRequest(type bytes[], _zAggregateKeysArgs("ZDIFF", keys))
+
+
+def zdiffWithscores(keys: ByteString[]) -> Returning[(bytes; float)[]] =
+    """
+    zdiffWithscores :: RedisCtx m f => NonEmpty ByteString -> m (f [(ByteString, Double)])
+    -- returns the difference between multiple sorted sets with scores
+    """
+    sendRequest(
+        :type (bytes; float)[], [*_zAggregateKeysArgs("ZDIFF", keys), "WITHSCORES"]
+    )
+
+
+def zdiffstore(destination: ByteString, keys: ByteString[]) -> Returning[int] =
+    """
+    zdiffstore :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
+    -- stores the difference of multiple sorted sets in a key
+    """
+    sendRequest(int, ["ZDIFFSTORE", destination, len(keys), *keys])
+
+
+def zincrby(key: ByteString, increment: int, member: ByteString) -> Returning[float] =
+    """
+    zincrby :: RedisCtx m f => ByteString -> Integer -> ByteString -> m (f Double)
+    -- increment the score of a member in a sorted set
+    """
+    sendRequest(float, ["ZINCRBY", key, increment, member])
+
+
+union Aggregate:
+    """
+    data Aggregate = Sum | Min | Max
+    """
+    data Sum()
+    data Min()
+    data Max()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(Sum()) = b"SUM"
+            case(Min()) = b"MIN"
+            case(Max()) = b"MAX"
+
+
+union ZPopMinMax:
+    """
+    data ZPopMinMax = ZPopMin | ZPopMax
+    """
+    data ZPopMin()
+    data ZPopMax()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(ZPopMin()) = b"MIN"
+            case(ZPopMax()) = b"MAX"
+
+
+data ZPopResponse(zPopResponseKey: Maybe[bytes], zPopResponseValues: (bytes; float)[]):
+    """
+    data ZPopResponse = ZPopResponse {..}
+    """
+
+
+def zmpop(keys: ByteString[], where_: ZPopMinMax) -> Returning[Maybe[ZPopResponse]] =
+    """
+    zmpop :: RedisCtx m f => NonEmpty ByteString -> ZPopMinMax -> m (f (Maybe ZPopResponse))
+    -- removes and returns member-score pairs from the first non-empty sorted set
+    --  from a list of keys
+    """
+    zmpopCount(keys, where_, 1)
+
+
+def zmpopCount(
+    keys: ByteString[],
+    where_: ZPopMinMax,
+    \count: int,
+) -> Returning[Maybe[ZPopResponse]] =
+    """
+    zmpopCount :: RedisCtx m f => NonEmpty ByteString -> ZPopMinMax -> Integer -> m (f (Maybe ZPopResponse))
+    -- removes and returns member-score pairs from the first non-empty sorted set
+    --  from a list of keys
+    """
+    sendRequest(Maybe[ZPopResponse], ["ZMPOP", len(keys), *keys, where_, "COUNT", count])
+
+
+def bzmpop(
+    timeout: float,
+    keys: ByteString[],
+    where_: ZPopMinMax,
+) -> Returning[Maybe[ZPopResponse]] =
+    """
+    bzmpop :: RedisCtx m f => Double -> NonEmpty ByteString -> ZPopMinMax -> m (f (Maybe ZPopResponse))
+    -- removes and returns member-score pairs from the first non-empty sorted set
+    --  from a list of keys, or blocks until one is available
+    """
+    bzmpopCount(timeout, keys, where_, 1)
+
+
+def bzmpopCount(
+    timeout: float,
+    keys: ByteString[],
+    where_: ZPopMinMax,
+    \count: int,
+) -> Returning[Maybe[ZPopResponse]] =
+    """
+    bzmpopCount :: RedisCtx m f => Double -> NonEmpty ByteString -> ZPopMinMax -> Integer -> m (f
+        (Maybe ZPopResponse))
+    -- removes and returns member-score pairs from the first non-empty sorted set
+    --  from a list of keys, or blocks until one is available
+    """
+    sendRequest(
+        Maybe[ZPopResponse],
+        ["BZMPOP", timeout, len(keys), *keys, where_, "COUNT", count],
+    )
+
+
+data ZAggregateOpts(
+    zAggregateWeights: float[] = [],
+    zAggregateAggregate: Aggregate = Sum(),
+):
+    """
+    data ZAggregateOpts = ZAggregateOpts {..}
+    """
+
+
+#: defaultZAggregateOpts :: ZAggregateOpts
+defaultZAggregateOpts: ZAggregateOpts = ZAggregateOpts()
+
+
+def zinter(keys: ByteString[]) -> Returning[bytes[]] =
+    """
+    zinter :: RedisCtx m f => NonEmpty ByteString -> m (f [ByteString])
+    -- returns the intersection of multiple sorted sets
+    """
+    zinterOpts(keys, defaultZAggregateOpts)
+
+
+def zinterWithscores(keys: ByteString[]) -> Returning[(bytes; float)[]] =
+    """
+    zinterWithscores :: RedisCtx m f => NonEmpty ByteString -> m (f [(ByteString, Double)])
+    -- returns the intersection of multiple sorted sets with scores
+    """
+    zinterWithscoresOpts(keys, defaultZAggregateOpts)
+
+
+def _zAggregateInternalArgs(
+    cmd: ByteString,
+    keys: ByteString[],
+    opts: ZAggregateOpts,
+    withScores: bool,
+) -> T.List[T.Any] =
+    [
+        *_zAggregateKeysArgs(cmd, keys),
+        *flag(bool(opts.zAggregateWeights), "WEIGHTS"),
+        *opts.zAggregateWeights,
+        "AGGREGATE",
+        opts.zAggregateAggregate,
+        *flag(withScores, "WITHSCORES"),
+    ]
+
+
+def zinterOpts(keys: ByteString[], opts: ZAggregateOpts) -> Returning[bytes[]] =
+    """
+    zinterOpts :: RedisCtx m f => NonEmpty ByteString -> ZAggregateOpts -> m (f [ByteString])
+    -- returns the intersection of multiple sorted sets
+    """
+    sendRequest(type bytes[], _zAggregateInternalArgs("ZINTER", keys, opts, False))
+
+
+def zinterWithscoresOpts(
+    keys: ByteString[],
+    opts: ZAggregateOpts,
+) -> Returning[(bytes; float)[]] =
+    """
+    zinterWithscoresOpts :: RedisCtx m f => NonEmpty ByteString -> ZAggregateOpts -> m (f
+        [(ByteString, Double)])
+    -- returns the intersection of multiple sorted sets with scores
+    """
+    sendRequest(
+        :type (bytes; float)[], _zAggregateInternalArgs("ZINTER", keys, opts, True)
+    )
+
+
+def _zstoreInternal(
+    cmd: ByteString,
+    dest: ByteString,
+    keys: ByteString[],
+    weights: float[],
+    aggregate: Aggregate,
+) -> Returning[int] =
+    """
+    zstoreInternal :: RedisCtx m f => ByteString -> ByteString -> [ByteString] -> [Double] ->
+        Aggregate -> m (f Integer)
+    """
+    sendRequest(
+        int,
+        [
+            cmd,
+            dest,
+            len(keys),
+            *keys,
+            *(["WEIGHTS", *weights] if weights else []),
+            "AGGREGATE",
+            aggregate,
+        ],
+    )
+
+
+def zinterstore(
+    dest: ByteString,
+    keys: ByteString[],
+    aggregate: Aggregate,
+) -> Returning[int] =
+    """
+    zinterstore :: RedisCtx m f => ByteString -> NonEmpty ByteString -> Aggregate -> m (f Integer)
+    -- intersect multiple sorted sets and store the resulting sorted set in a new
+    --  key
+    """
+    _zstoreInternal("ZINTERSTORE", dest, [*keys], [], aggregate)
+
+
+def zinterstoreWeights(
+    dest: ByteString,
+    weightedKeys: (ByteString; float)[],
+    aggregate: Aggregate,
+) -> Returning[int] =
+    """
+    zinterstoreWeights :: RedisCtx m f => ByteString -> [(ByteString, Double)] -> Aggregate -> m (f Integer)
+    -- zinterstore, with a weight for each of the sets
+    """
+    _zstoreInternal(
+        "ZINTERSTORE",
+        dest,
+        [key for key, _ in weightedKeys],
+        [weight for _, weight in weightedKeys],
+        aggregate,
+    )
+
+
+def zlexcount(key: ByteString, min_: ByteString, max_: ByteString) -> Returning[int] =
+    """
+    zlexcount :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f Integer)
+    -- count the number of members in a sorted set between a given lexicographical
+    --  range
+    """
+    sendRequest(int, ["ZLEXCOUNT", key, min_, max_])
+
+
+def zmscore(key: ByteString, members: ByteString[]) -> Returning[Maybe[float][]] =
+    """
+    zmscore :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [Maybe Double])
+    -- returns the score of one or more members in a sorted set
+    """
+    sendRequest(type Maybe[float][], ["ZMSCORE", key, *members])
+
+
+def zpopmin(key: ByteString) -> Returning[Maybe[(bytes; float)]] =
+    """
+    zpopmin :: RedisCtx m f => ByteString -> m (f (Maybe (ByteString, Double)))
+    -- remove and return the member with the lowest score in a sorted set
+    """
+    sendRequest(type Maybe[(bytes; float)], ["ZPOPMIN", key])
+
+
+def zpopmax(key: ByteString) -> Returning[Maybe[(bytes; float)]] =
+    """
+    zpopmax :: RedisCtx m f => ByteString -> m (f (Maybe (ByteString, Double)))
+    -- remove and return the member with the highest score in a sorted set
+    """
+    sendRequest(type Maybe[(bytes; float)], ["ZPOPMAX", key])
+
+
+def zrandmember(key: ByteString) -> Returning[Maybe[bytes]] =
+    """
+    zrandmember :: RedisCtx m f => ByteString -> m (f (Maybe ByteString))
+    -- returns a random member from a sorted set
+    """
+    sendRequest(Maybe[bytes], ["ZRANDMEMBER", key])
+
+
+def zrandmemberN(key: ByteString, \count: int) -> Returning[bytes[]] =
+    """
+    zrandmemberN :: RedisCtx m f => ByteString -> Integer -> m (f [ByteString])
+    -- returns one or more random members from a sorted set
+    """
+    sendRequest(type bytes[], ["ZRANDMEMBER", key, count])
+
+
+def zrandmemberWithscores(key: ByteString, \count: int) -> Returning[(bytes; float)[]] =
+    """
+    zrandmemberWithscores :: RedisCtx m f => ByteString -> Integer -> m (f [(ByteString, Double)])
+    -- returns one or more random members and their scores from a sorted set
+    """
+    sendRequest(:type (bytes; float)[], ["ZRANDMEMBER", key, count, "WITHSCORES"])
+
+
+def zrange(key: ByteString, start: int, stop: int) -> Returning[bytes[]] =
+    """
+    zrange :: RedisCtx m f => ByteString -> Integer -> Integer -> m (f [ByteString])
+    -- return a range of members in a sorted set, by index
+    """
+    sendRequest(type bytes[], ["ZRANGE", key, start, stop])
+
+
+def zrangeWithscores(
+    key: ByteString,
+    start: int,
+    stop: int,
+) -> Returning[(bytes; float)[]] =
+    """
+    zrangeWithscores :: RedisCtx m f => ByteString -> Integer -> Integer -> m (f [(ByteString, Double)])
+    -- return a range of members in a sorted set, by index
+    """
+    sendRequest(:type (bytes; float)[], ["ZRANGE", key, start, stop, "WITHSCORES"])
+
+
+union ZRangeStoreRange:
+    """
+    data ZRangeStoreRange = ZRangeStoreByIndex Integer Integer | ZRangeStoreByScore
+        Double Double | ZRangeStoreByLex (RangeLex ByteString) (RangeLex
+        ByteString)
+    """
+    data ZRangeStoreByIndex(start: int, end: int)
+    data ZRangeStoreByScore(start: float, end: float)
+    data ZRangeStoreByLex(start: RangeLex[ByteString], end: RangeLex[ByteString])
+
+
+data ZRangeStoreOpts(
+    zRangeStoreRev: bool = False,
+    zRangeStoreLimit: Maybe[(int; int)] = nothing,
+):
+    """
+    data ZRangeStoreOpts = ZRangeStoreOpts {..}
+    """
+
+
+#: defaultZRangeStoreOpts :: ZRangeStoreOpts
+defaultZRangeStoreOpts: ZRangeStoreOpts = ZRangeStoreOpts()
+
+
+def zrangestore(
+    destination: ByteString,
+    source: ByteString,
+    start: int,
+    stop: int,
+) -> Returning[int] =
+    """
+    zrangestore :: RedisCtx m f => ByteString -> ByteString -> Integer -> Integer -> m (f Integer)
+    -- stores a range of members from a sorted set in a destination key
+    """
+    zrangestoreOpts(
+        destination, source, ZRangeStoreByIndex(start, stop), defaultZRangeStoreOpts
+    )
+
+
+case def _zRangeStoreRangeArgs:
+    type(range_: ZRangeStoreRange) -> T.List[T.Any]
+    case(ZRangeStoreByIndex(start, stop)) = [start, stop]
+    case(ZRangeStoreByScore(minScore, maxScore)) = [minScore, maxScore, "BYSCORE"]
+    case(ZRangeStoreByLex(minMember, maxMember)) = [minMember, maxMember, "BYLEX"]
+
+
+def _zRangeStoreOptsArgs(opts: ZRangeStoreOpts) -> T.List[T.Any] =
+    [
+        *flag(opts.zRangeStoreRev, "REV"),
+        *pair(opts.zRangeStoreLimit, "LIMIT"),
+    ]
+
+
+def zrangestoreOpts(
+    destination: ByteString,
+    source: ByteString,
+    range_: ZRangeStoreRange,
+    opts: ZRangeStoreOpts,
+) -> Returning[int] =
+    """
+    zrangestoreOpts :: RedisCtx m f => ByteString -> ByteString -> ZRangeStoreRange ->
+        ZRangeStoreOpts -> m (f Integer)
+    -- stores a range of members from a sorted set in a destination key
+    """
+    sendRequest(
+        int,
+        [
+            "ZRANGESTORE",
+            destination,
+            source,
+            *_zRangeStoreRangeArgs(range_),
+            *_zRangeStoreOptsArgs(opts),
+        ],
+    )
+
+
+union RangeLex[A]:
+    """
+    data RangeLex a = Incl a | Excl a | Minr | Maxr
+    -- an end of a range of members: including it, or not; or as far as they go
+    """
+    data Incl(x: A)
+    data Excl(x: A)
+    data Minr()
+    data Maxr()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(Incl(x)) = b"[" + encode(x)
+            case(Excl(x)) = b"(" + encode(x)
+            case(Minr()) = b"-"
+            case(Maxr()) = b"+"
+
+
+def zrangebylex(
+    key: ByteString,
+    min_: RangeLex[ByteString],
+    max_: RangeLex[ByteString],
+) -> Returning[bytes[]] =
+    """
+    zrangebylex :: RedisCtx m f => ByteString -> RangeLex ByteString -> RangeLex ByteString -> m (f
+        [ByteString])
+    -- return a range of members in a sorted set, by lexicographical range
+    """
+    sendRequest(type bytes[], ["ZRANGEBYLEX", key, min_, max_])
+
+
+def zrangebylexLimit(
+    key: ByteString,
+    min_: RangeLex[ByteString],
+    max_: RangeLex[ByteString],
+    offset: int,
+    \count: int,
+) -> Returning[bytes[]] =
+    """
+    zrangebylexLimit :: RedisCtx m f => ByteString -> RangeLex ByteString -> RangeLex ByteString ->
+        Integer -> Integer -> m (f [ByteString])
+    """
+    sendRequest(type bytes[], ["ZRANGEBYLEX", key, min_, max_, "LIMIT", offset, count])
+
+
+def zrangebyscore(key: ByteString, min_: float, max_: float) -> Returning[bytes[]] =
+    """
+    zrangebyscore :: RedisCtx m f => ByteString -> Double -> Double -> m (f [ByteString])
+    """
+    sendRequest(type bytes[], ["ZRANGEBYSCORE", key, min_, max_])
+
+
+def zrangebyscoreWithscores(
+    key: ByteString,
+    min_: float,
+    max_: float,
+) -> Returning[(bytes; float)[]] =
+    """
+    zrangebyscoreWithscores :: RedisCtx m f => ByteString -> Double -> Double -> m (f [(ByteString, Double)])
+    """
+    sendRequest(:type (bytes; float)[], ["ZRANGEBYSCORE", key, min_, max_, "WITHSCORES"])
+
+
+def zrangebyscoreLimit(
+    key: ByteString,
+    min_: float,
+    max_: float,
+    offset: int,
+    \count: int,
+) -> Returning[bytes[]] =
+    """
+    zrangebyscoreLimit :: RedisCtx m f => ByteString -> Double -> Double -> Integer -> Integer -> m
+        (f [ByteString])
+    """
+    sendRequest(type bytes[], ["ZRANGEBYSCORE", key, min_, max_, "LIMIT", offset, count])
+
+
+def zrangebyscoreWithscoresLimit(
+    key: ByteString,
+    min_: float,
+    max_: float,
+    offset: int,
+    \count: int,
+) -> Returning[(bytes; float)[]] =
+    """
+    zrangebyscoreWithscoresLimit :: RedisCtx m f => ByteString -> Double -> Double -> Integer ->
+        Integer -> m (f [(ByteString, Double)])
+    """
+    sendRequest(
+        :type (bytes; float)[],
+        ["ZRANGEBYSCORE", key, min_, max_, "WITHSCORES", "LIMIT", offset, count],
+    )
+
+
+def zrank(key: ByteString, member: ByteString) -> Returning[Maybe[int]] =
+    """
+    zrank :: RedisCtx m f => ByteString -> ByteString -> m (f (Maybe Integer))
+    -- determine the index of a member in a sorted set
+    """
+    sendRequest(Maybe[int], ["ZRANK", key, member])
+
+
+def zrankWithScore(
+    key: ByteString,
+    member: ByteString,
+) -> Returning[Maybe[(int; float)]] =
+    """
+    zrankWithScore :: RedisCtx m f => ByteString -> ByteString -> m (f (Maybe (Integer, Double)))
+    -- since Redis 7.2.0
+    """
+    sendRequest(type Maybe[(int; float)], ["ZRANK", key, member, "WITHSCORE"])
+
+
+def zrem(key: ByteString, members: ByteString[]) -> Returning[int] =
+    """
+    zrem :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
+    -- with N number of elements in the sorted set, M number of elements to be
+    --  removed
+    """
+    sendRequest(int, ["ZREM", key, *members])
+
+
+def zremrangebylex(
+    key: ByteString,
+    min_: ByteString,
+    max_: ByteString,
+) -> Returning[int] =
+    """
+    zremrangebylex :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f Integer)
+    -- o(log(N)+M) with N being thee number of elements in thee sorted set and M
+    --  the number of elements removed by the operation
+    """
+    sendRequest(int, ["ZREMRANGEBYLEX", key, min_, max_])
+
+
+def zremrangebyrank(key: ByteString, start: int, stop: int) -> Returning[int] =
+    """
+    zremrangebyrank :: RedisCtx m f => ByteString -> Integer -> Integer -> m (f Integer)
+    -- /O(log(N)+M/ with N being the number of elements in the sorted set and M the
+    --  number of elemnts removed by the operation
+    """
+    sendRequest(int, ["ZREMRANGEBYRANK", key, start, stop])
+
+
+def zremrangebyscore(key: ByteString, min_: float, max_: float) -> Returning[int] =
+    """
+    zremrangebyscore :: RedisCtx m f => ByteString -> Double -> Double -> m (f Integer)
+    -- with N number of elements in the set, M number of elements to be removed
+    """
+    sendRequest(int, ["ZREMRANGEBYSCORE", key, min_, max_])
+
+
+def zrevrange(key: ByteString, start: int, stop: int) -> Returning[bytes[]] =
+    """
+    zrevrange :: RedisCtx m f => ByteString -> Integer -> Integer -> m (f [ByteString])
+    """
+    sendRequest(type bytes[], ["ZREVRANGE", key, start, stop])
+
+
+def zrevrangeWithscores(
+    key: ByteString,
+    start: int,
+    stop: int,
+) -> Returning[(bytes; float)[]] =
+    """
+    zrevrangeWithscores :: RedisCtx m f => ByteString -> Integer -> Integer -> m (f [(ByteString, Double)])
+    """
+    sendRequest(:type (bytes; float)[], ["ZREVRANGE", key, start, stop, "WITHSCORES"])
+
+
+def zrevrangebyscore(key: ByteString, min_: float, max_: float) -> Returning[bytes[]] =
+    """
+    zrevrangebyscore :: RedisCtx m f => ByteString -> Double -> Double -> m (f [ByteString])
+    """
+    sendRequest(type bytes[], ["ZREVRANGEBYSCORE", key, min_, max_])
+
+
+def zrevrangebyscoreWithscores(
+    key: ByteString,
+    min_: float,
+    max_: float,
+) -> Returning[(bytes; float)[]] =
+    """
+    zrevrangebyscoreWithscores :: RedisCtx m f => ByteString -> Double -> Double -> m (f
+        [(ByteString, Double)])
+    """
+    sendRequest(
+        :type (bytes; float)[], ["ZREVRANGEBYSCORE", key, min_, max_, "WITHSCORES"]
+    )
+
+
+def zrevrangebyscoreLimit(
+    key: ByteString,
+    min_: float,
+    max_: float,
+    offset: int,
+    \count: int,
+) -> Returning[bytes[]] =
+    """
+    zrevrangebyscoreLimit :: RedisCtx m f => ByteString -> Double -> Double -> Integer -> Integer
+        -> m (f [ByteString])
+    """
+    sendRequest(
+        type bytes[], ["ZREVRANGEBYSCORE", key, min_, max_, "LIMIT", offset, count]
+    )
+
+
+def zrevrangebyscoreWithscoresLimit(
+    key: ByteString,
+    min_: float,
+    max_: float,
+    offset: int,
+    \count: int,
+) -> Returning[(bytes; float)[]] =
+    """
+    zrevrangebyscoreWithscoresLimit :: RedisCtx m f => ByteString -> Double -> Double -> Integer ->
+        Integer -> m (f [(ByteString, Double)])
+    """
+    sendRequest(
+        :type (bytes; float)[],
+        ["ZREVRANGEBYSCORE", key, min_, max_, "WITHSCORES", "LIMIT", offset, count],
+    )
+
+
+def zrevrank(key: ByteString, member: ByteString) -> Returning[Maybe[int]] =
+    """
+    zrevrank :: RedisCtx m f => ByteString -> ByteString -> m (f (Maybe Integer))
+    -- determine the index of a member in a sorted set, with scores ordered from
+    --  high to low
+    """
+    sendRequest(Maybe[int], ["ZREVRANK", key, member])
+
+
+def zrevrankWithScore(
+    key: ByteString,
+    member: ByteString,
+) -> Returning[Maybe[(int; float)]] =
+    """
+    zrevrankWithScore :: RedisCtx m f => ByteString -> ByteString -> m (f (Maybe (Integer, Double)))
+    -- since Redis 7.2.0
+    """
+    sendRequest(type Maybe[(int; float)], ["ZREVRANK", key, member, "WITHSCORE"])
+
+
+def zscan(key: ByteString, cursor: Cursor) -> Returning[(Cursor; (bytes; float)[])] =
+    """
+    zscan :: RedisCtx m f => ByteString -> Cursor -> m (f (Cursor, [(ByteString, Double)]))
+    """
+    zscanOpts(key, cursor, defaultScanOpts)
+
+
+def zscanOpts(
+    key: ByteString,
+    cursor: Cursor,
+    opts: ScanOpts,
+) -> Returning[(Cursor; (bytes; float)[])] =
+    """
+    zscanOpts :: RedisCtx m f => ByteString -> Cursor -> ScanOpts -> m (f (Cursor, [(ByteString, Double)]))
+    """
+    sendRequest(
+        :type (Cursor; (bytes; float)[]), _addScanOpts(["ZSCAN", key, cursor], opts)
+    )
+
+
+def zscore(key: ByteString, member: ByteString) -> Returning[Maybe[float]] =
+    """
+    zscore :: RedisCtx m f => ByteString -> ByteString -> m (f (Maybe Double))
+    -- get the score associated with the given member in a sorted set
+    """
+    sendRequest(Maybe[float], ["ZSCORE", key, member])
+
+
+def zunion(keys: ByteString[]) -> Returning[bytes[]] =
+    """
+    zunion :: RedisCtx m f => NonEmpty ByteString -> m (f [ByteString])
+    -- returns the union of multiple sorted sets
+    """
+    zunionOpts(keys, defaultZAggregateOpts)
+
+
+def zunionWithscores(keys: ByteString[]) -> Returning[(bytes; float)[]] =
+    """
+    zunionWithscores :: RedisCtx m f => NonEmpty ByteString -> m (f [(ByteString, Double)])
+    -- returns the union of multiple sorted sets with scores
+    """
+    zunionWithscoresOpts(keys, defaultZAggregateOpts)
+
+
+def zunionOpts(keys: ByteString[], opts: ZAggregateOpts) -> Returning[bytes[]] =
+    """
+    zunionOpts :: RedisCtx m f => NonEmpty ByteString -> ZAggregateOpts -> m (f [ByteString])
+    -- returns the union of multiple sorted sets
+    """
+    sendRequest(type bytes[], _zAggregateInternalArgs("ZUNION", keys, opts, False))
+
+
+def zunionWithscoresOpts(
+    keys: ByteString[],
+    opts: ZAggregateOpts,
+) -> Returning[(bytes; float)[]] =
+    """
+    zunionWithscoresOpts :: RedisCtx m f => NonEmpty ByteString -> ZAggregateOpts -> m (f
+        [(ByteString, Double)])
+    -- returns the union of multiple sorted sets with scores
+    """
+    sendRequest(
+        :type (bytes; float)[], _zAggregateInternalArgs("ZUNION", keys, opts, True)
+    )
+
+
+def zunionstore(
+    dest: ByteString,
+    keys: ByteString[],
+    aggregate: Aggregate,
+) -> Returning[int] =
+    """
+    zunionstore :: RedisCtx m f => ByteString -> [ByteString] -> Aggregate -> m (f Integer)
+    """
+    _zstoreInternal("ZUNIONSTORE", dest, keys, [], aggregate)
+
+
+def zunionstoreWeights(
+    dest: ByteString,
+    weightedKeys: (ByteString; float)[],
+    aggregate: Aggregate,
+) -> Returning[int] =
+    """
+    zunionstoreWeights :: RedisCtx m f => ByteString -> [(ByteString, Double)] -> Aggregate -> m (f Integer)
+    -- zunionstore, with a weight for each of the sets
+    """
+    _zstoreInternal(
+        "ZUNIONSTORE",
+        dest,
+        [key for key, _ in weightedKeys],
+        [weight for _, weight in weightedKeys],
+        aggregate,
+    )
+
+
+__all__ = [
+    "bzpopmax",
+    "bzpopmin",
+    "ZaddOpts",
+    "defaultZaddOpts",
+    "zadd",
+    "zaddOpts",
+    "zcard",
+    "zcount",
+    "zdiff",
+    "zdiffWithscores",
+    "zdiffstore",
+    "zincrby",
+    "Aggregate",
+    "Sum",
+    "Min",
+    "Max",
+    "ZPopMinMax",
+    "ZPopMin",
+    "ZPopMax",
+    "ZPopResponse",
+    "zmpop",
+    "zmpopCount",
+    "bzmpop",
+    "bzmpopCount",
+    "ZAggregateOpts",
+    "defaultZAggregateOpts",
+    "zinter",
+    "zinterWithscores",
+    "zinterOpts",
+    "zinterWithscoresOpts",
+    "zinterstore",
+    "zinterstoreWeights",
+    "zlexcount",
+    "zmscore",
+    "zpopmin",
+    "zpopmax",
+    "zrandmember",
+    "zrandmemberN",
+    "zrandmemberWithscores",
+    "zrange",
+    "zrangeWithscores",
+    "ZRangeStoreRange",
+    "ZRangeStoreByIndex",
+    "ZRangeStoreByScore",
+    "ZRangeStoreByLex",
+    "ZRangeStoreOpts",
+    "defaultZRangeStoreOpts",
+    "zrangestore",
+    "zrangestoreOpts",
+    "RangeLex",
+    "Incl",
+    "Excl",
+    "Minr",
+    "Maxr",
+    "zrangebylex",
+    "zrangebylexLimit",
+    "zrangebyscore",
+    "zrangebyscoreWithscores",
+    "zrangebyscoreLimit",
+    "zrangebyscoreWithscoresLimit",
+    "zrank",
+    "zrankWithScore",
+    "zrem",
+    "zremrangebylex",
+    "zremrangebyrank",
+    "zremrangebyscore",
+    "zrevrange",
+    "zrevrangeWithscores",
+    "zrevrangebyscore",
+    "zrevrangebyscoreWithscores",
+    "zrevrangebyscoreLimit",
+    "zrevrangebyscoreWithscoresLimit",
+    "zrevrank",
+    "zrevrankWithScore",
+    "zscan",
+    "zscanOpts",
+    "zscore",
+    "zunion",
+    "zunionWithscores",
+    "zunionOpts",
+    "zunionWithscoresOpts",
+    "zunionstore",
+    "zunionstoreWeights",
+]

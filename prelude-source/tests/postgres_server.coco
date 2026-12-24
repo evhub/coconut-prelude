@@ -1,0 +1,107 @@
+"""A PostgreSQL server that's started for tests, if there's one installed."""
+
+import glob
+import os
+import shutil
+import socket
+import subprocess
+import tempfile
+import typing as T
+
+import pytest
+
+
+_FOUND = sorted(glob.glob("/usr/lib/postgresql/*/bin/initdb"))
+
+#: the folder that has initdb and pg_ctl
+BINARIES: str? = (
+    os.path.dirname(shutil.which("initdb") ?? _FOUND[-1])
+    if _FOUND or shutil.which("initdb")
+    else None
+)
+
+#: (the server refuses to run as root)
+_AS_ROOT = os.name == "posix" and os.getuid() == 0
+
+can_run = BINARIES is not None and (not _AS_ROOT or shutil.which("runuser") is not None)
+
+needs_postgres = pytest.mark.skipif(not can_run, reason="there's no PostgreSQL server")
+
+_LOGINS = """
+local   all all               trust
+host    all scram   127.0.0.1/32 scram-sha-256
+host    all md5     127.0.0.1/32 md5
+host    all plain   127.0.0.1/32 password
+hostssl all secure  127.0.0.1/32 scram-sha-256
+host    all nobody  127.0.0.1/32 reject
+host    all postgres 127.0.0.1/32 trust
+"""
+
+
+def _free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+class PostgresServer:
+    """
+    A server while a with block runs, on a socket in its folder and on a port
+    of 127.0.0.1, with a user for each way to log in.
+    """
+
+    def __init__(self) -> None:
+        # (which another user has to be able to get into)
+        self.folder = tempfile.mkdtemp(prefix="pg", dir="/tmp")  # NOQA (which server this is)
+        self.port = _free_port()  # NOQA (which server this is)
+        self.connstr = f"host={self.folder} port={self.port} user=postgres"  # NOQA (which server this is)
+
+    def _run(self, *args: str) -> None:
+        subprocess.run(
+            [*(["runuser", "-u", "postgres", "--"] if _AS_ROOT else []), *args],
+            check=True, stdout=subprocess.DEVNULL, cwd="/",
+        )
+
+    def __enter__(self) -> T.Any:
+        (data, binaries) = (f"{self.folder}/data", BINARIES ?? "")
+        if _AS_ROOT:
+            shutil.chown(self.folder, "postgres")
+        self._run(
+            f"{binaries}/initdb",
+            "-D",
+            data,
+            "-U",
+            "postgres",
+            "--auth=trust",
+            "--no-sync",
+            "--encoding=UTF8", "--locale=C",
+        )
+        self._run(
+            "openssl",
+            "req",
+            "-x509",
+            "-newkey",
+            "rsa:2048",
+            "-nodes",
+            "-days",
+            "2",
+            "-subj",
+            "/CN=localhost",
+            "-addext", "subjectAltName=DNS:localhost", "-keyout", f"{data}/server.key",
+            "-out", f"{data}/server.crt",
+        )
+        with open(f"{data}/pg_hba.conf", "w") as logins:
+            logins.write(_LOGINS)
+        self._run(
+            f"{binaries}/pg_ctl", "-D", data, "-w", "-l", f"{self.folder}/log", "-o",
+            f"-p {self.port} -k {self.folder} -c listen_addresses=127.0.0.1 -c fsync=off -c ssl=on",
+            "start",
+        )
+        shutil.copy(f"{data}/server.crt", f"{self.folder}/root.crt")
+        return self
+
+    def __exit__(self, *_: T.Any) -> None:
+        self._run(
+            f"{BINARIES}/pg_ctl", "-D", f"{self.folder}/data", "-m", "immediate", "stop"
+        )
+        shutil.rmtree(self.folder, ignore_errors=True)

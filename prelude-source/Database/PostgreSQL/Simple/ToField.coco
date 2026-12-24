@@ -1,0 +1,222 @@
+"""
+Database.PostgreSQL.Simple.ToField: what a value is as a parameter of a
+query.
+"""
+
+import typing as T
+from decimal import Decimal as _Decimal
+
+from prelude.base.classes import noInstance
+from prelude.base.instances import defines, method
+from prelude.base.newtype import Wrapper
+from prelude.base.rows import Dialect, to_row
+from prelude.base.types import Just, Nothing
+from prelude.Data.Aeson import Value, encode
+from prelude.Data.CaseInsensitive import CI
+from prelude.Data.Scientific import Scientific
+from prelude.Data.Time import (
+    Day, LocalTime, NominalDiffTime, TimeOfDay, UTCTime, ZonedTime,
+)
+from prelude.Data.Time.LocalTime import CalendarDiffTime
+from prelude.Data.UUID import UUID, toASCIIBytes
+from prelude.Database.PostgreSQL.Simple.Internal import (
+    Action, Escape, EscapeByteA, EscapeIdentifier, Many, Plain,
+)
+from prelude.Database.PostgreSQL.Simple.Time import (
+    Unbounded,
+    calendarDiffTimeToBuilder,
+    dayToBuilder,
+    localTimeToBuilder,
+    nominalDiffTimeToBuilder,
+    timeOfDayToBuilder,
+    unboundedToBuilder,
+    utcTimeToBuilder,
+    zonedTimeToBuilder,
+)
+from prelude.Database.PostgreSQL.Simple.Types import (
+    Binary, Default, Identifier, In, Null, Oid, PGArray, QualifiedIdentifier, Values,
+)
+
+
+case def toField:
+    """
+    toField :: ToField a => a -> Action
+    -- overridden by the __toPGField__ method; a Maybe or an Optional can be
+    --  NULL, bytes are a bytea, a list is an array, one of Aeson's Values is
+    --  JSON, a newtype is what's in it, and a constructor without fields is
+    --  its name
+    """
+    type(x: T.Any) -> Action
+    case(x if x `defines` "__toPGField__") = method(x, "__toPGField__")()
+    case(x `isinstance` Action) = x
+    case(x `isinstance` bool) = Plain(b"true" if x else b"false")
+    case(x `isinstance` int) = Plain(_number(str(int(x))))
+    case(x `isinstance` float) = Plain(_float(x))
+    case(x `isinstance` str) = Escape(str(x).encode())
+    case(x `isinstance` (bytes, bytearray, memoryview)) = EscapeByteA(bytes(x))
+    case(x if x is None or x `isinstance` (Nothing, Null)) = Plain(b"null")
+    case(Just(x)) = toField(x)
+    case(x `isinstance` _TIMES) = Plain(_quoted(_time(x)))
+    case(x `isinstance` Default) = Plain(b"default")
+    case(x `isinstance` Value) = Escape(encode(x))
+    case(x `isinstance` UUID) = Plain(_quoted(toASCIIBytes(x)))
+    case(x `isinstance` (Scientific, _Decimal)) = Escape(str(x).encode())
+    case(CI(original, _)) = toField(original)
+    case(x `isinstance` Oid) = Plain(b"%d" % x.unwrap())
+    case(Binary(data_)) = EscapeByteA(bytes(data_))
+    case(Identifier(name)) = EscapeIdentifier(name.encode())
+    case(QualifiedIdentifier(Just(schema), name)) =
+        Many(
+            [
+                EscapeIdentifier(schema.encode()),
+                Plain(b"."),
+                EscapeIdentifier(name.encode()),
+            ]
+        )
+    case(QualifiedIdentifier(_, name)) = EscapeIdentifier(name.encode())
+    case(In(xs)) = Many([Plain(b"("), *_with_commas([toField(y) for y in xs]), Plain(b")")]) if xs else (
+        Plain(b"(null)")
+    )
+    case(PGArray(xs)) = _array(xs)
+    case(x `isinstance` list) = _array(x)
+    case(x `isinstance` Values) = _values(x)
+    case(x `isinstance` Wrapper) = toField(x.unwrap())
+    case(x if getattr(x, "_fields", None) == ()) = Escape(type(x).__name__.encode())
+    case(x) = noInstance("ToField", x)
+
+
+_TIMES = (
+    UTCTime,
+    ZonedTime,
+    LocalTime,
+    Day,
+    TimeOfDay,
+    NominalDiffTime,
+    CalendarDiffTime,
+    Unbounded,
+)
+
+
+case def _time:
+    type(t: T.Any) -> bytes
+    case(t `isinstance` UTCTime) = utcTimeToBuilder(t)
+    case(t `isinstance` ZonedTime) = zonedTimeToBuilder(t)
+    case(t `isinstance` LocalTime) = localTimeToBuilder(t)
+    case(t `isinstance` Day) = dayToBuilder(t)
+    case(t `isinstance` TimeOfDay) = timeOfDayToBuilder(t)
+    case(t `isinstance` NominalDiffTime) = nominalDiffTimeToBuilder(t)
+    case(t `isinstance` CalendarDiffTime) = calendarDiffTimeToBuilder(t)
+    case(t) = unboundedToBuilder(_time, t)
+
+
+def _quoted(text: bytes) -> bytes = b"'" + text + b"'"
+
+
+def _number(shown: str) -> bytes =
+    """A number, after a space if it's negative: "- -1" isn't the start of a comment."""
+    (" " + shown if shown.startswith("-") else shown).encode()
+
+
+def _float(x: float) -> bytes =
+    _number(repr(float(x))) if abs(x) < float("inf") else (
+        b"'NaN'" if x != x else b"'Infinity'" if x > 0 else b"'-Infinity'"
+    )
+
+
+def _with_commas(actions: Action[]) -> T.List[Action] =
+    [*flatten((Plain(b","), action) for action in actions)][1:]
+
+
+def _array(xs: T.Any[]) -> Action =
+    Many([Plain(b"ARRAY["), *_with_commas([toField(x) for x in xs]), Plain(b"]")]) if xs else (
+        Plain(b"'{}'")
+    )
+
+
+def toJSONField(x: T.Any) -> Action =
+    """
+    toJSONField :: ToJSON a => a -> Action
+    """
+    Escape(encode(x))
+
+
+def inQuotes(text: bytes) -> bytes =
+    """
+    inQuotes :: Builder -> Builder
+    -- puts single quotes around text that has none in it
+    """
+    _quoted(text)
+
+
+# Tables:
+
+
+class _Parameters(Dialect):
+    """Which parameters a value is."""
+    from_field = "__fromPGField__"
+    from_row = "__fromPGRow__"
+    to_field = "__toPGField__"
+    to_row = "__toPGRow__"
+    has_arrays = True
+    scalars = (
+        *_TIMES,
+        Action,
+        Null,
+        Default,
+        Value,
+        UUID,
+        Scientific,
+        CI,
+        QualifiedIdentifier,
+        Values,
+    )
+
+    def to_column(self, x: T.Any) -> Action = toField(x)
+
+
+_parameters = _Parameters()
+
+
+def _qualified(tp: str | QualifiedIdentifier) -> Action =
+    toField(QualifiedIdentifier.__fromString__(tp) if tp `isinstance` str else tp)
+
+
+def _table_row(cells: Action[][]) -> Action =
+    Many([Plain(b"("), *_with_commas([*map(Many, cells)]), Plain(b")")])
+
+
+def _typed(cells: Action[], types: T.Any) -> Action[][]:
+    """The first row's cells say what the types are."""
+    if len(cells) != len(types):
+        raise ValueError(f"Values has {len(types)} types, but rows of {len(cells)}")
+    return [[cell, Plain(b"::"), _qualified(tp)] for cell, tp in zip(cells, types)]
+
+
+def _values(table: Values[T.Any]) -> Action:
+    types, rows = table.types, [to_row(_parameters, row) for row in table.rows]
+    if not rows and not types:
+        raise ValueError("Values has neither types nor rows")
+    if not all(rows):
+        raise ValueError("each of Values' rows needs a column")
+    if not rows:
+        nulls = _table_row(_typed([Plain(b"null")] * len(types), types))
+        return Many([Plain(b"(VALUES "), nulls, Plain(b" LIMIT 0)")])
+    first, *others = rows
+    shown = [
+        _table_row(_typed(first, types) if types else [[cell] for cell in first]),
+        *(_table_row([[cell] for cell in row]) for row in others),
+    ]
+    return Many([Plain(b"(VALUES "), *_with_commas(shown), Plain(b")")])
+
+
+__all__ = [
+    "Action",
+    "Plain",
+    "Escape",
+    "EscapeByteA",
+    "EscapeIdentifier",
+    "Many",
+    "toField",
+    "toJSONField",
+    "inQuotes",
+]

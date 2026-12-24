@@ -8,7 +8,7 @@ of rows here: (User; Address), or (int; User).
 
 import typing as T
 
-from prelude.base.newtype import Wrapper
+from prelude.Data.Tuple.Only import Only, fromOnly  # NOQA (re-exported)
 
 
 union SQLData:
@@ -32,17 +32,6 @@ data Null():
 #: newtype Query = Query { fromQuery :: Text }
 #: -- never put values in a query yourself: give them as its parameters
 type Query = str
-
-
-data Only[A](fromOnly: A) from Wrapper:
-    """
-    newtype Only a = Only { fromOnly :: a }
-    -- a row with one column (which a type that isn't a row's can be, too:
-    --  query(int, conn, "SELECT ...", ()))
-    """
-
-
-fromOnly = .fromOnly
 
 
 data NamedParam(name: str, value: T.Any):

@@ -1,0 +1,1458 @@
+"""
+Database.Redis.ManualCommands.FT: indexes, and searching and aggregating with
+them.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, maybe, nothing
+from prelude.Database.Redis.Commands.Geo import GeoUnit
+from prelude.Database.Redis.Commands.Keys import SortOrder
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import Reply
+from prelude.Database.Redis.Types import pair, counted, ByteString, flag, option, Status
+
+
+union FTOn:
+    """
+    data FTOn = FTOnHash | FTOnJson
+    """
+    data FTOnHash()
+    data FTOnJson()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(FTOnHash()) = b"HASH"
+            case(FTOnJson()) = b"JSON"
+
+
+union FTIndexAllMode:
+    """
+    data FTIndexAllMode = FTIndexAllEnable | FTIndexAllDisable
+    """
+    data FTIndexAllEnable()
+    data FTIndexAllDisable()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(FTIndexAllEnable()) = b"ENABLE"
+            case(FTIndexAllDisable()) = b"DISABLE"
+
+
+union FTFieldIdentifier:
+    """
+    data FTFieldIdentifier = FTFieldName ByteString | FTFieldNameAs ByteString
+        ByteString
+    """
+    data FTFieldName(name: ByteString)
+    data FTFieldNameAs(name: ByteString, alias: ByteString)
+
+
+union FTSortable:
+    """
+    data FTSortable = FTSortable | FTSortableUnf
+    -- (Haskell's FTSortable constructor is FTSortableNormalized here)
+    """
+    data FTSortableNormalized()
+    data FTSortableUnf()
+
+
+data FTCommonFieldOpts(
+    ftCommonFieldWithSuffixTrie: bool = False,
+    ftCommonFieldIndexEmpty: bool = False,
+    ftCommonFieldIndexMissing: bool = False,
+    ftCommonFieldSortable: Maybe[FTSortable] = nothing,
+    ftCommonFieldNoIndex: bool = False,
+):
+    """
+    data FTCommonFieldOpts = FTCommonFieldOpts {..}
+    """
+
+
+#: defaultFTCommonFieldOpts :: FTCommonFieldOpts
+defaultFTCommonFieldOpts: FTCommonFieldOpts = FTCommonFieldOpts()
+
+
+data FTTextFieldOpts(
+    ftTextFieldWeight: Maybe[float] = nothing,
+    ftTextFieldNoStem: bool = False,
+    ftTextFieldPhonetic: Maybe[ByteString] = nothing,
+    ftTextFieldCommonOpts: FTCommonFieldOpts = defaultFTCommonFieldOpts,
+):
+    """
+    data FTTextFieldOpts = FTTextFieldOpts {..}
+    """
+
+
+#: defaultFTTextFieldOpts :: FTTextFieldOpts
+defaultFTTextFieldOpts: FTTextFieldOpts = FTTextFieldOpts()
+
+
+data FTTagFieldOpts(
+    ftTagFieldSeparator: Maybe[ByteString] = nothing,
+    ftTagFieldCaseSensitive: bool = False,
+    ftTagFieldCommonOpts: FTCommonFieldOpts = defaultFTCommonFieldOpts,
+):
+    """
+    data FTTagFieldOpts = FTTagFieldOpts {..}
+    """
+
+
+#: defaultFTTagFieldOpts :: FTTagFieldOpts
+defaultFTTagFieldOpts: FTTagFieldOpts = FTTagFieldOpts()
+
+
+data FTGeoShapeFieldOpts(
+    ftGeoShapeFieldCoordSystem: Maybe[ByteString] = nothing,
+    ftGeoShapeFieldCommonOpts: FTCommonFieldOpts = defaultFTCommonFieldOpts,
+):
+    """
+    data FTGeoShapeFieldOpts = FTGeoShapeFieldOpts {..}
+    """
+
+
+#: defaultFTGeoShapeFieldOpts :: FTGeoShapeFieldOpts
+defaultFTGeoShapeFieldOpts: FTGeoShapeFieldOpts = FTGeoShapeFieldOpts()
+
+
+data FTVectorFieldOpts(
+    ftVectorFieldAlgorithm: ByteString,
+    ftVectorFieldAttributes: (ByteString; ByteString)[],
+    ftVectorFieldCommonOpts: FTCommonFieldOpts,
+):
+    """
+    data FTVectorFieldOpts = FTVectorFieldOpts {..}
+    """
+
+
+union FTCreateField:
+    """
+    data FTCreateField = FTCreateTextField FTFieldIdentifier FTTextFieldOpts |
+        FTCreateTagField FTFieldIdentifier FTTagFieldOpts | FTCreateNumericField
+        FTFieldIdentifier FTCommonFieldOpts | FTCreateGeoField FTFieldIdentifier
+        FTCommonFieldOpts | FTCreateGeoShapeField FTFieldIdentifier
+        FTGeoShapeFieldOpts | FTCreateVectorField FTFieldIdentifier
+        FTVectorFieldOpts
+    """
+    data FTCreateTextField(identifier: FTFieldIdentifier, opts: FTTextFieldOpts)
+    data FTCreateTagField(identifier: FTFieldIdentifier, opts: FTTagFieldOpts)
+    data FTCreateNumericField(identifier: FTFieldIdentifier, opts: FTCommonFieldOpts)
+    data FTCreateGeoField(identifier: FTFieldIdentifier, opts: FTCommonFieldOpts)
+    data FTCreateGeoShapeField(identifier: FTFieldIdentifier, opts: FTGeoShapeFieldOpts)
+    data FTCreateVectorField(identifier: FTFieldIdentifier, opts: FTVectorFieldOpts)
+
+
+data FTCreateOpts(
+    ftCreateOn: Maybe[FTOn] = nothing,
+    ftCreateIndexAll: Maybe[FTIndexAllMode] = nothing,
+    ftCreatePrefixes: ByteString[] = [],
+    ftCreateFilter: Maybe[ByteString] = nothing,
+    ftCreateLanguage: Maybe[ByteString] = nothing,
+    ftCreateLanguageField: Maybe[ByteString] = nothing,
+    ftCreateScore: Maybe[float] = nothing,
+    ftCreateScoreField: Maybe[ByteString] = nothing,
+    ftCreatePayloadField: Maybe[ByteString] = nothing,
+    ftCreateMaxTextFields: bool = False,
+    ftCreateTemporarySeconds: Maybe[float] = nothing,
+    ftCreateNoOffsets: bool = False,
+    ftCreateNoHl: bool = False,
+    ftCreateNoFields: bool = False,
+    ftCreateNoFreqs: bool = False,
+    ftCreateStopwords: Maybe[ByteString[]] = nothing,
+    ftCreateSkipInitialScan: bool = False,
+):
+    """
+    data FTCreateOpts = FTCreateOpts {..}
+    """
+
+
+#: defaultFTCreateOpts :: FTCreateOpts
+defaultFTCreateOpts: FTCreateOpts = FTCreateOpts()
+
+
+data FTAlterOpts(ftAlterSkipInitialScan: bool = False):
+    """
+    data FTAlterOpts = FTAlterOpts {..}
+    """
+
+
+#: defaultFTAlterOpts :: FTAlterOpts
+defaultFTAlterOpts: FTAlterOpts = FTAlterOpts()
+
+
+data FTExplainOpts(ftExplainDialect: Maybe[int] = nothing):
+    """
+    data FTExplainOpts = FTExplainOpts {..}
+    """
+
+
+#: defaultFTExplainOpts :: FTExplainOpts
+defaultFTExplainOpts: FTExplainOpts = FTExplainOpts()
+
+
+union FTSearchContentMode:
+    """
+    data FTSearchContentMode = FTSearchReturnDocuments | FTSearchReturnIdsOnly
+    """
+    data FTSearchReturnDocuments()
+    data FTSearchReturnIdsOnly()
+
+
+union FTSearchScoreMode:
+    """
+    data FTSearchScoreMode = FTSearchNoScores | FTSearchWithScores |
+        FTSearchWithExplainScore
+    """
+    data FTSearchNoScores()
+    data FTSearchWithScores()
+    data FTSearchWithExplainScore()
+
+
+union FTSearchPayloadMode:
+    """
+    data FTSearchPayloadMode = FTSearchNoPayloads | FTSearchWithPayloads
+    """
+    data FTSearchNoPayloads()
+    data FTSearchWithPayloads()
+
+
+union FTSearchSortKeysMode:
+    """
+    data FTSearchSortKeysMode = FTSearchNoSortKeys | FTSearchWithSortKeys
+    """
+    data FTSearchNoSortKeys()
+    data FTSearchWithSortKeys()
+
+
+union FTReturnField:
+    """
+    data FTReturnField = FTReturnField ByteString | FTReturnFieldAs ByteString
+        ByteString
+    -- (Haskell's FTReturnField constructor is FTReturnFieldNamed here)
+    """
+    data FTReturnFieldNamed(name: ByteString)
+    data FTReturnFieldAs(name: ByteString, alias: ByteString)
+
+
+data FTSummarizeOpts(
+    ftSummarizeFields: ByteString[] = [],
+    ftSummarizeFrags: Maybe[int] = nothing,
+    ftSummarizeLen: Maybe[int] = nothing,
+    ftSummarizeSeparator: Maybe[ByteString] = nothing,
+):
+    """
+    data FTSummarizeOpts = FTSummarizeOpts {..}
+    """
+
+
+#: defaultFTSummarizeOpts :: FTSummarizeOpts
+defaultFTSummarizeOpts: FTSummarizeOpts = FTSummarizeOpts()
+
+
+data FTHighlightOpts(
+    ftHighlightFields: ByteString[] = [],
+    ftHighlightTags: Maybe[(ByteString; ByteString)] = nothing,
+):
+    """
+    data FTHighlightOpts = FTHighlightOpts {..}
+    """
+
+
+#: defaultFTHighlightOpts :: FTHighlightOpts
+defaultFTHighlightOpts: FTHighlightOpts = FTHighlightOpts()
+
+
+data FTNumericFilter(
+    ftNumericFilterField: ByteString,
+    ftNumericFilterMin: float,
+    ftNumericFilterMax: float,
+):
+    """
+    data FTNumericFilter = FTNumericFilter {..}
+    """
+
+
+data FTGeoFilter(
+    ftGeoFilterField: ByteString,
+    ftGeoFilterLongitude: float,
+    ftGeoFilterLatitude: float,
+    ftGeoFilterRadius: float,
+    ftGeoFilterUnit: GeoUnit,
+):
+    """
+    data FTGeoFilter = FTGeoFilter {..}
+    """
+
+
+data FTSortBy(ftSortByField: ByteString, ftSortByOrder: Maybe[SortOrder]):
+    """
+    data FTSortBy = FTSortBy {..}
+    """
+
+
+data FTSearchOpts(
+    ftSearchContentMode: FTSearchContentMode = FTSearchReturnDocuments(),
+    ftSearchVerbatim: bool = False,
+    ftSearchNoStopWords: bool = False,
+    ftSearchScoreMode: FTSearchScoreMode = FTSearchNoScores(),
+    ftSearchPayloadMode: FTSearchPayloadMode = FTSearchNoPayloads(),
+    ftSearchSortKeysMode: FTSearchSortKeysMode = FTSearchNoSortKeys(),
+    ftSearchNumericFilters: FTNumericFilter[] = [],
+    ftSearchGeoFilters: FTGeoFilter[] = [],
+    ftSearchInKeys: ByteString[] = [],
+    ftSearchInFields: ByteString[] = [],
+    ftSearchReturnFields: FTReturnField[] = [],
+    ftSearchSummarize: Maybe[FTSummarizeOpts] = nothing,
+    ftSearchHighlight: Maybe[FTHighlightOpts] = nothing,
+    ftSearchSlop: Maybe[int] = nothing,
+    ftSearchTimeout: Maybe[int] = nothing,
+    ftSearchInOrder: bool = False,
+    ftSearchLanguage: Maybe[ByteString] = nothing,
+    ftSearchExpander: Maybe[ByteString] = nothing,
+    ftSearchScorer: Maybe[ByteString] = nothing,
+    ftSearchPayload: Maybe[ByteString] = nothing,
+    ftSearchSortBy: Maybe[FTSortBy] = nothing,
+    ftSearchLimit: Maybe[(int; int)] = nothing,
+    ftSearchParams: (ByteString; ByteString)[] = [],
+    ftSearchDialect: Maybe[int] = nothing,
+):
+    """
+    data FTSearchOpts = FTSearchOpts {..}
+    """
+
+
+#: defaultFTSearchOpts :: FTSearchOpts
+defaultFTSearchOpts: FTSearchOpts = FTSearchOpts()
+
+
+union FTAggregateLoad:
+    """
+    data FTAggregateLoad = FTAggregateLoadAll | FTAggregateLoadFields (NonEmpty
+        ByteString)
+    """
+    data FTAggregateLoadAll()
+    data FTAggregateLoadFields(x: ByteString[])
+
+
+data FTSortProperty(
+    ftSortPropertyName: ByteString,
+    ftSortPropertyOrder: Maybe[SortOrder],
+):
+    """
+    data FTSortProperty = FTSortProperty {..}
+    """
+
+
+data FTReduce(
+    ftReduceFunction: ByteString,
+    ftReduceArgs: ByteString[],
+    ftReduceAlias: Maybe[ByteString],
+):
+    """
+    data FTReduce = FTReduce {..}
+    """
+
+
+data FTGroupBy(ftGroupByProperties: ByteString[], ftGroupByReducers: FTReduce[]):
+    """
+    data FTGroupBy = FTGroupBy {..}
+    """
+
+
+data FTApply(ftApplyExpression: ByteString, ftApplyAlias: Maybe[ByteString]):
+    """
+    data FTApply = FTApply {..}
+    """
+
+
+data FTCursorOpts(
+    ftCursorCount: Maybe[int] = nothing,
+    ftCursorMaxIdle: Maybe[int] = nothing,
+):
+    """
+    data FTCursorOpts = FTCursorOpts {..}
+    """
+
+
+#: defaultFTCursorOpts :: FTCursorOpts
+defaultFTCursorOpts: FTCursorOpts = FTCursorOpts()
+
+
+data FTAggregateOpts(
+    ftAggregateVerbatim: bool = False,
+    ftAggregateLoad: Maybe[FTAggregateLoad] = nothing,
+    ftAggregateTimeout: Maybe[int] = nothing,
+    ftAggregateGroupBy: FTGroupBy[] = [],
+    ftAggregateSortBy: Maybe[(FTSortProperty[]; Maybe[int])] = nothing,
+    ftAggregateApply: FTApply[] = [],
+    ftAggregateLimit: Maybe[(int; int)] = nothing,
+    ftAggregateFilter: Maybe[ByteString] = nothing,
+    ftAggregateCursor: Maybe[FTCursorOpts] = nothing,
+    ftAggregateParams: (ByteString; ByteString)[] = [],
+    ftAggregateDialect: Maybe[int] = nothing,
+):
+    """
+    data FTAggregateOpts = FTAggregateOpts {..}
+    """
+
+
+#: defaultFTAggregateOpts :: FTAggregateOpts
+defaultFTAggregateOpts: FTAggregateOpts = FTAggregateOpts()
+
+
+data FTHybridSearchClause(
+    ftHybridSearchQuery: ByteString,
+    ftHybridSearchScorer: Maybe[ByteString],
+    ftHybridSearchYieldScoreAs: Maybe[ByteString],
+):
+    """
+    data FTHybridSearchClause = FTHybridSearchClause {..}
+    """
+
+
+union FTHybridVectorQuery:
+    """
+    data FTHybridVectorQuery = FTHybridKnn Integer Integer (Maybe Integer) (Maybe
+        ByteString) | FTHybridRange Integer Double (Maybe Double) (Maybe
+        ByteString)
+    """
+    data FTHybridKnn(
+        ftHybridKnnCount: int,
+        ftHybridKnnK: int,
+        ftHybridKnnEfRuntime: Maybe[int],
+        ftHybridKnnYieldScoreAs: Maybe[ByteString],
+    )
+    data FTHybridRange(
+        ftHybridRangeCount: int,
+        ftHybridRangeRadius: float,
+        ftHybridRangeEpsilon: Maybe[float],
+        ftHybridRangeYieldScoreAs: Maybe[ByteString],
+    )
+
+
+data FTHybridVSimClause(
+    ftHybridVSimField: ByteString,
+    ftHybridVSimVector: ByteString,
+    ftHybridVSimQuery: Maybe[FTHybridVectorQuery],
+    ftHybridVSimFilter: Maybe[ByteString],
+):
+    """
+    data FTHybridVSimClause = FTHybridVSimClause {..}
+    """
+
+
+union FTHybridCombine:
+    """
+    data FTHybridCombine = FTHybridCombineRRF Integer (Maybe Double) (Maybe
+        Integer) (Maybe ByteString) | FTHybridCombineLinear Integer (Maybe (Double,
+        Double)) (Maybe Integer) (Maybe ByteString)
+    """
+    data FTHybridCombineRRF(
+        ftHybridRrfCount: int,
+        ftHybridRrfConstant: Maybe[float],
+        ftHybridRrfWindow: Maybe[int],
+        ftHybridRrfYieldScoreAs: Maybe[ByteString],
+    )
+    data FTHybridCombineLinear(
+        ftHybridLinearCount: int,
+        ftHybridLinearAlphaBeta: Maybe[(float; float)],
+        ftHybridLinearWindow: Maybe[int],
+        ftHybridLinearYieldScoreAs: Maybe[ByteString],
+    )
+
+
+union FTHybridSort:
+    """
+    data FTHybridSort = FTHybridSortBy ByteString (Maybe SortOrder) |
+        FTHybridNoSort
+    """
+    data FTHybridSortBy(name: ByteString, order: Maybe[SortOrder])
+    data FTHybridNoSort()
+
+
+union FTHybridLoad:
+    """
+    data FTHybridLoad = FTHybridLoadFields (NonEmpty ByteString) | FTHybridLoadAll
+    """
+    data FTHybridLoadFields(x: ByteString[])
+    data FTHybridLoadAll()
+
+
+data FTHybridOpts(
+    ftHybridCombine: Maybe[FTHybridCombine] = nothing,
+    ftHybridLimit: Maybe[(int; int)] = nothing,
+    ftHybridSorting: Maybe[FTHybridSort] = nothing,
+    ftHybridParams: (ByteString; ByteString)[] = [],
+    ftHybridTimeout: Maybe[int] = nothing,
+    ftHybridFormat: Maybe[ByteString] = nothing,
+    ftHybridLoad: Maybe[FTHybridLoad] = nothing,
+    ftHybridGroupBy: FTGroupBy[] = [],
+    ftHybridApply: FTApply[] = [],
+    ftHybridFilter: Maybe[ByteString] = nothing,
+    ftHybridDialect: Maybe[int] = nothing,
+):
+    """
+    data FTHybridOpts = FTHybridOpts {..}
+    """
+
+
+#: defaultFTHybridOpts :: FTHybridOpts
+defaultFTHybridOpts: FTHybridOpts = FTHybridOpts()
+
+
+union FTProfileQueryType:
+    """
+    data FTProfileQueryType = FTProfileSearch | FTProfileHybrid |
+        FTProfileAggregate
+    """
+    data FTProfileSearch()
+    data FTProfileHybrid()
+    data FTProfileAggregate()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(FTProfileSearch()) = b"SEARCH"
+            case(FTProfileHybrid()) = b"HYBRID"
+            case(FTProfileAggregate()) = b"AGGREGATE"
+
+
+data FTProfileOpts(ftProfileLimited: bool = False):
+    """
+    data FTProfileOpts = FTProfileOpts {..}
+    """
+
+
+#: defaultFTProfileOpts :: FTProfileOpts
+defaultFTProfileOpts: FTProfileOpts = FTProfileOpts()
+
+
+union FTSpellcheckTermsMode:
+    """
+    data FTSpellcheckTermsMode = FTSpellcheckInclude ByteString [ByteString] |
+        FTSpellcheckExclude ByteString [ByteString]
+    """
+    data FTSpellcheckInclude(dictionary: ByteString, terms: ByteString[])
+    data FTSpellcheckExclude(dictionary: ByteString, terms: ByteString[])
+
+
+data FTSpellcheckOpts(
+    ftSpellcheckDistance: Maybe[int] = nothing,
+    ftSpellcheckTermsMode: Maybe[FTSpellcheckTermsMode] = nothing,
+    ftSpellcheckDialect: Maybe[int] = nothing,
+):
+    """
+    data FTSpellcheckOpts = FTSpellcheckOpts {..}
+    """
+
+
+#: defaultFTSpellcheckOpts :: FTSpellcheckOpts
+defaultFTSpellcheckOpts: FTSpellcheckOpts = FTSpellcheckOpts()
+
+
+union FTSugAddOpts:
+    """
+    data FTSugAddOpts = FTSugAddDefault | FTSugAddWithPayload ByteString |
+        FTSugAddIncrement | FTSugAddIncrementWithPayload ByteString
+    """
+    data FTSugAddDefault()
+    data FTSugAddWithPayload(x: ByteString)
+    data FTSugAddIncrement()
+    data FTSugAddIncrementWithPayload(x: ByteString)
+
+
+data FTCursorReadOpts(ftCursorReadCount: Maybe[int] = nothing):
+    """
+    data FTCursorReadOpts = FTCursorReadOpts {..}
+    """
+
+
+#: defaultFTCursorReadOpts :: FTCursorReadOpts
+defaultFTCursorReadOpts: FTCursorReadOpts = FTCursorReadOpts()
+
+
+case def _fieldIdentifierToArgs:
+    type(x: FTFieldIdentifier) -> T.List[T.Any]
+    case(FTFieldName(name)) = [name]
+    case(FTFieldNameAs(name, alias)) = [name, "AS", alias]
+
+
+case def _sortableToArgs:
+    type(x: FTSortable) -> T.List[T.Any]
+    case(FTSortableNormalized()) = ["SORTABLE"]
+    case(FTSortableUnf()) = ["SORTABLE", "UNF"]
+
+
+def _commonFieldOptsToArgs(opts: FTCommonFieldOpts) -> T.List[T.Any] =
+    [
+        *flag(opts.ftCommonFieldWithSuffixTrie, "WITHSUFFIXTRIE"),
+        *flag(opts.ftCommonFieldIndexEmpty, "INDEXEMPTY"),
+        *flag(opts.ftCommonFieldIndexMissing, "INDEXMISSING"),
+        *maybe([], _sortableToArgs, opts.ftCommonFieldSortable),
+        *flag(opts.ftCommonFieldNoIndex, "NOINDEX"),
+    ]
+
+
+case def _createFieldToArgs:
+    type(field: FTCreateField) -> T.List[T.Any]
+    case(FTCreateTextField(identifier, opts)) = [
+        *_fieldIdentifierToArgs(identifier),
+        "TEXT",
+        *option(opts.ftTextFieldWeight, "WEIGHT"),
+        *flag(opts.ftTextFieldNoStem, "NOSTEM"),
+        *option(opts.ftTextFieldPhonetic, "PHONETIC"),
+        *_commonFieldOptsToArgs(opts.ftTextFieldCommonOpts),
+    ]
+    case(FTCreateTagField(identifier, opts)) = [
+        *_fieldIdentifierToArgs(identifier),
+        "TAG",
+        *option(opts.ftTagFieldSeparator, "SEPARATOR"),
+        *flag(opts.ftTagFieldCaseSensitive, "CASESENSITIVE"),
+        *_commonFieldOptsToArgs(opts.ftTagFieldCommonOpts),
+    ]
+    case(FTCreateNumericField(identifier, opts)) =
+        [*_fieldIdentifierToArgs(identifier), "NUMERIC", *_commonFieldOptsToArgs(opts)]
+    case(FTCreateGeoField(identifier, opts)) =
+        [*_fieldIdentifierToArgs(identifier), "GEO", *_commonFieldOptsToArgs(opts)]
+    case(FTCreateGeoShapeField(identifier, opts)) = [
+        *_fieldIdentifierToArgs(identifier),
+        "GEOSHAPE",
+        *option(opts.ftGeoShapeFieldCoordSystem, "COORD_SYSTEM"),
+        *_commonFieldOptsToArgs(opts.ftGeoShapeFieldCommonOpts),
+    ]
+    case(FTCreateVectorField(identifier, opts)) = [
+        *_fieldIdentifierToArgs(identifier),
+        "VECTOR",
+        opts.ftVectorFieldAlgorithm,
+        len(opts.ftVectorFieldAttributes) * 2,
+        *flatten(opts.ftVectorFieldAttributes),
+        *_commonFieldOptsToArgs(opts.ftVectorFieldCommonOpts),
+    ]
+
+
+def _ftCreateOptsToArgs(opts: FTCreateOpts) -> T.List[T.Any] =
+    [
+        *option(opts.ftCreateOn, "ON"),
+        *option(opts.ftCreateIndexAll, "INDEXALL"),
+        *counted("PREFIX", opts.ftCreatePrefixes),
+        *option(opts.ftCreateFilter, "FILTER"),
+        *option(opts.ftCreateLanguage, "LANGUAGE"),
+        *option(opts.ftCreateLanguageField, "LANGUAGE_FIELD"),
+        *option(opts.ftCreateScore, "SCORE"),
+        *option(opts.ftCreateScoreField, "SCORE_FIELD"),
+        *option(opts.ftCreatePayloadField, "PAYLOAD_FIELD"),
+        *flag(opts.ftCreateMaxTextFields, "MAXTEXTFIELDS"),
+        *option(opts.ftCreateTemporarySeconds, "TEMPORARY"),
+        *flag(opts.ftCreateNoOffsets, "NOOFFSETS"),
+        *flag(opts.ftCreateNoHl, "NOHL"),
+        *flag(opts.ftCreateNoFields, "NOFIELDS"),
+        *flag(opts.ftCreateNoFreqs, "NOFREQS"),
+        *maybe(
+            [],
+            words_ => ["STOPWORDS", len(words_), *words_],
+            opts.ftCreateStopwords,
+        ),
+        *flag(opts.ftCreateSkipInitialScan, "SKIPINITIALSCAN"),
+    ]
+
+
+def _ftAlterOptsToArgs(opts: FTAlterOpts) -> T.List[T.Any] =
+    flag(opts.ftAlterSkipInitialScan, "SKIPINITIALSCAN")
+
+
+def _ftExplainOptsToArgs(opts: FTExplainOpts) -> T.List[T.Any] =
+    option(opts.ftExplainDialect, "DIALECT")
+
+
+case def _returnFieldToArgs:
+    type(x: FTReturnField) -> T.List[T.Any]
+    case(FTReturnFieldNamed(identifier)) = [identifier]
+    case(FTReturnFieldAs(identifier, alias)) = [identifier, "AS", alias]
+
+
+def _summarizeOptsToArgs(opts: FTSummarizeOpts) -> T.List[T.Any] =
+    [
+        "SUMMARIZE",
+        *counted("FIELDS", opts.ftSummarizeFields),
+        *option(opts.ftSummarizeFrags, "FRAGS"),
+        *option(opts.ftSummarizeLen, "LEN"),
+        *option(opts.ftSummarizeSeparator, "SEPARATOR"),
+    ]
+
+
+def _highlightOptsToArgs(opts: FTHighlightOpts) -> T.List[T.Any] =
+    [
+        "HIGHLIGHT",
+        *counted("FIELDS", opts.ftHighlightFields),
+        *pair(opts.ftHighlightTags, "TAGS"),
+    ]
+
+
+def _numericFilterToArgs(opts: FTNumericFilter) -> T.List[T.Any] =
+    [
+        "FILTER",
+        opts.ftNumericFilterField,
+        opts.ftNumericFilterMin,
+        opts.ftNumericFilterMax,
+    ]
+
+
+def _geoFilterToArgs(opts: FTGeoFilter) -> T.List[T.Any] =
+    [
+        "GEOFILTER",
+        opts.ftGeoFilterField,
+        opts.ftGeoFilterLongitude,
+        opts.ftGeoFilterLatitude,
+        opts.ftGeoFilterRadius,
+        opts.ftGeoFilterUnit,
+    ]
+
+
+def _sortByToArgs(opts: FTSortBy) -> T.List[T.Any] =
+    ["SORTBY", opts.ftSortByField, *option(opts.ftSortByOrder)]
+
+
+def _ftSearchOptsToArgs(opts: FTSearchOpts) -> T.List[T.Any] =
+    [
+        *flag(opts.ftSearchContentMode == FTSearchReturnIdsOnly(), "NOCONTENT"),
+        *flag(opts.ftSearchVerbatim, "VERBATIM"),
+        *flag(opts.ftSearchNoStopWords, "NOSTOPWORDS"),
+        *searchScoresToArgs(opts.ftSearchScoreMode),
+        *flag(opts.ftSearchPayloadMode == FTSearchWithPayloads(), "WITHPAYLOADS"),
+        *flag(opts.ftSearchSortKeysMode == FTSearchWithSortKeys(), "WITHSORTKEYS"),
+        *flatten(map(_numericFilterToArgs, opts.ftSearchNumericFilters)),
+        *flatten(map(_geoFilterToArgs, opts.ftSearchGeoFilters)),
+        *counted("INKEYS", opts.ftSearchInKeys),
+        *counted("INFIELDS", opts.ftSearchInFields),
+        # (this is how many arguments there are, rather than fields)
+        *counted(
+            "RETURN", [*flatten(map(_returnFieldToArgs, opts.ftSearchReturnFields))]
+        ),
+        *maybe([], _summarizeOptsToArgs, opts.ftSearchSummarize),
+        *maybe([], _highlightOptsToArgs, opts.ftSearchHighlight),
+        *option(opts.ftSearchSlop, "SLOP"),
+        *option(opts.ftSearchTimeout, "TIMEOUT"),
+        *flag(opts.ftSearchInOrder, "INORDER"),
+        *option(opts.ftSearchLanguage, "LANGUAGE"),
+        *option(opts.ftSearchExpander, "EXPANDER"),
+        *option(opts.ftSearchScorer, "SCORER"),
+        *option(opts.ftSearchPayload, "PAYLOAD"),
+        *maybe([], _sortByToArgs, opts.ftSearchSortBy),
+        *pair(opts.ftSearchLimit, "LIMIT"),
+        *counted("PARAMS", [*flatten(opts.ftSearchParams)]),
+        *option(opts.ftSearchDialect, "DIALECT"),
+    ]
+
+
+case def searchScoresToArgs:
+    type(mode: FTSearchScoreMode) -> T.List[T.Any]
+    case(FTSearchNoScores()) = []
+    case(FTSearchWithScores()) = ["WITHSCORES"]
+    case(FTSearchWithExplainScore()) = ["WITHSCORES", "EXPLAINSCORE"]
+
+
+case def _aggregateLoadToArgs:
+    type(x: FTAggregateLoad) -> T.List[T.Any]
+    case(FTAggregateLoadAll()) = ["LOAD", "*"]
+    case(FTAggregateLoadFields(fields)) = ["LOAD", len(fields), *fields]
+
+
+def _sortPropertyToArgs(opts: FTSortProperty) -> T.List[T.Any] =
+    [opts.ftSortPropertyName, *option(opts.ftSortPropertyOrder)]
+
+
+case def _aggregateSortByToArgs:
+    type(sort_by: (FTSortProperty[]; Maybe[int])) -> T.List[T.Any]
+    case((properties, most)) = [
+        # (this is how many arguments there are, rather than properties)
+        *counted("SORTBY", [*flatten(map(_sortPropertyToArgs, properties))]),
+        *option(most, "MAX"),
+    ]
+
+
+def _reduceToArgs(opts: FTReduce) -> T.List[T.Any] =
+    [
+        "REDUCE",
+        opts.ftReduceFunction,
+        len(opts.ftReduceArgs),
+        *opts.ftReduceArgs,
+        *option(opts.ftReduceAlias, "AS"),
+    ]
+
+
+def _groupByToArgs(opts: FTGroupBy) -> T.List[T.Any] =
+    [
+        "GROUPBY",
+        len(opts.ftGroupByProperties),
+        *opts.ftGroupByProperties,
+        *flatten(map(_reduceToArgs, opts.ftGroupByReducers)),
+    ]
+
+
+def _applyToArgs(opts: FTApply) -> T.List[T.Any] =
+    ["APPLY", opts.ftApplyExpression, *option(opts.ftApplyAlias, "AS")]
+
+
+def _cursorOptsToArgs(opts: FTCursorOpts) -> T.List[T.Any] =
+    [
+        "WITHCURSOR",
+        *option(opts.ftCursorCount, "COUNT"),
+        *option(opts.ftCursorMaxIdle, "MAXIDLE"),
+    ]
+
+
+def _ftAggregateOptsToArgs(opts: FTAggregateOpts) -> T.List[T.Any] =
+    [
+        *flag(opts.ftAggregateVerbatim, "VERBATIM"),
+        *maybe([], _aggregateLoadToArgs, opts.ftAggregateLoad),
+        *option(opts.ftAggregateTimeout, "TIMEOUT"),
+        *flatten(map(_groupByToArgs, opts.ftAggregateGroupBy)),
+        *maybe([], _aggregateSortByToArgs, opts.ftAggregateSortBy),
+        *flatten(map(_applyToArgs, opts.ftAggregateApply)),
+        *pair(opts.ftAggregateLimit, "LIMIT"),
+        *option(opts.ftAggregateFilter, "FILTER"),
+        *maybe([], _cursorOptsToArgs, opts.ftAggregateCursor),
+        *counted("PARAMS", [*flatten(opts.ftAggregateParams)]),
+        *option(opts.ftAggregateDialect, "DIALECT"),
+    ]
+
+
+case def _hybridVectorQueryToArgs:
+    type(query: FTHybridVectorQuery) -> T.List[T.Any]
+    case(FTHybridKnn(most, k, efRuntime, yieldScoreAs)) = [
+        "KNN",
+        most,
+        "K",
+        k,
+        *option(efRuntime, "EF_RUNTIME"),
+        *option(yieldScoreAs, "YIELD_SCORE_AS"),
+    ]
+    case(FTHybridRange(most, radius, epsilon, yieldScoreAs)) = [
+        "RANGE",
+        most,
+        "RADIUS",
+        radius,
+        *option(epsilon, "EPSILON"),
+        *option(yieldScoreAs, "YIELD_SCORE_AS"),
+    ]
+
+
+def _hybridSearchClauseToArgs(opts: FTHybridSearchClause) -> T.List[T.Any] =
+    [
+        "SEARCH",
+        opts.ftHybridSearchQuery,
+        *option(opts.ftHybridSearchScorer, "SCORER"),
+        *option(opts.ftHybridSearchYieldScoreAs, "YIELD_SCORE_AS"),
+    ]
+
+
+def _hybridVSimClauseToArgs(opts: FTHybridVSimClause) -> T.List[T.Any] =
+    [
+        "VSIM",
+        opts.ftHybridVSimField,
+        opts.ftHybridVSimVector,
+        *maybe([], _hybridVectorQueryToArgs, opts.ftHybridVSimQuery),
+        *option(opts.ftHybridVSimFilter, "FILTER"),
+    ]
+
+
+case def _hybridCombineToArgs:
+    type(combine: FTHybridCombine) -> T.List[T.Any]
+    case(FTHybridCombineRRF(most, constant, window, yieldScoreAs)) = [
+        "COMBINE",
+        "RRF",
+        most,
+        *option(constant, "CONSTANT"),
+        *option(window, "WINDOW"),
+        *option(yieldScoreAs, "YIELD_SCORE_AS"),
+    ]
+    case(FTHybridCombineLinear(most, alphaBeta, window, yieldScoreAs)) = [
+        "COMBINE",
+        "LINEAR",
+        most,
+        *maybe([], (def ((alpha, beta)) => ["ALPHA", alpha, "BETA", beta]), alphaBeta),
+        *option(window, "WINDOW"),
+        *option(yieldScoreAs, "YIELD_SCORE_AS"),
+    ]
+
+
+case def _hybridSortToArgs:
+    type(x: FTHybridSort) -> T.List[T.Any]
+    case(FTHybridNoSort()) = ["NOSORT"]
+    case(FTHybridSortBy(field, order)) = [
+        "SORTBY", field, *option(order)
+    ]
+
+
+case def _hybridLoadToArgs:
+    type(x: FTHybridLoad) -> T.List[T.Any]
+    case(FTHybridLoadAll()) = ["LOAD", "*"]
+    case(FTHybridLoadFields(fields)) = ["LOAD", len(fields), *fields]
+
+
+def _ftHybridOptsToArgs(opts: FTHybridOpts) -> T.List[T.Any] =
+    [
+        *maybe([], _hybridCombineToArgs, opts.ftHybridCombine),
+        *pair(opts.ftHybridLimit, "LIMIT"),
+        *maybe([], _hybridSortToArgs, opts.ftHybridSorting),
+        *counted("PARAMS", [*flatten(opts.ftHybridParams)]),
+        *option(opts.ftHybridTimeout, "TIMEOUT"),
+        *option(opts.ftHybridFormat, "FORMAT"),
+        *maybe([], _hybridLoadToArgs, opts.ftHybridLoad),
+        *flatten(map(_groupByToArgs, opts.ftHybridGroupBy)),
+        *flatten(map(_applyToArgs, opts.ftHybridApply)),
+        *option(opts.ftHybridFilter, "FILTER"),
+        *option(opts.ftHybridDialect, "DIALECT"),
+    ]
+
+
+def _ftProfileOptsToArgs(opts: FTProfileOpts) -> T.List[T.Any] =
+    flag(opts.ftProfileLimited, "LIMITED")
+
+
+case def _spellcheckTermsModeToArgs:
+    type(termsMode: FTSpellcheckTermsMode) -> T.List[T.Any]
+    case(FTSpellcheckInclude(dictionary, terms)) = [
+        "TERMS", "INCLUDE", dictionary, *terms
+    ]
+    case(FTSpellcheckExclude(dictionary, terms)) = [
+        "TERMS", "EXCLUDE", dictionary, *terms
+    ]
+
+
+def _ftSpellcheckOptsToArgs(opts: FTSpellcheckOpts) -> T.List[T.Any] =
+    [
+        *option(opts.ftSpellcheckDistance, "DISTANCE"),
+        *maybe([], _spellcheckTermsModeToArgs, opts.ftSpellcheckTermsMode),
+        *option(opts.ftSpellcheckDialect, "DIALECT"),
+    ]
+
+
+case def _ftSugAddOptsToArgs:
+    type(x: FTSugAddOpts) -> T.List[T.Any]
+    case(FTSugAddDefault()) = []
+    case(FTSugAddWithPayload(payload)) = ["PAYLOAD", payload]
+    case(FTSugAddIncrement()) = ["INCR"]
+    case(FTSugAddIncrementWithPayload(payload)) = ["INCR", "PAYLOAD", payload]
+
+
+def _ftCursorReadOptsToArgs(opts: FTCursorReadOpts) -> T.List[T.Any] =
+    option(opts.ftCursorReadCount, "COUNT")
+
+
+#: ftList :: RedisCtx m f => m (f [ByteString])
+#:  -- returns a list of all existing indexes
+ftList: Returning[bytes[]] = sendRequest(type bytes[], ["FT._LIST"])
+
+
+def ftAggregateOpts(
+    index: ByteString,
+    query: ByteString,
+    opts: FTAggregateOpts,
+) -> Returning[Reply] =
+    """
+    ftAggregateOpts :: RedisCtx m f => ByteString -> ByteString -> FTAggregateOpts -> m (f Reply)
+    -- run a search query on an index and perform aggregate transformations on the
+    --  results
+    """
+    sendRequest(Reply, ["FT.AGGREGATE", index, query, *_ftAggregateOptsToArgs(opts)])
+
+
+def ftAggregate(index: ByteString, query: ByteString) -> Returning[Reply] =
+    """
+    ftAggregate :: RedisCtx m f => ByteString -> ByteString -> m (f Reply)
+    -- run a search query on an index and perform aggregate transformations on the
+    --  results
+    """
+    ftAggregateOpts(index, query, defaultFTAggregateOpts)
+
+
+def ftAliasAdd(alias: ByteString, index: ByteString) -> Returning[Status] =
+    """
+    ftAliasAdd :: RedisCtx m f => ByteString -> ByteString -> m (f Status)
+    -- adds an alias to the index
+    """
+    sendRequest(Status, ["FT.ALIASADD", alias, index])
+
+
+def ftAliasDel(alias: ByteString) -> Returning[Status] =
+    """
+    ftAliasDel :: RedisCtx m f => ByteString -> m (f Status)
+    -- deletes an alias from the index
+    """
+    sendRequest(Status, ["FT.ALIASDEL", alias])
+
+
+def ftAliasUpdate(alias: ByteString, index: ByteString) -> Returning[Status] =
+    """
+    ftAliasUpdate :: RedisCtx m f => ByteString -> ByteString -> m (f Status)
+    -- adds or updates an alias to the index
+    """
+    sendRequest(Status, ["FT.ALIASUPDATE", alias, index])
+
+
+def ftAlterOpts(
+    index: ByteString,
+    field: FTCreateField,
+    opts: FTAlterOpts,
+) -> Returning[Status] =
+    """
+    ftAlterOpts :: RedisCtx m f => ByteString -> FTCreateField -> FTAlterOpts -> m (f Status)
+    -- adds a new field to the index
+    """
+    sendRequest(
+        Status,
+        [
+            "FT.ALTER",
+            index,
+            *_ftAlterOptsToArgs(opts),
+            "SCHEMA",
+            "ADD",
+            *_createFieldToArgs(field),
+        ],
+    )
+
+
+def ftAlter(index: ByteString, field: FTCreateField) -> Returning[Status] =
+    """
+    ftAlter :: RedisCtx m f => ByteString -> FTCreateField -> m (f Status)
+    -- adds a new field to the index
+    """
+    ftAlterOpts(index, field, defaultFTAlterOpts)
+
+
+def ftConfigSet(setting: ByteString, value: ByteString) -> Returning[Status] =
+    """
+    ftConfigSet :: RedisCtx m f => ByteString -> ByteString -> m (f Status)
+    -- sets runtime configuration options
+    """
+    sendRequest(Status, ["FT.CONFIG", "SET", setting, value])
+
+
+def ftConfigGet(setting: ByteString) -> Returning[Reply] =
+    """
+    ftConfigGet :: RedisCtx m f => ByteString -> m (f Reply)
+    -- retrieves runtime configuration options
+    """
+    sendRequest(Reply, ["FT.CONFIG", "GET", setting])
+
+
+def ftCreateOpts(
+    index: ByteString,
+    fields: FTCreateField[],
+    opts: FTCreateOpts,
+) -> Returning[Status] =
+    """
+    ftCreateOpts :: RedisCtx m f => ByteString -> NonEmpty FTCreateField -> FTCreateOpts -> m (f Status)
+    -- creates an index with the given spec
+    """
+    sendRequest(
+        Status,
+        [
+            "FT.CREATE",
+            index,
+            *_ftCreateOptsToArgs(opts),
+            "SCHEMA",
+            *flatten(map(_createFieldToArgs, fields)),
+        ],
+    )
+
+
+def ftCreate(index: ByteString, fields: FTCreateField[]) -> Returning[Status] =
+    """
+    ftCreate :: RedisCtx m f => ByteString -> NonEmpty FTCreateField -> m (f Status)
+    -- creates an index with the given spec
+    """
+    ftCreateOpts(index, fields, defaultFTCreateOpts)
+
+
+def ftCursorDel(index: ByteString, cursorId: int) -> Returning[Status] =
+    """
+    ftCursorDel :: RedisCtx m f => ByteString -> Integer -> m (f Status)
+    -- deletes a cursor
+    """
+    sendRequest(Status, ["FT.CURSOR", "DEL", index, cursorId])
+
+
+def ftCursorReadOpts(
+    index: ByteString,
+    cursorId: int,
+    opts: FTCursorReadOpts,
+) -> Returning[Reply] =
+    """
+    ftCursorReadOpts :: RedisCtx m f => ByteString -> Integer -> FTCursorReadOpts -> m (f Reply)
+    -- reads from a cursor
+    """
+    sendRequest(
+        Reply, ["FT.CURSOR", "READ", index, cursorId, *_ftCursorReadOptsToArgs(opts)]
+    )
+
+
+def ftCursorRead(index: ByteString, cursorId: int) -> Returning[Reply] =
+    """
+    ftCursorRead :: RedisCtx m f => ByteString -> Integer -> m (f Reply)
+    -- reads from a cursor
+    """
+    ftCursorReadOpts(index, cursorId, defaultFTCursorReadOpts)
+
+
+def ftDictAdd(dict_: ByteString, terms: ByteString[]) -> Returning[int] =
+    """
+    ftDictAdd :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
+    -- adds terms to a dictionary
+    """
+    sendRequest(int, ["FT.DICTADD", dict_, *terms])
+
+
+def ftDictDel(dict_: ByteString, terms: ByteString[]) -> Returning[int] =
+    """
+    ftDictDel :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
+    -- deletes terms from a dictionary
+    """
+    sendRequest(int, ["FT.DICTDEL", dict_, *terms])
+
+
+def ftDropIndex(index: ByteString) -> Returning[Status] =
+    """
+    ftDropIndex :: RedisCtx m f => ByteString -> m (f Status)
+    -- deletes the index
+    """
+    sendRequest(Status, ["FT.DROPINDEX", index])
+
+
+def ftDropIndexDeleteDocs(index: ByteString) -> Returning[Status] =
+    """
+    ftDropIndexDeleteDocs :: RedisCtx m f => ByteString -> m (f Status)
+    -- deletes the index
+    """
+    sendRequest(Status, ["FT.DROPINDEX", index, "DD"])
+
+
+def ftExplainOpts(
+    index: ByteString,
+    query: ByteString,
+    opts: FTExplainOpts,
+) -> Returning[bytes] =
+    """
+    ftExplainOpts :: RedisCtx m f => ByteString -> ByteString -> FTExplainOpts -> m (f ByteString)
+    -- returns the execution plan for a complex query
+    """
+    sendRequest(bytes, ["FT.EXPLAIN", index, query, *_ftExplainOptsToArgs(opts)])
+
+
+def ftExplain(index: ByteString, query: ByteString) -> Returning[bytes] =
+    """
+    ftExplain :: RedisCtx m f => ByteString -> ByteString -> m (f ByteString)
+    -- returns the execution plan for a complex query
+    """
+    ftExplainOpts(index, query, defaultFTExplainOpts)
+
+
+def ftHybridOpts(
+    index: ByteString,
+    searchClause: FTHybridSearchClause,
+    vsimClause: FTHybridVSimClause,
+    opts: FTHybridOpts,
+) -> Returning[Reply] =
+    """
+    ftHybridOpts :: RedisCtx m f => ByteString -> FTHybridSearchClause -> FTHybridVSimClause ->
+        FTHybridOpts -> m (f Reply)
+    -- performs hybrid search combining text search and vector similarity with
+    --  configurable fusion methods
+    """
+    sendRequest(
+        Reply,
+        [
+            "FT.HYBRID",
+            index,
+            *_hybridSearchClauseToArgs(searchClause),
+            *_hybridVSimClauseToArgs(vsimClause),
+            *_ftHybridOptsToArgs(opts),
+        ],
+    )
+
+
+def ftHybrid(
+    index: ByteString,
+    searchClause: FTHybridSearchClause,
+    vsimClause: FTHybridVSimClause,
+) -> Returning[Reply] =
+    """
+    ftHybrid :: RedisCtx m f => ByteString -> FTHybridSearchClause -> FTHybridVSimClause -> m (f Reply)
+    -- performs hybrid search combining text search and vector similarity with
+    --  configurable fusion methods
+    """
+    ftHybridOpts(index, searchClause, vsimClause, defaultFTHybridOpts)
+
+
+def ftInfo(index: ByteString) -> Returning[Reply] =
+    """
+    ftInfo :: RedisCtx m f => ByteString -> m (f Reply)
+    -- returns information and statistics on the index
+    """
+    sendRequest(Reply, ["FT.INFO", index])
+
+
+def ftProfileOpts(
+    index: ByteString,
+    queryType: FTProfileQueryType,
+    query: ByteString,
+    opts: FTProfileOpts,
+) -> Returning[Reply] =
+    """
+    ftProfileOpts :: RedisCtx m f => ByteString -> FTProfileQueryType -> ByteString ->
+        FTProfileOpts -> m (f Reply)
+    -- performs a `FT.SEARCH` or `FT.AGGREGATE` command and collects performance
+    --  information
+    """
+    sendRequest(
+        Reply,
+        ["FT.PROFILE", index, queryType, *_ftProfileOptsToArgs(opts), "QUERY", query],
+    )
+
+
+def ftProfile(
+    index: ByteString,
+    queryType: FTProfileQueryType,
+    query: ByteString,
+) -> Returning[Reply] =
+    """
+    ftProfile :: RedisCtx m f => ByteString -> FTProfileQueryType -> ByteString -> m (f Reply)
+    -- performs a `FT.SEARCH` or `FT.AGGREGATE` command and collects performance
+    --  information
+    """
+    ftProfileOpts(index, queryType, query, defaultFTProfileOpts)
+
+
+def ftSearchOpts(
+    index: ByteString,
+    query: ByteString,
+    opts: FTSearchOpts,
+) -> Returning[Reply] =
+    """
+    ftSearchOpts :: RedisCtx m f => ByteString -> ByteString -> FTSearchOpts -> m (f Reply)
+    -- searches the index with a textual query, returning either documents or just
+    --  ids
+    """
+    sendRequest(Reply, ["FT.SEARCH", index, query, *_ftSearchOptsToArgs(opts)])
+
+
+def ftSearch(index: ByteString, query: ByteString) -> Returning[Reply] =
+    """
+    ftSearch :: RedisCtx m f => ByteString -> ByteString -> m (f Reply)
+    -- searches the index with a textual query, returning either documents or just
+    --  ids
+    """
+    ftSearchOpts(index, query, defaultFTSearchOpts)
+
+
+def ftSpellcheckOpts(
+    index: ByteString,
+    query: ByteString,
+    opts: FTSpellcheckOpts,
+) -> Returning[Reply] =
+    """
+    ftSpellcheckOpts :: RedisCtx m f => ByteString -> ByteString -> FTSpellcheckOpts -> m (f Reply)
+    -- performs spelling correction on a query, returning suggestions for
+    --  misspelled terms
+    """
+    sendRequest(Reply, ["FT.SPELLCHECK", index, query, *_ftSpellcheckOptsToArgs(opts)])
+
+
+def ftSpellcheck(index: ByteString, query: ByteString) -> Returning[Reply] =
+    """
+    ftSpellcheck :: RedisCtx m f => ByteString -> ByteString -> m (f Reply)
+    -- performs spelling correction on a query, returning suggestions for
+    --  misspelled terms
+    """
+    ftSpellcheckOpts(index, query, defaultFTSpellcheckOpts)
+
+
+def ftSugAddOpts(
+    key: ByteString,
+    string: ByteString,
+    score: float,
+    opts: FTSugAddOpts,
+) -> Returning[int] =
+    """
+    ftSugAddOpts :: RedisCtx m f => ByteString -> ByteString -> Double -> FTSugAddOpts -> m (f Integer)
+    -- adds a suggestion string to an auto-complete suggestion dictionary
+    """
+    sendRequest(int, ["FT.SUGADD", key, string, score, *_ftSugAddOptsToArgs(opts)])
+
+
+def ftSugAdd(key: ByteString, string: ByteString, score: float) -> Returning[int] =
+    """
+    ftSugAdd :: RedisCtx m f => ByteString -> ByteString -> Double -> m (f Integer)
+    -- adds a suggestion string to an auto-complete suggestion dictionary
+    """
+    ftSugAddOpts(key, string, score, FTSugAddDefault())
+
+
+def ftSugDel(key: ByteString, string: ByteString) -> Returning[int] =
+    """
+    ftSugDel :: RedisCtx m f => ByteString -> ByteString -> m (f Integer)
+    -- deletes a string from a suggestion index
+    """
+    sendRequest(int, ["FT.SUGDEL", key, string])
+
+
+def ftSugLen(key: ByteString) -> Returning[int] =
+    """
+    ftSugLen :: RedisCtx m f => ByteString -> m (f Integer)
+    -- gets the size of an auto-complete suggestion dictionary
+    """
+    sendRequest(int, ["FT.SUGLEN", key])
+
+
+def ftTagVals(index: ByteString, field: ByteString) -> Returning[bytes[]] =
+    """
+    ftTagVals :: RedisCtx m f => ByteString -> ByteString -> m (f [ByteString])
+    -- returns the distinct tags indexed in a Tag field
+    """
+    sendRequest(type bytes[], ["FT.TAGVALS", index, field])
+
+
+__all__ = [
+    "FTOn",
+    "FTOnHash",
+    "FTOnJson",
+    "FTIndexAllMode",
+    "FTIndexAllEnable",
+    "FTIndexAllDisable",
+    "FTFieldIdentifier",
+    "FTFieldName",
+    "FTFieldNameAs",
+    "FTSortable",
+    "FTSortableNormalized",
+    "FTSortableUnf",
+    "FTCommonFieldOpts",
+    "defaultFTCommonFieldOpts",
+    "FTTextFieldOpts",
+    "defaultFTTextFieldOpts",
+    "FTTagFieldOpts",
+    "defaultFTTagFieldOpts",
+    "FTGeoShapeFieldOpts",
+    "defaultFTGeoShapeFieldOpts",
+    "FTVectorFieldOpts",
+    "FTCreateField",
+    "FTCreateTextField",
+    "FTCreateTagField",
+    "FTCreateNumericField",
+    "FTCreateGeoField",
+    "FTCreateGeoShapeField",
+    "FTCreateVectorField",
+    "FTCreateOpts",
+    "defaultFTCreateOpts",
+    "FTAlterOpts",
+    "defaultFTAlterOpts",
+    "FTExplainOpts",
+    "defaultFTExplainOpts",
+    "FTSearchContentMode",
+    "FTSearchReturnDocuments",
+    "FTSearchReturnIdsOnly",
+    "FTSearchScoreMode",
+    "FTSearchNoScores",
+    "FTSearchWithScores",
+    "FTSearchWithExplainScore",
+    "FTSearchPayloadMode",
+    "FTSearchNoPayloads",
+    "FTSearchWithPayloads",
+    "FTSearchSortKeysMode",
+    "FTSearchNoSortKeys",
+    "FTSearchWithSortKeys",
+    "FTReturnField",
+    "FTReturnFieldNamed",
+    "FTReturnFieldAs",
+    "FTSummarizeOpts",
+    "defaultFTSummarizeOpts",
+    "FTHighlightOpts",
+    "defaultFTHighlightOpts",
+    "FTNumericFilter",
+    "FTGeoFilter",
+    "FTSortBy",
+    "FTSearchOpts",
+    "defaultFTSearchOpts",
+    "FTAggregateLoad",
+    "FTAggregateLoadAll",
+    "FTAggregateLoadFields",
+    "FTSortProperty",
+    "FTReduce",
+    "FTGroupBy",
+    "FTApply",
+    "FTCursorOpts",
+    "defaultFTCursorOpts",
+    "FTAggregateOpts",
+    "defaultFTAggregateOpts",
+    "FTHybridSearchClause",
+    "FTHybridVectorQuery",
+    "FTHybridKnn",
+    "FTHybridRange",
+    "FTHybridVSimClause",
+    "FTHybridCombine",
+    "FTHybridCombineRRF",
+    "FTHybridCombineLinear",
+    "FTHybridSort",
+    "FTHybridSortBy",
+    "FTHybridNoSort",
+    "FTHybridLoad",
+    "FTHybridLoadFields",
+    "FTHybridLoadAll",
+    "FTHybridOpts",
+    "defaultFTHybridOpts",
+    "FTProfileQueryType",
+    "FTProfileSearch",
+    "FTProfileHybrid",
+    "FTProfileAggregate",
+    "FTProfileOpts",
+    "defaultFTProfileOpts",
+    "FTSpellcheckTermsMode",
+    "FTSpellcheckInclude",
+    "FTSpellcheckExclude",
+    "FTSpellcheckOpts",
+    "defaultFTSpellcheckOpts",
+    "FTSugAddOpts",
+    "FTSugAddDefault",
+    "FTSugAddWithPayload",
+    "FTSugAddIncrement",
+    "FTSugAddIncrementWithPayload",
+    "FTCursorReadOpts",
+    "defaultFTCursorReadOpts",
+    "ftList",
+    "ftAggregateOpts",
+    "ftAggregate",
+    "ftAliasAdd",
+    "ftAliasDel",
+    "ftAliasUpdate",
+    "ftAlterOpts",
+    "ftAlter",
+    "ftConfigSet",
+    "ftConfigGet",
+    "ftCreateOpts",
+    "ftCreate",
+    "ftCursorDel",
+    "ftCursorReadOpts",
+    "ftCursorRead",
+    "ftDictAdd",
+    "ftDictDel",
+    "ftDropIndex",
+    "ftDropIndexDeleteDocs",
+    "ftExplainOpts",
+    "ftExplain",
+    "ftHybridOpts",
+    "ftHybrid",
+    "ftInfo",
+    "ftProfileOpts",
+    "ftProfile",
+    "ftSearchOpts",
+    "ftSearch",
+    "ftSpellcheckOpts",
+    "ftSpellcheck",
+    "ftSugAddOpts",
+    "ftSugAdd",
+    "ftSugDel",
+    "ftSugLen",
+    "ftTagVals",
+]

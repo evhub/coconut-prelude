@@ -1,0 +1,258 @@
+"""
+Database.PostgreSQL.Simple.Range: the range types: int4range, int8range,
+numrange, tsrange, tstzrange, daterange, and any others.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.classes import liftA2
+from prelude.base.ok import Ok
+from prelude.base.types import GT, LT, Just, Maybe, Nothing, Ordering, compare
+from prelude.Database.PostgreSQL.Simple.Arrays import esc
+from prelude.Database.PostgreSQL.Simple.FromField import (
+    ConversionFailed,
+    FieldParser,
+    Incompatible,
+    UnexpectedNull,
+    fromField,
+    returnError,
+    typeInfo,
+)
+from prelude.Database.PostgreSQL.Simple.Internal import (
+    Action, Conversion, Escape, Field, Plain
+)
+from prelude.Database.PostgreSQL.Simple.ToField import toField
+from prelude.Database.PostgreSQL.Simple.TypeInfo import Range, TypeInfo
+
+
+@deriving(Read)
+union RangeBound[A]:
+    """
+    data RangeBound a = NegInfinity | Inclusive a | Exclusive a | PosInfinity
+    """
+    data NegInfinity()
+    data Inclusive(x: A)
+    data Exclusive(x: A)
+    data PosInfinity()
+
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> RangeBound[B]
+            case(Inclusive(x), func) = Inclusive(func(x))
+            case(Exclusive(x), func) = Exclusive(func(x))
+            case(NegInfinity(), _) = NegInfinity()
+            case(PosInfinity(), _) = PosInfinity()
+
+
+@deriving(Read)
+data PGRange[A](lower: RangeBound[A], upper: RangeBound[A]):
+    """
+    data PGRange a = PGRange (RangeBound a) (RangeBound a)
+    -- any two empty ranges are equal
+    """
+    def __eq__(self, other: object) -> bool = other `isinstance` PGRange and (
+        (self.lower, self.upper) == (other.lower, other.upper)
+        or isEmpty(self)
+        and isEmpty(other)
+    )
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    __hash__ = None  # type: ignore
+
+    def __fmap__[B](self, func: A -> B) -> PGRange[B] =
+        PGRange(self.lower.__fmap__(func), self.upper.__fmap__(func))
+
+    def __toPGField__(self) -> Action = rangeToBuilder(self)
+
+    @staticmethod
+    def __fromPGField__(
+        f: Field,
+        value: Maybe[bytes],
+        tp: T.Any = T.Any,
+    ) -> Conversion[T.Any] =
+        fromFieldRange(fromField(tp))(f, value)
+
+
+#: empty :: PGRange a
+empty: PGRange[T.Any] = PGRange(PosInfinity(), NegInfinity())
+
+
+case def isEmptyBy[A]:
+    """
+    isEmptyBy :: (a -> a -> Ordering) -> PGRange a -> Bool
+    """
+    type(cmp: (A, A) -> Ordering, x: PGRange[A]) -> bool
+    case(_, PGRange(PosInfinity(), _)) = True
+    case(_, PGRange(_, NegInfinity())) = True
+    case(_, PGRange(NegInfinity(), _)) = False
+    case(_, PGRange(_, PosInfinity())) = False
+    case(cmp, PGRange(Inclusive(x), Inclusive(y))) = cmp(x, y) == GT()
+    case(cmp, PGRange(lower, upper)) = cmp(lower.x, upper.x) != LT()  # type: ignore
+
+
+def isEmpty(x: PGRange[T.Any]) -> bool =
+    """
+    isEmpty :: Ord a => PGRange a -> Bool
+    -- whether nothing can be in it, going by its ends: (1,2) isn't empty as
+    --  far as this knows, though it's an empty int4range
+    """
+    isEmptyBy(compare, x)
+
+
+def containsBy[A](cmp: (A, A) -> Ordering, x: PGRange[A], y: A) -> bool =
+    """
+    containsBy :: (a -> a -> Ordering) -> PGRange a -> a -> Bool
+    """
+    _is_above(cmp, x.lower, y) and _is_below(cmp, x.upper, y)
+
+
+case def _is_above:
+    type(cmp: (T.Any, T.Any) -> Ordering, bound: RangeBound[T.Any], y: T.Any) -> bool
+    case(_, NegInfinity(), _) = True
+    case(_, PosInfinity(), _) = False
+    case(cmp, Inclusive(x), y) = cmp(x, y) != GT()
+    case(cmp, Exclusive(x), y) = cmp(x, y) == LT()
+
+
+case def _is_below:
+    type(cmp: (T.Any, T.Any) -> Ordering, bound: RangeBound[T.Any], y: T.Any) -> bool
+    case(_, NegInfinity(), _) = False
+    case(_, PosInfinity(), _) = True
+    case(cmp, Inclusive(x), y) = cmp(y, x) != GT()
+    case(cmp, Exclusive(x), y) = cmp(y, x) == LT()
+
+
+def contains[A <: Ord](x: PGRange[A], y: A) -> bool =
+    """
+    contains :: Ord a => PGRange a -> a -> Bool
+    """
+    containsBy(compare, x, y)
+
+
+# As parameters:
+
+
+case def _text_of:
+    """The text of a parameter that isn't a range, without its quotes."""
+    type(action: Action) -> bytes
+    case(Plain(sql)) = sql.strip(b"' ")
+    case(Escape(text)) = text
+    case(action):
+        raise TypeError(f"a range can't be of {action!r}")
+
+
+def _end(x: T.Any) -> bytes = b'"' + esc(_text_of(toField(x))) + b'"'
+
+
+case def _lower:
+    type(bound: RangeBound[T.Any]) -> bytes
+    case(Inclusive(x)) = b"[" + _end(x)
+    case(Exclusive(x)) = b"(" + _end(x)
+    case(_) = b"["
+
+
+case def _upper:
+    type(bound: RangeBound[T.Any]) -> bytes
+    case(Inclusive(x)) = _end(x) + b"]"
+    case(Exclusive(x)) = _end(x) + b")"
+    case(_) = b"]"
+
+
+def rangeToBuilder(x: PGRange[T.Any]) -> Action =
+    """
+    rangeToBuilder :: Ord a => (a -> Builder) -> PGRange a -> Builder
+    -- (which here is the parameter that a range of anything that can be one is)
+    """
+    Escape(b"empty" if isEmpty(x) else _lower(x.lower) + b"," + _upper(x.upper))
+
+
+# As results:
+
+
+_RANGE = _re.compile(
+    rb'([\[(])(?:"((?:[^"\\]|\\.|"")*)"|([^",]*)),(?:"((?:[^"\\]|\\.|"")*)"|([^"\])]*))([\])])',
+    _re.DOTALL,
+)
+_ESCAPED = _re.compile(rb'\\(.)|"(")', _re.DOTALL)
+
+
+def _unescaped(quoted: bytes?, plain: bytes?) -> bytes =
+    (
+        plain ?? b""
+        if quoted is None
+        else _ESCAPED.sub(found => found[1] ?? found[2], quoted)
+    )
+
+
+def _bound(
+    parser: FieldParser[T.Any],
+    f: Field,
+    end: bytes,
+    is_exclusive: bool,
+    infinite: RangeBound[T.Any],
+) -> Conversion[RangeBound[T.Any]] =
+    (
+        Ok(infinite)
+        if end == b""
+        else parser(f, Just(end)) |> fmap$(Exclusive if is_exclusive else Inclusive)
+    )
+
+
+def _parsed(
+    parser: FieldParser[T.Any],
+    f: Field,
+    subtype: TypeInfo,
+    text: bytes,
+) -> Conversion[PGRange[T.Any]]:
+    if text == b"empty":
+        return Ok(empty)
+    found = _RANGE.fullmatch(text)
+    if found is None:
+        return returnError(ConversionFailed, f, f"not a range: {text!r}", PGRange)
+    of_end = f._replace(typeOid=subtype.typoid)
+    lower = _bound(
+        parser, of_end, _unescaped(found[2], found[3]), found[1] == b"(", NegInfinity()
+    )
+    upper = _bound(
+        parser, of_end, _unescaped(found[4], found[5]), found[6] == b")", PosInfinity()
+    )
+    return liftA2(PGRange, lower, upper)
+
+
+def fromFieldRange[A](parser: FieldParser[A]) -> FieldParser[PGRange[A]]:
+    """
+    fromFieldRange :: Typeable a => FieldParser a -> FieldParser (PGRange a)
+    -- a range whose ends are converted with parser
+    """
+
+    def parse(f: Field, value: Maybe[bytes]) -> Conversion[PGRange[A]]:
+        match (typeInfo(f), value):
+            case (Range(_, _, _, _, _), Nothing()):
+                return returnError(UnexpectedNull, f, "", PGRange)
+            case (Range(_, _, _, _, subtype), Just(text)):
+                return _parsed(parser, f, subtype, text)
+            case _:
+                return returnError(Incompatible, f, "not a range", PGRange)
+
+    return parse
+
+
+__all__ = [
+    "RangeBound",
+    "NegInfinity",
+    "Inclusive",
+    "Exclusive",
+    "PosInfinity",
+    "PGRange",
+    "empty",
+    "isEmptyBy",
+    "isEmpty",
+    "containsBy",
+    "contains",
+    "rangeToBuilder",
+    "fromFieldRange",
+]

@@ -1,0 +1,138 @@
+"""
+Database.PostgreSQL.Simple.HStore: the hstore extension's type, for maps from
+text to text. (jsonb, for one of Aeson's Values, can have more in it.)
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import noInstance
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.instances import defines, method
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, either
+from prelude.Database.PostgreSQL.Simple.Arrays import esc
+from prelude.Database.PostgreSQL.Simple.FromField import (
+    ConversionFailed, Incompatible, UnexpectedNull, returnError, typename,
+)
+from prelude.Database.PostgreSQL.Simple.Internal import Action, Conversion, Escape, Field
+from prelude.base.ok import Ok
+
+
+data HStoreBuilder(parts: bytes[] = ()):
+    """
+    data HStoreBuilder
+    -- a Monoid of pairs, from hstore(key, value)
+    """
+
+    def __mappend__(self, other: HStoreBuilder) -> HStoreBuilder =
+        HStoreBuilder((*self.parts, *other.parts))
+
+    @staticmethod
+    def __mempty__() -> HStoreBuilder = HStoreBuilder()
+
+    def __toPGField__(self) -> Action = Escape(toLazyByteString(self))
+
+
+def toLazyByteString(builder: HStoreBuilder) -> bytes =
+    """
+    toLazyByteString :: HStoreBuilder -> ByteString
+    """
+    b",".join(builder.parts)
+
+
+def hstore(key: str, value: str) -> HStoreBuilder =
+    """
+    hstore :: (ToHStoreText a, ToHStoreText b) => a -> b -> HStoreBuilder
+    """
+    HStoreBuilder((b'"' + esc(key.encode()) + b'"=>"' + esc(value.encode()) + b'"',))
+
+
+case def toHStore:
+    """
+    toHStore :: ToHStore a => a -> HStoreBuilder
+    -- overridden by the __toHStore__ method
+    """
+    type(x: T.Any) -> HStoreBuilder
+    case(x if x `defines` "__toHStore__") = method(x, "__toHStore__")()
+    case(x `isinstance` HStoreBuilder) = x
+    case(x) = noInstance("ToHStore", x)
+
+
+def _built(pairs: (str; str)$[]) -> HStoreBuilder =
+    HStoreBuilder(
+        tuple(part for key, value in pairs for part in hstore(key, value).parts)
+    )
+
+
+@deriving(Ord, Read)
+data HStoreList(fromHStoreList: (str; str)[]) from Wrapper:
+    """
+    newtype HStoreList = HStoreList {fromHStoreList :: [(Text, Text)]}
+    -- (the database doesn't keep the order)
+    """
+    def __toHStore__(self) -> HStoreBuilder = _built(self.fromHStoreList)
+
+    def __toPGField__(self) -> Action = toHStore(self).__toPGField__()
+
+    @staticmethod
+    def __fromPGField__(f: Field, value: Maybe[bytes]) -> Conversion[HStoreList] =
+        _parsed(f, value)
+
+
+case def _parsed:
+    type(f: Field, value: Maybe[bytes]) -> Conversion[HStoreList]
+    case(f, _ if typename(f) != "hstore") = returnError(Incompatible, f, "", HStoreList)
+    case(f, Nothing()) = returnError(UnexpectedNull, f, "", HStoreList)
+    case(f, Just(text)) = either(
+        msg => returnError(ConversionFailed, f, msg, HStoreList),
+        Ok,
+        parseHStoreList(text),
+    )
+
+
+data HStoreMap(fromHStoreMap: T.Mapping[str, str]) from Wrapper:
+    """
+    newtype HStoreMap = HStoreMap {fromHStoreMap :: Map Text Text}
+    """
+    def __toHStore__(self) -> HStoreBuilder = _built(self.fromHStoreMap.items())
+
+    def __toPGField__(self) -> Action = toHStore(self).__toPGField__()
+
+    @staticmethod
+    def __fromPGField__(f: Field, value: Maybe[bytes]) -> Conversion[HStoreMap] =
+        _parsed(f, value).__fmap__(xs => HStoreMap(frozendict(xs.fromHStoreList)))
+
+
+_PAIR = _re.compile(
+    r'\s*"((?:[^"\\]|\\.)*)"\s*=>\s*"((?:[^"\\]|\\.)*)"\s*(?:,(?=\s*")|\Z)', _re.DOTALL
+)
+_ESCAPED = _re.compile(r"\\(.)", _re.DOTALL)
+
+
+def parseHStoreList(text: bytes) -> Either[str, HStoreList]:
+    """
+    parseHStoreList :: ByteString -> Either String HStoreList
+    -- which can't have a NULL in it
+    """
+    shown = text.decode("utf-8", "replace")
+    pairs = [*_PAIR.finditer(shown)]
+    if sum(len(pair[0]) for pair in pairs) != len(
+        shown.rstrip() if not pairs else shown
+    ):
+        return Left(f"not an hstore of text: {shown[:60]!r}")
+    unescaped = _ESCAPED.sub$(r"\1")
+    return Right(
+        HStoreList([(unescaped(pair[1]), unescaped(pair[2])) for pair in pairs])
+    )
+
+
+__all__ = [
+    "HStoreBuilder",
+    "toLazyByteString",
+    "hstore",
+    "toHStore",
+    "HStoreList",
+    "HStoreMap",
+    "parseHStoreList",
+]

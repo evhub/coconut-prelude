@@ -1,0 +1,820 @@
+"""
+Database.Redis.ManualCommands.Ts: time series.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, maybe, nothing
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import Reply
+from prelude.Database.Redis.Types import pair, ByteString, encode, flag, option, Status
+
+
+data TsSample(tsSampleTimestamp: int, tsSampleValue: float):
+    """
+    data TsSample = TsSample {..}
+    """
+
+
+union TsEncoding:
+    """
+    data TsEncoding = TsUncompressed | TsCompressed
+    """
+    data TsUncompressed()
+    data TsCompressed()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(TsUncompressed()) = b"UNCOMPRESSED"
+            case(TsCompressed()) = b"COMPRESSED"
+
+
+union TsDuplicatePolicy:
+    """
+    data TsDuplicatePolicy = TsDuplicateBlock | TsDuplicateFirst | TsDuplicateLast
+        | TsDuplicateMin | TsDuplicateMax | TsDuplicateSum
+    """
+    data TsDuplicateBlock()
+    data TsDuplicateFirst()
+    data TsDuplicateLast()
+    data TsDuplicateMin()
+    data TsDuplicateMax()
+    data TsDuplicateSum()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(TsDuplicateBlock()) = b"BLOCK"
+            case(TsDuplicateFirst()) = b"FIRST"
+            case(TsDuplicateLast()) = b"LAST"
+            case(TsDuplicateMin()) = b"MIN"
+            case(TsDuplicateMax()) = b"MAX"
+            case(TsDuplicateSum()) = b"SUM"
+
+
+data TsIgnore(tsIgnoreMaxTimeDiff: int, tsIgnoreMaxValDiff: float):
+    """
+    data TsIgnore = TsIgnore {..}
+    """
+
+
+data TsCreateOpts(
+    tsCreateRetention: Maybe[int] = nothing,
+    tsCreateEncoding: Maybe[TsEncoding] = nothing,
+    tsCreateChunkSize: Maybe[int] = nothing,
+    tsCreateDuplicatePolicy: Maybe[TsDuplicatePolicy] = nothing,
+    tsCreateIgnore: Maybe[TsIgnore] = nothing,
+    tsCreateLabels: (ByteString; ByteString)[] = [],
+):
+    """
+    data TsCreateOpts = TsCreateOpts {..}
+    """
+
+
+#: defaultTsCreateOpts :: TsCreateOpts
+defaultTsCreateOpts: TsCreateOpts = TsCreateOpts()
+
+
+data TsAlterOpts(
+    tsAlterRetention: Maybe[int] = nothing,
+    tsAlterChunkSize: Maybe[int] = nothing,
+    tsAlterDuplicatePolicy: Maybe[TsDuplicatePolicy] = nothing,
+    tsAlterLabels: (ByteString; ByteString)[] = [],
+):
+    """
+    data TsAlterOpts = TsAlterOpts {..}
+    """
+
+
+#: defaultTsAlterOpts :: TsAlterOpts
+defaultTsAlterOpts: TsAlterOpts = TsAlterOpts()
+
+
+data TsAddOpts(
+    tsAddRetention: Maybe[int] = nothing,
+    tsAddEncoding: Maybe[TsEncoding] = nothing,
+    tsAddChunkSize: Maybe[int] = nothing,
+    tsAddOnDuplicate: Maybe[TsDuplicatePolicy] = nothing,
+    tsAddIgnore: Maybe[TsIgnore] = nothing,
+    tsAddLabels: (ByteString; ByteString)[] = [],
+):
+    """
+    data TsAddOpts = TsAddOpts {..}
+    """
+
+
+#: defaultTsAddOpts :: TsAddOpts
+defaultTsAddOpts: TsAddOpts = TsAddOpts()
+
+
+data TsIncrByOpts(
+    tsIncrByTimestamp: Maybe[ByteString] = nothing,
+    tsIncrByRetention: Maybe[int] = nothing,
+    tsIncrByUncompressed: bool = False,
+    tsIncrByChunkSize: Maybe[int] = nothing,
+    tsIncrByDuplicatePolicy: Maybe[TsDuplicatePolicy] = nothing,
+    tsIncrByIgnore: Maybe[TsIgnore] = nothing,
+    tsIncrByLabels: (ByteString; ByteString)[] = [],
+):
+    """
+    data TsIncrByOpts = TsIncrByOpts {..}
+    """
+
+
+#: defaultTsIncrByOpts :: TsIncrByOpts
+defaultTsIncrByOpts: TsIncrByOpts = TsIncrByOpts()
+
+
+data TsGetOpts(tsGetLatest: bool = False):
+    """
+    data TsGetOpts = TsGetOpts {..}
+    """
+
+
+#: defaultTsGetOpts :: TsGetOpts
+defaultTsGetOpts: TsGetOpts = TsGetOpts()
+
+
+union TsAggregator:
+    """
+    data TsAggregator = TsAggAvg | TsAggFirst | TsAggLast | TsAggMin | TsAggMax |
+        TsAggSum | TsAggRange | TsAggCount | TsAggStdP | TsAggStdS | TsAggVarP |
+        TsAggVarS | TsAggTwa | TsAggCountNaN | TsAggCountAll
+    """
+    data TsAggAvg()
+    data TsAggFirst()
+    data TsAggLast()
+    data TsAggMin()
+    data TsAggMax()
+    data TsAggSum()
+    data TsAggRange()
+    data TsAggCount()
+    data TsAggStdP()
+    data TsAggStdS()
+    data TsAggVarP()
+    data TsAggVarS()
+    data TsAggTwa()
+    data TsAggCountNaN()
+    data TsAggCountAll()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(TsAggAvg()) = b"avg"
+            case(TsAggFirst()) = b"first"
+            case(TsAggLast()) = b"last"
+            case(TsAggMin()) = b"min"
+            case(TsAggMax()) = b"max"
+            case(TsAggSum()) = b"sum"
+            case(TsAggRange()) = b"range"
+            case(TsAggCount()) = b"count"
+            case(TsAggStdP()) = b"std.p"
+            case(TsAggStdS()) = b"std.s"
+            case(TsAggVarP()) = b"var.p"
+            case(TsAggVarS()) = b"var.s"
+            case(TsAggTwa()) = b"twa"
+            case(TsAggCountNaN()) = b"countnan"
+            case(TsAggCountAll()) = b"countall"
+
+
+data TsAggregators(unTsAggregators: TsAggregator[]):
+    """
+    newtype TsAggregators = TsAggregators {unTsAggregators :: NonEmpty TsAggregator}
+    """
+
+    def __encode__(self) -> bytes = b",".join(map(encode, self.unTsAggregators))
+
+
+union TsBucketTimestamp:
+    """
+    data TsBucketTimestamp = TsBucketStart | TsBucketEnd | TsBucketMid
+    """
+    data TsBucketStart()
+    data TsBucketEnd()
+    data TsBucketMid()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(TsBucketStart()) = b"-"
+            case(TsBucketEnd()) = b"+"
+            case(TsBucketMid()) = b"~"
+
+
+data TsAggregationOpts(
+    tsAggregationAlign: Maybe[ByteString],
+    tsAggregationType: TsAggregators,
+    tsAggregationBucketDuration: int,
+    tsAggregationBucketTimestamp: Maybe[TsBucketTimestamp],
+    tsAggregationEmpty: bool,
+):
+    """
+    data TsAggregationOpts = TsAggregationOpts {..}
+    """
+
+
+data TsRangeOpts(
+    tsRangeLatest: bool = False,
+    tsRangeFilterByTs: int[] = [],
+    tsRangeFilterByValue: Maybe[(float; float)] = nothing,
+    tsRangeCount: Maybe[int] = nothing,
+    tsRangeAggregation: Maybe[TsAggregationOpts] = nothing,
+):
+    """
+    data TsRangeOpts = TsRangeOpts {..}
+    """
+
+
+#: defaultTsRangeOpts :: TsRangeOpts
+defaultTsRangeOpts: TsRangeOpts = TsRangeOpts()
+
+
+union TsLabelSelection:
+    """
+    data TsLabelSelection = TsWithLabels | TsSelectedLabels (NonEmpty ByteString)
+    """
+    data TsWithLabels()
+    data TsSelectedLabels(x: ByteString[])
+
+
+data TsGroupByReduce(tsGroupByLabel: ByteString, tsGroupByReducer: TsAggregator):
+    """
+    data TsGroupByReduce = TsGroupByReduce {..}
+    """
+
+
+data TsMGetOpts(
+    tsMGetLatest: bool = False,
+    tsMGetLabels: Maybe[TsLabelSelection] = nothing,
+):
+    """
+    data TsMGetOpts = TsMGetOpts {..}
+    """
+
+
+#: defaultTsMGetOpts :: TsMGetOpts
+defaultTsMGetOpts: TsMGetOpts = TsMGetOpts()
+
+
+data TsMRangeOpts(
+    tsMRangeLatest: bool = False,
+    tsMRangeFilterByTs: int[] = [],
+    tsMRangeFilterByValue: Maybe[(float; float)] = nothing,
+    tsMRangeLabels: Maybe[TsLabelSelection] = nothing,
+    tsMRangeCount: Maybe[int] = nothing,
+    tsMRangeAggregation: Maybe[TsAggregationOpts] = nothing,
+    tsMRangeGroupByReduce: Maybe[TsGroupByReduce] = nothing,
+):
+    """
+    data TsMRangeOpts = TsMRangeOpts {..}
+    """
+
+
+#: defaultTsMRangeOpts :: TsMRangeOpts
+defaultTsMRangeOpts: TsMRangeOpts = TsMRangeOpts()
+
+
+union TsInfoOpts:
+    """
+    data TsInfoOpts = TsInfoDefault | TsInfoDebug
+    """
+    data TsInfoDefault()
+    data TsInfoDebug()
+
+
+case def _tsLabelsToArgs:
+    type(x: (ByteString; ByteString)[]) -> T.List[T.Any]
+    case([]) = []
+    case(labels) = ["LABELS", *flatten(labels)]
+
+
+def _tsIgnoreToArgs(opts: TsIgnore) -> T.List[T.Any] =
+    ["IGNORE", opts.tsIgnoreMaxTimeDiff, opts.tsIgnoreMaxValDiff]
+
+
+def _tsCreateOptsToArgs(opts: TsCreateOpts) -> T.List[T.Any] =
+    [
+        *option(opts.tsCreateRetention, "RETENTION"),
+        *option(opts.tsCreateEncoding, "ENCODING"),
+        *option(opts.tsCreateChunkSize, "CHUNK_SIZE"),
+        *option(opts.tsCreateDuplicatePolicy, "DUPLICATE_POLICY"),
+        *maybe([], _tsIgnoreToArgs, opts.tsCreateIgnore),
+        *_tsLabelsToArgs(opts.tsCreateLabels),
+    ]
+
+
+def _tsAlterOptsToArgs(opts: TsAlterOpts) -> T.List[T.Any] =
+    [
+        *option(opts.tsAlterRetention, "RETENTION"),
+        *option(opts.tsAlterChunkSize, "CHUNK_SIZE"),
+        *option(opts.tsAlterDuplicatePolicy, "DUPLICATE_POLICY"),
+        *_tsLabelsToArgs(opts.tsAlterLabels),
+    ]
+
+
+def _tsAddOptsToArgs(opts: TsAddOpts) -> T.List[T.Any] =
+    [
+        *option(opts.tsAddRetention, "RETENTION"),
+        *option(opts.tsAddEncoding, "ENCODING"),
+        *option(opts.tsAddChunkSize, "CHUNK_SIZE"),
+        *option(opts.tsAddOnDuplicate, "ON_DUPLICATE"),
+        *maybe([], _tsIgnoreToArgs, opts.tsAddIgnore),
+        *_tsLabelsToArgs(opts.tsAddLabels),
+    ]
+
+
+def _tsIncrByOptsToArgs(opts: TsIncrByOpts) -> T.List[T.Any] =
+    [
+        *option(opts.tsIncrByTimestamp, "TIMESTAMP"),
+        *option(opts.tsIncrByRetention, "RETENTION"),
+        *flag(opts.tsIncrByUncompressed, "UNCOMPRESSED"),
+        *option(opts.tsIncrByChunkSize, "CHUNK_SIZE"),
+        *option(opts.tsIncrByDuplicatePolicy, "DUPLICATE_POLICY"),
+        *maybe([], _tsIgnoreToArgs, opts.tsIncrByIgnore),
+        *_tsLabelsToArgs(opts.tsIncrByLabels),
+    ]
+
+
+def _tsAggregationToArgs(opts: TsAggregationOpts) -> T.List[T.Any] =
+    [
+        *option(opts.tsAggregationAlign, "ALIGN"),
+        "AGGREGATION",
+        opts.tsAggregationType,
+        opts.tsAggregationBucketDuration,
+        *option(opts.tsAggregationBucketTimestamp, "BUCKETTIMESTAMP"),
+        *flag(opts.tsAggregationEmpty, "EMPTY"),
+    ]
+
+
+def _tsRangeOptsToArgs(opts: TsRangeOpts) -> T.List[T.Any] =
+    [
+        *flag(opts.tsRangeLatest, "LATEST"),
+        *flag(bool(opts.tsRangeFilterByTs), "FILTER_BY_TS"),
+        *opts.tsRangeFilterByTs,
+        *pair(opts.tsRangeFilterByValue, "FILTER_BY_VALUE"),
+        *option(opts.tsRangeCount, "COUNT"),
+        *maybe([], _tsAggregationToArgs, opts.tsRangeAggregation),
+    ]
+
+
+case def _tsLabelSelectionToArgs:
+    type(x: TsLabelSelection) -> T.List[T.Any]
+    case(TsWithLabels()) = ["WITHLABELS"]
+    case(TsSelectedLabels(labels)) = ["SELECTED_LABELS", *labels]
+
+
+def _tsMGetOptsToArgs(opts: TsMGetOpts) -> T.List[T.Any] =
+    [
+        *flag(opts.tsMGetLatest, "LATEST"),
+        *maybe([], _tsLabelSelectionToArgs, opts.tsMGetLabels),
+    ]
+
+
+def _tsGroupByReduceToArgs(opts: TsGroupByReduce) -> T.List[T.Any] =
+    ["GROUPBY", opts.tsGroupByLabel, "REDUCE", opts.tsGroupByReducer]
+
+
+def _tsMRangeOptsToArgs(opts: TsMRangeOpts) -> T.List[T.Any] =
+    [
+        *flag(opts.tsMRangeLatest, "LATEST"),
+        *flag(bool(opts.tsMRangeFilterByTs), "FILTER_BY_TS"),
+        *opts.tsMRangeFilterByTs,
+        *pair(opts.tsMRangeFilterByValue, "FILTER_BY_VALUE"),
+        *maybe([], _tsLabelSelectionToArgs, opts.tsMRangeLabels),
+        *option(opts.tsMRangeCount, "COUNT"),
+        *maybe([], _tsAggregationToArgs, opts.tsMRangeAggregation),
+        *maybe([], _tsGroupByReduceToArgs, opts.tsMRangeGroupByReduce),
+    ]
+
+
+def tsAddOpts(
+    key: ByteString,
+    timestamp: ByteString,
+    value: float,
+    opts: TsAddOpts,
+) -> Returning[int] =
+    """
+    tsAddOpts :: RedisCtx m f => ByteString -> ByteString -> Double -> TsAddOpts -> m (f Integer)
+    -- appends a sample to a time series
+    """
+    sendRequest(int, ["TS.ADD", key, timestamp, value, *_tsAddOptsToArgs(opts)])
+
+
+def tsAdd(key: ByteString, timestamp: ByteString, value: float) -> Returning[int] =
+    """
+    tsAdd :: RedisCtx m f => ByteString -> ByteString -> Double -> m (f Integer)
+    -- appends a sample to a time series
+    """
+    tsAddOpts(key, timestamp, value, defaultTsAddOpts)
+
+
+def tsAlter(key: ByteString, opts: TsAlterOpts) -> Returning[Status] =
+    """
+    tsAlter :: RedisCtx m f => ByteString -> TsAlterOpts -> m (f Status)
+    -- update the retention, chunk size, duplicate policy, and labels of an
+    --  existing time series
+    """
+    sendRequest(Status, ["TS.ALTER", key, *_tsAlterOptsToArgs(opts)])
+
+
+def tsCreateOpts(key: ByteString, opts: TsCreateOpts) -> Returning[Status] =
+    """
+    tsCreateOpts :: RedisCtx m f => ByteString -> TsCreateOpts -> m (f Status)
+    -- create a new time series
+    """
+    sendRequest(Status, ["TS.CREATE", key, *_tsCreateOptsToArgs(opts)])
+
+
+def tsCreate(key: ByteString) -> Returning[Status] =
+    """
+    tsCreate :: RedisCtx m f => ByteString -> m (f Status)
+    -- create a new time series
+    """
+    tsCreateOpts(key, defaultTsCreateOpts)
+
+
+def tsCreaterule(
+    source: ByteString,
+    destination: ByteString,
+    aggregator: TsAggregator,
+    bucketDuration: int,
+) -> Returning[Status] =
+    """
+    tsCreaterule :: RedisCtx m f => ByteString -> ByteString -> TsAggregator -> Integer -> m (f Status)
+    -- create a compaction rule
+    """
+    sendRequest(
+        Status,
+        [
+            "TS.CREATERULE",
+            source,
+            destination,
+            "AGGREGATION",
+            aggregator,
+            bucketDuration,
+        ],
+    )
+
+
+def tsCreateruleAlign(
+    source: ByteString,
+    destination: ByteString,
+    aggregator: TsAggregator,
+    bucketDuration: int,
+    alignTimestamp: int,
+) -> Returning[Status] =
+    """
+    tsCreateruleAlign :: RedisCtx m f => ByteString -> ByteString -> TsAggregator -> Integer ->
+        Integer -> m (f Status)
+    -- create a compaction rule with an aligned bucket timestamp
+    """
+    sendRequest(
+        Status,
+        [
+            "TS.CREATERULE",
+            source,
+            destination,
+            "AGGREGATION",
+            aggregator,
+            bucketDuration,
+            alignTimestamp,
+        ],
+    )
+
+
+def tsDecrbyOpts(key: ByteString, value: float, opts: TsIncrByOpts) -> Returning[int] =
+    """
+    tsDecrbyOpts :: RedisCtx m f => ByteString -> Double -> TsIncrByOpts -> m (f Integer)
+    -- decrease the value of the sample with the maximum timestamp, or create a new
+    --  sample with a decremented value
+    """
+    sendRequest(int, ["TS.DECRBY", key, value, *_tsIncrByOptsToArgs(opts)])
+
+
+def tsDecrby(key: ByteString, value: float) -> Returning[int] =
+    """
+    tsDecrby :: RedisCtx m f => ByteString -> Double -> m (f Integer)
+    -- decrease the value of the sample with the maximum timestamp, or create a new
+    --  sample with a decremented value
+    """
+    tsDecrbyOpts(key, value, defaultTsIncrByOpts)
+
+
+def tsDel(key: ByteString, fromTimestamp: int, toTimestamp: int) -> Returning[int] =
+    """
+    tsDel :: RedisCtx m f => ByteString -> Integer -> Integer -> m (f Integer)
+    -- delete all samples between two timestamps for a given time series
+    """
+    sendRequest(int, ["TS.DEL", key, fromTimestamp, toTimestamp])
+
+
+def tsDelrule(source: ByteString, destination: ByteString) -> Returning[Status] =
+    """
+    tsDelrule :: RedisCtx m f => ByteString -> ByteString -> m (f Status)
+    -- delete a compaction rule
+    """
+    sendRequest(Status, ["TS.DELRULE", source, destination])
+
+
+def tsGetOpts(key: ByteString, opts: TsGetOpts) -> Returning[Maybe[TsSample]] =
+    """
+    tsGetOpts :: RedisCtx m f => ByteString -> TsGetOpts -> m (f (Maybe TsSample))
+    -- get the sample with the highest timestamp from a given time series
+    """
+    sendRequest(Maybe[TsSample], ["TS.GET", key, *flag(opts.tsGetLatest, "LATEST")])
+
+
+def tsGet(key: ByteString) -> Returning[Maybe[TsSample]] =
+    """
+    tsGet :: RedisCtx m f => ByteString -> m (f (Maybe TsSample))
+    -- get the sample with the highest timestamp from a given time series
+    """
+    tsGetOpts(key, defaultTsGetOpts)
+
+
+def tsIncrbyOpts(key: ByteString, value: float, opts: TsIncrByOpts) -> Returning[int] =
+    """
+    tsIncrbyOpts :: RedisCtx m f => ByteString -> Double -> TsIncrByOpts -> m (f Integer)
+    -- increase the value of the sample with the maximum timestamp, or create a new
+    --  sample with an incremented value
+    """
+    sendRequest(int, ["TS.INCRBY", key, value, *_tsIncrByOptsToArgs(opts)])
+
+
+def tsIncrby(key: ByteString, value: float) -> Returning[int] =
+    """
+    tsIncrby :: RedisCtx m f => ByteString -> Double -> m (f Integer)
+    -- increase the value of the sample with the maximum timestamp, or create a new
+    --  sample with an incremented value
+    """
+    tsIncrbyOpts(key, value, defaultTsIncrByOpts)
+
+
+def tsInfoOpts(key: ByteString, infoOpts: TsInfoOpts) -> Returning[Reply] =
+    """
+    tsInfoOpts :: RedisCtx m f => ByteString -> TsInfoOpts -> m (f Reply)
+    -- returns information and statistics for a time series
+    """
+    sendRequest(Reply, ["TS.INFO", key, *flag(infoOpts == TsInfoDebug(), "DEBUG")])
+
+
+def tsInfo(key: ByteString) -> Returning[Reply] =
+    """
+    tsInfo :: RedisCtx m f => ByteString -> m (f Reply)
+    -- returns information and statistics for a time series
+    """
+    tsInfoOpts(key, TsInfoDefault())
+
+
+def tsMadd(triples: (ByteString; ByteString; float)[]) -> Returning[int[]] =
+    """
+    tsMadd :: RedisCtx m f => NonEmpty (ByteString, ByteString, Double) -> m (f [Integer])
+    -- append new samples to one or more time series
+    """
+    sendRequest(type int[], ["TS.MADD", *flatten(triples)])
+
+
+def tsMgetOpts(filters: ByteString[], opts: TsMGetOpts) -> Returning[Reply] =
+    """
+    tsMgetOpts :: RedisCtx m f => NonEmpty ByteString -> TsMGetOpts -> m (f Reply)
+    -- get the sample with the highest timestamp from each time series matching a
+    --  specific filter
+    """
+    sendRequest(Reply, ["TS.MGET", *_tsMGetOptsToArgs(opts), "FILTER", *filters])
+
+
+def tsMget(filters: ByteString[]) -> Returning[Reply] =
+    """
+    tsMget :: RedisCtx m f => NonEmpty ByteString -> m (f Reply)
+    -- get the sample with the highest timestamp from each time series matching a
+    --  specific filter
+    """
+    tsMgetOpts(filters, defaultTsMGetOpts)
+
+
+def tsMrangeOpts(
+    fromTimestamp: ByteString,
+    toTimestamp: ByteString,
+    filters: ByteString[],
+    opts: TsMRangeOpts,
+) -> Returning[Reply] =
+    """
+    tsMrangeOpts :: RedisCtx m f => ByteString -> ByteString -> NonEmpty ByteString -> TsMRangeOpts
+        -> m (f Reply)
+    -- query a range across multiple time series by filters in forward direction
+    """
+    sendRequest(
+        Reply,
+        [
+            "TS.MRANGE",
+            fromTimestamp,
+            toTimestamp,
+            *_tsMRangeOptsToArgs(opts),
+            "FILTER",
+            *filters,
+        ],
+    )
+
+
+def tsMrange(
+    fromTimestamp: ByteString,
+    toTimestamp: ByteString,
+    filters: ByteString[],
+) -> Returning[Reply] =
+    """
+    tsMrange :: RedisCtx m f => ByteString -> ByteString -> NonEmpty ByteString -> m (f Reply)
+    -- query a range across multiple time series by filters in forward direction
+    """
+    tsMrangeOpts(fromTimestamp, toTimestamp, filters, defaultTsMRangeOpts)
+
+
+def tsMrevrangeOpts(
+    fromTimestamp: ByteString,
+    toTimestamp: ByteString,
+    filters: ByteString[],
+    opts: TsMRangeOpts,
+) -> Returning[Reply] =
+    """
+    tsMrevrangeOpts :: RedisCtx m f => ByteString -> ByteString -> NonEmpty ByteString ->
+        TsMRangeOpts -> m (f Reply)
+    -- query a range across multiple time series by filters in reverse direction
+    """
+    sendRequest(
+        Reply,
+        [
+            "TS.MREVRANGE",
+            fromTimestamp,
+            toTimestamp,
+            *_tsMRangeOptsToArgs(opts),
+            "FILTER",
+            *filters,
+        ],
+    )
+
+
+def tsMrevrange(
+    fromTimestamp: ByteString,
+    toTimestamp: ByteString,
+    filters: ByteString[],
+) -> Returning[Reply] =
+    """
+    tsMrevrange :: RedisCtx m f => ByteString -> ByteString -> NonEmpty ByteString -> m (f Reply)
+    -- query a range across multiple time series by filters in reverse direction
+    """
+    tsMrevrangeOpts(fromTimestamp, toTimestamp, filters, defaultTsMRangeOpts)
+
+
+def tsQueryindex(filters: ByteString[]) -> Returning[bytes[]] =
+    """
+    tsQueryindex :: RedisCtx m f => NonEmpty ByteString -> m (f [ByteString])
+    -- get all time series keys matching a filter list
+    """
+    sendRequest(type bytes[], ["TS.QUERYINDEX", *filters])
+
+
+def tsRangeOpts(
+    key: ByteString,
+    fromTimestamp: ByteString,
+    toTimestamp: ByteString,
+    opts: TsRangeOpts,
+) -> Returning[TsSample[]] =
+    """
+    tsRangeOpts :: RedisCtx m f => ByteString -> ByteString -> ByteString -> TsRangeOpts -> m (f [TsSample])
+    -- query a range in forward direction
+    """
+    sendRequest(
+        type TsSample[],
+        ["TS.RANGE", key, fromTimestamp, toTimestamp, *_tsRangeOptsToArgs(opts)],
+    )
+
+
+def tsRange(
+    key: ByteString,
+    fromTimestamp: ByteString,
+    toTimestamp: ByteString,
+) -> Returning[TsSample[]] =
+    """
+    tsRange :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f [TsSample])
+    -- query a range in forward direction
+    """
+    tsRangeOpts(key, fromTimestamp, toTimestamp, defaultTsRangeOpts)
+
+
+def tsRevrangeOpts(
+    key: ByteString,
+    fromTimestamp: ByteString,
+    toTimestamp: ByteString,
+    opts: TsRangeOpts,
+) -> Returning[TsSample[]] =
+    """
+    tsRevrangeOpts :: RedisCtx m f => ByteString -> ByteString -> ByteString -> TsRangeOpts -> m (f
+        [TsSample])
+    -- query a range in reverse direction
+    """
+    sendRequest(
+        type TsSample[],
+        ["TS.REVRANGE", key, fromTimestamp, toTimestamp, *_tsRangeOptsToArgs(opts)],
+    )
+
+
+def tsRevrange(
+    key: ByteString,
+    fromTimestamp: ByteString,
+    toTimestamp: ByteString,
+) -> Returning[TsSample[]] =
+    """
+    tsRevrange :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f [TsSample])
+    -- query a range in reverse direction
+    """
+    tsRevrangeOpts(key, fromTimestamp, toTimestamp, defaultTsRangeOpts)
+
+
+__all__ = [
+    "TsSample",
+    "TsEncoding",
+    "TsUncompressed",
+    "TsCompressed",
+    "TsDuplicatePolicy",
+    "TsDuplicateBlock",
+    "TsDuplicateFirst",
+    "TsDuplicateLast",
+    "TsDuplicateMin",
+    "TsDuplicateMax",
+    "TsDuplicateSum",
+    "TsIgnore",
+    "TsCreateOpts",
+    "defaultTsCreateOpts",
+    "TsAlterOpts",
+    "defaultTsAlterOpts",
+    "TsAddOpts",
+    "defaultTsAddOpts",
+    "TsIncrByOpts",
+    "defaultTsIncrByOpts",
+    "TsGetOpts",
+    "defaultTsGetOpts",
+    "TsAggregator",
+    "TsAggAvg",
+    "TsAggFirst",
+    "TsAggLast",
+    "TsAggMin",
+    "TsAggMax",
+    "TsAggSum",
+    "TsAggRange",
+    "TsAggCount",
+    "TsAggStdP",
+    "TsAggStdS",
+    "TsAggVarP",
+    "TsAggVarS",
+    "TsAggTwa",
+    "TsAggCountNaN",
+    "TsAggCountAll",
+    "TsAggregators",
+    "TsBucketTimestamp",
+    "TsBucketStart",
+    "TsBucketEnd",
+    "TsBucketMid",
+    "TsAggregationOpts",
+    "TsRangeOpts",
+    "defaultTsRangeOpts",
+    "TsLabelSelection",
+    "TsWithLabels",
+    "TsSelectedLabels",
+    "TsGroupByReduce",
+    "TsMGetOpts",
+    "defaultTsMGetOpts",
+    "TsMRangeOpts",
+    "defaultTsMRangeOpts",
+    "TsInfoOpts",
+    "TsInfoDefault",
+    "TsInfoDebug",
+    "tsAddOpts",
+    "tsAdd",
+    "tsAlter",
+    "tsCreateOpts",
+    "tsCreate",
+    "tsCreaterule",
+    "tsCreateruleAlign",
+    "tsDecrbyOpts",
+    "tsDecrby",
+    "tsDel",
+    "tsDelrule",
+    "tsGetOpts",
+    "tsGet",
+    "tsIncrbyOpts",
+    "tsIncrby",
+    "tsInfoOpts",
+    "tsInfo",
+    "tsMadd",
+    "tsMgetOpts",
+    "tsMget",
+    "tsMrangeOpts",
+    "tsMrange",
+    "tsMrevrangeOpts",
+    "tsMrevrange",
+    "tsQueryindex",
+    "tsRangeOpts",
+    "tsRange",
+    "tsRevrangeOpts",
+    "tsRevrange",
+]

@@ -1,0 +1,531 @@
+"""
+Database.PostgreSQL.Simple (the postgresql-simple package): PostgreSQL
+databases, with queries whose parameters and results are Haskell values.
+
+    data User(name: str, age: int, email: Maybe[str])
+
+    @do
+    async def example(conn: Connection) -> IO[Unit]:
+        await execute_(conn, "CREATE TABLE users (name text, age int4, email text)")
+        await execute(conn, "INSERT INTO users VALUES (?, ?, ?)", User("Ada", 36, nothing))
+        adults = await query(User, conn, "SELECT * FROM users WHERE age >= ?", (18,))
+        [n] = await query_(int, conn, "SELECT count(*) FROM users")
+        return putStrLn(show((adults, n)))
+
+    unIO(withPostgreSQL("dbname=app", example))
+
+Nothing has to be installed for this: Database.PostgreSQL.LibPQ speaks
+PostgreSQL's protocol by itself.
+
+What Haskell infers a row's type to be is given first here, as for
+Data.Aeson's decode: a data type, a tuple's alias (type Row = (int; str)), or
+the type of a single column. T.Any is whatever the database has.
+
+Parameters are always a row, so a single one is (x,) or Only(x), and a data
+type gives one for each of its fields. Each replaces a ? in the query, with
+quotes if it needs them; a ? of the query's own (as in PostgreSQL's operators
+on JSON) is written ??. Text that isn't a query's own should always be a
+parameter, and never made part of the query. A list is an array, and In([…])
+is for after an IN.
+
+As text is a str here, so are the names and messages that Haskell has as
+ByteStrings.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import bind, \fmap, pure
+from prelude.base.foldable import traverse
+from prelude.base.io import IO
+from prelude.base.rows import RowParser
+from prelude.base.types import Unit, either
+from prelude.Control.Exception import bracket, throwIO
+import prelude.Database.PostgreSQL.LibPQ as PQ
+from prelude.Database.PostgreSQL.Simple.Cursor import (
+    Cursor, closeCursor, declareCursor, foldForwardWithParser,
+)
+from prelude.Database.PostgreSQL.Simple.FromField import (
+    ConversionFailed, Incompatible, ResultError, UnexpectedNull,
+)
+from prelude.Database.PostgreSQL.Simple.FromRow import fromRow
+from prelude.Database.PostgreSQL.Simple.Internal import (
+    ConnectInfo,
+    Connection,
+    FormatError,
+    QueryError,
+    SomePostgreSqlException,
+    SqlError,
+    buildQuery,
+    close,
+    connect,
+    connectPostgreSQL,
+    defaultConnectInfo,
+    \exec as _exec,
+    execute_,
+    finishExecute,
+    fmtError,
+    postgreSQLConnectionString,
+    withConnect,
+    withConnection,
+)
+from prelude.Database.PostgreSQL.Simple.Internal.PQResultUtils import finishQueryWith
+from prelude.Database.PostgreSQL.Simple.ToRow import toRow
+from prelude.Database.PostgreSQL.Simple.Transaction import (
+    ReadCommitted,
+    ReadOnly,
+    TransactionMode,
+    begin,
+    commit,
+    rollback,
+    withSavepoint,
+    withTransaction,
+    withTransactionMode,
+)
+from prelude.Database.PostgreSQL.Simple.Types import (
+    Binary, In, Only, Query, Values, fromOnly
+)
+from prelude.typevars import TypeForm
+
+
+def withPostgreSQL[A](connstr: str, action: Connection -> IO[A]) -> IO[A] =
+    """
+    -- connects as connectPostgreSQL does, and closes the connection in the
+    --  end (Haskell only has withConnect, for a ConnectInfo)
+    """
+    bracket(connectPostgreSQL(connstr), close, action)
+
+
+# Parameters:
+
+
+def formatQuery(conn: Connection, sql: Query, params: T.Any) -> IO[bytes] =
+    """
+    formatQuery :: ToRow q => Connection -> Query -> q -> IO ByteString
+    -- the query with its parameters in it, to look at
+    """
+    IO(() => toRow(params)) `bind` buildQuery$(conn, sql, sql)
+
+
+# (before the parameters' own names can't be part of VALUES, and there's no other ? before or after)
+_TEMPLATE = _re.compile(
+    r"((?:[^?]*[^?\w$])?VALUES\s*)(\(\s*\?\s*(?:,\s*\?\s*)*\))([^?]*)", _re.IGNORECASE
+)
+
+
+def formatMany(conn: Connection, sql: Query, rows: T.Any$[]) -> IO[bytes]:
+    """
+    formatMany :: ToRow q => Connection -> Query -> [q] -> IO ByteString
+    -- of a query that has VALUES (?, ?), or as many as there are, and no other
+    --  parameters
+    """
+    all_rows = [*rows]
+    if not all_rows:
+        return throwIO(fmtError("no rows supplied", sql, []))
+    template = _TEMPLATE.fullmatch(sql)
+    if template is None:
+        return throwIO(fmtError("syntax error in multi-row template", sql, []))
+    before, group, after = template.groups()
+    return traverse(
+        row => IO(() => toRow(row)) `bind` buildQuery$(conn, sql, group), all_rows
+    ) |> fmap$(built => before.encode() + b",".join(built) + after.encode())
+
+
+# Queries:
+
+
+def query[A](
+    tp: TypeForm[A],
+    conn: Connection,
+    sql: Query,
+    params: T.Any,
+) -> IO[T.List[A]] =
+    """
+    query :: (ToRow q, FromRow r) => Connection -> Query -> q -> IO [r]
+    -- every row, each as a tp
+    """
+    queryWith(fromRow(tp), conn, sql, params)
+
+
+def query_[A](tp: TypeForm[A], conn: Connection, sql: Query) -> IO[T.List[A]] =
+    """
+    query_ :: FromRow r => Connection -> Query -> IO [r]
+    -- of a query without parameters, in which a ? is itself
+    """
+    queryWith_(fromRow(tp), conn, sql)
+
+
+def queryWith[A](
+    parser: RowParser[A],
+    conn: Connection,
+    sql: Query,
+    params: T.Any,
+) -> IO[T.List[A]] =
+    """
+    queryWith :: ToRow q => RowParser r -> Connection -> Query -> q -> IO [r]
+    """
+    (
+        formatQuery(conn, sql, params)
+        `bind` _exec$(conn)
+        `bind` finishQueryWith$(parser, conn, sql)
+    )
+
+
+def queryWith_[A](parser: RowParser[A], conn: Connection, sql: Query) -> IO[T.List[A]] =
+    """
+    queryWith_ :: RowParser r -> Connection -> Query -> IO [r]
+    """
+    _exec(conn, sql) `bind` finishQueryWith$(parser, conn, sql)
+
+
+# Queries that change something:
+
+
+def execute(conn: Connection, sql: Query, params: T.Any) -> IO[int] =
+    """
+    execute :: ToRow q => Connection -> Query -> q -> IO Int64
+    -- gives the number of rows that it changed
+    """
+    formatQuery(conn, sql, params) `bind` _exec$(conn) `bind` finishExecute$(sql)
+
+
+def executeMany(conn: Connection, sql: Query, rows: T.Any$[]) -> IO[int]:
+    """
+    executeMany :: ToRow q => Connection -> Query -> [q] -> IO Int64
+    -- one statement with all of rows, such as INSERT INTO users VALUES (?, ?),
+    --  which there can be none of; or
+    --
+    --      UPDATE users SET age = new.age
+    --          FROM (VALUES (?, ?)) AS new(name, age) WHERE users.name = new.name
+    """
+    all_rows = [*rows]
+    return (
+        formatMany(conn, sql, all_rows) `bind` _exec$(conn) `bind` finishExecute$(sql)
+        if all_rows
+        else pure(0)
+    )
+
+
+def returning[A](
+    tp: TypeForm[A],
+    conn: Connection,
+    sql: Query,
+    rows: T.Any$[],
+) -> IO[T.List[A]] =
+    """
+    returning :: (ToRow q, FromRow r) => Connection -> Query -> [q] -> IO [r]
+    -- executeMany of a statement with a RETURNING
+    """
+    returningWith(fromRow(tp), conn, sql, rows)
+
+
+def returningWith[A](
+    parser: RowParser[A],
+    conn: Connection,
+    sql: Query,
+    rows: T.Any$[],
+) -> IO[T.List[A]]:
+    """
+    returningWith :: ToRow q => RowParser r -> Connection -> Query -> [q] -> IO [r]
+    """
+    all_rows = [*rows]
+    return (
+        formatMany(conn, sql, all_rows) `bind` _exec$(conn) `bind` finishQueryWith$(
+            parser, conn, sql
+        )
+        if all_rows else pure([])
+    )
+
+
+# Folds:
+
+
+union FetchQuantity:
+    """
+    data FetchQuantity = Automatic | Fixed Int
+    -- how many rows to get at a time, which is 256 unless it's Fixed
+    """
+    data Automatic()
+    data Fixed(rows: int)
+
+
+data FoldOptions(
+    fetchQuantity: FetchQuantity = Automatic(),
+    transactionMode: TransactionMode = TransactionMode(ReadCommitted(), ReadOnly()),
+):
+    """
+    data FoldOptions = FoldOptions { fetchQuantity :: FetchQuantity, transactionMode :: TransactionMode }
+    """
+    __record_syntax__ = True
+
+
+#: defaultFoldOptions :: FoldOptions
+defaultFoldOptions: FoldOptions = FoldOptions()
+
+
+def fold[A, B](
+    tp: TypeForm[A],
+    conn: Connection,
+    sql: Query,
+    params: T.Any,
+    initial: B,
+    func: (B, A) -> IO[B],
+) -> IO[B] =
+    """
+    fold :: (FromRow row, ToRow params) => Connection -> Query -> params -> a -> (a -> row -> IO a) -> IO a
+    -- a few rows at a time, for when there are too many to have at once. It
+    --  needs a transaction, so it makes one if there isn't any
+    """
+    foldWithOptions(tp, defaultFoldOptions, conn, sql, params, initial, func)
+
+
+def foldWith[A, B](
+    parser: RowParser[A],
+    conn: Connection,
+    sql: Query,
+    params: T.Any,
+    initial: B,
+    func: (B, A) -> IO[B],
+) -> IO[B] =
+    """
+    foldWith :: ToRow params => RowParser row -> Connection -> Query -> params -> a -> (a -> row -> IO a) -> IO a
+    """
+    foldWithOptionsAndParser(
+        defaultFoldOptions, parser, conn, sql, params, initial, func
+    )
+
+
+def foldWithOptions[A, B](
+    tp: TypeForm[A],
+    opts: FoldOptions,
+    conn: Connection,
+    sql: Query,
+    params: T.Any,
+    initial: B,
+    func: (B, A) -> IO[B],
+) -> IO[B] =
+    """
+    foldWithOptions :: (FromRow row, ToRow params) =>
+                       FoldOptions -> Connection -> Query -> params -> a -> (a -> row -> IO a) -> IO a
+    """
+    foldWithOptionsAndParser(opts, fromRow(tp), conn, sql, params, initial, func)
+
+
+def foldWithOptionsAndParser[A, B](
+    opts: FoldOptions,
+    parser: RowParser[A],
+    conn: Connection,
+    sql: Query,
+    params: T.Any,
+    initial: B,
+    func: (B, A) -> IO[B],
+) -> IO[B] =
+    """
+    foldWithOptionsAndParser :: ToRow params =>
+        FoldOptions -> RowParser row -> Connection -> Query -> params -> a -> (a -> row -> IO a) -> IO a
+    """
+    formatQuery(conn, sql, params) `bind` (
+        built => _folded(opts, parser, conn, built, initial, func)
+    )
+
+
+def fold_[A, B](
+    tp: TypeForm[A],
+    conn: Connection,
+    sql: Query,
+    initial: B,
+    func: (B, A) -> IO[B],
+) -> IO[B] =
+    """
+    fold_ :: FromRow r => Connection -> Query -> a -> (a -> r -> IO a) -> IO a
+    """
+    foldWithOptions_(tp, defaultFoldOptions, conn, sql, initial, func)
+
+
+def foldWith_[A, B](
+    parser: RowParser[A],
+    conn: Connection,
+    sql: Query,
+    initial: B,
+    func: (B, A) -> IO[B],
+) -> IO[B] =
+    """
+    foldWith_ :: RowParser r -> Connection -> Query -> a -> (a -> r -> IO a) -> IO a
+    """
+    foldWithOptionsAndParser_(defaultFoldOptions, parser, conn, sql, initial, func)
+
+
+def foldWithOptions_[A, B](
+    tp: TypeForm[A],
+    opts: FoldOptions,
+    conn: Connection,
+    sql: Query,
+    initial: B,
+    func: (B, A) -> IO[B],
+) -> IO[B] =
+    """
+    foldWithOptions_ :: FromRow r => FoldOptions -> Connection -> Query -> a -> (a -> r -> IO a) -> IO a
+    """
+    foldWithOptionsAndParser_(opts, fromRow(tp), conn, sql, initial, func)
+
+
+def foldWithOptionsAndParser_[A, B](
+    opts: FoldOptions,
+    parser: RowParser[A],
+    conn: Connection,
+    sql: Query,
+    initial: B,
+    func: (B, A) -> IO[B],
+) -> IO[B] =
+    """
+    foldWithOptionsAndParser_ :: FoldOptions -> RowParser r -> Connection -> Query -> a -> (a -> r -> IO a) -> IO a
+    """
+    _folded(opts, parser, conn, sql, initial, func)
+
+
+def _folded(
+    opts: FoldOptions,
+    parser: RowParser[T.Any],
+    conn: Connection,
+    sql: Query | bytes,
+    initial: T.Any,
+    func: (T.Any, T.Any) -> IO[T.Any],
+) -> IO[T.Any]:
+    chunk = opts.fetchQuantity.rows if opts.fetchQuantity `isinstance` Fixed else 256
+    going = bracket(
+        declareCursor(conn, sql),
+        closeCursor,
+        cursor => _chunks(cursor, parser, chunk, func, initial),
+    )
+    return withConnection(conn, PQ.transactionStatus) `bind` (status => (
+        withTransactionMode(opts.transactionMode, conn, going)
+        if status == PQ.TransIdle()
+        # (if the transaction has failed, this says so)
+        else going
+    ))
+
+
+def _chunks(
+    cursor: Cursor,
+    parser: RowParser[T.Any],
+    chunk: int,
+    func: (T.Any, T.Any) -> IO[T.Any],
+    acc: T.Any,
+) -> IO[T.Any] =
+    foldForwardWithParser(cursor, parser, chunk, func, acc) `bind` either$(
+        pure, new => _chunks(cursor, parser, chunk, func, new)
+    )
+
+
+def forEach[A](
+    tp: TypeForm[A],
+    conn: Connection,
+    sql: Query,
+    params: T.Any,
+    func: A -> IO[T.Any],
+) -> IO[Unit] =
+    """
+    forEach :: (ToRow q, FromRow r) => Connection -> Query -> q -> (r -> IO ()) -> IO ()
+    -- fold, without anything that's kept
+    """
+    forEachWith(fromRow(tp), conn, sql, params, func)
+
+
+def forEachWith[A](
+    parser: RowParser[A],
+    conn: Connection,
+    sql: Query,
+    params: T.Any,
+    func: A -> IO[T.Any],
+) -> IO[Unit] =
+    """
+    forEachWith :: ToRow q => RowParser r -> Connection -> Query -> q -> (r -> IO ()) -> IO ()
+    """
+    foldWith(parser, conn, sql, params, (), (_, row) => func(row) |> fmap$(const(())))
+
+
+def forEach_[A](
+    tp: TypeForm[A],
+    conn: Connection,
+    sql: Query,
+    func: A -> IO[T.Any],
+) -> IO[Unit] =
+    """
+    forEach_ :: FromRow r => Connection -> Query -> (r -> IO ()) -> IO ()
+    """
+    forEachWith_(fromRow(tp), conn, sql, func)
+
+
+def forEachWith_[A](
+    parser: RowParser[A],
+    conn: Connection,
+    sql: Query,
+    func: A -> IO[T.Any],
+) -> IO[Unit] =
+    """
+    forEachWith_ :: RowParser r -> Connection -> Query -> (r -> IO ()) -> IO ()
+    """
+    foldWith_(parser, conn, sql, (), (_, row) => func(row) |> fmap$(const(())))
+
+
+__all__ = [
+    "Connection",
+    "ConnectInfo",
+    "defaultConnectInfo",
+    "connect",
+    "withConnect",
+    "connectPostgreSQL",
+    "postgreSQLConnectionString",
+    "close",
+    "Query",
+    "Only",
+    "fromOnly",
+    "In",
+    "Binary",
+    "Values",
+    "SomePostgreSqlException",
+    "SqlError",
+    "FormatError",
+    "QueryError",
+    "ResultError",
+    "Incompatible",
+    "UnexpectedNull",
+    "ConversionFailed",
+    "RowParser",
+    "fromRow",
+    "toRow",
+    "execute_",
+    "withTransaction",
+    "withSavepoint",
+    "begin",
+    "commit",
+    "rollback",
+    "withPostgreSQL",
+    "formatQuery",
+    "formatMany",
+    "query",
+    "query_",
+    "queryWith",
+    "queryWith_",
+    "execute",
+    "executeMany",
+    "returning",
+    "returningWith",
+    "FetchQuantity",
+    "Automatic",
+    "Fixed",
+    "FoldOptions",
+    "defaultFoldOptions",
+    "fold",
+    "foldWith",
+    "foldWithOptions",
+    "foldWithOptionsAndParser",
+    "fold_",
+    "foldWith_",
+    "foldWithOptions_",
+    "foldWithOptionsAndParser_",
+    "forEach",
+    "forEachWith",
+    "forEach_",
+    "forEachWith_",
+]

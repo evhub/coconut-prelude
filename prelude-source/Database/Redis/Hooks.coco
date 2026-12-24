@@ -1,0 +1,47 @@
+"""
+Database.Redis.Hooks: functions of what a connection does, such as to log it.
+Each is given an operation, and results in the one to use instead: Haskell's
+(send, request) -> ... is send => request => ... here.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.Database.Redis.Protocol import Reply
+
+if T.TYPE_CHECKING:
+    from prelude.Database.Redis.PubSub import Message, PubSub
+
+type SendRequestHook = (bytes[] -> IO[Reply]) -> bytes[] -> IO[Reply]
+type SendPubSubHook = (bytes[] -> IO[T.Any]) -> bytes[] -> IO[T.Any]
+type CallbackHook = (Message -> IO[PubSub]) -> Message -> IO[PubSub]
+type SendHook = (bytes -> IO[T.Any]) -> bytes -> IO[T.Any]
+type ReceiveHook = IO[Reply] -> IO[Reply]
+
+
+data Hooks(
+    sendRequestHook: SendRequestHook = ident,
+    sendPubSubHook: SendPubSubHook = ident,
+    callbackHook: CallbackHook = ident,
+    sendHook: SendHook = ident,
+    receiveHook: ReceiveHook = ident,
+):
+    """
+    data Hooks = Hooks {..}
+    -- around sending a command and receiving its reply, sending something to
+    --  subscribe to, a callback for a message, and sending and receiving
+    --  bytes. (With a sendRequestHook, commands are sent one at a time)
+    """
+
+    def __repr__(self) -> str =
+        "Hooks(" + ", ".join(f"{name}=_" for name in self._fields) + ")"
+
+
+#: defaultHooks :: Hooks -- which change nothing
+defaultHooks: Hooks = Hooks()
+
+
+__all__ = [
+    "SendRequestHook", "SendPubSubHook", "CallbackHook", "SendHook", "ReceiveHook",
+    "Hooks", "defaultHooks",
+]

@@ -1,0 +1,124 @@
+"""
+Database.Redis.ManualCommands.Cms: count-min sketches, which estimate how often
+things occur.
+"""
+
+import typing as T
+
+from prelude.base.types import Either
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import Reply
+from prelude.Database.Redis.Types import ByteString, record, Status
+
+
+data CMSInfo(cmsInfoWidth: int, cmsInfoDepth: int, cmsInfoCount: int):
+    """
+    data CMSInfo = CMSInfo {..}
+    """
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, CMSInfo] = record(
+        CMSInfo, ["width", "depth", "count"], r
+    )
+
+
+union CMSMergeOpts:
+    """
+    data CMSMergeOpts = CMSMergeUnweighted (NonEmpty ByteString) | CMSMergeWeighted
+        (NonEmpty (ByteString, Integer))
+    """
+    data CMSMergeUnweighted(x: ByteString[])
+    data CMSMergeWeighted(x: (ByteString; int)[])
+
+
+case def _cmsMergeOptsToArgs:
+    type(x: CMSMergeOpts) -> T.List[T.Any]
+    case(CMSMergeUnweighted(sourceKeys)) = [len(sourceKeys), *sourceKeys]
+    case(CMSMergeWeighted(weightedSourceKeys)) = [
+        len(weightedSourceKeys),
+        *[key for key, _ in weightedSourceKeys],
+        "WEIGHTS",
+        *[value for _, value in weightedSourceKeys],
+    ]
+
+
+def cmsincrby(key: ByteString, itemIncrements: (ByteString; int)[]) -> Returning[int[]] =
+    """
+    cmsincrby :: RedisCtx m f => ByteString -> NonEmpty (ByteString, Integer) -> m (f [Integer])
+    -- increases the count of one or more items by increment
+    """
+    sendRequest(type int[], ["CMS.INCRBY", key, *flatten(itemIncrements)])
+
+
+def cmsinfo(key: ByteString) -> Returning[CMSInfo] =
+    """
+    cmsinfo :: RedisCtx m f => ByteString -> m (f CMSInfo)
+    -- returns information about a sketch
+    """
+    sendRequest(CMSInfo, ["CMS.INFO", key])
+
+
+def cmsinitbydim(key: ByteString, width: int, depth: int) -> Returning[Status] =
+    """
+    cmsinitbydim :: RedisCtx m f => ByteString -> Integer -> Integer -> m (f Status)
+    -- initializes a Count-Min Sketch to dimensions specified by user
+    """
+    sendRequest(Status, ["CMS.INITBYDIM", key, width, depth])
+
+
+def cmsinitbyprob(key: ByteString, err: float, probability: float) -> Returning[Status] =
+    """
+    cmsinitbyprob :: RedisCtx m f => ByteString -> Double -> Double -> m (f Status)
+    -- initializes a Count-Min Sketch to accommodate requested tolerances
+    """
+    sendRequest(Status, ["CMS.INITBYPROB", key, err, probability])
+
+
+def cmsmergeOpts(destination: ByteString, opts: CMSMergeOpts) -> Returning[Status] =
+    """
+    cmsmergeOpts :: RedisCtx m f => ByteString -> CMSMergeOpts -> m (f Status)
+    -- merges several sketches into one sketch
+    """
+    sendRequest(Status, ["CMS.MERGE", destination, *_cmsMergeOptsToArgs(opts)])
+
+
+def cmsmerge(destination: ByteString, sourceKeys: ByteString[]) -> Returning[Status] =
+    """
+    cmsmerge :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Status)
+    -- merges several sketches into one sketch
+    """
+    cmsmergeOpts(destination, CMSMergeUnweighted(sourceKeys))
+
+
+def cmsmergeWeighted(
+    destination: ByteString,
+    weightedSourceKeys: (ByteString; int)[],
+) -> Returning[Status] =
+    """
+    cmsmergeWeighted :: RedisCtx m f => ByteString -> NonEmpty (ByteString, Integer) -> m (f Status)
+    -- merges several sketches into one sketch
+    """
+    cmsmergeOpts(destination, CMSMergeWeighted(weightedSourceKeys))
+
+
+def cmsquery(key: ByteString, items: ByteString[]) -> Returning[int[]] =
+    """
+    cmsquery :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [Integer])
+    -- returns the count for one or more items in a sketch
+    """
+    sendRequest(type int[], ["CMS.QUERY", key, *items])
+
+
+__all__ = [
+    "CMSInfo",
+    "CMSMergeOpts",
+    "CMSMergeUnweighted",
+    "CMSMergeWeighted",
+    "cmsincrby",
+    "cmsinfo",
+    "cmsinitbydim",
+    "cmsinitbyprob",
+    "cmsmergeOpts",
+    "cmsmerge",
+    "cmsmergeWeighted",
+    "cmsquery",
+]

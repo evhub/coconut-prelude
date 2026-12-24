@@ -1,0 +1,96 @@
+"""
+Database.Redis.ConnectionContext: connecting to a server, over TCP, TLS, or a
+Unix socket.
+"""
+
+import socket as _socket
+import ssl as _ssl
+
+from prelude.base.http1 import Connection as ConnectionContext, connect_tcp
+from prelude.base.types import Just, Maybe, maybe
+
+
+union ConnectAddr:
+    """
+    data ConnectAddr = ConnectAddrHostPort HostName PortNumber
+                     | ConnectAddrUnixSocket String
+    """
+    data ConnectAddrHostPort(host: str, port: int)
+    data ConnectAddrUnixSocket(path: str)
+
+
+class ConnectTimeout(Exception):
+    """
+    newtype ConnectTimeout = ConnectTimeout ConnectPhase
+    -- connecting took longer than connectTimeout
+    """
+
+
+class ConnectionLostException(Exception):
+    """
+    data ConnectionLostException = ConnectionLost
+    -- the server closed the connection, or sent something that isn't a reply
+    """
+
+
+ConnectionLost = ConnectionLostException
+
+
+def _connected_unix(path: str, seconds: float?) -> _socket.socket:
+    sock = _socket.socket(_socket.AF_UNIX, _socket.SOCK_STREAM)
+    try:
+        sock.settimeout(seconds)
+        sock.connect(path)
+    except BaseException:
+        sock.close()
+        raise
+    return sock
+
+
+case def _connected:
+    type(addr: ConnectAddr, seconds: float?) -> _socket.socket
+    case(ConnectAddrHostPort(host, port), seconds) = connect_tcp(host, port, seconds)
+    case(ConnectAddrUnixSocket(path), seconds) = _connected_unix(path, seconds)
+
+
+case def _secured:
+    """A socket, with TLS if that's asked for (which a Unix socket doesn't use)."""
+    type(
+        addr: ConnectAddr,
+        tls: Maybe[_ssl.SSLContext],
+        sock: _socket.socket,
+    ) -> _socket.socket
+    case(ConnectAddrHostPort(host, _), Just(context), sock) =
+        context.wrap_socket(sock, server_hostname=host)
+    case(_, _, sock) = sock
+
+
+def connect(
+    addr: ConnectAddr,
+    timeout: Maybe[int],
+    tls: Maybe[_ssl.SSLContext],
+) -> ConnectionContext:
+    """
+    connect :: ConnectAddr -> Maybe Int -> Maybe ClientParams -> IO ConnectionContext
+    -- within so many microseconds; tls is one of the ssl module's contexts
+    """
+    seconds = maybe(None, (./1e6), timeout)
+    try:
+        sock = _connected(addr, seconds)
+    except (TimeoutError, _socket.timeout):
+        raise ConnectTimeout("opening the socket") from None
+    try:
+        sock.setsockopt(_socket.SOL_SOCKET, _socket.SO_KEEPALIVE, 1)
+        return ConnectionContext(_secured(addr, tls, sock))
+    except (TimeoutError, _socket.timeout):
+        sock.close()
+        raise ConnectTimeout("starting TLS") from None
+    except BaseException:
+        sock.close()
+        raise
+
+
+__all__ = [
+    "ConnectionContext", "ConnectAddr", "ConnectAddrHostPort", "ConnectAddrUnixSocket",
+    "ConnectTimeout", "ConnectionLostException", "ConnectionLost", "connect",
+]

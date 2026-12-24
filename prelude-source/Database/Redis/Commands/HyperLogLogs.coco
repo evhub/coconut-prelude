@@ -1,0 +1,40 @@
+"""
+Database.Redis.Commands.HyperLogLogs: estimates of how many different things
+there were.
+"""
+
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Types import ByteString
+
+
+def pfadd(key: ByteString, values: ByteString[]) -> Returning[int] =
+    """
+    pfadd :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
+    -- adds all the elements arguments to the HyperLogLog data structure stored at
+    --  the variable name specified as first argument
+    """
+    sendRequest(int, ["PFADD", key, *values])
+
+
+def pfcount(keys: ByteString[]) -> Returning[int] =
+    """
+    pfcount :: RedisCtx m f => NonEmpty ByteString -> m (f Integer)
+    -- return the approximated cardinality of the set(s) observed by the
+    --  HyperLogLog at key(s)
+    """
+    sendRequest(int, ["PFCOUNT", *keys])
+
+
+def pfmerge(destkey: ByteString, sourcekey: ByteString[]) -> Returning[bytes] =
+    """
+    pfmerge :: RedisCtx m f => ByteString -> [ByteString] -> m (f ByteString)
+    -- merge N different HyperLogLogs into a single one
+    """
+    sendRequest(bytes, ["PFMERGE", destkey, *sourcekey])
+
+
+__all__ = [
+    "pfadd",
+    "pfcount",
+    "pfmerge",
+]

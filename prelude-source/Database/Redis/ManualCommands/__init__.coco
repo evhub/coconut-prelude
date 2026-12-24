@@ -1,0 +1,4 @@
+"""
+Database.Redis.ManualCommands: the commands of Redis Stack's modules, which
+Database.Redis.Commands has with all of the others.
+"""

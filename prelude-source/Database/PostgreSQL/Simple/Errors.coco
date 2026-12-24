@@ -1,0 +1,140 @@
+"""
+Database.PostgreSQL.Simple.Errors: SqlErrors for which there's something to
+do.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.Control.Exception import \catch, throwIO
+from prelude.Database.PostgreSQL.Simple.Internal import SomePostgreSqlException, SqlError
+
+
+class ConstraintViolation(SomePostgreSqlException):
+    """
+    data ConstraintViolation = NotNullViolation ByteString | ForeignKeyViolation ByteString ByteString
+                             | UniqueViolation ByteString | CheckViolation ByteString ByteString
+                             | ExclusionViolation ByteString
+    -- a row that a constraint doesn't allow
+    """
+
+    def __eq__(self, other: object) -> bool =
+        type(self) is type(other) and self.args == T.cast(T.Any, other).args
+
+    def __hash__(self) -> int = hash(self.args)
+
+
+class NotNullViolation(ConstraintViolation):
+    """Of a column."""
+
+
+class ForeignKeyViolation(ConstraintViolation):
+    """Of a table and a constraint."""
+
+
+class UniqueViolation(ConstraintViolation):
+    """Of a constraint."""
+
+
+class CheckViolation(ConstraintViolation):
+    """Of a table and a constraint."""
+
+
+class ExclusionViolation(ConstraintViolation):
+    """Of a constraint."""
+
+
+_COLUMN, _TABLE, _CONSTRAINT = b"c", b"t", b"n"
+
+#: the violation that each sqlState is, and what's said about it
+_VIOLATIONS: dict[str, ((...) -> ConstraintViolation; T.List[bytes])] = {
+    "23502": (NotNullViolation, [_COLUMN]),
+    "23503": (ForeignKeyViolation, [_TABLE, _CONSTRAINT]),
+    "23505": (UniqueViolation, [_CONSTRAINT]),
+    "23514": (CheckViolation, [_TABLE, _CONSTRAINT]),
+    "23P01": (ExclusionViolation, [_CONSTRAINT]),
+}
+
+_QUOTED = _re.compile(r'"((?:[^"\\]|\\.)*)"')
+
+
+def constraintViolation(err: SqlError) -> Maybe[ConstraintViolation]:
+    """
+    constraintViolation :: SqlError -> Maybe ConstraintViolation
+    -- which constraint an error is about, as strs
+    """
+    if err.sqlState not in _VIOLATIONS:
+        return nothing
+    make, parts = _VIOLATIONS[err.sqlState]
+    said = [err.diagnostics.get(part, b"").decode("utf-8", "replace") for part in parts]
+    # (which all servers since 9.3 say; the names are in the message too, in quotes)
+    names = said if all(said) else _QUOTED.findall(err.sqlErrorMsg)[: len(parts)]
+    return Just(make(*names)) if len(names) == len(parts) else nothing
+
+
+def constraintViolationE(err: SqlError) -> Maybe[(SqlError; ConstraintViolation)] =
+    """
+    constraintViolationE :: SqlError -> Maybe (SqlError, ConstraintViolation)
+    -- for catchJust, which is given the error too
+    """
+    constraintViolation(err) |> fmap$(violation => (err, violation))
+
+
+def catchViolation[A](
+    handler: (SqlError, ConstraintViolation) -> IO[A],
+    action: IO[A],
+) -> IO[A] =
+    """
+    catchViolation :: (SqlError -> ConstraintViolation -> IO a) -> IO a -> IO a
+    -- any other error is thrown again
+    """
+    catch(
+        action,
+        (
+            def (err: SqlError) => maybe(
+                throwIO(err), handler$(err), constraintViolation(err)
+            )
+        ),
+    )
+
+
+def isSerializationError(err: SqlError) -> bool =
+    """
+    isSerializationError :: SqlError -> Bool
+    -- from a transaction that should be tried again
+    """
+    err.sqlState == "40001"
+
+
+def isNoActiveTransactionError(err: SqlError) -> bool =
+    """
+    isNoActiveTransactionError :: SqlError -> Bool
+    """
+    err.sqlState == "25P01"
+
+
+def isFailedTransactionError(err: SqlError) -> bool =
+    """
+    isFailedTransactionError :: SqlError -> Bool
+    -- from anything in a transaction that something has already gone wrong in
+    """
+    err.sqlState == "25P02"
+
+
+__all__ = [
+    "ConstraintViolation",
+    "NotNullViolation",
+    "ForeignKeyViolation",
+    "UniqueViolation",
+    "CheckViolation",
+    "ExclusionViolation",
+    "constraintViolation",
+    "constraintViolationE",
+    "catchViolation",
+    "isSerializationError",
+    "isNoActiveTransactionError",
+    "isFailedTransactionError",
+]

@@ -1,0 +1,315 @@
+"""
+Database.Redis.Commands.Geo: places, and what's near them.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Either, Just, Maybe, maybe, nothing
+from prelude.Database.Redis.Commands.Strings import Condition
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import Bulk, Integer, MultiBulk, Reply
+from prelude.Database.Redis.Types import ByteString, decode, flag, option, record
+
+
+union GeoUnit:
+    """
+    data GeoUnit = GeoMeters | GeoKilometers | GeoFeet | GeoMiles
+    """
+    data GeoMeters()
+    data GeoKilometers()
+    data GeoFeet()
+    data GeoMiles()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(GeoMeters()) = b"m"
+            case(GeoKilometers()) = b"km"
+            case(GeoFeet()) = b"ft"
+            case(GeoMiles()) = b"mi"
+
+
+union GeoOrder:
+    """
+    data GeoOrder = GeoAsc | GeoDesc
+    """
+    data GeoAsc()
+    data GeoDesc()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(GeoAsc()) = b"ASC"
+            case(GeoDesc()) = b"DESC"
+
+
+data GeoCoordinates(geoLongitude: float, geoLatitude: float):
+    """
+    data GeoCoordinates = GeoCoordinates {..}
+    """
+
+
+data GeoLocation(
+    geoLocationMember: bytes,
+    geoLocationDist: Maybe[float],
+    geoLocationHash: Maybe[int],
+    geoLocationCoordinates: Maybe[GeoCoordinates],
+):
+    """
+    data GeoLocation = GeoLocation {..}
+    """
+
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, GeoLocation]:
+        match r:
+            case MultiBulk(Just([member, *details])):
+                # (each detail is only there if it was asked for)
+                kinds = {type(detail): detail for detail in details}
+                return record(
+                    GeoLocation,
+                    ["member", "distance", "hash", "coordinates"],
+                    {
+                        b"member": member,
+                        b"distance": kinds.get(Bulk, Bulk(nothing)),
+                        b"hash": kinds.get(Integer, Bulk(nothing)),
+                        b"coordinates": kinds.get(MultiBulk, Bulk(nothing)),
+                    },
+                )
+            case _:
+                return decode(bytes, r) |> fmap$(
+                    name => GeoLocation(name, nothing, nothing, nothing)
+                )
+
+
+union GeoSearchFrom:
+    """
+    data GeoSearchFrom = GeoSearchFromMember ByteString | GeoSearchFromLonLat
+        Double Double
+    """
+    data GeoSearchFromMember(member: ByteString)
+    data GeoSearchFromLonLat(longitude: float, latitude: float)
+
+
+union GeoSearchBy:
+    """
+    data GeoSearchBy = GeoSearchByRadius Double GeoUnit | GeoSearchByBox Double
+        Double GeoUnit
+    """
+    data GeoSearchByRadius(radius: float, unit: GeoUnit)
+    data GeoSearchByBox(width: float, height: float, unit: GeoUnit)
+
+
+data GeoSearchOpts(
+    geoSearchWithCoord: bool = False,
+    geoSearchWithDist: bool = False,
+    geoSearchWithHash: bool = False,
+    geoSearchCount: Maybe[int] = nothing,
+    geoSearchCountAny: bool = False,
+    geoSearchOrder: Maybe[GeoOrder] = nothing,
+):
+    """
+    data GeoSearchOpts = GeoSearchOpts {..}
+    """
+
+
+#: defaultGeoSearchOpts :: GeoSearchOpts
+defaultGeoSearchOpts: GeoSearchOpts = GeoSearchOpts()
+
+
+data GeoSearchStoreOpts(
+    geoSearchStoreCount: Maybe[int] = nothing,
+    geoSearchStoreCountAny: bool = False,
+    geoSearchStoreOrder: Maybe[GeoOrder] = nothing,
+    geoSearchStoreStoredist: bool = False,
+):
+    """
+    data GeoSearchStoreOpts = GeoSearchStoreOpts {..}
+    """
+
+
+#: defaultGeoSearchStoreOpts :: GeoSearchStoreOpts
+defaultGeoSearchStoreOpts: GeoSearchStoreOpts = GeoSearchStoreOpts()
+
+
+data GeoAddOpts(geoAddCondition: Maybe[Condition] = nothing, geoAddChange: bool = False):
+    """
+    data GeoAddOpts = GeoAddOpts {..}
+    -- adds one or more members to a geospatial index
+    """
+
+
+#: defaultGeoAddOpts :: GeoAddOpts
+defaultGeoAddOpts: GeoAddOpts = GeoAddOpts()
+
+
+def geoadd(key: ByteString, values: (float; float; ByteString)[]) -> Returning[int] =
+    """
+    geoadd :: RedisCtx m f => ByteString -> [(Double, Double, ByteString)] -> m (f Integer)
+    -- adds one or more members to a geospatial index
+    """
+    geoaddOpts(key, values, defaultGeoAddOpts)
+
+
+def geoaddOpts(
+    key: ByteString,
+    values: (float; float; ByteString)[],
+    opts: GeoAddOpts,
+) -> Returning[int] =
+    """
+    geoaddOpts :: RedisCtx m f => ByteString -> [(Double, Double, ByteString)] -> GeoAddOpts -> m (f Integer)
+    -- adds one or more members to a geospatial index
+    """
+    sendRequest(
+        int,
+        [
+            "GEOADD",
+            key,
+            *option(opts.geoAddCondition),
+            *flag(opts.geoAddChange, "CH"),
+            *flatten(values),
+        ],
+    )
+
+
+def geodist(
+    key: ByteString,
+    member1: ByteString,
+    member2: ByteString,
+    munit: Maybe[GeoUnit],
+) -> Returning[Maybe[float]] =
+    """
+    geodist :: RedisCtx m f => ByteString -> ByteString -> ByteString -> Maybe GeoUnit -> m (f (Maybe Double))
+    -- returns the distance between two members of a geospatial index
+    """
+    sendRequest(Maybe[float], ["GEODIST", key, member1, member2, *option(munit)])
+
+
+def geopos(
+    key: ByteString,
+    members: ByteString[],
+) -> Returning[Maybe[GeoCoordinates][]] =
+    """
+    geopos :: RedisCtx m f => ByteString -> [ByteString] -> m (f [Maybe GeoCoordinates])
+    -- returns the longitude and latitude of members from a geospatial index
+    """
+    sendRequest(type Maybe[GeoCoordinates][], ["GEOPOS", key, *members])
+
+
+case def _geoSearchFromArgs:
+    type(x: GeoSearchFrom) -> T.List[T.Any]
+    case(GeoSearchFromMember(member)) = ["FROMMEMBER", member]
+    case(GeoSearchFromLonLat(lon, lat)) = ["FROMLONLAT", lon, lat]
+
+
+case def _geoSearchByArgs:
+    type(x: GeoSearchBy) -> T.List[T.Any]
+    case(GeoSearchByRadius(radius, unit)) = ["BYRADIUS", radius, unit]
+    case(GeoSearchByBox(width, height, unit)) = ["BYBOX", width, height, unit]
+
+
+def _geoSearchOptsArgs(opts: GeoSearchOpts) -> T.List[T.Any] =
+    [
+        *option(opts.geoSearchOrder),
+        *maybe(
+            [],
+            most => ["COUNT", most, *flag(opts.geoSearchCountAny, "ANY")],
+            opts.geoSearchCount,
+        ),
+        *flag(opts.geoSearchWithCoord, "WITHCOORD"),
+        *flag(opts.geoSearchWithDist, "WITHDIST"),
+        *flag(opts.geoSearchWithHash, "WITHHASH"),
+    ]
+
+
+def geoSearch(
+    key: ByteString,
+    from_: GeoSearchFrom,
+    by: GeoSearchBy,
+    opts: GeoSearchOpts,
+) -> Returning[GeoLocation[]] =
+    """
+    geoSearch :: RedisCtx m f => ByteString -> GeoSearchFrom -> GeoSearchBy -> GeoSearchOpts -> m
+        (f [GeoLocation])
+    -- queries a geospatial index for members inside an area of a box or a circle
+    """
+    sendRequest(
+        type GeoLocation[],
+        [
+            "GEOSEARCH",
+            key,
+            *_geoSearchFromArgs(from_),
+            *_geoSearchByArgs(by),
+            *_geoSearchOptsArgs(opts),
+        ],
+    )
+
+
+def _geoSearchStoreOptsArgs(opts: GeoSearchStoreOpts) -> T.List[T.Any] =
+    [
+        *option(opts.geoSearchStoreOrder),
+        *maybe(
+            [],
+            most => ["COUNT", most, *flag(opts.geoSearchStoreCountAny, "ANY")],
+            opts.geoSearchStoreCount,
+        ),
+        *flag(opts.geoSearchStoreStoredist, "STOREDIST"),
+    ]
+
+
+def geoSearchStore(
+    destination: ByteString,
+    source: ByteString,
+    from_: GeoSearchFrom,
+    by: GeoSearchBy,
+    opts: GeoSearchStoreOpts,
+) -> Returning[int] =
+    """
+    geoSearchStore :: RedisCtx m f => ByteString -> ByteString -> GeoSearchFrom -> GeoSearchBy ->
+        GeoSearchStoreOpts -> m (f Integer)
+    -- queries a geospatial index for members inside an area of a box or a circle,
+    --  optionally stores the result
+    """
+    sendRequest(
+        int,
+        [
+            "GEOSEARCHSTORE",
+            destination,
+            source,
+            *_geoSearchFromArgs(from_),
+            *_geoSearchByArgs(by),
+            *_geoSearchStoreOptsArgs(opts),
+        ],
+    )
+
+
+__all__ = [
+    "GeoUnit",
+    "GeoMeters",
+    "GeoKilometers",
+    "GeoFeet",
+    "GeoMiles",
+    "GeoOrder",
+    "GeoAsc",
+    "GeoDesc",
+    "GeoCoordinates",
+    "GeoLocation",
+    "GeoSearchFrom",
+    "GeoSearchFromMember",
+    "GeoSearchFromLonLat",
+    "GeoSearchBy",
+    "GeoSearchByRadius",
+    "GeoSearchByBox",
+    "GeoSearchOpts",
+    "defaultGeoSearchOpts",
+    "GeoSearchStoreOpts",
+    "defaultGeoSearchStoreOpts",
+    "GeoAddOpts",
+    "defaultGeoAddOpts",
+    "geoadd",
+    "geoaddOpts",
+    "geodist",
+    "geopos",
+    "geoSearch",
+    "geoSearchStore",
+]

@@ -1,0 +1,941 @@
+"""
+Database.PostgreSQL.LibPQ (the postgresql-libpq package): talking to a
+PostgreSQL server. Database.PostgreSQL.Simple is made of this, and is easier
+to use.
+
+Haskell's package is a binding to PostgreSQL's own library, libpq; this one
+speaks the server's protocol itself, so there's nothing to install. The
+functions have libpq's names, except that
+
+    - whatever goes wrong with the connection is an exception, a LibPQError,
+      rather than a result that says to look at errorMessage;
+    - they wait like any other IO action, so there's no asynchronous
+      interface: other threads go on, and timeout and killThread interrupt
+      them. After that, the connection can still be used: the query that
+      wasn't finished is canceled first;
+    - a Result is a value, so the functions that look into one aren't IO.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import bind, \fmap, pure
+from prelude.base.do_notation import \do
+from prelude.base.deriving import Enum, deriving
+from prelude.base.enum import fromEnum
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, maybe, nothing
+from prelude.Control.Exception import mask_, throwIO
+from prelude.Control.Monad import void
+from prelude.Database.PostgreSQL.LibPQ.Auth import AuthenticationError
+from prelude.Database.PostgreSQL.LibPQ.Conninfo import ConninfoError
+from prelude.Database.PostgreSQL.LibPQ.Connection import (
+    Connection,
+    LibPQError,
+    connect as _connect,
+    packet,
+    reconnect as _reconnect,
+    text as _text,
+    _INT32,
+    _COUNT,
+)
+from prelude.System.IO import AppendMode, IOMode, ReadMode
+from prelude.Database.PostgreSQL.LibPQ.Types import (
+    Oid,
+    ExecStatus,
+    EmptyQuery,
+    CommandOk,
+    TuplesOk,
+    CopyOut,
+    CopyIn,
+    CopyBoth,
+    BadResponse,
+    NonfatalError,
+    FatalError,
+    SingleTuple,
+    ConnStatus,
+    ConnectionOk,
+    ConnectionBad,
+    TransactionStatus,
+    TransIdle,
+    TransActive,
+    TransInTrans,
+    TransInError,
+    TransUnknown,
+    Format,
+    Text,
+    Binary,
+    DiagField,
+    DiagSeverity,
+    DiagSqlstate,
+    DiagMessagePrimary,
+    DiagMessageDetail,
+    DiagMessageHint,
+    DiagStatementPosition,
+    DiagInternalPosition,
+    DiagInternalQuery,
+    DiagContext,
+    DiagSchemaName,
+    DiagTableName,
+    DiagColumnName,
+    DiagDatatypeName,
+    DiagConstraintName,
+    DiagSourceFile,
+    DiagSourceLine,
+    DiagSourceFunction,
+    Diagnostics,
+    Result,
+    Notify,
+    CopyOutResult,
+    CopyOutRow,
+    CopyOutDone,
+    shown_error,
+)  # NOQA (re-exported)
+
+
+def _io[A](func: () -> A) -> IO[A] =
+    """An action on a connection, which is only interrupted where that's safe."""
+    mask_(IO(func))
+
+
+def _io_(func: () -> T.Any) -> IO[Unit] = _io(func) |> fmap$(const(()))
+
+
+# Connections:
+
+
+def connectdb(conninfo: str | bytes) -> IO[Connection] =
+    """
+    connectdb :: ByteString -> IO Connection
+    -- connects to a database, given as "host=localhost dbname=app user=me" or
+    --  postgresql://me@localhost/app. What's left out is from the environment
+    --  (PGHOST, PGUSER, …) or the usual: a socket on this machine, and the
+    --  user's own name
+    """
+    _io(() => _connect(conninfo.decode() if conninfo `isinstance` bytes else conninfo))
+
+
+def finish(conn: Connection) -> IO[Unit] =
+    """
+    finish :: Connection -> IO ()
+    """
+    _io_(conn.close)
+
+
+def reset(conn: Connection) -> IO[Unit] =
+    """
+    reset :: Connection -> IO ()
+    -- closes it and connects again, which is for when it was lost
+    """
+    _io_(() => _reconnect(conn))
+
+
+def status(conn: Connection) -> IO[ConnStatus] =
+    """
+    status :: Connection -> IO ConnStatus
+    """
+    IO(() => ConnectionOk() if isConnected(conn) else ConnectionBad())
+
+
+def _option(conn: Connection, name: str) -> IO[Maybe[bytes]] =
+    IO(() => _maybe(conn.options.get(name)) |> fmap$(.encode()))
+
+
+def db(conn: Connection) -> IO[Maybe[bytes]] =
+    """
+    db :: Connection -> IO (Maybe ByteString)
+    -- the database's name
+    """
+    _option(conn, "dbname")
+
+
+def user(conn: Connection) -> IO[Maybe[bytes]] =
+    """
+    user :: Connection -> IO (Maybe ByteString)
+    """
+    _option(conn, "user")
+
+
+def pass_(conn: Connection) -> IO[Maybe[bytes]] =
+    """
+    pass :: Connection -> IO (Maybe ByteString)
+    """
+    _option(conn, "password")
+
+
+def host(conn: Connection) -> IO[Maybe[bytes]] =
+    """
+    host :: Connection -> IO (Maybe ByteString)
+    -- where it's connected to: a name, or the folder of a socket
+    """
+    IO(() => Just(conn.address[0].encode()))
+
+
+def port(conn: Connection) -> IO[Maybe[bytes]] =
+    """
+    port :: Connection -> IO (Maybe ByteString)
+    """
+    IO(() => Just(conn.address[1].encode()))
+
+
+def options(conn: Connection) -> IO[Maybe[bytes]] =
+    """
+    options :: Connection -> IO (Maybe ByteString)
+    """
+    _option(conn, "options")
+
+
+def protocolVersion(conn: Connection) -> IO[int] =
+    """
+    protocolVersion :: Connection -> IO Int
+    """
+    pure(3)
+
+
+def isConnected(conn: Connection) -> bool =
+    """Whether it hasn't been closed or lost, as far as this side knows."""
+    conn.link is not None
+
+
+def errorMessage(conn: Connection) -> IO[Maybe[bytes]] =
+    """
+    errorMessage :: Connection -> IO (Maybe ByteString)
+    -- the last thing that went wrong
+    """
+    IO(() => Just(conn.error) if conn.error else nothing)
+
+
+def transactionStatus(conn: Connection) -> IO[TransactionStatus] =
+    """
+    transactionStatus :: Connection -> IO TransactionStatus
+    """
+    IO(() => (
+        TransUnknown() if conn.link is None
+        else TransActive() if conn.copying is not None
+        else {b"I": TransIdle(), b"T": TransInTrans()}.get(
+            conn.transaction, TransInError()
+        )
+    ))
+
+
+def parameterStatus(conn: Connection, name: str) -> IO[Maybe[bytes]] =
+    """
+    parameterStatus :: Connection -> ByteString -> IO (Maybe ByteString)
+    -- one of the settings that the server says, such as "TimeZone"
+    """
+    IO(() => _maybe(conn.parameters.get(name.encode())))
+
+
+def _maybe(x: T.Any) -> Maybe[T.Any] = nothing if x is None else Just(x)
+
+
+def serverVersion(conn: Connection) -> IO[int] =
+    """
+    serverVersion :: Connection -> IO Int
+    -- such as 160003 for 16.3, or 90603 for 9.6.3
+    """
+    IO(() => _version(conn.parameters[b"server_version"].decode()))
+
+
+def _version(shown: str) -> int:
+    major, minor, patch, *_ = [*map(int, _re.findall(r"\d+", shown.split(" ")[0])), 0, 0]
+    return major * 10000 + (minor if major >= 10 else minor * 100 + patch)
+
+
+def backendPID(conn: Connection) -> IO[int] =
+    """
+    backendPID :: Connection -> IO CPid
+    -- the process that serves this connection
+    """
+    IO(() => conn.process)
+
+
+def cancel(conn: Connection) -> IO[Unit] =
+    """
+    cancel :: Cancel -> IO (Either ByteString ())
+    -- from another thread, stops the query that a connection is running
+    """
+    IO(() => conn.cancel() ?? ())
+
+
+def setNoticeReceiver(
+    conn: Connection,
+    receive: Maybe[Diagnostics -> T.Any],
+) -> IO[Unit] =
+    """
+    -- calls a function with each notice (such as a warning) that the server
+    --  sends, instead of keeping it for getNotice
+    """
+    IO(() => conn.__setattr__("on_notice", maybe(None, ident, receive)) ?? ())
+
+
+def getNotice(conn: Connection) -> IO[Maybe[bytes]] =
+    """
+    getNotice :: Connection -> IO (Maybe ByteString)
+    -- the next of the last hundred notices
+    """
+    IO(
+        () => Just(
+            shown_error(conn.notices.popleft()).encode()
+        ) if conn.notices else nothing
+    )
+
+
+# Queries:
+
+
+def _query_text(query: str | bytes) -> bytes:
+    encoded = query.encode() if query `isinstance` str else query
+    if b"\0" in encoded:
+        raise ValueError("a query can't have a zero byte in it")
+    return encoded
+
+
+def exec_(conn: Connection, query: str | bytes) -> IO[Result] =
+    """
+    exec :: Connection -> ByteString -> IO (Maybe Result)
+    -- runs a query, or several with semicolons between them (which are then one
+    --  transaction, and the result is the last one's)
+    """
+    _io(() => conn.ask(packet(b"Q", _text(_query_text(query)))))
+
+
+type Param = Maybe[(Oid; bytes; Format)]
+
+
+def _codes(formats: Format$[]) -> bytes =
+    b"".join(_COUNT.pack(1 if fmt == Binary() else 0) for fmt in formats)
+
+
+def _value(param: Param) -> bytes =
+    maybe(_INT32.pack(-1), (def ((_, value, _)) => _INT32.pack(len(value)) + value), param)
+
+
+def _parse(name: bytes, query: str | bytes, types: Oid[]) -> bytes = packet(b"P", b"".join([
+    _text(name, _query_text(query)),
+    _COUNT.pack(len(types)),
+    *(_INT32.pack(tp.unwrap()) for tp in types),
+]))
+
+
+def _bind_and_run(name: bytes, params: Param[], result_format: Format) -> bytes = b"".join([
+    packet(b"B", b"".join([
+        _text(b"", name),
+        _COUNT.pack(len(params)),
+        _codes(maybe(Text(), .[2], param) for param in params),
+        _COUNT.pack(len(params)),
+        *map(_value, params),
+        _COUNT.pack(1),
+        _codes([result_format]),
+    ])),
+    packet(b"D", b"P" + _text(b"")),
+    packet(b"E", _text(b"") + _INT32.pack(0)),
+    packet(b"S", b""),
+])
+
+
+def execParams(
+    conn: Connection,
+    query: str | bytes,
+    params: Param[],
+    resultFormat: Format = Text(),
+) -> IO[Result] =
+    """
+    execParams :: Connection -> ByteString -> [Maybe (Oid, ByteString, Format)] -> Format -> IO (Maybe Result)
+    -- runs one query whose parameters, $1 and on, are separate from it. A type
+    --  can be Oid(0) for whatever the query needs
+    """
+    _io(() => conn.ask(
+        _parse(b"", query, [maybe(Oid(0), .[0], param) for param in params])
+        + _bind_and_run(b"", params, resultFormat)
+    ))
+
+
+def prepare(
+    conn: Connection,
+    name: str,
+    query: str | bytes,
+    types: Maybe[Oid[]] = nothing,
+) -> IO[Result] =
+    """
+    prepare :: Connection -> ByteString -> ByteString -> Maybe [Oid] -> IO (Maybe Result)
+    -- gives a query a name, to run it with execPrepared
+    """
+    _io(() => conn.ask(
+        _parse(name.encode(), query, maybe([], ident, types)) + packet(b"S", b"")
+    ))
+
+
+def execPrepared(
+    conn: Connection,
+    name: str,
+    params: Maybe[(bytes; Format)][],
+    resultFormat: Format = Text(),
+) -> IO[Result] =
+    """
+    execPrepared :: Connection -> ByteString -> [Maybe (ByteString, Format)] -> Format -> IO (Maybe Result)
+    """
+    _io(() => conn.ask(_bind_and_run(
+        name.encode(), [fmap((def ((value, fmt)) => (Oid(0), value, fmt)), param) for param in params], resultFormat
+    )))
+
+
+def describePrepared(conn: Connection, name: str) -> IO[Result] =
+    """
+    describePrepared :: Connection -> ByteString -> IO (Maybe Result)
+    -- the types of its parameters (paramtype) and columns, without any rows
+    """
+    _io(() => conn.ask(packet(b"D", b"S" + _text(name.encode())) + packet(b"S", b"")))
+
+
+# Results:
+
+
+def resultStatus(result: Result) -> ExecStatus =
+    """
+    resultStatus :: Result -> IO ExecStatus
+    """
+    result.status
+
+
+def resultErrorMessage(result: Result) -> Maybe[bytes] =
+    """
+    resultErrorMessage :: Result -> IO (Maybe ByteString)
+    """
+    Just(shown_error(result.diagnostics).encode()) if result.diagnostics else nothing
+
+
+def resultErrorField(result: Result, field: DiagField) -> Maybe[bytes] =
+    """
+    resultErrorField :: Result -> FieldCode -> IO (Maybe ByteString)
+    -- a part of an error, such as DiagSqlstate()
+    """
+    _maybe(result.diagnostics.get(field.code))
+
+
+def ntuples(result: Result) -> int =
+    """
+    ntuples :: Result -> IO Row
+    -- how many rows there are
+    """
+    len(result.rows)
+
+
+def nfields(result: Result) -> int =
+    """
+    nfields :: Result -> IO Column
+    -- how many columns there are
+    """
+    len(result.columns)
+
+
+def fname(result: Result, column: int) -> Maybe[bytes] =
+    """
+    fname :: Result -> Column -> IO (Maybe ByteString)
+    """
+    Just(result.columns[column].name) if 0 <= column < len(result.columns) else nothing
+
+
+def fnumber(result: Result, name: str) -> Maybe[int] =
+    """
+    fnumber :: Result -> ByteString -> IO (Maybe Column)
+    -- which column has a name
+    """
+    _maybe(
+        next(
+            (
+                i
+                for i, column in enumerate(result.columns)
+                if column.name == name.encode()
+            ),
+            None,
+        )
+    )
+
+
+def ftable(result: Result, column: int) -> Oid =
+    """
+    ftable :: Result -> Column -> IO Oid
+    -- the table that a column is from, or Oid(0)
+    """
+    Oid(result.columns[column].table)
+
+
+def ftablecol(result: Result, column: int) -> int =
+    """
+    ftablecol :: Result -> Column -> IO Column
+    -- which of its table's columns a column is, from 1
+    """
+    result.columns[column].tableColumn
+
+
+def fformat(result: Result, column: int) -> Format =
+    """
+    fformat :: Result -> Column -> IO Format
+    """
+    Binary() if result.columns[column].isBinary else Text()
+
+
+def ftype(result: Result, column: int) -> Oid =
+    """
+    ftype :: Result -> Column -> IO Oid
+    """
+    Oid(result.columns[column].typeOid)
+
+
+def fmod(result: Result, column: int) -> int =
+    """
+    fmod :: Result -> Column -> IO Int
+    -- what a type is given, such as the length of a varchar
+    """
+    result.columns[column].mod
+
+
+def fsize(result: Result, column: int) -> int =
+    """
+    fsize :: Result -> Column -> IO Int
+    -- how many bytes a type's values have, or a negative number if that varies
+    """
+    result.columns[column].size
+
+
+def getvalue(result: Result, row: int, column: int) -> Maybe[bytes] =
+    """
+    getvalue :: Result -> Row -> Column -> IO (Maybe ByteString)
+    -- Nothing is NULL
+    """
+    _maybe(result.rows[row][column])
+
+
+def getisnull(result: Result, row: int, column: int) -> bool =
+    """
+    getisnull :: Result -> Row -> Column -> IO Bool
+    """
+    result.rows[row][column] is None
+
+
+def getlength(result: Result, row: int, column: int) -> int =
+    """
+    getlength :: Result -> Row -> Column -> IO Int
+    """
+    len(result.rows[row][column] ?? b"")
+
+
+def nparams(result: Result) -> int =
+    """
+    nparams :: Result -> IO Int
+    -- how many parameters the statement that describePrepared looked at has
+    """
+    len(result.paramTypes)
+
+
+def paramtype(result: Result, number: int) -> Oid =
+    """
+    paramtype :: Result -> Int -> IO Oid
+    """
+    Oid(result.paramTypes[number])
+
+
+def cmdStatus(result: Result) -> Maybe[bytes] =
+    """
+    cmdStatus :: Result -> IO (Maybe ByteString)
+    -- what a command said it did, such as "INSERT 0 3"
+    """
+    Just(result.commandTag) if result.commandTag else nothing
+
+
+def cmdTuples(result: Result) -> Maybe[int] =
+    """
+    cmdTuples :: Result -> IO (Maybe ByteString)
+    -- how many rows a command changed (or resulted in)
+    """
+    Just(int(number)) if number.isdigit() else nothing where:
+        number = result.commandTag.rpartition(b" ")[2]
+
+
+# Escaping:
+
+
+def _checked(text: bytes) -> bytes:
+    """Text that's safe to put in a query: the server wouldn't take anything else, but could read it differently."""
+    if b"\0" in text:
+        raise ValueError("text can't have a zero byte in it")
+    text.decode("utf-8")
+    return text
+
+
+def escapeStringConn(conn: Connection, text: bytes) -> bytes =
+    """
+    escapeStringConn :: Connection -> ByteString -> IO (Maybe ByteString)
+    -- text to put between single quotes. It's a ValueError if it can't be text
+    """
+    doubled if conn.parameters.get(b"standard_conforming_strings") == b"on" else (
+        doubled.replace(b"\\", b"\\\\")
+    ) where:
+        doubled = _checked(text).replace(b"'", b"''")
+
+
+def escapeByteaConn(conn: Connection, data: bytes) -> bytes =
+    """
+    escapeByteaConn :: Connection -> ByteString -> IO (Maybe ByteString)
+    -- any bytes, to put between single quotes as a bytea
+    """
+    escapeStringConn(conn, b"\\x" + data.hex().encode())
+
+
+def escapeIdentifier(conn: Connection, name: bytes) -> bytes =
+    """
+    escapeIdentifier :: Connection -> ByteString -> IO (Maybe ByteString)
+    -- a name, with its quotes, such as "my table"
+    """
+    b'"' + _checked(name).replace(b'"', b'""') + b'"'
+
+
+_OCTAL = _re.compile(rb"\\(\\|[0-3][0-7]{2})")
+
+
+def unescapeBytea(shown: bytes) -> Maybe[bytes]:
+    """
+    unescapeBytea :: ByteString -> IO (Maybe ByteString)
+    -- the bytes that a bytea is, from how the server shows it
+    """
+    if not shown.startswith(b"\\x"):
+        # (what servers before 9.0 do, or ones where bytea_output is escape)
+        return Just(
+            _OCTAL.sub(
+                found => b"\\" if found[1] == b"\\" else bytes([int(found[1], 8)]), shown
+            )
+        )
+    try:
+        return Just(bytes.fromhex(shown[2:].decode("ascii")))
+    except ValueError:
+        return nothing
+
+
+# Copying:
+
+
+def putCopyData(conn: Connection, data: bytes) -> IO[Unit] =
+    """
+    putCopyData :: Connection -> ByteString -> IO CopyInResult
+    -- some of what COPY … FROM STDIN copies
+    """
+    _io_(() => conn.copy_data(data))
+
+
+def putCopyEnd(conn: Connection, problem: Maybe[bytes] = nothing) -> IO[Result] =
+    """
+    putCopyEnd :: Connection -> Maybe ByteString -> IO CopyInResult
+    -- the end of it, or a reason that it fails; this gives the command's result
+    """
+    _io(() => conn.copy_end(maybe(None, ident, problem)))
+
+
+def getCopyData(conn: Connection) -> IO[CopyOutResult] =
+    """
+    getCopyData :: Connection -> Bool -> IO CopyOutResult
+    -- the next row that COPY … TO STDOUT gives. After CopyOutDone, getResult
+    --  has the command's result
+    """
+    _io(conn.copy_row) |> fmap$(row => CopyOutDone() if row is None else CopyOutRow(row))
+
+
+def getResult(conn: Connection) -> IO[Result] =
+    """
+    getResult :: Connection -> IO (Maybe Result)
+    -- the result of a COPY, at its end
+    """
+    _io(conn.results)
+
+
+# Notifications:
+
+
+def consumeInput(conn: Connection) -> IO[Unit] =
+    """
+    consumeInput :: Connection -> IO Bool
+    -- looks at what the server sent since the last query, without waiting
+    """
+    _io_(conn.look)
+
+
+def notifies(conn: Connection) -> IO[Maybe[Notify]] =
+    """
+    notifies :: Connection -> IO (Maybe Notify)
+    -- the next notification of those that arrived
+    """
+    IO(() => Just(conn.notifications.popleft()) if conn.notifications else nothing)
+
+
+def waitForInput(conn: Connection) -> IO[Unit] =
+    """
+    -- waits until the server sends something that wasn't asked for
+    """
+    _io_(conn.wait)
+
+
+# Large objects:
+
+
+@deriving(Enum)
+union SeekMode:
+    """
+    data SeekMode = AbsoluteSeek | RelativeSeek | SeekFromEnd
+    """
+    data AbsoluteSeek()
+    data RelativeSeek()
+    data SeekFromEnd()
+
+
+@do
+async def _call(conn: Connection, function: str, *args: int | bytes) -> IO[T.Any]:
+    """What one of the server's functions results in, given ints or bytes."""
+    places = ", ".join(
+        f"${i}::{'bytea' if arg `isinstance` bytes else 'int8'}{_CASTS.get((function, i), '')}"
+        for i, arg in enumerate(args, 1)
+    )
+    params = [
+        Just(
+            (Oid(17), arg, Binary())
+            if arg `isinstance` bytes
+            else (Oid(20), str(arg).encode(), Text())
+        )
+        for arg in args
+    ]
+    result = await execParams(conn, f"SELECT {function}({places})", params, Binary())
+    if result.failed:
+        return throwIO(LibPQError(shown_error(result.diagnostics), result.diagnostics))
+    value = result.rows[0][0] ?? b""
+    return pure(
+        value if function == "loread" else int.from_bytes(value, "big", signed=True)
+    )
+
+
+#: parameters that aren't int8 or bytea
+_CASTS = {
+    **{
+        (function, 1): "::oid" for function in ("lo_create", "lo_open", "lo_unlink")
+    },
+    **{
+        (function, 1): "::int4"
+        for function in (
+            "lo_creat",
+            "loread",
+            "lowrite",
+            "lo_lseek64",
+            "lo_tell64",
+            "lo_truncate64",
+            "lo_close",
+        )
+    },
+    ("lo_open", 2): "::int4",
+    ("loread", 2): "::int4",
+    ("lo_lseek64", 3): "::int4",
+}
+
+_READ, _WRITE = 0x40000, 0x20000
+
+
+def loCreat(conn: Connection) -> IO[Oid] =
+    """
+    loCreat :: Connection -> IO (Maybe Oid)
+    -- a new large object: bytes in the database that can be read and written in
+    --  parts, in a transaction
+    """
+    _call(conn, "lo_creat", _READ | _WRITE) |> fmap$(Oid)
+
+
+def loCreate(conn: Connection, oid: Oid) -> IO[Oid] =
+    """
+    loCreate :: Connection -> Oid -> IO (Maybe Oid)
+    """
+    _call(conn, "lo_create", oid.unwrap()) |> fmap$(Oid)
+
+
+def loOpen(conn: Connection, oid: Oid, mode: IOMode) -> IO[int] =
+    """
+    loOpen :: Connection -> Oid -> IOMode -> IO (Maybe LoFd)
+    -- until the end of the transaction, or loClose
+    """
+    _call(conn, "lo_open", oid.unwrap(), flags) `bind` (fd => (
+        pure(fd) if mode != AppendMode() else loSeek(conn, fd, SeekFromEnd(), 0) |> fmap$(const(fd))
+    )) where:
+        flags = _READ if mode == ReadMode() else _READ | _WRITE
+
+
+def loWrite(conn: Connection, fd: int, data: bytes) -> IO[int] =
+    """
+    loWrite :: Connection -> LoFd -> ByteString -> IO (Maybe Int)
+    """
+    _call(conn, "lowrite", fd, data)
+
+
+def loRead(conn: Connection, fd: int, size: int) -> IO[bytes] =
+    """
+    loRead :: Connection -> LoFd -> Int -> IO (Maybe ByteString)
+    -- at most so many bytes; b"" is the end
+    """
+    _call(conn, "loread", fd, size)
+
+
+def loSeek(conn: Connection, fd: int, mode: SeekMode, offset: int) -> IO[int] =
+    """
+    loSeek :: Connection -> LoFd -> SeekMode -> Int -> IO (Maybe Int)
+    """
+    _call(conn, "lo_lseek64", fd, offset, fromEnum(mode))
+
+
+def loTell(conn: Connection, fd: int) -> IO[int] =
+    """
+    loTell :: Connection -> LoFd -> IO (Maybe Int)
+    """
+    _call(conn, "lo_tell64", fd)
+
+
+def loTruncate(conn: Connection, fd: int, size: int) -> IO[Unit] =
+    """
+    loTruncate :: Connection -> LoFd -> Int -> IO (Maybe ())
+    """
+    void(_call(conn, "lo_truncate64", fd, size))
+
+
+def loClose(conn: Connection, fd: int) -> IO[Unit] =
+    """
+    loClose :: Connection -> LoFd -> IO (Maybe ())
+    """
+    void(_call(conn, "lo_close", fd))
+
+
+def loUnlink(conn: Connection, oid: Oid) -> IO[Unit] =
+    """
+    loUnlink :: Connection -> Oid -> IO (Maybe ())
+    -- deletes a large object
+    """
+    void(_call(conn, "lo_unlink", oid.unwrap()))
+
+
+__all__ = [
+    "Oid",
+    "ExecStatus",
+    "EmptyQuery",
+    "CommandOk",
+    "TuplesOk",
+    "CopyOut",
+    "CopyIn",
+    "CopyBoth",
+    "BadResponse",
+    "NonfatalError",
+    "FatalError",
+    "SingleTuple",
+    "ConnStatus",
+    "ConnectionOk",
+    "ConnectionBad",
+    "TransactionStatus",
+    "TransIdle",
+    "TransActive",
+    "TransInTrans",
+    "TransInError",
+    "TransUnknown",
+    "Format",
+    "Text",
+    "Binary",
+    "DiagField",
+    "DiagSeverity",
+    "DiagSqlstate",
+    "DiagMessagePrimary",
+    "DiagMessageDetail",
+    "DiagMessageHint",
+    "DiagStatementPosition",
+    "DiagInternalPosition",
+    "DiagInternalQuery",
+    "DiagContext",
+    "DiagSchemaName",
+    "DiagTableName",
+    "DiagColumnName",
+    "DiagDatatypeName",
+    "DiagConstraintName",
+    "DiagSourceFile",
+    "DiagSourceLine",
+    "DiagSourceFunction",
+    "Diagnostics",
+    "Result",
+    "Notify",
+    "CopyOutResult",
+    "CopyOutRow",
+    "CopyOutDone",
+    "AuthenticationError",
+    "ConninfoError",
+    "Connection",
+    "LibPQError",
+    "connectdb",
+    "finish",
+    "reset",
+    "status",
+    "db",
+    "user",
+    "pass_",
+    "host",
+    "port",
+    "options",
+    "protocolVersion",
+    "isConnected",
+    "errorMessage",
+    "transactionStatus",
+    "parameterStatus",
+    "serverVersion",
+    "backendPID",
+    "cancel",
+    "setNoticeReceiver",
+    "getNotice",
+    "exec_",
+    "Param",
+    "execParams",
+    "prepare",
+    "execPrepared",
+    "describePrepared",
+    "resultStatus",
+    "resultErrorMessage",
+    "resultErrorField",
+    "ntuples",
+    "nfields",
+    "fname",
+    "fnumber",
+    "ftable",
+    "ftablecol",
+    "fformat",
+    "ftype",
+    "fmod",
+    "fsize",
+    "getvalue",
+    "getisnull",
+    "getlength",
+    "nparams",
+    "paramtype",
+    "cmdStatus",
+    "cmdTuples",
+    "escapeStringConn",
+    "escapeByteaConn",
+    "escapeIdentifier",
+    "unescapeBytea",
+    "putCopyData",
+    "putCopyEnd",
+    "getCopyData",
+    "getResult",
+    "consumeInput",
+    "notifies",
+    "waitForInput",
+    "SeekMode",
+    "AbsoluteSeek",
+    "RelativeSeek",
+    "SeekFromEnd",
+    "loCreat",
+    "loCreate",
+    "loOpen",
+    "loWrite",
+    "loRead",
+    "loSeek",
+    "loTell",
+    "loTruncate",
+    "loClose",
+    "loUnlink",
+]

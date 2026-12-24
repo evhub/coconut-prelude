@@ -1,0 +1,401 @@
+"""
+Database.Redis.Commands.Lists: lists, which things can be put on and taken from
+at both ends.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, nothing
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Types import ByteString, option, Status
+
+
+def blpop(keys_: ByteString[], timeout: int) -> Returning[Maybe[(bytes; bytes)]] =
+    """
+    blpop :: RedisCtx m f => [ByteString] -> Integer -> m (f (Maybe (ByteString, ByteString)))
+    -- remove and get the first element in a list, or block until one is available
+    """
+    sendRequest(type Maybe[(bytes; bytes)], ["BLPOP", *keys_, timeout])
+
+
+def blpopFloat(keys_: ByteString[], timeout: float) -> Returning[Maybe[(bytes; bytes)]] =
+    """
+    blpopFloat :: RedisCtx m f => [ByteString] -> Double -> m (f (Maybe (ByteString, ByteString)))
+    -- remove and get the first element in a list, or block until one is
+    --  available, for a number of seconds that doesn't have to be whole
+    """
+    sendRequest(type Maybe[(bytes; bytes)], ["BLPOP", *keys_, timeout])
+
+
+def blmpop(
+    timeout: float,
+    keys: ByteString[],
+    direction: ListDirection,
+) -> Returning[Maybe[(bytes; bytes[])]] =
+    """
+    blmpop :: RedisCtx m f => Double -> NonEmpty ByteString -> ListDirection -> m (f (Maybe
+        (ByteString, [ByteString])))
+    -- pops one or more elements from the first non-empty list from a list of keys,
+    --  or blocks until one is available
+    """
+    blmpopCount(timeout, keys, direction, 1)
+
+
+def blmpopCount(
+    timeout: float,
+    keys: ByteString[],
+    direction: ListDirection,
+    \count: int,
+) -> Returning[Maybe[(bytes; bytes[])]] =
+    """
+    blmpopCount :: RedisCtx m f => Double -> NonEmpty ByteString -> ListDirection -> Integer -> m
+        (f (Maybe (ByteString, [ByteString])))
+    -- pops one or more elements from the first non-empty list from a list of keys,
+    --  or blocks until one is available
+    """
+    sendRequest(
+        type Maybe[(bytes; bytes[])],
+        ["BLMPOP", timeout, len(keys), *keys, direction, "COUNT", count],
+    )
+
+
+def blmove(
+    source: ByteString,
+    destination: ByteString,
+    from_: ListDirection,
+    to: ListDirection,
+    timeout: int,
+) -> Returning[Maybe[bytes]] =
+    """
+    blmove :: RedisCtx m f => ByteString -> ByteString -> ListDirection -> ListDirection -> Integer
+        -> m (f (Maybe ByteString))
+    -- move an element after taking it from one list and pushing it to another, or
+    --  blocks until one is available
+    """
+    sendRequest(Maybe[bytes], ["BLMOVE", source, destination, from_, to, timeout])
+
+
+union ListDirection:
+    """
+    data ListDirection = ListLeft | ListRight
+    """
+    data ListLeft()
+    data ListRight()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(ListLeft()) = b"LEFT"
+            case(ListRight()) = b"RIGHT"
+
+
+def brpop(keys: ByteString[], timeout: int) -> Returning[Maybe[(bytes; bytes)]] =
+    """
+    brpop :: RedisCtx m f => NonEmpty ByteString -> Integer -> m (f (Maybe (ByteString, ByteString)))
+    -- remove and get the last element in a list, or block until one is available
+    """
+    sendRequest(type Maybe[(bytes; bytes)], ["BRPOP", *keys, timeout])
+
+
+def brpopFloat(key: ByteString[], timeout: float) -> Returning[Maybe[(bytes; bytes)]] =
+    """
+    brpopFloat :: RedisCtx m f => [ByteString] -> Double -> m (f (Maybe (ByteString, ByteString)))
+    -- remove and get the last element in a list, or block until one is available
+    """
+    sendRequest(type Maybe[(bytes; bytes)], ["BRPOP", *key, timeout])
+
+
+def brpoplpush(
+    source: ByteString,
+    destination: ByteString,
+    timeout: int,
+) -> Returning[Maybe[bytes]] =
+    """
+    brpoplpush :: RedisCtx m f => ByteString -> ByteString -> Integer -> m (f (Maybe ByteString))
+    -- pop a value from a list, push it to another list and return it
+    """
+    sendRequest(Maybe[bytes], ["BRPOPLPUSH", source, destination, timeout])
+
+
+def lindex(key: ByteString, index: int) -> Returning[Maybe[bytes]] =
+    """
+    lindex :: RedisCtx m f => ByteString -> Integer -> m (f (Maybe ByteString))
+    -- get an element from a list by its index
+    """
+    sendRequest(Maybe[bytes], ["LINDEX", key, index])
+
+
+def linsertBefore(
+    key: ByteString,
+    pivot: ByteString,
+    value: ByteString,
+) -> Returning[int] =
+    """
+    linsertBefore :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f Integer)
+    -- insert an element before or after another element in a list
+    """
+    sendRequest(int, ["LINSERT", key, "BEFORE", pivot, value])
+
+
+def linsertAfter(
+    key: ByteString,
+    pivot: ByteString,
+    value: ByteString,
+) -> Returning[int] =
+    """
+    linsertAfter :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f Integer)
+    -- insert an element before or after another element in a list
+    """
+    sendRequest(int, ["LINSERT", key, "AFTER", pivot, value])
+
+
+def llen(key: ByteString) -> Returning[int] =
+    """
+    llen :: RedisCtx m f => ByteString -> m (f Integer)
+    -- get the length of a list
+    """
+    sendRequest(int, ["LLEN", key])
+
+
+def lmpop(
+    keys: ByteString[],
+    direction: ListDirection,
+) -> Returning[Maybe[(bytes; bytes[])]] =
+    """
+    lmpop :: RedisCtx m f => NonEmpty ByteString -> ListDirection -> m (f (Maybe (ByteString, [ByteString])))
+    -- pops one or more elements from the first non-empty list from a list of keys
+    """
+    lmpopCount(keys, direction, 1)
+
+
+def lmpopCount(
+    keys: ByteString[],
+    direction: ListDirection,
+    \count: int,
+) -> Returning[Maybe[(bytes; bytes[])]] =
+    """
+    lmpopCount :: RedisCtx m f => NonEmpty ByteString -> ListDirection -> Integer -> m (f (Maybe
+        (ByteString, [ByteString])))
+    -- pops one or more elements from the first non-empty list from a list of keys
+    """
+    sendRequest(
+        type Maybe[(bytes; bytes[])],
+        ["LMPOP", len(keys), *keys, direction, "COUNT", count],
+    )
+
+
+def lpos(key: ByteString, element: ByteString) -> Returning[Maybe[int]] =
+    """
+    lpos :: RedisCtx m f => ByteString -> ByteString -> m (f (Maybe Integer))
+    -- returns the index of the first matching element in a list
+    """
+    lposOpts(key, element, defaultLPosOpts)
+
+
+data LPosOpts(lposRank: Maybe[int] = nothing, lposMaxlen: Maybe[int] = nothing):
+    """
+    data LPosOpts = LPosOpts {..}
+    """
+
+
+#: defaultLPosOpts :: LPosOpts
+defaultLPosOpts: LPosOpts = LPosOpts()
+
+
+def _lposOptsToArgs(opts: LPosOpts) -> T.List[T.Any] =
+    [*option(opts.lposRank, "RANK"), *option(opts.lposMaxlen, "MAXLEN")]
+
+
+def lposOpts(
+    key: ByteString,
+    element: ByteString,
+    opts: LPosOpts,
+) -> Returning[Maybe[int]] =
+    """
+    lposOpts :: RedisCtx m f => ByteString -> ByteString -> LPosOpts -> m (f (Maybe Integer))
+    -- returns the index of the first matching element in a list
+    """
+    sendRequest(Maybe[int], ["LPOS", key, element, *_lposOptsToArgs(opts)])
+
+
+def lposCount(key: ByteString, element: ByteString, \count: int) -> Returning[int[]] =
+    """
+    lposCount :: RedisCtx m f => ByteString -> ByteString -> Integer -> m (f [Integer])
+    -- returns the indexes of matching elements in a list
+    """
+    lposCountOpts(key, element, count, defaultLPosOpts)
+
+
+def lposCountOpts(
+    key: ByteString,
+    element: ByteString,
+    \count: int,
+    opts: LPosOpts,
+) -> Returning[int[]] =
+    """
+    lposCountOpts :: RedisCtx m f => ByteString -> ByteString -> Integer -> LPosOpts -> m (f [Integer])
+    -- returns the indexes of matching elements in a list
+    """
+    sendRequest(
+        type int[], ["LPOS", key, element, "COUNT", count, *_lposOptsToArgs(opts)]
+    )
+
+
+def lpop(key: ByteString) -> Returning[Maybe[bytes]] =
+    """
+    lpop :: RedisCtx m f => ByteString -> m (f (Maybe ByteString))
+    -- remove and get the first element in a list
+    """
+    sendRequest(Maybe[bytes], ["LPOP", key])
+
+
+def lpopCount(key: ByteString, \count: int) -> Returning[bytes[]] =
+    """
+    lpopCount :: RedisCtx m f => ByteString -> Integer -> m (f [ByteString])
+    -- remove and get the first element in a list
+    """
+    sendRequest(type bytes[], ["LPOP", key, count])
+
+
+def lmove(
+    source: ByteString,
+    destination: ByteString,
+    from_: ListDirection,
+    to: ListDirection,
+) -> Returning[Maybe[bytes]] =
+    """
+    lmove :: RedisCtx m f => ByteString -> ByteString -> ListDirection -> ListDirection -> m (f
+        (Maybe ByteString))
+    -- move an element after taking it from one list and pushing it to another
+    """
+    sendRequest(Maybe[bytes], ["LMOVE", source, destination, from_, to])
+
+
+def lpush(key: ByteString, values: ByteString[]) -> Returning[int] =
+    """
+    lpush :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
+    -- prepend one or multiple values to a list
+    """
+    sendRequest(int, ["LPUSH", key, *values])
+
+
+def lpushx(key: ByteString, values: ByteString[]) -> Returning[int] =
+    """
+    lpushx :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
+    -- prepend a value to a list, only if the list exists
+    """
+    sendRequest(int, ["LPUSHX", key, *values])
+
+
+def lrange(key: ByteString, start: int, stop: int) -> Returning[bytes[]] =
+    """
+    lrange :: RedisCtx m f => ByteString -> Integer -> Integer -> m (f [ByteString])
+    -- get a range of elements from a list
+    """
+    sendRequest(type bytes[], ["LRANGE", key, start, stop])
+
+
+def lrem(key: ByteString, \count: int, value: ByteString) -> Returning[int] =
+    """
+    lrem :: RedisCtx m f => ByteString -> Integer -> ByteString -> m (f Integer)
+    -- remove elements from a list
+    """
+    sendRequest(int, ["LREM", key, count, value])
+
+
+def lset(key: ByteString, index: int, value: ByteString) -> Returning[Status] =
+    """
+    lset :: RedisCtx m f => ByteString -> Integer -> ByteString -> m (f Status)
+    -- set the value of an element in a list by its index
+    """
+    sendRequest(Status, ["LSET", key, index, value])
+
+
+def ltrim(key: ByteString, start: int, stop: int) -> Returning[Status] =
+    """
+    ltrim :: RedisCtx m f => ByteString -> Integer -> Integer -> m (f Status)
+    -- trim a list to the specified range
+    """
+    sendRequest(Status, ["LTRIM", key, start, stop])
+
+
+def rpop(key: ByteString) -> Returning[Maybe[bytes]] =
+    """
+    rpop :: RedisCtx m f => ByteString -> m (f (Maybe ByteString))
+    -- remove and get the last element in a list
+    """
+    sendRequest(Maybe[bytes], ["RPOP", key])
+
+
+def rpopCount(key: ByteString, \count: int) -> Returning[bytes[]] =
+    """
+    rpopCount :: RedisCtx m f => ByteString -> Integer -> m (f [ByteString])
+    -- remove and get the last element in a list
+    """
+    sendRequest(type bytes[], ["RPOP", key, count])
+
+
+def rpoplpush(source: ByteString, destination: ByteString) -> Returning[Maybe[bytes]] =
+    """
+    rpoplpush :: RedisCtx m f => ByteString -> ByteString -> m (f (Maybe ByteString))
+    -- remove the last element in a list, prepend it to another list and return
+    --  that element f it existed
+    """
+    sendRequest(Maybe[bytes], ["RPOPLPUSH", source, destination])
+
+
+def rpush(key: ByteString, values: ByteString[]) -> Returning[int] =
+    """
+    rpush :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
+    -- append one or multiple values to a list
+    """
+    sendRequest(int, ["RPUSH", key, *values])
+
+
+def rpushx(key: ByteString, values: ByteString[]) -> Returning[int] =
+    """
+    rpushx :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
+    -- for each element added
+    """
+    sendRequest(int, ["RPUSHX", key, *values])
+
+
+__all__ = [
+    "blpop",
+    "blpopFloat",
+    "blmpop",
+    "blmpopCount",
+    "blmove",
+    "ListDirection",
+    "ListLeft",
+    "ListRight",
+    "brpop",
+    "brpopFloat",
+    "brpoplpush",
+    "lindex",
+    "linsertBefore",
+    "linsertAfter",
+    "llen",
+    "lmpop",
+    "lmpopCount",
+    "lpos",
+    "LPosOpts",
+    "defaultLPosOpts",
+    "lposOpts",
+    "lposCount",
+    "lposCountOpts",
+    "lpop",
+    "lpopCount",
+    "lmove",
+    "lpush",
+    "lpushx",
+    "lrange",
+    "lrem",
+    "lset",
+    "ltrim",
+    "rpop",
+    "rpopCount",
+    "rpoplpush",
+    "rpush",
+    "rpushx",
+]

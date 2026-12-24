@@ -1,0 +1,246 @@
+"""
+Database.Redis.ManualCommands.Tdigest: t-digests, which estimate quantiles.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Maybe, nothing
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import Reply
+from prelude.Database.Redis.Types import ByteString, flag, option, record, Status
+
+
+data TDigestCreateOpts(tdigestCreateCompression: Maybe[int] = nothing):
+    """
+    data TDigestCreateOpts = TDigestCreateOpts {..}
+    """
+
+
+#: defaultTDigestCreateOpts :: TDigestCreateOpts
+defaultTDigestCreateOpts: TDigestCreateOpts = TDigestCreateOpts()
+
+
+data TDigestMergeOpts(
+    tdigestMergeCompression: Maybe[int] = nothing,
+    tdigestMergeOverride: bool = False,
+):
+    """
+    data TDigestMergeOpts = TDigestMergeOpts {..}
+    """
+
+
+#: defaultTDigestMergeOpts :: TDigestMergeOpts
+defaultTDigestMergeOpts: TDigestMergeOpts = TDigestMergeOpts()
+
+
+data TDigestInfo(
+    tdigestInfoCompression: int,
+    tdigestInfoCapacity: int,
+    tdigestInfoMergedNodes: int,
+    tdigestInfoUnmergedNodes: int,
+    tdigestInfoMergedWeight: int,
+    tdigestInfoUnmergedWeight: int,
+    tdigestInfoObservations: int,
+    tdigestInfoTotalCompressions: int,
+    tdigestInfoMemoryUsage: int,
+):
+    """
+    data TDigestInfo = TDigestInfo {..}
+    """
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, TDigestInfo] = record(
+        TDigestInfo,
+        [
+            "Compression",
+            "Capacity",
+            "Merged nodes",
+            "Unmerged nodes",
+            "Merged weight",
+            "Unmerged weight",
+            "Observations",
+            "Total compressions",
+            "Memory usage",
+        ],
+        r,
+    )
+
+
+def _tdigestCreateOptsToArgs(opts: TDigestCreateOpts) -> T.List[T.Any] =
+    option(opts.tdigestCreateCompression, "COMPRESSION")
+
+
+def _tdigestMergeOptsToArgs(opts: TDigestMergeOpts) -> T.List[T.Any] =
+    [
+        *option(opts.tdigestMergeCompression, "COMPRESSION"),
+        *flag(opts.tdigestMergeOverride, "OVERRIDE"),
+    ]
+
+
+def tdigestAdd(key: ByteString, values: float[]) -> Returning[Status] =
+    """
+    tdigestAdd :: RedisCtx m f => ByteString -> NonEmpty Double -> m (f Status)
+    -- adds one or more observations to a t-digest sketch
+    """
+    sendRequest(Status, ["TDIGEST.ADD", key, *values])
+
+
+def tdigestByrank(key: ByteString, ranks: int[]) -> Returning[float[]] =
+    """
+    tdigestByrank :: RedisCtx m f => ByteString -> NonEmpty Integer -> m (f [Double])
+    -- returns observations by their ascending ranks from a t-digest sketch
+    """
+    sendRequest(type float[], ["TDIGEST.BYRANK", key, *ranks])
+
+
+def tdigestByrevrank(key: ByteString, ranks: int[]) -> Returning[float[]] =
+    """
+    tdigestByrevrank :: RedisCtx m f => ByteString -> NonEmpty Integer -> m (f [Double])
+    -- returns observations by their descending ranks from a t-digest sketch
+    """
+    sendRequest(type float[], ["TDIGEST.BYREVRANK", key, *ranks])
+
+
+def tdigestCdf(key: ByteString, values: float[]) -> Returning[float[]] =
+    """
+    tdigestCdf :: RedisCtx m f => ByteString -> NonEmpty Double -> m (f [Double])
+    -- returns cumulative distribution estimates for one or more observations
+    """
+    sendRequest(type float[], ["TDIGEST.CDF", key, *values])
+
+
+def tdigestCreateOpts(key: ByteString, opts: TDigestCreateOpts) -> Returning[Status] =
+    """
+    tdigestCreateOpts :: RedisCtx m f => ByteString -> TDigestCreateOpts -> m (f Status)
+    -- creates an empty t-digest sketch
+    """
+    sendRequest(Status, ["TDIGEST.CREATE", key, *_tdigestCreateOptsToArgs(opts)])
+
+
+def tdigestCreate(key: ByteString) -> Returning[Status] =
+    """
+    tdigestCreate :: RedisCtx m f => ByteString -> m (f Status)
+    -- creates an empty t-digest sketch
+    """
+    tdigestCreateOpts(key, defaultTDigestCreateOpts)
+
+
+def tdigestInfo(key: ByteString) -> Returning[TDigestInfo] =
+    """
+    tdigestInfo :: RedisCtx m f => ByteString -> m (f TDigestInfo)
+    -- returns information about a t-digest sketch
+    """
+    sendRequest(TDigestInfo, ["TDIGEST.INFO", key])
+
+
+def tdigestMax(key: ByteString) -> Returning[float] =
+    """
+    tdigestMax :: RedisCtx m f => ByteString -> m (f Double)
+    -- returns the maximum observation in a t-digest sketch
+    """
+    sendRequest(float, ["TDIGEST.MAX", key])
+
+
+def tdigestMergeOpts(
+    destination: ByteString,
+    sources: ByteString[],
+    opts: TDigestMergeOpts,
+) -> Returning[Status] =
+    """
+    tdigestMergeOpts :: RedisCtx m f => ByteString -> NonEmpty ByteString -> TDigestMergeOpts -> m (f Status)
+    -- merges multiple t-digest sketches into a destination sketch
+    """
+    sendRequest(
+        Status,
+        [
+            "TDIGEST.MERGE",
+            destination,
+            len(sources),
+            *sources,
+            *_tdigestMergeOptsToArgs(opts),
+        ],
+    )
+
+
+def tdigestMerge(destination: ByteString, sources: ByteString[]) -> Returning[Status] =
+    """
+    tdigestMerge :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Status)
+    -- merges multiple t-digest sketches into a destination sketch
+    """
+    tdigestMergeOpts(destination, sources, defaultTDigestMergeOpts)
+
+
+def tdigestMin(key: ByteString) -> Returning[float] =
+    """
+    tdigestMin :: RedisCtx m f => ByteString -> m (f Double)
+    -- returns the minimum observation in a t-digest sketch
+    """
+    sendRequest(float, ["TDIGEST.MIN", key])
+
+
+def tdigestQuantile(key: ByteString, quantiles: float[]) -> Returning[float[]] =
+    """
+    tdigestQuantile :: RedisCtx m f => ByteString -> NonEmpty Double -> m (f [Double])
+    -- returns quantile estimates for one or more quantiles
+    """
+    sendRequest(type float[], ["TDIGEST.QUANTILE", key, *quantiles])
+
+
+def tdigestRank(key: ByteString, values: float[]) -> Returning[int[]] =
+    """
+    tdigestRank :: RedisCtx m f => ByteString -> NonEmpty Double -> m (f [Integer])
+    -- returns ascending rank estimates for one or more observations
+    """
+    sendRequest(type int[], ["TDIGEST.RANK", key, *values])
+
+
+def tdigestReset(key: ByteString) -> Returning[Status] =
+    """
+    tdigestReset :: RedisCtx m f => ByteString -> m (f Status)
+    -- resets a t-digest sketch to its empty state
+    """
+    sendRequest(Status, ["TDIGEST.RESET", key])
+
+
+def tdigestRevrank(key: ByteString, values: float[]) -> Returning[int[]] =
+    """
+    tdigestRevrank :: RedisCtx m f => ByteString -> NonEmpty Double -> m (f [Integer])
+    -- returns descending rank estimates for one or more observations
+    """
+    sendRequest(type int[], ["TDIGEST.REVRANK", key, *values])
+
+
+def tdigestTrimmedMean(
+    key: ByteString,
+    lowCut: float,
+    highCut: float,
+) -> Returning[float] =
+    """
+    tdigestTrimmedMean :: RedisCtx m f => ByteString -> Double -> Double -> m (f Double)
+    -- returns the trimmed mean for observations within the provided quantile range
+    """
+    sendRequest(float, ["TDIGEST.TRIMMED_MEAN", key, lowCut, highCut])
+
+
+__all__ = [
+    "TDigestCreateOpts",
+    "defaultTDigestCreateOpts",
+    "TDigestMergeOpts",
+    "defaultTDigestMergeOpts",
+    "TDigestInfo",
+    "tdigestAdd",
+    "tdigestByrank",
+    "tdigestByrevrank",
+    "tdigestCdf",
+    "tdigestCreateOpts",
+    "tdigestCreate",
+    "tdigestInfo",
+    "tdigestMax",
+    "tdigestMergeOpts",
+    "tdigestMerge",
+    "tdigestMin",
+    "tdigestQuantile",
+    "tdigestRank",
+    "tdigestReset",
+    "tdigestRevrank",
+    "tdigestTrimmedMean",
+]

@@ -1,0 +1,135 @@
+"""
+Database.PostgreSQL.Simple.Arrays: the text that arrays are, such as
+{1,2,NULL} and {"a b",c}.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.deriving import Ord, deriving
+from prelude.base.types import Either, Left, Right
+
+
+@deriving(Ord)
+union ArrayFormat:
+    """
+    data ArrayFormat = Array [ArrayFormat] | Plain ByteString | Quoted ByteString
+    -- an array, or an element of one, which has quotes if it needs them (so
+    --  Plain(b"NULL") is a NULL, and Quoted(b"NULL") is text)
+    """
+    data Array(items: ArrayFormat[])
+    data Plain(text: bytes)
+    data Quoted(text: bytes)
+
+
+type _Tokens = T.Iterator[T.Match[bytes]]
+
+
+@memoize(16)
+def _token_of(delim: str) -> T.Pattern[bytes] =
+    """An element with quotes, one without, or a brace or delimiter."""
+    _re.compile(rb'"((?:[^"\\]|\\.)*)"|([^"{}' + mark + rb']+)|([{}' + mark + rb'])', _re.DOTALL) where:
+        mark = _re.escape(delim.encode())
+
+
+# (an array whose first index isn't 1 says so: [0:2]={1,2,3})
+_BOUNDS = _re.compile(rb"(?:\[[-+\d]+:[-+\d]+\])+=")
+
+_ESCAPED = _re.compile(rb"\\(.)", _re.DOTALL)
+
+
+def _items(tokens: _Tokens) -> T.List[ArrayFormat] =
+    """The elements up to the end of the array that tokens are in."""
+    [
+        _item(token, tokens) for token in takewhile(token => token[3] != b"}", tokens)
+        if token[3] in (None, b"{")
+    ]
+
+
+def _item(token: T.Match[bytes], tokens: _Tokens) -> ArrayFormat = (
+    Quoted(_ESCAPED.sub(rb"\1", token[1])) if token[1] is not None
+    else Plain(token[2]) if token[2] is not None
+    else Array(_items(tokens))
+)
+
+
+def _is_array(tokens: T.List[T.Match[bytes]], size: int) -> bool =
+    (
+        sum(len(token[0]) for token in tokens) == size
+        and tokens[0][3] == b"{"
+        and tokens[-1][3] == b"}"
+        and braces.count(b"{") == braces.count(b"}")
+    ) where:
+        braces = [token[3] for token in tokens]
+
+
+def arrayFormat(delim: str, text: bytes) -> Either[str, ArrayFormat] =
+    """
+    arrayFormat :: Char -> Parser ArrayFormat
+    -- all of a text as an array, with a delimiter between its elements, which
+    --  is a comma for every type but box
+    """
+    (
+        Right(_item(tokens[0], iter(tokens[1:]))) if tokens and _is_array(tokens, len(text) - start)
+        else Left(f"not an array: {text[:40]!r}")
+    ) where:
+        bounds = _BOUNDS.match(text)
+        start = 0 if bounds is None else bounds.end()
+        tokens = [*_token_of(delim).finditer(text, start)]
+
+
+def array(delim: str, text: bytes) -> Either[str, ArrayFormat[]] =
+    """
+    array :: Char -> Parser [ArrayFormat]
+    """
+    arrayFormat(delim, text) |> fmap$(def (Array(items)) => items)
+
+
+# Back to text:
+
+
+def fmt(delim: str, x: ArrayFormat) -> bytes =
+    """
+    fmt :: Char -> ArrayFormat -> ByteString
+    -- an element's text by itself, without the quotes
+    """
+    _shown(False, delim, x)
+
+
+def delimit(delim: str, items: ArrayFormat[]) -> bytes =
+    """
+    delimit :: Char -> [ArrayFormat] -> ByteString
+    """
+    (b"," if any(map((. `isinstance` Array), items)) else delim.encode()).join(
+        map(_shown$(True, delim), items)
+    )
+
+
+case def _shown:
+    type(is_quoted: bool, delim: str, x: ArrayFormat) -> bytes
+    case(_, delim, Array(items)) = b"{" + delimit(delim, items) + b"}"
+    case(_, _, Plain(text)) = text
+    case(True, _, Quoted(text)) = b'"' + esc(text) + b'"'
+    case(False, _, Quoted(text)) = text
+
+
+def esc(text: bytes) -> bytes =
+    """
+    esc :: ByteString -> ByteString
+    -- escapes the characters that end or change what's in quotes
+    """
+    text.replace(b"\\", b"\\\\").replace(b'"', b'\\"')
+
+
+__all__ = [
+    "ArrayFormat",
+    "Array",
+    "Plain",
+    "Quoted",
+    "arrayFormat",
+    "array",
+    "fmt",
+    "delimit",
+    "esc",
+]

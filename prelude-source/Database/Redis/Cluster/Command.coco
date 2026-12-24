@@ -1,0 +1,205 @@
+"""
+Database.Redis.Cluster.Command: what a server says about its commands, and
+which keys a request uses, which decide where in a cluster it goes.
+"""
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.types import Either, Just, Left, Maybe, nothing
+from prelude.Database.Redis.Protocol import Integer, MultiBulk, Reply
+from prelude.Database.Redis.Types import decode
+
+
+union Flag:
+    """
+    data Flag = Write | ReadOnly | DenyOOM | Admin | PubSub | NoScript | Random
+              | SortForScript | Loading | Stale | SkipMonitor | Asking | Fast
+              | MovableKeys | Other ByteString
+    -- (Haskell's PubSub is ForPubSub here)
+    """
+    data Write()
+    data ReadOnly()
+    data DenyOOM()
+    data Admin()
+    data ForPubSub()
+    data NoScript()
+    data Random()
+    data SortForScript()
+    data Loading()
+    data Stale()
+    data SkipMonitor()
+    data Asking()
+    data Fast()
+    data MovableKeys()
+    data Other(flag: bytes)
+
+    with:
+        @staticmethod
+        def __decode__(r: Reply) -> Either[Reply, Flag] =
+            decode(bytes, r) |> fmap$(name => _FLAGS.get(name) ?? Other(name))
+
+
+_FLAGS: dict[bytes, Flag] = {
+    b"write": Write(),
+    b"readonly": ReadOnly(),
+    b"denyoom": DenyOOM(),
+    b"admin": Admin(),
+    b"pubsub": ForPubSub(),
+    b"noscript": NoScript(),
+    b"random": Random(),
+    b"sort_for_script": SortForScript(),
+    b"loading": Loading(),
+    b"stale": Stale(),
+    b"skip_monitor": SkipMonitor(),
+    b"asking": Asking(),
+    b"fast": Fast(),
+    b"movablekeys": MovableKeys(),
+}
+
+
+union AritySpec:
+    """
+    data AritySpec = Required Integer | MinimumRequired Integer
+    -- how many arguments a command has, its own name included
+    """
+    data Required(arguments: int)
+    data MinimumRequired(arguments: int)
+
+
+union LastKeyPositionSpec:
+    """
+    data LastKeyPositionSpec = LastKeyPosition Integer | UnlimitedKeys Integer
+    -- where a command's last key is, or how many arguments are after it
+    """
+    data LastKeyPosition(position: int)
+    data UnlimitedKeys(after: int)
+
+
+data CommandInfo(
+    name: bytes,
+    arity: AritySpec,
+    flags: Flag[],
+    firstKeyPosition: int,
+    lastKeyPosition: LastKeyPositionSpec,
+    stepCount: int,
+):
+    """
+    data CommandInfo = CommandInfo {..}
+    -- a command, as COMMAND describes it
+    """
+
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, CommandInfo]:
+        match r:
+            # (newer servers say more after these)
+            case MultiBulk(Just([
+                name, Integer(arity), flags, Integer(first), Integer(last), Integer(step), *_
+            ])):
+                return decode(bytes, name) `bind` (known_name => (
+                    decode(type Flag[], flags) |> fmap$(known_flags => CommandInfo(
+                        known_name,
+                        Required(arity) if arity >= 0 else MinimumRequired(-arity),
+                        known_flags,
+                        first,
+                        LastKeyPosition(last) if last >= 0 else UnlimitedKeys(-last - 1),
+                        step,
+                    ))
+                ))
+            case _:
+                return Left(r)
+
+
+data InfoMap(infos: dict[bytes, CommandInfo]):
+    """
+    newtype InfoMap = InfoMap (HashMap String CommandInfo)
+    """
+
+
+def newInfoMap(infos: CommandInfo[]) -> InfoMap =
+    """
+    newInfoMap :: [CommandInfo] -> InfoMap
+    """
+    InfoMap({info.name.upper(): info for info in infos})
+
+
+# (commands with subcommands, whose key comes after that)
+_KEY_AFTER_SUBCOMMAND = (b"OBJECT", b"XINFO", b"XGROUP", b"MEMORY", b"DEBUG")
+
+# (commands with a number of keys, and after how many other arguments that is)
+_NUMBERED = {
+    b"EVAL": 1,
+    b"EVALSHA": 1,
+    b"EVAL_RO": 1,
+    b"EVALSHA_RO": 1,
+    b"FCALL": 1,
+    b"FCALL_RO": 1,
+    b"LMPOP": 0,
+    b"BLMPOP": 1,
+    b"ZMPOP": 0,
+    b"BZMPOP": 1,
+    b"SINTERCARD": 0,
+    b"ZDIFF": 0,
+    b"ZINTER": 0,
+    b"ZINTERCARD": 0,
+    b"ZUNION": 0,
+    b"ZDIFFSTORE": 1,
+    b"ZUNIONSTORE": 1,
+    b"ZINTERSTORE": 1,
+}
+
+
+def keysForRequest(infos: InfoMap, request: bytes[]) -> Maybe[bytes[]] =
+    """
+    keysForRequest :: InfoMap -> [ByteString] -> Maybe [ByteString]
+    -- the keys that a request uses, unless that isn't known
+    """
+    _keys_for(infos, request[0].upper(), request[1:]) if request else nothing
+
+
+case def _keys_for:
+    type(infos: InfoMap, command: bytes, args: bytes[]) -> Maybe[bytes[]]
+    case(_, command, args if command in _KEY_AFTER_SUBCOMMAND) = Just(args[1:2])
+    case(
+        _,
+        command,
+        args if command in _NUMBERED
+    ) = _numbered(args[_NUMBERED[command] :])
+    case(_, command, args if command in (b"XREAD", b"XREADGROUP")) = _streams(args)
+    case(infos, command, args if command in infos.infos) =
+        Just(_by_position(infos.infos[command], [command, *args]))
+    case(_, ==b"QUIT", _) = Just([])
+    case(_, _, _) = nothing
+
+
+case def _numbered:
+    type(args: bytes[]) -> Maybe[bytes[]]
+    case([number, *rest] if number.isdigit()) = Just(rest[: int(number)])
+    case(_) = nothing
+
+
+def _streams(args: bytes[]) -> Maybe[bytes[]] =
+    """The streams of an XREAD, which their IDs come after."""
+    Just(rest[: len(rest) // 2]) if b"STREAMS" in args else nothing where:
+        rest = args[args.index(b"STREAMS") + 1 :] if b"STREAMS" in args else []
+
+
+def _by_position(info: CommandInfo, request: bytes[]) -> bytes[] = (
+    request[info.firstKeyPosition : end : info.stepCount] if info.stepCount else []
+) where:
+    end = match info.lastKeyPosition:
+        case LastKeyPosition(position) = position + 1
+        case UnlimitedKeys(after) = len(request) - after
+
+
+__all__ = [
+    "Flag", "Write", "ReadOnly", "DenyOOM", "Admin", "ForPubSub", "NoScript", "Random",
+    "SortForScript",
+    "Loading",
+    "Stale",
+    "SkipMonitor",
+    "Asking",
+    "Fast",
+    "MovableKeys",
+    "Other",
+    "AritySpec", "Required", "MinimumRequired", "LastKeyPositionSpec", "LastKeyPosition",
+    "UnlimitedKeys", "CommandInfo", "InfoMap", "newInfoMap", "keysForRequest",
+]

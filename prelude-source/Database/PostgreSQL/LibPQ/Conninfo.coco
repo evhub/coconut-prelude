@@ -1,0 +1,242 @@
+"""
+Database.PostgreSQL.LibPQ.Conninfo: connection strings, such as
+"host=localhost dbname=app" or "postgresql://user@localhost/app", with what
+they leave out from the environment ($PGHOST, …) and ~/.pgpass.
+"""
+
+import getpass as _getpass
+import os as _os
+import re as _re
+import ssl as _ssl
+import typing as T
+from urllib.parse import parse_qsl as _parse_qsl, unquote as _unquote
+
+
+type Options = T.Mapping[str, str]
+
+#: the environment's variable for each option that has one
+_VARIABLES = frozendict({
+    "host": "PGHOST",
+    "hostaddr": "PGHOSTADDR",
+    "port": "PGPORT",
+    "dbname": "PGDATABASE",
+    "user": "PGUSER",
+    "password": "PGPASSWORD",
+    "passfile": "PGPASSFILE",
+    "options": "PGOPTIONS",
+    "application_name": "PGAPPNAME",
+    "sslmode": "PGSSLMODE",
+    "sslcert": "PGSSLCERT",
+    "sslkey": "PGSSLKEY",
+    "sslrootcert": "PGSSLROOTCERT",
+    "connect_timeout": "PGCONNECT_TIMEOUT",
+    "client_encoding": "PGCLIENTENCODING",
+})
+
+_DEFAULTS = frozendict(port="5432", sslmode="prefer", client_encoding="UTF8")
+
+#: options of the original's that make no difference here
+_IGNORED = frozenset([
+    "keepalives", "keepalives_idle", "keepalives_interval", "keepalives_count",
+    "tcp_user_timeout", "fallback_application_name", "sslcompression", "sslsni",
+    "gssencmode", "krbsrvname", "gsslib", "channel_binding",
+])
+
+_MODES = ("disable", "allow", "prefer", "require", "verify-ca", "verify-full")
+
+_SETTING = _re.compile(
+    r"\s*(\w+)\s*=\s*('(?:[^'\\]|\\.)*'|(?:[^\s'\\]|\\.)*)(?=\s|\Z)\s*", _re.DOTALL
+)
+
+_URI = _re.compile(
+    r"postgres(?:ql)?://(?:(?P<user>[^:@/?]*)(?::(?P<password>[^@/?]*))?@)?"
+    + r"(?P<hosts>[^/?]*)(?:/(?P<dbname>[^?]*))?(?:\?(?P<rest>.*))?"
+)
+
+
+class ConninfoError(ValueError):
+    """A connection string that isn't one."""
+
+
+def _unescaped(value: str) -> str =
+    _re.sub(r"\\(.)", r"\1", value[1:-1] if value.startswith("'") else value)
+
+
+def _settings(text: str) -> Options:
+    """The options in "host=localhost dbname='my app'"."""
+    found = [*_SETTING.finditer(text)]
+    if sum(len(setting[0]) for setting in found) != len(text.strip()) and "".join(
+        setting[0] for setting in found
+    ).strip() != text.strip():
+        raise ConninfoError(
+            f"a connection string has to be made of name=value: {_hidden(text)!r}"
+        )
+    return frozendict({setting[1]: _unescaped(setting[2]) for setting in found})
+
+
+def _hidden(text: str) -> str =
+    """A connection string without its password, to show in an error."""
+    text |> _re.sub$(r"(password\s*=\s*)('(?:[^'\\]|\\.)*'|\S*)", r"\1***", ?) |> (
+        _re.sub$(r"(://[^:@/?]*:)[^@/?]*@", r"\1***@", ?)
+    )
+
+
+case def _host_and_port:
+    type(spec: str) -> (str; str)
+    # (an IPv6 address is in brackets)
+    case(spec if spec.startswith("[")) = (address[1:], port[1:]) where:
+        address, _, port = spec.partition("]")
+    case(spec) = (_unquote(host), port) where:
+        host, _, port = spec.partition(":")
+
+
+def _from_uri(text: str) -> Options:
+    match_ = _URI.fullmatch(text)
+    if match_ is None:
+        raise ConninfoError(f"not a connection URI: {_hidden(text)!r}")
+    hosts = [*map(_host_and_port, match_["hosts"].split(","))]
+    ports = ",".join(port for _, port in hosts)
+    found = {
+        "user": _unquote(match_["user"] ?? ""),
+        "password": _unquote(match_["password"] ?? ""),
+        "host": ",".join(host for host, _ in hosts),
+        "port": ports if ports.strip(",") else "",
+        "dbname": _unquote(match_["dbname"] ?? ""),
+        **dict(_parse_qsl(match_["rest"] ?? "", keep_blank_values=True)),
+    }
+    return frozendict({
+        # (JDBC's way of asking for TLS)
+        "sslmode" if name == "ssl" else name: "require" if name == "ssl" else value
+        for name, value in found.items() if value
+    })
+
+
+def parse_conninfo(text: str) -> Options:
+    """The options that a connection string gives itself."""
+    given = (
+        _from_uri(text)
+        if text.startswith(("postgres://", "postgresql://"))
+        else _settings(text)
+    )
+    unknown = given.keys() - _VARIABLES.keys() - _IGNORED
+    if unknown:
+        raise ConninfoError(f"invalid connection option {min(unknown)!r}")
+    if given.get("sslmode", "prefer") not in _MODES:
+        raise ConninfoError(f"invalid sslmode value: {given['sslmode']!r}")
+    return given
+
+
+# (each field of a line of ~/.pgpass, where \: and \\ are escaped)
+_FIELD = _re.compile(r"((?:[^\\:]|\\.)*)(?::|\Z)")
+
+
+def _pgpass_lines(path: str) -> T.List[T.List[str]]:
+    try:
+        # (which the original ignores too if others can read it)
+        if _os.name == "posix" and _os.stat(path).st_mode & 0o077:
+            return []
+        with open(path, encoding="utf-8") as file:
+            return [
+                [_unescaped(field) for field in _FIELD.findall(line.rstrip("\r\n"))][:5]
+                for line in file if line.strip() and not line.startswith("#")
+            ]
+    except (OSError, UnicodeDecodeError):
+        return []
+
+
+def saved_password(options: Options, host: str, port: str) -> str?:
+    """A password from ~/.pgpass, whose lines are host:port:database:user:password."""
+    path = options.get("passfile") ?? _os.path.expanduser("~/.pgpass")
+    # (sockets in the usual place are localhost's)
+    wanted = [
+        "localhost" if host.startswith("/") else host,
+        port,
+        options["dbname"],
+        options["user"],
+    ]
+    return next((
+        password for *given, password in _pgpass_lines(path)
+        if len(given) == 4 and all(x in ("*", y) for x, y in zip(given, wanted))
+    ), None)
+
+
+def _current_user() -> str:
+    try:
+        return _getpass.getuser()
+    except (ImportError, KeyError, OSError):
+        raise ConninfoError("there's no user name: give one with user=…") from None
+
+
+def all_options(text: str) -> Options:
+    """A connection string's options, and the environment's, and defaults for the rest."""
+    given = {
+        **_DEFAULTS,
+        **{
+            name: _os.environ[variable] for name, variable in _VARIABLES.items()
+            if _os.environ.get(variable)
+        },
+        **{name: value for name, value in parse_conninfo(text).items() if value},
+    }
+    user = given.get("user") ?? _current_user()
+    return frozendict({"dbname": user, **given, "user": user})
+
+
+# Where to connect:
+
+
+def _socket_folder(port: str) -> str = next(
+    (
+        folder for folder in ("/var/run/postgresql", "/tmp")
+        if _os.path.exists(f"{folder}/.s.PGSQL.{port}")
+    ),
+    "localhost",
+)
+
+
+def addresses(options: Options) -> T.List[(str; str)]:
+    """The hosts and ports to try, one after the other; a host that starts with / has a socket."""
+    hosts = (options.get("hostaddr") ?? options.get("host") ?? "").split(",")
+    ports = options["port"].split(",")
+    if len(ports) not in (1, len(hosts)):
+        raise ConninfoError(
+            f"could not match {len(ports)} port numbers to {len(hosts)} hosts"
+        )
+    return [
+        (host or _socket_folder(port or "5432"), port or "5432")
+        for host, port in zip(hosts, ports * len(hosts) if len(ports) == 1 else ports)
+    ]
+
+
+def _root_certificate(options: Options) -> str? =
+    options.get("sslrootcert") ?? (usual if _os.path.exists(usual) else None) where:
+        usual = _os.path.expanduser("~/.postgresql/root.crt")
+
+
+def tls_context(options: Options) -> _ssl.SSLContext:
+    """What sslmode asks for; only the verify- modes (or a root certificate) check who the server is."""
+    mode = options["sslmode"]
+    root = _root_certificate(options)
+    if mode.startswith("verify-") and root is None:
+        raise ConninfoError(
+            f"sslmode={mode} needs a root certificate (or sslrootcert=system)"
+        )
+    context = _ssl.create_default_context(
+        cafile=None if root in (None, "system") else root
+    )
+    checked = mode.startswith("verify-") or mode == "require" and root is not None
+    context.check_hostname = mode == "verify-full" or root == "system"  # NOQA (an SSLContext's options)
+    context.verify_mode = _ssl.CERT_REQUIRED if checked else _ssl.CERT_NONE  # NOQA (an SSLContext's options)
+    if options.get("sslcert"):
+        context.load_cert_chain(options["sslcert"], options.get("sslkey"))
+    return context
+
+
+__all__ = [
+    "Options",
+    "ConninfoError",
+    "parse_conninfo",
+    "all_options",
+    "saved_password",
+    "addresses",
+    "tls_context",
+]

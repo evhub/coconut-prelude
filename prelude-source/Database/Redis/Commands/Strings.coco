@@ -1,0 +1,635 @@
+"""
+Database.Redis.Commands.Strings: values that are strings, numbers, or bits.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, maybe, nothing
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Types import ByteString, flag, option, Status
+
+
+union SizeCondition:
+    """
+    data SizeCondition = CGT | CLT
+    """
+    data CGT()
+    data CLT()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(CGT()) = b"GT"
+            case(CLT()) = b"LT"
+
+
+def \append(key: ByteString, value: ByteString) -> Returning[int] =
+    """
+    append :: RedisCtx m f => ByteString -> ByteString -> m (f Integer)
+    -- append a value to a key
+    """
+    sendRequest(int, ["APPEND", key, value])
+
+
+def bitcount(key: ByteString) -> Returning[int] =
+    """
+    bitcount :: RedisCtx m f => ByteString -> m (f Integer)
+    """
+    sendRequest(int, ["BITCOUNT", key])
+
+
+def bitcountRange(key: ByteString, start: int, end: int) -> Returning[int] =
+    """
+    bitcountRange :: RedisCtx m f => ByteString -> Integer -> Integer -> m (f Integer)
+    """
+    sendRequest(int, ["BITCOUNT", key, start, end])
+
+
+def _bitop(op_: ByteString, ks: ByteString[]) -> Returning[int] =
+    """
+    bitop :: RedisCtx m f => ByteString -> [ByteString] -> m (f Integer)
+    """
+    sendRequest(int, ["BITOP", op_, *ks])
+
+
+def bitopAnd(dst: ByteString, srcs: ByteString[]) -> Returning[int] =
+    """
+    bitopAnd :: RedisCtx m f => ByteString -> [ByteString] -> m (f Integer)
+    """
+    _bitop("AND", [dst, *srcs])
+
+
+def bitopOr(dst: ByteString, srcs: ByteString[]) -> Returning[int] =
+    """
+    bitopOr :: RedisCtx m f => ByteString -> [ByteString] -> m (f Integer)
+    """
+    _bitop("OR", [dst, *srcs])
+
+
+def bitopXor(dst: ByteString, srcs: ByteString[]) -> Returning[int] =
+    """
+    bitopXor :: RedisCtx m f => ByteString -> [ByteString] -> m (f Integer)
+    """
+    _bitop("XOR", [dst, *srcs])
+
+
+def bitopNot(dst: ByteString, src: ByteString) -> Returning[int] =
+    """
+    bitopNot :: RedisCtx m f => ByteString -> ByteString -> m (f Integer)
+    """
+    _bitop("NOT", [dst, src])
+
+
+def bitpos(key: ByteString, bit: int, start: int, end: int) -> Returning[int] =
+    """
+    bitpos :: RedisCtx m f => ByteString -> Integer -> Integer -> Integer -> m (f Integer)
+    -- find first bit set or clear in a string
+    """
+    sendRequest(int, ["BITPOS", key, bit, start, end])
+
+
+case def bitposOpts:
+    """
+    bitposOpts :: RedisCtx m f => ByteString -> Integer -> BitposOpts -> m (f Integer)
+    -- return the position of the first bit set to 1 or 0 in a string
+    """
+    type(key: ByteString, bit: int, opts: BitposOpts) -> Returning[int]
+    case(key, bit, BitposOptsStart(start)) = sendRequest(
+        int, ["BITPOS", key, bit, start]
+    )
+    case(key, bit, BitposOptsStartEnd(start, end, unit)) =
+        sendRequest(int, ["BITPOS", key, bit, start, end, *option(unit)])
+
+
+union BitposOpts:
+    """
+    data BitposOpts = BitposOptsStart Integer | BitposOptsStartEnd Integer Integer
+        (Maybe BitposType)
+    """
+    data BitposOptsStart(start: int)
+    data BitposOptsStartEnd(start: int, end: int, unit: Maybe[BitposType])
+
+
+union BitposType:
+    """
+    data BitposType = Byte | Bit
+    """
+    data Byte()
+    data Bit()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(Byte()) = b"BYTE"
+            case(Bit()) = b"BIT"
+
+
+def decr(key: ByteString) -> Returning[int] =
+    """
+    decr :: RedisCtx m f => ByteString -> m (f Integer)
+    -- decrement the integer value of a key by one
+    """
+    sendRequest(int, ["DECR", key])
+
+
+def decrby(key: ByteString, decrement: int) -> Returning[int] =
+    """
+    decrby :: RedisCtx m f => ByteString -> Integer -> m (f Integer)
+    -- decrement the integer value of a key by the given number
+    """
+    sendRequest(int, ["DECRBY", key, decrement])
+
+
+def delex(key: ByteString) -> Returning[bool] =
+    """
+    delex :: RedisCtx m f => ByteString -> m (f Bool)
+    -- conditionally removes the specified key based on value or hash digest
+    --  comparison
+    """
+    sendRequest(bool, ["DELEX", key])
+
+
+union DelexCondition:
+    """
+    data DelexCondition = DelexIfEq ByteString | DelexIfNe ByteString |
+        DelexIfDigestEq ByteString | DelexIfDigestNe ByteString
+    """
+    data DelexIfEq(x: ByteString)
+    data DelexIfNe(x: ByteString)
+    data DelexIfDigestEq(x: ByteString)
+    data DelexIfDigestNe(x: ByteString)
+
+
+case def _delexConditionToArgs:
+    type(condition: DelexCondition) -> T.List[T.Any]
+    case(DelexIfEq(value)) = ["IFEQ", value]
+    case(DelexIfNe(value)) = ["IFNE", value]
+    case(DelexIfDigestEq(digestValue)) = ["IFDEQ", digestValue]
+    case(DelexIfDigestNe(digestValue)) = ["IFDNE", digestValue]
+
+
+def delexWhen(key: ByteString, condition: DelexCondition) -> Returning[bool] =
+    """
+    delexWhen :: RedisCtx m f => ByteString -> DelexCondition -> m (f Bool)
+    -- conditionally removes the specified key based on value or hash digest
+    --  comparison
+    """
+    sendRequest(bool, ["DELEX", key, *_delexConditionToArgs(condition)])
+
+
+def digest(key: ByteString) -> Returning[Maybe[bytes]] =
+    """
+    digest :: RedisCtx m f => ByteString -> m (f (Maybe ByteString))
+    -- returns the hash digest of a string value
+    """
+    sendRequest(Maybe[bytes], ["DIGEST", key])
+
+
+def get(key: ByteString) -> Returning[Maybe[bytes]] =
+    """
+    get :: RedisCtx m f => ByteString -> m (f (Maybe ByteString))
+    -- get the value of a key
+    """
+    sendRequest(Maybe[bytes], ["GET", key])
+
+
+def getbit(key: ByteString, offset: int) -> Returning[int] =
+    """
+    getbit :: RedisCtx m f => ByteString -> Integer -> m (f Integer)
+    -- returns the bit value at offset in the string value stored at key
+    """
+    sendRequest(int, ["GETBIT", key, offset])
+
+
+def getdel(key: ByteString) -> Returning[Maybe[bytes]] =
+    """
+    getdel :: RedisCtx m f => ByteString -> m (f (Maybe ByteString))
+    -- returns the string value of a key after deleting the key
+    """
+    sendRequest(Maybe[bytes], ["GETDEL", key])
+
+
+def getex(key: ByteString) -> Returning[Maybe[bytes]] =
+    """
+    getex :: RedisCtx m f => ByteString -> m (f (Maybe ByteString))
+    -- returns the string value of a key after setting its expiration time
+    """
+    getexOpts(key, defaultGetExOpts)
+
+
+union IncrexExpiration:
+    """
+    data IncrexExpiration = IncrexSeconds Integer | IncrexMilliseconds Integer |
+        IncrexUnixSeconds Integer | IncrexUnixMilliseconds Integer | IncrexPersist
+    """
+    data IncrexSeconds(x: int)
+    data IncrexMilliseconds(x: int)
+    data IncrexUnixSeconds(x: int)
+    data IncrexUnixMilliseconds(x: int)
+    data IncrexPersist()
+
+
+data IncrexOpts[A](
+    increxLowerBound: Maybe[T.Any] = nothing,
+    increxUpperBound: Maybe[T.Any] = nothing,
+    increxSaturate: bool = False,
+    increxExpiration: Maybe[IncrexExpiration] = nothing,
+    increxExpirationIfNotExists: bool = False,
+):
+    """
+    data IncrexOpts = IncrexOpts {..}
+    """
+
+
+#: defaultIncrexOpts :: IncrexOpts
+defaultIncrexOpts: IncrexOpts[T.Any] = IncrexOpts()
+
+
+def increx(key: ByteString) -> Returning[(int; int)] =
+    """
+    increx :: RedisCtx m f => ByteString -> m (f (Integer, Integer))
+    -- increments the numeric value of a key by one and optionally updates its
+    --  expiration
+    """
+    increxOpts(key, defaultIncrexOpts)
+
+
+def _increxCommonArgs(opts: IncrexOpts[T.Any]) -> T.List[T.Any] = [
+    *option(opts.increxLowerBound, "LBOUND"),
+    *option(opts.increxUpperBound, "UBOUND"),
+    *flag(opts.increxSaturate, "SATURATE"),
+    *maybe([], increxExpirationToArgs, opts.increxExpiration),
+    *flag(opts.increxExpirationIfNotExists, "ENX"),
+]
+
+
+case def increxExpirationToArgs:
+    type(expiration: IncrexExpiration) -> T.List[T.Any]
+    case(IncrexSeconds(seconds)) = ["EX", seconds]
+    case(IncrexMilliseconds(milliseconds)) = ["PX", milliseconds]
+    case(IncrexUnixSeconds(seconds)) = ["EXAT", seconds]
+    case(IncrexUnixMilliseconds(milliseconds)) = ["PXAT", milliseconds]
+    case(IncrexPersist()) = ["PERSIST"]
+
+
+def increxOpts(key: ByteString, opts: IncrexOpts[int]) -> Returning[(int; int)] =
+    """
+    increxOpts :: RedisCtx m f => ByteString -> IncrexOpts Integer -> m (f (Integer, Integer))
+    -- increments the numeric value of a key by one and optionally updates its
+    --  expiration
+    """
+    sendRequest(:type (int; int), ["INCREX", key, *_increxCommonArgs(opts)])
+
+
+def increxBy(
+    key: ByteString,
+    increment: int,
+    opts: IncrexOpts[int],
+) -> Returning[(int; int)] =
+    """
+    increxBy :: RedisCtx m f => ByteString -> Integer -> IncrexOpts Integer -> m (f (Integer, Integer))
+    -- increments the integer value of a key by a specific amount and optionally
+    --  updates its expiration
+    """
+    sendRequest(
+        :type (int; int), ["INCREX", key, "BYINT", increment, *_increxCommonArgs(opts)]
+    )
+
+
+def increxByFloat(
+    key: ByteString,
+    increment: float,
+    opts: IncrexOpts[float],
+) -> Returning[(float; float)] =
+    """
+    increxByFloat :: RedisCtx m f => ByteString -> Double -> IncrexOpts Double -> m (f (Double, Double))
+    -- increments the floating-point value of a key by a specific amount and
+    --  optionally updates its expiration
+    """
+    sendRequest(
+        :type (float; float),
+        ["INCREX", key, "BYFLOAT", increment, *_increxCommonArgs(opts)],
+    )
+
+
+data GetExOpts(
+    getExSeconds: Maybe[int] = nothing,
+    getExMilliseconds: Maybe[int] = nothing,
+    getExUnixSeconds: Maybe[int] = nothing,
+    getExUnixMilliseconds: Maybe[int] = nothing,
+    getExPersist: bool = False,
+):
+    """
+    data GetExOpts = GetExOpts {..}
+    """
+
+
+#: defaultGetExOpts :: GetExOpts
+defaultGetExOpts: GetExOpts = GetExOpts()
+
+
+def getexOpts(key: ByteString, opts: GetExOpts) -> Returning[Maybe[bytes]] =
+    """
+    getexOpts :: RedisCtx m f => ByteString -> GetExOpts -> m (f (Maybe ByteString))
+    -- returns the string value of a key after setting its expiration time
+    """
+    sendRequest(
+        Maybe[bytes],
+        [
+            "GETEX",
+            key,
+            *option(opts.getExSeconds, "EX"),
+            *option(opts.getExMilliseconds, "PX"),
+            *option(opts.getExUnixSeconds, "EXAT"),
+            *option(opts.getExUnixMilliseconds, "PXAT"),
+            *flag(opts.getExPersist, "PERSIST"),
+        ],
+    )
+
+
+def getrange(key: ByteString, start: int, end: int) -> Returning[bytes] =
+    """
+    getrange :: RedisCtx m f => ByteString -> Integer -> Integer -> m (f ByteString)
+    -- get a substring of the string stored at a key
+    """
+    sendRequest(bytes, ["GETRANGE", key, start, end])
+
+
+def getset(key: ByteString, value: ByteString) -> Returning[Maybe[bytes]] =
+    """
+    getset :: RedisCtx m f => ByteString -> ByteString -> m (f (Maybe ByteString))
+    -- set the string value of a key and return its old value
+    """
+    sendRequest(Maybe[bytes], ["GETSET", key, value])
+
+
+def incr(key: ByteString) -> Returning[int] =
+    """
+    incr :: RedisCtx m f => ByteString -> m (f Integer)
+    -- increment the integer value of a key by one
+    """
+    sendRequest(int, ["INCR", key])
+
+
+def incrby(key: ByteString, increment: int) -> Returning[int] =
+    """
+    incrby :: RedisCtx m f => ByteString -> Integer -> m (f Integer)
+    -- increment the integer value of a key by the given amount
+    """
+    sendRequest(int, ["INCRBY", key, increment])
+
+
+def incrbyfloat(key: ByteString, increment: float) -> Returning[float] =
+    """
+    incrbyfloat :: RedisCtx m f => ByteString -> Double -> m (f Double)
+    -- increment the float value of a key by the given amount
+    """
+    sendRequest(float, ["INCRBYFLOAT", key, increment])
+
+
+def mget(keys: ByteString[]) -> Returning[Maybe[bytes][]] =
+    """
+    mget :: RedisCtx m f => NonEmpty ByteString -> m (f [Maybe ByteString])
+    -- get the values of all the given keys
+    """
+    sendRequest(type Maybe[bytes][], ["MGET", *keys])
+
+
+def mset(keyValues: (ByteString; ByteString)[]) -> Returning[Status] =
+    """
+    mset :: RedisCtx m f => NonEmpty (ByteString, ByteString) -> m (f Status)
+    -- set multiple keys to multiple values
+    """
+    sendRequest(Status, ["MSET", *flatten(keyValues)])
+
+
+def msetex(keyValues: (ByteString; ByteString)[]) -> Returning[bool] =
+    """
+    msetex :: RedisCtx m f => NonEmpty (ByteString, ByteString) -> m (f Bool)
+    -- atomically sets multiple string keys with an optional shared expiration in a
+    --  single operation
+    """
+    msetexOpts(keyValues, defaultSetOpts)
+
+
+def _internalSetOptsToArgs(opts: SetOpts) -> T.List[T.Any] =
+    [
+        *option(opts.setSeconds, "EX"),
+        *option(opts.setMilliseconds, "PX"),
+        *option(opts.setUnixSeconds, "EXAT"),
+        *option(opts.setUnixMilliseconds, "PXAT"),
+        *flag(opts.setKeepTTL, "KEEPTTL"),
+        *option(opts.setCondition),
+    ]
+
+
+def msetexOpts(keyValues: (ByteString; ByteString)[], opts: SetOpts) -> Returning[bool] =
+    """
+    msetexOpts :: RedisCtx m f => NonEmpty (ByteString, ByteString) -> SetOpts -> m (f Bool)
+    -- atomically sets multiple string keys with an optional shared expiration in a
+    --  single operation
+    """
+    sendRequest(
+        bool,
+        ["MSETEX", len(keyValues), *flatten(keyValues), *_internalSetOptsToArgs(opts)],
+    )
+
+
+def msetnx(keyValues: (ByteString; ByteString)[]) -> Returning[bool] =
+    """
+    msetnx :: RedisCtx m f => NonEmpty (ByteString, ByteString) -> m (f Bool)
+    -- set multiple keys to multiple values, only if none of the keys exist
+    """
+    sendRequest(bool, ["MSETNX", *flatten(keyValues)])
+
+
+def psetex(key: ByteString, milliseconds: int, value: ByteString) -> Returning[Status] =
+    """
+    psetex :: RedisCtx m f => ByteString -> Integer -> ByteString -> m (f Status)
+    -- set the value and expiration in milliseconds of a key
+    """
+    sendRequest(Status, ["PSETEX", key, milliseconds, value])
+
+
+union Condition:
+    """
+    data Condition = Nx | Xx
+    """
+    data Nx()
+    data Xx()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(Nx()) = b"NX"
+            case(Xx()) = b"XX"
+
+
+data SetOpts(
+    setSeconds: Maybe[int] = nothing,
+    setMilliseconds: Maybe[int] = nothing,
+    setUnixSeconds: Maybe[int] = nothing,
+    setUnixMilliseconds: Maybe[int] = nothing,
+    setCondition: Maybe[Condition] = nothing,
+    setKeepTTL: bool = False,
+):
+    """
+    data SetOpts = SetOpts {..}
+    """
+
+
+#: defaultSetOpts :: SetOpts
+defaultSetOpts: SetOpts = SetOpts()
+
+
+def \set(key: ByteString, value: ByteString) -> Returning[Status] =
+    """
+    set :: RedisCtx m f => ByteString -> ByteString -> m (f Status)
+    """
+    sendRequest(Status, ["SET", key, value])
+
+
+def setOpts(key: ByteString, value: ByteString, opts: SetOpts) -> Returning[Status] =
+    """
+    setOpts :: RedisCtx m f => ByteString -> ByteString -> SetOpts -> m (f Status)
+    """
+    sendRequest(Status, ["SET", key, value, *_internalSetOptsToArgs(opts)])
+
+
+def setGet(key: ByteString, value: ByteString) -> Returning[bytes] =
+    """
+    setGet :: RedisCtx m f => ByteString -> ByteString -> m (f ByteString)
+    """
+    sendRequest(bytes, ["SET", key, value, "GET"])
+
+
+def setGetOpts(key: ByteString, value: ByteString, opts: SetOpts) -> Returning[bytes] =
+    """
+    setGetOpts :: RedisCtx m f => ByteString -> ByteString -> SetOpts -> m (f ByteString)
+    """
+    sendRequest(bytes, ["SET", key, value, "GET", *_internalSetOptsToArgs(opts)])
+
+
+def setbit(key: ByteString, offset: int, value: ByteString) -> Returning[int] =
+    """
+    setbit :: RedisCtx m f => ByteString -> Integer -> ByteString -> m (f Integer)
+    -- sets or clears the bit at offset in the string value stored at key
+    """
+    sendRequest(int, ["SETBIT", key, offset, value])
+
+
+def setex(key: ByteString, seconds: int, value: ByteString) -> Returning[Status] =
+    """
+    setex :: RedisCtx m f => ByteString -> Integer -> ByteString -> m (f Status)
+    -- set the value and expiration of a key
+    """
+    sendRequest(Status, ["SETEX", key, seconds, value])
+
+
+def setnx(key: ByteString, value: ByteString) -> Returning[bool] =
+    """
+    setnx :: RedisCtx m f => ByteString -> ByteString -> m (f Bool)
+    -- sets the value of a key, only if the key does not exist
+    """
+    sendRequest(bool, ["SETNX", key, value])
+
+
+def setrange(key: ByteString, offset: int, value: ByteString) -> Returning[int] =
+    """
+    setrange :: RedisCtx m f => ByteString -> Integer -> ByteString -> m (f Integer)
+    -- overwrite part of a string at key starting at the specified offset
+    """
+    sendRequest(int, ["SETRANGE", key, offset, value])
+
+
+def strlen(key: ByteString) -> Returning[int] =
+    """
+    strlen :: RedisCtx m f => ByteString -> m (f Integer)
+    -- get the length of the value stored in a key
+    """
+    sendRequest(int, ["STRLEN", key])
+
+
+def substr(key: ByteString, start: int, end: int) -> Returning[bytes] =
+    """
+    substr :: RedisCtx m f => ByteString -> Integer -> Integer -> m (f ByteString)
+    -- get a substring of the string stored at a key
+    """
+    sendRequest(bytes, ["SUBSTR", key, start, end])
+
+
+__all__ = [
+    "SizeCondition",
+    "CGT",
+    "CLT",
+    "append",
+    "bitcount",
+    "bitcountRange",
+    "bitopAnd",
+    "bitopOr",
+    "bitopXor",
+    "bitopNot",
+    "bitpos",
+    "bitposOpts",
+    "BitposOpts",
+    "BitposOptsStart",
+    "BitposOptsStartEnd",
+    "BitposType",
+    "Byte",
+    "Bit",
+    "decr",
+    "decrby",
+    "delex",
+    "DelexCondition",
+    "DelexIfEq",
+    "DelexIfNe",
+    "DelexIfDigestEq",
+    "DelexIfDigestNe",
+    "delexWhen",
+    "digest",
+    "get",
+    "getbit",
+    "getdel",
+    "getex",
+    "IncrexExpiration",
+    "IncrexSeconds",
+    "IncrexMilliseconds",
+    "IncrexUnixSeconds",
+    "IncrexUnixMilliseconds",
+    "IncrexPersist",
+    "IncrexOpts",
+    "defaultIncrexOpts",
+    "increx",
+    "increxOpts",
+    "increxBy",
+    "increxByFloat",
+    "GetExOpts",
+    "defaultGetExOpts",
+    "getexOpts",
+    "getrange",
+    "getset",
+    "incr",
+    "incrby",
+    "incrbyfloat",
+    "mget",
+    "mset",
+    "msetex",
+    "msetexOpts",
+    "msetnx",
+    "psetex",
+    "Condition",
+    "Nx",
+    "Xx",
+    "SetOpts",
+    "defaultSetOpts",
+    "set",
+    "setOpts",
+    "setGet",
+    "setGetOpts",
+    "setbit",
+    "setex",
+    "setnx",
+    "setrange",
+    "strlen",
+    "substr",
+]

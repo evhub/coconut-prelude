@@ -1,0 +1,363 @@
+"""
+Database.Redis.Connection: connections to a server or a cluster, which are
+pools: runRedis can be used from many threads at once.
+"""
+
+import ssl as _ssl
+import typing as T
+
+from prelude.base.classes import \fmap, liftIO, pure
+from prelude.base.do_notation import \do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, either, nothing
+from prelude.Control.Exception import bracketOnError, throwIO
+from prelude.Control.Monad import forM_, when
+from prelude.Control.Monad.Catch import bracket
+from prelude.Data.IORef import IORef, newIORef, readIORef
+from prelude.Data.Pool import (
+    Pool, defaultPoolConfig, destroyAllResources, newPool, setNumStripes, setPoolLabel,
+    tryWithResource, withResource,
+)
+from prelude.Database.Redis.Commands.Cluster import (
+    OK, ClusterSlotsNode, ClusterSlotsResponse, clusterInfo, clusterSlots, command,
+)
+from prelude.Database.Redis.Commands.Connection import AuthOpts, authOpts, ping, select
+from prelude.Database.Redis.ConnectionContext import ConnectAddr, ConnectAddrHostPort
+from prelude.Database.Redis.Core import (
+    Redis, Returning, runRedisClusteredInternal, runRedisInternal,
+)
+from prelude.Database.Redis.Hooks import Hooks, defaultHooks
+from prelude.Database.Redis.Protocol import Reply
+from prelude.Database.Redis.Types import ByteString
+import prelude.Database.Redis.Cluster as _Cluster
+import prelude.Database.Redis.ProtocolPipelining as _PP
+
+
+union Connection:
+    """
+    data Connection
+    -- a pool of connections, that threads take turns with; for a cluster, each
+    --  is connected to several nodes
+    """
+    data NonClusteredConnection(pool: Pool[_PP.Connection])
+    data ClusteredConnection(
+        pool: Pool[_Cluster.Connection],
+        refreshShardMap: IO[_Cluster.ShardMap],
+    )
+
+
+data ConnInfo(
+    connectAddr: ConnectAddr = ConnectAddrHostPort("localhost", 6379),
+    connectAuth: Maybe[ByteString] = nothing,
+    connectUsername: Maybe[ByteString] = nothing,
+    connectDatabase: int = 0,
+    connectMaxConnections: int = 50,
+    connectNumStripes: Maybe[int] = Just(1),
+    connectMaxIdleTime: float = 30.0,
+    connectTimeout: Maybe[float] = nothing,
+    connectTLSParams: Maybe[_ssl.SSLContext] = nothing,
+    connectHooks: Hooks = defaultHooks,
+    connectPoolLabel: str = "",
+):
+    """
+    data ConnectInfo = ConnInfo {..}
+    -- how to connect: where to; the password, if there is one, and the user's
+    --  name; which of the server's databases to use; how many connections
+    --  there can be at once, and how many seconds they're kept while they're
+    --  not used; how long connecting can take; and, for TLS, one of the ssl
+    --  module's contexts, such as Just(ssl.create_default_context())
+    """
+
+
+ConnectInfo = ConnInfo
+
+#: defaultConnectInfo :: ConnectInfo -- localhost, port 6379, and no password
+defaultConnectInfo: ConnInfo = ConnInfo()
+
+
+class ConnectError(Exception):
+    """
+    data ConnectError = ConnectAuthError Reply | ConnectSelectError Reply
+    -- the server's reply, when it didn't accept the password, or there's no
+    --  such database
+    """
+
+
+class ConnectAuthError(ConnectError):
+    """The password is wrong."""
+
+
+class ConnectSelectError(ConnectError):
+    """There's no such database."""
+
+
+@do
+async def _accepted(
+    cmd: Redis[Either[Reply, T.Any]],
+    error: Reply -> Exception,
+) -> Redis[Unit]:
+    match await cmd:
+        case Left(reply):
+            return liftIO(throwIO(error(reply)))
+        case Right(_):
+            return pure(())
+
+
+@do
+async def _introduced(info: ConnInfo) -> Redis[Unit]:
+    """What a new connection starts with."""
+    await forM_(info.connectAuth, password => _accepted(
+        authOpts(password, AuthOpts(info.connectUsername)), ConnectAuthError
+    ))
+    return when(info.connectDatabase != 0, _accepted(
+        select(info.connectDatabase), ConnectSelectError
+    ))
+
+
+def createConnection(info: ConnInfo) -> IO[_PP.Connection] =
+    """
+    createConnection :: ConnectInfo -> IO Connection
+    -- one connection, that isn't in a pool
+    """
+    bracketOnError(
+        _PP.connectWithHooks(
+            info.connectAddr,
+            info.connectTimeout |> fmap$(seconds => round(seconds * 1e6)),
+            info.connectTLSParams,
+            info.connectHooks,
+        ),
+        _PP.disconnect,
+        conn => runRedisInternal(conn, _introduced(info)) |> fmap$(const(conn)),
+    )
+
+
+class ClusterConnectError(Exception):
+    """
+    newtype ClusterConnectError = ClusterConnectError Reply
+    -- the server's reply, when it isn't part of a cluster
+    """
+
+
+class ClusterDownError(Exception):
+    """
+    newtype ClusterDownError = ClusterDownError ClusterInfoResponse
+    -- not all of the cluster's slots are available
+    """
+
+
+def _shard_map(host: str, slots: ClusterSlotsResponse) -> _Cluster.ShardMap =
+    """Which shard has each slot, where a node that doesn't know its own address is at host."""
+    _Cluster.ShardMap({
+        slot: shard
+        for entry, shard in (
+            (entry, _Cluster.Shard(
+                _node(host, _Cluster.Master(), entry.clusterSlotsResponseEntryMaster),
+                [
+                    *map(
+                        _node$(host, _Cluster.Slave()),
+                        entry.clusterSlotsResponseEntryReplicas,
+                    )
+                ],
+            )) for entry in slots.clusterSlotsResponseEntries
+        )
+        for slot in range(
+            entry.clusterSlotsResponseEntryStartSlot,
+            entry.clusterSlotsResponseEntryEndSlot + 1,
+        )
+    })
+
+
+def _node(host: str, role: _Cluster.NodeRole, node: ClusterSlotsNode) -> _Cluster.Node =
+    _Cluster.Node(
+        node.clusterSlotsNodeID,
+        role,
+        node.clusterSlotsNodeIP.decode() or host,
+        node.clusterSlotsNodePort,
+    )
+
+
+def _host(info: ConnInfo) -> str =
+    addr.host if addr `isinstance` ConnectAddrHostPort else "localhost" where:
+        addr = info.connectAddr
+
+
+@do
+async def _ask[A](info: ConnInfo, cmd: Returning[A]) -> IO[A]:
+    """What the server that info is for says to a command, on a connection of its own."""
+    result = await bracket(
+        createConnection(info), _PP.disconnect, runRedisInternal$(?, cmd)
+    )
+    return either(ClusterConnectError ..> throwIO, pure, result)
+
+
+def _refreshed(
+    info: ConnInfo,
+    shardMap: IORef[_Cluster.ShardMap],
+) -> IO[_Cluster.ShardMap] =
+    """Ask which nodes have which slots, of any node that answers."""
+    IO(() => _first_answer(info, _Cluster.nodes(unIO(readIORef(shardMap)))))
+
+
+def _first_answer(info: ConnInfo, nodes: _Cluster.Node[]) -> _Cluster.ShardMap =
+    (next(filter(bool, answers), None) ?? answers[0]).unwrap() where:
+        ask = address => _ask(
+            info._replace(connectAddr=ConnectAddrHostPort(*address)), clusterSlots
+        ) |> fmap$(_shard_map$(address[0]))
+        answers = reiterable(map(
+            address => safe_call(unIO, ask(address)),
+            dict.fromkeys(node.address for node in nodes),
+        ))
+
+
+def _open_node(info: ConnInfo, host: str, port: int) -> _PP.Connection:
+    """A connection to a cluster's node, which only has one database."""
+    try:
+        return unIO(createConnection(info._replace(
+            connectAddr=ConnectAddrHostPort(host, port), connectDatabase=0
+        )))
+    except ConnectAuthError as error:
+        raise _Cluster.ClusterAuthError(host, port, error.args[0]) from None
+
+
+@do
+async def connectCluster(info: ConnInfo) -> IO[Connection]:
+    """
+    connectCluster :: ConnectInfo -> IO Connection
+    -- connects to the cluster that a server is part of. SELECT, MOVE, SCAN,
+    --  and CONFIG aren't for a whole cluster, but just for one of its nodes
+    """
+    slots = await _ask(info, clusterSlots)
+    infos = await _ask(info, command)
+    shardMap = await newIORef(_shard_map(_host(info), slots))
+    return _pool_for(
+        info,
+        _Cluster.connect(infos, shardMap, _open_node$(info), info.connectHooks),
+        _Cluster.disconnect,
+    ) |> fmap$(pool => ClusteredConnection(pool, _refreshed(info, shardMap)))
+
+
+def checkedConnectCluster(info: ConnInfo) -> IO[Connection] =
+    """
+    checkedConnectCluster :: ConnectInfo -> IO Connection
+    -- connectCluster, throwing an exception if part of the cluster is down
+    """
+    bracketOnError(connectCluster(info), disconnect, _checked)
+
+
+@do
+async def _checked(conn: Connection) -> IO[Connection]:
+    match await runRedis(conn, clusterInfo):
+        case Right(info):
+            return pure(conn) if info.clusterInfoResponseState == OK() else (
+                throwIO(ClusterDownError(info))
+            )
+        case Left(reply):
+            return throwIO(ClusterConnectError(reply))
+
+
+def _pool_for[A](info: ConnInfo, create: IO[A], free: A -> IO[T.Any]) -> IO[Pool[A]] =
+    defaultPoolConfig(create, free, info.connectMaxIdleTime, info.connectMaxConnections) |> (
+        setNumStripes$(info.connectNumStripes)
+        ..> setPoolLabel$(info.connectPoolLabel)
+        ..> newPool
+    )
+
+
+def connect(info: ConnInfo) -> IO[Connection] =
+    """
+    connect :: ConnectInfo -> IO Connection
+    -- a pool of connections to a server, which the first command connects to
+    """
+    _pool_for(info, createConnection(info), _PP.disconnect) |> fmap$(
+        NonClusteredConnection
+    )
+
+
+def checkedConnect(info: ConnInfo) -> IO[Connection] =
+    """
+    checkedConnect :: ConnectInfo -> IO Connection
+    -- connect, throwing an exception if the server can't be reached
+    """
+    bracketOnError(
+        connect(info), disconnect, conn => runRedis(conn, ping) |> fmap$(const(conn))
+    )
+
+
+def disconnect(conn: Connection) -> IO[Unit] =
+    """
+    disconnect :: Connection -> IO ()
+    -- closes all of the connections that aren't being used
+    """
+    destroyAllResources(conn.pool)
+
+
+def withConnect(info: ConnInfo, action: Connection -> T.Any) -> T.Any =
+    """
+    withConnect :: (MonadMask m, MonadIO m) => ConnectInfo -> (Connection -> m c) -> m c
+    """
+    bracket(liftIO(connect(info)), disconnect ..> liftIO, action)
+
+
+def withCheckedConnect[A](info: ConnInfo, action: Connection -> IO[A]) -> IO[A] =
+    """
+    withCheckedConnect :: ConnectInfo -> (Connection -> IO c) -> IO c
+    """
+    bracket(checkedConnect(info), disconnect, action)
+
+
+case def runRedis[A]:
+    """
+    runRedis :: Connection -> Redis a -> IO a
+    -- runs a computation with one of the pool's connections, waiting for one
+    --  if they're all being used
+    """
+    type(conn: Connection, redis: Redis[A]) -> IO[A]
+    case(NonClusteredConnection(pool), redis) = withResource(
+        pool, runRedisInternal$(?, redis)
+    )
+    case(ClusteredConnection(pool, refresh), redis) = withResource(
+        pool, runRedisClusteredInternal$(?, refresh, redis)
+    )
+
+
+case def runRedisNonBlocking[A]:
+    """
+    runRedisNonBlocking :: Connection -> Redis a -> IO (Maybe a)
+    -- runRedis, or Nothing if all of the connections are being used
+    """
+    type(conn: Connection, redis: Redis[A]) -> IO[Maybe[A]]
+    case(NonClusteredConnection(pool), redis) = tryWithResource(
+        pool, runRedisInternal$(?, redis)
+    )
+    case(ClusteredConnection(pool, refresh), redis) = tryWithResource(
+        pool, runRedisClusteredInternal$(?, refresh, redis)
+    )
+
+
+case def withRawConnection[A]:
+    """Use a connection to a server, or to one of a cluster's nodes, for something else."""
+    type(conn: Connection, func: _PP.Connection -> IO[A]) -> IO[A]
+    case(NonClusteredConnection(pool), func) = withResource(pool, func)
+    case(ClusteredConnection(pool, _), func) = withResource(
+        pool, cluster => func(cluster.at(cluster.masters()[0]))
+    )
+
+
+__all__ = [
+    "Connection",
+    "NonClusteredConnection",
+    "ConnectInfo",
+    "ConnInfo",
+    "defaultConnectInfo",
+    "ConnectError",
+    "ConnectAuthError",
+    "ConnectSelectError",
+    "createConnection",
+    "connect",
+    "checkedConnect", "disconnect", "withConnect", "withCheckedConnect", "runRedis",
+    "runRedisNonBlocking",
+    "ClusteredConnection",
+    "connectCluster",
+    "checkedConnectCluster",
+    "ClusterConnectError", "ClusterDownError", "withRawConnection",
+]

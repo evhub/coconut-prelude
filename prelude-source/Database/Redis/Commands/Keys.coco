@@ -1,0 +1,574 @@
+"""
+Database.Redis.Commands.Keys: commands for keys, whatever their values are.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Either, Just, Maybe, maybe, nothing
+from prelude.Database.Redis.Commands.Strings import Condition, SizeCondition
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import Reply
+from prelude.Database.Redis.Types import (
+    ByteString, decode, encode, flag, option, RedisType, Status,
+)
+from prelude.typevars import TypeForm
+
+
+def copy(source: ByteString, destination: ByteString) -> Returning[bool] =
+    """
+    copy :: RedisCtx m f => ByteString -> ByteString -> m (f Bool)
+    -- copies the value of a key to a new key
+    """
+    copyOpts(source, destination, defaultCopyOpts)
+
+
+def copyOpts(
+    source: ByteString,
+    destination: ByteString,
+    opts: CopyOpts,
+) -> Returning[bool] =
+    """
+    copyOpts :: RedisCtx m f => ByteString -> ByteString -> CopyOpts -> m (f Bool)
+    -- copies the value of a key to a new key
+    """
+    sendRequest(
+        bool,
+        [
+            "COPY",
+            source,
+            destination,
+            *option(opts.copyDestinationDb, "DB"),
+            *flag(opts.copyReplace, "REPLACE"),
+        ],
+    )
+
+
+data CopyOpts(copyDestinationDb: Maybe[int] = nothing, copyReplace: bool = False):
+    """
+    data CopyOpts = CopyOpts {..}
+    -- options for the copy command
+    """
+
+
+#: defaultCopyOpts :: CopyOpts
+defaultCopyOpts: CopyOpts = CopyOpts()
+
+
+def del_(keys: ByteString[]) -> Returning[int] =
+    """
+    del :: RedisCtx m f => NonEmpty ByteString -> m (f Integer)
+    -- delete a key
+    """
+    sendRequest(int, ["DEL", *keys])
+
+
+def dump(key: ByteString) -> Returning[bytes] =
+    """
+    dump :: RedisCtx m f => ByteString -> m (f ByteString)
+    -- return a serialized version of the value stored at the specified key
+    """
+    sendRequest(bytes, ["DUMP", key])
+
+
+def exists(key: ByteString) -> Returning[bool] =
+    """
+    exists :: RedisCtx m f => ByteString -> m (f Bool)
+    -- determine if a key exists
+    """
+    sendRequest(bool, ["EXISTS", key])
+
+
+def expire(key: ByteString, seconds: int) -> Returning[bool] =
+    """
+    expire :: RedisCtx m f => ByteString -> Integer -> m (f Bool)
+    -- set a key's time to live in seconds
+    """
+    sendRequest(bool, ["EXPIRE", key, seconds])
+
+
+def expireOpts(key: ByteString, seconds: int, opts: ExpireOpts) -> Returning[bool] =
+    """
+    expireOpts :: RedisCtx m f => ByteString -> Integer -> ExpireOpts -> m (f Bool)
+    """
+    sendRequest(bool, ["EXPIRE", key, seconds, opts])
+
+
+union ExpireOpts:
+    """
+    data ExpireOpts = ExpireOptsTime Condition | ExpireOptsValue SizeCondition
+    """
+    data ExpireOptsTime(x: Condition)
+    data ExpireOptsValue(x: SizeCondition)
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(ExpireOptsTime(x)) = encode(x)
+            case(ExpireOptsValue(x)) = encode(x)
+
+
+def expireat(key: ByteString, timestamp: int) -> Returning[bool] =
+    """
+    expireat :: RedisCtx m f => ByteString -> Integer -> m (f Bool)
+    -- set the expiration for a key as a UNIX timestamp
+    """
+    sendRequest(bool, ["EXPIREAT", key, timestamp])
+
+
+def expireatOpts(key: ByteString, timestamp: int, opts: ExpireOpts) -> Returning[bool] =
+    """
+    expireatOpts :: RedisCtx m f => ByteString -> Integer -> ExpireOpts -> m (f Bool)
+    -- set the expiration for a key as a UNIX timestamp
+    """
+    sendRequest(bool, ["EXPIREAT", key, timestamp, opts])
+
+
+def keys(pattern: ByteString) -> Returning[bytes[]] =
+    """
+    keys :: RedisCtx m f => ByteString -> m (f [ByteString])
+    -- find all keys matching the given pattern
+    """
+    sendRequest(type bytes[], ["KEYS", pattern])
+
+
+union MigrateAuth:
+    """
+    data MigrateAuth = MigrateAuth ByteString | MigrateAuth2 ByteString ByteString
+    -- (Haskell's MigrateAuth constructor is MigrateAuth1 here)
+    """
+    data MigrateAuth1(password: ByteString)
+    data MigrateAuth2(user: ByteString, password: ByteString)
+
+
+data MigrateOpts(
+    migrateCopy: bool = False,
+    migrateReplace: bool = False,
+    migrateAuth: Maybe[MigrateAuth] = nothing,
+):
+    """
+    data MigrateOpts = MigrateOpts {..}
+    -- options for the migrate command
+    """
+
+
+#: defaultMigrateOpts :: MigrateOpts
+defaultMigrateOpts: MigrateOpts = MigrateOpts()
+
+
+def migrate(
+    host: ByteString,
+    port: ByteString,
+    key: ByteString,
+    destinationDb: int,
+    timeout: int,
+) -> Returning[Status] =
+    """
+    migrate :: RedisCtx m f => ByteString -> ByteString -> ByteString -> Integer -> Integer -> m (f Status)
+    -- atomically transfer a key from a Redis instance to another one
+    """
+    sendRequest(Status, ["MIGRATE", host, port, key, destinationDb, timeout])
+
+
+def migrateMultiple(
+    host: ByteString,
+    port: ByteString,
+    destinationDb: int,
+    timeout: int,
+    opts: MigrateOpts,
+    keys: ByteString[],
+) -> Returning[Status] =
+    """
+    migrateMultiple :: RedisCtx m f => ByteString -> ByteString -> Integer -> Integer -> MigrateOpts
+        -> [ByteString] -> m (f Status)
+    -- atomically transfer keys from a Redis instance to another one
+    """
+    sendRequest(Status, [
+        "MIGRATE",
+        host,
+        port,
+        "",
+        destinationDb,
+        timeout,
+        *maybe([], migrateAuthToArgs, opts.migrateAuth),
+        *flag(opts.migrateCopy, "COPY"),
+        *flag(opts.migrateReplace, "REPLACE"),
+        "KEYS",
+        *keys,
+    ])
+
+
+case def migrateAuthToArgs:
+    type(auth: MigrateAuth) -> T.List[T.Any]
+    case(MigrateAuth1(password)) = ["AUTH", password]
+    case(MigrateAuth2(user, password)) = ["AUTH2", user, password]
+
+
+def move(key: ByteString, db: int) -> Returning[bool] =
+    """
+    move :: RedisCtx m f => ByteString -> Integer -> m (f Bool)
+    -- move a key to another database
+    """
+    sendRequest(bool, ["MOVE", key, db])
+
+
+def objectRefcount(key: ByteString) -> Returning[int] =
+    """
+    objectRefcount :: RedisCtx m f => ByteString -> m (f Integer)
+    -- inspect the internals of Redis objects
+    """
+    sendRequest(int, ["OBJECT", "refcount", key])
+
+
+def objectEncoding(key: ByteString) -> Returning[bytes] =
+    """
+    objectEncoding :: RedisCtx m f => ByteString -> m (f ByteString)
+    -- inspect the internals of Redis objects
+    """
+    sendRequest(bytes, ["OBJECT", "encoding", key])
+
+
+def objectIdletime(key: ByteString) -> Returning[int] =
+    """
+    objectIdletime :: RedisCtx m f => ByteString -> m (f Integer)
+    -- inspect the internals of Redis objects
+    """
+    sendRequest(int, ["OBJECT", "idletime", key])
+
+
+def persist(key: ByteString) -> Returning[bool] =
+    """
+    persist :: RedisCtx m f => ByteString -> m (f Bool)
+    -- remove the expiration from a key
+    """
+    sendRequest(bool, ["PERSIST", key])
+
+
+def expiretime(key: ByteString) -> Returning[int] =
+    """
+    expiretime :: RedisCtx m f => ByteString -> m (f Integer)
+    -- returns the expiration time of a key as a Unix timestamp
+    """
+    sendRequest(int, ["EXPIRETIME", key])
+
+
+def pexpire(key: ByteString, milliseconds: int) -> Returning[bool] =
+    """
+    pexpire :: RedisCtx m f => ByteString -> Integer -> m (f Bool)
+    -- set a key's time to live in milliseconds
+    """
+    sendRequest(bool, ["PEXPIRE", key, milliseconds])
+
+
+def pexpiretime(key: ByteString) -> Returning[int] =
+    """
+    pexpiretime :: RedisCtx m f => ByteString -> m (f Integer)
+    -- returns the expiration time of a key as a Unix timestamp in milliseconds
+    """
+    sendRequest(int, ["PEXPIRETIME", key])
+
+
+def pexpireat(key: ByteString, millisecondsTimestamp: int) -> Returning[bool] =
+    """
+    pexpireat :: RedisCtx m f => ByteString -> Integer -> m (f Bool)
+    -- set the expiration for a key as a UNIX timestamp specified in milliseconds
+    """
+    sendRequest(bool, ["PEXPIREAT", key, millisecondsTimestamp])
+
+
+def pexpireatOpts(
+    key: ByteString,
+    millisecondsTimestamp: int,
+    opts: ExpireOpts,
+) -> Returning[bool] =
+    """
+    pexpireatOpts :: RedisCtx m f => ByteString -> Integer -> ExpireOpts -> m (f Bool)
+    -- set the expiration for a key as a UNIX timestamp specified in milliseconds
+    """
+    sendRequest(bool, ["PEXPIREAT", key, millisecondsTimestamp, opts])
+
+
+def pttl(key: ByteString) -> Returning[int] =
+    """
+    pttl :: RedisCtx m f => ByteString -> m (f Integer)
+    -- get the time to live for a key in milliseconds
+    """
+    sendRequest(int, ["PTTL", key])
+
+
+#: randomkey :: RedisCtx m f => m (f (Maybe ByteString))
+#:  -- return a random key from the keyspace
+randomkey: Returning[Maybe[bytes]] = sendRequest(Maybe[bytes], ["RANDOMKEY"])
+
+
+def rename(key: ByteString, newkey: ByteString) -> Returning[Status] =
+    """
+    rename :: RedisCtx m f => ByteString -> ByteString -> m (f Status)
+    -- rename a key
+    """
+    sendRequest(Status, ["RENAME", key, newkey])
+
+
+def renamenx(key: ByteString, newkey: ByteString) -> Returning[bool] =
+    """
+    renamenx :: RedisCtx m f => ByteString -> ByteString -> m (f Bool)
+    -- rename a key, only if the new key does not exist
+    """
+    sendRequest(bool, ["RENAMENX", key, newkey])
+
+
+def restore(
+    key: ByteString,
+    timeToLive: int,
+    serializedValue: ByteString,
+) -> Returning[Status] =
+    """
+    restore :: RedisCtx m f => ByteString -> Integer -> ByteString -> m (f Status)
+    -- create a key using the provided serialized value, previously obtained using
+    --  DUMP
+    """
+    sendRequest(Status, ["RESTORE", key, timeToLive, serializedValue])
+
+
+data RestoreOpts(
+    restoreOptsReplace: bool,
+    restoreOptsAbsTTL: bool,
+    restoreOptsIdle: Maybe[int],
+    restoreOptsFreq: Maybe[int],
+):
+    """
+    data RestoreOpts = RestoreOpts {..}
+    """
+
+
+def _restoreOpts(
+    key: ByteString,
+    timeToLive: int,
+    serializedValue: ByteString,
+    opts: RestoreOpts,
+) -> Returning[Status] =
+    """
+    restoreOpts :: RedisCtx m f => ByteString -> Integer -> ByteString -> RestoreOpts -> m (f Status)
+    -- create a key using the provided serialized value, previously obtained using
+    --  DUMP
+    """
+    sendRequest(
+        Status,
+        [
+            "RESTORE",
+            key,
+            timeToLive,
+            serializedValue,
+            *flag(opts.restoreOptsReplace, "REPLACE"),
+            *flag(opts.restoreOptsAbsTTL, "ABSTTL"),
+            *option(opts.restoreOptsIdle, "IDLE"),
+            *option(opts.restoreOptsFreq, "FREQ"),
+        ],
+    )
+
+
+def restoreReplace(
+    key: ByteString,
+    timeToLive: int,
+    serializedValue: ByteString,
+) -> Returning[Status] =
+    """
+    restoreReplace :: RedisCtx m f => ByteString -> Integer -> ByteString -> m (f Status)
+    -- create a key using the provided serialized value, previously obtained using
+    --  DUMP
+    """
+    sendRequest(Status, ["RESTORE", key, timeToLive, serializedValue, "REPLACE"])
+
+
+data Cursor(cursor: bytes):
+    """
+    newtype Cursor = Cursor ByteString
+    -- where a scan goes on from
+    """
+
+    def __encode__(self) -> bytes = self.cursor
+
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, Cursor] = decode(bytes, r) |> fmap$(Cursor)
+
+
+#: cursor0 :: Cursor
+#:  -- where scanning starts, and what it ends with
+cursor0: Cursor = Cursor(b"0")
+
+
+data ScanOpts(scanMatch: Maybe[ByteString] = nothing, scanCount: Maybe[int] = nothing):
+    """
+    data ScanOpts = ScanOpts {..}
+    """
+
+
+#: defaultScanOpts :: ScanOpts
+defaultScanOpts: ScanOpts = ScanOpts()
+
+
+def \scan(cursor: Cursor) -> Returning[(Cursor; bytes[])] =
+    """
+    scan :: RedisCtx m f => Cursor -> m (f (Cursor, [ByteString]))
+    -- incrementally iterate the keys space
+    """
+    scanOpts(cursor, defaultScanOpts, nothing)
+
+
+def _addScanOpts(cmd: T.Any[], opts: ScanOpts) -> T.List[T.Any] =
+    [*cmd, *option(opts.scanMatch, "MATCH"), *option(opts.scanCount, "COUNT")]
+
+
+def scanOpts(
+    cursor: Cursor,
+    opts: ScanOpts,
+    kind: Maybe[ByteString],
+) -> Returning[(Cursor; bytes[])] =
+    """
+    scanOpts :: RedisCtx m f => Cursor -> ScanOpts -> Maybe ByteString -> m (f (Cursor, [ByteString]))
+    -- incrementally iterate the keys space
+    """
+    sendRequest(
+        :type (Cursor; bytes[]),
+        [*_addScanOpts(["SCAN", cursor], opts), *option(kind, "TYPE")],
+    )
+
+
+union SortOrder:
+    """
+    data SortOrder = Asc | Desc
+    """
+    data Asc()
+    data Desc()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(Asc()) = b"ASC"
+            case(Desc()) = b"DESC"
+
+
+data SortOpts(
+    sortBy: Maybe[ByteString] = nothing,
+    sortLimit: (int; int) = (0, -1),
+    sortGet: ByteString[] = [],
+    sortOrder: SortOrder = Asc(),
+    sortAlpha: bool = False,
+):
+    """
+    data SortOpts = SortOpts {..}
+    -- options for the sort command
+    """
+
+
+#: defaultSortOpts :: SortOpts
+defaultSortOpts: SortOpts = SortOpts()
+
+
+def _sortInternal[A](
+    tp: TypeForm[A],
+    key: ByteString,
+    opts: SortOpts,
+    destination: Maybe[ByteString],
+) -> Returning[A] =
+    sendRequest(tp, [
+        "SORT",
+        key,
+        *option(opts.sortBy, "BY"),
+        "LIMIT",
+        *opts.sortLimit,
+        *flatten(("GET", pattern) for pattern in opts.sortGet),
+        opts.sortOrder,
+        *flag(opts.sortAlpha, "ALPHA"),
+        *option(destination, "STORE"),
+    ])
+
+
+def sort(key: ByteString, opts: SortOpts) -> Returning[bytes[]] =
+    """
+    sort :: RedisCtx m f => ByteString -> SortOpts -> m (f [ByteString])
+    -- sort the elements in a list, set or sorted set
+    """
+    _sortInternal(type bytes[], key, opts, nothing)
+
+
+def sortStore(key: ByteString, dest: ByteString, opts: SortOpts) -> Returning[int] =
+    """
+    sortStore :: RedisCtx m f => ByteString -> ByteString -> SortOpts -> m (f Integer)
+    -- sort the elements in a list, set or sorted set, and store them
+    """
+    _sortInternal(int, key, opts, Just(dest))
+
+
+def ttl(key: ByteString) -> Returning[int] =
+    """
+    ttl :: RedisCtx m f => ByteString -> m (f Integer)
+    -- get the time to live for a key
+    """
+    sendRequest(int, ["TTL", key])
+
+
+def getType(key: ByteString) -> Returning[RedisType] =
+    """
+    getType :: RedisCtx m f => ByteString -> m (f RedisType)
+    -- determine the type stored at key
+    """
+    sendRequest(RedisType, ["TYPE", key])
+
+
+__all__ = [
+    "copy",
+    "copyOpts",
+    "CopyOpts",
+    "defaultCopyOpts",
+    "del_",
+    "dump",
+    "exists",
+    "expire",
+    "expireOpts",
+    "ExpireOpts",
+    "ExpireOptsTime",
+    "ExpireOptsValue",
+    "expireat",
+    "expireatOpts",
+    "keys",
+    "MigrateAuth",
+    "MigrateAuth1",
+    "MigrateAuth2",
+    "MigrateOpts",
+    "defaultMigrateOpts",
+    "migrate",
+    "migrateMultiple",
+    "move",
+    "objectRefcount",
+    "objectEncoding",
+    "objectIdletime",
+    "persist",
+    "expiretime",
+    "pexpire",
+    "pexpiretime",
+    "pexpireat",
+    "pexpireatOpts",
+    "pttl",
+    "randomkey",
+    "rename",
+    "renamenx",
+    "restore",
+    "RestoreOpts",
+    "restoreReplace",
+    "Cursor",
+    "cursor0",
+    "ScanOpts",
+    "defaultScanOpts",
+    "scan",
+    "scanOpts",
+    "SortOrder",
+    "Asc",
+    "Desc",
+    "SortOpts",
+    "defaultSortOpts",
+    "sort",
+    "sortStore",
+    "ttl",
+    "getType",
+]

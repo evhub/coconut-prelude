@@ -1,0 +1,93 @@
+"""
+Database.Redis.URL: where to connect to, written as a URL.
+"""
+
+import ssl as _ssl
+
+from prelude.base.classes import bind
+from prelude.base.do_notation import \do
+from prelude.base.types import Either, Just, Left, Maybe, Right, maybe, nothing
+from prelude.Database.Redis.Connection import ConnInfo
+from prelude.Database.Redis.ConnectionContext import (
+    ConnectAddrHostPort, ConnectAddrUnixSocket,
+)
+from prelude.Network.HTTP.Types import parseSimpleQuery
+from prelude.Network.URI import URI, URIAuth, parseURI, unEscapeString
+
+
+def parseConnectInfo(url: str) -> Either[str, ConnInfo] =
+    """
+    parseConnectInfo :: String -> Either String ConnectInfo
+    -- from redis://user:password@host:port/database, where everything after
+    --  redis:// is optional; rediss:// for TLS, or
+    --  redis-socket:///path/to/socket?database=1
+    """
+    _noted("Invalid URI", parseURI(url)) `bind` _from_uri
+
+
+def _noted[A](problem: str, found: Maybe[A]) -> Either[str, A] =
+    maybe(Left(problem), Right, found)
+
+
+def _number(problem: str, digits: str) -> Either[str, int] = (
+    Right(int(digits)) if digits.isdecimal() else Left(problem)
+)
+
+
+case def _from_uri:
+    type(uri: URI) -> Either[str, ConnInfo]
+    case(URI("redis:", *_) as uri) = _from_host(uri, nothing)
+    case(URI("rediss:", *_) as uri) = _from_host(
+        uri, Just(_ssl.create_default_context())
+    )
+    case(URI("redis-socket:", *_) as uri) = _from_socket(uri)
+    case(uri) = Left(f"Wrong scheme {uri.uriScheme}")
+
+
+def _credentials(auth: URIAuth) -> (Maybe[str]; Maybe[str]) =
+    """The user and the password; a name on its own is a password."""
+    (
+        # (such as redis://:password@host)
+        (Just(user) if user else nothing, Just(password)) if password.strip()
+        else (nothing, Just(user) if user else nothing)
+    ) where:
+        user, _, password = (
+            auth.uriUserInfo.removesuffix("@").partition(":") |> map$(unEscapeString)
+        )
+
+
+def _port(auth: URIAuth) -> int = int(digits) if digits else 6379 where:
+    digits = auth.uriPort.removeprefix(":")
+
+
+@do
+async def _from_host(uri: URI, tls: Maybe[_ssl.SSLContext]) -> Either[str, ConnInfo]:
+    auth = await _noted("Missing or invalid Authority", uri.uriAuthority)
+    database = uri.uriPath.lstrip("/")
+    db = await (
+        _number(f"Invalid port: {database}", database) if database else Right(0)
+    )
+    user, password = _credentials(auth)
+    return Right(ConnInfo(
+        ConnectAddrHostPort(auth.uriRegName or "localhost", _port(auth)),
+        password,
+        user,
+        db,
+        connectTLSParams=tls,
+    ))
+
+
+@do
+async def _from_socket(uri: URI) -> Either[str, ConnInfo]:
+    auth = await _noted("Missing or invalid Authority", uri.uriAuthority)
+    database = dict(parseSimpleQuery(uri.uriQuery.encode())).get(b"database", b"0")
+    db = await _number("Invalid database", database.decode("utf-8", "replace"))
+    _, password = _credentials(auth)
+    return Right(ConnInfo(
+        ConnectAddrUnixSocket("/" + (auth.uriRegName + uri.uriPath).lstrip("/")),
+        password,
+        connectDatabase=db,
+    ))
+
+
+__all__ = ["parseConnectInfo"]

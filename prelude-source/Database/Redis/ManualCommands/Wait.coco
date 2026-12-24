@@ -1,0 +1,35 @@
+"""
+Database.Redis.ManualCommands.Wait: waiting until writes have reached replicas.
+"""
+
+from prelude.Database.Redis.Core import Returning, sendRequest
+
+
+data WaitAofResult(waitAofLocal: int, waitAofReplicas: int):
+    """
+    data WaitAofResult = WaitAofResult {..}
+    """
+
+
+def wait(numReplicas: int, timeout: int) -> Returning[int] =
+    """
+    wait :: RedisCtx m f => Integer -> Integer -> m (f Integer)
+    -- wait for preceding writes to be acknowledged by a given number of replicas
+    """
+    sendRequest(int, ["WAIT", numReplicas, timeout])
+
+
+def waitaof(numLocal: int, numReplicas: int, timeout: int) -> Returning[WaitAofResult] =
+    """
+    waitaof :: RedisCtx m f => Integer -> Integer -> Integer -> m (f WaitAofResult)
+    -- wait for preceding writes to be fsynced to the append-only file locally
+    --  and/or on replicas
+    """
+    sendRequest(WaitAofResult, ["WAITAOF", numLocal, numReplicas, timeout])
+
+
+__all__ = [
+    "WaitAofResult",
+    "wait",
+    "waitaof",
+]

@@ -1,0 +1,510 @@
+"""
+Database.PostgreSQL.Simple.Internal: connections, what can go wrong with
+them, and putting parameters into queries.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.io import IO, unIO
+from prelude.base.ok import Errors, Ok, Result
+from prelude.base.rows import RowParser, numFieldsRemaining  # NOQA (re-exported)
+from prelude.base.types import Maybe, Unit, maybe
+from prelude.Control.Concurrent.MVar import MVar, newMVar, withMVar
+from prelude.Control.Exception import bracket, throwIO
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef
+from prelude.Database.PostgreSQL.LibPQ import (
+    AuthenticationError,
+    ConninfoError,
+    Diagnostics,
+    LibPQError,
+    Oid,
+    connectdb,
+    escapeByteaConn,
+    escapeIdentifier,
+    escapeStringConn,
+    exec_,
+    finish,
+    isConnected,
+)
+import prelude.Database.PostgreSQL.LibPQ as PQ
+from prelude.Database.PostgreSQL.Simple.Types import Query
+
+
+# Exceptions:
+
+
+class SomePostgreSqlException(Exception):
+    """
+    data SomePostgreSqlException
+    -- any of this package's own exceptions; one about the connection itself
+    --  (which has been lost, for example) is LibPQ's LibPQError, an IOError
+    """
+
+
+class SqlError(SomePostgreSqlException):
+    """
+    data SqlError = SqlError { sqlState, sqlExecStatus, sqlErrorMsg, sqlErrorDetail, sqlErrorHint }
+    -- what the database said was wrong: sqlState is one of the codes in
+    --  PostgreSQL's documentation, such as "23505", and diagnostics has
+    --  whatever else it said (see LibPQ's DiagField)
+    """
+
+    def __init__(
+        self,
+        sqlState: str = "",
+        sqlExecStatus: PQ.ExecStatus = PQ.FatalError(),
+        sqlErrorMsg: str = "",
+        sqlErrorDetail: str = "",
+        sqlErrorHint: str = "",
+        diagnostics: Diagnostics = frozendict(),
+    ) -> None:
+        super().__init__(
+            sqlState,
+            sqlExecStatus,
+            sqlErrorMsg,
+            sqlErrorDetail,
+            sqlErrorHint,
+            diagnostics,
+        )
+        self.sqlState = sqlState  # NOQA (an exception's fields)
+        self.sqlExecStatus = sqlExecStatus  # NOQA (an exception's fields)
+        self.sqlErrorMsg = sqlErrorMsg  # NOQA (an exception's fields)
+        self.sqlErrorDetail = sqlErrorDetail  # NOQA (an exception's fields)
+        self.sqlErrorHint = sqlErrorHint  # NOQA (an exception's fields)
+        self.diagnostics = diagnostics  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = "\n".join([
+        self.sqlErrorMsg + (f" [{self.sqlState}]" if self.sqlState else ""),
+        *(
+            f"{label}: {said}"
+            for label,
+            said in (("DETAIL", self.sqlErrorDetail), ("HINT", self.sqlErrorHint))
+            if said
+        ),
+    ])
+
+
+class QueryError(SomePostgreSqlException):
+    """
+    data QueryError = QueryError { qeMessage :: String, qeQuery :: Query }
+    -- a query that isn't the kind that a function is for
+    """
+
+    def __init__(self, qeMessage: str, qeQuery: Query = "") -> None:
+        super().__init__(qeMessage, qeQuery)
+        self.qeMessage = qeMessage  # NOQA (an exception's fields)
+        self.qeQuery = qeQuery  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = f"{self.qeMessage} (in {self.qeQuery!r})"
+
+
+class FormatError(SomePostgreSqlException):
+    """
+    data FormatError = FormatError { fmtMessage :: String, fmtQuery :: Query, fmtParams :: [ByteString] }
+    -- the parameters aren't those of the query
+    """
+
+    def __init__(
+        self,
+        fmtMessage: str,
+        fmtQuery: Query = "",
+        fmtParams: bytes[] = (),
+    ) -> None:
+        super().__init__(fmtMessage, fmtQuery, fmtParams)
+        self.fmtMessage = fmtMessage  # NOQA (an exception's fields)
+        self.fmtQuery = fmtQuery  # NOQA (an exception's fields)
+        self.fmtParams = fmtParams  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = (
+        f"{self.fmtMessage} (in {self.fmtQuery!r}, with {list(self.fmtParams)!r})"
+    )
+
+
+def fatalError(msg: str) -> SqlError =
+    """
+    fatalError :: ByteString -> SqlError
+    """
+    SqlError("", PQ.FatalError(), msg)
+
+
+#: disconnectedError :: SqlError
+#: -- of a connection that was closed
+disconnectedError = fatalError$("connection disconnected")
+
+
+def _error_of(
+    diagnostics: Diagnostics,
+    status: PQ.ExecStatus = PQ.FatalError(),
+) -> SqlError =
+    SqlError(part(b"C"), status, part(b"M"), part(b"D"), part(b"H"), diagnostics) where:
+        part = code => diagnostics.get(code, b"").decode("utf-8", "replace")
+
+
+def throwResultError(result: PQ.Result) -> IO[T.Any] =
+    """
+    throwResultError :: ByteString -> Result -> ExecStatus -> IO a
+    """
+    throwIO(_error_of(result.diagnostics, result.status))
+
+
+# Connections:
+
+
+data ConnectInfo(
+    connectHost: str = "127.0.0.1",
+    connectPort: int = 5432,
+    connectUser: str = "postgres",
+    connectPassword: str = "",
+    connectDatabase: str = "",
+):
+    """
+    data ConnectInfo = ConnectInfo { connectHost, connectPort, connectUser, connectPassword, connectDatabase }
+    """
+    __record_syntax__ = True
+
+
+#: defaultConnectInfo :: ConnectInfo
+#: -- postgres, without a password, on this machine
+defaultConnectInfo: ConnectInfo = ConnectInfo()
+
+
+class Connection:
+    """
+    data Connection
+    -- a connection, which any number of threads can use, one after the other;
+    --  a transaction is the whole connection's, though, so threads that need
+    --  their own should have a connection each, from a Data.Pool
+    """
+    __slots__ = ("connectionHandle", "connectionObjects", "connectionTempNameCounter")
+
+    def __init__(self, handle: MVar[PQ.Connection], counter: IORef[int]) -> None:
+        self.connectionHandle = handle  # NOQA (a connection's fields)
+        #: the types that aren't in every database, by their Oids
+        self.connectionObjects: dict[Oid, T.Any] = {}  # NOQA (a connection's fields)
+        self.connectionTempNameCounter = counter  # NOQA (a connection's fields)
+
+    def __repr__(self) -> str = "<Connection>"
+
+
+def _setting(name: str, value: str) -> str:
+    escaped = value.replace("\\", "\\\\").replace("'", "\\'")
+    return f"{name}='{escaped}'"
+
+
+def postgreSQLConnectionString(info: ConnectInfo) -> str =
+    """
+    postgreSQLConnectionString :: ConnectInfo -> ByteString
+    """
+    " ".join(_setting(name, value) for name, value in [
+        ("host", info.connectHost),
+        ("port", str(info.connectPort) if info.connectPort > 0 else ""),
+        ("user", info.connectUser),
+        ("password", info.connectPassword),
+        ("dbname", info.connectDatabase),
+    ] if value)
+
+
+def _connected(connstr: str | bytes) -> PQ.Connection:
+    try:
+        return unIO(connectdb(connstr))
+    except (LibPQError, AuthenticationError, ConninfoError) as err:
+        error = _error_of(getattr(err, "diagnostics", frozendict()))
+        # (which says where it was connecting to)
+        error.sqlErrorMsg = str(err)  # NOQA (an exception's fields)
+        raise error from err
+
+
+def connectPostgreSQL(connstr: str | bytes) -> IO[Connection] =
+    """
+    connectPostgreSQL :: ByteString -> IO Connection
+    -- given as "host=localhost dbname=app user=me password=secret" or
+    --  "postgresql://me:secret@localhost/app"; what's left out comes from the
+    --  environment (PGHOST, PGUSER, PGPASSWORD, …), or is the usual: a socket
+    --  on this machine, and the user's own name
+    """
+    IO(() => _connected(connstr)) `bind` newMVar `bind` (
+        handle => newIORef(0) |> fmap$(Connection$(handle))
+    ) `bind` (conn => execute_(conn, _SETTINGS) |> fmap$(const(conn)))
+
+
+_SETTINGS = "SET datestyle TO ISO;SET client_encoding TO UTF8;SET standard_conforming_strings TO on"
+
+
+def connect(info: ConnectInfo) -> IO[Connection] =
+    """
+    connect :: ConnectInfo -> IO Connection
+    """
+    connectPostgreSQL(postgreSQLConnectionString(info))
+
+
+def withConnect[A](info: ConnectInfo, action: Connection -> IO[A]) -> IO[A] =
+    """
+    withConnect :: ConnectInfo -> (Connection -> IO c) -> IO c
+    """
+    bracket(connect(info), close, action)
+
+
+def close(conn: Connection) -> IO[Unit] =
+    """
+    close :: Connection -> IO ()
+    """
+    withMVar(conn.connectionHandle, finish)
+
+
+def withConnection[A](conn: Connection, action: PQ.Connection -> IO[A]) -> IO[A] =
+    """
+    withConnection :: Connection -> (PQ.Connection -> IO a) -> IO a
+    -- while no other thread uses it
+    """
+    withMVar(
+        conn.connectionHandle,
+        handle => action(handle) if isConnected(handle) else throwIO(
+            disconnectedError()
+        ),
+    )
+
+
+def newTempName(conn: Connection) -> IO[Query] =
+    """
+    newTempName :: Connection -> IO Query
+    -- a name that the connection hasn't used
+    """
+    atomicModifyIORef(conn.connectionTempNameCounter, n => (n + 1, n + 1)) |> fmap$(
+        n => f"temp{n}"
+    )
+
+
+# Running queries:
+
+
+def \exec(conn: Connection, sql: str | bytes) -> IO[PQ.Result] =
+    """
+    exec :: Connection -> ByteString -> IO Result
+    """
+    withConnection(conn, exec_$(?, sql))
+
+
+def execute_(conn: Connection, sql: Query | bytes) -> IO[int] =
+    """
+    execute_ :: Connection -> Query -> IO Int64
+    -- runs a statement without parameters or results, and says how many rows
+    --  it changed. It can also be several, with semicolons between them, which
+    --  are then done together or not at all
+    """
+    exec(conn, sql) `bind` finishExecute$(_shown_query(sql))
+
+
+def _shown_query(sql: str | bytes) -> str = (
+    sql if sql `isinstance` str else sql.decode("utf-8", "replace")
+)
+
+
+def finishExecute(sql: Query, result: PQ.Result) -> IO[int]:
+    """
+    finishExecute :: Connection -> Query -> Result -> IO Int64
+    """
+    match result.status:
+        case PQ.CommandOk():
+            return IO.__pure__(maybe(0, ident, PQ.cmdTuples(result)))
+        case PQ.TuplesOk():
+            return throwIO(
+                QueryError(
+                    f"execute resulted in {len(result.columns)}-column result", sql
+                )
+            )
+        case PQ.EmptyQuery():
+            return throwIO(QueryError("execute: Empty query", sql))
+        case PQ.CopyOut():
+            return throwIO(QueryError("execute: COPY TO is not supported", sql))
+        case PQ.CopyIn():
+            return throwIO(QueryError("execute: COPY FROM is not supported", sql))
+        case _:
+            return throwResultError(result)
+
+
+# Columns:
+
+
+data Field(result: PQ.Result, column: int, typeOid: Oid, connection: Connection):
+    """
+    data Field
+    -- a column of a result
+    """
+    def __repr__(self) -> str = f"<Field {self.column}, of type {self.typeOid.unwrap()}>"
+
+
+#: newtype Conversion a
+#: -- since a Field knows its connection here, the conversion of one is an Ok
+Conversion = Result
+
+
+type Row = (Field; Maybe[bytes])[]
+
+
+def liftConversion[A](io: IO[A]) -> Result[A] =
+    """
+    liftConversion :: IO a -> Conversion a
+    """
+    Ok(unIO(io))
+
+
+def conversionError(err: Exception) -> Result[T.Any] =
+    """
+    conversionError :: Exception err => err -> Conversion a
+    """
+    Errors([err])
+
+
+def liftRowParser[A](io: IO[A]) -> RowParser[A] =
+    """
+    liftRowParser :: IO a -> RowParser a
+    """
+    RowParser((_, i) => Ok((unIO(io), i)))
+
+
+# Parameters:
+
+
+union Action:
+    """
+    data Action = Plain Builder | Escape ByteString | EscapeByteA ByteString
+                | EscapeIdentifier ByteString | Many [Action]
+    -- how a parameter is put into a query: as it is (which has to be SQL
+    --  that's fine anywhere), or as text, a bytea, or a name, with its quotes
+    """
+    data Plain(sql: bytes)
+    data Escape(text: bytes)
+    data EscapeByteA(data_: bytes)
+    data EscapeIdentifier(name: bytes)
+    data Many(actions: Action[])
+
+
+case def _twiddled:
+    """An action as it's shown in an error."""
+    type(action: Action) -> bytes
+    case(Many(actions)) = b"".join(map(_twiddled, actions))
+    case(action) = tuple.__getitem__(action, 0)
+
+
+def fmtError(msg: str, sql: Query, params: Action[]) -> FormatError =
+    """
+    fmtError :: String -> Query -> [Action] -> a
+    -- (the exception, rather than raising it)
+    """
+    FormatError(msg, sql, [*map(_twiddled, params)])
+
+
+case def buildAction:
+    """
+    buildAction :: Connection -> Query -> [Action] -> Action -> IO Builder
+    -- (whose query and actions are for the error if there's text that the
+    --  database can't have, which is a ValueError here)
+    """
+    type(handle: PQ.Connection, action: Action) -> bytes
+    case(_, Plain(sql)) = sql
+    case(handle, Escape(text)) = b"'" + escapeStringConn(handle, text) + b"'"
+    case(handle, EscapeByteA(data_)) = b"'" + escapeByteaConn(handle, data_) + b"'"
+    case(handle, EscapeIdentifier(name)) = escapeIdentifier(handle, name)
+    case(handle, Many(actions)) = b"".join(map(buildAction$(handle), actions))
+
+
+def _pieces(sql: Query) -> T.List[str]:
+    """What's between the parameters of a query, in which ?? is a question mark."""
+    # (a query can't have a NUL in it)
+    marked = _re.sub(r"\?\??", found => "?" if found[0] == "??" else "\0", sql)
+    return marked.split("\0")
+
+
+def breakOnSingleQuestionMark(sql: Query) -> (Query; Query):
+    """
+    breakOnSingleQuestionMark :: ByteString -> (ByteString, ByteString)
+    -- a query up to its first parameter, with each ?? before that as one ?,
+    --  and the rest of it
+    """
+    before, mark, after = sql.partition("?")
+    if not after.startswith("?"):
+        return (before, mark + after)
+    more, rest = breakOnSingleQuestionMark(after[1:])
+    return (before + "?" + more, rest)
+
+
+def buildQuery(
+    conn: Connection,
+    sql: Query,
+    template: Query,
+    params: Action[],
+) -> IO[bytes]:
+    """
+    buildQuery :: Connection -> Query -> ByteString -> [Action] -> IO Builder
+    -- puts parameters into template, a part of sql
+    """
+    first, *others = _pieces(template)
+    if len(others) != len(params):
+        return throwIO(fmtError(
+            f"{len(others)} single '?' characters, but {len(params)} parameters",
+            sql,
+            params,
+        ))
+    return withConnection(
+        conn, handle => IO(() => _built(handle, sql, params, first, others))
+    )
+
+
+def _built(
+    handle: PQ.Connection,
+    sql: Query,
+    params: Action[],
+    first: str,
+    others: T.List[str],
+) -> bytes:
+    try:
+        return first.encode() + b"".join(
+            buildAction(handle, param) + piece.encode()
+            for param, piece in zip(params, others)
+        )
+    except ValueError as err:
+        raise fmtError(str(err), sql, params) from None
+
+
+__all__ = [
+    "RowParser",
+    "numFieldsRemaining",
+    "SomePostgreSqlException",
+    "SqlError",
+    "QueryError",
+    "FormatError",
+    "fatalError",
+    "disconnectedError",
+    "throwResultError",
+    "ConnectInfo",
+    "defaultConnectInfo",
+    "Connection",
+    "postgreSQLConnectionString",
+    "connectPostgreSQL",
+    "connect",
+    "withConnect",
+    "close",
+    "withConnection",
+    "newTempName",
+    "exec",
+    "execute_",
+    "finishExecute",
+    "Field",
+    "Conversion",
+    "Row",
+    "liftConversion",
+    "conversionError",
+    "liftRowParser",
+    "Action",
+    "Plain",
+    "Escape",
+    "EscapeByteA",
+    "EscapeIdentifier",
+    "Many",
+    "fmtError",
+    "buildAction",
+    "breakOnSingleQuestionMark",
+    "buildQuery",
+]

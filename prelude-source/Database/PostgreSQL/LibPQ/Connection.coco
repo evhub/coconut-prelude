@@ -1,0 +1,644 @@
+"""
+Database.PostgreSQL.LibPQ.Connection: a connection, in terms of version 3 of
+PostgreSQL's protocol, whose messages have a letter for their kind, and their
+length.
+
+Everything here is a plain function, for LibPQ's IO actions to call, which
+have to be masked: then an exception only arrives while a socket is waited
+for, when nothing is half done. A query that's interrupted is still
+answered, so whatever uses the connection next cancels it first, and leaves
+out its results.
+"""
+
+import io as _io
+import os as _os
+import socket as _socket
+import struct as _struct
+import typing as T
+from collections import deque as _deque
+from itertools import count as \count
+
+from prelude.base.masking import _interruptible_point
+from prelude.base.http1 import Connection as _Link, connect_tcp, _is_ready
+from prelude.Database.PostgreSQL.LibPQ.Auth import (
+    AuthenticationError,
+    Scram,
+    md5_password,
+)
+from prelude.Database.PostgreSQL.LibPQ.Conninfo import (
+    ConninfoError, Options, addresses, all_options, saved_password, tls_context,
+)
+from prelude.Database.PostgreSQL.LibPQ.Types import (
+    BadResponse,
+    ColumnInfo,
+    CommandOk,
+    CopyIn,
+    CopyOut,
+    Diagnostics,
+    EmptyQuery,
+    FatalError,
+    Notify,
+    Result,
+    Row, TuplesOk, shown_error,
+)
+
+
+_HEADER = _struct.Struct(">cI")
+_INT32 = _struct.Struct(">i")
+_COUNT = _struct.Struct(">h")
+_COLUMN = _struct.Struct(">IhIhih")
+
+#: 3.0 of the protocol, and the numbers that are in its place for something else
+_PROTOCOL = 3 << 16
+_CANCEL = 80877102
+_TLS = 80877103
+
+
+class LibPQError(OSError):
+    """
+    A connection that couldn't be made, or was lost; diagnostics says more, if
+    the server did.
+    """
+
+    def __init__(self, message: str, diagnostics: Diagnostics = frozendict()) -> None:
+        super().__init__(message)
+        self.diagnostics = diagnostics  # NOQA (an exception's fields)
+
+
+def packet(kind: bytes, body: bytes) -> bytes =
+    """A message: its kind, its length (which includes itself), and what it says."""
+    kind + _INT32.pack(len(body) + 4) + body
+
+
+def text(*parts: bytes) -> bytes =
+    """Strings, with the zero byte that's after each."""
+    b"".join(part + b"\0" for part in parts)
+
+
+def _startup(options: Options) -> bytes =
+    packet(b"", _INT32.pack(_PROTOCOL) + text(*flatten(
+        (name.encode(), value.encode()) for name, value in settings.items() if value
+    )) + b"\0") where:
+        settings = {
+            "user": options["user"],
+            "database": options["dbname"],
+            "client_encoding": options["client_encoding"],
+            "application_name": options.get("application_name", ""),
+            "options": options.get("options", ""),
+        }
+
+
+# Parts of messages:
+
+
+def _diagnostics(body: bytes) -> Diagnostics = frozendict({
+    part[:1]: part[1:] for part in body.split(b"\0") if part
+})
+
+
+def _column(body: bytes, state: (int; int)) -> (ColumnInfo; (int; int))?:
+    """The column at a position, and how many are left, and where."""
+    left, at = state
+    if not left:
+        return None
+    end = body.index(b"\0", at)
+    table, number, oid, size, mod, fmt = _COLUMN.unpack_from(body, end + 1)
+    return (
+        ColumnInfo(body[at:end], table, number, oid, size, mod, fmt == 1),
+        (left - 1, end + 1 + _COLUMN.size),
+    )
+
+
+def _columns(body: bytes) -> T.List[ColumnInfo] =
+    [*unfold(_column$(body), (_COUNT.unpack_from(body)[0], 2))]
+
+
+def _row(body: bytes) -> Row:
+    """A row's values, each of which has its length first, or -1 if it's NULL."""
+    read = _io.BytesIO(body).read
+    (number,) = _COUNT.unpack(read(2))
+    return [
+        None if size < 0 else read(size)
+        for (size,) in (_INT32.unpack(read(4)) for _ in range(number))
+    ]
+
+
+# Connections:
+
+
+class Connection:
+    """
+    data Connection
+    -- a connection to a server, for one thread at a time
+    """
+    __slots__ = (
+        "options",
+        "address",
+        "link",
+        "buffer",
+        "at",
+        "transaction",
+        "busy",
+        "copying",
+        "parameters",
+        "process", "secret", "notifications", "notices", "on_notice", "error",
+    )
+
+    def __init__(self, options: Options, address: (str; str), link: _Link) -> None:
+        self.options = options  # NOQA (a connection's state)
+        self.address = address  # NOQA (a connection's state)
+        self.link: _Link? = link  # NOQA (a connection's state)
+        #: what was received, of which everything before at has been read
+        self.buffer = bytearray()  # NOQA (a connection's state)
+        self.at = 0  # NOQA (a connection's state)
+        #: I for idle, T for in a transaction, and E for one that failed
+        self.transaction = b"I"  # NOQA (a connection's state)
+        #: whether the server hasn't finished answering
+        self.busy = False  # NOQA (a connection's state)
+        self.copying: str? = None  # NOQA (a connection's state)
+        self.parameters: dict[bytes, bytes] = {}  # NOQA (a connection's state)
+        self.process = 0  # NOQA (a connection's state)
+        self.secret = b""  # NOQA (a connection's state)
+        self.notifications: _deque[Notify] = _deque()  # NOQA (a connection's state)
+        self.notices: _deque[Diagnostics] = _deque(maxlen=100)  # NOQA (a connection's state)
+        self.on_notice: (Diagnostics -> T.Any)? = None  # NOQA (a connection's state)
+        self.error = b""  # NOQA (a connection's state)
+
+    def __repr__(self) -> str = f"<Connection to {self.address[0]}:{self.address[1]}>"
+
+    # Sending and receiving:
+
+    def _open(self) -> _Link:
+        if self.link is None:
+            raise LibPQError("the connection is closed")
+        return self.link
+
+    def _lost(self, why: object) -> LibPQError:
+        self.close()
+        return LibPQError(f"the connection to the server was lost: {why}")
+
+    def send(self, data: bytes) -> None:
+        link = self._open()
+        try:
+            link.send(data)
+        except OSError as err:
+            raise self._lost(err) from err
+        except BaseException:
+            # (something that's only half sent can't be finished)
+            self.close()
+            raise
+
+    def _fill(self) -> None:
+        try:
+            received = self._open().receive()
+        except OSError as err:
+            raise self._lost(err) from err
+        if not received:
+            raise self._lost(
+                self.error.decode("utf-8", "replace") or "the server closed it"
+            )
+        del self.buffer[: self.at]  # NOQA (a connection's state)
+        self.at = 0  # NOQA (a connection's state)
+        self.buffer += received  # NOQA (a connection's state)
+
+    def _peek(self) -> (bytes; int)?:
+        """The kind of the next message, and where it ends, if all of it is there."""
+        if len(self.buffer) - self.at < 5:
+            return None
+        kind, size = _HEADER.unpack_from(self.buffer, self.at)
+        end = self.at + size + 1
+        return (kind, end) if end <= len(self.buffer) else None
+
+    def _next(self) -> (bytes; bytes):
+        """The next message, of any kind."""
+        found = self._peek()
+        if found is None:
+            self._fill()
+            return self._next()
+        kind, end = found
+        body = bytes(self.buffer[self.at + 5 : end])
+        self.at = end  # NOQA (a connection's state)
+        return (kind, body)
+
+    def receive(self) -> (bytes; bytes):
+        """The next message that isn't about something else."""
+        kind, body = self._next()
+        if kind not in _ASIDES:
+            return (kind, body)
+        _ASIDES[kind](self, body)
+        return self.receive()
+
+    def _noted_parameter(self, body: bytes) -> None:
+        name, value, _ = body.split(b"\0")
+        self.parameters[name] = value  # NOQA (a connection's state)
+
+    def _noted_notice(self, body: bytes) -> None:
+        notice = _diagnostics(body)
+        self.notices.append(notice)
+        if self.on_notice is not None:
+            self.on_notice(notice)
+
+    def _noted_notification(self, body: bytes) -> None:
+        name, extra, _ = body[4:].split(b"\0")
+        self.notifications.append(Notify(name, _INT32.unpack_from(body)[0], extra))
+
+    def look(self) -> None:
+        """Read whatever's there already, for notifications, which can come at any time."""
+        while _is_ready(self._open().sock, False, 0) and not self.busy:
+            self._fill()
+            self._asides()
+
+    def _asides(self) -> None:
+        while self._peek() is not None:
+            self._aside(*self._next())
+
+    def _aside(self, kind: bytes, body: bytes) -> None:
+        if kind in _ASIDES:
+            _ASIDES[kind](self, body)
+        elif kind == b"E":
+            # (such as when the server is being shut down)
+            self.error = shown_error(_diagnostics(body)).encode()  # NOQA (a connection's state)
+
+    def wait(self) -> None:
+        """Wait until something arrives, or another thread has noted a notification that did."""
+        sock = self._open().sock
+        while not (
+            self.notifications
+            or self.link is None
+            or sock `hasattr` "pending" and sock.pending()
+            or _is_ready(sock, False, 0.05)
+        ):
+            _interruptible_point()
+
+    # Starting and ending:
+
+    def log_in(self) -> None:
+        self.send(_startup(self.options))
+        self._authenticate(None)
+        self._until_ready()
+
+    def _password(self) -> str:
+        password = self.options.get("password") ?? saved_password(
+            self.options, *self.address
+        )
+        if password is None:
+            raise AuthenticationError("the server asks for a password, and there's none")
+        return password
+
+    def _authenticate(self, scram: (Scram; bytes)?) -> None:
+        kind, body = self.receive()
+        if kind == b"E":
+            diagnostics = _diagnostics(body)
+            raise LibPQError(shown_error(diagnostics), diagnostics)
+        if kind != b"R":
+            raise AuthenticationError(
+                f"the server's answer isn't PostgreSQL's: {kind + body[:40]!r}"
+            )
+        (wanted,), said = _INT32.unpack_from(body), body[4:]
+        if wanted == 0:
+            return None
+        return self._authenticate(self._answered(wanted, said, scram))
+
+    def _answered(
+        self,
+        wanted: int,
+        said: bytes,
+        scram: (Scram; bytes)?,
+    ) -> (Scram; bytes)?:
+        """Answer what the server wants to know, resulting in the state of a longer conversation."""
+        match (wanted, scram):
+            case (3, _):
+                self.send(packet(b"p", text(self._password().encode())))
+            case (5, _):
+                user = self.options["user"].encode()
+                self.send(
+                    packet(
+                        b"p", text(md5_password(user, self._password().encode(), said))
+                    )
+                )
+            case (10, _):
+                if b"SCRAM-SHA-256" not in said.split(b"\0"):
+                    raise AuthenticationError(
+                        f"only knows ways to log in that aren't supported: {said!r}"
+                    )
+                started = Scram.new(self._password())
+                self.send(packet(
+                    b"p",
+                    text(b"SCRAM-SHA-256") + _INT32.pack(
+                        len(started.first)
+                    ) + started.first,
+                ))
+                return (started, b"")
+            case (11, (conversation, _)):
+                proof, expected = conversation.answer(said)
+                self.send(packet(b"p", proof))
+                return (conversation, expected)
+            case (12, (_, right)):
+                if said != right or not right:
+                    raise AuthenticationError("the server doesn't know the password")
+            case _:
+                raise AuthenticationError(
+                    f"the server wants a way to log in that isn't supported ({wanted})"
+                )
+        return None
+
+    def _until_ready(self) -> None:
+        kind, body = self.receive()
+        match kind:
+            case b"K":
+                self.process = _INT32.unpack_from(body)[0]  # NOQA (a connection's state)
+                self.secret = body[4:]  # NOQA (a connection's state)
+            case b"Z":
+                self._ready(body)
+                return None
+            case b"E":
+                diagnostics = _diagnostics(body)
+                raise LibPQError(shown_error(diagnostics), diagnostics)
+            case _:
+                pass
+        return self._until_ready()
+
+    def _ready(self, body: bytes) -> None:
+        self.transaction = body  # NOQA (a connection's state)
+        self.busy = False  # NOQA (a connection's state)
+        self.copying = None  # NOQA (a connection's state)
+
+    def close(self) -> None:
+        link = self.link
+        self.link = None  # NOQA (a connection's state)
+        if link is not None:
+            try:
+                link.set_timeout(1)
+                link.send(packet(b"X", b""))
+            except (OSError, ValueError):
+                pass
+            finally:
+                link.close()
+
+    # Queries:
+
+    def _results(self, last: Result?) -> Result:
+        """The last of the results up to when the server is ready again (or wants to copy something)."""
+        kind, body = self.receive()
+        match kind:
+            case b"Z":
+                self._ready(body)
+                return last ?? Result(BadResponse())
+            case b"T":
+                return self._results(Result(
+                    TuplesOk(),
+                    columns=_columns(body),
+                    rows=T.cast(
+                        T.List[Row],
+                        [*takewhile((. is not None), map(self._row, count()))],
+                    ),
+                    paramTypes=() if last is None else last.paramTypes,
+                ))
+            case b"C":
+                tag = body[:-1]
+                # (after rows, it's theirs)
+                return self._results(
+                    last._replace(commandTag=tag)
+                    if last is not None
+                    and last.commandTag == b""
+                    and last.status == TuplesOk()
+                    else Result(CommandOk(), tag)
+                )
+            case b"1":
+                return self._results(Result(CommandOk()))
+            case b"I":
+                return self._results(Result(EmptyQuery()))
+            case b"E":
+                diagnostics = _diagnostics(body)
+                self.error = shown_error(diagnostics).encode()  # NOQA (a connection's state)
+                # (after some errors, there's nothing more)
+                return Result(FatalError(), diagnostics=diagnostics) if self._is_over(diagnostics) else (
+                    self._results(Result(FatalError(), diagnostics=diagnostics))
+                )
+            case b"G":
+                self.copying = "in"  # NOQA (a connection's state)
+                return Result(CopyIn())
+            case b"H":
+                self.copying = "out"  # NOQA (a connection's state)
+                return Result(CopyOut())
+            case b"t":
+                (number,) = _COUNT.unpack_from(body)
+                types = _struct.unpack_from(f">{number}I", body, 2)
+                return self._results(Result(CommandOk(), paramTypes=types))
+            case _:
+                return self._results(last)
+
+    def _is_over(self, diagnostics: Diagnostics) -> bool:
+        if diagnostics.get(b"V", diagnostics.get(b"S")) not in (b"FATAL", b"PANIC"):
+            return False
+        self.close()
+        return True
+
+    def _row(self, _: int) -> Row?:
+        """The next row, if that's what's next."""
+        kind, body = self.receive()
+        if kind == b"D":
+            return _row(body)
+        self.at -= len(body) + 5  # NOQA (a connection's state)
+        return None
+
+    def ask(self, messages: bytes) -> Result:
+        """Send something that's answered with results."""
+        self.settle()
+        self.busy = True  # NOQA (a connection's state)
+        self.error = b""  # NOQA (a connection's state)
+        self.send(messages)
+        return self._results(None)
+
+    def results(self) -> Result = self._results(None)
+
+    def settle(self) -> None:
+        """Finish whatever was interrupted."""
+        if not self.busy or self.link is None:
+            return None
+        if self.copying == "in":
+            self.send(packet(b"f", text(b"the copy was interrupted")))
+        else:
+            self.cancel()
+        self._drain()
+
+    def _drain(self) -> None:
+        kind, body = self.receive()
+        if kind == b"Z":
+            return self._ready(body)
+        return self._drain()
+
+    def cancel(self) -> None:
+        """Ask the server to stop what it's doing for this connection, which takes another one."""
+        link = _connected(
+            self.address, self.options, self._open().sock `hasattr` "pending"
+        )
+        try:
+            link.set_timeout(10)
+            link.send(
+                packet(
+                    b"", _INT32.pack(_CANCEL) + _INT32.pack(self.process) + self.secret
+                )
+            )
+            # (the server closes it once it's passed that on)
+            link.receive()
+        except (OSError, ValueError):
+            pass
+        finally:
+            link.close()
+
+    # Copying:
+
+    def copy_row(self) -> bytes?:
+        """The next piece of what's copied out, or None at its end; what comes after that is a result."""
+        kind, body = self.receive()
+        match kind:
+            case b"d":
+                return body
+            case b"c":
+                return None
+            case b"E":
+                self.at -= len(body) + 5  # NOQA (a connection's state)
+                return None
+            case _:
+                return self.copy_row()
+
+    def copy_data(self, data: bytes) -> None:
+        self._open()
+        if self.copying != "in":
+            raise LibPQError("no COPY in progress")
+        self.send(packet(b"d", data))
+
+    def copy_end(self, problem: bytes?) -> Result:
+        if self.copying != "in":
+            raise LibPQError("no COPY in progress")
+        self.send(packet(b"c", b"") if problem is None else packet(b"f", text(problem)))
+        return self._results(None)
+
+
+#: messages that can come in the middle of any others
+_ASIDES: dict[bytes, (Connection, bytes) -> None] = {
+    b"S": Connection._noted_parameter,
+    b"N": Connection._noted_notice,
+    b"A": Connection._noted_notification,
+}
+
+
+# Connecting:
+
+
+def _seconds(options: Options) -> float?:
+    seconds = float(options.get("connect_timeout", "0"))
+    return None if seconds <= 0 else max(seconds, 2)
+
+
+def _unix_socket(path: str, seconds: float?) -> _socket.socket:
+    sock = _socket.socket(_socket.AF_UNIX, _socket.SOCK_STREAM)
+    try:
+        sock.settimeout(seconds)
+        sock.connect(path)
+    except BaseException:
+        sock.close()
+        raise
+    return sock
+
+
+def _connected(address: (str; str), options: Options, with_tls: bool) -> _Link:
+    """A connection that nothing has been said on yet, except to start TLS."""
+    host, port = address
+    seconds = _seconds(options)
+    is_local = host.startswith("/")
+    sock = (
+        _unix_socket(_os.path.join(host, f".s.PGSQL.{port}"), seconds) if is_local
+        else connect_tcp(host, int(port), seconds)
+    )
+    try:
+        sock.setsockopt(_socket.SOL_SOCKET, _socket.SO_KEEPALIVE, 1)
+        return _Link(sock if is_local or not with_tls else _secured(sock, host, options))
+    except BaseException:
+        sock.close()
+        raise
+
+
+def _secured(sock: _socket.socket, host: str, options: Options) -> _socket.socket:
+    sock.sendall(packet(b"", _INT32.pack(_TLS)))
+    if sock.recv(1) != b"S":
+        raise _NoTLS("the server doesn't support TLS, but it was required")
+    return tls_context(options).wrap_socket(
+        sock, server_hostname=options["host"] if options.get("hostaddr") else host
+    )
+
+
+class _NoTLS(OSError):
+    """The server doesn't have TLS, which only matters if it's required."""
+
+
+def _attempt(options: Options, address: (str; str), with_tls: bool) -> Connection:
+    link = _connected(address, options, with_tls)
+    conn = Connection(options, address, link)
+    try:
+        link.set_timeout(_seconds(options))
+        conn.log_in()
+        link.set_timeout(None)
+        return conn
+    except BaseException:
+        link.close()
+        raise
+
+
+def _ways(options: Options, address: (str; str)) -> T.List[bool] =
+    """Whether to use TLS, in the order to try them in."""
+    [False] if address[0].startswith("/") else {
+        "disable": [False], "allow": [False, True], "prefer": [True, False]
+    }.get(options["sslmode"], [True])
+
+
+def connect(conninfo: str) -> Connection:
+    """The first connection that works, of the hosts and ways to connect that there are."""
+    options = all_options(conninfo)
+    return _first([
+        (options, address, with_tls)
+        for address in addresses(options) for with_tls in _ways(options, address)
+    ], ())
+
+
+def reconnect(conn: Connection) -> None:
+    """Close a connection, and connect again with the same settings, in place."""
+    conn.close()
+    options = conn.options
+    fresh = _first([
+        (options, address, with_tls)
+        for address in addresses(options) for with_tls in _ways(options, address)
+    ], ())
+    on_notice = conn.on_notice
+    consume(map(name => setattr(conn, name, getattr(fresh, name)), Connection.__slots__))
+    conn.on_notice = on_notice  # NOQA (a connection's state)
+
+
+def _first(attempts: T.List[T.Any], problems: T.Tuple[str, ...]) -> Connection:
+    (options, address, with_tls), *others = attempts
+    host, port = address
+    try:
+        return _attempt(options, address, with_tls)
+    except (OSError, AuthenticationError) as err:
+        problem = f"connection to server at {host!r}, port {port}, failed: {err}"
+        # (neither the same thing again nor something that wasn't required is worth saying)
+        is_new = problem not in problems and not (err `isinstance` _NoTLS and others)
+        all_problems = (*problems, problem) if is_new else problems
+        if not others:
+            raise LibPQError(
+                "\n".join(all_problems), getattr(err, "diagnostics", frozendict())
+            ) from err
+    return _first(others, all_problems)
+
+
+__all__ = [
+    "LibPQError",
+    "packet",
+    "text",
+    "Connection",
+    "connect",
+    "reconnect",
+    "ConninfoError",
+    "AuthenticationError",
+]

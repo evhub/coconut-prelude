@@ -1,0 +1,609 @@
+"""
+Database.PostgreSQL.Simple.FromField: values of a type from the columns of a
+row. Types are given as they are to Data.Aeson's decode: int, Maybe[str],
+UTCTime, a newtype, or an alias of one.
+
+Which of the database's types can be which type here is strict: a number has
+to be of a type whose every value fits, so an int8 isn't a float, for
+example, and int is an int2, int4, or int8 but not a numeric, which is a
+Scientific, Decimal, or Fraction (or cast it, in the query).
+
+A type of your own is converted by its static __fromPGField__(field, value),
+which gives Ok(x), or an Errors from returnError:
+
+    data Color(name: str):
+        @staticmethod
+        def __fromPGField__(f: Field, value: Maybe[bytes]) -> Conversion[Color] =
+            fromField(str)(f, value) `bind` (name => (
+                Ok(Color(name)) if name in COLORS else returnError(ConversionFailed, f, "not a color", Color)
+            ))
+"""
+
+import typing as T
+from collections import abc as _abc
+from decimal import Decimal as _Decimal
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import \fmap
+from prelude.base.instances import defines, method
+from prelude.base.newtype import Wrapper
+from prelude.base.ok import Errors, Ok
+from prelude.base.rows import _is_enumeration, _is_subclass, _name_of, _variants
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    either,
+    maybe,
+    nothing,
+)
+from prelude.Data.Aeson import Value, eitherDecode
+from prelude.Data.CaseInsensitive import CI, mk
+from prelude.Data.Int import Int16, Int32
+from prelude.Data.Scientific import Scientific, scientific
+from prelude.Data.Time import Day, LocalTime, TimeOfDay, UTCTime, ZonedTime
+from prelude.Data.Time.LocalTime import CalendarDiffTime
+from prelude.Data.UUID import UUID, fromString
+from prelude.base.io import unIO
+from prelude.Database.PostgreSQL.LibPQ import (
+    fformat,
+    fname,
+    ftable,
+    ftablecol,
+    unescapeBytea,
+)
+from prelude.Database.PostgreSQL.LibPQ.Types import Binary as _BinaryFormat, Format, Oid
+from prelude.Database.PostgreSQL.Simple.Arrays import (
+    Array as _Array, ArrayFormat, Plain as _Plain, arrayFormat, fmt,
+)
+from prelude.Database.PostgreSQL.Simple.Internal import (
+    Conversion, Field, SomePostgreSqlException,
+)
+from prelude.Database.PostgreSQL.Simple.Time import (
+    Finite,
+    Unbounded,
+    parseCalendarDiffTime,
+    parseDate,
+    parseDay,
+    parseLocalTime,
+    parseLocalTimestamp,
+    parseTimeOfDay,
+    parseUTCTime,
+    parseUTCTimestamp,
+    parseZonedTime,
+    parseZonedTimestamp,
+)
+from prelude.Database.PostgreSQL.Simple.TypeInfo import Array, TypeInfo, getTypeInfo
+import prelude.Database.PostgreSQL.Simple.TypeInfo.Static as TI
+from prelude.Database.PostgreSQL.Simple.Types import Binary, Null, PGArray
+from prelude.util import field_types, type_parts
+
+
+type FieldParser[A] = (Field, Maybe[bytes]) -> Conversion[A]
+
+
+# Exceptions:
+
+
+class ResultError(SomePostgreSqlException):
+    """
+    data ResultError = Incompatible {..} | UnexpectedNull {..} | ConversionFailed {..}
+    -- why a value isn't of the type that it should be; errSQLTableOid and
+    --  errSQLField are the table and the name of its column
+    """
+
+    def __init__(
+        self,
+        errSQLType: str = "",
+        errSQLTableOid: Maybe[Oid] = nothing,
+        errSQLField: str = "",
+        errHaskellType: str = "",
+        errMessage: str = "",
+    ) -> None:
+        super().__init__(
+            errSQLType, errSQLTableOid, errSQLField, errHaskellType, errMessage
+        )
+        self.errSQLType = errSQLType  # NOQA (an exception's fields)
+        self.errSQLTableOid = errSQLTableOid  # NOQA (an exception's fields)
+        self.errSQLField = errSQLField  # NOQA (an exception's fields)
+        self.errHaskellType = errHaskellType  # NOQA (an exception's fields)
+        self.errMessage = errMessage  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = (
+        f"{self.errSQLType} as {self.errHaskellType}: {self.errMessage}"
+        + (f" (in column {self.errSQLField!r})" if self.errSQLField else "")
+    )
+
+
+class Incompatible(ResultError):
+    """The types of the column and the value aren't compatible."""
+
+
+class UnexpectedNull(ResultError):
+    """NULL, for a type that has no such value."""
+
+
+class ConversionFailed(ResultError):
+    """The value isn't one that can be converted."""
+
+
+# Fields:
+
+
+def typeOid(field: Field) -> Oid =
+    """
+    typeOid :: Field -> Oid
+    """
+    field.typeOid
+
+
+def typeInfo(field: Field) -> TypeInfo =
+    """
+    typeInfo :: Field -> Conversion TypeInfo
+    -- (which can ask the database, the first time that a connection has a
+    --  type that isn't in every database)
+    """
+    typeInfoByOid(field, field.typeOid)
+
+
+def typeInfoByOid(field: Field, oid: Oid) -> TypeInfo =
+    """
+    typeInfoByOid :: Oid -> Conversion TypeInfo
+    -- of any type in a field's database
+    """
+    unIO(getTypeInfo(field.connection, oid))
+
+
+def typename(field: Field) -> str =
+    """
+    typename :: Field -> Conversion ByteString
+    -- such as "int4"
+    """
+    typeInfo(field).typname
+
+
+def name(field: Field) -> Maybe[str] =
+    """
+    name :: Field -> Maybe ByteString
+    -- the column's name
+    """
+    fname(field.result, field.column) |> fmap$(.decode())
+
+
+def tableOid(field: Field) -> Maybe[Oid] =
+    """
+    tableOid :: Field -> Maybe Oid
+    -- the table that a column is from, if it's a table's
+    """
+    nothing if oid == Oid(0) else Just(oid) where:
+        oid = ftable(field.result, field.column)
+
+
+def tableColumn(field: Field) -> int =
+    """
+    tableColumn :: Field -> Int
+    -- which of its table's columns it is, from 1
+    """
+    ftablecol(field.result, field.column)
+
+
+def format_(field: Field) -> Format =
+    """
+    format :: Field -> Format
+    """
+    fformat(field.result, field.column)
+
+
+def returnError(
+    make: (str, Maybe[Oid], str, str, str) -> Exception,
+    field: Field,
+    msg: str,
+    tp: T.Any = T.Any,
+) -> Conversion[T.Any] =
+    """
+    returnError :: (Typeable a, Exception err) =>
+                   (String -> Maybe Oid -> String -> String -> String -> err) -> Field -> String -> Conversion a
+    -- e.g. returnError(ConversionFailed, field, "not a color", Color)
+    """
+    Errors(
+        [
+            make(
+                typename(field),
+                tableOid(field),
+                maybe("", ident, name(field)),
+                _name_of(tp),
+                msg,
+            )
+        ]
+    )
+
+
+# Parsers:
+
+
+def fromField(tp: T.Any) -> FieldParser[T.Any] =
+    """
+    fromField :: FromField a => FieldParser a
+    -- overridden by a static __fromPGField__(field, value, *args) method,
+    --  where args are the type's arguments
+    """
+    _field_parser(origin, args) where:
+        origin, args = type_parts(tp)
+
+
+type Compat = T.AbstractSet[Oid]
+
+_NAMES: Compat = frozenset(
+    [TI.nameOid, TI.textOid, TI.charOid, TI.bpcharOid, TI.varcharOid]
+)
+_INT2: Compat = frozenset([TI.int2Oid])
+_INT4: Compat = _INT2 | {TI.int4Oid}
+_INT8: Compat = _INT4 | {TI.int8Oid}
+_FLOATS: Compat = _INT4 | {TI.float4Oid, TI.float8Oid}
+_NUMBERS: Compat = _FLOATS | {TI.int8Oid, TI.numericOid}
+_JSON: Compat = frozenset([TI.jsonOid, TI.jsonbOid])
+
+
+def _reading[A](
+    tp: T.Any,
+    oids: Compat,
+    read: bytes -> Either[str, A],
+) -> FieldParser[A]:
+    """A parser of columns with some types, which can't be NULL."""
+
+    case def parse:
+        type(f: Field, value: Maybe[bytes]) -> Conversion[A]
+        case(f, _ if f.typeOid not in oids) = returnError(
+            Incompatible, f, "types incompatible", tp
+        )
+        case(f, Nothing()) = returnError(UnexpectedNull, f, "", tp)
+        case(f, Just(text)) = either(
+            msg => returnError(ConversionFailed, f, msg, tp), Ok, read(text)
+        )
+
+    return parse
+
+
+def _trying[A](func: str -> A) -> (bytes -> Either[str, A]):
+    """How to read a value, with a function that raises a ValueError if it can't."""
+
+    def read(text: bytes) -> Either[str, A]:
+        try:
+            return Right(func(text.decode("utf-8")))
+        except (ValueError, ArithmeticError) as err:
+            return Left(str(err))
+
+    return read
+
+
+def _bool(text: bytes) -> Either[str, bool] =
+    Right(text == b"t") if text in (b"t", b"f") else Left("")
+
+
+def _scientific(shown: str) -> Scientific =
+    # (NaN and the infinities aren't any)
+    scientific(int("".join(map(str, digits))) * (-1 if sign else 1), exponent) if exponent `isinstance` int else (
+        _not_finite(shown)
+    ) where:
+        sign, digits, exponent = _Decimal(shown).as_tuple()
+
+
+def _not_finite(shown: str) -> T.Any:
+    raise ValueError(f"not a finite number: {shown}")
+
+
+_TEXTS: dict[T.Any, (Compat; (bytes -> Either[str, T.Any]))] = {
+    bool: (frozenset([TI.boolOid]), _bool),
+    Int16: (_INT2, _trying(Int16 <.. int)),
+    Int32: (_INT4, _trying(Int32 <.. int)),
+    Oid: (frozenset([TI.oidOid]), _trying(Oid <.. int)),
+    _Fraction: (_NUMBERS, _trying(_Fraction)),
+    _Decimal: (_NUMBERS, _trying(_Decimal)),
+    Scientific: (_NUMBERS, _trying(_scientific)),
+    UTCTime: (frozenset([TI.timestamptzOid]), parseUTCTime),
+    ZonedTime: (frozenset([TI.timestamptzOid]), parseZonedTime),
+    LocalTime: (frozenset([TI.timestampOid]), parseLocalTime),
+    Day: (frozenset([TI.dateOid]), parseDay),
+    TimeOfDay: (frozenset([TI.timeOid]), parseTimeOfDay),
+    CalendarDiffTime: (frozenset([TI.intervalOid]), parseCalendarDiffTime),
+    UUID: (
+        frozenset([TI.uuidOid]),
+        text => maybe(Left("Invalid UUID"), Right, fromString(text.decode())),
+    ),
+}
+
+_UNBOUNDED: dict[T.Any, (Compat; (bytes -> Either[str, T.Any]))] = {
+    UTCTime: (frozenset([TI.timestamptzOid]), parseUTCTimestamp),
+    ZonedTime: (frozenset([TI.timestamptzOid]), parseZonedTimestamp),
+    LocalTime: (frozenset([TI.timestampOid]), parseLocalTimestamp),
+    Day: (frozenset([TI.dateOid]), parseDate),
+}
+
+
+case def _bytes:
+    """The bytes of a bytea, or of text."""
+    type(f: Field, value: Maybe[bytes]) -> Conversion[bytes]
+    case(f, value if f.typeOid == TI.byteaOid) = _bytea(f, value)
+    case(f, value) = _raw(f, value)
+
+
+_raw = _reading(bytes, _NAMES | {TI.unknownOid}, Right)
+
+
+case def _bytea:
+    type(f: Field, value: Maybe[bytes]) -> Conversion[bytes]
+    case(f, value if format_(f) == _BinaryFormat()) = _reading(
+        bytes, frozenset([TI.byteaOid]), Right
+    )(f, value)
+    case(f, value) = _reading(
+        bytes,
+        frozenset([TI.byteaOid]),
+        text => maybe(Left("unescapeBytea failed"), Right, unescapeBytea(text)),
+    )(f, value)
+
+
+def optionalField[A](parser: FieldParser[A]) -> FieldParser[Maybe[A]] =
+    """
+    optionalField :: FieldParser a -> FieldParser (Maybe a)
+    -- Nothing for a NULL
+    """
+    _nullable(parser, nothing, Just)
+
+
+def _nullable(
+    parser: FieldParser[T.Any],
+    null: T.Any,
+    just: T.Any -> T.Any = ident,
+) -> FieldParser[T.Any] =
+    (f, value) => Ok(null) if value `isinstance` Nothing else parser(f, value) |> fmap$(
+        just
+    )
+
+
+def _null(f: Field, value: Maybe[bytes]) -> Conversion[Null] =
+    (
+        Ok(Null())
+        if value `isinstance` Nothing
+        else returnError(ConversionFailed, f, "data is not null", Null)
+    )
+
+
+def _void(f: Field, _: Maybe[bytes]) -> Conversion[T.Any] =
+    Ok(()) if f.typeOid == TI.voidOid else returnError(Incompatible, f, "", "()")
+
+
+case def _field_parser:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> FieldParser[T.Any]
+    case(
+        origin,
+        args if origin `defines` "__fromPGField__"
+    ) = (f, value) => method(origin, "__fromPGField__")(f, value, *args)
+    case(origin, _ if origin in (T.Any, object)) = _anything
+    case(==Unbounded, (tp,) if tp in _UNBOUNDED) =
+        oids, read = _UNBOUNDED[tp]
+        _reading(type Unbounded[tp], oids, read)
+    case(origin, _ if origin in _TEXTS) =
+        oids, read = _TEXTS[origin]
+        _reading(origin, oids, read)
+    case(==Null, _) = _null
+    case(origin, _ if origin `_is_subclass` int) = _reading(
+        origin, _INT8, _trying(origin <.. int)
+    )
+    case(origin, _ if origin `_is_subclass` float) = _reading(
+        origin, _FLOATS, _trying(origin)
+    )
+    case(origin, _ if origin `_is_subclass` str) = _reading(
+        origin, _NAMES, _trying(origin)
+    )
+    case(==bytes, _) = _bytes
+    case(==Binary, _) = (f, value) => (
+        _bytea(f, value) |> fmap$(Binary)
+    )
+    case(==CI, args) = _case_insensitive
+    case(origin, _ if origin `_is_subclass` Value) = _reading(
+        Value, _JSON, eitherDecode$(Value)
+    )
+    case(origin, args if origin is Maybe or origin is Just) = (
+        optionalField(fromField(args[0] if args else T.Any))
+    )
+    case(==Either, (left, right)) = _first_that_fits([
+        _mapped(Right, fromField(right)), _mapped(Left, fromField(left))
+    ])
+    case(==T.Union, args if type(None) in args) = (
+        _nullable(
+            _first_that_fits([fromField(tp) for tp in args if tp is not type(None)]),
+            None,
+        )
+    )
+    case(==T.Union, args) = _first_that_fits([*map(fromField, args)])
+    case(==PGArray, args) = pgArrayFieldParser(fromField(args[0] if args else T.Any))
+    case(==tuple, (() | ((),))) = _void
+    case(==tuple, (tp, ==...)) = _mapped(
+        tuple <.. .fromPGArray, pgArrayFieldParser(fromField(tp))
+    )
+    case(origin, args if origin in (list, _abc.Sequence, _abc.Iterable)) =
+        _mapped(.fromPGArray, pgArrayFieldParser(fromField(args[0] if args else T.Any)))
+    case(origin, args if origin `_is_subclass` Wrapper) =
+        _mapped(origin, fromField(*field_types(origin, args).values()))
+    case(origin, _ if _is_enumeration(origin)) = _enumeration(origin)
+    case(origin, _):
+        raise TypeError(f"no FromField instance for {_name_of(origin)}")
+
+
+def _mapped(func: T.Any -> T.Any, parser: FieldParser[T.Any]) -> FieldParser[T.Any] =
+    (f, value) => parser(f, value) |> fmap$(func)
+
+
+def _first_that_fits(parsers: T.List[FieldParser[T.Any]]) -> FieldParser[T.Any] =
+    (f, value) => reduce(
+        (found, parser) => found if found `isinstance` Ok else found.__alt__(
+            parser(f, value)
+        ),
+        parsers,
+        Errors([]),
+    )
+
+
+case def _case_insensitive:
+    type(f: Field, value: Maybe[bytes]) -> Conversion[CI[str]]
+    case(f, _ if typename(f) != "citext") = returnError(Incompatible, f, "", CI)
+    case(f, Nothing()) = returnError(UnexpectedNull, f, "", CI)
+    case(_, Just(text)) = Ok(mk(text.decode()))
+
+
+def _enumeration(origin: T.Any) -> FieldParser[T.Any]:
+    """A constructor without fields, by its name, from text or an enum."""
+    constructors = {tp.__name__.encode(): tp for tp in _variants(origin)}
+
+    case def parse:
+        type(f: Field, value: Maybe[bytes]) -> Conversion[T.Any]
+        case(f, _ if f.typeOid not in _NAMES and typeInfo(f).typcategory != "E") =
+            returnError(Incompatible, f, "types incompatible", origin)
+        case(f, Nothing()) = returnError(UnexpectedNull, f, "", origin)
+        case(_, Just(text) if text in constructors) = Ok(constructors[text]())
+        case(f, Just(text)) =
+            returnError(
+                ConversionFailed, f, f"not a {_name_of(origin)}: {text.decode()}", origin
+            )
+
+    return parse
+
+
+# Arrays:
+
+
+def pgArrayFieldParser[A](parser: FieldParser[A]) -> FieldParser[PGArray[A]]:
+    """
+    pgArrayFieldParser :: Typeable a => FieldParser a -> FieldParser (PGArray a)
+    -- of an array whose elements are converted with parser
+    """
+
+    case def parse:
+        type(f: Field, value: Maybe[bytes]) -> Conversion[PGArray[A]]
+        case(f, value):
+            match (typeInfo(f), value):
+                case (Array(_, _, _, _, _), Nothing()):
+                    return returnError(UnexpectedNull, f, "", PGArray)
+                case (Array(_, _, _, _, element), Just(text)):
+                    return either(
+                        msg => returnError(ConversionFailed, f, msg, PGArray),
+                        (def (_Array(items)) => _converted(parser, f, element, items)),
+                        arrayFormat(element.typdelim, text),
+                    )
+                case _:
+                    return returnError(Incompatible, f, "not an array", PGArray)
+
+    return parse
+
+
+def _converted(
+    parser: FieldParser[T.Any],
+    f: Field,
+    element: TypeInfo,
+    items: ArrayFormat[],
+) -> Conversion[T.Any]:
+    """An array's elements, up to the first that isn't one."""
+    of_element = f._replace(typeOid=element.typoid)
+    results: T.List[T.Any] = [
+        # (an array in an array has the same type as it)
+        parser(
+            f if item `isinstance` _Array else of_element,
+            nothing if item == _Plain(b"NULL") else Just(fmt(element.typdelim, item)),
+        )
+        for item in items
+    ]
+    failed = [result for result in results if result `isinstance` Errors]
+    return failed[0] if failed else Ok(PGArray([result.x for result in results]))
+
+
+# JSON:
+
+
+def fromFieldJSONByteString(f: Field, value: Maybe[bytes]) -> Conversion[bytes] =
+    """
+    fromFieldJSONByteString :: Field -> Maybe ByteString -> Conversion ByteString
+    -- the text of a json or a jsonb
+    """
+    _reading(Value, _JSON, Right)(f, value)
+
+
+def fromJSONField(tp: T.Any) -> FieldParser[T.Any] =
+    """
+    fromJSONField :: (FromJSON a, Typeable a) => FieldParser a
+    -- from JSON, as Data.Aeson does it
+    """
+    _reading(
+        tp,
+        _JSON,
+        text => either(
+            msg => Left(f"JSON decoding error: {msg}"), Right, eitherDecode(tp, text)
+        ),
+    )
+
+
+# Anything:
+
+
+#: the type that each of the database's is, for T.Any
+_USUAL: dict[Oid, T.Any] = {
+    TI.boolOid: bool,
+    TI.int2Oid: int,
+    TI.int4Oid: int,
+    TI.int8Oid: int,
+    TI.oidOid: Oid,
+    TI.float4Oid: float,
+    TI.float8Oid: float,
+    TI.numericOid: Scientific,
+    TI.byteaOid: bytes,
+    TI.timestamptzOid: Unbounded[UTCTime],
+    TI.timestampOid: Unbounded[LocalTime],
+    TI.dateOid: Unbounded[Day],
+    TI.timeOid: TimeOfDay,
+    TI.intervalOid: CalendarDiffTime,
+    TI.uuidOid: UUID,
+    TI.jsonOid: Value,
+    TI.jsonbOid: Value,
+    TI.voidOid: T.Tuple[()],
+}
+
+
+case def _anything:
+    """What a column usually is, or its text, or None."""
+    type(f: Field, value: Maybe[bytes]) -> Conversion[T.Any]
+    case(_, Nothing()) = Ok(None)
+    case(f, value if f.typeOid in _USUAL) = (
+        fromField(_USUAL[f.typeOid])(f, value) |> fmap$(_finite)
+    )
+    case(f, value if typeInfo(f) `isinstance` Array) = fromField(T.List[T.Any])(f, value)
+    case(_, Just(text)) = Ok(text.decode("utf-8", "replace"))
+
+
+def _finite(x: T.Any) -> T.Any = x.time if x `isinstance` Finite else x
+
+
+__all__ = [
+    "Conversion",
+    "Field",
+    "FieldParser",
+    "ResultError",
+    "Incompatible",
+    "UnexpectedNull",
+    "ConversionFailed",
+    "typeOid",
+    "typeInfo",
+    "typeInfoByOid",
+    "typename",
+    "name",
+    "tableOid",
+    "tableColumn",
+    "format_",
+    "returnError",
+    "fromField",
+    "optionalField",
+    "pgArrayFieldParser",
+    "fromFieldJSONByteString",
+    "fromJSONField",
+]

@@ -1,0 +1,86 @@
+"""
+Database.PostgreSQL.Simple.Vector: queries whose rows are a Data.Vector.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO
+from prelude.base.rows import RowParser
+from prelude.Data.Vector import Vector, fromList
+from prelude.Database.PostgreSQL.Simple.Internal import Connection
+from prelude.Database.PostgreSQL.Simple.Types import Query
+import prelude.Database.PostgreSQL.Simple as _Simple
+from prelude.typevars import TypeForm
+
+
+def query[A](
+    tp: TypeForm[A],
+    conn: Connection,
+    sql: Query,
+    params: T.Any,
+) -> IO[Vector[A]] =
+    """
+    query :: (ToRow q, FromRow r) => Connection -> Query -> q -> IO (Vector r)
+    """
+    _Simple.query(tp, conn, sql, params) |> fmap$(fromList)
+
+
+def query_[A](tp: TypeForm[A], conn: Connection, sql: Query) -> IO[Vector[A]] =
+    """
+    query_ :: FromRow r => Connection -> Query -> IO (Vector r)
+    """
+    _Simple.query_(tp, conn, sql) |> fmap$(fromList)
+
+
+def queryWith[A](
+    parser: RowParser[A],
+    conn: Connection,
+    sql: Query,
+    params: T.Any,
+) -> IO[Vector[A]] =
+    """
+    queryWith :: ToRow q => RowParser r -> Connection -> Query -> q -> IO (Vector r)
+    """
+    _Simple.queryWith(parser, conn, sql, params) |> fmap$(fromList)
+
+
+def queryWith_[A](parser: RowParser[A], conn: Connection, sql: Query) -> IO[Vector[A]] =
+    """
+    queryWith_ :: RowParser r -> Connection -> Query -> IO (Vector r)
+    """
+    _Simple.queryWith_(parser, conn, sql) |> fmap$(fromList)
+
+
+def returning[A](
+    tp: TypeForm[A],
+    conn: Connection,
+    sql: Query,
+    rows: T.Any$[],
+) -> IO[Vector[A]] =
+    """
+    returning :: (ToRow q, FromRow r) => Connection -> Query -> [q] -> IO (Vector r)
+    """
+    _Simple.returning(tp, conn, sql, rows) |> fmap$(fromList)
+
+
+def returningWith[A](
+    parser: RowParser[A],
+    conn: Connection,
+    sql: Query,
+    rows: T.Any$[],
+) -> IO[Vector[A]] =
+    """
+    returningWith :: ToRow q => RowParser r -> Connection -> Query -> [q] -> IO (Vector r)
+    """
+    _Simple.returningWith(parser, conn, sql, rows) |> fmap$(fromList)
+
+
+__all__ = [
+    "query",
+    "query_",
+    "queryWith",
+    "queryWith_",
+    "returning",
+    "returningWith",
+]

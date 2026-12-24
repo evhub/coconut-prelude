@@ -1,0 +1,154 @@
+"""
+Database.Redis.ProtocolPipelining: a connection, over which many requests can
+be sent before the replies to them are read.
+"""
+
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import Maybe, Unit
+from prelude.Database.Redis.ConnectionContext import (
+    ConnectAddr,
+    ConnectionContext,
+    ConnectionLost,
+    connect as _connect,
+)
+from prelude.Database.Redis.Hooks import Hooks, defaultHooks
+from prelude.Database.Redis.Protocol import (
+    BadReply, Reply, renderRequest, reply as _reply,
+)
+
+#: how many requests are sent before reading the replies to them
+_AT_ONCE = 1000
+
+
+class Connection:
+    """
+    data Connection
+    -- a connection to a server. One thread at a time can send, and one receive
+    """
+    __slots__ = ("ctx", "hooks", "owed", "broken")
+
+    def __init__(self, ctx: ConnectionContext, hooks: Hooks = defaultHooks) -> None:
+        self.ctx = ctx  # NOQA (a connection's state)
+        self.hooks = hooks  # NOQA (a connection's state)
+        self.owed = 0  # NOQA (how many replies nobody read, because something interrupted it)
+        self.broken = False  # NOQA (whether it was interrupted in the middle of something)
+
+    def _send(self, data: bytes) -> Unit:
+        try:
+            self.ctx.send(data)
+        except OSError:
+            raise ConnectionLost() from None
+        except BaseException:
+            self.broken = True  # NOQA (a connection's state)
+            raise
+        return ()
+
+    def _receive(self) -> Reply:
+        reader = self.ctx.reader
+        before = reader.raw.tell()
+        between_replies = before == reader.tell()
+        try:
+            return _reply(reader)
+        except (OSError, EOFError, BadReply):
+            self.broken = True  # NOQA (a connection's state)
+            raise ConnectionLost() from None
+        except BaseException:
+            # (if nothing of the reply was read yet, it can still be read later)
+            self.broken = not (between_replies and reader.raw.tell() == before)  # NOQA (a connection's state)
+            raise
+
+    def write(self, data: bytes) -> T.Any:
+        """Send bytes."""
+        if self.broken:
+            raise ConnectionLost()
+        return self._send(data) if self.hooks.sendHook is ident else unIO(
+            self.hooks.sendHook(chunk => IO(() => self._send(chunk)))(data)
+        )
+
+    def read(self) -> Reply:
+        """The next reply."""
+        if self.broken:
+            raise ConnectionLost()
+        return self._receive() if self.hooks.receiveHook is ident else unIO(
+            self.hooks.receiveHook(IO(self._receive))
+        )
+
+    def _owe(self, more: int) -> None:
+        self.owed += more  # NOQA (a connection's state)
+
+    def _next(self, _: T.Any) -> Reply:
+        received = self.read()
+        self._owe(-1)
+        return received
+
+    def _exchange(self, requests: bytes[][]) -> T.List[Reply]:
+        self._owe(len(requests))
+        self.write(b"".join(map(renderRequest, requests)))
+        return [*map(self._next, requests)]
+
+    def exchange(self, requests: bytes[][]) -> T.List[Reply]:
+        """The replies to some requests, which are sent together."""
+        if self.owed:
+            consume(map(self._next, range(self.owed)))
+        return [*flatten(
+            self._exchange(requests[start : start + _AT_ONCE])
+            for start in range(0, len(requests), _AT_ONCE)
+        )]
+
+
+def connect(
+    addr: ConnectAddr,
+    timeout: Maybe[int],
+    tls: Maybe[T.Any],
+) -> IO[Connection] =
+    """
+    connect :: ConnectAddr -> Maybe Int -> Maybe ClientParams -> IO Connection
+    """
+    connectWithHooks(addr, timeout, tls, defaultHooks)
+
+
+def connectWithHooks(
+    addr: ConnectAddr,
+    timeout: Maybe[int],
+    tls: Maybe[T.Any],
+    hooks: Hooks,
+) -> IO[Connection] =
+    """
+    connectWithHooks :: ConnectAddr -> Maybe Int -> Maybe ClientParams -> Hooks -> IO Connection
+    """
+    IO(() => Connection(_connect(addr, timeout, tls), hooks))
+
+
+def disconnect(conn: Connection) -> IO[Unit] =
+    """
+    disconnect :: Connection -> IO ()
+    """
+    IO(() => conn.ctx.close() ?? ())
+
+
+def send(conn: Connection, data: bytes) -> IO[T.Any] =
+    """
+    send :: Connection -> ByteString -> IO ()
+    """
+    IO(() => conn.write(data))
+
+
+def recv(conn: Connection) -> IO[Reply] =
+    """
+    recv :: Connection -> IO Reply
+    """
+    IO(conn.read)
+
+
+def request(conn: Connection, req: bytes[]) -> IO[Reply] =
+    """
+    request :: Connection -> ByteString -> IO Reply
+    """
+    IO(() => conn.exchange([req])[0])
+
+
+__all__ = [
+    "Connection", "connect", "connectWithHooks", "disconnect", "send", "recv", "request"
+]

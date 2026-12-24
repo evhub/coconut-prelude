@@ -1,0 +1,153 @@
+"""
+Database.PostgreSQL.Simple.Copy: getting many rows into or out of the
+database, much faster than with queries, as text whose format the COPY
+command says.
+
+    @do
+    async def load(conn: Connection, lines: str[]) -> IO[int]:
+        await copy_(conn, "COPY users FROM STDIN (FORMAT csv)")
+        await mapM_(putCopyData$(conn), lines)
+        return putCopyEnd(conn)
+
+Nothing else can be done with the connection between a copy and its end. (If
+something is, the copy fails.)
+"""
+
+from prelude.base.classes import bind, \fmap, pure
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.types import Just, Unit, maybe
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad import void
+import prelude.Database.PostgreSQL.LibPQ as PQ
+from prelude.Database.PostgreSQL.Simple import formatQuery
+from prelude.Database.PostgreSQL.Simple.Internal import (
+    Connection, QueryError, \exec as _exec, fatalError, throwResultError, withConnection,
+)
+from prelude.Database.PostgreSQL.Simple.Types import Query
+import typing as T
+
+
+def copy(conn: Connection, sql: Query, params: T.Any) -> IO[Unit] =
+    """
+    copy :: ToRow params => Connection -> Query -> params -> IO ()
+    -- starts a COPY … FROM STDIN or a COPY … TO STDOUT
+    """
+    formatQuery(conn, sql, params) `bind` _exec$(conn) `bind` _started$("copy", sql)
+
+
+def copy_(conn: Connection, sql: Query) -> IO[Unit] =
+    """
+    copy_ :: Connection -> Query -> IO ()
+    -- of a query without parameters
+    """
+    _exec(conn, sql) `bind` _started$("copy_", sql)
+
+
+def _started(name: str, sql: Query, result: PQ.Result) -> IO[Unit] = (
+    throwResultError(result) if result.failed
+    else pure(()) if result.status `isinstance` (PQ.CopyIn, PQ.CopyOut)
+    else throwIO(
+        QueryError(
+            f"{name}: not a COPY from or to this program ({type(result.status).__name__})",
+            sql,
+        )
+    )
+)
+
+
+# Out of the database:
+
+
+union CopyOutResult:
+    """
+    data CopyOutResult = CopyOutRow ByteString | CopyOutDone Int64
+    -- a row, or how many there were
+    """
+    data CopyOutRow(row: bytes)
+    data CopyOutDone(count: int)
+
+
+def getCopyData(conn: Connection) -> IO[CopyOutResult] =
+    """
+    getCopyData :: Connection -> IO CopyOutResult
+    -- the next row of a COPY … TO STDOUT; the last thing has to be a
+    --  CopyOutDone before the connection can be used for something else
+    """
+    withConnection(conn, _next_row)
+
+
+def _next_row(handle: PQ.Connection) -> IO[CopyOutResult] =
+    PQ.getCopyData(handle) `bind` (got => (
+        pure(CopyOutRow(got.row)) if got `isinstance` PQ.CopyOutRow
+        else PQ.getResult(handle) `bind` _row_count |> fmap$(CopyOutDone)
+    ))
+
+
+def _row_count(result: PQ.Result) -> IO[int] =
+    throwResultError(result) if result.failed else maybe(
+        throwIO(fatalError("no copy in progress")), pure, PQ.cmdTuples(result)
+    )
+
+
+@do
+async def foldCopyData[A, B](
+    conn: Connection,
+    func: (A, bytes) -> IO[A],
+    done: (A, int) -> IO[B],
+    acc: A,
+) -> IO[B]:
+    """
+    foldCopyData :: Connection -> (a -> ByteString -> IO a) -> (a -> Int64 -> IO b) -> a -> IO b
+    -- goes through all of the rows
+    """
+    got = await getCopyData(conn)
+    match got:
+        case CopyOutRow(row):
+            return foldCopyData(conn, func, done, await func(acc, row))
+        case CopyOutDone(rows):
+            return done(acc, rows)
+
+
+# Into the database:
+
+
+def putCopyData(conn: Connection, data_: str | bytes) -> IO[Unit] =
+    """
+    putCopyData :: Connection -> ByteString -> IO ()
+    -- some of the text that a COPY … FROM STDIN reads, which doesn't have to be
+    --  a row; what's wrong with it is only known at the end
+    """
+    withConnection(
+        conn, PQ.putCopyData$(?, data_.encode() if data_ `isinstance` str else data_)
+    )
+
+
+def putCopyEnd(conn: Connection) -> IO[int] =
+    """
+    putCopyEnd :: Connection -> IO Int64
+    -- the end of it, which gives the number of rows
+    """
+    withConnection(conn, PQ.putCopyEnd) `bind` _row_count
+
+
+def putCopyError(conn: Connection, reason: str) -> IO[Unit] =
+    """
+    putCopyError :: Connection -> ByteString -> IO ()
+    -- ends it without copying anything
+    """
+    withConnection(conn, PQ.putCopyEnd$(?, Just(reason.encode()))) |> void
+
+
+__all__ = [
+    "copy",
+    "copy_",
+    "CopyOutResult",
+    "CopyOutRow",
+    "CopyOutDone",
+    "foldCopyData",
+    "getCopyData",
+    "putCopyData",
+    "putCopyEnd",
+    "putCopyError",
+]

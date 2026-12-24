@@ -1,0 +1,317 @@
+"""
+Rows of a database, as values of a type: what Database.SQLite.Simple and
+Database.PostgreSQL.Simple share, which is which columns make up a type.
+What a column is, and how one is converted, is up to each of them, in a
+Dialect.
+"""
+
+import typing as T
+from collections import abc as _abc
+
+from prelude.base.classes import Monadic, asTypeOf, noInstance, \fmap
+from prelude.base.instances import defines, method
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.base.ok import Errors, ManyErrors, Ok, Result
+from prelude.util import _union_variants, field_types, type_parts
+
+
+# Types:
+
+
+def _is_subclass(origin: T.Any, cls: T.Any) -> bool = (
+    origin `isinstance` type and origin `issubclass` cls
+)
+
+
+def _name_of(tp: T.Any) -> str = getattr(tp, "__name__", None) or repr(tp).replace(
+    "typing.", ""
+)
+
+
+def _variants(origin: T.Any) -> T.List[T.Any] =
+    list(_union_variants(origin)) or ([origin] if origin `hasattr` "_fields" else [])
+
+
+def _is_enumeration(origin: T.Any) -> bool =
+    (
+        origin `isinstance` type
+        and bool(_variants(origin))
+        and all(tp._fields == () for tp in _variants(origin))
+    )
+
+
+# Parsers:
+
+
+class ColumnOutOfBounds(Exception):
+    """
+    newtype ColumnOutOfBounds = ColumnOutOfBounds { errorColumnIndex :: Int }
+    """
+    @property
+    def errorColumnIndex(self) -> int = self.args[0]
+
+
+data RowParser[A](run: (T.Any, int) -> Result[T.Any]) from Monadic[A]:
+    """
+    newtype RowParser a
+    -- a Monad and an Alternative that takes columns from the left of a row;
+    --  run gives the result with the index of the next column
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> RowParser[B] = RowParser((_, i) => Ok((x, i)))
+
+    @staticmethod
+    def __fail__(msg: str) -> RowParser[T.Any] = RowParser((_, _i) => Result.__fail__(msg))  # type: ignore
+
+    @staticmethod
+    def __empty__() -> RowParser[T.Any] = RowParser((_, _i) => Errors([]))
+
+    def __fmap__[B](self, func: A -> B) -> RowParser[B] =
+        RowParser((row, i) => self.run(row, i).__fmap__(def ((x, j)) => (func(x), j)))
+
+    def __bind__[B](self, func: A -> RowParser[B]) -> RowParser[B] = RowParser(
+        (row, i) => self.run(row, i).__bind__(def ((x, j)) => (func(x) `asTypeOf` self).run(row, j))
+    )
+
+    def __alt__[B](self, other: RowParser[B]) -> RowParser[A | B] =
+        RowParser((row, i) => self.run(row, i).__alt__(other.run(row, i)))
+
+    def __repr__(self) -> str = "<RowParser>"
+
+
+#: numFieldsRemaining :: RowParser Int
+numFieldsRemaining: RowParser[int] = RowParser((row, i) => Ok((len(row) - i, i)))
+
+
+# What differs between databases:
+
+
+class Dialect:
+    """
+    How a database's columns are values. A row is anything with a length, and
+    slices that are lists of columns.
+    """
+    #: methods with which a type says how it's a column or a row itself
+    from_field = "__fromField__"
+    from_row = "__fromRow__"
+    to_field = "__toField__"
+    to_row = "__toRow__"
+
+    #: whether a list within a row is one column, rather than all that are left
+    has_arrays = False
+
+    #: tuples that are one column
+    scalars: T.Tuple[T.Any, ...] = ()
+
+    def column(self, origin: T.Any, args: T.Tuple[T.Any, ...]) -> RowParser[T.Any]:
+        """A parser of the next column, as a type."""
+        raise NotImplementedError()
+
+    def is_null(self, column: T.Any) -> bool:
+        raise NotImplementedError()
+
+    def to_column(self, x: T.Any) -> T.Any:
+        """What a value is as a parameter."""
+        raise NotImplementedError()
+
+    def unknown_error(self) -> Exception:
+        """The exception for a parser that failed without saying why."""
+        raise NotImplementedError()
+
+    def mismatch(self, row: T.Any, slots: int) -> Exception:
+        """The exception for a row that doesn't have as many columns as its type."""
+        raise NotImplementedError()
+
+
+# Rows as values:
+
+
+def row_parser(db: Dialect, tp: T.Any, is_nested: bool = False) -> RowParser[T.Any] =
+    """
+    A parser of a type from its columns; within another type, a list is only
+    one column if the database has those.
+    """
+    _row_parser(db, origin, args, is_nested) where:
+        origin, args = type_parts(tp)
+
+
+_LISTS = (list, _abc.Sequence, _abc.Iterable)
+
+
+case def _row_parser:
+    type(
+        db: Dialect,
+        origin: T.Any,
+        args: T.Tuple[T.Any, ...],
+        is_nested: bool,
+    ) -> RowParser[T.Any]
+    case(
+        db,
+        origin,
+        args,
+        _ if origin `defines` db.from_row
+    ) = method(origin, db.from_row)(*args)
+    case(
+        db,
+        origin,
+        args,
+        True if db.has_arrays and _is_list(origin, args)
+    ) = db.column(origin, args)
+    case(db, origin, _, _ if origin in (T.Any, object)) = _rest(db, T.Any, tuple)
+    case(db, ==tuple, (() | (_, ==...)) as args, _) = _rest(
+        db, args[0] if args else T.Any, tuple
+    )
+    case(db, origin, args, _ if origin in _LISTS) = _rest(
+        db, args[0] if args else T.Any, list
+    )
+    case(db, origin, args, _ if _is_row(db, origin)) = _sequence(
+        [row_parser(db, tp, True) for tp in _parts(origin, args)],
+        tuple if origin is tuple else (xs => origin(*xs)),
+    )
+    case(
+        db,
+        origin,
+        (tp,),
+        _ if origin is Maybe and _is_row(db, type_parts(tp)[0])
+    ) = _unless_null(db, _width(db, tp), row_parser(db, tp, True))
+    case(db, origin, args, _) = db.column(origin, args)
+
+
+def _is_list(origin: T.Any, args: T.Tuple[T.Any, ...]) -> bool =
+    origin in _LISTS or origin is tuple and args[1:] == (...,)
+
+
+def _is_row(db: Dialect, origin: T.Any) -> bool =
+    """Whether a type has several columns, going by its fields."""
+    origin is tuple or (
+        origin `hasattr` "_fields"
+        and not origin `defines` db.from_field
+        and not origin `_is_subclass` (Just, Wrapper, *db.scalars)
+        and not _is_enumeration(origin)
+    )
+
+
+def _parts(origin: T.Any, args: T.Tuple[T.Any, ...]) -> T.List[T.Any] =
+    list(args) if origin is tuple else list(field_types(origin, args).values())
+
+
+def _width(db: Dialect, tp: T.Any) -> int:
+    """How many columns a type has."""
+    origin, args = type_parts(tp)
+    if db.has_arrays and _is_list(origin, args):
+        return 1
+    if (
+        origin `defines` db.from_row
+        or origin in (list, T.Any)
+        or (origin is tuple and (not args or args[-1] is ...))
+    ):
+        raise TypeError(
+            f"no FromRow instance for Maybe[{_name_of(origin)}], whose columns can't be counted"
+        )
+    if origin is Maybe and args:
+        return _width(db, args[0])
+    return sum(map(_width$(db), _parts(origin, args))) if _is_row(db, origin) else 1
+
+
+def _sequence(
+    parsers: T.List[RowParser[T.Any]],
+    make: T.Any -> T.Any,
+) -> RowParser[T.Any] =
+    """Each of parsers in turn."""
+    RowParser((row, i) => _in_turn(parsers, row, i, ()) |> fmap$(def ((xs, j)) => (make(xs), j)))
+
+
+def _in_turn(
+    parsers: T.List[RowParser[T.Any]],
+    row: T.Any,
+    i: int,
+    done: T.Tuple[T.Any, ...],
+) -> Result[T.Any]:
+    if len(done) == len(parsers):
+        return Ok((done, i))
+    match parsers[len(done)].run(row, i):
+        case Ok((x, j)):
+            return _in_turn(parsers, row, j, (*done, x))
+        case errors:
+            return errors
+
+
+def _rest(db: Dialect, tp: T.Any, make: T.Any -> T.Any) -> RowParser[T.Any]:
+    """The columns that are left, all as a tp."""
+    one = db.column(*type_parts(tp))
+    return RowParser((row, i) => _sequence([one] * (len(row) - i), make).run(row, i))
+
+
+def _unless_null(db: Dialect, width: int, parser: RowParser[T.Any]) -> RowParser[T.Any] =
+    RowParser((row, i) => (
+        Ok((nothing, i + width)) if all(map(db.is_null, row[i : i + width])) and i + width <= len(row)
+        else parser.run(row, i) |> fmap$(def ((x, j)) => (Just(x), j))
+    ))
+
+
+def convert_row(db: Dialect, parser: RowParser[T.Any], row: T.Any) -> T.Any:
+    """What parser makes of a whole row, or an exception."""
+    match parser.run(row, 0):
+        case Ok((x, used)):
+            if used != len(row):
+                raise db.mismatch(row, used)
+            return x
+        case Errors([]):
+            raise db.unknown_error()
+        case Errors([ColumnOutOfBounds() as exc]):
+            raise db.mismatch(row, exc.errorColumnIndex)
+        case Errors([exc]):
+            raise exc
+        case Errors(errors):
+            raise ManyErrors(errors)
+
+
+# Values as rows:
+
+
+case def to_row:
+    """The parameters that a value is."""
+    type(db: Dialect, x: T.Any) -> T.List[T.Any]
+    case(db, x if x `defines` db.to_row) = list(method(x, db.to_row)())
+    case(db, x if _is_row_value(db, x)) = [
+        column for field in tuple.__iter__(x) for column in _columns(db, field)
+    ]
+    case(db, x `isinstance` list) = (
+        x
+        |> map$(db.to_column)
+        |> list
+    )
+    case(_, x) = noInstance("ToRow", x)
+
+
+def _columns(db: Dialect, x: T.Any) -> T.List[T.Any] = (
+    to_row(db, x) if x `defines` db.to_row or _is_field_row(db, x) else [db.to_column(x)]
+)
+
+
+def _is_field_row(db: Dialect, x: T.Any) -> bool = (
+    _is_row_value(db, x)
+    and not x `isinstance` Wrapper
+    and getattr(x, "_fields", None) != ()
+)
+
+
+def _is_row_value(db: Dialect, x: T.Any) -> bool =
+    """Whether x is a tuple or data type that isn't itself one column."""
+    (
+        x `isinstance` tuple
+        and not x `isinstance` (Just, Nothing, *db.scalars)
+        and not x `defines` db.to_field
+    )
+
+
+__all__ = [
+    "ColumnOutOfBounds",
+    "RowParser",
+    "numFieldsRemaining",
+    "Dialect",
+    "row_parser",
+    "convert_row",
+    "to_row",
+]

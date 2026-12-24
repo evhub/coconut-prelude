@@ -23,6 +23,7 @@ from prelude.base.instances import defines, method
 from prelude.base.newtype import Wrapper
 from prelude.Text.Read import readEither
 from prelude.base.show import show
+from prelude.base.rows import _is_enumeration, _is_subclass, _variants
 from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, either, nothing
 from prelude.Control.Monad import mapM
 from prelude.Data.Aeson import Array, Object, Value, eitherDecode, encode, toJSON
@@ -38,7 +39,7 @@ from prelude.Database.SQLite.Simple.Time import parseDay, parseUTCTime
 from prelude.Numeric.Natural import Natural
 from prelude.typevars import TypeForm
 from prelude.base.deriving import deriving, Read
-from prelude.util import _union_variants, field_types, type_parts
+from prelude.util import field_types, type_parts
 
 
 union PersistValue:
@@ -230,12 +231,11 @@ def persistParser(tp: T.Any) -> _Parser =
         origin, args = type_parts(tp)
 
 
-def _is_subclass(origin: T.Any, cls: T.Any) -> bool = (
-    origin `isinstance` type and origin `issubclass` cls
-)
-
-
-def _expecting(tp: T.Any, expected: str, parsers: (T.Any; T.Any -> Either[str, T.Any])[]) -> _Parser =
+def _expecting(
+    tp: T.Any,
+    expected: str,
+    parsers: (T.Any; T.Any -> Either[str, T.Any])[],
+) -> _Parser =
     """A parser of the kinds of values that are given, each with what to do with it."""
     value => next(
         (
@@ -386,18 +386,6 @@ case def _parser:
         _of_json(tp, value => _record_of(origin, parsers, value))
     case(origin, _, _):
         raise TypeError(f"no PersistField instance for {_type_name(origin)}")
-
-
-def _variants(origin: T.Any) -> T.List[T.Any] =
-    list(_union_variants(origin)) or ([origin] if origin `hasattr` "_fields" else [])
-
-
-def _is_enumeration(origin: T.Any) -> bool =
-    (
-        origin `isinstance` type
-        and bool(_variants(origin))
-        and all(tp._fields == () for tp in _variants(origin))
-    )
 
 
 case def _collection_type:

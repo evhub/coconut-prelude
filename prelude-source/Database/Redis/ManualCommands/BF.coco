@@ -1,0 +1,237 @@
+"""
+Database.Redis.ManualCommands.BF: Bloom filters on the server.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Maybe, nothing
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import Reply
+from prelude.Database.Redis.Types import ByteString, flag, option, record, Status
+
+
+data BFInfo(
+    bfInfoCapacity: int,
+    bfInfoSize: int,
+    bfInfoFilters: int,
+    bfInfoItems: int,
+    bfInfoExpansion: int,
+):
+    """
+    data BFInfo = BFInfo {..}
+    """
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, BFInfo] = record(
+        BFInfo,
+        [
+            "Capacity",
+            "Size",
+            "Number of filters",
+            "Number of items inserted",
+            "Expansion rate",
+        ],
+        r,
+    )
+
+
+data BFReserveOpts(
+    bfReserveExpansion: Maybe[int] = nothing,
+    bfReserveNonScaling: bool = False,
+):
+    """
+    data BFReserveOpts = BFReserveOpts {..}
+    """
+
+
+#: defaultBFReserveOpts :: BFReserveOpts
+defaultBFReserveOpts: BFReserveOpts = BFReserveOpts()
+
+
+data BFInsertOpts(
+    bfInsertCapacity: Maybe[int] = nothing,
+    bfInsertError: Maybe[float] = nothing,
+    bfInsertExpansion: Maybe[int] = nothing,
+    bfInsertNoCreate: bool = False,
+    bfInsertNonScaling: bool = False,
+):
+    """
+    data BFInsertOpts = BFInsertOpts {..}
+    """
+
+
+#: defaultBFInsertOpts :: BFInsertOpts
+defaultBFInsertOpts: BFInsertOpts = BFInsertOpts()
+
+
+def _bfReserveOptsToArgs(opts: BFReserveOpts) -> T.List[T.Any] =
+    [
+        *option(opts.bfReserveExpansion, "EXPANSION"),
+        *flag(opts.bfReserveNonScaling, "NONSCALING"),
+    ]
+
+
+def _bfInsertOptsToArgs(opts: BFInsertOpts) -> T.List[T.Any] =
+    [
+        *option(opts.bfInsertCapacity, "CAPACITY"),
+        *option(opts.bfInsertError, "ERROR"),
+        *option(opts.bfInsertExpansion, "EXPANSION"),
+        *flag(opts.bfInsertNoCreate, "NOCREATE"),
+        *flag(opts.bfInsertNonScaling, "NONSCALING"),
+    ]
+
+
+def bfadd(key: ByteString, item: ByteString) -> Returning[bool] =
+    """
+    bfadd :: RedisCtx m f => ByteString -> ByteString -> m (f Bool)
+    -- adds an item to a Bloom filter
+    """
+    sendRequest(bool, ["BF.ADD", key, item])
+
+
+def bfcard(key: ByteString) -> Returning[int] =
+    """
+    bfcard :: RedisCtx m f => ByteString -> m (f Integer)
+    -- returns the cardinality of a Bloom filter
+    """
+    sendRequest(int, ["BF.CARD", key])
+
+
+def bfexists(key: ByteString, item: ByteString) -> Returning[bool] =
+    """
+    bfexists :: RedisCtx m f => ByteString -> ByteString -> m (f Bool)
+    -- determines whether an item was added to a Bloom filter
+    """
+    sendRequest(bool, ["BF.EXISTS", key, item])
+
+
+def bfinfo(key: ByteString) -> Returning[BFInfo] =
+    """
+    bfinfo :: RedisCtx m f => ByteString -> m (f BFInfo)
+    -- returns information about a Bloom filter
+    """
+    sendRequest(BFInfo, ["BF.INFO", key])
+
+
+def bfinfoCapacity(key: ByteString) -> Returning[int[]] =
+    """
+    bfinfoCapacity :: RedisCtx m f => ByteString -> m (f [Integer])
+    -- returns the configured capacity of a Bloom filter
+    """
+    sendRequest(type int[], ["BF.INFO", key, "CAPACITY"])
+
+
+def bfinfoSize(key: ByteString) -> Returning[int[]] =
+    """
+    bfinfoSize :: RedisCtx m f => ByteString -> m (f [Integer])
+    -- returns the size in bytes of a Bloom filter
+    """
+    sendRequest(type int[], ["BF.INFO", key, "SIZE"])
+
+
+def bfinfoFilters(key: ByteString) -> Returning[int[]] =
+    """
+    bfinfoFilters :: RedisCtx m f => ByteString -> m (f [Integer])
+    -- returns the number of sub-filters in a Bloom filter
+    """
+    sendRequest(type int[], ["BF.INFO", key, "FILTERS"])
+
+
+def bfinfoItems(key: ByteString) -> Returning[int[]] =
+    """
+    bfinfoItems :: RedisCtx m f => ByteString -> m (f [Integer])
+    -- returns the number of unique inserted items detected by a Bloom filter
+    """
+    sendRequest(type int[], ["BF.INFO", key, "ITEMS"])
+
+
+def bfinfoExpansion(key: ByteString) -> Returning[Maybe[int][]] =
+    """
+    bfinfoExpansion :: RedisCtx m f => ByteString -> m (f [Maybe Integer])
+    -- returns the expansion rate of a Bloom filter
+    """
+    sendRequest(type Maybe[int][], ["BF.INFO", key, "EXPANSION"])
+
+
+def bfinsertOpts(
+    key: ByteString,
+    items: ByteString[],
+    opts: BFInsertOpts,
+) -> Returning[bool[]] =
+    """
+    bfinsertOpts :: RedisCtx m f => ByteString -> NonEmpty ByteString -> BFInsertOpts -> m (f [Bool])
+    -- adds one or more items to a Bloom filter, creating it when needed
+    """
+    sendRequest(
+        type bool[], ["BF.INSERT", key, *_bfInsertOptsToArgs(opts), "ITEMS", *items]
+    )
+
+
+def bfinsert(key: ByteString, items: ByteString[]) -> Returning[bool[]] =
+    """
+    bfinsert :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [Bool])
+    -- adds one or more items to a Bloom filter, creating it when needed
+    """
+    bfinsertOpts(key, items, defaultBFInsertOpts)
+
+
+def bfmadd(key: ByteString, items: ByteString[]) -> Returning[bool[]] =
+    """
+    bfmadd :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [Bool])
+    -- adds one or more items to a Bloom filter
+    """
+    sendRequest(type bool[], ["BF.MADD", key, *items])
+
+
+def bfmexists(key: ByteString, items: ByteString[]) -> Returning[bool[]] =
+    """
+    bfmexists :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [Bool])
+    -- checks whether one or more items were added to a Bloom filter
+    """
+    sendRequest(type bool[], ["BF.MEXISTS", key, *items])
+
+
+def bfreserveOpts(
+    key: ByteString,
+    errorRate: float,
+    capacity: int,
+    opts: BFReserveOpts,
+) -> Returning[Status] =
+    """
+    bfreserveOpts :: RedisCtx m f => ByteString -> Double -> Integer -> BFReserveOpts -> m (f Status)
+    -- creates an empty Bloom filter
+    """
+    sendRequest(
+        Status, ["BF.RESERVE", key, errorRate, capacity, *_bfReserveOptsToArgs(opts)]
+    )
+
+
+def bfreserve(key: ByteString, errorRate: float, capacity: int) -> Returning[Status] =
+    """
+    bfreserve :: RedisCtx m f => ByteString -> Double -> Integer -> m (f Status)
+    -- creates an empty Bloom filter
+    """
+    bfreserveOpts(key, errorRate, capacity, defaultBFReserveOpts)
+
+
+__all__ = [
+    "BFInfo",
+    "BFReserveOpts",
+    "defaultBFReserveOpts",
+    "BFInsertOpts",
+    "defaultBFInsertOpts",
+    "bfadd",
+    "bfcard",
+    "bfexists",
+    "bfinfo",
+    "bfinfoCapacity",
+    "bfinfoSize",
+    "bfinfoFilters",
+    "bfinfoItems",
+    "bfinfoExpansion",
+    "bfinsertOpts",
+    "bfinsert",
+    "bfmadd",
+    "bfmexists",
+    "bfreserveOpts",
+    "bfreserve",
+]

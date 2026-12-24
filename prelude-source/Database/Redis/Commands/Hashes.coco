@@ -1,0 +1,628 @@
+"""
+Database.Redis.Commands.Hashes: hashes, which have fields and their values.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Either, Maybe, nothing
+from prelude.Database.Redis.Commands.Keys import (
+    _addScanOpts, Cursor, defaultScanOpts, ExpireOpts, ScanOpts,
+)
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import Reply
+from prelude.Database.Redis.Types import (
+    ByteString, decode, enumerated, flag, option, Status,
+)
+
+
+def hdel(key: ByteString, fields: ByteString[]) -> Returning[int] =
+    """
+    hdel :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
+    -- delete one or more hash fields
+    """
+    sendRequest(int, ["HDEL", key, *fields])
+
+
+union HashFieldExpirationStatus:
+    """
+    data HashFieldExpirationStatus = HashFieldExpirationNoSuchField |
+        HashFieldExpirationConditionNotMet | HashFieldExpirationSet |
+        HashFieldExpirationDeleted
+    """
+    data HashFieldExpirationNoSuchField()
+    data HashFieldExpirationConditionNotMet()
+    data HashFieldExpirationSet()
+    data HashFieldExpirationDeleted()
+
+    with:
+        @staticmethod
+        def __decode__(r: Reply) -> Either[Reply, HashFieldExpirationStatus] =
+            enumerated(_EXPIRATION, r)
+
+
+_EXPIRATION: dict[int | bytes, HashFieldExpirationStatus] = {
+    -2: HashFieldExpirationNoSuchField(),
+    0: HashFieldExpirationConditionNotMet(),
+    1: HashFieldExpirationSet(),
+    2: HashFieldExpirationDeleted(),
+}
+
+
+union HashFieldExpirationInfo:
+    """
+    data HashFieldExpirationInfo = HashFieldExpirationInfoNoSuchField |
+        HashFieldExpirationInfoNoExpiration | HashFieldExpirationInfo Integer
+    -- (Haskell's HashFieldExpirationInfo constructor is HashFieldExpirationInfoAt here)
+    """
+    data HashFieldExpirationInfoNoSuchField()
+    data HashFieldExpirationInfoNoExpiration()
+    data HashFieldExpirationInfoAt(x: int)
+
+    with:
+        @staticmethod
+        def __decode__(r: Reply) -> Either[Reply, HashFieldExpirationInfo] =
+            decode(int, r) |> fmap$(_expiration_info)
+
+
+case def _expiration_info:
+    type(n: int) -> HashFieldExpirationInfo
+    case(-2) = HashFieldExpirationInfoNoSuchField()
+    case(-1) = HashFieldExpirationInfoNoExpiration()
+    case(n) = HashFieldExpirationInfoAt(n)
+
+
+def hexists(key: ByteString, field: ByteString) -> Returning[bool] =
+    """
+    hexists :: RedisCtx m f => ByteString -> ByteString -> m (f Bool)
+    -- determine if a hash field exists
+    """
+    sendRequest(bool, ["HEXISTS", key, field])
+
+
+def _hashFieldArgs(fields: ByteString[]) -> T.List[T.Any] =
+    ["FIELDS", len(fields), *fields]
+
+
+def hexpire(
+    key: ByteString,
+    seconds: int,
+    fields: ByteString[],
+) -> Returning[HashFieldExpirationStatus[]] =
+    """
+    hexpire :: RedisCtx m f => ByteString -> Integer -> NonEmpty ByteString -> m (f
+        [HashFieldExpirationStatus])
+    -- sets expiration for hash fields using relative time to expire in seconds
+    """
+    sendRequest(
+        type HashFieldExpirationStatus[],
+        ["HEXPIRE", key, seconds, *_hashFieldArgs(fields)],
+    )
+
+
+def _hashFieldExpirationOptsToArgs(opts: ExpireOpts) -> T.List[T.Any] =
+    [opts]
+
+
+def hexpireOpts(
+    key: ByteString,
+    seconds: int,
+    fields: ByteString[],
+    opts: ExpireOpts,
+) -> Returning[HashFieldExpirationStatus[]] =
+    """
+    hexpireOpts :: RedisCtx m f => ByteString -> Integer -> NonEmpty ByteString -> ExpireOpts -> m
+        (f [HashFieldExpirationStatus])
+    -- sets expiration for hash fields using relative time to expire in seconds
+    """
+    sendRequest(
+        type HashFieldExpirationStatus[],
+        [
+            "HEXPIRE",
+            key,
+            seconds,
+            *_hashFieldExpirationOptsToArgs(opts),
+            *_hashFieldArgs(fields),
+        ],
+    )
+
+
+def hexpireat(
+    key: ByteString,
+    unixTimeSeconds: int,
+    fields: ByteString[],
+) -> Returning[HashFieldExpirationStatus[]] =
+    """
+    hexpireat :: RedisCtx m f => ByteString -> Integer -> NonEmpty ByteString -> m (f
+        [HashFieldExpirationStatus])
+    -- sets expiration for hash fields using an absolute Unix timestamp in seconds
+    """
+    sendRequest(
+        type HashFieldExpirationStatus[],
+        ["HEXPIREAT", key, unixTimeSeconds, *_hashFieldArgs(fields)],
+    )
+
+
+def hexpireatOpts(
+    key: ByteString,
+    unixTimeSeconds: int,
+    fields: ByteString[],
+    opts: ExpireOpts,
+) -> Returning[HashFieldExpirationStatus[]] =
+    """
+    hexpireatOpts :: RedisCtx m f => ByteString -> Integer -> NonEmpty ByteString -> ExpireOpts ->
+        m (f [HashFieldExpirationStatus])
+    -- sets expiration for hash fields using an absolute Unix timestamp in seconds
+    """
+    sendRequest(
+        type HashFieldExpirationStatus[],
+        [
+            "HEXPIREAT",
+            key,
+            unixTimeSeconds,
+            *_hashFieldExpirationOptsToArgs(opts),
+            *_hashFieldArgs(fields),
+        ],
+    )
+
+
+def hexpiretime(
+    key: ByteString,
+    fields: ByteString[],
+) -> Returning[HashFieldExpirationInfo[]] =
+    """
+    hexpiretime :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [HashFieldExpirationInfo])
+    -- returns the expiration time of hash fields as a Unix timestamp in seconds
+    """
+    sendRequest(
+        type HashFieldExpirationInfo[], ["HEXPIRETIME", key, *_hashFieldArgs(fields)]
+    )
+
+
+def hget(key: ByteString, field: ByteString) -> Returning[Maybe[bytes]] =
+    """
+    hget :: RedisCtx m f => ByteString -> ByteString -> m (f (Maybe ByteString))
+    -- get the value of a hash field
+    """
+    sendRequest(Maybe[bytes], ["HGET", key, field])
+
+
+def hgetdel(key: ByteString, fields: ByteString[]) -> Returning[Maybe[bytes][]] =
+    """
+    hgetdel :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [Maybe ByteString])
+    -- returns the values associated with the specified fields in a hash and
+    --  deletes those fields
+    """
+    sendRequest(type Maybe[bytes][], ["HGETDEL", key, *_hashFieldArgs(fields)])
+
+
+def hgetex(key: ByteString, fields: ByteString[]) -> Returning[Maybe[bytes][]] =
+    """
+    hgetex :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [Maybe ByteString])
+    -- returns the values associated with the specified fields in a hash and
+    --  optionally updates the key expiration
+    """
+    hgetexOpts(key, fields, defaultHGetExOpts)
+
+
+data HGetExOpts(
+    hGetExSeconds: Maybe[int] = nothing,
+    hGetExMilliseconds: Maybe[int] = nothing,
+    hGetExUnixSeconds: Maybe[int] = nothing,
+    hGetExUnixMilliseconds: Maybe[int] = nothing,
+    hGetExPersist: bool = False,
+):
+    """
+    data HGetExOpts = HGetExOpts {..}
+    """
+
+
+#: defaultHGetExOpts :: HGetExOpts
+defaultHGetExOpts: HGetExOpts = HGetExOpts()
+
+
+def hgetexOpts(
+    key: ByteString,
+    fields: ByteString[],
+    opts: HGetExOpts,
+) -> Returning[Maybe[bytes][]] =
+    """
+    hgetexOpts :: RedisCtx m f => ByteString -> NonEmpty ByteString -> HGetExOpts -> m (f [Maybe ByteString])
+    -- returns the values associated with the specified fields in a hash and
+    --  optionally updates the key expiration
+    """
+    sendRequest(
+        type Maybe[bytes][],
+        [
+            "HGETEX",
+            key,
+            *option(opts.hGetExSeconds, "EX"),
+            *option(opts.hGetExMilliseconds, "PX"),
+            *option(opts.hGetExUnixSeconds, "EXAT"),
+            *option(opts.hGetExUnixMilliseconds, "PXAT"),
+            *flag(opts.hGetExPersist, "PERSIST"),
+            *_hashFieldArgs(fields),
+        ],
+    )
+
+
+def hgetall(key: ByteString) -> Returning[(bytes; bytes)[]] =
+    """
+    hgetall :: RedisCtx m f => ByteString -> m (f [(ByteString, ByteString)])
+    -- get all the fields and values in a hash
+    """
+    sendRequest(:type (bytes; bytes)[], ["HGETALL", key])
+
+
+def hincrby(key: ByteString, field: ByteString, increment: int) -> Returning[int] =
+    """
+    hincrby :: RedisCtx m f => ByteString -> ByteString -> Int64 -> m (f Int64)
+    -- increment the integer value of a hash field by the given number
+    """
+    sendRequest(int, ["HINCRBY", key, field, increment])
+
+
+def hincrbyfloat(
+    key: ByteString,
+    field: ByteString,
+    increment: float,
+) -> Returning[float] =
+    """
+    hincrbyfloat :: RedisCtx m f => ByteString -> ByteString -> Double -> m (f Double)
+    -- increment the float value of a hash field by the given amount
+    """
+    sendRequest(float, ["HINCRBYFLOAT", key, field, increment])
+
+
+def hkeys(key: ByteString) -> Returning[bytes[]] =
+    """
+    hkeys :: RedisCtx m f => ByteString -> m (f [ByteString])
+    -- where N is size of the hash
+    """
+    sendRequest(type bytes[], ["HKEYS", key])
+
+
+def hlen(key: ByteString) -> Returning[int] =
+    """
+    hlen :: RedisCtx m f => ByteString -> m (f Integer)
+    -- get the number of fields in a hash
+    """
+    sendRequest(int, ["HLEN", key])
+
+
+def hmget(key: ByteString, fields: ByteString[]) -> Returning[Maybe[bytes][]] =
+    """
+    hmget :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [Maybe ByteString])
+    -- get the values of all the given hash fields
+    """
+    sendRequest(type Maybe[bytes][], ["HMGET", key, *fields])
+
+
+def hmset(
+    key: ByteString,
+    fieldValues: (ByteString; ByteString)[],
+) -> Returning[Status] =
+    """
+    hmset :: RedisCtx m f => ByteString -> NonEmpty (ByteString, ByteString) -> m (f Status)
+    -- set multiple hash fields to multiple values
+    """
+    sendRequest(Status, ["HMSET", key, *flatten(fieldValues)])
+
+
+def hrandfield(key: ByteString) -> Returning[Maybe[bytes]] =
+    """
+    hrandfield :: RedisCtx m f => ByteString -> m (f (Maybe ByteString))
+    -- returns a random field from a hash
+    """
+    sendRequest(Maybe[bytes], ["HRANDFIELD", key])
+
+
+def hrandfieldCount(key: ByteString, \count: int) -> Returning[bytes[]] =
+    """
+    hrandfieldCount :: RedisCtx m f => ByteString -> Integer -> m (f [ByteString])
+    -- returns one or more random fields from a hash
+    """
+    sendRequest(type bytes[], ["HRANDFIELD", key, count])
+
+
+def hrandfieldCountWithValues(
+    key: ByteString,
+    \count: int,
+) -> Returning[(bytes; bytes)[]] =
+    """
+    hrandfieldCountWithValues :: RedisCtx m f => ByteString -> Integer -> m (f [(ByteString, ByteString)])
+    -- returns one or more random fields and their values from a hash
+    """
+    sendRequest(:type (bytes; bytes)[], ["HRANDFIELD", key, count, "WITHVALUES"])
+
+
+def hscan(key: ByteString, cursor: Cursor) -> Returning[(Cursor; (bytes; bytes)[])] =
+    """
+    hscan :: RedisCtx m f => ByteString -> Cursor -> m (f (Cursor, [(ByteString, ByteString)]))
+    -- incrementally iterate hash fields and associated values
+    """
+    hscanOpts(key, cursor, defaultScanOpts)
+
+
+def hscanOpts(
+    key: ByteString,
+    cursor: Cursor,
+    opts: ScanOpts,
+) -> Returning[(Cursor; (bytes; bytes)[])] =
+    """
+    hscanOpts :: RedisCtx m f => ByteString -> Cursor -> ScanOpts -> m (f (Cursor, [(ByteString,
+        ByteString)]))
+    -- incrementally iterate hash fields and associated values
+    """
+    sendRequest(
+        :type (Cursor; (bytes; bytes)[]), _addScanOpts(["HSCAN", key, cursor], opts)
+    )
+
+
+def hpexpire(
+    key: ByteString,
+    milliseconds: int,
+    fields: ByteString[],
+) -> Returning[HashFieldExpirationStatus[]] =
+    """
+    hpexpire :: RedisCtx m f => ByteString -> Integer -> NonEmpty ByteString -> m (f
+        [HashFieldExpirationStatus])
+    -- sets expiration for hash fields using relative time to expire in
+    --  milliseconds
+    """
+    sendRequest(
+        type HashFieldExpirationStatus[],
+        ["HPEXPIRE", key, milliseconds, *_hashFieldArgs(fields)],
+    )
+
+
+def hpexpireOpts(
+    key: ByteString,
+    milliseconds: int,
+    fields: ByteString[],
+    opts: ExpireOpts,
+) -> Returning[HashFieldExpirationStatus[]] =
+    """
+    hpexpireOpts :: RedisCtx m f => ByteString -> Integer -> NonEmpty ByteString -> ExpireOpts -> m
+        (f [HashFieldExpirationStatus])
+    -- sets expiration for hash fields using relative time to expire in
+    --  milliseconds
+    """
+    sendRequest(
+        type HashFieldExpirationStatus[],
+        [
+            "HPEXPIRE",
+            key,
+            milliseconds,
+            *_hashFieldExpirationOptsToArgs(opts),
+            *_hashFieldArgs(fields),
+        ],
+    )
+
+
+def hpexpireat(
+    key: ByteString,
+    unixTimeMilliseconds: int,
+    fields: ByteString[],
+) -> Returning[HashFieldExpirationStatus[]] =
+    """
+    hpexpireat :: RedisCtx m f => ByteString -> Integer -> NonEmpty ByteString -> m (f
+        [HashFieldExpirationStatus])
+    -- sets expiration for hash fields using an absolute Unix timestamp in
+    --  milliseconds
+    """
+    sendRequest(
+        type HashFieldExpirationStatus[],
+        ["HPEXPIREAT", key, unixTimeMilliseconds, *_hashFieldArgs(fields)],
+    )
+
+
+def hpexpireatOpts(
+    key: ByteString,
+    unixTimeMilliseconds: int,
+    fields: ByteString[],
+    opts: ExpireOpts,
+) -> Returning[HashFieldExpirationStatus[]] =
+    """
+    hpexpireatOpts :: RedisCtx m f => ByteString -> Integer -> NonEmpty ByteString -> ExpireOpts ->
+        m (f [HashFieldExpirationStatus])
+    -- sets expiration for hash fields using an absolute Unix timestamp in
+    --  milliseconds
+    """
+    sendRequest(
+        type HashFieldExpirationStatus[],
+        [
+            "HPEXPIREAT",
+            key,
+            unixTimeMilliseconds,
+            *_hashFieldExpirationOptsToArgs(opts),
+            *_hashFieldArgs(fields),
+        ],
+    )
+
+
+def hpexpiretime(
+    key: ByteString,
+    fields: ByteString[],
+) -> Returning[HashFieldExpirationInfo[]] =
+    """
+    hpexpiretime :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [HashFieldExpirationInfo])
+    -- returns the expiration time of hash fields as a Unix timestamp in
+    --  milliseconds
+    """
+    sendRequest(
+        type HashFieldExpirationInfo[], ["HPEXPIRETIME", key, *_hashFieldArgs(fields)]
+    )
+
+
+def hpttl(
+    key: ByteString,
+    fields: ByteString[],
+) -> Returning[HashFieldExpirationInfo[]] =
+    """
+    hpttl :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [HashFieldExpirationInfo])
+    -- returns the TTL in milliseconds of hash fields
+    """
+    sendRequest(type HashFieldExpirationInfo[], ["HPTTL", key, *_hashFieldArgs(fields)])
+
+
+def hset(key: ByteString, fieldValues: (ByteString; ByteString)[]) -> Returning[int] =
+    """
+    hset :: RedisCtx m f => ByteString -> NonEmpty (ByteString, ByteString) -> m (f Integer)
+    -- set the values of fields of a hash, resulting in how many are new
+    """
+    sendRequest(int, ["HSET", key, *flatten(fieldValues)])
+
+
+def hsetex(key: ByteString, fieldValues: (ByteString; ByteString)[]) -> Returning[bool] =
+    """
+    hsetex :: RedisCtx m f => ByteString -> NonEmpty (ByteString, ByteString) -> m (f Bool)
+    -- sets fields in a hash and optionally updates the key expiration
+    """
+    hsetexOpts(key, fieldValues, defaultHSetExOpts)
+
+
+union HSetExCondition:
+    """
+    data HSetExCondition = HSetExFnx | HSetExFxx
+    """
+    data HSetExFnx()
+    data HSetExFxx()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(HSetExFnx()) = b"FNX"
+            case(HSetExFxx()) = b"FXX"
+
+
+data HSetExOpts(
+    hSetExSeconds: Maybe[int] = nothing,
+    hSetExMilliseconds: Maybe[int] = nothing,
+    hSetExUnixSeconds: Maybe[int] = nothing,
+    hSetExUnixMilliseconds: Maybe[int] = nothing,
+    hSetExCondition: Maybe[HSetExCondition] = nothing,
+    hSetExKeepTTL: bool = False,
+):
+    """
+    data HSetExOpts = HSetExOpts {..}
+    """
+
+
+#: defaultHSetExOpts :: HSetExOpts
+defaultHSetExOpts: HSetExOpts = HSetExOpts()
+
+
+def hsetexOpts(
+    key: ByteString,
+    fieldValues: (ByteString; ByteString)[],
+    opts: HSetExOpts,
+) -> Returning[bool] =
+    """
+    hsetexOpts :: RedisCtx m f => ByteString -> NonEmpty (ByteString, ByteString) -> HSetExOpts -> m (f Bool)
+    -- sets fields in a hash and optionally updates the key expiration
+    """
+    sendRequest(
+        bool,
+        [
+            "HSETEX",
+            key,
+            *option(opts.hSetExCondition),
+            *option(opts.hSetExSeconds, "EX"),
+            *option(opts.hSetExMilliseconds, "PX"),
+            *option(opts.hSetExUnixSeconds, "EXAT"),
+            *option(opts.hSetExUnixMilliseconds, "PXAT"),
+            *flag(opts.hSetExKeepTTL, "KEEPTTL"),
+            "FIELDS",
+            len(fieldValues),
+            *flatten(fieldValues),
+        ],
+    )
+
+
+def hsetnx(key: ByteString, field: ByteString, value: ByteString) -> Returning[bool] =
+    """
+    hsetnx :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f Bool)
+    -- set the value of a hash field, only if the field does not exist
+    """
+    sendRequest(bool, ["HSETNX", key, field, value])
+
+
+def hstrlen(key: ByteString, field: ByteString) -> Returning[int] =
+    """
+    hstrlen :: RedisCtx m f => ByteString -> ByteString -> m (f Integer)
+    -- get the length of the value of a hash field
+    """
+    sendRequest(int, ["HSTRLEN", key, field])
+
+
+def httl(key: ByteString, fields: ByteString[]) -> Returning[HashFieldExpirationInfo[]] =
+    """
+    httl :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [HashFieldExpirationInfo])
+    -- returns the TTL in seconds of hash fields
+    """
+    sendRequest(type HashFieldExpirationInfo[], ["HTTL", key, *_hashFieldArgs(fields)])
+
+
+def hvals(key: ByteString) -> Returning[bytes[]] =
+    """
+    hvals :: RedisCtx m f => ByteString -> m (f [ByteString])
+    -- get all the values in a hash
+    """
+    sendRequest(type bytes[], ["HVALS", key])
+
+
+__all__ = [
+    "hdel",
+    "HashFieldExpirationStatus",
+    "HashFieldExpirationNoSuchField",
+    "HashFieldExpirationConditionNotMet",
+    "HashFieldExpirationSet",
+    "HashFieldExpirationDeleted",
+    "HashFieldExpirationInfo",
+    "HashFieldExpirationInfoNoSuchField",
+    "HashFieldExpirationInfoNoExpiration",
+    "HashFieldExpirationInfoAt",
+    "hexists",
+    "hexpire",
+    "hexpireOpts",
+    "hexpireat",
+    "hexpireatOpts",
+    "hexpiretime",
+    "hget",
+    "hgetdel",
+    "hgetex",
+    "HGetExOpts",
+    "defaultHGetExOpts",
+    "hgetexOpts",
+    "hgetall",
+    "hincrby",
+    "hincrbyfloat",
+    "hkeys",
+    "hlen",
+    "hmget",
+    "hmset",
+    "hrandfield",
+    "hrandfieldCount",
+    "hrandfieldCountWithValues",
+    "hscan",
+    "hscanOpts",
+    "hpexpire",
+    "hpexpireOpts",
+    "hpexpireat",
+    "hpexpireatOpts",
+    "hpexpiretime",
+    "hpttl",
+    "hset",
+    "hsetex",
+    "HSetExCondition",
+    "HSetExFnx",
+    "HSetExFxx",
+    "HSetExOpts",
+    "defaultHSetExOpts",
+    "hsetexOpts",
+    "hsetnx",
+    "hstrlen",
+    "httl",
+    "hvals",
+]

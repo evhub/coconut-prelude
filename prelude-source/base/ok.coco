@@ -1,0 +1,76 @@
+"""
+The result of converting something from a database, which keeps every reason
+that it failed.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf
+from prelude.base.types import ErrorCall
+
+
+union Result[A] from Monadic[A]:
+    """
+    data Ok a = Errors [SomeException] | Ok a
+    -- a Monad and an Alternative; two Errors are always equal
+    """
+    data Errors(errors: T.List[Exception])
+    data Ok(x: A)
+
+    with:
+        @staticmethod
+        def __pure__[B](x: B) -> Result[B] = Ok(x)
+
+        @staticmethod
+        def __fail__(msg: str) -> Result[T.Any] = Errors([ErrorCall(msg)])
+
+        @staticmethod
+        def __throwM__(exc: Exception) -> Result[T.Any] = Errors([exc])
+
+        @staticmethod
+        def __empty__() -> Result[T.Any] = Errors([])
+
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Result[B]
+            case(Ok(x), func) = Ok(func(x))
+            case(Errors(errors), _) = Errors(errors)
+
+        case def __bind__[B]:
+            type(self, func: A -> Result[B]) -> Result[B]
+            case(Ok(x), func) = func(x) `asTypeOf` Ok(x)  # type: ignore
+            case(Errors(errors), _) = Errors(errors)
+
+        case def __alt__[B]:
+            type(self, other: Result[B]) -> Result[A | B]
+            case(Ok(x), _) = Ok(x)
+            case(Errors(errors), Errors(others)) = Errors(errors + others)
+            case(Errors(_), other) = other
+
+        case def __eq__:
+            type(self, other: object) -> bool
+            case(Ok(x), Ok(y)) = x == y
+            case(Errors(_), Errors(_)) = True
+            case(_, _) = False
+
+        def __ne__(self, other: object) -> bool = not self == other
+
+        __hash__ = None  # type: ignore
+
+
+class ManyErrors(Exception):
+    """
+    newtype ManyErrors = ManyErrors [SomeException]
+    -- several exceptions as one
+    """
+    @property
+    def errors(self) -> T.List[Exception] = self.args[0]
+
+    def __str__(self) -> str = "; ".join(map(str, self.errors))
+
+
+__all__ = [
+    "Ok",
+    "Errors",
+    "Result",
+    "ManyErrors",
+]

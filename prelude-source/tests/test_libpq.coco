@@ -1,0 +1,324 @@
+"""
+Tests of Database.PostgreSQL.LibPQ, on a PostgreSQL server that's started for
+them (without one, only the tests that don't need any are run).
+"""
+
+import threading
+import time
+import typing as T
+
+import pytest
+
+from prelude import Just, nothing
+from prelude.base.io import unIO
+from prelude.Data.Maybe import fromJust
+from prelude.Database.PostgreSQL.LibPQ.Auth import md5_password, saslprep
+from prelude.Database.PostgreSQL.LibPQ.Conninfo import ConninfoError, parse_conninfo
+from prelude.System.IO import ReadMode, ReadWriteMode
+from prelude.System.Timeout import timeout
+from prelude.tests.helpers import raised
+from prelude.tests.postgres_server import PostgresServer, can_run, needs_postgres
+import prelude.Database.PostgreSQL.LibPQ as PQ
+
+
+USERS = [
+    ("scram", "pencil", "scram-sha-256"),
+    ("md5", "crayon", "md5"),
+    ("plain", "chalk", "scram-sha-256"),
+    ("secure", "ⅸ\u00a0marker", "scram-sha-256"),
+]
+
+
+def _add_user(connstr: str, user: (str; str; str)) -> None:
+    name, password, encryption = user
+    opened = unIO(PQ.connectdb(connstr))
+    run(opened, f"SET password_encryption = '{encryption}'")
+    assert (
+        run(opened, f"CREATE ROLE {name} LOGIN PASSWORD '{password}'").status
+        == PQ.CommandOk()
+    )
+    unIO(PQ.finish(opened))
+
+
+@pytest.fixture(scope="module")
+def server() -> T.Any$[]:
+    if not can_run:
+        pytest.skip("there's no PostgreSQL server")
+    with PostgresServer() as running:
+        consume(map(_add_user$(running.connstr), USERS))
+        yield running
+
+
+@pytest.fixture
+def conn(server: T.Any) -> T.Any$[]:
+    opened = unIO(PQ.connectdb(server.connstr))
+    yield opened
+    unIO(PQ.finish(opened))
+
+
+def run(conn: PQ.Connection, sql: str) -> PQ.Result = unIO(PQ.exec_(conn, sql))
+
+
+# Without a server:
+
+
+def test_conninfo() -> None:
+    assert parse_conninfo("host=a  port = 5433 password='it\\'s \\\\ here' dbname=''") == {
+        "host": "a", "port": "5433", "password": "it's \\ here", "dbname": ""
+    }
+    assert parse_conninfo("postgresql://me:p%40ss@db.example:5433/app?sslmode=require&connect_timeout=3") == {
+        "user": "me",
+        "password": "p@ss",
+        "host": "db.example",
+        "port": "5433",
+        "dbname": "app",
+        "sslmode": "require", "connect_timeout": "3",
+    }
+    assert parse_conninfo("postgres://[::1]/app")["host"] == "::1"
+    assert parse_conninfo("postgresql:///app?host=/var/run") == {
+        "dbname": "app", "host": "/var/run"
+    }
+    assert parse_conninfo("postgresql://a:1,b:2/") == {"host": "a,b", "port": "1,2"}
+    assert [
+        type(raised(() => parse_conninfo(text)))
+        for text in ("host", "host=a colour=red", "host='a", "sslmode=maybe")
+    ] == [ConninfoError] * 4
+
+
+def test_passwords() -> None:
+    # (as in PostgreSQL's documentation: "md5", then md5(md5(password, user), salt))
+    assert md5_password(b"postgres", b"secret", b"\x01\x02\x03\x04").startswith(b"md5")
+    assert len(md5_password(b"postgres", b"secret", b"\x01\x02\x03\x04")) == 35
+    # RFC 4013's examples
+    assert [saslprep(text) for text in ("I\u00adX", "user", "USER", "\u00aa", "\u2168")] == [
+        "IX", "user", "USER", "a", "IX"
+    ]
+
+
+# With a server:
+
+
+@needs_postgres
+def test_smoke(server: T.Any) -> None:
+    conn = unIO(PQ.connectdb(server.connstr))
+    assert [unIO(about(conn)) for about in (PQ.db, PQ.user, PQ.host, PQ.port, PQ.status, PQ.transactionStatus)] == [
+        Just(b"postgres"),
+        Just(b"postgres"),
+        Just(server.folder.encode()),
+        Just(str(server.port).encode()),
+        PQ.ConnectionOk(), PQ.TransIdle(),
+    ]
+    assert unIO(PQ.protocolVersion(conn)) == 3 and unIO(PQ.serverVersion(conn)) >= 100000
+    unIO(PQ.finish(conn))
+    assert unIO(PQ.status(conn)) == PQ.ConnectionBad()
+    unIO(PQ.finish(conn))
+
+
+@needs_postgres
+def test_results(conn: PQ.Connection) -> None:
+    result = run(conn, "SELECT 1 AS a, 'x''y' AS b, NULL AS c")
+    assert result.status == PQ.TuplesOk() and result.rows == [[b"1", b"x'y", None]]
+    assert (PQ.ntuples(result), PQ.nfields(result)) == (1, 3)
+    assert [PQ.fname(result, i) for i in range(4)] == [
+        Just(b"a"), Just(b"b"), Just(b"c"), nothing
+    ]
+    assert PQ.fnumber(result, "b") == Just(1) and PQ.fnumber(result, "z") == nothing
+    assert PQ.getvalue(result, 0, 2) == nothing and PQ.getisnull(result, 0, 2)
+    assert run(conn, "CREATE TEMP TABLE t (a int)").status == PQ.CommandOk()
+    inserted = run(conn, "INSERT INTO t VALUES (1), (2)")
+    assert (PQ.cmdStatus(inserted), PQ.cmdTuples(inserted)) == (Just(b"INSERT 0 2"), Just(b"2")) or (
+        PQ.cmdTuples(inserted) == Just(2)
+    )
+    assert run(conn, "").status == PQ.EmptyQuery()
+    # the last of several is what there is
+    assert run(conn, "SELECT 1; SELECT 2").rows == [[b"2"]]
+
+
+@needs_postgres
+def test_errors(conn: PQ.Connection) -> None:
+    result = run(conn, "SELECT * FROM nowhere")
+    assert result.status == PQ.FatalError()
+    assert PQ.resultErrorField(result, PQ.DiagSqlstate()) == Just(b"42P01")
+    assert PQ.resultErrorField(result, PQ.DiagStatementPosition()) == Just(b"15")
+    assert b'relation "nowhere" does not exist' in fromJust(
+        PQ.resultErrorMessage(result)
+    )
+    # and the connection still works
+    assert run(conn, "SELECT 1").rows == [[b"1"]]
+
+
+@needs_postgres
+def test_parameters(conn: PQ.Connection) -> None:
+    result = unIO(PQ.execParams(
+        conn,
+        "SELECT $1::int + 1, $2::text",
+        [Just((PQ.Oid(0), b"41", PQ.Text())), nothing],
+    ))
+    assert result.rows == [[b"42", None]]
+    empty = unIO(PQ.execParams(
+        conn,
+        "SELECT ($1 :: bytea), ($2 :: bytea)",
+        [Just((PQ.Oid(17), b"", PQ.Binary())), Just((PQ.Oid(17), b"", PQ.Binary()))],
+        PQ.Binary(),
+    ))
+    assert empty.rows == [[b"", b""]] and PQ.fformat(empty, 0) == PQ.Binary()
+    assert (
+        unIO(PQ.prepare(conn, "double", "SELECT $1::int * 2")).status == PQ.CommandOk()
+    )
+    assert unIO(PQ.execPrepared(conn, "double", [Just((b"4", PQ.Text()))])).rows == [
+        [b"8"]
+    ]
+    described = unIO(PQ.describePrepared(conn, "double"))
+    assert (PQ.nparams(described), PQ.paramtype(described, 0)) == (1, PQ.Oid(23))
+
+
+@needs_postgres
+def test_interrupted(conn: PQ.Connection) -> None:
+    start = time.monotonic()
+    assert unIO(timeout(200000, PQ.exec_(conn, "SELECT pg_sleep(10)"))) == nothing
+    assert run(conn, "SELECT 5").rows == [[b"5"]]
+    assert time.monotonic() - start < 5
+
+
+@needs_postgres
+def test_copying(conn: PQ.Connection) -> None:
+    run(conn, "CREATE TEMP TABLE t (a int)")
+    assert run(conn, "COPY t FROM STDIN").status == PQ.CopyIn()
+    unIO(PQ.putCopyData(conn, b"7\n8"))
+    unIO(PQ.putCopyData(conn, b"9\n"))
+    assert unIO(PQ.putCopyEnd(conn)).commandTag == b"COPY 2"
+    assert run(conn, "COPY t TO STDOUT").status == PQ.CopyOut()
+    assert [unIO(PQ.getCopyData(conn)) for _ in range(3)] == [
+        PQ.CopyOutRow(b"7\n"), PQ.CopyOutRow(b"89\n"), PQ.CopyOutDone()
+    ]
+    assert unIO(PQ.getResult(conn)).commandTag == b"COPY 2"
+    # one that's left in the middle doesn't hurt the next query
+    run(conn, "COPY t TO STDOUT")
+    assert run(conn, "SELECT count(*) FROM t").rows == [[b"2"]]
+
+
+@needs_postgres
+def test_large_objects(conn: PQ.Connection) -> None:
+    run(conn, "BEGIN")
+    oid = unIO(PQ.loCreat(conn))
+    fd = unIO(PQ.loOpen(conn, oid, ReadWriteMode()))
+    assert unIO(PQ.loWrite(conn, fd, b"hello world")) == 11
+    assert unIO(PQ.loSeek(conn, fd, PQ.AbsoluteSeek(), 6)) == 6
+    assert unIO(PQ.loRead(conn, fd, 100)) == b"world" and unIO(PQ.loTell(conn, fd)) == 11
+    unIO(PQ.loTruncate(conn, fd, 3))
+    unIO(PQ.loSeek(conn, fd, PQ.SeekFromEnd(), -2))
+    assert unIO(PQ.loRead(conn, fd, 100)) == b"el"
+    unIO(PQ.loClose(conn, fd))
+    unIO(PQ.loUnlink(conn, oid))
+    assert (
+        raised(() => unIO(PQ.loOpen(conn, oid, ReadMode()))) `isinstance` PQ.LibPQError
+    )
+    assert unIO(PQ.transactionStatus(conn)) == PQ.TransInError()
+    run(conn, "ROLLBACK")
+    assert unIO(PQ.transactionStatus(conn)) == PQ.TransIdle()
+
+
+@needs_postgres
+def test_notifications(server: T.Any, conn: PQ.Connection) -> None:
+    run(conn, "LISTEN foo")
+    other = unIO(PQ.connectdb(server.connstr))
+    threading.Timer(0.1, () => run(other, "NOTIFY foo, 'bar'")).start()
+    unIO(PQ.waitForInput(conn))
+    unIO(PQ.consumeInput(conn))
+    assert unIO(PQ.notifies(conn)) == Just(
+        PQ.Notify(b"foo", unIO(PQ.backendPID(other)), b"bar")
+    )
+    assert unIO(PQ.notifies(conn)) == nothing
+    unIO(PQ.finish(other))
+
+
+@needs_postgres
+def test_logins(server: T.Any) -> None:
+    def user(name: str, password: str, settings: str = "") -> bytes:
+        opened = unIO(PQ.connectdb(
+            f"host=127.0.0.1 port={server.port} dbname=postgres user={name} password='{password}' {settings}"
+        ))
+        found = run(
+            opened, "SELECT user, ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()"
+        ).rows[0]
+        unIO(PQ.finish(opened))
+        return b" ".join(x ?? b"" for x in found)
+
+    assert user("scram", "pencil") == b"scram t"  # (sslmode is prefer)
+    assert user("scram", "pencil", "sslmode=disable") == b"scram f"
+    assert user("md5", "crayon", "sslmode=disable") == b"md5 f"
+    assert user("plain", "chalk", "sslmode=require") == b"plain t"
+    # a password that isn't ASCII is normalized
+    assert user("secure", "ix marker") == b"secure t"
+    wrong = [
+        raised(() => user("scram", "pen")),
+        raised(() => user("md5", "")),
+        raised(() => user("nobody", "")),
+        raised(() => user("secure", "ix marker", "sslmode=disable")),
+    ]
+    assert all(err `isinstance` PQ.LibPQError for err in wrong)
+    assert (
+        "password authentication failed" in str(wrong[0])
+        and "asks for a password" in str(wrong[1])
+    )
+
+
+@needs_postgres
+def test_certificates(server: T.Any) -> None:
+    def connects(host: str, mode: str) -> bool = raised(() => unIO(PQ.finish(unIO(PQ.connectdb(
+        f"host={host} hostaddr=127.0.0.1 port={server.port} user=postgres sslmode={mode} "
+        + f"sslrootcert={server.folder}/root.crt"
+    ))))) is None
+    assert connects("localhost", "verify-full") and connects("elsewhere", "verify-ca")
+    assert not connects("elsewhere", "verify-full")
+
+
+@needs_postgres
+def test_no_server(server: T.Any) -> None:
+    closed = raised(() => unIO(PQ.connectdb("host=/nowhere port=1")))
+    assert closed `isinstance` PQ.LibPQError
+    # the first of several that answers is the one
+    opened = unIO(
+        PQ.connectdb(f"host=/nowhere,{server.folder} port={server.port} user=postgres")
+    )
+    assert unIO(PQ.host(opened)) == Just(server.folder.encode())
+    unIO(PQ.finish(opened))
+
+
+@needs_postgres
+def test_escaping(conn: PQ.Connection) -> None:
+    awkward = "it's \\ \"so\" é\n"
+    [[same]] = run(
+        conn, "SELECT '" + PQ.escapeStringConn(conn, awkward.encode()).decode() + "'"
+    ).rows
+    assert same == awkward.encode()
+    data_ = bytes(range(256))
+    [[shown]] = run(
+        conn, "SELECT '" + PQ.escapeByteaConn(conn, data_).decode() + "'::bytea"
+    ).rows
+    assert PQ.unescapeBytea(shown ?? b"") == Just(data_)
+    run(conn, "SET bytea_output = 'escape'")
+    [[old]] = run(
+        conn, "SELECT '" + PQ.escapeByteaConn(conn, data_).decode() + "'::bytea"
+    ).rows
+    assert PQ.unescapeBytea(old ?? b"") == Just(data_)
+    assert PQ.escapeIdentifier(conn, b'a"b') == b'"a""b"'
+
+
+@needs_postgres
+def test_notices(conn: PQ.Connection) -> None:
+    run(conn, "DO $$ BEGIN RAISE NOTICE 'hi'; END $$")
+    assert (
+        b"hi" in fromJust(unIO(PQ.getNotice(conn)))
+        and unIO(PQ.getNotice(conn)) == nothing
+    )
+
+
+@needs_postgres
+def test_lost(conn: PQ.Connection) -> None:
+    lost = raised(() => run(conn, "SELECT pg_terminate_backend(pg_backend_pid())"))
+    assert lost is None or lost `isinstance` PQ.LibPQError
+    assert raised(() => run(conn, "SELECT 1")) `isinstance` PQ.LibPQError
+    assert unIO(PQ.status(conn)) == PQ.ConnectionBad()
+    unIO(PQ.reset(conn))
+    assert run(conn, "SELECT 1").rows == [[b"1"]]

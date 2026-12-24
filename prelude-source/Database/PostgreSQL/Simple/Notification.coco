@@ -1,0 +1,68 @@
+"""
+Database.PostgreSQL.Simple.Notification: what other connections (or triggers)
+said with NOTIFY, on the channels that this one listens to:
+
+    execute_(conn, "LISTEN jobs") `seqM` getNotification(conn) `bind` (n => handle(n.notificationData))
+"""
+
+from prelude.base.classes import bind, \fmap, pure, seqM
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Unit, maybe
+import prelude.Database.PostgreSQL.LibPQ as PQ
+from prelude.Database.PostgreSQL.Simple.Internal import Connection, withConnection
+
+
+data Notification(notificationPid: int, notificationChannel: str, notificationData: str):
+    """
+    data Notification = Notification { notificationPid :: CPid, notificationChannel, notificationData :: ByteString }
+    -- which of the server's processes sent it, where, and what it said
+    """
+    __record_syntax__ = True
+
+
+def _noted(notify: PQ.Notify) -> Notification = Notification(
+    notify.notifyBePid, notify.notifyRelname.decode(), notify.notifyExtra.decode()
+)
+
+
+def _arrival(conn: Connection) -> IO[Unit] =
+    """Waits until there could be a notification, without keeping the connection."""
+    withConnection(conn, pure) `bind` PQ.waitForInput
+
+
+def getNotification(conn: Connection) -> IO[Notification] =
+    """
+    getNotification :: Connection -> IO Notification
+    -- waits for the next one, while other threads can use the connection.
+    --  (Within a transaction, there aren't any)
+    """
+    getNotificationNonBlocking(conn) `bind` maybe$(
+        _arrival(conn) `bind` (_ => getNotification(conn)), pure
+    )
+
+
+def getNotificationNonBlocking(conn: Connection) -> IO[Maybe[Notification]] =
+    """
+    getNotificationNonBlocking :: Connection -> IO (Maybe Notification)
+    -- the next one, if it has arrived
+    """
+    (
+        withConnection(
+            conn, handle => PQ.consumeInput(handle) `seqM` PQ.notifies(handle)
+        )
+        |> fmap$(got => got.__fmap__(_noted))
+    )
+
+
+def getBackendPID(conn: Connection) -> IO[int] =
+    """
+    getBackendPID :: Connection -> IO CPid
+    -- the server's process for this connection, which is what
+    --  notificationPid is for the notifications that it sends
+    """
+    withConnection(conn, PQ.backendPID)
+
+
+__all__ = [
+    "Notification", "getNotification", "getNotificationNonBlocking", "getBackendPID"
+]

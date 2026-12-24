@@ -1,0 +1,36 @@
+"""
+Database.PostgreSQL.Simple.Newtypes: values that are JSON in the database.
+"""
+
+import typing as T
+
+from prelude.base.newtype import Newtype
+from prelude.base.types import Maybe
+from prelude.Database.PostgreSQL.Simple.FromField import fromJSONField
+from prelude.Database.PostgreSQL.Simple.Internal import Action, Conversion, Field
+from prelude.Database.PostgreSQL.Simple.ToField import toJSONField
+
+
+data Aeson[A](getAeson: A) from Newtype:
+    """
+    newtype Aeson a = Aeson a
+    -- anything that Data.Aeson can encode, as a json or a jsonb: Aeson(user)
+    --  is a parameter, and Aeson[User] a type of column
+    """
+    def __toPGField__(self) -> Action = toJSONField(self.getAeson)
+
+    @staticmethod
+    def __fromPGField__(
+        f: Field,
+        value: Maybe[bytes],
+        tp: T.Any = T.Any,
+    ) -> Conversion[T.Any] =
+        fromJSONField(tp)(f, value).__fmap__(Aeson)
+
+
+getAeson = .getAeson
+
+
+__all__ = [
+    "Aeson", "getAeson"
+]

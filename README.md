@@ -341,6 +341,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.Active` | Values that change over time, with a start and an end (the active package): `ui`, `stretch(2, a)`, `a ->> b`, and `simulate`, which animations are made of |
 | `prelude.System.Console.Terminfo` | What a terminal can do, from its terminfo entry (the terminfo package): `setupTermFromEnv`, `getCapability`, `tiGetStr`, `tParm`, `termColors` |
 | `prelude.Database.SQLite.Simple` (`.FromRow`, `.FromField`, `.Function`, …) | SQLite databases (the sqlite-simple package), with data types as rows: `query(User, conn, "SELECT * FROM users WHERE age >= ?", (18,))`, `executeMany`, `fold`, `withTransaction`, `withSavepoint`, and SQL functions written in Coconut |
+| `prelude.Database.PostgreSQL.Simple` (`.FromRow`, `.FromField`, `.Transaction`, `.Notification`, `.Copy`, `.Range`, `.HStore`, …), `.LibPQ` | PostgreSQL databases (the postgresql-simple and postgresql-libpq packages), without anything to install: the same functions as SQLite's, and arrays, ranges, JSON, `COPY`, `LISTEN`, cursors, large objects, and transactions that try again |
+| `prelude.Database.Redis` (`.Sentinel`, `.Cluster`) | The Redis database (the hedis package): `Redis.set("hello", "world")`, with commands that don't depend on each other sent together, transactions, scripts, streams, publishing and subscribing, clusters, and sentinels |
 | `prelude.Database.Persist` (`.Sqlite`, `.Sql`) | A database whose tables are data types (the persistent and persistent-sqlite packages): `insert(Person("Ann", 30))`, `selectList(Person, [P.age >=. 18], [Desc(P.age)])`, `updateWhere`, `getBy`, and migrations that make the tables fit the types |
 | `prelude.Database.Esqueleto` (`.Experimental`, `.SQLite`) | SQL's queries as `do` blocks over those tables (the esqueleto package): joins, subqueries, aggregates, unions, and recursive queries |
 | `prelude.Turtle` (`.Prelude`, `.Shell`, `.Pattern`, `.Format`, `.Options`) | Shell scripts (the turtle package): `stdout(grep(has("err"), input("app.log")))`, `find`, `cp`, `inproc`, `inshell`, `fold`, and `do` blocks that go through a `Shell`'s values, stopping commands whose output isn't needed any more |
@@ -509,6 +511,13 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.50.0
+
+- New: `Database.PostgreSQL.Simple` (**postgresql-simple**), nearly all of it, on `Database.PostgreSQL.LibPQ` (**postgresql-libpq**), which speaks PostgreSQL's protocol by itself, with its passwords (SCRAM and MD5) and TLS, so there's no library to install. A row's type is given first, `query(User, conn, "SELECT * FROM users WHERE age >= ?", (18,))`, and can be a data type, a tuple of several, or a `Maybe` of one (for a `LEFT JOIN`). `bytes` are a `bytea`, where Haskell's `ByteString`s are text, and lists are arrays. A query that's interrupted, by `timeout` or `killThread`, is canceled, and the connection can still be used. `LibPQ` has no asynchronous functions or pipelines.
+- New: `Database.Redis` (**hedis**), with all of its commands, clusters, and sentinels, tested by the package's own tests on real servers. It's meant to be imported qualified, `import prelude.Database.Redis as Redis`. Commands take `str`s or `bytes` and give `bytes`, or another type if one is given: `Redis.sendRequest(int, ["LLEN", "jobs"])`. Several commands that hedis sends wrongly (such as `migrateMultiple`, `zrevrankWithScore`, and `clientNoTouch`) are right here.
+- New: `Data.Tuple.Only` (**Only**), which is the same for both kinds of SQL database.
+- A `FieldParser` of `Database.SQLite.Simple` can result in `pure(x)`.
 
 ## Changes in 0.49.0
 

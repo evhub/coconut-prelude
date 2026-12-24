@@ -1,0 +1,20 @@
+"""
+Data.Tuple.Only (the Only package): a tuple with one element, for rows with
+one column.
+"""
+
+from prelude.base.newtype import Wrapper
+
+
+data Only[A](fromOnly: A) from Wrapper:
+    """
+    newtype Only a = Only { fromOnly :: a }
+    """
+
+
+fromOnly = .fromOnly
+
+
+__all__ = [
+    "Only", "fromOnly"
+]

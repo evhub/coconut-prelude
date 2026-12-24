@@ -1,0 +1,50 @@
+"""
+Database.PostgreSQL.Simple.TypeInfo.Types: what the database says about its
+types.
+"""
+
+from prelude.Database.PostgreSQL.LibPQ.Types import Oid
+
+
+union TypeInfo:
+    """
+    data TypeInfo = Basic {..} | Array {.., typelem :: TypeInfo} | Range {.., rngsubtype :: TypeInfo}
+                  | Composite {.., typrelid :: Oid, attributes :: Vector Attribute}
+    -- typcategory is a letter, such as N for numbers and E for enums, and
+    --  typdelim is what's between the elements in an array of them
+    """
+    data Basic(typoid: Oid, typcategory: str, typdelim: str, typname: str)
+    data Array(
+        typoid: Oid,
+        typcategory: str,
+        typdelim: str,
+        typname: str,
+        typelem: TypeInfo,
+    )
+    data Range(
+        typoid: Oid,
+        typcategory: str,
+        typdelim: str,
+        typname: str,
+        rngsubtype: TypeInfo,
+    )
+    data Composite(
+        typoid: Oid,
+        typcategory: str,
+        typdelim: str,
+        typname: str,
+        typrelid: Oid,
+        attributes: Attribute[],
+    )
+
+
+data Attribute(attname: str, atttype: TypeInfo):
+    """
+    data Attribute = Attribute { attname :: ByteString, atttype :: TypeInfo }
+    -- a field of a composite type
+    """
+
+
+__all__ = [
+    "TypeInfo", "Basic", "Array", "Range", "Composite", "Attribute"
+]

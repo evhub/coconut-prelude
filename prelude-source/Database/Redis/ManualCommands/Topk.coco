@@ -1,0 +1,109 @@
+"""
+Database.Redis.ManualCommands.Topk: the most frequent things.
+"""
+
+from prelude.base.types import Either, Maybe
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import Reply
+from prelude.Database.Redis.Types import ByteString, record, Status
+
+
+data TopkInfo(
+    topkInfoK: int,
+    topkInfoWidth: int,
+    topkInfoDepth: int,
+    topkInfoDecay: float,
+):
+    """
+    data TopkInfo = TopkInfo {..}
+    """
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, TopkInfo] = record(
+        TopkInfo, ["k", "width", "depth", "decay"], r
+    )
+
+
+def topkAdd(key: ByteString, items: ByteString[]) -> Returning[Maybe[bytes][]] =
+    """
+    topkAdd :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [Maybe ByteString])
+    -- adds one or more items to a Top-K sketch
+    """
+    sendRequest(type Maybe[bytes][], ["TOPK.ADD", key, *items])
+
+
+def topkCount(key: ByteString, items: ByteString[]) -> Returning[int[]] =
+    """
+    topkCount :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [Integer])
+    -- returns the count for one or more items in a Top-K sketch
+    """
+    sendRequest(type int[], ["TOPK.COUNT", key, *items])
+
+
+def topkIncrby(
+    key: ByteString,
+    itemIncrements: (ByteString; int)[],
+) -> Returning[Maybe[bytes][]] =
+    """
+    topkIncrby :: RedisCtx m f => ByteString -> NonEmpty (ByteString, Integer) -> m (f [Maybe ByteString])
+    -- increments the count of one or more items by a configured amount
+    """
+    sendRequest(type Maybe[bytes][], ["TOPK.INCRBY", key, *flatten(itemIncrements)])
+
+
+def topkInfo(key: ByteString) -> Returning[TopkInfo] =
+    """
+    topkInfo :: RedisCtx m f => ByteString -> m (f TopkInfo)
+    -- returns information about a Top-K sketch
+    """
+    sendRequest(TopkInfo, ["TOPK.INFO", key])
+
+
+def topkList(key: ByteString) -> Returning[bytes[]] =
+    """
+    topkList :: RedisCtx m f => ByteString -> m (f [ByteString])
+    -- returns the items in a Top-K sketch
+    """
+    sendRequest(type bytes[], ["TOPK.LIST", key])
+
+
+def topkListWithCount(key: ByteString) -> Returning[(bytes; int)[]] =
+    """
+    topkListWithCount :: RedisCtx m f => ByteString -> m (f [(ByteString, Integer)])
+    -- returns the items in a Top-K sketch along with their approximated counts
+    """
+    sendRequest(:type (bytes; int)[], ["TOPK.LIST", key, "WITHCOUNT"])
+
+
+def topkReserve(
+    key: ByteString,
+    topk: int,
+    width: int,
+    depth: int,
+    decay: float,
+) -> Returning[Status] =
+    """
+    topkReserve :: RedisCtx m f => ByteString -> Integer -> Integer -> Integer -> Double -> m (f Status)
+    -- creates an empty Top-K sketch
+    """
+    sendRequest(Status, ["TOPK.RESERVE", key, topk, width, depth, decay])
+
+
+def topkQuery(key: ByteString, items: ByteString[]) -> Returning[bool[]] =
+    """
+    topkQuery :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [Bool])
+    -- checks whether one or more items are present in a Top-K sketch
+    """
+    sendRequest(type bool[], ["TOPK.QUERY", key, *items])
+
+
+__all__ = [
+    "TopkInfo",
+    "topkAdd",
+    "topkCount",
+    "topkIncrby",
+    "topkInfo",
+    "topkList",
+    "topkListWithCount",
+    "topkReserve",
+    "topkQuery",
+]

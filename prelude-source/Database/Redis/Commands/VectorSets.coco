@@ -1,0 +1,512 @@
+"""
+Database.Redis.Commands.VectorSets: sets of vectors, for finding similar ones
+(Redis 8).
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Either, Just, Left, Maybe, nothing
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import MultiBulk, Reply
+from prelude.Database.Redis.Types import (
+    ByteString, decode, enumerated, flag, option, record,
+)
+
+
+union VAddQuantization:
+    """
+    data VAddQuantization = VAddNoQuant | VAddQ8 | VAddBin
+    """
+    data VAddNoQuant()
+    data VAddQ8()
+    data VAddBin()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(VAddNoQuant()) = b"NOQUANT"
+            case(VAddQ8()) = b"Q8"
+            case(VAddBin()) = b"BIN"
+
+
+data VAddOpts(
+    vAddReduceDim: Maybe[int] = nothing,
+    vAddCas: bool = False,
+    vAddQuantization: Maybe[VAddQuantization] = nothing,
+    vAddBuildExplorationFactor: Maybe[int] = nothing,
+    vAddAttributes: Maybe[ByteString] = nothing,
+    vAddNumLinks: Maybe[int] = nothing,
+):
+    """
+    data VAddOpts = VAddOpts {..}
+    """
+
+
+#: defaultVAddOpts :: VAddOpts
+defaultVAddOpts: VAddOpts = VAddOpts()
+
+
+union VQuantization:
+    """
+    data VQuantization = VQuantizationFP32 | VQuantizationBin | VQuantizationQ8
+    """
+    data VQuantizationFP32()
+    data VQuantizationBin()
+    data VQuantizationQ8()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(VQuantizationFP32()) = b"FP32"
+            case(VQuantizationBin()) = b"BIN"
+            case(VQuantizationQ8()) = b"Q8"
+
+        @staticmethod
+        def __decode__(r: Reply) -> Either[Reply, VQuantization] = enumerated(
+            _QUANTIZATIONS, r
+        )
+
+
+_QUANTIZATIONS: dict[int | bytes, VQuantization] = {
+    b"fp32": VQuantizationFP32(),
+    b"f32": VQuantizationFP32(),
+    b"bin": VQuantizationBin(),
+    b"q8": VQuantizationQ8(),
+    b"int8": VQuantizationQ8(),
+}
+
+
+data VEmbRawResponse(
+    vEmbRawQuantization: VQuantization,
+    vEmbRawData: bytes,
+    vEmbRawNorm: float,
+    vEmbRawRange: Maybe[float],
+):
+    """
+    data VEmbRawResponse = VEmbRawResponse {..}
+    """
+
+
+data VInfoResponse(
+    vInfoQuantization: Maybe[bytes],
+    vInfoVectorDim: Maybe[int],
+    vInfoSize: Maybe[int],
+    vInfoMaxLevel: Maybe[int],
+    vInfoUid: Maybe[int],
+    vInfoHnswMaxNodeUid: Maybe[int],
+):
+    """
+    data VInfoResponse = VInfoResponse {..}
+    """
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, VInfoResponse] = record(
+        VInfoResponse,
+        [
+            "quant-type",
+            "vector-dim",
+            "size",
+            "max-level",
+            "vset-uid",
+            "hnsw-max-node-uid",
+        ],
+        r,
+    )
+
+
+data VLinksResponse(vLinksLayers: bytes[][]):
+    """
+    data VLinksResponse = VLinksResponse {..}
+    """
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, VLinksResponse] = (
+        decode(type bytes[][], r) |> fmap$(VLinksResponse)
+    )
+
+
+data VLinksWithScoresResponse(vLinksWithScoresLayers: (bytes; float)[][]):
+    """
+    data VLinksWithScoresResponse = VLinksWithScoresResponse {..}
+    """
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, VLinksWithScoresResponse] = (
+        decode(:type (bytes; float)[][], r) |> fmap$(VLinksWithScoresResponse)
+    )
+
+
+union VSimQuery:
+    """
+    data VSimQuery = VSimByElement ByteString | VSimByFp32 ByteString |
+        VSimByValues (NonEmpty Double)
+    """
+    data VSimByElement(x: ByteString)
+    data VSimByFp32(x: ByteString)
+    data VSimByValues(x: float[])
+
+
+data VSimOpts(
+    vSimCount: Maybe[int] = nothing,
+    vSimEpsilon: Maybe[float] = nothing,
+    vSimEf: Maybe[int] = nothing,
+    vSimFilter: Maybe[ByteString] = nothing,
+    vSimFilterEf: Maybe[int] = nothing,
+    vSimTruth: bool = False,
+    vSimNoThread: bool = False,
+):
+    """
+    data VSimOpts = VSimOpts {..}
+    """
+
+
+#: defaultVSimOpts :: VSimOpts
+defaultVSimOpts: VSimOpts = VSimOpts()
+
+
+data VSimWithAttribsResult(
+    vSimResultElement: bytes,
+    vSimResultScore: float,
+    vSimResultAttributes: Maybe[bytes],
+):
+    """
+    data VSimWithAttribsResult = VSimWithAttribsResult {..}
+    """
+
+
+data VSimWithAttribsResponse(vSimWithAttribsResults: VSimWithAttribsResult[]):
+    """
+    data VSimWithAttribsResponse = VSimWithAttribsResponse {..}
+    """
+
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, VSimWithAttribsResponse]:
+        match r:
+            case MultiBulk(Just(rs)):
+                return decode(
+                    type VSimWithAttribsResult[],
+                    MultiBulk(Just([
+                        MultiBulk(Just(rs[i : i + 3])) for i in range(0, len(rs), 3)
+                    ])),
+                ) |> fmap$(VSimWithAttribsResponse)
+            case _:
+                return Left(r)
+
+
+def vadd(key: ByteString, vector: float[], element: ByteString) -> Returning[bool] =
+    """
+    vadd :: RedisCtx m f => ByteString -> NonEmpty Double -> ByteString -> m (f Bool)
+    -- adds a new element to a vector set, or updates its vector if it already
+    --  exists
+    """
+    vaddOpts(key, vector, element, defaultVAddOpts)
+
+
+def vaddOpts(
+    key: ByteString,
+    vector: float[],
+    element: ByteString,
+    opts: VAddOpts,
+) -> Returning[bool] =
+    """
+    vaddOpts :: RedisCtx m f => ByteString -> NonEmpty Double -> ByteString -> VAddOpts -> m (f Bool)
+    -- adds a new element to a vector set, or updates its vector if it already
+    --  exists
+    """
+    sendRequest(
+        bool,
+        [
+            "VADD",
+            key,
+            *option(opts.vAddReduceDim, "REDUCE"),
+            "VALUES",
+            len(vector),
+            *vector,
+            element,
+            *flag(opts.vAddCas, "CAS"),
+            *option(opts.vAddQuantization),
+            *option(opts.vAddBuildExplorationFactor, "EF"),
+            *option(opts.vAddAttributes, "SETATTR"),
+            *option(opts.vAddNumLinks, "M"),
+        ],
+    )
+
+
+def vcard(key: ByteString) -> Returning[int] =
+    """
+    vcard :: RedisCtx m f => ByteString -> m (f Integer)
+    -- return the number of elements in the specified vector set
+    """
+    sendRequest(int, ["VCARD", key])
+
+
+def vdim(key: ByteString) -> Returning[int] =
+    """
+    vdim :: RedisCtx m f => ByteString -> m (f Integer)
+    -- return the number of dimensions of the vectors in the specified vector set
+    """
+    sendRequest(int, ["VDIM", key])
+
+
+def vemb(key: ByteString, element: ByteString) -> Returning[float[]] =
+    """
+    vemb :: RedisCtx m f => ByteString -> ByteString -> m (f [Double])
+    -- return the approximate vector associated with a given element in the vector
+    --  set
+    """
+    sendRequest(type float[], ["VEMB", key, element])
+
+
+def vembRaw(key: ByteString, element: ByteString) -> Returning[Maybe[VEmbRawResponse]] =
+    """
+    vembRaw :: RedisCtx m f => ByteString -> ByteString -> m (f (Maybe VEmbRawResponse))
+    -- return the raw internal representation of the vector associated with a given
+    --  element in the vector set
+    """
+    sendRequest(Maybe[VEmbRawResponse], ["VEMB", key, element, "RAW"])
+
+
+def vgetattr(key: ByteString, element: ByteString) -> Returning[Maybe[bytes]] =
+    """
+    vgetattr :: RedisCtx m f => ByteString -> ByteString -> m (f (Maybe ByteString))
+    -- retrieve the JSON attributes of an element in a vector set
+    """
+    sendRequest(Maybe[bytes], ["VGETATTR", key, element])
+
+
+def vinfo(key: ByteString) -> Returning[Maybe[VInfoResponse]] =
+    """
+    vinfo :: RedisCtx m f => ByteString -> m (f (Maybe VInfoResponse))
+    -- return metadata and internal details about a vector set
+    """
+    sendRequest(Maybe[VInfoResponse], ["VINFO", key])
+
+
+def vismember(key: ByteString, element: ByteString) -> Returning[bool] =
+    """
+    vismember :: RedisCtx m f => ByteString -> ByteString -> m (f Bool)
+    -- check if an element exists in a vector set
+    """
+    sendRequest(bool, ["VISMEMBER", key, element])
+
+
+def vlinks(key: ByteString, element: ByteString) -> Returning[Maybe[VLinksResponse]] =
+    """
+    vlinks :: RedisCtx m f => ByteString -> ByteString -> m (f (Maybe VLinksResponse))
+    -- return the neighbors of a specified element in a vector set
+    """
+    sendRequest(Maybe[VLinksResponse], ["VLINKS", key, element])
+
+
+def vlinksWithScores(
+    key: ByteString,
+    element: ByteString,
+) -> Returning[Maybe[VLinksWithScoresResponse]] =
+    """
+    vlinksWithScores :: RedisCtx m f => ByteString -> ByteString -> m (f (Maybe VLinksWithScoresResponse))
+    -- return the neighbors of a specified element in a vector set together with
+    --  their similarity scores
+    """
+    sendRequest(Maybe[VLinksWithScoresResponse], ["VLINKS", key, element, "WITHSCORES"])
+
+
+def vrandmember(key: ByteString) -> Returning[Maybe[bytes]] =
+    """
+    vrandmember :: RedisCtx m f => ByteString -> m (f (Maybe ByteString))
+    -- return one random element from a vector set
+    """
+    sendRequest(Maybe[bytes], ["VRANDMEMBER", key])
+
+
+def vrandmemberCount(key: ByteString, \count: int) -> Returning[bytes[]] =
+    """
+    vrandmemberCount :: RedisCtx m f => ByteString -> Integer -> m (f [ByteString])
+    -- return one or multiple random elements from a vector set
+    """
+    sendRequest(type bytes[], ["VRANDMEMBER", key, count])
+
+
+def vrange(key: ByteString, start: ByteString, end: ByteString) -> Returning[bytes[]] =
+    """
+    vrange :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f [ByteString])
+    -- returns elements in a lexicographical range
+    """
+    sendRequest(type bytes[], ["VRANGE", key, start, end])
+
+
+def vrangeCount(
+    key: ByteString,
+    start: ByteString,
+    end: ByteString,
+    \count: int,
+) -> Returning[bytes[]] =
+    """
+    vrangeCount :: RedisCtx m f => ByteString -> ByteString -> ByteString -> Integer -> m (f [ByteString])
+    -- returns elements in a lexicographical range
+    """
+    sendRequest(type bytes[], ["VRANGE", key, start, end, count])
+
+
+def vrem(key: ByteString, element: ByteString) -> Returning[bool] =
+    """
+    vrem :: RedisCtx m f => ByteString -> ByteString -> m (f Bool)
+    -- remove an element from a vector set
+    """
+    sendRequest(bool, ["VREM", key, element])
+
+
+def vsetattr(
+    key: ByteString,
+    element: ByteString,
+    attributes: ByteString,
+) -> Returning[bool] =
+    """
+    vsetattr :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f Bool)
+    -- associate or remove the JSON attributes of an element in a vector set
+    """
+    sendRequest(bool, ["VSETATTR", key, element, attributes])
+
+
+def vsim(key: ByteString, query: VSimQuery) -> Returning[bytes[]] =
+    """
+    vsim :: RedisCtx m f => ByteString -> VSimQuery -> m (f [ByteString])
+    -- return elements similar to a given vector or element
+    """
+    vsimOpts(key, query, defaultVSimOpts)
+
+
+case def _vSimQueryArgs:
+    type(query: VSimQuery) -> T.List[T.Any]
+    case(VSimByElement(element)) = ["ELE", element]
+    case(VSimByFp32(rawVector)) = ["FP32", rawVector]
+    case(VSimByValues(values)) = ["VALUES", len(values), *values]
+
+
+def _vSimOptsArgs(opts: VSimOpts) -> T.List[T.Any] =
+    [
+        *option(opts.vSimCount, "COUNT"),
+        *option(opts.vSimEpsilon, "EPSILON"),
+        *option(opts.vSimEf, "EF"),
+        *option(opts.vSimFilter, "FILTER"),
+        *option(opts.vSimFilterEf, "FILTER-EF"),
+        *flag(opts.vSimTruth, "TRUTH"),
+        *flag(opts.vSimNoThread, "NOTHREAD"),
+    ]
+
+
+def vsimOpts(key: ByteString, query: VSimQuery, opts: VSimOpts) -> Returning[bytes[]] =
+    """
+    vsimOpts :: RedisCtx m f => ByteString -> VSimQuery -> VSimOpts -> m (f [ByteString])
+    -- return elements similar to a given vector or element
+    """
+    sendRequest(
+        type bytes[], ["VSIM", key, *_vSimQueryArgs(query), *_vSimOptsArgs(opts)]
+    )
+
+
+def vsimWithScores(key: ByteString, query: VSimQuery) -> Returning[(bytes; float)[]] =
+    """
+    vsimWithScores :: RedisCtx m f => ByteString -> VSimQuery -> m (f [(ByteString, Double)])
+    -- return elements similar to a given vector or element together with their
+    --  similarity scores
+    """
+    vsimWithScoresOpts(key, query, defaultVSimOpts)
+
+
+def vsimWithScoresOpts(
+    key: ByteString,
+    query: VSimQuery,
+    opts: VSimOpts,
+) -> Returning[(bytes; float)[]] =
+    """
+    vsimWithScoresOpts :: RedisCtx m f => ByteString -> VSimQuery -> VSimOpts -> m (f [(ByteString, Double)])
+    -- return elements similar to a given vector or element together with their
+    --  similarity scores
+    """
+    sendRequest(
+        :type (bytes; float)[],
+        ["VSIM", key, *_vSimQueryArgs(query), "WITHSCORES", *_vSimOptsArgs(opts)],
+    )
+
+
+def vsimWithScoresWithAttribs(
+    key: ByteString,
+    query: VSimQuery,
+) -> Returning[VSimWithAttribsResponse] =
+    """
+    vsimWithScoresWithAttribs :: RedisCtx m f => ByteString -> VSimQuery -> m (f VSimWithAttribsResponse)
+    -- return elements similar to a given vector or element together with their
+    --  similarity scores and JSON attributes
+    """
+    vsimWithScoresWithAttribsOpts(key, query, defaultVSimOpts)
+
+
+def vsimWithScoresWithAttribsOpts(
+    key: ByteString,
+    query: VSimQuery,
+    opts: VSimOpts,
+) -> Returning[VSimWithAttribsResponse] =
+    """
+    vsimWithScoresWithAttribsOpts :: RedisCtx m f => ByteString -> VSimQuery -> VSimOpts -> m (f
+        VSimWithAttribsResponse)
+    -- return elements similar to a given vector or element together with their
+    --  similarity scores and JSON attributes
+    """
+    sendRequest(
+        VSimWithAttribsResponse,
+        [
+            "VSIM",
+            key,
+            *_vSimQueryArgs(query),
+            "WITHSCORES",
+            "WITHATTRIBS",
+            *_vSimOptsArgs(opts),
+        ],
+    )
+
+
+__all__ = [
+    "VAddQuantization",
+    "VAddNoQuant",
+    "VAddQ8",
+    "VAddBin",
+    "VAddOpts",
+    "defaultVAddOpts",
+    "VQuantization",
+    "VQuantizationFP32",
+    "VQuantizationBin",
+    "VQuantizationQ8",
+    "VEmbRawResponse",
+    "VInfoResponse",
+    "VLinksResponse",
+    "VLinksWithScoresResponse",
+    "VSimQuery",
+    "VSimByElement",
+    "VSimByFp32",
+    "VSimByValues",
+    "VSimOpts",
+    "defaultVSimOpts",
+    "VSimWithAttribsResult",
+    "VSimWithAttribsResponse",
+    "vadd",
+    "vaddOpts",
+    "vcard",
+    "vdim",
+    "vemb",
+    "vembRaw",
+    "vgetattr",
+    "vinfo",
+    "vismember",
+    "vlinks",
+    "vlinksWithScores",
+    "vrandmember",
+    "vrandmemberCount",
+    "vrange",
+    "vrangeCount",
+    "vrem",
+    "vsetattr",
+    "vsim",
+    "vsimOpts",
+    "vsimWithScores",
+    "vsimWithScoresOpts",
+    "vsimWithScoresWithAttribs",
+    "vsimWithScoresWithAttribsOpts",
+]

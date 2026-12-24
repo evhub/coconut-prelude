@@ -1,0 +1,257 @@
+"""
+Database.Redis.ManualCommands.CF: cuckoo filters.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Maybe, nothing
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import Reply
+from prelude.Database.Redis.Types import (
+    ByteString, enumerated, flag, option, record, Status,
+)
+
+
+data CFInfo(
+    cfInfoSize: int,
+    cfInfoBuckets: int,
+    cfInfoFilters: int,
+    cfInfoItemsInserted: int,
+    cfInfoItemsDeleted: int,
+    cfInfoBucketSize: int,
+    cfInfoExpansion: int,
+    cfInfoMaxIterations: int,
+):
+    """
+    data CFInfo = CFInfo {..}
+    """
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, CFInfo] = record(
+        CFInfo,
+        [
+            "Size",
+            "Number of buckets",
+            "Number of filters",
+            "Number of items inserted",
+            "Number of items deleted",
+            "Bucket size",
+            "Expansion rate",
+            "Max iterations",
+        ],
+        r,
+    )
+
+
+data CFReserveOpts(
+    cfReserveBucketSize: Maybe[int] = nothing,
+    cfReserveMaxIterations: Maybe[int] = nothing,
+    cfReserveExpansion: Maybe[int] = nothing,
+):
+    """
+    data CFReserveOpts = CFReserveOpts {..}
+    """
+
+
+#: defaultCFReserveOpts :: CFReserveOpts
+defaultCFReserveOpts: CFReserveOpts = CFReserveOpts()
+
+
+data CFInsertOpts(
+    cfInsertCapacity: Maybe[int] = nothing,
+    cfInsertNoCreate: bool = False,
+):
+    """
+    data CFInsertOpts = CFInsertOpts {..}
+    """
+
+
+#: defaultCFInsertOpts :: CFInsertOpts
+defaultCFInsertOpts: CFInsertOpts = CFInsertOpts()
+
+
+union CFInsertResult:
+    """
+    data CFInsertResult = CFInsertAdded | CFInsertAlreadyExists |
+        CFInsertFilterFull
+    """
+    data CFInsertAdded()
+    data CFInsertAlreadyExists()
+    data CFInsertFilterFull()
+
+    with:
+        @staticmethod
+        def __decode__(r: Reply) -> Either[Reply, CFInsertResult] = enumerated(
+            _INSERTION, r
+        )
+
+
+_INSERTION: dict[int | bytes, CFInsertResult] = {
+    1: CFInsertAdded(),
+    0: CFInsertAlreadyExists(),
+    -1: CFInsertFilterFull(),
+}
+
+
+def _cfReserveOptsToArgs(opts: CFReserveOpts) -> T.List[T.Any] =
+    [
+        *option(opts.cfReserveBucketSize, "BUCKETSIZE"),
+        *option(opts.cfReserveMaxIterations, "MAXITERATIONS"),
+        *option(opts.cfReserveExpansion, "EXPANSION"),
+    ]
+
+
+def _cfInsertOptsToArgs(opts: CFInsertOpts) -> T.List[T.Any] =
+    [
+        *option(opts.cfInsertCapacity, "CAPACITY"),
+        *flag(opts.cfInsertNoCreate, "NOCREATE"),
+    ]
+
+
+def cfadd(key: ByteString, item: ByteString) -> Returning[bool] =
+    """
+    cfadd :: RedisCtx m f => ByteString -> ByteString -> m (f Bool)
+    -- adds an item to a Cuckoo filter
+    """
+    sendRequest(bool, ["CF.ADD", key, item])
+
+
+def cfaddnx(key: ByteString, item: ByteString) -> Returning[bool] =
+    """
+    cfaddnx :: RedisCtx m f => ByteString -> ByteString -> m (f Bool)
+    -- adds an item to a Cuckoo filter only if it did not already exist
+    """
+    sendRequest(bool, ["CF.ADDNX", key, item])
+
+
+def cfcount(key: ByteString, item: ByteString) -> Returning[int] =
+    """
+    cfcount :: RedisCtx m f => ByteString -> ByteString -> m (f Integer)
+    -- returns the number of times an item might appear in a Cuckoo filter
+    """
+    sendRequest(int, ["CF.COUNT", key, item])
+
+
+def cfdel(key: ByteString, item: ByteString) -> Returning[bool] =
+    """
+    cfdel :: RedisCtx m f => ByteString -> ByteString -> m (f Bool)
+    -- deletes an item from a Cuckoo filter
+    """
+    sendRequest(bool, ["CF.DEL", key, item])
+
+
+def cfexists(key: ByteString, item: ByteString) -> Returning[bool] =
+    """
+    cfexists :: RedisCtx m f => ByteString -> ByteString -> m (f Bool)
+    -- checks whether an item may exist in a Cuckoo filter
+    """
+    sendRequest(bool, ["CF.EXISTS", key, item])
+
+
+def cfinfo(key: ByteString) -> Returning[CFInfo] =
+    """
+    cfinfo :: RedisCtx m f => ByteString -> m (f CFInfo)
+    -- returns information about a Cuckoo filter
+    """
+    sendRequest(CFInfo, ["CF.INFO", key])
+
+
+def cfinsertOpts(
+    key: ByteString,
+    items: ByteString[],
+    opts: CFInsertOpts,
+) -> Returning[CFInsertResult[]] =
+    """
+    cfinsertOpts :: RedisCtx m f => ByteString -> NonEmpty ByteString -> CFInsertOpts -> m (f
+        [CFInsertResult])
+    -- adds one or more items to a Cuckoo filter, creating it when needed
+    """
+    sendRequest(
+        type CFInsertResult[],
+        ["CF.INSERT", key, *_cfInsertOptsToArgs(opts), "ITEMS", *items],
+    )
+
+
+def cfinsert(key: ByteString, items: ByteString[]) -> Returning[CFInsertResult[]] =
+    """
+    cfinsert :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [CFInsertResult])
+    -- adds one or more items to a Cuckoo filter, creating it when needed
+    """
+    cfinsertOpts(key, items, defaultCFInsertOpts)
+
+
+def cfinsertnxOpts(
+    key: ByteString,
+    items: ByteString[],
+    opts: CFInsertOpts,
+) -> Returning[CFInsertResult[]] =
+    """
+    cfinsertnxOpts :: RedisCtx m f => ByteString -> NonEmpty ByteString -> CFInsertOpts -> m (f
+        [CFInsertResult])
+    -- adds one or more items to a Cuckoo filter only if they did not already exist
+    """
+    sendRequest(
+        type CFInsertResult[],
+        ["CF.INSERTNX", key, *_cfInsertOptsToArgs(opts), "ITEMS", *items],
+    )
+
+
+def cfinsertnx(key: ByteString, items: ByteString[]) -> Returning[CFInsertResult[]] =
+    """
+    cfinsertnx :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [CFInsertResult])
+    -- adds one or more items to a Cuckoo filter only if they did not already exist
+    """
+    cfinsertnxOpts(key, items, defaultCFInsertOpts)
+
+
+def cfmexists(key: ByteString, items: ByteString[]) -> Returning[bool[]] =
+    """
+    cfmexists :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [Bool])
+    -- checks whether one or more items may exist in a Cuckoo filter
+    """
+    sendRequest(type bool[], ["CF.MEXISTS", key, *items])
+
+
+def cfreserveOpts(
+    key: ByteString,
+    capacity: int,
+    opts: CFReserveOpts,
+) -> Returning[Status] =
+    """
+    cfreserveOpts :: RedisCtx m f => ByteString -> Integer -> CFReserveOpts -> m (f Status)
+    -- creates an empty Cuckoo filter
+    """
+    sendRequest(Status, ["CF.RESERVE", key, capacity, *_cfReserveOptsToArgs(opts)])
+
+
+def cfreserve(key: ByteString, capacity: int) -> Returning[Status] =
+    """
+    cfreserve :: RedisCtx m f => ByteString -> Integer -> m (f Status)
+    -- creates an empty Cuckoo filter
+    """
+    cfreserveOpts(key, capacity, defaultCFReserveOpts)
+
+
+__all__ = [
+    "CFInfo",
+    "CFReserveOpts",
+    "defaultCFReserveOpts",
+    "CFInsertOpts",
+    "defaultCFInsertOpts",
+    "CFInsertResult",
+    "CFInsertAdded",
+    "CFInsertAlreadyExists",
+    "CFInsertFilterFull",
+    "cfadd",
+    "cfaddnx",
+    "cfcount",
+    "cfdel",
+    "cfexists",
+    "cfinfo",
+    "cfinsertOpts",
+    "cfinsert",
+    "cfinsertnxOpts",
+    "cfinsertnx",
+    "cfmexists",
+    "cfreserveOpts",
+    "cfreserve",
+]

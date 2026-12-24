@@ -1,0 +1,528 @@
+"""
+Database.Redis.ManualCommands.JSON: JSON documents.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, nothing
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import Reply
+from prelude.Database.Redis.Types import ByteString, option, Status
+
+
+data JSONGetOpts(
+    jsonGetIndent: Maybe[ByteString] = nothing,
+    jsonGetNewline: Maybe[ByteString] = nothing,
+    jsonGetSpace: Maybe[ByteString] = nothing,
+    jsonGetPaths: ByteString[] = [],
+):
+    """
+    data JSONGetOpts = JSONGetOpts {..}
+    """
+
+
+#: defaultJSONGetOpts :: JSONGetOpts
+defaultJSONGetOpts: JSONGetOpts = JSONGetOpts()
+
+
+union JSONSetCondition:
+    """
+    data JSONSetCondition = JSONSetIfNotExists | JSONSetIfExists
+    """
+    data JSONSetIfNotExists()
+    data JSONSetIfExists()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(JSONSetIfNotExists()) = b"NX"
+            case(JSONSetIfExists()) = b"XX"
+
+
+union JSONSetFPHA:
+    """
+    data JSONSetFPHA = JSONSetFP16 | JSONSetBF16 | JSONSetFP32 | JSONSetFP64
+    """
+    data JSONSetFP16()
+    data JSONSetBF16()
+    data JSONSetFP32()
+    data JSONSetFP64()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(JSONSetFP16()) = b"FP16"
+            case(JSONSetBF16()) = b"BF16"
+            case(JSONSetFP32()) = b"FP32"
+            case(JSONSetFP64()) = b"FP64"
+
+
+data JSONSetOpts(
+    jsonSetCondition: Maybe[JSONSetCondition] = nothing,
+    jsonSetFPHA: Maybe[JSONSetFPHA] = nothing,
+):
+    """
+    data JSONSetOpts = JSONSetOpts {..}
+    """
+
+
+#: defaultJSONSetOpts :: JSONSetOpts
+defaultJSONSetOpts: JSONSetOpts = JSONSetOpts()
+
+
+union JSONArrIndexOpts:
+    """
+    data JSONArrIndexOpts = JSONArrIndexAll | JSONArrIndexFrom Integer |
+        JSONArrIndexFromTo Integer Integer
+    """
+    data JSONArrIndexAll()
+    data JSONArrIndexFrom(start: int)
+    data JSONArrIndexFromTo(start: int, end: int)
+
+
+#: defaultJSONArrIndexOpts :: JSONArrIndexOpts
+defaultJSONArrIndexOpts: JSONArrIndexOpts = JSONArrIndexAll()
+
+
+def _jsonGetOptsToArgs(opts: JSONGetOpts) -> T.List[T.Any] =
+    [
+        *option(opts.jsonGetIndent, "INDENT"),
+        *option(opts.jsonGetNewline, "NEWLINE"),
+        *option(opts.jsonGetSpace, "SPACE"),
+        *opts.jsonGetPaths,
+    ]
+
+
+def _jsonSetOptsToArgs(opts: JSONSetOpts) -> T.List[T.Any] =
+    [*option(opts.jsonSetCondition), *option(opts.jsonSetFPHA, "FPHA")]
+
+
+case def _jsonArrIndexOptsToArgs:
+    type(x: JSONArrIndexOpts) -> T.List[T.Any]
+    case(JSONArrIndexAll()) = []
+    case(JSONArrIndexFrom(start)) = [start]
+    case(JSONArrIndexFromTo(start, stop)) = [start, stop]
+
+
+def jsonArrappend(
+    key: ByteString,
+    path: ByteString,
+    values: ByteString[],
+) -> Returning[Reply] =
+    """
+    jsonArrappend :: RedisCtx m f => ByteString -> ByteString -> NonEmpty ByteString -> m (f Reply)
+    -- appends one or more JSON values into the array at path after the last
+    --  element in it
+    """
+    sendRequest(Reply, ["JSON.ARRAPPEND", key, path, *values])
+
+
+def jsonArrindexOpts(
+    key: ByteString,
+    path: ByteString,
+    value: ByteString,
+    opts: JSONArrIndexOpts,
+) -> Returning[Reply] =
+    """
+    jsonArrindexOpts :: RedisCtx m f => ByteString -> ByteString -> ByteString -> JSONArrIndexOpts
+        -> m (f Reply)
+    -- returns the index of the first occurrence of a JSON scalar value in the
+    --  array at path
+    """
+    sendRequest(
+        Reply, ["JSON.ARRINDEX", key, path, value, *_jsonArrIndexOptsToArgs(opts)]
+    )
+
+
+def jsonArrindex(
+    key: ByteString,
+    path: ByteString,
+    value: ByteString,
+) -> Returning[Reply] =
+    """
+    jsonArrindex :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f Reply)
+    -- returns the index of the first occurrence of a JSON scalar value in the
+    --  array at path
+    """
+    jsonArrindexOpts(key, path, value, defaultJSONArrIndexOpts)
+
+
+def jsonArrlen(key: ByteString) -> Returning[Reply] =
+    """
+    jsonArrlen :: RedisCtx m f => ByteString -> m (f Reply)
+    -- returns the length of the array at the root path
+    """
+    sendRequest(Reply, ["JSON.ARRLEN", key])
+
+
+def jsonArrlenAt(key: ByteString, path: ByteString) -> Returning[Reply] =
+    """
+    jsonArrlenAt :: RedisCtx m f => ByteString -> ByteString -> m (f Reply)
+    -- returns the length of the array at path
+    """
+    sendRequest(Reply, ["JSON.ARRLEN", key, path])
+
+
+def jsonArrinsert(
+    key: ByteString,
+    path: ByteString,
+    index: int,
+    values: ByteString[],
+) -> Returning[Reply] =
+    """
+    jsonArrinsert :: RedisCtx m f => ByteString -> ByteString -> Integer -> NonEmpty ByteString -> m (f Reply)
+    -- inserts the JSON scalar(s) value at the specified index in the array at path
+    """
+    sendRequest(Reply, ["JSON.ARRINSERT", key, path, index, *values])
+
+
+def jsonArrpop(key: ByteString) -> Returning[Reply] =
+    """
+    jsonArrpop :: RedisCtx m f => ByteString -> m (f Reply)
+    -- removes and returns the element at the end of the array at the root path
+    """
+    sendRequest(Reply, ["JSON.ARRPOP", key])
+
+
+def jsonArrpopAt(key: ByteString, path: ByteString) -> Returning[Reply] =
+    """
+    jsonArrpopAt :: RedisCtx m f => ByteString -> ByteString -> m (f Reply)
+    -- removes and returns the element at the end of the array at path
+    """
+    sendRequest(Reply, ["JSON.ARRPOP", key, path])
+
+
+def jsonArrpopAtIndex(
+    key: ByteString,
+    path: ByteString,
+    index: int,
+) -> Returning[Reply] =
+    """
+    jsonArrpopAtIndex :: RedisCtx m f => ByteString -> ByteString -> Integer -> m (f Reply)
+    -- removes and returns the element at the specified index in the array at path
+    """
+    sendRequest(Reply, ["JSON.ARRPOP", key, path, index])
+
+
+def jsonArrtrim(
+    key: ByteString,
+    path: ByteString,
+    start: int,
+    stop: int,
+) -> Returning[Reply] =
+    """
+    jsonArrtrim :: RedisCtx m f => ByteString -> ByteString -> Integer -> Integer -> m (f Reply)
+    -- trims the array at path to contain only the specified inclusive range of
+    --  indices from start to stop
+    """
+    sendRequest(Reply, ["JSON.ARRTRIM", key, path, start, stop])
+
+
+def jsonClear(key: ByteString) -> Returning[int] =
+    """
+    jsonClear :: RedisCtx m f => ByteString -> m (f Integer)
+    -- clears all values from an array or an object and sets numeric values at the
+    --  root path to 0
+    """
+    sendRequest(int, ["JSON.CLEAR", key])
+
+
+def jsonClearAt(key: ByteString, path: ByteString) -> Returning[int] =
+    """
+    jsonClearAt :: RedisCtx m f => ByteString -> ByteString -> m (f Integer)
+    -- clears all values from an array or an object and sets numeric values at path
+    --  to 0
+    """
+    sendRequest(int, ["JSON.CLEAR", key, path])
+
+
+#: jsonDebug :: RedisCtx m f => m (f Reply)
+#:  -- executes the JSON debug container command
+jsonDebug: Returning[Reply] = sendRequest(Reply, ["JSON.DEBUG"])
+
+
+def jsonDebugMemory(key: ByteString) -> Returning[Reply] =
+    """
+    jsonDebugMemory :: RedisCtx m f => ByteString -> m (f Reply)
+    -- reports the size in bytes of a key at the root path
+    """
+    sendRequest(Reply, ["JSON.DEBUG", "MEMORY", key])
+
+
+def jsonDebugMemoryAt(key: ByteString, path: ByteString) -> Returning[Reply] =
+    """
+    jsonDebugMemoryAt :: RedisCtx m f => ByteString -> ByteString -> m (f Reply)
+    -- reports the size in bytes of a key at path
+    """
+    sendRequest(Reply, ["JSON.DEBUG", "MEMORY", key, path])
+
+
+def jsonDel(key: ByteString) -> Returning[int] =
+    """
+    jsonDel :: RedisCtx m f => ByteString -> m (f Integer)
+    -- deletes a value at the root path
+    """
+    sendRequest(int, ["JSON.DEL", key])
+
+
+def jsonDelAt(key: ByteString, path: ByteString) -> Returning[int] =
+    """
+    jsonDelAt :: RedisCtx m f => ByteString -> ByteString -> m (f Integer)
+    -- deletes a value at path
+    """
+    sendRequest(int, ["JSON.DEL", key, path])
+
+
+def jsonForget(key: ByteString) -> Returning[int] =
+    """
+    jsonForget :: RedisCtx m f => ByteString -> m (f Integer)
+    -- deletes a value at the root path
+    """
+    sendRequest(int, ["JSON.FORGET", key])
+
+
+def jsonForgetAt(key: ByteString, path: ByteString) -> Returning[int] =
+    """
+    jsonForgetAt :: RedisCtx m f => ByteString -> ByteString -> m (f Integer)
+    -- deletes a value at path
+    """
+    sendRequest(int, ["JSON.FORGET", key, path])
+
+
+def jsonGetOpts(key: ByteString, opts: JSONGetOpts) -> Returning[Maybe[bytes]] =
+    """
+    jsonGetOpts :: RedisCtx m f => ByteString -> JSONGetOpts -> m (f (Maybe ByteString))
+    -- gets the value at one or more paths in JSON serialized form
+    """
+    sendRequest(Maybe[bytes], ["JSON.GET", key, *_jsonGetOptsToArgs(opts)])
+
+
+def jsonGet(key: ByteString) -> Returning[Maybe[bytes]] =
+    """
+    jsonGet :: RedisCtx m f => ByteString -> m (f (Maybe ByteString))
+    -- gets the value at the root path in JSON serialized form
+    """
+    jsonGetOpts(key, defaultJSONGetOpts)
+
+
+def jsonMerge(
+    key: ByteString,
+    path: ByteString,
+    value: ByteString,
+) -> Returning[Status] =
+    """
+    jsonMerge :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f Status)
+    -- merges a given JSON value into matching paths
+    """
+    sendRequest(Status, ["JSON.MERGE", key, path, value])
+
+
+def jsonMget(keys: ByteString[], path: ByteString) -> Returning[Maybe[bytes][]] =
+    """
+    jsonMget :: RedisCtx m f => NonEmpty ByteString -> ByteString -> m (f [Maybe ByteString])
+    -- returns the values at a path from one or more keys
+    """
+    sendRequest(type Maybe[bytes][], ["JSON.MGET", *keys, path])
+
+
+def jsonMset(triplets: (ByteString; ByteString; ByteString)[]) -> Returning[Status] =
+    """
+    jsonMset :: RedisCtx m f => NonEmpty (ByteString, ByteString, ByteString) -> m (f Status)
+    -- sets or updates the JSON value of one or more keys
+    """
+    sendRequest(Status, ["JSON.MSET", *flatten(triplets)])
+
+
+def jsonNumincrby(key: ByteString, path: ByteString, value: float) -> Returning[Reply] =
+    """
+    jsonNumincrby :: RedisCtx m f => ByteString -> ByteString -> Double -> m (f Reply)
+    -- increments the numeric value at path by a value
+    """
+    sendRequest(Reply, ["JSON.NUMINCRBY", key, path, value])
+
+
+def jsonNummultby(key: ByteString, path: ByteString, value: float) -> Returning[Reply] =
+    """
+    jsonNummultby :: RedisCtx m f => ByteString -> ByteString -> Double -> m (f Reply)
+    -- multiplies the numeric value at path by a value
+    """
+    sendRequest(Reply, ["JSON.NUMMULTBY", key, path, value])
+
+
+def jsonObjkeys(key: ByteString) -> Returning[Reply] =
+    """
+    jsonObjkeys :: RedisCtx m f => ByteString -> m (f Reply)
+    -- returns the key names of JSON objects at the root path
+    """
+    sendRequest(Reply, ["JSON.OBJKEYS", key])
+
+
+def jsonObjkeysAt(key: ByteString, path: ByteString) -> Returning[Reply] =
+    """
+    jsonObjkeysAt :: RedisCtx m f => ByteString -> ByteString -> m (f Reply)
+    -- returns the key names of JSON objects at path
+    """
+    sendRequest(Reply, ["JSON.OBJKEYS", key, path])
+
+
+def jsonObjlen(key: ByteString) -> Returning[Reply] =
+    """
+    jsonObjlen :: RedisCtx m f => ByteString -> m (f Reply)
+    -- returns the number of keys in JSON objects at the root path
+    """
+    sendRequest(Reply, ["JSON.OBJLEN", key])
+
+
+def jsonObjlenAt(key: ByteString, path: ByteString) -> Returning[Reply] =
+    """
+    jsonObjlenAt :: RedisCtx m f => ByteString -> ByteString -> m (f Reply)
+    -- returns the number of keys in JSON objects at path
+    """
+    sendRequest(Reply, ["JSON.OBJLEN", key, path])
+
+
+def jsonResp(key: ByteString) -> Returning[Reply] =
+    """
+    jsonResp :: RedisCtx m f => ByteString -> m (f Reply)
+    -- returns the JSON value at the root path in Redis Serialization Protocol
+    --  (RESP)
+    """
+    sendRequest(Reply, ["JSON.RESP", key])
+
+
+def jsonRespAt(key: ByteString, path: ByteString) -> Returning[Reply] =
+    """
+    jsonRespAt :: RedisCtx m f => ByteString -> ByteString -> m (f Reply)
+    -- returns the JSON value at path in Redis Serialization Protocol (RESP)
+    """
+    sendRequest(Reply, ["JSON.RESP", key, path])
+
+
+def jsonSetOpts(
+    key: ByteString,
+    path: ByteString,
+    value: ByteString,
+    opts: JSONSetOpts,
+) -> Returning[Maybe[Status]] =
+    """
+    jsonSetOpts :: RedisCtx m f => ByteString -> ByteString -> ByteString -> JSONSetOpts -> m (f
+        (Maybe Status))
+    -- sets or updates the JSON value at a path
+    """
+    sendRequest(Maybe[Status], ["JSON.SET", key, path, value, *_jsonSetOptsToArgs(opts)])
+
+
+def jsonSet(
+    key: ByteString,
+    path: ByteString,
+    value: ByteString,
+) -> Returning[Maybe[Status]] =
+    """
+    jsonSet :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f (Maybe Status))
+    -- sets or updates the JSON value at a path
+    """
+    jsonSetOpts(key, path, value, defaultJSONSetOpts)
+
+
+def jsonStrappend(key: ByteString, value: ByteString) -> Returning[Reply] =
+    """
+    jsonStrappend :: RedisCtx m f => ByteString -> ByteString -> m (f Reply)
+    -- appends a string to JSON strings at the root path
+    """
+    sendRequest(Reply, ["JSON.STRAPPEND", key, value])
+
+
+def jsonStrappendAt(
+    key: ByteString,
+    path: ByteString,
+    value: ByteString,
+) -> Returning[Reply] =
+    """
+    jsonStrappendAt :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f Reply)
+    -- appends a string to JSON strings at path
+    """
+    sendRequest(Reply, ["JSON.STRAPPEND", key, path, value])
+
+
+def jsonToggle(key: ByteString, path: ByteString) -> Returning[Reply] =
+    """
+    jsonToggle :: RedisCtx m f => ByteString -> ByteString -> m (f Reply)
+    -- toggles a boolean value
+    """
+    sendRequest(Reply, ["JSON.TOGGLE", key, path])
+
+
+def jsonType(key: ByteString) -> Returning[Reply] =
+    """
+    jsonType :: RedisCtx m f => ByteString -> m (f Reply)
+    -- returns the type of the JSON value at the root path
+    """
+    sendRequest(Reply, ["JSON.TYPE", key])
+
+
+def jsonTypeAt(key: ByteString, path: ByteString) -> Returning[Reply] =
+    """
+    jsonTypeAt :: RedisCtx m f => ByteString -> ByteString -> m (f Reply)
+    -- returns the type of the JSON value at path
+    """
+    sendRequest(Reply, ["JSON.TYPE", key, path])
+
+
+__all__ = [
+    "JSONGetOpts",
+    "defaultJSONGetOpts",
+    "JSONSetCondition",
+    "JSONSetIfNotExists",
+    "JSONSetIfExists",
+    "JSONSetFPHA",
+    "JSONSetFP16",
+    "JSONSetBF16",
+    "JSONSetFP32",
+    "JSONSetFP64",
+    "JSONSetOpts",
+    "defaultJSONSetOpts",
+    "JSONArrIndexOpts",
+    "JSONArrIndexAll",
+    "JSONArrIndexFrom",
+    "JSONArrIndexFromTo",
+    "defaultJSONArrIndexOpts",
+    "jsonArrappend",
+    "jsonArrindexOpts",
+    "jsonArrindex",
+    "jsonArrlen",
+    "jsonArrlenAt",
+    "jsonArrinsert",
+    "jsonArrpop",
+    "jsonArrpopAt",
+    "jsonArrpopAtIndex",
+    "jsonArrtrim",
+    "jsonClear",
+    "jsonClearAt",
+    "jsonDebug",
+    "jsonDebugMemory",
+    "jsonDebugMemoryAt",
+    "jsonDel",
+    "jsonDelAt",
+    "jsonForget",
+    "jsonForgetAt",
+    "jsonGetOpts",
+    "jsonGet",
+    "jsonMerge",
+    "jsonMget",
+    "jsonMset",
+    "jsonNumincrby",
+    "jsonNummultby",
+    "jsonObjkeys",
+    "jsonObjkeysAt",
+    "jsonObjlen",
+    "jsonObjlenAt",
+    "jsonResp",
+    "jsonRespAt",
+    "jsonSetOpts",
+    "jsonSet",
+    "jsonStrappend",
+    "jsonStrappendAt",
+    "jsonToggle",
+    "jsonType",
+    "jsonTypeAt",
+]

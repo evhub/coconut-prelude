@@ -1,0 +1,174 @@
+"""
+Database.Redis.Commands.Scripting: running Lua scripts and functions on the
+server.
+"""
+
+from prelude.base.types import Maybe, nothing
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import Reply
+from prelude.Database.Redis.Types import ByteString, flag, option, Status
+from prelude.typevars import TypeForm
+
+
+def \eval[A](
+    tp: TypeForm[A],
+    script: ByteString,
+    keys: ByteString[],
+    args: ByteString[],
+) -> Returning[A] =
+    """
+    eval :: (RedisCtx m f, RedisResult a) => ByteString -> [ByteString] -> [ByteString] -> m (f a)
+    -- execute a Lua script server side
+    """
+    sendRequest(tp, ["EVAL", script, len(keys), *keys, *args])
+
+
+def evalsha[A](
+    tp: TypeForm[A],
+    script: ByteString,
+    keys: ByteString[],
+    args: ByteString[],
+) -> Returning[A] =
+    """
+    evalsha :: (RedisCtx m f, RedisResult a) => ByteString -> [ByteString] -> [ByteString] -> m (f a)
+    -- works like eval, but sends the SHA1 hash of the script instead of the script
+    --  itself
+    """
+    sendRequest(tp, ["EVALSHA", script, len(keys), *keys, *args])
+
+
+def fcall[A](
+    tp: TypeForm[A],
+    functionName: ByteString,
+    keys: ByteString[],
+    args: ByteString[],
+) -> Returning[A] =
+    """
+    fcall :: (RedisCtx m f, RedisResult a) => ByteString -> [ByteString] -> [ByteString] -> m (f a)
+    -- invokes a function
+    """
+    sendRequest(tp, ["FCALL", functionName, len(keys), *keys, *args])
+
+
+def fcallReadonly[A](
+    tp: TypeForm[A],
+    functionName: ByteString,
+    keys: ByteString[],
+    args: ByteString[],
+) -> Returning[A] =
+    """
+    fcallReadonly :: (RedisCtx m f, RedisResult a) => ByteString -> [ByteString] -> [ByteString] -> m (f a)
+    -- invokes a read-only function
+    """
+    sendRequest(tp, ["FCALL_RO", functionName, len(keys), *keys, *args])
+
+
+union DebugMode:
+    """
+    data DebugMode = Yes | Sync | No
+    """
+    data Yes()
+    data Sync()
+    data No()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(Yes()) = b"YES"
+            case(Sync()) = b"SYNC"
+            case(No()) = b"NO"
+
+
+#: functionHelp :: RedisCtx m f => m (f [ByteString])
+#:  -- returns helpful text about FUNCTION subcommands
+functionHelp: Returning[bytes[]] = sendRequest(type bytes[], ["FUNCTION", "HELP"])
+
+
+data FunctionListOpts(
+    functionListLibraryName: Maybe[ByteString] = nothing,
+    functionListWithCode: bool = False,
+):
+    """
+    data FunctionListOpts = FunctionListOpts {..}
+    """
+
+
+#: defaultFunctionListOpts :: FunctionListOpts
+defaultFunctionListOpts: FunctionListOpts = FunctionListOpts()
+
+
+def functionListOpts(opts: FunctionListOpts) -> Returning[Reply] =
+    """
+    functionListOpts :: RedisCtx m f => FunctionListOpts -> m (f Reply)
+    -- returns information about all libraries
+    """
+    sendRequest(
+        Reply,
+        [
+            "FUNCTION",
+            "LIST",
+            *option(opts.functionListLibraryName, "LIBRARYNAME"),
+            *flag(opts.functionListWithCode, "WITHCODE"),
+        ],
+    )
+
+
+#: functionList :: RedisCtx m f => m (f Reply)
+#:  -- returns information about all libraries
+functionList: Returning[Reply] = functionListOpts(defaultFunctionListOpts)
+
+
+def scriptDebug(mode: DebugMode) -> Returning[bool] =
+    """
+    scriptDebug :: RedisCtx m f => DebugMode -> m (f Bool)
+    -- set the debug mode for executed scripts
+    """
+    sendRequest(bool, ["SCRIPT DEBUG", mode])
+
+
+def scriptExists(scripts: ByteString[]) -> Returning[bool[]] =
+    """
+    scriptExists :: RedisCtx m f => NonEmpty ByteString -> m (f [Bool])
+    -- check existence of scripts in the script cache
+    """
+    sendRequest(type bool[], ["SCRIPT", "EXISTS", *scripts])
+
+
+#: scriptFlush :: RedisCtx m f => m (f Status)
+#:  -- remove all the scripts from the script cache
+scriptFlush: Returning[Status] = sendRequest(Status, ["SCRIPT", "FLUSH"])
+
+
+#: scriptKill :: RedisCtx m f => m (f Status)
+#:  -- kill the script currently in execution
+scriptKill: Returning[Status] = sendRequest(Status, ["SCRIPT", "KILL"])
+
+
+def scriptLoad(script: ByteString) -> Returning[bytes] =
+    """
+    scriptLoad :: RedisCtx m f => ByteString -> m (f ByteString)
+    -- load the specified Lua script into the script cache
+    """
+    sendRequest(bytes, ["SCRIPT", "LOAD", script])
+
+
+__all__ = [
+    "eval",
+    "evalsha",
+    "fcall",
+    "fcallReadonly",
+    "DebugMode",
+    "Yes",
+    "Sync",
+    "No",
+    "functionHelp",
+    "FunctionListOpts",
+    "defaultFunctionListOpts",
+    "functionListOpts",
+    "functionList",
+    "scriptDebug",
+    "scriptExists",
+    "scriptFlush",
+    "scriptKill",
+    "scriptLoad",
+]

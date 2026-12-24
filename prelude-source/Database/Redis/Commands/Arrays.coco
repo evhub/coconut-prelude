@@ -1,0 +1,478 @@
+"""
+Database.Redis.Commands.Arrays: sparse arrays (Redis 8.4).
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Either, Maybe, nothing
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import Reply
+from prelude.Database.Redis.Types import ByteString, decode, flag, option, record
+
+
+union ARGrepPredicate:
+    """
+    data ARGrepPredicate = ARGrepExact ByteString | ARGrepMatch ByteString |
+        ARGrepGlob ByteString | ARGrepRegex ByteString
+    """
+    data ARGrepExact(x: ByteString)
+    data ARGrepMatch(x: ByteString)
+    data ARGrepGlob(x: ByteString)
+    data ARGrepRegex(x: ByteString)
+
+
+union ARGrepCombine:
+    """
+    data ARGrepCombine = ARGrepAnd | ARGrepOr
+    """
+    data ARGrepAnd()
+    data ARGrepOr()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(ARGrepAnd()) = b"AND"
+            case(ARGrepOr()) = b"OR"
+
+
+data ARGrepOpts(
+    arGrepCombine: Maybe[ARGrepCombine] = nothing,
+    arGrepLimit: Maybe[int] = nothing,
+    arGrepNoCase: bool = False,
+):
+    """
+    data ARGrepOpts = ARGrepOpts {..}
+    """
+
+
+#: defaultARGrepOpts :: ARGrepOpts
+defaultARGrepOpts: ARGrepOpts = ARGrepOpts()
+
+
+data ARLastItemsOpts(arLastItemsReverse: bool = False):
+    """
+    data ARLastItemsOpts = ARLastItemsOpts {..}
+    """
+
+
+#: defaultARLastItemsOpts :: ARLastItemsOpts
+defaultARLastItemsOpts: ARLastItemsOpts = ARLastItemsOpts()
+
+
+data ARScanOpts(arScanLimit: Maybe[int] = nothing):
+    """
+    data ARScanOpts = ARScanOpts {..}
+    """
+
+
+#: defaultARScanOpts :: ARScanOpts
+defaultARScanOpts: ARScanOpts = ARScanOpts()
+
+
+data ARIndexValuePairsResponse(arIndexValuePairs: (int; bytes)[]):
+    """
+    data ARIndexValuePairsResponse = ARIndexValuePairsResponse {..}
+    """
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, ARIndexValuePairsResponse] = (
+        decode(:type (int; bytes)[], r) |> fmap$(ARIndexValuePairsResponse)
+    )
+
+
+data ARInfoResponse(
+    arInfoCount: int,
+    arInfoLength: int,
+    arInfoNextInsertIndex: int,
+    arInfoSlices: int,
+    arInfoDirectorySize: int,
+    arInfoSuperDirEntries: int,
+    arInfoSliceSize: int,
+    arInfoDenseSlices: Maybe[int],
+    arInfoSparseSlices: Maybe[int],
+    arInfoAvgDenseSize: Maybe[float],
+    arInfoAvgDenseFill: Maybe[float],
+    arInfoAvgSparseSize: Maybe[float],
+):
+    """
+    data ARInfoResponse = ARInfoResponse {..}
+    """
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, ARInfoResponse] = record(
+        ARInfoResponse,
+        [
+            "count",
+            "len",
+            "next-insert-index",
+            "slices",
+            "directory-size",
+            "super-dir-entries",
+            "slice-size",
+            "dense-slices",
+            "sparse-slices",
+            "avg-dense-size",
+            "avg-dense-fill",
+            "avg-sparse-size",
+        ],
+        r,
+    )
+
+
+union AROpValue:
+    """
+    data AROpValue = AROpSum | AROpMin | AROpMax
+    """
+    data AROpSum()
+    data AROpMin()
+    data AROpMax()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(AROpSum()) = b"SUM"
+            case(AROpMin()) = b"MIN"
+            case(AROpMax()) = b"MAX"
+
+
+union AROpCount:
+    """
+    data AROpCount = AROpAnd | AROpOr | AROpXor | AROpMatch ByteString | AROpUsed
+    """
+    data AROpAnd()
+    data AROpOr()
+    data AROpXor()
+    data AROpMatch(x: ByteString)
+    data AROpUsed()
+
+
+def arcount(key: ByteString) -> Returning[int] =
+    """
+    arcount :: RedisCtx m f => ByteString -> m (f Integer)
+    -- returns the number of non-empty elements in an array
+    """
+    sendRequest(int, ["ARCOUNT", key])
+
+
+def ardel(key: ByteString, indices: int[]) -> Returning[int] =
+    """
+    ardel :: RedisCtx m f => ByteString -> NonEmpty Integer -> m (f Integer)
+    -- deletes elements at the specified indices in an array
+    """
+    sendRequest(int, ["ARDEL", key, *indices])
+
+
+def argetrange(key: ByteString, start: int, end: int) -> Returning[Maybe[bytes][]] =
+    """
+    argetrange :: RedisCtx m f => ByteString -> Integer -> Integer -> m (f [Maybe ByteString])
+    -- gets values in a range of indices
+    """
+    sendRequest(type Maybe[bytes][], ["ARGETRANGE", key, start, end])
+
+
+def argrep(
+    key: ByteString,
+    start: ByteString,
+    end: ByteString,
+    predicates: ARGrepPredicate[],
+) -> Returning[int[]] =
+    """
+    argrep :: RedisCtx m f => ByteString -> ByteString -> ByteString -> NonEmpty ARGrepPredicate ->
+        m (f [Integer])
+    -- searches array elements in a range using textual predicates
+    """
+    argrepOpts(key, start, end, predicates, defaultARGrepOpts)
+
+
+case def _argrepPredicateArgs:
+    type(predicate: ARGrepPredicate) -> T.List[T.Any]
+    case(ARGrepExact(value)) = ["EXACT", value]
+    case(ARGrepMatch(value)) = ["MATCH", value]
+    case(ARGrepGlob(pattern_)) = ["GLOB", pattern_]
+    case(ARGrepRegex(pattern_)) = ["RE", pattern_]
+
+
+def _argrepOptsArgs(opts: ARGrepOpts) -> T.List[T.Any] =
+    [
+        *option(opts.arGrepCombine),
+        *option(opts.arGrepLimit, "LIMIT"),
+        *flag(opts.arGrepNoCase, "NOCASE"),
+    ]
+
+
+def argrepOpts(
+    key: ByteString,
+    start: ByteString,
+    end: ByteString,
+    predicates: ARGrepPredicate[],
+    opts: ARGrepOpts,
+) -> Returning[int[]] =
+    """
+    argrepOpts :: RedisCtx m f => ByteString -> ByteString -> ByteString -> NonEmpty
+        ARGrepPredicate -> ARGrepOpts -> m (f [Integer])
+    -- searches array elements in a range using textual predicates
+    """
+    sendRequest(
+        type int[],
+        [
+            "ARGREP",
+            key,
+            start,
+            end,
+            *flatten(map(_argrepPredicateArgs, predicates)),
+            *_argrepOptsArgs(opts),
+        ],
+    )
+
+
+def argrepWithValues(
+    key: ByteString,
+    start: ByteString,
+    end: ByteString,
+    predicates: ARGrepPredicate[],
+) -> Returning[ARIndexValuePairsResponse] =
+    """
+    argrepWithValues :: RedisCtx m f => ByteString -> ByteString -> ByteString -> NonEmpty
+        ARGrepPredicate -> m (f ARIndexValuePairsResponse)
+    -- searches array elements in a range and returns matching index-value pairs
+    """
+    argrepWithValuesOpts(key, start, end, predicates, defaultARGrepOpts)
+
+
+def argrepWithValuesOpts(
+    key: ByteString,
+    start: ByteString,
+    end: ByteString,
+    predicates: ARGrepPredicate[],
+    opts: ARGrepOpts,
+) -> Returning[ARIndexValuePairsResponse] =
+    """
+    argrepWithValuesOpts :: RedisCtx m f => ByteString -> ByteString -> ByteString -> NonEmpty
+        ARGrepPredicate -> ARGrepOpts -> m (f ARIndexValuePairsResponse)
+    -- searches array elements in a range and returns matching index-value pairs
+    """
+    sendRequest(
+        ARIndexValuePairsResponse,
+        [
+            "ARGREP",
+            key,
+            start,
+            end,
+            *flatten(map(_argrepPredicateArgs, predicates)),
+            "WITHVALUES",
+            *_argrepOptsArgs(opts),
+        ],
+    )
+
+
+def arinfo(key: ByteString) -> Returning[ARInfoResponse] =
+    """
+    arinfo :: RedisCtx m f => ByteString -> m (f ARInfoResponse)
+    -- returns metadata about an array
+    """
+    sendRequest(ARInfoResponse, ["ARINFO", key])
+
+
+def arinfoFull(key: ByteString) -> Returning[ARInfoResponse] =
+    """
+    arinfoFull :: RedisCtx m f => ByteString -> m (f ARInfoResponse)
+    -- returns extended metadata about an array
+    """
+    sendRequest(ARInfoResponse, ["ARINFO", key, "FULL"])
+
+
+def arinsert(key: ByteString, values: ByteString[]) -> Returning[int] =
+    """
+    arinsert :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
+    -- inserts one or more values at consecutive indices
+    """
+    sendRequest(int, ["ARINSERT", key, *values])
+
+
+def arlastitems(key: ByteString, \count: int) -> Returning[Maybe[bytes][]] =
+    """
+    arlastitems :: RedisCtx m f => ByteString -> Integer -> m (f [Maybe ByteString])
+    -- returns the most recently inserted elements
+    """
+    arlastitemsOpts(key, count, defaultARLastItemsOpts)
+
+
+def arlastitemsOpts(
+    key: ByteString,
+    \count: int,
+    opts: ARLastItemsOpts,
+) -> Returning[Maybe[bytes][]] =
+    """
+    arlastitemsOpts :: RedisCtx m f => ByteString -> Integer -> ARLastItemsOpts -> m (f [Maybe ByteString])
+    -- returns the most recently inserted elements
+    """
+    sendRequest(
+        type Maybe[bytes][],
+        ["ARLASTITEMS", key, count, *flag(opts.arLastItemsReverse, "REV")],
+    )
+
+
+def arlen(key: ByteString) -> Returning[int] =
+    """
+    arlen :: RedisCtx m f => ByteString -> m (f Integer)
+    -- returns the length of an array (max index + 1)
+    """
+    sendRequest(int, ["ARLEN", key])
+
+
+def armget(key: ByteString, indices: int[]) -> Returning[Maybe[bytes][]] =
+    """
+    armget :: RedisCtx m f => ByteString -> NonEmpty Integer -> m (f [Maybe ByteString])
+    -- gets values at multiple indices in an array
+    """
+    sendRequest(type Maybe[bytes][], ["ARMGET", key, *indices])
+
+
+def arnext(key: ByteString) -> Returning[Maybe[int]] =
+    """
+    arnext :: RedisCtx m f => ByteString -> m (f (Maybe Integer))
+    -- returns the next index that `ARINSERT` would use
+    """
+    sendRequest(Maybe[int], ["ARNEXT", key])
+
+
+def aropValue(
+    key: ByteString,
+    start: int,
+    end: int,
+    operation: AROpValue,
+) -> Returning[Maybe[bytes]] =
+    """
+    aropValue :: RedisCtx m f => ByteString -> Integer -> Integer -> AROpValue -> m (f (Maybe ByteString))
+    -- performs aggregate operations on array elements in a range and returns a
+    --  string result
+    """
+    sendRequest(Maybe[bytes], ["AROP", key, start, end, operation])
+
+
+case def _aropCountArgs:
+    type(operation: AROpCount) -> T.List[T.Any]
+    case(AROpAnd()) = ["AND"]
+    case(AROpOr()) = ["OR"]
+    case(AROpXor()) = ["XOR"]
+    case(AROpMatch(value)) = ["MATCH", value]
+    case(AROpUsed()) = ["USED"]
+
+
+def aropCount(
+    key: ByteString,
+    start: int,
+    end: int,
+    operation: AROpCount,
+) -> Returning[Maybe[int]] =
+    """
+    aropCount :: RedisCtx m f => ByteString -> Integer -> Integer -> AROpCount -> m (f (Maybe Integer))
+    -- performs aggregate operations on array elements in a range and returns an
+    --  integer result
+    """
+    sendRequest(Maybe[int], ["AROP", key, start, end, *_aropCountArgs(operation)])
+
+
+def arring(key: ByteString, size: int, values: ByteString[]) -> Returning[int] =
+    """
+    arring :: RedisCtx m f => ByteString -> Integer -> NonEmpty ByteString -> m (f Integer)
+    -- inserts values into a ring buffer of specified size, wrapping and truncating
+    --  as needed
+    """
+    sendRequest(int, ["ARRING", key, size, *values])
+
+
+def arscan(
+    key: ByteString,
+    start: int,
+    end: int,
+) -> Returning[ARIndexValuePairsResponse] =
+    """
+    arscan :: RedisCtx m f => ByteString -> Integer -> Integer -> m (f ARIndexValuePairsResponse)
+    -- iterates existing elements in a range, returning index-value pairs
+    """
+    arscanOpts(key, start, end, defaultARScanOpts)
+
+
+def arscanOpts(
+    key: ByteString,
+    start: int,
+    end: int,
+    opts: ARScanOpts,
+) -> Returning[ARIndexValuePairsResponse] =
+    """
+    arscanOpts :: RedisCtx m f => ByteString -> Integer -> Integer -> ARScanOpts -> m (f
+        ARIndexValuePairsResponse)
+    -- iterates existing elements in a range, returning index-value pairs
+    """
+    sendRequest(
+        ARIndexValuePairsResponse,
+        ["ARSCAN", key, start, end, *option(opts.arScanLimit, "LIMIT")],
+    )
+
+
+def arseek(key: ByteString, index: int) -> Returning[bool] =
+    """
+    arseek :: RedisCtx m f => ByteString -> Integer -> m (f Bool)
+    -- sets the `ARINSERT` / `ARRING` cursor to a specific index
+    """
+    sendRequest(bool, ["ARSEEK", key, index])
+
+
+def arset(key: ByteString, index: int, values: ByteString[]) -> Returning[int] =
+    """
+    arset :: RedisCtx m f => ByteString -> Integer -> NonEmpty ByteString -> m (f Integer)
+    -- sets one or more contiguous values starting at an index in an array
+    """
+    sendRequest(int, ["ARSET", key, index, *values])
+
+
+__all__ = [
+    "ARGrepPredicate",
+    "ARGrepExact",
+    "ARGrepMatch",
+    "ARGrepGlob",
+    "ARGrepRegex",
+    "ARGrepCombine",
+    "ARGrepAnd",
+    "ARGrepOr",
+    "ARGrepOpts",
+    "defaultARGrepOpts",
+    "ARLastItemsOpts",
+    "defaultARLastItemsOpts",
+    "ARScanOpts",
+    "defaultARScanOpts",
+    "ARIndexValuePairsResponse",
+    "ARInfoResponse",
+    "AROpValue",
+    "AROpSum",
+    "AROpMin",
+    "AROpMax",
+    "AROpCount",
+    "AROpAnd",
+    "AROpOr",
+    "AROpXor",
+    "AROpMatch",
+    "AROpUsed",
+    "arcount",
+    "ardel",
+    "argetrange",
+    "argrep",
+    "argrepOpts",
+    "argrepWithValues",
+    "argrepWithValuesOpts",
+    "arinfo",
+    "arinfoFull",
+    "arinsert",
+    "arlastitems",
+    "arlastitemsOpts",
+    "arlen",
+    "armget",
+    "arnext",
+    "aropValue",
+    "aropCount",
+    "arring",
+    "arscan",
+    "arscanOpts",
+    "arseek",
+    "arset",
+]

@@ -4,65 +4,19 @@ Database.SQLite.Simple.ToRow: what a value is as the parameters of a query.
 
 import typing as T
 
-from prelude.base.classes import noInstance
-from prelude.base.instances import defines, method
-from prelude.base.newtype import Wrapper
-from prelude.base.types import Just, Nothing
-from prelude.Data.Time import Day, UTCTime
-from prelude.Database.SQLite.Simple.ToField import toField
-from prelude.Database.SQLite.Simple.Types import (
-    Null,
-    SQLData,
-    SQLBlob,
-    SQLFloat,
-    SQLInteger,
-    SQLNull,
-    SQLText,
-)
+from prelude.base.rows import to_row
+from prelude.Database.SQLite.Simple.FromRow import _sqlite
+from prelude.Database.SQLite.Simple.Types import SQLData
 
 
-case def toRow:
+def toRow(x: T.Any) -> T.List[SQLData] =
     """
     toRow :: ToRow a => a -> [SQLData]
     -- overridden by the __toRow__ method; for a tuple, a list, or a data
     --  type, it's each of its fields, and any that are rows themselves are
     --  spliced in
     """
-    type(x: T.Any) -> T.List[SQLData]
-    case(x if x `defines` "__toRow__") = list(method(x, "__toRow__")())
-    case(x if _is_row(x)) = [
-        column for field in tuple.__iter__(x) for column in _columns(field)
-    ]
-    case(x `isinstance` list) = (
-        x
-        |> map$(toField)
-        |> list
-    )
-    case(x) = noInstance("ToRow", x)
-
-
-def _columns(x: T.Any) -> T.List[SQLData] = (
-    toRow(x) if x `defines` "__toRow__" or _is_field_row(x) else [toField(x)]
-)
-
-
-def _is_field_row(x: T.Any) -> bool = (
-    _is_row(x) and not x `isinstance` Wrapper and getattr(x, "_fields", None) != ()
-)
-
-
-def _is_row(x: T.Any) -> bool =
-    """Whether x is a tuple or data type that isn't itself one column."""
-    (
-        x `isinstance` tuple
-        and not x `isinstance` _SCALARS
-        and not x `defines` "__toSQLData__"
-    )
-
-
-_SCALARS = (
-    Just, Nothing, Null, SQLInteger, SQLFloat, SQLText, SQLBlob, SQLNull, UTCTime, Day
-)
+    to_row(_sqlite, x)
 
 
 __all__ = [

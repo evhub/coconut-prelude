@@ -1,0 +1,193 @@
+"""
+Database.PostgreSQL.Simple.LargeObjects: bytes in the database that can be
+read and written in parts, like a file, but only within a transaction. Each
+has an Oid, for a table to keep.
+"""
+
+from prelude.base.classes import bind, pure
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Exception import \catch, throwIO
+from prelude.Control.Monad import mapM_
+import prelude.Database.PostgreSQL.LibPQ as PQ
+from prelude.Database.PostgreSQL.LibPQ import (
+    AbsoluteSeek, Oid, RelativeSeek, SeekFromEnd, SeekMode
+)
+from prelude.Database.PostgreSQL.Simple.Internal import (
+    Connection,
+    _error_of,
+    withConnection,
+)
+from prelude.System.IO import (
+    AppendMode, IOMode, ReadMode, ReadWriteMode, WriteMode, withBinaryFile
+)
+import typing as T
+
+
+#: newtype LoFd
+#: -- an open large object
+type LoFd = int
+
+_CHUNK = 1 << 18
+
+
+def _with[A](conn: Connection, action: PQ.Connection -> IO[A]) -> IO[A] =
+    catch(
+        withConnection(conn, action),
+        (
+            def (err: PQ.LibPQError) => throwIO(
+                _error_of(err.diagnostics) if err.diagnostics else err
+            )
+        ),
+    )
+
+
+def loCreat(conn: Connection) -> IO[Oid] =
+    """
+    loCreat :: Connection -> IO Oid
+    """
+    _with(conn, PQ.loCreat)
+
+
+def loCreate(conn: Connection, oid: Oid) -> IO[Oid] =
+    """
+    loCreate :: Connection -> Oid -> IO Oid
+    -- with an Oid that nothing has
+    """
+    _with(conn, PQ.loCreate$(?, oid))
+
+
+def loImport(conn: Connection, path: str) -> IO[Oid] =
+    """
+    loImport :: Connection -> FilePath -> IO Oid
+    -- a new one, from a file
+    """
+    loCreat(conn) `bind` _imported$(conn, path)
+
+
+def loImportWithOid(conn: Connection, path: str, oid: Oid) -> IO[Oid] =
+    """
+    loImportWithOid :: Connection -> FilePath -> Oid -> IO Oid
+    """
+    loCreate(conn, oid) `bind` _imported$(conn, path)
+
+
+@do
+async def _imported(conn: Connection, path: str, oid: Oid) -> IO[Oid]:
+    fd = await loOpen(conn, oid, WriteMode())
+    await withBinaryFile(
+        path, ReadMode(), file => mapM_(loWrite$(conn, fd), _chunks_of(file))
+    )
+    await loClose(conn, fd)
+    return pure(oid)
+
+
+def _chunks_of(file: T.Any) -> bytes$[] = takewhile(
+    (.!=b""), map(_ => file.read(_CHUNK), count())
+)
+
+
+@do
+async def loExport(conn: Connection, oid: Oid, path: str) -> IO[Unit]:
+    """
+    loExport :: Connection -> Oid -> FilePath -> IO ()
+    -- to a file
+    """
+    fd = await loOpen(conn, oid, ReadMode())
+    await withBinaryFile(path, WriteMode(), _copied$(conn, fd))
+    return loClose(conn, fd)
+
+
+def _copied(conn: Connection, fd: LoFd, file: T.Any) -> IO[Unit] =
+    loRead(conn, fd, _CHUNK) `bind` (data_ => (
+        IO(() => file.write(data_)) `bind` (_ => _copied(conn, fd, file))
+        if data_
+        else pure(())
+    ))
+
+
+def loOpen(conn: Connection, oid: Oid, mode: IOMode) -> IO[LoFd] =
+    """
+    loOpen :: Connection -> Oid -> IOMode -> IO LoFd
+    -- (unlike a file, one that's opened with WriteMode keeps what it has)
+    """
+    _with(conn, PQ.loOpen$(?, oid, mode))
+
+
+def loWrite(conn: Connection, fd: LoFd, data_: bytes) -> IO[int] =
+    """
+    loWrite :: Connection -> LoFd -> ByteString -> IO Int
+    """
+    _with(conn, PQ.loWrite$(?, fd, data_))
+
+
+def loRead(conn: Connection, fd: LoFd, size: int) -> IO[bytes] =
+    """
+    loRead :: Connection -> LoFd -> Int -> IO ByteString
+    -- at most so many bytes; b"" is the end
+    """
+    _with(conn, PQ.loRead$(?, fd, size))
+
+
+def loSeek(conn: Connection, fd: LoFd, mode: SeekMode, offset: int) -> IO[int] =
+    """
+    loSeek :: Connection -> LoFd -> SeekMode -> Int -> IO Int
+    """
+    _with(conn, PQ.loSeek$(?, fd, mode, offset))
+
+
+def loTell(conn: Connection, fd: LoFd) -> IO[int] =
+    """
+    loTell :: Connection -> LoFd -> IO Int
+    """
+    _with(conn, PQ.loTell$(?, fd))
+
+
+def loTruncate(conn: Connection, fd: LoFd, size: int) -> IO[Unit] =
+    """
+    loTruncate :: Connection -> LoFd -> Int -> IO ()
+    """
+    _with(conn, PQ.loTruncate$(?, fd, size))
+
+
+def loClose(conn: Connection, fd: LoFd) -> IO[Unit] =
+    """
+    loClose :: Connection -> LoFd -> IO ()
+    """
+    _with(conn, PQ.loClose$(?, fd))
+
+
+def loUnlink(conn: Connection, oid: Oid) -> IO[Unit] =
+    """
+    loUnlink :: Connection -> Oid -> IO ()
+    -- deletes it
+    """
+    _with(conn, PQ.loUnlink$(?, oid))
+
+
+__all__ = [
+    "Oid",
+    "IOMode",
+    "ReadMode",
+    "WriteMode",
+    "AppendMode",
+    "ReadWriteMode",
+    "SeekMode",
+    "AbsoluteSeek",
+    "RelativeSeek",
+    "SeekFromEnd",
+    "LoFd",
+    "loCreat",
+    "loCreate",
+    "loImport",
+    "loImportWithOid",
+    "loOpen",
+    "loWrite",
+    "loRead",
+    "loSeek",
+    "loTell",
+    "loTruncate",
+    "loClose",
+    "loUnlink",
+]

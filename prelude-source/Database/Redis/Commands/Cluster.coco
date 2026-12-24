@@ -1,0 +1,633 @@
+"""
+Database.Redis.Commands.Cluster: a cluster's nodes, and which slots they have.
+"""
+
+import re
+import typing as T
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.types import Either, Just, Left, Maybe, nothing, Right
+from prelude.Database.Redis.Cluster.Command import CommandInfo
+from prelude.Database.Redis.Commands.Keys import Desc, SortOrder
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import Bulk, Integer, MultiBulk, Reply
+from prelude.Database.Redis.Types import (
+    ByteString, decode, enumerated, namedReplies, option, record, Status,
+)
+
+
+#: inf :: RealFloat a => a
+inf: float = float("inf")
+
+
+data ClusterInfoResponse(
+    clusterInfoResponseState: ClusterInfoResponseState,
+    clusterInfoResponseSlotsAssigned: int,
+    clusterInfoResponseSlotsOK: int,
+    clusterInfoResponseSlotsPfail: int,
+    clusterInfoResponseSlotsFail: int,
+    clusterInfoResponseKnownNodes: int,
+    clusterInfoResponseSize: int,
+    clusterInfoResponseCurrentEpoch: int,
+    clusterInfoResponseMyEpoch: int,
+    clusterInfoResponseStatsMessagesSent: int,
+    clusterInfoResponseStatsMessagesReceived: int,
+    clusterInfoResponseTotalLinksBufferLimitExceeded: int,
+    clusterInfoResponseStatsMessagesPingSent: Maybe[int],
+    clusterInfoResponseStatsMessagesPingReceived: Maybe[int],
+    clusterInfoResponseStatsMessagesPongSent: Maybe[int],
+    clusterInfoResponseStatsMessagesPongReceived: Maybe[int],
+    clusterInfoResponseStatsMessagesMeetSent: Maybe[int],
+    clusterInfoResponseStatsMessagesMeetReceived: Maybe[int],
+    clusterInfoResponseStatsMessagesFailSent: Maybe[int],
+    clusterInfoResponseStatsMessagesFailReceived: Maybe[int],
+    clusterInfoResponseStatsMessagesPublishSent: Maybe[int],
+    clusterInfoResponseStatsMessagesPublishReceived: Maybe[int],
+    clusterInfoResponseStatsMessagesAuthReqSent: Maybe[int],
+    clusterInfoResponseStatsMessagesAuthReqReceived: Maybe[int],
+    clusterInfoResponseStatsMessagesAuthAckSent: Maybe[int],
+    clusterInfoResponseStatsMessagesAuthAckReceived: Maybe[int],
+    clusterInfoResponseStatsMessagesUpdateSent: Maybe[int],
+    clusterInfoResponseStatsMessagesUpdateReceived: Maybe[int],
+    clusterInfoResponseStatsMessagesMfstartSent: Maybe[int],
+    clusterInfoResponseStatsMessagesMfstartReceived: Maybe[int],
+    clusterInfoResponseStatsMessagesModuleSent: Maybe[int],
+    clusterInfoResponseStatsMessagesModuleReceived: Maybe[int],
+    clusterInfoResponseStatsMessagesPublishshardSent: Maybe[int],
+    clusterInfoResponseStatsMessagesPublishshardReceived: Maybe[int],
+):
+    """
+    data ClusterInfoResponse = ClusterInfoResponse {..}
+    """
+
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, ClusterInfoResponse] =
+        decode(bytes, r) `bind` (text => record(
+            ClusterInfoResponse,
+            [*map(_in_snake_case, ClusterInfoResponse._fields)],
+            _NO_INFO | {
+                name: Bulk(Just(value))
+                for name,
+                _,
+                value in (line.partition(b":") for line in text.splitlines())
+            },
+        ))
+
+
+def _in_snake_case(field: str) -> str =
+    """What Redis calls a field, such as cluster_slots_ok for clusterInfoResponseSlotsOK."""
+    (
+        "total_cluster_links_buffer_limit_exceeded"
+        if name == "TotalLinksBufferLimitExceeded" else
+        "cluster" + re.sub(r"[A-Z]+", m => "_" + m.group().lower(), name)
+    ) where:
+        name = field.removeprefix("clusterInfoResponse")
+
+
+#: what isn't said
+_NO_INFO: dict[bytes, Reply] = {
+    b"cluster_state": Bulk(Just(b"fail")),
+    **{
+        name.encode(): Integer(0) for name in [
+            "cluster_slots_assigned",
+            "cluster_slots_ok",
+            "cluster_slots_pfail",
+            "cluster_slots_fail",
+            "cluster_known_nodes",
+            "cluster_size",
+            "cluster_current_epoch",
+            "cluster_my_epoch",
+            "cluster_stats_messages_sent",
+            "cluster_stats_messages_received",
+            "total_cluster_links_buffer_limit_exceeded",
+        ]
+    },
+}
+
+
+union ClusterInfoResponseState:
+    """
+    data ClusterInfoResponseState = OK | Down
+    """
+    data OK()
+    data Down()
+
+    with:
+        @staticmethod
+        def __decode__(r: Reply) -> Either[Reply, ClusterInfoResponseState] =
+            enumerated({b"ok": OK(), b"fail": Down()}, r)
+
+
+#: clusterInfo :: RedisCtx m f => m (f ClusterInfoResponse)
+clusterInfo: Returning[ClusterInfoResponse] = sendRequest(
+    ClusterInfoResponse, ["CLUSTER", "INFO"]
+)
+
+
+#: clusterMyshardid :: RedisCtx m f => m (f ByteString)
+#:  -- returns the shard ID of a node
+clusterMyshardid: Returning[bytes] = sendRequest(bytes, ["CLUSTER", "MYSHARDID"])
+
+
+data ClusterNodesResponse(clusterNodesResponseEntries: ClusterNodesResponseEntry[]):
+    """
+    data ClusterNodesResponse = ClusterNodesResponse {..}
+    """
+
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, ClusterNodesResponse]:
+        match r:
+            case Bulk(Just(text)):
+                try:
+                    return Right(ClusterNodesResponse([*map(_node, text.splitlines())]))
+                except (ValueError, IndexError):
+                    return Left(r)
+            case _:
+                return Left(r)
+
+
+def _node(line: bytes) -> ClusterNodesResponseEntry:
+    """
+    A node's line, such as
+        07c37df… 127.0.0.1:30004@31004,name slave e7d1eec… 0 1426238317239 4 connected 0-5460
+    """
+    [node, address, flags, master, ping, pong, epoch, link, *slots] = line.split()
+    host, _, port = address.split(b"@")[0].split(b",")[0].rpartition(b":")
+    return ClusterNodesResponseEntry(
+        node,
+        host,
+        int(port),
+        flags.split(b","),
+        nothing if master == b"-" else Just(master),
+        int(ping),
+        int(pong),
+        int(epoch),
+        link,
+        [*map(_slot, slots)],
+    )
+
+
+def _slot(spec: bytes) -> ClusterNodesResponseSlotSpec:
+    """Such as 1002, 0-5460, [93->-291f8b…] (which is migrating), or [77-<-e7d1ee…]."""
+    slot, arrow, node = spec.strip(b"[]").partition(b"->-")
+    if arrow:
+        return ClusterNodesResponseSlotMigrating(int(slot), node)
+    slot2, arrow2, node2 = spec.strip(b"[]").partition(b"-<-")
+    if arrow2:
+        return ClusterNodesResponseSlotImporting(int(slot2), node2)
+    first, dash, last = spec.partition(b"-")
+    return (
+        ClusterNodesResponseSlotRange(int(first), int(last)) if dash
+        else ClusterNodesResponseSingleSlot(int(first))
+    )
+
+
+data ClusterNodesResponseEntry(
+    clusterNodesResponseNodeId: ByteString,
+    clusterNodesResponseNodeIp: ByteString,
+    clusterNodesResponseNodePort: int,
+    clusterNodesResponseNodeFlags: ByteString[],
+    clusterNodesResponseMasterId: Maybe[ByteString],
+    clusterNodesResponsePingSent: int,
+    clusterNodesResponsePongReceived: int,
+    clusterNodesResponseConfigEpoch: int,
+    clusterNodesResponseLinkState: ByteString,
+    clusterNodesResponseSlots: ClusterNodesResponseSlotSpec[],
+):
+    """
+    data ClusterNodesResponseEntry = ClusterNodesResponseEntry {..}
+    """
+
+
+union ClusterNodesResponseSlotSpec:
+    """
+    data ClusterNodesResponseSlotSpec = ClusterNodesResponseSingleSlot Integer |
+        ClusterNodesResponseSlotRange Integer Integer |
+        ClusterNodesResponseSlotImporting Integer ByteString |
+        ClusterNodesResponseSlotMigrating Integer ByteString
+    """
+    data ClusterNodesResponseSingleSlot(slot: int)
+    data ClusterNodesResponseSlotRange(start: int, end: int)
+    data ClusterNodesResponseSlotImporting(slot: int, node: ByteString)
+    data ClusterNodesResponseSlotMigrating(slot: int, node: ByteString)
+
+
+#: clusterNodes :: RedisCtx m f => m (f ClusterNodesResponse)
+clusterNodes: Returning[ClusterNodesResponse] = sendRequest(
+    ClusterNodesResponse, ["CLUSTER", "NODES"]
+)
+
+
+data ClusterSlotsResponse(clusterSlotsResponseEntries: ClusterSlotsResponseEntry[]):
+    """
+    data ClusterSlotsResponse = ClusterSlotsResponse {..}
+    """
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, ClusterSlotsResponse] = (
+        decode(type ClusterSlotsResponseEntry[], r) |> fmap$(ClusterSlotsResponse)
+    )
+
+
+data ClusterSlotsResponseEntry(
+    clusterSlotsResponseEntryStartSlot: int,
+    clusterSlotsResponseEntryEndSlot: int,
+    clusterSlotsResponseEntryMaster: ClusterSlotsNode,
+    clusterSlotsResponseEntryReplicas: ClusterSlotsNode[],
+):
+    """
+    data ClusterSlotsResponseEntry = ClusterSlotsResponseEntry {..}
+    """
+
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, ClusterSlotsResponseEntry]:
+        match r:
+            case MultiBulk(Just([Integer(start), Integer(end), master, *replicas])):
+                return decode(ClusterSlotsNode, master) `bind` (node => (
+                    decode(type ClusterSlotsNode[], MultiBulk(Just(replicas)))
+                    |> fmap$(ClusterSlotsResponseEntry$(start, end, node))
+                ))
+            case _:
+                return Left(r)
+
+
+data ClusterSlotsNode(
+    clusterSlotsNodeIP: bytes,
+    clusterSlotsNodePort: int,
+    clusterSlotsNodeID: bytes,
+):
+    """
+    data ClusterSlotsNode = ClusterSlotsNode {..}
+    """
+
+
+#: clusterSlots :: RedisCtx m f => m (f ClusterSlotsResponse)
+clusterSlots: Returning[ClusterSlotsResponse] = sendRequest(
+    ClusterSlotsResponse, ["CLUSTER", "SLOTS"]
+)
+
+
+union ClusterSlotStatsMetric:
+    """
+    data ClusterSlotStatsMetric = ClusterSlotStatsKeyCount |
+        ClusterSlotStatsCpuUsec | ClusterSlotStatsMemoryBytes |
+        ClusterSlotStatsNetworkBytesIn | ClusterSlotStatsNetworkBytesOut
+    """
+    data ClusterSlotStatsKeyCount()
+    data ClusterSlotStatsCpuUsec()
+    data ClusterSlotStatsMemoryBytes()
+    data ClusterSlotStatsNetworkBytesIn()
+    data ClusterSlotStatsNetworkBytesOut()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(ClusterSlotStatsKeyCount()) = b"KEY-COUNT"
+            case(ClusterSlotStatsCpuUsec()) = b"CPU-USEC"
+            case(ClusterSlotStatsMemoryBytes()) = b"MEMORY-BYTES"
+            case(ClusterSlotStatsNetworkBytesIn()) = b"NETWORK-BYTES-IN"
+            case(ClusterSlotStatsNetworkBytesOut()) = b"NETWORK-BYTES-OUT"
+
+
+data ClusterSlotStatsOrderByOpts(
+    clusterSlotStatsOrderByLimit: Maybe[int] = nothing,
+    clusterSlotStatsOrderByDirection: SortOrder = Desc(),
+):
+    """
+    data ClusterSlotStatsOrderByOpts = ClusterSlotStatsOrderByOpts {..}
+    """
+
+
+#: defaultClusterSlotStatsOrderByOpts :: ClusterSlotStatsOrderByOpts
+defaultClusterSlotStatsOrderByOpts: ClusterSlotStatsOrderByOpts = (
+    ClusterSlotStatsOrderByOpts()
+)
+
+
+union ClusterSlotStatsQuery:
+    """
+    data ClusterSlotStatsQuery = ClusterSlotStatsSlotsRange Integer Integer |
+        ClusterSlotStatsOrderBy ClusterSlotStatsMetric ClusterSlotStatsOrderByOpts
+    """
+    data ClusterSlotStatsSlotsRange(start: int, end: int)
+    data ClusterSlotStatsOrderBy(
+        metric: ClusterSlotStatsMetric,
+        opts: ClusterSlotStatsOrderByOpts,
+    )
+
+
+data ClusterSlotStatsResponse(
+    clusterSlotStatsResponseEntries: ClusterSlotStatsResponseEntry[],
+):
+    """
+    data ClusterSlotStatsResponse = ClusterSlotStatsResponse {..}
+    """
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, ClusterSlotStatsResponse] = (
+        decode(type ClusterSlotStatsResponseEntry[], r)
+        |> fmap$(ClusterSlotStatsResponse)
+    )
+
+
+data ClusterSlotStatsResponseEntry(
+    clusterSlotStatsResponseEntrySlot: int,
+    clusterSlotStatsResponseEntryKeyCount: Maybe[int],
+    clusterSlotStatsResponseEntryCpuUsec: Maybe[int],
+    clusterSlotStatsResponseEntryMemoryBytes: Maybe[int],
+    clusterSlotStatsResponseEntryNetworkBytesIn: Maybe[int],
+    clusterSlotStatsResponseEntryNetworkBytesOut: Maybe[int],
+):
+    """
+    data ClusterSlotStatsResponseEntry = ClusterSlotStatsResponseEntry {..}
+    """
+
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, ClusterSlotStatsResponseEntry]:
+        match r:
+            case MultiBulk(Just([Integer(_) as slot, metrics])):
+                return namedReplies(metrics) `bind` (
+                    found => record(
+                        ClusterSlotStatsResponseEntry, _METRICS, found | {b"slot": slot}
+                    )
+                )
+            case _:
+                return record(ClusterSlotStatsResponseEntry, _METRICS, r)
+
+
+_METRICS = (
+    "slot",
+    "key-count",
+    "cpu-usec",
+    "memory-bytes",
+    "network-bytes-in",
+    "network-bytes-out",
+)
+
+
+case def _clusterSlotStatsQueryArgs:
+    type(query: ClusterSlotStatsQuery) -> T.List[T.Any]
+    case(ClusterSlotStatsSlotsRange(start, end)) = ["SLOTSRANGE", start, end]
+    case(ClusterSlotStatsOrderBy(metric, opts)) = [
+        "ORDERBY",
+        metric,
+        *option(opts.clusterSlotStatsOrderByLimit, "LIMIT"),
+        opts.clusterSlotStatsOrderByDirection,
+    ]
+
+
+def clusterSlotStats(
+    query: ClusterSlotStatsQuery,
+) -> Returning[ClusterSlotStatsResponse] =
+    """
+    clusterSlotStats :: RedisCtx m f => ClusterSlotStatsQuery -> m (f ClusterSlotStatsResponse)
+    """
+    sendRequest(
+        ClusterSlotStatsResponse,
+        ["CLUSTER", "SLOT-STATS", *_clusterSlotStatsQueryArgs(query)],
+    )
+
+
+def clusterSlotStatsSlotsRange(
+    startSlot: int,
+    endSlot: int,
+) -> Returning[ClusterSlotStatsResponse] =
+    """
+    clusterSlotStatsSlotsRange :: RedisCtx m f => Integer -> Integer -> m (f ClusterSlotStatsResponse)
+    """
+    clusterSlotStats(ClusterSlotStatsSlotsRange(startSlot, endSlot))
+
+
+def clusterSlotStatsOrderBy(
+    metric: ClusterSlotStatsMetric,
+) -> Returning[ClusterSlotStatsResponse] =
+    """
+    clusterSlotStatsOrderBy :: RedisCtx m f => ClusterSlotStatsMetric -> m (f ClusterSlotStatsResponse)
+    """
+    clusterSlotStatsOrderByOpts(metric, defaultClusterSlotStatsOrderByOpts)
+
+
+def clusterSlotStatsOrderByOpts(
+    metric: ClusterSlotStatsMetric,
+    opts: ClusterSlotStatsOrderByOpts,
+) -> Returning[ClusterSlotStatsResponse] =
+    """
+    clusterSlotStatsOrderByOpts :: RedisCtx m f => ClusterSlotStatsMetric ->
+        ClusterSlotStatsOrderByOpts -> m (f ClusterSlotStatsResponse)
+    """
+    clusterSlotStats(ClusterSlotStatsOrderBy(metric, opts))
+
+
+data ClusterMigrationSlotRange(
+    clusterMigrationSlotRangeStart: int,
+    clusterMigrationSlotRangeEnd: int,
+):
+    """
+    data ClusterMigrationSlotRange = ClusterMigrationSlotRange {..}
+    """
+
+
+data ClusterMigrationTask(
+    clusterMigrationTaskId: bytes,
+    clusterMigrationTaskSlots: ClusterMigrationSlotRange[],
+    clusterMigrationTaskSource: Maybe[bytes],
+    clusterMigrationTaskDest: Maybe[bytes],
+    clusterMigrationTaskOperation: Maybe[bytes],
+    clusterMigrationTaskState: Maybe[bytes],
+    clusterMigrationTaskLastError: Maybe[bytes],
+    clusterMigrationTaskRetries: Maybe[int],
+    clusterMigrationTaskCreateTime: Maybe[int],
+    clusterMigrationTaskStartTime: Maybe[int],
+    clusterMigrationTaskEndTime: Maybe[int],
+    clusterMigrationTaskWritePauseMs: Maybe[int],
+):
+    """
+    data ClusterMigrationTask = ClusterMigrationTask {..}
+    """
+
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, ClusterMigrationTask]:
+        # (what's empty isn't known)
+        match r:
+            case MultiBulk(Just([MultiBulk(_) as nested])):
+                return decode(ClusterMigrationTask, nested)
+            case _:
+                return namedReplies(r) `bind` (found => record(
+                    ClusterMigrationTask,
+                    _MIGRATION,
+                    {b"slots": MultiBulk(Just([]))} | {
+                        name: value
+                        for name, value in found.items()
+                        if value != Bulk(Just(b""))
+                    },
+                ))
+
+
+_MIGRATION = (
+    "id",
+    "slots",
+    "source",
+    "dest",
+    "operation",
+    "state",
+    "last_error",
+    "retries",
+    "create_time",
+    "start_time",
+    "end_time",
+    "write_pause_ms",
+)
+
+
+data ClusterMigrationStatusResponse(clusterMigrationStatusTasks: ClusterMigrationTask[]):
+    """
+    data ClusterMigrationStatusResponse = ClusterMigrationStatusResponse {..}
+    """
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, ClusterMigrationStatusResponse] = (
+        decode(type ClusterMigrationTask[], r) |> fmap$(ClusterMigrationStatusResponse)
+    )
+
+
+def clusterMigrationImport(slotRanges: (int; int)[]) -> Returning[bytes] =
+    """
+    clusterMigrationImport :: RedisCtx m f => NonEmpty (Integer, Integer) -> m (f ByteString)
+    -- starts an atomic slot migration import task on the current node
+    """
+    sendRequest(bytes, ["CLUSTER", "MIGRATION", "IMPORT", *flatten(slotRanges)])
+
+
+def clusterMigrationCancelId(taskId: ByteString) -> Returning[int] =
+    """
+    clusterMigrationCancelId :: RedisCtx m f => ByteString -> m (f Integer)
+    -- cancels an ongoing migration task by task ID
+    """
+    sendRequest(int, ["CLUSTER", "MIGRATION", "CANCEL", "ID", taskId])
+
+
+#: clusterMigrationCancelAll :: RedisCtx m f => m (f Integer)
+#:  -- cancels all ongoing migration tasks
+clusterMigrationCancelAll: Returning[int] = sendRequest(
+    int, ["CLUSTER", "MIGRATION", "CANCEL", "ALL"]
+)
+
+
+#: clusterMigrationStatus :: RedisCtx m f => m (f ClusterMigrationStatusResponse)
+#:  -- returns the status of current and completed atomic slot migration tasks
+clusterMigrationStatus: Returning[ClusterMigrationStatusResponse] = sendRequest(
+    ClusterMigrationStatusResponse, ["CLUSTER", "MIGRATION", "STATUS"]
+)
+
+
+#: clusterMigrationStatusAll :: RedisCtx m f => m (f ClusterMigrationStatusResponse)
+#:  -- returns the status of all current and completed atomic slot migration tasks
+clusterMigrationStatusAll: Returning[ClusterMigrationStatusResponse] = sendRequest(
+    ClusterMigrationStatusResponse, ["CLUSTER", "MIGRATION", "STATUS", "ALL"]
+)
+
+
+def clusterMigrationStatusId(
+    taskId: ByteString,
+) -> Returning[ClusterMigrationStatusResponse] =
+    """
+    clusterMigrationStatusId :: RedisCtx m f => ByteString -> m (f ClusterMigrationStatusResponse)
+    -- returns the status of a specific atomic slot migration task
+    """
+    sendRequest(
+        ClusterMigrationStatusResponse, ["CLUSTER", "MIGRATION", "STATUS", "ID", taskId]
+    )
+
+
+def clusterSetSlotNode(slot: int, node: ByteString) -> Returning[Status] =
+    """
+    clusterSetSlotNode :: RedisCtx m f => Integer -> ByteString -> m (f Status)
+    """
+    sendRequest(Status, ["CLUSTER", "SETSLOT", slot, "NODE", node])
+
+
+def clusterSetSlotStable(slot: int) -> Returning[Status] =
+    """
+    clusterSetSlotStable :: RedisCtx m f => Integer -> m (f Status)
+    """
+    sendRequest(Status, ["CLUSTER", "SETSLOT", slot, "STABLE"])
+
+
+def clusterSetSlotImporting(slot: int, sourceNodeId: ByteString) -> Returning[Status] =
+    """
+    clusterSetSlotImporting :: RedisCtx m f => Integer -> ByteString -> m (f Status)
+    """
+    sendRequest(Status, ["CLUSTER", "SETSLOT", slot, "IMPORTING", sourceNodeId])
+
+
+def clusterSetSlotMigrating(
+    slot: int,
+    destinationNodeId: ByteString,
+) -> Returning[Status] =
+    """
+    clusterSetSlotMigrating :: RedisCtx m f => Integer -> ByteString -> m (f Status)
+    """
+    sendRequest(Status, ["CLUSTER", "SETSLOT", slot, "MIGRATING", destinationNodeId])
+
+
+def clusterGetKeysInSlot(slot: int, \count: int) -> Returning[bytes[]] =
+    """
+    clusterGetKeysInSlot :: RedisCtx m f => Integer -> Integer -> m (f [ByteString])
+    """
+    sendRequest(type bytes[], ["CLUSTER", "GETKEYSINSLOT", slot, count])
+
+
+#: command :: RedisCtx m f => m (f [CMD.CommandInfo])
+command: Returning[CommandInfo[]] = sendRequest(type CommandInfo[], ["COMMAND"])
+
+
+__all__ = [
+    "inf",
+    "ClusterInfoResponse",
+    "ClusterInfoResponseState",
+    "OK",
+    "Down",
+    "clusterInfo",
+    "clusterMyshardid",
+    "ClusterNodesResponse",
+    "ClusterNodesResponseEntry",
+    "ClusterNodesResponseSlotSpec",
+    "ClusterNodesResponseSingleSlot",
+    "ClusterNodesResponseSlotRange",
+    "ClusterNodesResponseSlotImporting",
+    "ClusterNodesResponseSlotMigrating",
+    "clusterNodes",
+    "ClusterSlotsResponse",
+    "ClusterSlotsResponseEntry",
+    "ClusterSlotsNode",
+    "clusterSlots",
+    "ClusterSlotStatsMetric",
+    "ClusterSlotStatsKeyCount",
+    "ClusterSlotStatsCpuUsec",
+    "ClusterSlotStatsMemoryBytes",
+    "ClusterSlotStatsNetworkBytesIn",
+    "ClusterSlotStatsNetworkBytesOut",
+    "ClusterSlotStatsOrderByOpts",
+    "defaultClusterSlotStatsOrderByOpts",
+    "ClusterSlotStatsQuery",
+    "ClusterSlotStatsSlotsRange",
+    "ClusterSlotStatsOrderBy",
+    "ClusterSlotStatsResponse",
+    "ClusterSlotStatsResponseEntry",
+    "clusterSlotStats",
+    "clusterSlotStatsSlotsRange",
+    "clusterSlotStatsOrderBy",
+    "clusterSlotStatsOrderByOpts",
+    "ClusterMigrationSlotRange",
+    "ClusterMigrationTask",
+    "ClusterMigrationStatusResponse",
+    "clusterMigrationImport",
+    "clusterMigrationCancelId",
+    "clusterMigrationCancelAll",
+    "clusterMigrationStatus",
+    "clusterMigrationStatusAll",
+    "clusterMigrationStatusId",
+    "clusterSetSlotNode",
+    "clusterSetSlotStable",
+    "clusterSetSlotImporting",
+    "clusterSetSlotMigrating",
+    "clusterGetKeysInSlot",
+    "command",
+]

@@ -1,0 +1,137 @@
+"""
+Database.Redis.ManualCommands.Function: libraries of functions on the server.
+"""
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Database.Redis.Commands.Server import FlushOpts
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import Reply
+from prelude.Database.Redis.Types import ByteString, option, Status
+
+
+union FunctionRestorePolicy:
+    """
+    data FunctionRestorePolicy = FunctionRestoreAppend | FunctionRestoreFlush |
+        FunctionRestoreReplace
+    """
+    data FunctionRestoreAppend()
+    data FunctionRestoreFlush()
+    data FunctionRestoreReplace()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(FunctionRestoreAppend()) = b"APPEND"
+            case(FunctionRestoreFlush()) = b"FLUSH"
+            case(FunctionRestoreReplace()) = b"REPLACE"
+
+
+def functionDelete(libraryName: ByteString) -> Returning[Status] =
+    """
+    functionDelete :: RedisCtx m f => ByteString -> m (f Status)
+    -- deletes a library and its functions
+    """
+    sendRequest(Status, ["FUNCTION", "DELETE", libraryName])
+
+
+#: functionDump :: RedisCtx m f => m (f ByteString)
+#:  -- dumps all libraries into a serialized binary payload
+functionDump: Returning[bytes] = sendRequest(bytes, ["FUNCTION", "DUMP"])
+
+
+#: functionFlush :: RedisCtx m f => m (f Status)
+#:  -- deletes all libraries and functions
+functionFlush: Returning[Status] = sendRequest(Status, ["FUNCTION", "FLUSH"])
+
+
+def functionFlushOpts(opts: FlushOpts) -> Returning[Status] =
+    """
+    functionFlushOpts :: RedisCtx m f => FlushOpts -> m (f Status)
+    -- deletes all libraries and functions
+    """
+    sendRequest(Status, ["FUNCTION", "FLUSH", opts])
+
+
+#: functionKill :: RedisCtx m f => m (f Status)
+#:  -- terminates a function during execution
+functionKill: Returning[Status] = sendRequest(Status, ["FUNCTION", "KILL"])
+
+
+def functionLoad(libraryCode: ByteString) -> Returning[bytes] =
+    """
+    functionLoad :: RedisCtx m f => ByteString -> m (f ByteString)
+    -- creates a library
+    """
+    sendRequest(bytes, ["FUNCTION", "LOAD", libraryCode])
+
+
+def functionLoadReplace(libraryCode: ByteString) -> Returning[bytes] =
+    """
+    functionLoadReplace :: RedisCtx m f => ByteString -> m (f ByteString)
+    -- creates a library, replacing an existing one with the same name
+    """
+    sendRequest(bytes, ["FUNCTION", "LOAD", "REPLACE", libraryCode])
+
+
+def functionRestore(
+    payload: ByteString,
+    restorePolicy: Maybe[FunctionRestorePolicy] = nothing,
+) -> Returning[Status] =
+    """
+    functionRestore :: RedisCtx m f => ByteString -> Maybe FunctionRestorePolicy -> m (f Status)
+    -- restores all libraries from a payload that functionDump made
+    """
+    sendRequest(Status, ["FUNCTION", "RESTORE", payload, *option(restorePolicy)])
+
+
+#: functionStats :: RedisCtx m f => m (f Reply)
+#:  -- returns information about a function during execution
+functionStats: Returning[Reply] = sendRequest(Reply, ["FUNCTION", "STATS"])
+
+
+union FunctionRestoreOpts:
+    """
+    data FunctionRestoreOpts = FunctionRestoreDefault | FunctionRestoreWithPolicy
+        FunctionRestorePolicy
+    """
+    data FunctionRestoreDefault()
+    data FunctionRestoreWithPolicy(x: FunctionRestorePolicy)
+
+
+#: defaultFunctionRestoreOpts :: FunctionRestoreOpts
+defaultFunctionRestoreOpts: FunctionRestoreOpts = FunctionRestoreDefault()
+
+
+case def functionRestoreOpts:
+    """
+    functionRestoreOpts :: RedisCtx m f => ByteString -> FunctionRestoreOpts -> m (f Status)
+    -- restores all libraries from a payload
+    """
+    type(payload: ByteString, opts: FunctionRestoreOpts) -> Returning[Status]
+    case(payload, FunctionRestoreDefault()) = functionRestore(payload, nothing)
+    case(
+        payload,
+        FunctionRestoreWithPolicy(policy),
+    ) = functionRestore(payload, Just(policy))
+
+
+__all__ = [
+    "FunctionRestorePolicy",
+    "FunctionRestoreAppend",
+    "FunctionRestoreFlush",
+    "FunctionRestoreReplace",
+    "functionDelete",
+    "functionDump",
+    "functionFlush",
+    "functionFlushOpts",
+    "functionKill",
+    "functionLoad",
+    "functionLoadReplace",
+    "functionRestore",
+    "functionStats",
+    "FunctionRestoreOpts",
+    "FunctionRestoreDefault",
+    "FunctionRestoreWithPolicy",
+    "defaultFunctionRestoreOpts",
+    "functionRestoreOpts",
+]

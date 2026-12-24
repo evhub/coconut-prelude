@@ -1,0 +1,72 @@
+"""
+Database.Redis.Commands.Connection: logging in, and choosing a database.
+"""
+
+from prelude.base.types import Maybe, nothing
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Types import ByteString, option, Status
+
+
+def auth(password: ByteString) -> Returning[Status] =
+    """
+    auth :: RedisCtx m f => ByteString -> m (f Status)
+    -- where N is the number of passwords defined for the user
+    """
+    authOpts(password, defaultAuthOpts)
+
+
+def authOpts(password: ByteString, opts: AuthOpts) -> Returning[Status] =
+    """
+    authOpts :: RedisCtx m f => ByteString -> AuthOpts -> m (f Status)
+    -- authenticate to the server, as a user if there's a name
+    """
+    sendRequest(Status, ["AUTH", *option(opts.authOptsUsername), password])
+
+
+data AuthOpts(authOptsUsername: Maybe[ByteString] = nothing):
+    """
+    data AuthOpts = AuthOpts {..}
+    -- additional parameters for the auth command
+    """
+
+
+#: defaultAuthOpts :: AuthOpts
+defaultAuthOpts: AuthOpts = AuthOpts()
+
+
+def echo(message: ByteString) -> Returning[bytes] =
+    """
+    echo :: RedisCtx m f => ByteString -> m (f ByteString)
+    -- echo the given string
+    """
+    sendRequest(bytes, ["ECHO", message])
+
+
+#: ping :: RedisCtx m f => m (f Status)
+#:  -- ping the server
+ping: Returning[Status] = sendRequest(Status, ["PING"])
+
+
+#: quit :: RedisCtx m f => m (f Status)
+#:  -- close the connection
+quit: Returning[Status] = sendRequest(Status, ["QUIT"])
+
+
+def select(ix: int) -> Returning[Status] =
+    """
+    select :: RedisCtx m f => Integer -> m (f Status)
+    -- change the selected database for the current connection
+    """
+    sendRequest(Status, ["SELECT", ix])
+
+
+__all__ = [
+    "auth",
+    "authOpts",
+    "AuthOpts",
+    "defaultAuthOpts",
+    "echo",
+    "ping",
+    "quit",
+    "select",
+]

@@ -1,0 +1,226 @@
+"""
+Database.Redis.Commands.Sets: sets of bytes.
+"""
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Maybe, nothing
+from prelude.Database.Redis.Commands.Keys import (
+    _addScanOpts, Cursor, defaultScanOpts, ScanOpts,
+)
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Types import ByteString, encode, option
+
+
+def sadd(key: ByteString, member: ByteString[]) -> Returning[int] =
+    """
+    sadd :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
+    -- for each element added
+    """
+    sendRequest(int, ["SADD", key, *fmap(encode, member)])
+
+
+def scard(key: ByteString) -> Returning[int] =
+    """
+    scard :: RedisCtx m f => ByteString -> m (f Integer)
+    -- get the number of members in a set
+    """
+    sendRequest(int, ["SCARD", key])
+
+
+def sdiff(keys: ByteString[]) -> Returning[bytes[]] =
+    """
+    sdiff :: RedisCtx m f => NonEmpty ByteString -> m (f [ByteString])
+    -- subtract multiple sets
+    """
+    sendRequest(type bytes[], ["SDIFF", *keys])
+
+
+def sdiffstore(destination: ByteString, keys: ByteString[]) -> Returning[int] =
+    """
+    sdiffstore :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
+    -- subtract multiple sets and store the resulting set in a key
+    """
+    sendRequest(int, ["SDIFFSTORE", destination, *keys])
+
+
+def sinter(keys: ByteString[]) -> Returning[bytes[]] =
+    """
+    sinter :: RedisCtx m f => NonEmpty ByteString -> m (f [ByteString])
+    -- intersect multiple sets
+    """
+    sendRequest(type bytes[], ["SINTER", *keys])
+
+
+def sintercard(keys: ByteString[]) -> Returning[int] =
+    """
+    sintercard :: RedisCtx m f => NonEmpty ByteString -> m (f Integer)
+    -- returns the cardinality of the intersection of multiple sets
+    """
+    sintercardOpts(keys, defaultSintercardOpts)
+
+
+data SintercardOpts(sintercardLimit: Maybe[int] = nothing):
+    """
+    data SintercardOpts = SintercardOpts {..}
+    """
+
+
+#: defaultSintercardOpts :: SintercardOpts
+defaultSintercardOpts: SintercardOpts = SintercardOpts()
+
+
+def sintercardOpts(keys: ByteString[], opts: SintercardOpts) -> Returning[int] =
+    """
+    sintercardOpts :: RedisCtx m f => NonEmpty ByteString -> SintercardOpts -> m (f Integer)
+    -- returns the cardinality of the intersection of multiple sets
+    """
+    sendRequest(
+        int, ["SINTERCARD", len(keys), *keys, *option(opts.sintercardLimit, "LIMIT")]
+    )
+
+
+def sinterstore(destination: ByteString, keys: ByteString[]) -> Returning[int] =
+    """
+    sinterstore :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
+    -- intersect multiple sets and store the resulting set in a key
+    """
+    sendRequest(int, ["SINTERSTORE", destination, *keys])
+
+
+def sismember(key: ByteString, member: ByteString) -> Returning[bool] =
+    """
+    sismember :: RedisCtx m f => ByteString -> ByteString -> m (f Bool)
+    -- determine if a given value is a member of a set
+    """
+    sendRequest(bool, ["SISMEMBER", key, member])
+
+
+def smembers(key: ByteString) -> Returning[bytes[]] =
+    """
+    smembers :: RedisCtx m f => ByteString -> m (f [ByteString])
+    -- get all the members in a set
+    """
+    sendRequest(type bytes[], ["SMEMBERS", key])
+
+
+def smismember(key: ByteString, members: ByteString[]) -> Returning[bool[]] =
+    """
+    smismember :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [Bool])
+    -- determines whether multiple members belong to a set
+    """
+    sendRequest(type bool[], ["SMISMEMBER", key, *members])
+
+
+def smove(
+    source: ByteString,
+    destination: ByteString,
+    member: ByteString,
+) -> Returning[bool] =
+    """
+    smove :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f Bool)
+    -- move a member from one set to another
+    """
+    sendRequest(bool, ["SMOVE", source, destination, member])
+
+
+def spop(key: ByteString) -> Returning[Maybe[bytes]] =
+    """
+    spop :: RedisCtx m f => ByteString -> m (f (Maybe ByteString))
+    -- remove and return one or multiple random members from a set
+    """
+    sendRequest(Maybe[bytes], ["SPOP", key])
+
+
+def spopN(key: ByteString, \count: int) -> Returning[bytes[]] =
+    """
+    spopN :: RedisCtx m f => ByteString -> Integer -> m (f [ByteString])
+    -- remove and return one or multiple random members from a set
+    """
+    sendRequest(type bytes[], ["SPOP", key, count])
+
+
+def srandmember(key: ByteString) -> Returning[Maybe[bytes]] =
+    """
+    srandmember :: RedisCtx m f => ByteString -> m (f (Maybe ByteString))
+    -- get one or multiple random members from a set
+    """
+    sendRequest(Maybe[bytes], ["SRANDMEMBER", key])
+
+
+def srandmemberN(key: ByteString, \count: int) -> Returning[bytes[]] =
+    """
+    srandmemberN :: RedisCtx m f => ByteString -> Integer -> m (f [ByteString])
+    -- get one or multiple random members from a set
+    """
+    sendRequest(type bytes[], ["SRANDMEMBER", key, count])
+
+
+def srem(key: ByteString, members: ByteString[]) -> Returning[int] =
+    """
+    srem :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
+    -- where N is the number of members to be removed
+    """
+    sendRequest(int, ["SREM", key, *members])
+
+
+def sscan(key: ByteString, cursor: Cursor) -> Returning[(Cursor; bytes[])] =
+    """
+    sscan :: RedisCtx m f => ByteString -> Cursor -> m (f (Cursor, [ByteString]))
+    -- incrementally iterate Set elements
+    """
+    sscanOpts(key, cursor, defaultScanOpts)
+
+
+def sscanOpts(
+    key: ByteString,
+    cursor: Cursor,
+    opts: ScanOpts,
+) -> Returning[(Cursor; bytes[])] =
+    """
+    sscanOpts :: RedisCtx m f => ByteString -> Cursor -> ScanOpts -> m (f (Cursor, [ByteString]))
+    -- incrementally iterate Set elements
+    """
+    sendRequest(:type (Cursor; bytes[]), _addScanOpts(["SSCAN", key, cursor], opts))
+
+
+def sunion(keys: ByteString[]) -> Returning[bytes[]] =
+    """
+    sunion :: RedisCtx m f => NonEmpty ByteString -> m (f [ByteString])
+    -- add multiple sets
+    """
+    sendRequest(type bytes[], ["SUNION", *keys])
+
+
+def sunionstore(destination: ByteString, keys: ByteString[]) -> Returning[int] =
+    """
+    sunionstore :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
+    -- add multiple sets and store the resulting set in a key
+    """
+    sendRequest(int, ["SUNIONSTORE", destination, *keys])
+
+
+__all__ = [
+    "sadd",
+    "scard",
+    "sdiff",
+    "sdiffstore",
+    "sinter",
+    "sintercard",
+    "SintercardOpts",
+    "defaultSintercardOpts",
+    "sintercardOpts",
+    "sinterstore",
+    "sismember",
+    "smembers",
+    "smismember",
+    "smove",
+    "spop",
+    "spopN",
+    "srandmember",
+    "srandmemberN",
+    "srem",
+    "sscan",
+    "sscanOpts",
+    "sunion",
+    "sunionstore",
+]

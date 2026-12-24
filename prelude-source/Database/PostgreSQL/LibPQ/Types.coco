@@ -1,0 +1,240 @@
+"""
+Database.PostgreSQL.LibPQ.Types: what queries result in, and the states of a
+connection.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.newtype import Newtype
+
+
+@deriving(Ord)
+data Oid(unOid: int) from Newtype:
+    """
+    newtype Oid = Oid CUInt
+    -- the number that something in the database has, such as a type
+    """
+
+
+@deriving(Ord)
+union ExecStatus:
+    """
+    data ExecStatus = EmptyQuery | CommandOk | TuplesOk | CopyOut | CopyIn | ...
+    -- what kind of result there is
+    """
+    data EmptyQuery()
+    data CommandOk()
+    data TuplesOk()
+    data CopyOut()
+    data CopyIn()
+    data CopyBoth()
+    data BadResponse()
+    data NonfatalError()
+    data FatalError()
+    data SingleTuple()
+
+
+union ConnStatus:
+    """
+    data ConnStatus = ConnectionOk | ConnectionBad
+    -- (the others are of asynchronous connections)
+    """
+    data ConnectionOk()
+    data ConnectionBad()
+
+
+union TransactionStatus:
+    """
+    data TransactionStatus = TransIdle | TransActive | TransInTrans | TransInError | TransUnknown
+    -- TransActive is in the middle of a query, and TransInError is a
+    --  transaction that failed, and has to be rolled back
+    """
+    data TransIdle()
+    data TransActive()
+    data TransInTrans()
+    data TransInError()
+    data TransUnknown()
+
+
+union Format:
+    """
+    data Format = Text | Binary
+    -- how a value is sent; everything is Text unless it's asked for otherwise
+    """
+    data Text()
+    data Binary()
+
+
+@deriving(Ord)
+union DiagField:
+    """
+    data DiagField = DiagSeverity | DiagSqlstate | DiagMessagePrimary | ...
+    -- a part of an error or a notice
+    """
+    data DiagSeverity()
+    data DiagSqlstate()
+    data DiagMessagePrimary()
+    data DiagMessageDetail()
+    data DiagMessageHint()
+    data DiagStatementPosition()
+    data DiagInternalPosition()
+    data DiagInternalQuery()
+    data DiagContext()
+    data DiagSchemaName()
+    data DiagTableName()
+    data DiagColumnName()
+    data DiagDatatypeName()
+    data DiagConstraintName()
+    data DiagSourceFile()
+    data DiagSourceLine()
+    data DiagSourceFunction()
+
+    with:
+        @property
+        def code(self) -> bytes =
+            """Which part of a message has it."""
+            _CODES[type(self)]
+
+
+_CODES: dict[T.Any, bytes] = {
+    DiagSeverity: b"S",
+    DiagSqlstate: b"C",
+    DiagMessagePrimary: b"M",
+    DiagMessageDetail: b"D",
+    DiagMessageHint: b"H",
+    DiagStatementPosition: b"P",
+    DiagInternalPosition: b"p",
+    DiagInternalQuery: b"q",
+    DiagContext: b"W",
+    DiagSchemaName: b"s",
+    DiagTableName: b"t",
+    DiagColumnName: b"c",
+    DiagDatatypeName: b"d",
+    DiagConstraintName: b"n",
+    DiagSourceFile: b"F",
+    DiagSourceLine: b"L",
+    DiagSourceFunction: b"R",
+}
+
+type Diagnostics = T.Mapping[bytes, bytes]
+
+
+data ColumnInfo(
+    name: bytes,
+    table: int,
+    tableColumn: int,
+    typeOid: int,
+    size: int,
+    mod: int,
+    isBinary: bool,
+):
+    """A column of a result: its name, which table's column it is (or 0), and its type."""
+
+
+type Row = T.List[bytes?]
+
+
+data Result(
+    status: ExecStatus,
+    commandTag: bytes = b"",
+    columns: ColumnInfo[] = (),
+    rows: Row[] = (),
+    diagnostics: Diagnostics = frozendict(),
+    paramTypes: int[] = (),
+):
+    """
+    data Result
+    -- all of what a command resulted in
+    """
+
+    def __repr__(self) -> str =
+        f"<Result {type(self.status).__name__}, {len(self.rows)} rows of {len(self.columns)}>"
+
+    @property
+    def failed(self) -> bool = self.status `isinstance` (FatalError, BadResponse)
+
+
+data Notify(notifyRelname: bytes, notifyBePid: int, notifyExtra: bytes):
+    """
+    data Notify = Notify {notifyRelname :: ByteString, notifyBePid :: CPid, notifyExtra :: ByteString}
+    -- what someone's NOTIFY said, on a channel that this connection listens to
+    """
+
+
+union CopyOutResult:
+    """
+    data CopyOutResult = CopyOutRow ByteString | CopyOutWouldBlock | CopyOutError | CopyOutDone
+    -- (this waits rather than would block, and CopyOutError is an exception)
+    """
+    data CopyOutRow(row: bytes)
+    data CopyOutDone()
+
+
+def shown_error(diagnostics: Diagnostics) -> str:
+    """An error as the original shows it."""
+    part = code => diagnostics.get(code, b"").decode("utf-8", "replace")
+    lines = [
+        f"{part(b'S')}:  {part(b'M')}",
+        *(
+            f"{label}:  {part(code)}"
+            for label, code in (("DETAIL", b"D"), ("HINT", b"H"))
+            if part(code)
+        ),
+    ]
+    return "\n".join(lines)
+
+
+__all__ = [
+    "Oid",
+    "ExecStatus",
+    "EmptyQuery",
+    "CommandOk",
+    "TuplesOk",
+    "CopyOut",
+    "CopyIn",
+    "CopyBoth",
+    "BadResponse",
+    "NonfatalError",
+    "FatalError",
+    "SingleTuple",
+    "ConnStatus",
+    "ConnectionOk",
+    "ConnectionBad",
+    "TransactionStatus",
+    "TransIdle",
+    "TransActive",
+    "TransInTrans",
+    "TransInError",
+    "TransUnknown",
+    "Format",
+    "Text",
+    "Binary",
+    "DiagField",
+    "DiagSeverity",
+    "DiagSqlstate",
+    "DiagMessagePrimary",
+    "DiagMessageDetail",
+    "DiagMessageHint",
+    "DiagStatementPosition",
+    "DiagInternalPosition",
+    "DiagInternalQuery",
+    "DiagContext",
+    "DiagSchemaName",
+    "DiagTableName",
+    "DiagColumnName",
+    "DiagDatatypeName",
+    "DiagConstraintName",
+    "DiagSourceFile",
+    "DiagSourceLine",
+    "DiagSourceFunction",
+    "Diagnostics",
+    "ColumnInfo",
+    "Row",
+    "Result",
+    "Notify",
+    "CopyOutResult",
+    "CopyOutRow",
+    "CopyOutDone",
+    "shown_error",
+]

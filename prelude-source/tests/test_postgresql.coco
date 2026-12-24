@@ -1,0 +1,1147 @@
+"""
+Tests of Database.PostgreSQL.Simple: postgresql-simple's own, and more, on a
+PostgreSQL server that's started for them (without one, only the tests that
+don't need any are run).
+"""
+
+import hashlib
+import time
+import typing as T
+from decimal import Decimal
+from fractions import Fraction
+
+import pytest
+
+from prelude import (
+    IO,
+    Just,
+    Left,
+    Maybe,
+    Ord,
+    Right,
+    Unit,
+    deriving,
+    do,
+    \fmap,
+    liftA2,
+    mapM_,
+    nothing,
+    pure,
+    read,
+    seqM,
+    show,
+)
+from prelude import operator <>, operator >>>=
+from prelude.base.io import unIO
+from prelude.Control.Concurrent import forkIO, threadDelay
+from prelude.Control.Concurrent.MVar import (
+    newEmptyMVar, putMVar, readMVar, takeMVar, tryPutMVar
+)
+from prelude.Control.Exception import throwIO, try_
+from prelude.Control.Monad import replicateM, replicateM_, void, when
+from prelude.Data.Aeson import String, Value, toJSON
+from prelude.Data.CaseInsensitive import CI, mk
+from prelude.Data.Int import Int16
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Data.Scientific import Scientific, scientific
+from prelude.Data.Time import (
+    Day,
+    LocalTime,
+    NominalDiffTime,
+    TimeOfDay,
+    UTCTime,
+    ZonedTime,
+    fromGregorian,
+    picosecondsToDiffTime,
+)
+from prelude.Data.Time.LocalTime import CalendarDiffTime
+from prelude.Data.Tuple.Only import Only
+from prelude.Data.UUID import UUID
+from prelude.Data.Vector import Vector
+from prelude.Database.PostgreSQL.LibPQ import FatalError
+from prelude.Database.PostgreSQL.Simple.Newtypes import Aeson
+from prelude.Database.PostgreSQL.Simple.Copy import (
+    CopyOutDone,
+    CopyOutRow,
+    copy,
+    copy_,
+    foldCopyData,
+    getCopyData,
+    putCopyData,
+    putCopyEnd,
+    putCopyError,
+)
+from prelude.Database.PostgreSQL.Simple.Cursor import (
+    closeCursor,
+    declareCursor,
+    foldForward,
+)
+from prelude.Database.PostgreSQL.Simple.Errors import (
+    CheckViolation,
+    ConstraintViolation,
+    ExclusionViolation,
+    ForeignKeyViolation,
+    NotNullViolation,
+    UniqueViolation,
+    catchViolation,
+    constraintViolation,
+)
+from prelude.Database.PostgreSQL.Simple.FromField import (
+    ConversionFailed,
+    Incompatible,
+    ResultError,
+    UnexpectedNull,
+    fromField,
+    name,
+    returnError,
+    tableColumn,
+    typename,
+)
+from prelude.Database.PostgreSQL.Simple.FromRow import (
+    field,
+    fieldWith,
+    numFieldsRemaining,
+)
+from prelude.Database.PostgreSQL.Simple.HStore import (
+    HStoreList, HStoreMap, hstore, parseHStoreList
+)
+from prelude.Database.PostgreSQL.Simple.Internal import breakOnSingleQuestionMark
+from prelude.Database.PostgreSQL.Simple.LargeObjects import (
+    loCreat, loExport, loImport, loOpen, loRead, loUnlink, loWrite, ReadMode, WriteMode
+)
+from prelude.Database.PostgreSQL.Simple.Notification import (
+    Notification, getBackendPID, getNotification, getNotificationNonBlocking,
+)
+from prelude.Database.PostgreSQL.Simple.Range import (
+    Exclusive, Inclusive, NegInfinity, PGRange, PosInfinity, contains, empty, isEmpty,
+)
+from prelude.Database.PostgreSQL.Simple.SqlQQ import sql
+from prelude.Database.PostgreSQL.Simple.Time import (
+    Finite,
+    NegInfinity as Never,
+    Unbounded,
+)
+from prelude.Database.PostgreSQL.Simple.ToField import toField
+from prelude.Database.PostgreSQL.Simple.Transaction import (
+    IsolationLevel,
+    ReadOnly,
+    Serializable,
+    TransactionMode,
+    isFailedTransactionError,
+    isNoActiveTransactionError,
+    withSavepoint, withTransactionMode, withTransactionSerializable,
+)
+from prelude.Database.PostgreSQL.Simple.Types import (
+    Binary, Default, Identifier, In, Null, Oid, PGArray, QualifiedIdentifier, Values
+)
+from prelude.System.Timeout import timeout
+from prelude.tests.helpers import raised
+from prelude.tests.postgres_server import PostgresServer, can_run, needs_postgres
+import prelude.Database.PostgreSQL.Simple as PG
+import prelude.Database.PostgreSQL.Simple.Vector as Vectors
+
+
+@pytest.fixture(scope="module")
+def server() -> T.Any$[]:
+    if not can_run:
+        pytest.skip("there's no PostgreSQL server")
+    with PostgresServer() as running:
+        yield running
+
+
+@pytest.fixture
+def conn(server: T.Any) -> T.Any$[]:
+    opened = unIO(PG.connectPostgreSQL(server.connstr))
+    yield opened
+    unIO(PG.close(opened))
+
+
+def rows(conn: PG.Connection, tp: T.Any, text: str, *params: T.Any) -> T.List[T.Any] =
+    unIO(PG.query(tp, conn, text, params))
+
+
+def column(conn: PG.Connection, tp: T.Any, text: str, *params: T.Any) -> T.List[T.Any] =
+    """The same for a single column, which can be an array (while a row that's a list is of any length)."""
+    unIO(PG.queryWith(field(tp), conn, text, params))
+
+
+def ran(
+    conn: PG.Connection,
+    text: str,
+    *params: T.Any,
+) -> int = unIO(PG.execute(conn, text, params))
+
+
+def failure(io: IO[T.Any]) -> T.Any = raised(() => unIO(io))
+
+
+def state(io: IO[T.Any]) -> str:
+    """The code of the SqlError that something raises."""
+    err = failure(io)
+    assert err `isinstance` PG.SqlError
+    return err.sqlState
+
+
+class Broken(Exception):
+    pass
+
+
+# postgresql-simple's own tests:
+
+
+@needs_postgres
+def test_bytea(conn: PG.Connection) -> None:
+    ascending = bytes(range(256))
+    doubled = bytes(flatten((x, x) for x in ascending))
+    texts = [b"", b"hello", ascending, ascending[::-1], doubled, doubled[::-1]]
+    assert [rows(conn, str, "SELECT md5(?::bytea)", Binary(text)) for text in texts] == [
+        [hashlib.md5(text).hexdigest()] for text in texts
+    ]
+    assert [rows(conn, Binary, "SELECT ?::bytea", Binary(text)) for text in texts] == [
+        [Binary(text)] for text in texts
+    ]
+    # (bytes are the same, which in Haskell are text)
+    assert rows(conn, bytes, "SELECT ?::bytea", ascending) == [ascending]
+
+
+type Many = (int; str; Binary)
+
+
+@needs_postgres
+def test_execute_many(conn: PG.Connection) -> None:
+    ran(conn, "CREATE TEMPORARY TABLE tmp_executeMany (i INT, t TEXT, b BYTEA)")
+    given = [
+        (1, "hello", Binary(b"bye")),
+        (2, "world", Binary(b"\0\r\t\n")),
+        (3, "?", Binary(b"")),
+    ]
+    assert (
+        unIO(PG.executeMany(conn, "INSERT INTO tmp_executeMany VALUES (?, ?, ?)", given))
+        == 3
+    )
+    assert unIO(PG.query_(Many, conn, "SELECT * FROM tmp_executeMany")) == given
+    assert (
+        unIO(PG.executeMany(conn, "INSERT INTO tmp_executeMany VALUES (?, ?, ?)", []))
+        == 0
+    )
+
+
+@needs_postgres
+def test_many_parameters(conn: PG.Connection) -> None:
+    marks = ", ".join(["?"] * 5000)
+    assert column(conn, int, f"SELECT cardinality(ARRAY[{marks}])", *range(5000)) == [
+        5000
+    ]
+
+
+def test_fold(conn: PG.Connection) -> None:
+    @do
+    async def everything() -> IO[Unit]:
+        total = await PG.fold_(
+            int, conn, "SELECT generate_series(1,10000)", [], (xs, x) => pure([xs, x])
+        )
+        assert total[1] == 10000
+        seen = await newIORef([])
+        await PG.forEach(
+            type (int; int),
+            conn,
+            "SELECT * FROM generate_series(1,?) a, generate_series(1,?) b",
+            (100, 50),
+            pair => modifyIORef(seen, xs => [*xs, pair]),
+        )
+        pairs = await readIORef(seen)
+        assert sorted(pairs) == [(a, b) for a in range(1, 101) for b in range(1, 51)]
+        few = await newIORef([])
+        failed = await try_(PG.forEach_(int, conn, "SELECT generate_series(1,10)", x => (
+            _breaking(conn) if x == 5 else modifyIORef(few, xs => [*xs, x])
+        )), Broken)
+        assert failed `isinstance` Left
+        assert await readIORef(few) == [1, 2, 3, 4]
+        # within a transaction, and in one another
+        await PG.withTransaction(conn, replicateM_(2, PG.fold_(
+            int, conn, "VALUES (1), (2), (3), (4), (5)", 0, (n, x) => pure(n * 10 + x)
+        ) |> fmap$(def (n) => when(n != 12345, throwIO(Broken())))))
+        nested: T.Any = await newIORef([])
+        await PG.forEach_(int, conn, "SELECT generate_series(1,101)", a => (
+            PG.forEach_(
+                int,
+                conn,
+                "SELECT generate_series(1,55)",
+                b => modifyIORef(nested, xs => (xs, (a, b))),
+            )
+        ))
+        assert (await readIORef(nested))[1] == (101, 55)
+        return PG.fold_(int, conn, "SELECT 1 WHERE FALSE", [], (xs, x) => pure([*xs, x])) |> fmap$(
+            xs => ident((), side_effect=_ => _equal(xs, []))
+        )
+
+    unIO(everything())
+
+
+def _equal(x: T.Any, y: T.Any) -> None:
+    assert x == y
+
+
+@do
+async def _breaking(conn: PG.Connection) -> IO[Unit]:
+    assert state(PG.execute_(conn, "asdf")) == "42601"
+    err = failure(PG.query_(int, conn, "SELECT 1"))
+    assert isFailedTransactionError(err)
+    return throwIO(Broken())
+
+
+@needs_postgres
+def test_notify(server: T.Any, conn: PG.Connection) -> None:
+    @do
+    async def everything(other: PG.Connection) -> IO[Unit]:
+        await PG.execute_(conn, "LISTEN foo")
+        await PG.execute_(conn, "LISTEN bar")
+        results = await newEmptyMVar
+        await forkIO(replicateM(2, getNotification(conn)) >>>= putMVar$(results))
+        await threadDelay(100000)
+        # (the connection can be used while a thread waits)
+        assert await PG.query_(int, conn, "SELECT 1") == [1]
+        await PG.execute_(other, "NOTIFY foo")
+        await PG.execute_(other, "NOTIFY bar, 'x'")
+        noted = await takeMVar(results)
+        process = await getBackendPID(other)
+        assert noted == [
+            Notification(process, "foo", ""), Notification(process, "bar", "x")
+        ]
+        assert await getNotificationNonBlocking(conn) == nothing
+        return pure(())
+
+    unIO(PG.withPostgreSQL(server.connstr, everything))
+
+
+@needs_postgres
+def test_serializable(server: T.Any, conn: PG.Connection) -> None:
+    def counter(conn: PG.Connection) -> IO[int] =
+        PG.query_(int, conn, "SELECT n FROM testSerializableCounter") |> fmap$(.[0])
+
+    def put_counter(conn: PG.Connection, n: int) -> IO[Unit] =
+        PG.execute(conn, "UPDATE testSerializableCounter SET n=?", (n,)) |> void
+
+    @do
+    async def everything(other: PG.Connection) -> IO[Unit]:
+        assert (
+            await PG.execute_(conn, "CREATE TABLE testSerializableCounter (n INT)") == 0
+        )
+        assert (
+            await PG.execute_(conn, "INSERT INTO testSerializableCounter VALUES (0)")
+            == 1
+        )
+        attempts = await newIORef(0)
+        ready = await newEmptyMVar
+        bothered = await newEmptyMVar
+        finished = await newEmptyMVar
+
+        @do
+        async def attempt() -> IO[Unit]:
+            await modifyIORef(attempts, (.+1))
+            n = await counter(other)
+            await tryPutMVar(ready, ())
+            await readMVar(bothered)
+            return put_counter(other, n + 1)
+
+        await forkIO(
+            withTransactionSerializable(other, attempt()) `seqM` putMVar(finished, ())
+        )
+        await takeMVar(ready)
+        await withTransactionSerializable(
+            conn, counter(conn) >>>= (n => put_counter(conn, n + 1))
+        )
+        await putMVar(bothered, ())
+        await takeMVar(finished)
+        assert await readIORef(attempts) == 2 and await counter(conn) == 2
+        # other exceptions aren't a reason to try again
+        assert (
+            await try_(withTransactionSerializable(conn, throwIO(Broken())), Broken)
+            `isinstance` Left
+        )
+        # and there's no transaction any more
+        assert await PG.execute_(conn, "UPDATE testSerializableCounter SET n=12345") == 1
+        assert await PG.execute_(conn, "ROLLBACK") == 0
+        assert await counter(conn) == 12345
+        return pure(())
+
+    unIO(PG.withPostgreSQL(server.connstr, everything))
+
+
+_MOMENTS = [
+    "1883-11-18 11:59:59-05:50:36",
+    "1883-11-18 12:09:23-05:50:36",
+    "1883-11-18 12:00:00-06",
+    "1887-12-31 23:59:59+09:18:59",
+    "1888-01-01 00:18:58+09:18:59",
+    "1888-01-01 00:00:00+09",
+    "1919-12-31 23:59:59+05:41:16",
+    "1919-12-31 23:48:44+05:30",
+    "1985-12-31 23:59:59+05:30",
+    "1986-01-01 00:15:00+05:45",
+    "1935-03-29 23:59:59-03:30:52",
+    "1935-03-30 00:00:52-03:30",
+]
+
+
+@needs_postgres
+@pytest.mark.parametrize("zone, limit", [
+    ("UTC", "1860-01-01 00:00:00+00"),
+    ("America/Chicago", "1883-11-18 12:00:00-06"),
+    ("Asia/Tokyo", "1888-01-01 00:00:00+09"),
+    ("Asia/Kathmandu", "1919-12-31 23:48:44+05:30"),
+    ("America/St_Johns", "1935-03-30 00:00:52-03:30"),
+])
+def test_time(conn: PG.Connection, zone: str, limit: str) -> None:
+    ran(
+        conn, "CREATE TEMPORARY TABLE testtime (x serial, y timestamptz, PRIMARY KEY(x))"
+    )
+    unIO(
+        PG.executeMany(
+            conn, "INSERT INTO testtime (y) VALUES (?)", [*map(Only, _MOMENTS)]
+        )
+    )
+    def populate(unit: str, most: float) -> int = ran(
+        conn,
+        """
+            INSERT INTO testtime (y)
+            SELECT '1860-01-01 00:00:00+00'::timestamptz + ?::interval * ROUND(RANDOM() * ?)
+            FROM generate_series(1, 30)
+        """,
+        unit,
+        most,
+    )
+    units = [
+        "1 microsecond",
+        "10 microseconds",
+        "100 microseconds",
+        "1 millisecond",
+        "10 milliseconds",
+        "100 milliseconds", "1 second",
+    ]
+    assert (
+        [*map(populate, units, [6.3113904 * 10.0**n for n in range(15, 8, -1)])]
+        == [30] * 7
+    )
+    ran(conn, "SET timezone TO ?", Identifier(zone))
+    def wrong(pairs: T.List[T.Any]) -> T.List[str] = rows(
+        conn,
+        str,
+        "SELECT given.y::text FROM ? AS given (y, x) JOIN testtime USING (x) WHERE given.y <> testtime.y",
+        Values(["timestamptz", "int4"], pairs),
+    )
+    moments = rows(conn, type (UTCTime; int), "SELECT y, x FROM testtime")
+    assert len(moments) == 12 + 7 * 30 and wrong(moments) == []
+    zoned = rows(
+        conn, type (ZonedTime; int), "SELECT y, x FROM testtime WHERE y > ?", limit
+    )
+    assert zoned and wrong(zoned) == []
+
+
+_SECOND = 10**12
+_DAY = 24 * 60 * 60 * _SECOND
+
+
+@needs_postgres
+@pytest.mark.parametrize("style", ["postgres", "iso_8601"])
+def test_interval(conn: PG.Connection, style: str) -> None:
+    ran(conn, f"SET intervalstyle TO '{style}'")
+    all_parts = 18 * 3600 * _SECOND + 56 * 60 * _SECOND + 23563 * 10**9
+    cases = [
+        (0, 0, "PT0"), (12, 0, "P1Y"), (2, 0, "P2M"), (0, 21 * _DAY, "P3W"), (0, 4 * _DAY, "P4D"),
+        (0, 5 * 3600 * _SECOND, "PT5H"), (0, 360 * _SECOND, "PT6M"), (0, 7 * _SECOND, "PT7S"),
+        (0, 8 * 10**9, "PT0.008S"), (28, 26 * _DAY, "P2Y4M3W5D"), (0, all_parts, "PT18H56M23.563S"),
+        (28, 26 * _DAY + all_parts, "P2Y4M3W5DT18H56M23.563S"),
+        (-3, -8 * 10**9, "P-3MT-0.008S"), (1, -_DAY - 90 * _SECOND, "P1M-1DT-1M-30S"),
+    ]
+    given = [CalendarDiffTime(months, NominalDiffTime(picoseconds)) for months, picoseconds, _ in cases]
+    assert flatten(
+        rows(conn, type (CalendarDiffTime; bool), "SELECT ?::interval, ?::interval = ?::interval", x, x, text)
+        for x, (_, _, text) in zip(given, cases)
+    ) |> list == [(x, True) for x in given]
+
+
+@needs_postgres
+def test_arrays(conn: PG.Connection) -> None:
+    assert column(conn, Vector[int], "SELECT '{1,2,3,4}'::_int4") == [(1, 2, 3, 4)]
+    assert column(conn, type int[][], "SELECT '{{1,2},{3,4}}'::_int4") == [
+        [[1, 2], [3, 4]]
+    ]
+    assert (
+        failure(PG.queryWith_(field(type bool[]), conn, "SELECT '{1,2,3,4}'::_int4"))
+        `isinstance` ResultError
+    )
+    assert (
+        failure(PG.queryWith_(field(type int[]), conn, "SELECT '{{1,2},{3,4}}'::_int4"))
+        `isinstance` ResultError
+    )
+    assert column(conn, type str[], """SELECT '{sometext, "NULL"}'::_text""") == [
+        ["sometext", "NULL"]
+    ]
+    assert column(conn, T.Sequence[Maybe[str]], "SELECT '{sometext, NULL}'::_text") == [
+        [Just("sometext"), nothing]
+    ]
+    assert (
+        failure(
+            PG.queryWith_(field(type str[]), conn, "SELECT '{sometext, NULL}'::_text")
+        )
+        `isinstance` UnexpectedNull
+    )
+    awkward = ['a"b', "c\\d", "e,f", "{g}", " h ", "", "null", "é", "'"]
+    assert column(conn, type str[], "SELECT ?::text[]", awkward) == [awkward]
+    assert column(conn, type str[], "SELECT ?::text[]", []) == [[]]
+    assert column(conn, type int[][], "SELECT ?", [[1, -2], [3, 4]]) == [
+        [[1, -2], [3, 4]]
+    ]
+    # boxes have ; between them
+    assert column(conn, T.Any, "SELECT '{(3,4),(1,2);(1,1),(0,0)}'::box[]") == [
+        ["(3,4),(1,2)", "(1,1),(0,0)"]
+    ]
+
+
+@needs_postgres
+def test_hstore(conn: PG.Connection) -> None:
+    ran(conn, "CREATE EXTENSION IF NOT EXISTS hstore")
+    maps = [frozendict(pairs) for pairs in (
+        {}, {"foo": "bar", "bar": "baz", "baz": "hello"},
+        {'fo"o': "bar", "b\\ar": "baz", "baz": "\"value\\with\"escapes"},
+    )]
+    assert [rows(conn, HStoreMap, "SELECT ?::hstore", HStoreMap(m)) for m in maps] == [
+        [HStoreMap(m)] for m in maps
+    ]
+    assert rows(conn, HStoreList, "SELECT ?::hstore", hstore("a", "1") <> hstore("b", "2")) == [
+        HStoreList([("a", "1"), ("b", "2")])
+    ]
+    assert (
+        failure(PG.query_(HStoreMap, conn, "SELECT 'a=>1'::text"))
+        `isinstance` Incompatible
+    )
+    assert (
+        failure(PG.query_(HStoreMap, conn, "SELECT 'a=>NULL'::hstore"))
+        `isinstance` ConversionFailed
+    )
+
+
+def test_hstore_syntax() -> None:
+    assert parseHStoreList(b'"a"=>"1", "b\\"c" => "\\\\"') == Right(
+        HStoreList([("a", "1"), ('b"c', "\\")])
+    )
+    assert parseHStoreList(b"") == Right(HStoreList([]))
+    assert (
+        parseHStoreList(b'"a"=>NULL') `isinstance` Left
+        and parseHStoreList(b'"a"=>"1",') `isinstance` Left
+    )
+
+
+@needs_postgres
+def test_citext(conn: PG.Connection) -> None:
+    ran(conn, "CREATE EXTENSION IF NOT EXISTS citext")
+    texts = [*map(mk, ["", "UPPERCASE", "lowercase"])]
+    assert [rows(conn, CI[str], "SELECT ?::citext", text) for text in texts] == [
+        [text] for text in texts
+    ]
+    assert failure(PG.query_(CI, conn, "SELECT 'a'::text")) `isinstance` Incompatible
+
+
+_JSON = [
+    {},
+    {"foo": "bar", "bar": "baz", "baz": "hello"},
+    {'fo"o': "bar", "b\\ar": "baz", "baz": "\"value\\with\"escapes"},
+    [1, 2, 3, 4, 5], "foo", 42,
+]
+
+
+@deriving(Ord)
+data Meaning(n: int, of: str)
+
+
+@needs_postgres
+def test_json(conn: PG.Connection) -> None:
+    values = [*map(toJSON, _JSON)]
+    assert [rows(conn, Value, "SELECT ?::json", value) for value in values] == [
+        [value] for value in values
+    ]
+    assert rows(conn, Aeson[Meaning], "SELECT ?::jsonb", Aeson(Meaning(42, "life"))) == [
+        Aeson(Meaning(42, "life"))
+    ]
+    assert rows(conn, Aeson[dict[str, int]], "SELECT ?::json", Aeson({"a": 1})) == [
+        Aeson({"a": 1})
+    ]
+    assert (
+        failure(PG.query_(Aeson[int], conn, "SELECT '\"x\"'::json"))
+        `isinstance` ConversionFailed
+    )
+
+
+@needs_postgres
+def test_question_marks(conn: PG.Connection) -> None:
+    assert breakOnSingleQuestionMark("testing for ??? and making sure ? is substituted") == (
+        "testing for ?", "? and making sure ? is substituted"
+    ) or breakOnSingleQuestionMark("a ?? b ? c") == ("a ? b ", "? c")
+    value = toJSON({"foo": 1, "bar": String("baz"), "quux": [1, 2, 3, 4, 5]})
+    numbers = toJSON([1, 2, 3, 4, 5])
+    cases = [
+        ("??", value, "foo", True), ("??", value, "baz", False), ("??", numbers, "1", False),
+        ("??|", value, ["nope", "bar", "6"], True), ("??|", value, ["nope", "6"], False),
+        ("??|", numbers, ["1", "2", "6"], False),
+        ("??&", value, ["foo", "bar", "quux"], True), ("??&", value, ["foo", "bar"], True),
+        ("??&", value, ["foo", "bar", "baz"], False), ("??&", numbers, ["1", "2", "3", "4", "5"], False),
+    ]
+    assert [rows(conn, bool, f"SELECT ?::jsonb {op} ?", x, y) for op, x, y, _ in cases] == [
+        [expected] for _, _, _, expected in cases
+    ]
+    err = failure(PG.query(bool, conn, "SELECT ?::jsonb ?? ?", (value,)))
+    assert (
+        err `isinstance` PG.FormatError
+        and err.fmtMessage == "2 single '?' characters, but 1 parameters"
+    )
+    # without parameters, there's nothing to escape
+    assert unIO(PG.query_(bool, conn, """SELECT '{"a": 1}'::jsonb ? 'a'""")) == [True]
+
+
+@needs_postgres
+def test_savepoints(conn: PG.Connection) -> None:
+    assert isNoActiveTransactionError(failure(withSavepoint(conn, pure(()))))
+    found = PG.query_(int, conn, "SELECT a FROM tmp_savepoint ORDER BY a")
+    def insert(n: int) -> IO[int] = PG.execute(
+        conn, "INSERT INTO tmp_savepoint VALUES (?)", (n,)
+    )
+    seen: T.List[T.Any] = []
+    look = found |> fmap$(xs => ident((), side_effect=_ => seen.append(xs)))  # NOQA
+
+    @do
+    async def transaction() -> IO[Unit]:
+        await PG.execute_(conn, "CREATE TEMPORARY TABLE tmp_savepoint (a INT UNIQUE)")
+        await (insert(1) `seqM` withSavepoint(conn, insert(2) `seqM` look))
+
+        # an error that's caught still undoes the savepoint
+        @do
+        async def caught() -> IO[Unit]:
+            await (insert(3) `seqM` look)
+            assert state(insert(2)) == "23505"
+            assert isFailedTransactionError(failure(found))
+            return pure(())
+
+        await (withSavepoint(conn, caught()) `seqM` look)
+        failed = await try_(
+            withSavepoint(conn, insert(3) `seqM` look `seqM` throwIO(Broken())), Broken
+        )
+        assert failed `isinstance` Left
+        await look
+
+        @do
+        async def nested() -> IO[Unit]:
+            await insert(3)
+            inner = await try_(
+                withSavepoint(conn, insert(4) `seqM` look `seqM` insert(4)), PG.SqlError
+            )
+            assert inner `isinstance` Left
+            return look
+
+        return withSavepoint(conn, nested())
+
+    unIO(PG.withTransaction(conn, transaction()))
+    assert seen == [
+        [1, 2], [1, 2, 3], [1, 2], [1, 2, 3], [1, 2], [1, 2, 3, 4], [1, 2, 3]
+    ]
+    assert unIO(found) == [1, 2, 3]
+
+
+@needs_postgres
+def test_unicode(conn: PG.Connection) -> None:
+    ran(conn, "CREATE TEMPORARY TABLE ру́сский (сообщение TEXT)")
+    unIO(
+        PG.executeMany(
+            conn,
+            "INSERT INTO ру́сский (сообщение) VALUES (?)",
+            [Only("привет"), Only("мир")],
+        )
+    )
+    assert unIO(PG.query_(str, conn, "SELECT сообщение FROM ру́сский")) == [
+        "привет", "мир"
+    ]
+
+
+@needs_postgres
+def test_values(conn: PG.Connection) -> None:
+    ran(conn, "CREATE TEMPORARY TABLE values_test (x int, y text)")
+    pairs = [(1, "hello"), (2, "world"), (3, "goodbye")]
+    tables = [Values(["int4", "text"], pairs[:n]) for n in range(4)] + [
+        Values([], pairs[:n]) for n in range(1, 4)
+    ]
+
+    def kept(table: Values[T.Any]) -> T.List[T.Any]:
+        ran(conn, "INSERT INTO values_test ?", table)
+        return unIO(
+            PG.query_(type (int; str), conn, "DELETE FROM values_test RETURNING *")
+        )
+
+    assert [*map(kept, tables)] == [table.rows for table in tables]
+    assert raised(() => toField(Values([], []))) `isinstance` ValueError
+    assert raised(() => toField(Values(["int4"], [(1, 2)]))) `isinstance` ValueError
+
+
+@needs_postgres
+def test_copy(conn: PG.Connection) -> None:
+    ran(conn, "CREATE TEMPORARY TABLE copy_test (x int, y text)")
+
+    @do
+    async def everything() -> IO[Unit]:
+        await copy_(conn, "COPY copy_test FROM STDIN (FORMAT CSV)")
+        await mapM_(putCopyData$(conn), ["1,foo\n", b"2,bar\n"])
+        assert await putCopyEnd(conn) == 2
+        await copy_(conn, "COPY copy_test FROM STDIN (FORMAT CSV)")
+        await putCopyData(conn, "3,baz\n")
+        await putCopyError(conn, "aborted")
+        await copy(
+            conn,
+            "COPY (SELECT * FROM copy_test WHERE x < ?) TO STDOUT (FORMAT CSV)",
+            (10,),
+        )
+        assert await replicateM(3, getCopyData(conn)) == [
+            CopyOutRow(b"1,foo\n"), CopyOutRow(b"2,bar\n"), CopyOutDone(2)
+        ]
+        assert await PG.query_(int, conn, "SELECT 2 + 2") == [4]
+        await copy_(conn, "COPY copy_test TO STDOUT (FORMAT CSV)")
+        assert await foldCopyData(conn, (acc, row) => pure([*acc, row]), (acc, n) => pure((acc, n)), []) == (
+            [b"1,foo\n", b"2,bar\n"], 2
+        )
+        return pure(())
+
+    unIO(everything())
+    ran(conn, "CREATE TEMPORARY TABLE copy_keyed (x int PRIMARY KEY, y text)")
+
+    def copied(text: str) -> IO[int] =
+        (
+            copy_(conn, "COPY copy_keyed FROM STDIN (FORMAT CSV)")
+            `seqM` putCopyData(conn, text)
+            `seqM` putCopyEnd(conn)
+        )
+
+    assert (
+        state(copied("1,foo\n2,bar\n1,baz\n")) == "23505"
+        and state(copied("1,foo\nz,baz\n")) == "22P02"
+    )
+    assert failure(copy_(conn, "SELECT 1")) `isinstance` PG.QueryError
+
+
+@needs_postgres
+def test_timeout(conn: PG.Connection) -> None:
+    start = time.monotonic()
+    sleeping = PG.query_(T.Tuple[()], conn, "SELECT pg_sleep(1)")
+    assert unIO(timeout(200000, PG.withTransaction(conn, sleeping))) == nothing
+    assert time.monotonic() - start < 0.9
+    assert rows(conn, int, "SELECT 1") == [1]
+
+
+@needs_postgres
+def test_doubles(conn: PG.Connection) -> None:
+    [nan, inf, minus_inf] = unIO(PG.query_(
+        float, conn, "SELECT unnest('{NaN,Infinity,-Infinity}'::float8[])"
+    ))
+    assert nan != nan and (inf, minus_inf) == (float("inf"), float("-inf"))
+    given = [1.5, -0.0, 1e300, 5e-324, float("inf"), float("-inf"), 0.1]
+    assert column(conn, type float[], "SELECT ?::float8[]", given) == [given]
+
+
+data One(n: int)
+data Two(n: int, text: str)
+data Three(n: int, text: str, flag: bool)
+
+
+@needs_postgres
+def test_data_types(conn: PG.Connection) -> None:
+    given = [
+        ("SELECT ?::int", One(123)), ("SELECT ?::int, ?::text", Two(123, "asdf")),
+        ("SELECT ?::int, ?::text, ?::bool", Three(123, "asdf", True)),
+    ]
+    assert [unIO(PG.query(type(x), conn, q, x)) for q, x in given] == [
+        [x] for _, x in given
+    ]
+
+
+def test_exceptions() -> None:
+    raises = [
+        PG.SqlError("", FatalError(), "", "", ""),
+        PG.FormatError("", "", []),
+        PG.QueryError("", ""),
+        Incompatible("", nothing, "", "", ""),
+    ]
+    assert [
+        failure(throwIO(err)) `isinstance` PG.SomePostgreSqlException for err in raises
+    ] == [True] * 4
+
+
+# More:
+
+
+@needs_postgres
+def test_types(conn: PG.Connection) -> None:
+    day = fromGregorian(2024, 2, 29)
+    now = UTCTime(day, picosecondsToDiffTime(3661500000000000))
+    uuid = UUID(0x5b0e0d5c4f8b4d8b8a5c3b6e8c1d2f3a)
+    given = [
+        (day, Day, "date"), (now, UTCTime, "timestamptz"),
+        (LocalTime(day, TimeOfDay(1, 2, Fraction(7, 2))), LocalTime, "timestamp"),
+        (TimeOfDay(23, 59, Fraction(1, 4)), TimeOfDay, "time"), (uuid, UUID, "uuid"),
+        (scientific(-15, -1), Scientific, "numeric"),
+        (Decimal("1.50"), Decimal, "numeric"),
+        (Int16(-3), Int16, "int2"),
+        (Oid(5), Oid, "oid"),
+        (True, bool, "bool"),
+        (Null(), Null, "text"),
+        (Just("x"), Maybe[str], "text"),
+        (nothing, Maybe[str], "text"),
+        (None, type str?, "text"),
+        (Finite(day), Unbounded[Day], "date"),
+        (Never(), Unbounded[UTCTime], "timestamptz"),
+    ]
+    found = [rows(conn, tp, f"SELECT ?::{column}", x) for x, tp, column in given]
+    assert found == [[x] for x, _, _ in given]
+    assert rows(conn, Fraction, "SELECT 1.25") == [Fraction(5, 4)]
+    assert column(conn, :type (int | str)[], "SELECT '{1,2}'::text[]") == [["1", "2"]]
+
+
+@needs_postgres
+def test_strictness(conn: PG.Connection) -> None:
+    def problem(tp: T.Any, text: str) -> T.Any = type(failure(PG.query_(tp, conn, text)))
+    assert [problem(tp, text) for tp, text in [
+        (int, "SELECT 1.5"),
+        (int, "SELECT 'a'::text"),
+        (float, "SELECT 1::int8"),
+        (Int16, "SELECT 1::int4"),
+        (str, "SELECT 1"),
+        (bool, "SELECT 1"),
+        (UTCTime, "SELECT now()::timestamp"),
+        (LocalTime, "SELECT now()"),
+    ]] == [Incompatible] * 8
+    assert [problem(tp, text) for tp, text in [
+        (Day, "SELECT 'infinity'::date"),
+        (Scientific, "SELECT 'NaN'::numeric"),
+        (Null, "SELECT 1"),
+    ]] == [ConversionFailed] * 3
+    assert problem(int, "SELECT NULL::int") is UnexpectedNull
+    err = failure(PG.query_(int, conn, "SELECT relname FROM pg_class LIMIT 1"))
+    assert (err.errSQLType, err.errSQLField, err.errHaskellType) == (
+        "name", "relname", "int"
+    )
+    assert err.errSQLTableOid == Just(Oid(1259))
+    assert (
+        failure(PG.query_(type (int; int), conn, "SELECT 1"))
+        `isinstance` ConversionFailed
+    )
+    assert failure(PG.query_(int, conn, "SELECT 1, 2")) `isinstance` ConversionFailed
+    assert (
+        failure(PG.query_(int, conn, "CREATE TEMP TABLE z ()"))
+        `isinstance` PG.QueryError
+    )
+    assert failure(PG.execute_(conn, "SELECT 1")) `isinstance` PG.QueryError
+
+
+@deriving(Ord)
+union Mood:
+    data Happy()
+    data Sad()
+
+
+data Color(name: str):
+    def __toPGField__(self) -> T.Any = toField(self.name.lower())
+
+    @staticmethod
+    def __fromPGField__(f: T.Any, value: Maybe[bytes]) -> T.Any = fromField(str)(f, value) >>>= (text => (
+        returnError(ConversionFailed, f, "not a color", Color) if text == "loud"
+        else fromField(str)(f, value) |> fmap$(Color)
+    ))
+
+
+data Labeled(label: str, position: (int; int)):
+    @staticmethod
+    def __fromPGRow__() -> T.Any = liftA2(
+        Labeled, field(str), liftA2((,), field(int), field(int))
+    )
+
+
+@needs_postgres
+def test_own_types(conn: PG.Connection) -> None:
+    ran(conn, "CREATE TYPE pg_temp.mood AS ENUM ('Happy', 'Sad')")
+    assert rows(conn, Mood, "SELECT ?::pg_temp.mood", Sad()) == [Sad()]
+    assert column(conn, type Mood[], "SELECT ?::pg_temp.mood[]", [Sad(), Happy()]) == [
+        [Sad(), Happy()]
+    ]
+    assert rows(conn, Mood, "SELECT ?::text", Happy()) == [Happy()]
+    assert (
+        failure(PG.query_(Mood, conn, "SELECT 'Angry'::text"))
+        `isinstance` ConversionFailed
+    )
+    assert rows(conn, Color, "SELECT ?::text", Color("Red")) == [Color("red")]
+    assert (
+        failure(PG.query_(Color, conn, "SELECT 'loud'::text"))
+        `isinstance` ConversionFailed
+    )
+    assert rows(conn, Labeled, "SELECT 'a'::text, 1, 2") == [Labeled("a", (1, 2))]
+
+
+data User(name: str, age: int)
+data Post(title: str, tags: str[])
+
+
+@needs_postgres
+def test_rows(conn: PG.Connection) -> None:
+    ran(conn, "CREATE TEMP TABLE users (name text, age int4)")
+    ran(conn, "CREATE TEMP TABLE posts (author text, title text, tags text[])")
+    ada, bob = User("Ada", 36), User("Bob", -1)
+    unIO(PG.executeMany(conn, "INSERT INTO users VALUES (?, ?)", [ada, bob]))
+    assert (
+        ran(conn, "INSERT INTO posts VALUES (?, ?, ?)", "Ada", Post("Notes", ["a", "b"]))
+        == 1
+    )
+    joined = """
+        SELECT users.*, posts.title, posts.tags FROM users LEFT JOIN posts ON author = name ORDER BY name
+    """
+    assert rows(conn, type (User; Maybe[Post]), joined) == [
+        (ada, Just(Post("Notes", ["a", "b"]))), (bob, nothing)
+    ]
+    assert rows(conn, T.Any, "SELECT 1, 'x'::text, NULL, 1.5::float8") == [
+        (1, "x", None, 1.5)
+    ]
+    assert rows(conn, User, "SELECT * FROM users WHERE age IN ?", In([36, 37])) == [ada]
+    assert rows(conn, User, "SELECT * FROM users WHERE age IN ?", In([])) == []
+    assert unIO(PG.returning(
+        User,
+        conn,
+        "INSERT INTO users VALUES (?, ?) ON CONFLICT DO NOTHING RETURNING *",
+        [User("C", 1), User("D", 2)],
+    )) == [User("C", 1), User("D", 2)]
+    # a statement with VALUES that isn't an INSERT
+    assert unIO(PG.executeMany(
+        conn,
+        "UPDATE users SET age = new.age FROM (VALUES (?, ?)) AS new (name, age) WHERE users.name = new.name",
+        [User("C", 10), User("D", 20)],
+    )) == 2
+    assert (
+        unIO(
+            Vectors.query(
+                int, conn, "SELECT age FROM users WHERE age >= ? ORDER BY age", (10,)
+            )
+        )
+        == (10, 20, 36)
+    )
+    ran(conn, "CREATE TEMP TABLE counted (id serial, n int DEFAULT 7)")
+    ran(conn, "INSERT INTO counted VALUES (?, ?)", Default(), Default())
+    assert (
+        rows(
+            conn,
+            type (int; int),
+            "SELECT * FROM ?",
+            QualifiedIdentifier(nothing, "counted"),
+        )
+        == [(1, 7)]
+    )
+    with_rest = liftA2((,), field(int), numFieldsRemaining)
+    assert unIO(PG.queryWith_(with_rest, conn, "SELECT 1")) == [(1, 0)]
+
+
+@needs_postgres
+def test_columns(conn: PG.Connection) -> None:
+    ran(conn, "CREATE TEMP TABLE users (name text, age int4)")
+    ran(conn, "INSERT INTO users VALUES ('Ada', 36)")
+    about = fieldWith((f, value) => pure((name(f), typename(f), tableColumn(f), value)))
+    assert unIO(PG.queryWith_(liftA2((,), about, about), conn, "SELECT age, 1 AS one FROM users")) == [
+        ((Just("age"), "int4", 2, Just(b"36")), (Just("one"), "int4", 0, Just(b"1")))
+    ]
+
+
+@needs_postgres
+def test_formatting(conn: PG.Connection) -> None:
+    def shown(text: str, *params: T.Any) -> str = unIO(
+        PG.formatQuery(conn, text, params)
+    ).decode()
+    assert shown("SELECT ?, ?, ?", "it's", -1, True) == "SELECT 'it''s',  -1, true"
+    assert shown("SELECT 1 -?", -1) == "SELECT 1 - -1"
+    assert shown("?", Identifier('a"b')) == '"a""b"'
+    assert shown("?", QualifiedIdentifier(Just("s"), "t")) == '"s"."t"'
+    assert shown("??",) == "??" or shown("a ?? ?", 1) == "a ? 1"
+    assert shown("?", PGArray([1, 2])) == "ARRAY[1,2]" and shown("?", []) == "'{}'"
+    many = "INSERT INTO t values ( ? ,?) ON CONFLICT DO NOTHING"
+    assert unIO(PG.formatMany(conn, many, [(1, "a"), (2, "b")])) == (
+        b"INSERT INTO t values ( 1 ,'a'),( 2 ,'b') ON CONFLICT DO NOTHING"
+    )
+    assert (
+        failure(PG.formatMany(conn, "INSERT INTO t VALUES (?, 1)", [Only(1)]))
+        `isinstance` PG.FormatError
+    )
+    assert (
+        failure(PG.formatMany(conn, "INSERT INTO t VALUES (?)", []))
+        `isinstance` PG.FormatError
+    )
+    assert raised(() => shown("?", object())) `isinstance` TypeError
+
+
+def test_sql() -> None:
+    assert sql("""
+        SELECT  a, 'two  spaces -- here'  -- a comment
+        FROM    "odd  name"
+    """) == "SELECT a, 'two  spaces -- here' FROM \"odd  name\""
+
+
+@needs_postgres
+def test_violations(conn: PG.Connection) -> None:
+    ran(conn, """
+        CREATE TEMP TABLE parents (id int CONSTRAINT parents_key PRIMARY KEY);
+        CREATE TEMP TABLE children (
+            id int CONSTRAINT children_key UNIQUE, parent int NOT NULL CONSTRAINT has_parent REFERENCES parents,
+            age int CONSTRAINT not_negative CHECK (age >= 0), span int4range,
+            CONSTRAINT no_overlap EXCLUDE USING gist (span WITH &&)
+        );
+    """)
+    ran(conn, "INSERT INTO parents VALUES (1)")
+    ran(conn, "INSERT INTO children VALUES (1, 1, 1, '[1,5)')")
+
+    def violation(values: str) -> T.Any =
+        constraintViolation(
+            failure(PG.execute_(conn, f"INSERT INTO children VALUES ({values})"))
+        )
+
+    assert [*map(violation, [
+        "1, 1", "2, NULL", "2, 2", "2, 1, -1", "2, 1, 1, '[3,6)'"
+    ])] == [
+        Just(UniqueViolation("children_key")), Just(NotNullViolation("parent")),
+        Just(ForeignKeyViolation("children", "has_parent")),
+        Just(CheckViolation("children", "not_negative")),
+        Just(ExclusionViolation("no_overlap")),
+    ]
+    assert constraintViolation(failure(PG.execute_(conn, "SELEC"))) == nothing
+    def again(
+        _: PG.SqlError,
+        violation: ConstraintViolation,
+    ) -> IO[T.Any] = pure(violation)
+    assert unIO(catchViolation(again, PG.execute_(conn, "INSERT INTO parents VALUES (1)"))) == (
+        UniqueViolation("parents_key")
+    )
+    assert state(catchViolation(again, PG.execute_(conn, "SELEC"))) == "42601"
+
+
+@needs_postgres
+def test_transactions(conn: PG.Connection) -> None:
+    ran(conn, "CREATE TEMP TABLE t (a int)")
+    insert = PG.execute_(conn, "INSERT INTO t VALUES (1)")
+    assert (
+        failure(PG.withTransaction(conn, insert `seqM` throwIO(Broken())))
+        `isinstance` Broken
+    )
+    assert rows(conn, int, "SELECT count(*) FROM t") == [0]
+    unIO(PG.withTransaction(conn, insert))
+    assert rows(conn, int, "SELECT count(*) FROM t") == [1]
+    reading = TransactionMode(Serializable(), ReadOnly())
+    level = PG.query_(str, conn, "SHOW transaction_isolation")
+    assert unIO(withTransactionMode(reading, conn, level)) == ["serializable"]
+    ran(conn, "CREATE TABLE not_temporary (a int)")
+    writing = withTransactionMode(
+        reading, conn, PG.execute_(conn, "INSERT INTO not_temporary VALUES (1)")
+    )
+    assert state(writing) == "25006"
+    ran(conn, "DROP TABLE not_temporary")
+    assert (
+        read(
+            "TransactionMode {isolationLevel = Serializable, readWriteMode = ReadOnly}",
+            TransactionMode,
+        )
+        == reading
+    )
+    assert T.cast(T.Any, IsolationLevel).__maxBound__() == Serializable()
+
+
+@needs_postgres
+def test_cursors(conn: PG.Connection) -> None:
+    @do
+    async def everything() -> IO[Unit]:
+        cursor = await declareCursor(conn, "SELECT generate_series(1, 5)")
+        def step(acc: T.List[int], x: int) -> IO[T.List[int]] = pure([*acc, x])
+        assert await foldForward(int, cursor, 3, step, []) == Right([1, 2, 3])
+        assert await foldForward(int, cursor, 3, step, []) == Right([4, 5])
+        assert await foldForward(int, cursor, 3, step, []) == Left([])
+        return closeCursor(cursor)
+
+    unIO(PG.withTransaction(conn, everything()))
+
+
+@needs_postgres
+def test_large_objects(conn: PG.Connection, tmp_path: T.Any) -> None:
+    source, target = tmp_path / "source", tmp_path / "target"
+    data_ = bytes(range(256)) * 3000
+    source.write_bytes(data_)
+
+    @do
+    async def everything() -> IO[Unit]:
+        oid = await loImport(conn, str(source))
+        await loExport(conn, oid, str(target))
+        fd = await loOpen(conn, oid, ReadMode())
+        assert await loRead(conn, fd, 4) == b"\0\x01\x02\x03"
+        await loUnlink(conn, oid)
+        new = await loCreat(conn)
+        writing = await loOpen(conn, new, WriteMode())
+        assert await loWrite(conn, writing, b"abc") == 3
+        await loUnlink(conn, new)
+        return pure(())
+
+    unIO(PG.withTransaction(conn, everything()))
+    assert target.read_bytes() == data_
+    assert state(PG.withTransaction(conn, loOpen(conn, Oid(1), ReadMode()))) == "42704"
+
+
+@needs_postgres
+def test_ranges(conn: PG.Connection) -> None:
+    below_five = PGRange(Inclusive(1), Exclusive(5))
+    assert rows(conn, PGRange[int], "SELECT ?::int4range", below_five) == [below_five]
+    assert rows(conn, PGRange[int], "SELECT ?::int4range", PGRange(Exclusive(-5), PosInfinity())) == [
+        PGRange(Inclusive(-4), PosInfinity())
+    ]
+    assert rows(conn, PGRange[int], "SELECT 'empty'::int8range") == [empty]
+    days = PGRange(
+        Inclusive(fromGregorian(2024, 1, 1)), Exclusive(fromGregorian(2024, 2, 1))
+    )
+    assert rows(conn, PGRange[Day], "SELECT ?::daterange", days) == [days]
+    times = PGRange(
+        NegInfinity(),
+        Exclusive(UTCTime(Day(60000), picosecondsToDiffTime(500000000000))),
+    )
+    assert rows(conn, PGRange[UTCTime], "SELECT ?::tstzrange", times) == [times]
+    ran(conn, "CREATE TYPE pg_temp.textrange AS RANGE (subtype = text)")
+    texts = PGRange(Inclusive('a"b'), Inclusive("c\\, d"))
+    assert rows(conn, PGRange[str], "SELECT ?::pg_temp.textrange", texts) == [texts]
+    assert (
+        column(conn, type PGRange[int][], "SELECT ?::int4range[]", [below_five, empty])
+        == [[below_five, empty]]
+    )
+    assert failure(PG.query_(PGRange[int], conn, "SELECT 1")) `isinstance` Incompatible
+
+
+def test_range_functions() -> None:
+    below_five = PGRange(Inclusive(1), Exclusive(5))
+    assert [contains(below_five, n) for n in (0, 1, 4, 5)] == [False, True, True, False]
+    assert contains(PGRange(NegInfinity(), Inclusive(3)), 3) and not contains(empty, 1)
+    assert isEmpty(PGRange(Exclusive(1), Inclusive(1))) and not isEmpty(
+        PGRange(Inclusive(1), Inclusive(1))
+    )
+    assert PGRange(Inclusive(5), Inclusive(1)) == empty != below_five
+    assert (below_five |> fmap$((.+1))) == PGRange(Inclusive(2), Exclusive(6))
+    assert show(below_five) == "PGRange (Inclusive 1) (Exclusive 5)"
+
+
+@needs_postgres
+def test_connections(server: T.Any) -> None:
+    info = PG.defaultConnectInfo._replace(
+        connectHost=server.folder, connectPort=server.port, connectUser="postgres"
+    )
+    assert (
+        unIO(
+            PG.withConnect(
+                info._replace(connectDatabase="postgres"), PG.query_$(int, ?, "SELECT 1")
+            )
+        )
+        == [1]
+    )
+    opened = unIO(PG.connect(info._replace(connectDatabase="postgres")))
+    unIO(PG.close(opened))
+    assert failure(PG.query_(int, opened, "SELECT 1")) `isinstance` PG.SqlError
+    assert state(PG.connectPostgreSQL(f"{server.connstr} dbname=nowhere")) == "3D000"

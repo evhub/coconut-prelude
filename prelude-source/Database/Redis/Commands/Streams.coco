@@ -1,0 +1,1119 @@
+"""
+Database.Redis.Commands.Streams: logs of records, which groups of consumers can
+read.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Maybe, maybe, nothing, Right
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import Reply
+from prelude.Database.Redis.Types import (
+    ByteString, enumerated, flag, option, record, Status,
+)
+
+
+data XReadOpts(block: Maybe[int] = nothing, recordCount: Maybe[int] = nothing):
+    """
+    data XReadOpts = XReadOpts {..}
+    """
+
+
+#: defaultXreadOpts :: XReadOpts
+defaultXreadOpts: XReadOpts = XReadOpts()
+
+
+data XReadResponse(stream: bytes, records: StreamsRecord[]):
+    """
+    data XReadResponse = XReadResponse {..}
+    """
+
+
+data StreamsRecord(recordId: bytes, keyValues: (bytes; bytes)[]):
+    """
+    data StreamsRecord = StreamsRecord {..}
+    """
+
+
+def xadd(
+    key: ByteString,
+    entryId: ByteString,
+    fieldValues: (ByteString; ByteString)[],
+) -> Returning[bytes] =
+    """
+    xadd :: RedisCtx m f => ByteString -> ByteString -> [(ByteString, ByteString)] -> m (f ByteString)
+    -- adds a value to a stream
+    """
+    xaddOpts(key, entryId, fieldValues, defaultXAddOpts)
+
+
+def _internalTrimArgToList(opts: TrimOpts) -> T.List[T.Any] =
+    [strategy, approximately, threshold, *limit] where:
+        strategy, threshold = match opts.trimOptsStrategy:
+            case TrimMaxlen(longest) = ("MAXLEN", longest)
+            case TrimMinId(first) = ("MINID", first)
+        approximately, limit = match opts.trimOptsType:
+            case TrimExact() = ("=", [])
+            case TrimApprox(most) = ("~", option(most, "LIMIT"))
+
+
+data XAddOpts(xAddTrimOpts: Maybe[TrimOpts] = nothing, xAddnoMkStream: bool = False):
+    """
+    data XAddOpts = XAddOpts {..}
+    """
+
+
+#: defaultXAddOpts :: XAddOpts
+defaultXAddOpts: XAddOpts = XAddOpts()
+
+
+def xaddOpts(
+    key: ByteString,
+    entryId: ByteString,
+    fieldValues: (ByteString; ByteString)[],
+    opts: XAddOpts,
+) -> Returning[bytes] =
+    """
+    xaddOpts :: RedisCtx m f => ByteString -> ByteString -> [(ByteString, ByteString)] -> XAddOpts
+        -> m (f ByteString)
+    -- add a value to a stream
+    """
+    sendRequest(
+        bytes,
+        [
+            "XADD",
+            key,
+            *flag(opts.xAddnoMkStream, "NOMKSTREAM"),
+            *maybe([], _internalTrimArgToList, opts.xAddTrimOpts),
+            entryId,
+            *flatten(fieldValues),
+        ],
+    )
+
+
+data TrimOpts(trimOptsStrategy: TrimStrategy, trimOptsType: TrimType):
+    """
+    data TrimOpts = TrimOpts {..}
+    """
+
+
+union TrimStrategy:
+    """
+    data TrimStrategy = TrimMaxlen Integer | TrimMinId ByteString
+    -- trimming strategy
+    """
+    data TrimMaxlen(length: int)
+    data TrimMinId(message: ByteString)
+
+
+union TrimType:
+    """
+    data TrimType = TrimExact | TrimApprox (Maybe Integer)
+    -- type of the trimming
+    """
+    data TrimExact()
+    data TrimApprox(limit: Maybe[int])
+
+
+def trimOpts(strategy: TrimStrategy, trim_type: TrimType) -> TrimOpts =
+    """
+    trimOpts :: TrimStrategy -> TrimType -> TrimOpts
+    """
+    TrimOpts(strategy, trim_type)
+
+
+def xread(
+    streamsAndIds: (ByteString; ByteString)[],
+) -> Returning[Maybe[XReadResponse[]]] =
+    """
+    xread :: RedisCtx m f => [(ByteString, ByteString)] -> m (f (Maybe [XReadResponse]))
+    -- read values from a stream
+    """
+    xreadOpts(streamsAndIds, defaultXreadOpts)
+
+
+def _internalXreadArgs(
+    streamsAndIds: (ByteString; ByteString)[],
+    opts: XReadOpts,
+) -> T.List[T.Any] =
+    [
+        *option(opts.block, "BLOCK"),
+        *option(opts.recordCount, "COUNT"),
+        "STREAMS",
+        *[stream for stream, _ in streamsAndIds],
+        *[recordId for _, recordId in streamsAndIds],
+    ]
+
+
+def xreadOpts(
+    streamsAndIds: (ByteString; ByteString)[],
+    opts: XReadOpts,
+) -> Returning[Maybe[XReadResponse[]]] =
+    """
+    xreadOpts :: RedisCtx m f => [(ByteString, ByteString)] -> XReadOpts -> m (f (Maybe [XReadResponse]))
+    -- read values from a stream
+    """
+    sendRequest(
+        type Maybe[XReadResponse[]], ["XREAD", *_internalXreadArgs(streamsAndIds, opts)]
+    )
+
+
+def xreadGroup(
+    groupName: ByteString,
+    consumerName: ByteString,
+    streamsAndIds: (ByteString; ByteString)[],
+) -> Returning[Maybe[XReadResponse[]]] =
+    """
+    xreadGroup :: RedisCtx m f => ByteString -> ByteString -> [(ByteString, ByteString)] -> m (f
+        (Maybe [XReadResponse]))
+    """
+    xreadGroupOpts(groupName, consumerName, streamsAndIds, defaultXReadGroupOpts)
+
+
+data XReadGroupOpts(
+    xReadGroupBlock: Maybe[int] = nothing,
+    xReadGroupCount: Maybe[int] = nothing,
+    xReadGroupNoAck: bool = False,
+):
+    """
+    data XReadGroupOpts = XReadGroupOpts {..}
+    """
+
+
+#: defaultXReadGroupOpts :: XReadGroupOpts
+defaultXReadGroupOpts: XReadGroupOpts = XReadGroupOpts()
+
+
+def xreadGroupOpts(
+    groupName: ByteString,
+    consumerName: ByteString,
+    streamsAndIds: (ByteString; ByteString)[],
+    opts: XReadGroupOpts,
+) -> Returning[Maybe[XReadResponse[]]] =
+    """
+    xreadGroupOpts :: RedisCtx m f => ByteString -> ByteString -> [(ByteString, ByteString)] ->
+        XReadGroupOpts -> m (f (Maybe [XReadResponse]))
+    """
+    sendRequest(
+        type Maybe[XReadResponse[]],
+        [
+            "XREADGROUP",
+            "GROUP",
+            groupName,
+            consumerName,
+            *option(opts.xReadGroupCount, "COUNT"),
+            *option(opts.xReadGroupBlock, "BLOCK"),
+            *flag(opts.xReadGroupNoAck, "NOACK"),
+            "STREAMS",
+            *[stream for stream, _ in streamsAndIds],
+            *[recordId for _, recordId in streamsAndIds],
+        ],
+    )
+
+
+def xack(
+    stream: ByteString,
+    groupName: ByteString,
+    messageIds: ByteString[],
+) -> Returning[int] =
+    """
+    xack :: RedisCtx m f => ByteString -> ByteString -> [ByteString] -> m (f Integer)
+    """
+    sendRequest(int, ["XACK", stream, groupName, *messageIds])
+
+
+def xackdel(
+    stream: ByteString,
+    groupName: ByteString,
+    messageIds: ByteString[],
+) -> Returning[XEntryDeletionResult[]] =
+    """
+    xackdel :: RedisCtx m f => ByteString -> ByteString -> NonEmpty ByteString -> m (f [XEntryDeletionResult])
+    -- acknowledges and conditionally deletes entries for a consumer group
+    """
+    xackdelOpts(stream, groupName, messageIds, defaultXEntryDeletionOpts)
+
+
+def _xEntryDeletionOptsToArgs(opts: XEntryDeletionOpts) -> T.List[T.Any] =
+    [opts.xEntryDeletionRefPolicy]
+
+
+def _xEntryIdsBlockArgs(messageIds: ByteString[]) -> T.List[T.Any] =
+    ["IDS", len(messageIds), *messageIds]
+
+
+def xackdelOpts(
+    stream: ByteString,
+    groupName: ByteString,
+    messageIds: ByteString[],
+    opts: XEntryDeletionOpts,
+) -> Returning[XEntryDeletionResult[]] =
+    """
+    xackdelOpts :: RedisCtx m f => ByteString -> ByteString -> NonEmpty ByteString ->
+        XEntryDeletionOpts -> m (f [XEntryDeletionResult])
+    -- acknowledges and conditionally deletes entries for a consumer group
+    """
+    sendRequest(
+        type XEntryDeletionResult[],
+        [
+            "XACKDEL",
+            stream,
+            groupName,
+            *_xEntryDeletionOptsToArgs(opts),
+            *_xEntryIdsBlockArgs(messageIds),
+        ],
+    )
+
+
+union XRefPolicy:
+    """
+    data XRefPolicy = XRefPolicyKeepRef | XRefPolicyDelRef | XRefPolicyAcked
+    """
+    data XRefPolicyKeepRef()
+    data XRefPolicyDelRef()
+    data XRefPolicyAcked()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(XRefPolicyKeepRef()) = b"KEEPREF"
+            case(XRefPolicyDelRef()) = b"DELREF"
+            case(XRefPolicyAcked()) = b"ACKED"
+
+
+data XEntryDeletionOpts(xEntryDeletionRefPolicy: XRefPolicy = XRefPolicyKeepRef()):
+    """
+    data XEntryDeletionOpts = XEntryDeletionOpts {..}
+    """
+
+
+#: defaultXEntryDeletionOpts :: XEntryDeletionOpts
+defaultXEntryDeletionOpts: XEntryDeletionOpts = XEntryDeletionOpts()
+
+
+union XEntryDeletionResult:
+    """
+    data XEntryDeletionResult = XEntryDeletionResultNotFound |
+        XEntryDeletionResultDeleted | XEntryDeletionResultNotDeleted
+    """
+    data XEntryDeletionResultNotFound()
+    data XEntryDeletionResultDeleted()
+    data XEntryDeletionResultNotDeleted()
+
+    with:
+        @staticmethod
+        def __decode__(r: Reply) -> Either[Reply, XEntryDeletionResult] =
+            enumerated(_DELETION, r)
+
+
+_DELETION: dict[int | bytes, XEntryDeletionResult] = {
+    -1: XEntryDeletionResultNotFound(),
+    1: XEntryDeletionResultDeleted(),
+    2: XEntryDeletionResultNotDeleted(),
+}
+
+
+data XCfgSetOpts(
+    xCfgSetIdmpDuration: Maybe[int] = nothing,
+    xCfgSetIdmpMaxsize: Maybe[int] = nothing,
+):
+    """
+    data XCfgSetOpts = XCfgSetOpts {..}
+    """
+
+
+#: defaultXCfgSetOpts :: XCfgSetOpts
+defaultXCfgSetOpts: XCfgSetOpts = XCfgSetOpts()
+
+
+def xcfgset(key: ByteString, opts: XCfgSetOpts) -> Returning[Status] =
+    """
+    xcfgset :: RedisCtx m f => ByteString -> XCfgSetOpts -> m (f Status)
+    -- sets the IDMP configuration parameters for a stream
+    """
+    sendRequest(
+        Status,
+        [
+            "XCFGSET",
+            key,
+            *option(opts.xCfgSetIdmpDuration, "IDMP-DURATION"),
+            *option(opts.xCfgSetIdmpMaxsize, "IDMP-MAXSIZE"),
+        ],
+    )
+
+
+union XNackMode:
+    """
+    data XNackMode = XNackSilent | XNackFail | XNackFatal
+    """
+    data XNackSilent()
+    data XNackFail()
+    data XNackFatal()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(XNackSilent()) = b"SILENT"
+            case(XNackFail()) = b"FAIL"
+            case(XNackFatal()) = b"FATAL"
+
+
+data XNackOpts(xNackRetryCount: Maybe[int] = nothing, xNackForce: bool = False):
+    """
+    data XNackOpts = XNackOpts {..}
+    """
+
+
+#: defaultXNackOpts :: XNackOpts
+defaultXNackOpts: XNackOpts = XNackOpts()
+
+
+def xidmprecord(
+    key: ByteString,
+    producerId: ByteString,
+    idempotencyId: ByteString,
+    streamId: ByteString,
+) -> Returning[Status] =
+    """
+    xidmprecord :: RedisCtx m f => ByteString -> ByteString -> ByteString -> ByteString -> m (f Status)
+    -- sets IDMP metadata on an existing stream message
+    """
+    sendRequest(Status, ["XIDMPRECORD", key, producerId, idempotencyId, streamId])
+
+
+def xnack(
+    key: ByteString,
+    groupName: ByteString,
+    mode: XNackMode,
+    messageIds: ByteString[],
+) -> Returning[int] =
+    """
+    xnack :: RedisCtx m f => ByteString -> ByteString -> XNackMode -> NonEmpty ByteString -> m (f Integer)
+    -- releases claimed messages back to the group's PEL without acknowledging them
+    """
+    xnackOpts(key, groupName, mode, messageIds, defaultXNackOpts)
+
+
+def xnackOpts(
+    key: ByteString,
+    groupName: ByteString,
+    mode: XNackMode,
+    messageIds: ByteString[],
+    opts: XNackOpts,
+) -> Returning[int] =
+    """
+    xnackOpts :: RedisCtx m f => ByteString -> ByteString -> XNackMode -> NonEmpty ByteString ->
+        XNackOpts -> m (f Integer)
+    -- releases claimed messages back to the group's PEL without acknowledging them
+    """
+    sendRequest(
+        int,
+        [
+            "XNACK",
+            key,
+            groupName,
+            mode,
+            *_xEntryIdsBlockArgs(messageIds),
+            *option(opts.xNackRetryCount, "RETRYCOUNT"),
+            *flag(opts.xNackForce, "FORCE"),
+        ],
+    )
+
+
+def xgroupCreate(
+    stream: ByteString,
+    groupName: ByteString,
+    startId: ByteString,
+) -> Returning[Status] =
+    """
+    xgroupCreate :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f Status)
+    -- creates consumer group
+    """
+    xgroupCreateOpts(stream, groupName, startId, defaultXGroupCreateOpts)
+
+
+def xgroupCreateOpts(
+    stream: ByteString,
+    groupName: ByteString,
+    startId: ByteString,
+    opts: XGroupCreateOpts,
+) -> Returning[Status] =
+    """
+    xgroupCreateOpts :: RedisCtx m f => ByteString -> ByteString -> ByteString -> XGroupCreateOpts
+        -> m (f Status)
+    -- creates consumer group, accepts additional parameters
+    """
+    sendRequest(
+        Status,
+        [
+            "XGROUP",
+            "CREATE",
+            stream,
+            groupName,
+            startId,
+            *flag(opts.xGroupCreateMkStream, "MKSTREAM"),
+            *option(opts.xGroupCreateEntriesRead, "ENTRIESREAD"),
+        ],
+    )
+
+
+data XGroupCreateOpts(
+    xGroupCreateMkStream: bool = False,
+    xGroupCreateEntriesRead: Maybe[ByteString] = nothing,
+):
+    """
+    data XGroupCreateOpts = XGroupCreateOpts {..}
+    -- additional parameters of the XGroupCreate
+    """
+
+
+#: defaultXGroupCreateOpts :: XGroupCreateOpts
+defaultXGroupCreateOpts: XGroupCreateOpts = XGroupCreateOpts()
+
+
+def xgroupCreateConsumer(
+    key: ByteString,
+    group: ByteString,
+    consumer: ByteString,
+) -> Returning[bool] =
+    """
+    xgroupCreateConsumer :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f Bool)
+    -- creates new consumer in the consumers group
+    """
+    sendRequest(bool, ["XGROUP", "CREATECONSUMER", key, group, consumer])
+
+
+def xgroupSetId(
+    stream: ByteString,
+    group: ByteString,
+    messageId: ByteString,
+) -> Returning[Status] =
+    """
+    xgroupSetId :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f Status)
+    -- sets last delivered id for a consumer group
+    """
+    xgroupSetIdOpts(stream, group, messageId, defaultXGroupSetIdOpts)
+
+
+def xgroupSetIdOpts(
+    stream: ByteString,
+    group: ByteString,
+    messageId: ByteString,
+    opts: XGroupSetIdOpts,
+) -> Returning[Status] =
+    """
+    xgroupSetIdOpts :: RedisCtx m f => ByteString -> ByteString -> ByteString -> XGroupSetIdOpts ->
+        m (f Status)
+    -- a variant of the xgroupSetId that allowes to pass additional parameters
+    """
+    sendRequest(
+        Status,
+        [
+            "XGROUP",
+            "SETID",
+            stream,
+            group,
+            messageId,
+            *option(opts.xGroupSetIdEntriesRead, "ENTRIESREAD"),
+        ],
+    )
+
+
+data XGroupSetIdOpts(xGroupSetIdEntriesRead: Maybe[ByteString] = nothing):
+    """
+    data XGroupSetIdOpts = XGroupSetIdOpts {..}
+    -- additional parameters for the xgroupSetId method
+    """
+
+
+#: defaultXGroupSetIdOpts :: XGroupSetIdOpts
+defaultXGroupSetIdOpts: XGroupSetIdOpts = XGroupSetIdOpts()
+
+
+def xgroupDestroy(stream: ByteString, group: ByteString) -> Returning[bool] =
+    """
+    xgroupDestroy :: RedisCtx m f => ByteString -> ByteString -> m (f Bool)
+    -- destroys a group
+    """
+    sendRequest(bool, ["XGROUP", "DESTROY", stream, group])
+
+
+def xgroupDelConsumer(
+    stream: ByteString,
+    group: ByteString,
+    consumer: ByteString,
+) -> Returning[int] =
+    """
+    xgroupDelConsumer :: RedisCtx m f => ByteString -> ByteString -> ByteString -> m (f Integer)
+    -- delete consumer
+    """
+    sendRequest(int, ["XGROUP", "DELCONSUMER", stream, group, consumer])
+
+
+def xrange(
+    stream: ByteString,
+    start: ByteString,
+    end: ByteString,
+    \count: Maybe[int],
+) -> Returning[StreamsRecord[]] =
+    """
+    xrange :: RedisCtx m f => ByteString -> ByteString -> ByteString -> Maybe Integer -> m (f [StreamsRecord])
+    """
+    sendRequest(
+        type StreamsRecord[], ["XRANGE", stream, start, end, *option(count, "COUNT")]
+    )
+
+
+def xrevRange(
+    stream: ByteString,
+    end: ByteString,
+    start: ByteString,
+    \count: Maybe[int],
+) -> Returning[StreamsRecord[]] =
+    """
+    xrevRange :: RedisCtx m f => ByteString -> ByteString -> ByteString -> Maybe Integer -> m (f
+        [StreamsRecord])
+    """
+    sendRequest(
+        type StreamsRecord[], ["XREVRANGE", stream, end, start, *option(count, "COUNT")]
+    )
+
+
+def xlen(stream: ByteString) -> Returning[int] =
+    """
+    xlen :: RedisCtx m f => ByteString -> m (f Integer)
+    """
+    sendRequest(int, ["XLEN", stream])
+
+
+def xpendingSummary(
+    stream: ByteString,
+    group: ByteString,
+) -> Returning[XPendingSummaryResponse] =
+    """
+    xpendingSummary :: RedisCtx m f => ByteString -> ByteString -> m (f XPendingSummaryResponse)
+    -- n - number of message beign returned
+    """
+    sendRequest(XPendingSummaryResponse, ["XPENDING", stream, group])
+
+
+data XPendingSummaryResponse(
+    numPendingMessages: int,
+    smallestPendingMessageId: bytes,
+    largestPendingMessageId: bytes,
+    numPendingMessagesByconsumer: (bytes; int)[],
+):
+    """
+    data XPendingSummaryResponse = XPendingSummaryResponse {..}
+    """
+
+
+data XPendingDetailOpts(
+    xPendingDetailConsumer: Maybe[ByteString] = nothing,
+    xPendingDetailIdle: Maybe[int] = nothing,
+):
+    """
+    data XPendingDetailOpts = XPendingDetailOpts {..}
+    -- additional parameters of the xpending call family
+    """
+
+
+#: defaultXPendingDetailOpts :: XPendingDetailOpts
+defaultXPendingDetailOpts: XPendingDetailOpts = XPendingDetailOpts()
+
+
+data XPendingDetailRecord(
+    messageId: bytes,
+    consumer: bytes,
+    millisSinceLastDelivered: int,
+    numTimesDelivered: int,
+):
+    """
+    data XPendingDetailRecord = XPendingDetailRecord {..}
+    -- details about message returned by the xpendingDetails
+    """
+
+
+def xpendingDetail(
+    stream: ByteString,
+    group: ByteString,
+    startId: ByteString,
+    endId: ByteString,
+    \count: int,
+    opts: XPendingDetailOpts,
+) -> Returning[XPendingDetailRecord[]] =
+    """
+    xpendingDetail :: RedisCtx m f => ByteString -> ByteString -> ByteString -> ByteString ->
+        Integer -> XPendingDetailOpts -> m (f [XPendingDetailRecord])
+    -- n - number of messages returned
+    """
+    sendRequest(
+        type XPendingDetailRecord[],
+        [
+            "XPENDING",
+            stream,
+            group,
+            *option(opts.xPendingDetailIdle, "IDLE"),
+            startId,
+            endId,
+            count,
+            *option(opts.xPendingDetailConsumer),
+        ],
+    )
+
+
+data XClaimOpts(
+    xclaimIdle: Maybe[int] = nothing,
+    xclaimTime: Maybe[int] = nothing,
+    xclaimRetryCount: Maybe[int] = nothing,
+    xclaimForce: bool = False,
+):
+    """
+    data XClaimOpts = XClaimOpts {..}
+    """
+
+
+#: defaultXClaimOpts :: XClaimOpts
+defaultXClaimOpts: XClaimOpts = XClaimOpts()
+
+
+def _xclaimRequest(
+    stream: ByteString,
+    group: ByteString,
+    consumer: ByteString,
+    minIdleTime: int,
+    opts: XClaimOpts,
+    messageIds: ByteString[],
+) -> T.List[T.Any] =
+    [
+        "XCLAIM",
+        stream,
+        group,
+        consumer,
+        minIdleTime,
+        *messageIds,
+        *option(opts.xclaimIdle, "IDLE"),
+        *option(opts.xclaimTime, "TIME"),
+        *option(opts.xclaimRetryCount, "RETRYCOUNT"),
+        *((["FORCE"] if opts.xclaimForce else [])),
+    ]
+
+
+def xclaim(
+    stream: ByteString,
+    group: ByteString,
+    consumer: ByteString,
+    minIdleTime: int,
+    opts: XClaimOpts,
+    messageIds: ByteString[],
+) -> Returning[StreamsRecord[]] =
+    """
+    xclaim :: RedisCtx m f => ByteString -> ByteString -> ByteString -> Integer -> XClaimOpts ->
+        [ByteString] -> m (f [StreamsRecord])
+    """
+    sendRequest(
+        type StreamsRecord[],
+        _xclaimRequest(stream, group, consumer, minIdleTime, opts, messageIds),
+    )
+
+
+def xclaimJustIds(
+    stream: ByteString,
+    group: ByteString,
+    consumer: ByteString,
+    minIdleTime: int,
+    opts: XClaimOpts,
+    messageIds: ByteString[],
+) -> Returning[bytes[]] =
+    """
+    xclaimJustIds :: RedisCtx m f => ByteString -> ByteString -> ByteString -> Integer ->
+        XClaimOpts -> [ByteString] -> m (f [ByteString])
+    """
+    sendRequest(
+        type bytes[],
+        [
+            *_xclaimRequest(stream, group, consumer, minIdleTime, opts, messageIds),
+            "JUSTID",
+        ],
+    )
+
+
+def xautoclaim(
+    key: ByteString,
+    group: ByteString,
+    consumer: ByteString,
+    min_idle_time: int,
+    start: ByteString,
+) -> Returning[XAutoclaimStreamsResult] =
+    """
+    xautoclaim :: RedisCtx m f => ByteString -> ByteString -> ByteString -> Integer -> ByteString
+        -> m (f XAutoclaimStreamsResult)
+    -- transfers ownership of pending stream entries that match the specified
+    --  criteria
+    """
+    xautoclaimOpts(key, group, consumer, min_idle_time, start, defaultXAutoclaimOpts)
+
+
+def xautoclaimOpts(
+    key: ByteString,
+    group: ByteString,
+    consumer: ByteString,
+    min_idle_time: int,
+    start: ByteString,
+    opts: XAutoclaimOpts,
+) -> Returning[XAutoclaimStreamsResult] =
+    """
+    xautoclaimOpts :: RedisCtx m f => ByteString -> ByteString -> ByteString -> Integer ->
+        ByteString -> XAutoclaimOpts -> m (f XAutoclaimStreamsResult)
+    -- /O(1) if count is small/
+    """
+    sendRequest(
+        XAutoclaimStreamsResult,
+        [
+            "XAUTOCLAIM",
+            key,
+            group,
+            consumer,
+            min_idle_time,
+            start,
+            *option(opts.xAutoclaimCount, "COUNT"),
+        ],
+    )
+
+
+data XAutoclaimOpts(xAutoclaimCount: Maybe[int] = nothing):
+    """
+    data XAutoclaimOpts = XAutoclaimOpts {..}
+    -- additional parameters
+    """
+
+
+#: defaultXAutoclaimOpts :: XAutoclaimOpts
+defaultXAutoclaimOpts: XAutoclaimOpts = XAutoclaimOpts()
+
+
+data XAutoclaimResult[A](
+    xAutoclaimResultId: bytes,
+    xAutoclaimClaimedMessages: A[],
+    xAutoclaimDeletedMessages: bytes[] = [],
+):
+    """
+    data XAutoclaimResult resultFormat = XAutoclaimResult {..}
+    -- result of the xautoclaim family of calls: where to go on from, what was
+    --  claimed, and what was pending but had been deleted
+    """
+
+
+#: type XAutoclaimStreamsResult = XAutoclaimResult StreamsRecord
+type XAutoclaimStreamsResult = XAutoclaimResult[StreamsRecord]
+
+
+def xautoclaimJustIds(
+    key: ByteString,
+    group: ByteString,
+    consumer: ByteString,
+    min_idle_time: int,
+    start: ByteString,
+) -> Returning[XAutoclaimJustIdsResult] =
+    """
+    xautoclaimJustIds :: RedisCtx m f => ByteString -> ByteString -> ByteString -> Integer ->
+        ByteString -> m (f XAutoclaimJustIdsResult)
+    -- transfers ownership of pending stream entries that match the specified
+    --  criteria
+    """
+    xautoclaimJustIdsOpts(
+        key, group, consumer, min_idle_time, start, defaultXAutoclaimOpts
+    )
+
+
+def xautoclaimJustIdsOpts(
+    key: ByteString,
+    group: ByteString,
+    consumer: ByteString,
+    min_idle_time: int,
+    start: ByteString,
+    opts: XAutoclaimOpts,
+) -> Returning[XAutoclaimJustIdsResult] =
+    """
+    xautoclaimJustIdsOpts :: RedisCtx m f => ByteString -> ByteString -> ByteString -> Integer ->
+        ByteString -> XAutoclaimOpts -> m (f XAutoclaimJustIdsResult)
+    -- /O(1) if count is small/ Transfers ownership of pending stream entries that
+    --  match the specified criteria
+    """
+    sendRequest(
+        XAutoclaimJustIdsResult,
+        [
+            "XAUTOCLAIM",
+            key,
+            group,
+            consumer,
+            min_idle_time,
+            start,
+            *option(opts.xAutoclaimCount, "COUNT"),
+            "JUSTID",
+        ],
+    )
+
+
+#: type XAutoclaimJustIdsResult = XAutoclaimResult ByteString
+type XAutoclaimJustIdsResult = XAutoclaimResult[bytes]
+
+
+data XInfoConsumersResponse(
+    xinfoConsumerName: bytes,
+    xinfoConsumerNumPendingMessages: int,
+    xinfoConsumerIdleTime: int,
+    xinfoConsumerInactive: Maybe[int],
+):
+    """
+    data XInfoConsumersResponse = XInfoConsumersResponse {..}
+    -- data structure that is returned as a result of xinfoConsumers
+    """
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, XInfoConsumersResponse] = record(
+        XInfoConsumersResponse, ["name", "pending", "idle", "inactive"], r
+    )
+
+
+def xinfoConsumers(
+    stream: ByteString,
+    group: ByteString,
+) -> Returning[XInfoConsumersResponse[]] =
+    """
+    xinfoConsumers :: RedisCtx m f => ByteString -> ByteString -> m (f [XInfoConsumersResponse])
+    -- returns information about the list of the consumers beloging to the consumer
+    --  group
+    """
+    sendRequest(type XInfoConsumersResponse[], ["XINFO", "CONSUMERS", stream, group])
+
+
+data XInfoGroupsResponse(
+    xinfoGroupsGroupName: bytes,
+    xinfoGroupsNumConsumers: int,
+    xinfoGroupsNumPendingMessages: int,
+    xinfoGroupsLastDeliveredMessageId: bytes,
+    xinfoGroupsEntriesRead: Maybe[int],
+    xinfoGroupsLag: Maybe[int],
+):
+    """
+    data XInfoGroupsResponse = XInfoGroupsResponse {..}
+    -- result of the xinfoGroups call
+    """
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, XInfoGroupsResponse] = record(
+        XInfoGroupsResponse,
+        ["name", "consumers", "pending", "last-delivered-id", "entries-read", "lag"],
+        r,
+    )
+
+
+def xinfoGroups(stream: ByteString) -> Returning[XInfoGroupsResponse[]] =
+    """
+    xinfoGroups :: RedisCtx m f => ByteString -> m (f [XInfoGroupsResponse])
+    -- returns information about the groups
+    """
+    sendRequest(type XInfoGroupsResponse[], ["XINFO", "GROUPS", stream])
+
+
+union XInfoStreamResponse:
+    """
+    data XInfoStreamResponse = XInfoStreamResponse {..} | XInfoStreamEmptyResponse {..}
+    -- information about a stream; an empty one has no first and last entry.
+    --  (Haskell's XInfoStreamResponse constructor is XInfoStreamFullResponse here)
+    """
+    data XInfoStreamFullResponse(
+        xinfoStreamLength: int,
+        xinfoStreamRadixTreeKeys: int,
+        xinfoStreamRadixTreeNodes: int,
+        xinfoMaxDeletedEntryId: Maybe[bytes],
+        xinfoEntriesAdded: Maybe[int],
+        xinfoRecordedFirstEntryId: Maybe[bytes],
+        xinfoStreamNumGroups: int,
+        xinfoStreamLastEntryId: bytes,
+        xinfoStreamFirstEntry: StreamsRecord,
+        xinfoStreamLastEntry: StreamsRecord,
+    )
+    data XInfoStreamEmptyResponse(
+        xinfoStreamLength: int,
+        xinfoStreamRadixTreeKeys: int,
+        xinfoStreamRadixTreeNodes: int,
+        xinfoMaxDeletedEntryId: Maybe[bytes],
+        xinfoEntriesAdded: Maybe[int],
+        xinfoRecordedFirstEntryId: Maybe[bytes],
+        xinfoStreamNumGroups: int,
+        xinfoStreamLastEntryId: bytes,
+    )
+
+    with:
+        @staticmethod
+        def __decode__(r: Reply) -> Either[Reply, T.Any]:
+            full = record(
+                XInfoStreamFullResponse, [*_STREAM_INFO, "first-entry", "last-entry"], r
+            )
+            return full if full `isinstance` Right else record(
+                XInfoStreamEmptyResponse, _STREAM_INFO, r
+            )
+
+
+_STREAM_INFO = (
+    "length",
+    "radix-tree-keys",
+    "radix-tree-nodes",
+    "max-deleted-entry-id",
+    "entries-added",
+    "recorded-first-entry-id",
+    "groups",
+    "last-generated-id",
+)
+
+
+def xinfoStream(stream: ByteString) -> Returning[XInfoStreamResponse] =
+    """
+    xinfoStream :: RedisCtx m f => ByteString -> m (f XInfoStreamResponse)
+    -- get info about a stream
+    """
+    sendRequest(XInfoStreamResponse, ["XINFO", "STREAM", stream])
+
+
+def xdel(stream: ByteString, messageIds: ByteString[]) -> Returning[int] =
+    """
+    xdel :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f Integer)
+    -- delete messages from a stream
+    """
+    sendRequest(int, ["XDEL", stream, *messageIds])
+
+
+def xdelex(
+    stream: ByteString,
+    messageIds: ByteString[],
+) -> Returning[XEntryDeletionResult[]] =
+    """
+    xdelex :: RedisCtx m f => ByteString -> NonEmpty ByteString -> m (f [XEntryDeletionResult])
+    -- conditionally deletes entries from a stream
+    """
+    xdelexOpts(stream, messageIds, defaultXEntryDeletionOpts)
+
+
+def xdelexOpts(
+    stream: ByteString,
+    messageIds: ByteString[],
+    opts: XEntryDeletionOpts,
+) -> Returning[XEntryDeletionResult[]] =
+    """
+    xdelexOpts :: RedisCtx m f => ByteString -> NonEmpty ByteString -> XEntryDeletionOpts -> m (f
+        [XEntryDeletionResult])
+    -- conditionally deletes entries from a stream
+    """
+    sendRequest(
+        type XEntryDeletionResult[],
+        [
+            "XDELEX",
+            stream,
+            *_xEntryDeletionOptsToArgs(opts),
+            *_xEntryIdsBlockArgs(messageIds),
+        ],
+    )
+
+
+def xtrim(stream: ByteString, opts: TrimOpts) -> Returning[int] =
+    """
+    xtrim :: RedisCtx m f => ByteString -> TrimOpts -> m (f Integer)
+    -- set the upper bound for number of messages in a stream
+    """
+    sendRequest(int, ["XTRIM", stream, *_internalTrimArgToList(opts)])
+
+
+__all__ = [
+    "XReadOpts",
+    "defaultXreadOpts",
+    "XReadResponse",
+    "StreamsRecord",
+    "xadd",
+    "xaddOpts",
+    "TrimOpts",
+    "XAddOpts",
+    "defaultXAddOpts",
+    "TrimStrategy",
+    "TrimMaxlen",
+    "TrimMinId",
+    "TrimType",
+    "TrimExact",
+    "TrimApprox",
+    "trimOpts",
+    "xread",
+    "xreadOpts",
+    "xreadGroup",
+    "XReadGroupOpts",
+    "defaultXReadGroupOpts",
+    "xreadGroupOpts",
+    "xack",
+    "xackdel",
+    "xackdelOpts",
+    "XRefPolicy",
+    "XRefPolicyKeepRef",
+    "XRefPolicyDelRef",
+    "XRefPolicyAcked",
+    "XEntryDeletionOpts",
+    "defaultXEntryDeletionOpts",
+    "XEntryDeletionResult",
+    "XEntryDeletionResultNotFound",
+    "XEntryDeletionResultDeleted",
+    "XEntryDeletionResultNotDeleted",
+    "XCfgSetOpts",
+    "defaultXCfgSetOpts",
+    "xcfgset",
+    "XNackMode",
+    "XNackSilent",
+    "XNackFail",
+    "XNackFatal",
+    "XNackOpts",
+    "defaultXNackOpts",
+    "xidmprecord",
+    "xnack",
+    "xnackOpts",
+    "xgroupCreate",
+    "xgroupCreateOpts",
+    "XGroupCreateOpts",
+    "defaultXGroupCreateOpts",
+    "xgroupCreateConsumer",
+    "xgroupSetId",
+    "xgroupSetIdOpts",
+    "XGroupSetIdOpts",
+    "defaultXGroupSetIdOpts",
+    "xgroupDestroy",
+    "xgroupDelConsumer",
+    "xrange",
+    "xrevRange",
+    "xlen",
+    "xpendingSummary",
+    "XPendingSummaryResponse",
+    "XPendingDetailOpts",
+    "defaultXPendingDetailOpts",
+    "XPendingDetailRecord",
+    "xpendingDetail",
+    "XClaimOpts",
+    "defaultXClaimOpts",
+    "xclaim",
+    "xclaimJustIds",
+    "xautoclaim",
+    "xautoclaimOpts",
+    "XAutoclaimOpts",
+    "defaultXAutoclaimOpts",
+    "XAutoclaimResult",
+    "XAutoclaimStreamsResult",
+    "xautoclaimJustIds",
+    "xautoclaimJustIdsOpts",
+    "XAutoclaimJustIdsResult",
+    "XInfoConsumersResponse",
+    "xinfoConsumers",
+    "XInfoGroupsResponse",
+    "xinfoGroups",
+    "XInfoStreamResponse",
+    "XInfoStreamFullResponse",
+    "XInfoStreamEmptyResponse",
+    "xinfoStream",
+    "xdel",
+    "xdelex",
+    "xdelexOpts",
+    "xtrim",
+]

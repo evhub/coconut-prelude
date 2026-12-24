@@ -1,0 +1,414 @@
+"""
+Database.PostgreSQL.Simple.TypeInfo.Static: the types that every PostgreSQL
+database has, so that nothing needs to be looked up for them.
+"""
+
+from prelude.base.types import Maybe
+from prelude.Database.PostgreSQL.LibPQ.Types import Oid
+from prelude.Database.PostgreSQL.Simple.TypeInfo.Types import (
+    Array,
+    Basic,
+    Range,
+    TypeInfo,
+)
+from prelude.Data.Map import \lookup
+
+
+#: the names of Haskell's constants, except that an array of ranges is
+#: array_int4rangeOid rather than _int4rangeOid
+
+boolOid = Oid(16)
+byteaOid = Oid(17)
+charOid = Oid(18)
+nameOid = Oid(19)
+int8Oid = Oid(20)
+int2Oid = Oid(21)
+int4Oid = Oid(23)
+regprocOid = Oid(24)
+textOid = Oid(25)
+oidOid = Oid(26)
+tidOid = Oid(27)
+xidOid = Oid(28)
+cidOid = Oid(29)
+xmlOid = Oid(142)
+pointOid = Oid(600)
+lsegOid = Oid(601)
+pathOid = Oid(602)
+boxOid = Oid(603)
+polygonOid = Oid(604)
+lineOid = Oid(628)
+cidrOid = Oid(650)
+float4Oid = Oid(700)
+float8Oid = Oid(701)
+unknownOid = Oid(705)
+circleOid = Oid(718)
+moneyOid = Oid(790)
+macaddrOid = Oid(829)
+inetOid = Oid(869)
+bpcharOid = Oid(1042)
+varcharOid = Oid(1043)
+dateOid = Oid(1082)
+timeOid = Oid(1083)
+timestampOid = Oid(1114)
+timestamptzOid = Oid(1184)
+intervalOid = Oid(1186)
+timetzOid = Oid(1266)
+bitOid = Oid(1560)
+varbitOid = Oid(1562)
+numericOid = Oid(1700)
+refcursorOid = Oid(1790)
+recordOid = Oid(2249)
+voidOid = Oid(2278)
+array_recordOid = Oid(2287)
+regprocedureOid = Oid(2202)
+regoperOid = Oid(2203)
+regoperatorOid = Oid(2204)
+regclassOid = Oid(2205)
+regtypeOid = Oid(2206)
+uuidOid = Oid(2950)
+jsonOid = Oid(114)
+jsonbOid = Oid(3802)
+int2vectorOid = Oid(22)
+oidvectorOid = Oid(30)
+array_xmlOid = Oid(143)
+array_jsonOid = Oid(199)
+array_lineOid = Oid(629)
+array_cidrOid = Oid(651)
+array_circleOid = Oid(719)
+array_moneyOid = Oid(791)
+array_boolOid = Oid(1000)
+array_byteaOid = Oid(1001)
+array_charOid = Oid(1002)
+array_nameOid = Oid(1003)
+array_int2Oid = Oid(1005)
+array_int2vectorOid = Oid(1006)
+array_int4Oid = Oid(1007)
+array_regprocOid = Oid(1008)
+array_textOid = Oid(1009)
+array_tidOid = Oid(1010)
+array_xidOid = Oid(1011)
+array_cidOid = Oid(1012)
+array_oidvectorOid = Oid(1013)
+array_bpcharOid = Oid(1014)
+array_varcharOid = Oid(1015)
+array_int8Oid = Oid(1016)
+array_pointOid = Oid(1017)
+array_lsegOid = Oid(1018)
+array_pathOid = Oid(1019)
+array_boxOid = Oid(1020)
+array_float4Oid = Oid(1021)
+array_float8Oid = Oid(1022)
+array_polygonOid = Oid(1027)
+array_oidOid = Oid(1028)
+array_macaddrOid = Oid(1040)
+array_inetOid = Oid(1041)
+array_timestampOid = Oid(1115)
+array_dateOid = Oid(1182)
+array_timeOid = Oid(1183)
+array_timestamptzOid = Oid(1185)
+array_intervalOid = Oid(1187)
+array_numericOid = Oid(1231)
+array_timetzOid = Oid(1270)
+array_bitOid = Oid(1561)
+array_varbitOid = Oid(1563)
+array_refcursorOid = Oid(2201)
+array_regprocedureOid = Oid(2207)
+array_regoperOid = Oid(2208)
+array_regoperatorOid = Oid(2209)
+array_regclassOid = Oid(2210)
+array_regtypeOid = Oid(2211)
+array_uuidOid = Oid(2951)
+array_jsonbOid = Oid(3807)
+int4rangeOid = Oid(3904)
+array_int4rangeOid = Oid(3905)
+numrangeOid = Oid(3906)
+array_numrangeOid = Oid(3907)
+tsrangeOid = Oid(3908)
+array_tsrangeOid = Oid(3909)
+tstzrangeOid = Oid(3910)
+array_tstzrangeOid = Oid(3911)
+daterangeOid = Oid(3912)
+array_daterangeOid = Oid(3913)
+int8rangeOid = Oid(3926)
+array_int8rangeOid = Oid(3927)
+
+
+#: types, with the kind that each one is
+_BASIC = (
+    (boolOid, "bool", "B"),
+    (byteaOid, "bytea", "U"),
+    (charOid, "char", "S"),
+    (nameOid, "name", "S"),
+    (int8Oid, "int8", "N"),
+    (int2Oid, "int2", "N"),
+    (int4Oid, "int4", "N"),
+    (regprocOid, "regproc", "N"),
+    (textOid, "text", "S"),
+    (oidOid, "oid", "N"),
+    (tidOid, "tid", "U"),
+    (xidOid, "xid", "U"),
+    (cidOid, "cid", "U"),
+    (xmlOid, "xml", "U"),
+    (pointOid, "point", "G"),
+    (lsegOid, "lseg", "G"),
+    (pathOid, "path", "G"),
+    (boxOid, "box", "G"),
+    (polygonOid, "polygon", "G"),
+    (lineOid, "line", "G"),
+    (cidrOid, "cidr", "I"),
+    (float4Oid, "float4", "N"),
+    (float8Oid, "float8", "N"),
+    (unknownOid, "unknown", "X"),
+    (circleOid, "circle", "G"),
+    (moneyOid, "money", "N"),
+    (macaddrOid, "macaddr", "U"),
+    (inetOid, "inet", "I"),
+    (bpcharOid, "bpchar", "S"),
+    (varcharOid, "varchar", "S"),
+    (dateOid, "date", "D"),
+    (timeOid, "time", "D"),
+    (timestampOid, "timestamp", "D"),
+    (timestamptzOid, "timestamptz", "D"),
+    (intervalOid, "interval", "T"),
+    (timetzOid, "timetz", "D"),
+    (bitOid, "bit", "V"),
+    (varbitOid, "varbit", "V"),
+    (numericOid, "numeric", "N"),
+    (refcursorOid, "refcursor", "U"),
+    (recordOid, "record", "P"),
+    (voidOid, "void", "P"),
+    (regprocedureOid, "regprocedure", "N"),
+    (regoperOid, "regoper", "N"),
+    (regoperatorOid, "regoperator", "N"),
+    (regclassOid, "regclass", "N"),
+    (regtypeOid, "regtype", "N"),
+    (uuidOid, "uuid", "U"),
+    (jsonOid, "json", "U"),
+    (jsonbOid, "jsonb", "U"),
+)
+
+#: types that are made of others, with which one
+_RANGES = (
+    (int4rangeOid, "int4range", int4Oid),
+    (numrangeOid, "numrange", numericOid),
+    (tsrangeOid, "tsrange", timestampOid),
+    (tstzrangeOid, "tstzrange", timestamptzOid),
+    (daterangeOid, "daterange", dateOid),
+    (int8rangeOid, "int8range", int8Oid),
+)
+
+_ARRAYS = (
+    (array_recordOid, "_record", recordOid),
+    (int2vectorOid, "int2vector", int2Oid),
+    (oidvectorOid, "oidvector", oidOid),
+    (array_xmlOid, "_xml", xmlOid),
+    (array_jsonOid, "_json", jsonOid),
+    (array_lineOid, "_line", lineOid),
+    (array_cidrOid, "_cidr", cidrOid),
+    (array_circleOid, "_circle", circleOid),
+    (array_moneyOid, "_money", moneyOid),
+    (array_boolOid, "_bool", boolOid),
+    (array_byteaOid, "_bytea", byteaOid),
+    (array_charOid, "_char", charOid),
+    (array_nameOid, "_name", nameOid),
+    (array_int2Oid, "_int2", int2Oid),
+    (array_int2vectorOid, "_int2vector", int2vectorOid),
+    (array_int4Oid, "_int4", int4Oid),
+    (array_regprocOid, "_regproc", regprocOid),
+    (array_textOid, "_text", textOid),
+    (array_tidOid, "_tid", tidOid),
+    (array_xidOid, "_xid", xidOid),
+    (array_cidOid, "_cid", cidOid),
+    (array_oidvectorOid, "_oidvector", oidvectorOid),
+    (array_bpcharOid, "_bpchar", bpcharOid),
+    (array_varcharOid, "_varchar", varcharOid),
+    (array_int8Oid, "_int8", int8Oid),
+    (array_pointOid, "_point", pointOid),
+    (array_lsegOid, "_lseg", lsegOid),
+    (array_pathOid, "_path", pathOid),
+    (array_boxOid, "_box", boxOid),
+    (array_float4Oid, "_float4", float4Oid),
+    (array_float8Oid, "_float8", float8Oid),
+    (array_polygonOid, "_polygon", polygonOid),
+    (array_oidOid, "_oid", oidOid),
+    (array_macaddrOid, "_macaddr", macaddrOid),
+    (array_inetOid, "_inet", inetOid),
+    (array_timestampOid, "_timestamp", timestampOid),
+    (array_dateOid, "_date", dateOid),
+    (array_timeOid, "_time", timeOid),
+    (array_timestamptzOid, "_timestamptz", timestamptzOid),
+    (array_intervalOid, "_interval", intervalOid),
+    (array_numericOid, "_numeric", numericOid),
+    (array_timetzOid, "_timetz", timetzOid),
+    (array_bitOid, "_bit", bitOid),
+    (array_varbitOid, "_varbit", varbitOid),
+    (array_refcursorOid, "_refcursor", refcursorOid),
+    (array_regprocedureOid, "_regprocedure", regprocedureOid),
+    (array_regoperOid, "_regoper", regoperOid),
+    (array_regoperatorOid, "_regoperator", regoperatorOid),
+    (array_regclassOid, "_regclass", regclassOid),
+    (array_regtypeOid, "_regtype", regtypeOid),
+    (array_uuidOid, "_uuid", uuidOid),
+    (array_jsonbOid, "_jsonb", jsonbOid),
+    (array_int4rangeOid, "_int4range", int4rangeOid),
+    (array_numrangeOid, "_numrange", numrangeOid),
+    (array_tsrangeOid, "_tsrange", tsrangeOid),
+    (array_tstzrangeOid, "_tstzrange", tstzrangeOid),
+    (array_daterangeOid, "_daterange", daterangeOid),
+    (array_int8rangeOid, "_int8range", int8rangeOid),
+)
+
+
+def _delimiter(oid: Oid) -> str = ";" if oid in (boxOid, array_boxOid) else ","
+
+
+_basic: dict[Oid, TypeInfo] = {
+    oid: Basic(oid, category, _delimiter(oid), name) for oid, name, category in _BASIC
+}
+
+_ranges: dict[Oid, TypeInfo] = {
+    oid: Range(oid, "R", ",", name, _basic[subtype]) for oid, name, subtype in _RANGES
+}
+
+
+def _with_array(
+    known: dict[Oid, TypeInfo],
+    given: (Oid; str; Oid),
+) -> dict[Oid, TypeInfo]:
+    oid, name, element = given
+    category = "P" if name == "_record" else "A"
+    return {**known, oid: Array(oid, category, _delimiter(oid), name, known[element])}
+
+
+# (some are arrays of arrays, which are after those)
+_types: dict[Oid, TypeInfo] = reduce(
+    _with_array,
+    _ARRAYS,
+    {**_basic, **_ranges},
+)
+
+
+def staticTypeInfo(oid: Oid) -> Maybe[TypeInfo] =
+    """
+    staticTypeInfo :: Oid -> Maybe TypeInfo
+    """
+    lookup(oid, _types)
+
+
+__all__ = [
+    "boolOid",
+    "byteaOid",
+    "charOid",
+    "nameOid",
+    "int8Oid",
+    "int2Oid",
+    "int4Oid",
+    "regprocOid",
+    "textOid",
+    "oidOid",
+    "tidOid",
+    "xidOid",
+    "cidOid",
+    "xmlOid",
+    "pointOid",
+    "lsegOid",
+    "pathOid",
+    "boxOid",
+    "polygonOid",
+    "lineOid",
+    "cidrOid",
+    "float4Oid",
+    "float8Oid",
+    "unknownOid",
+    "circleOid",
+    "moneyOid",
+    "macaddrOid",
+    "inetOid",
+    "bpcharOid",
+    "varcharOid",
+    "dateOid",
+    "timeOid",
+    "timestampOid",
+    "timestamptzOid",
+    "intervalOid",
+    "timetzOid",
+    "bitOid",
+    "varbitOid",
+    "numericOid",
+    "refcursorOid",
+    "recordOid",
+    "voidOid",
+    "array_recordOid",
+    "regprocedureOid",
+    "regoperOid",
+    "regoperatorOid",
+    "regclassOid",
+    "regtypeOid",
+    "uuidOid",
+    "jsonOid",
+    "jsonbOid",
+    "int2vectorOid",
+    "oidvectorOid",
+    "array_xmlOid",
+    "array_jsonOid",
+    "array_lineOid",
+    "array_cidrOid",
+    "array_circleOid",
+    "array_moneyOid",
+    "array_boolOid",
+    "array_byteaOid",
+    "array_charOid",
+    "array_nameOid",
+    "array_int2Oid",
+    "array_int2vectorOid",
+    "array_int4Oid",
+    "array_regprocOid",
+    "array_textOid",
+    "array_tidOid",
+    "array_xidOid",
+    "array_cidOid",
+    "array_oidvectorOid",
+    "array_bpcharOid",
+    "array_varcharOid",
+    "array_int8Oid",
+    "array_pointOid",
+    "array_lsegOid",
+    "array_pathOid",
+    "array_boxOid",
+    "array_float4Oid",
+    "array_float8Oid",
+    "array_polygonOid",
+    "array_oidOid",
+    "array_macaddrOid",
+    "array_inetOid",
+    "array_timestampOid",
+    "array_dateOid",
+    "array_timeOid",
+    "array_timestamptzOid",
+    "array_intervalOid",
+    "array_numericOid",
+    "array_timetzOid",
+    "array_bitOid",
+    "array_varbitOid",
+    "array_refcursorOid",
+    "array_regprocedureOid",
+    "array_regoperOid",
+    "array_regoperatorOid",
+    "array_regclassOid",
+    "array_regtypeOid",
+    "array_uuidOid",
+    "array_jsonbOid",
+    "int4rangeOid",
+    "array_int4rangeOid",
+    "numrangeOid",
+    "array_numrangeOid",
+    "tsrangeOid",
+    "array_tsrangeOid",
+    "tstzrangeOid",
+    "array_tstzrangeOid",
+    "daterangeOid",
+    "array_daterangeOid",
+    "int8rangeOid",
+    "array_int8rangeOid",
+    "staticTypeInfo",
+]

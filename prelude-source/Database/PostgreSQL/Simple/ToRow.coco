@@ -1,0 +1,25 @@
+"""
+Database.PostgreSQL.Simple.ToRow: what a value is as the parameters of a
+query.
+"""
+
+import typing as T
+
+from prelude.base.rows import to_row
+from prelude.Database.PostgreSQL.Simple.Internal import Action
+from prelude.Database.PostgreSQL.Simple.ToField import _parameters
+
+
+def toRow(x: T.Any) -> T.List[Action] =
+    """
+    toRow :: ToRow a => a -> [Action]
+    -- overridden by the __toPGRow__ method; for a tuple, a list, or a data
+    --  type, it's each of its fields. Any that are tuples or data types
+    --  themselves are spliced in, but a list is one array
+    """
+    to_row(_parameters, x)
+
+
+__all__ = [
+    "toRow",
+]

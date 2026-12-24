@@ -9,6 +9,7 @@ import typing as T
 from prelude.base.classes import alt, \fmap
 from prelude.base.instances import defines, method
 from prelude.base.newtype import Wrapper
+from prelude.base.rows import _is_enumeration, _is_subclass, _name_of, _variants
 from prelude.base.types import Either, Just, Left, Maybe, Right, either, nothing
 from prelude.Data.Time import Day, UTCTime
 from prelude.Database.SQLite.Simple.Ok import Errors, Ok, Result
@@ -24,7 +25,7 @@ from prelude.Database.SQLite.Simple.Types import (
     _type_name_of,
     fromSQLData,
 )
-from prelude.util import _union_variants, field_types, type_parts
+from prelude.util import field_types, type_parts
 
 
 data Field(result: SQLData, column: int):
@@ -99,28 +100,6 @@ def fromField(tp: T.Any) -> FieldParser[T.Any] =
     """
     _field_parser(origin, args) where:
         origin, args = type_parts(tp)
-
-
-def _name_of(tp: T.Any) -> str = getattr(tp, "__name__", None) or repr(tp).replace(
-    "typing.", ""
-)
-
-
-def _is_subclass(origin: T.Any, cls: T.Any) -> bool = (
-    origin `isinstance` type and origin `issubclass` cls
-)
-
-
-def _variants(origin: T.Any) -> T.List[T.Any] =
-    list(_union_variants(origin)) or ([origin] if origin `hasattr` "_fields" else [])
-
-
-def _is_enumeration(origin: T.Any) -> bool =
-    (
-        origin `isinstance` type
-        and bool(_variants(origin))
-        and all(tp._fields == () for tp in _variants(origin))
-    )
 
 
 def _checked(tp: T.Any, sql_type: T.Any, expected: str) -> FieldParser[T.Any] =

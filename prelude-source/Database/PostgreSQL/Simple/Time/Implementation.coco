@@ -1,0 +1,359 @@
+"""
+Database.PostgreSQL.Simple.Time.Implementation: the text that times are, in
+the ISO datestyle, such as 2020-01-02 03:04:05.678+01.
+"""
+
+import re as _re
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.show import showsPrec
+from prelude.base.types import Either, Left, Right, maybe
+from prelude.Data.Time import (
+    Day,
+    LocalTime,
+    NominalDiffTime,
+    TimeOfDay,
+    TimeZone,
+    UTCTime,
+    ZonedTime,
+    addDays,
+    fromGregorianValid,
+    minutesToTimeZone,
+    timeOfDayToTime,
+    timeToTimeOfDay,
+    toGregorian,
+)
+from prelude.Data.Time.LocalTime import CalendarDiffTime
+from prelude.Data.Time.Format.ISO8601 import iso8601ParseM, iso8601Show
+
+
+@deriving(Ord)
+union Unbounded[A]:
+    """
+    data Unbounded a = NegInfinity | Finite a | PosInfinity
+    -- a time in the database, which can be -infinity or infinity too
+    """
+    data NegInfinity()
+    data Finite(time: A)
+    data PosInfinity()
+
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Unbounded[B]
+            case(Finite(time), func) = Finite(func(time))
+            case(NegInfinity(), _) = NegInfinity()
+            case(PosInfinity(), _) = PosInfinity()
+
+        case def __showsPrec__:
+            type(self, d: int) -> (str -> str)
+            case(Finite(time), d) = showsPrec(d, time)
+            case(NegInfinity(), _) = ("-infinity"+.)
+            case(PosInfinity(), _) = ("infinity"+.)
+
+
+type LocalTimestamp = Unbounded[LocalTime]
+type UTCTimestamp = Unbounded[UTCTime]
+type ZonedTimestamp = Unbounded[ZonedTime]
+type Date = Unbounded[Day]
+
+
+# Reading:
+
+
+type _Match = T.Match[str]
+
+_DAY = r"(?P<y>\d{4,})-(?P<mo>\d\d)-(?P<d>\d\d)"
+_TIME = r"(?P<h>\d\d):(?P<mi>\d\d)(?::(?P<s>\d\d(?:\.\d+)?))?"
+_ZONE = r"(?P<zone>Z|[-+]\d\d(?::\d\d(?::\d\d)?)?)"
+
+_DAY_ONLY = _re.compile(_DAY)
+_TIME_ONLY = _re.compile(_TIME)
+_LOCAL = _re.compile(_DAY + "[ T]" + _TIME)
+_WITH_ZONE = _re.compile(_DAY + "[ T]" + _TIME + _ZONE)
+
+
+def _parsed[A](pattern: T.Pattern[str], make: _Match -> A) -> (bytes -> Either[str, A]):
+    """A parser of a whole text, given how to make something of what a pattern finds."""
+
+    def parse(text: bytes) -> Either[str, A]:
+        found = pattern.fullmatch(text.decode("ascii", "replace"))
+        if found is None:
+            return Left(f"can't be read: {text!r}")
+        try:
+            return Right(make(found))
+        except ValueError as err:
+            return Left(str(err))
+
+    return parse
+
+
+def _day(found: _Match) -> Day:
+    day = fromGregorianValid(int(found["y"]), int(found["mo"]), int(found["d"]))
+    return maybe(None, ident, day) ?? _invalid("invalid date")
+
+
+def _invalid(msg: str) -> T.Any:
+    raise ValueError(msg)
+
+
+def _time_of_day(found: _Match) -> TimeOfDay:
+    h, m, s = int(found["h"]), int(found["mi"]), _Fraction(found["s"] ?? 0)
+    if h == 24 and m == s == 0 or h < 24 and m < 60 and s <= 61:
+        return TimeOfDay(h, m, s)
+    raise ValueError("invalid time")
+
+
+def _local(found: _Match) -> LocalTime = LocalTime(_day(found), _time_of_day(found))
+
+
+def _offset(found: _Match) -> int:
+    """A time zone's difference from UTC, in seconds."""
+    zone = found["zone"]
+    if zone == "Z":
+        return 0
+    h, m, s, *_ = [*map(int, zone[1:].split(":")), 0, 0]
+    if h > 23 or m >= 60 or s >= 60:
+        raise ValueError("invalid time zone offset")
+    return (h * 3600 + m * 60 + s) * (-1 if zone.startswith("-") else 1)
+
+
+def _utc(found: _Match) -> UTCTime:
+    day, tod = _local(found)
+    days, tod2 = localToUTCTimeOfDayHMS(_offset(found), tod)
+    return UTCTime(addDays(days, day), timeOfDayToTime(tod2))
+
+
+def localToUTCTimeOfDayHMS(offset: int, tod: TimeOfDay) -> (int; TimeOfDay) =
+    """
+    localToUTCTimeOfDayHMS :: TimeZoneHMS -> TimeOfDay -> (Integer, TimeOfDay)
+    -- the time that it is in UTC, given an offset in seconds, and the days
+    --  that it's before or after
+    """
+    (0, tod) if offset == 0 else (days, TimeOfDay(minutes // 60, minutes % 60, seconds)) where:
+        m, s = divmod(offset, 60)
+        carried, seconds = divmod(tod.todSec - s, 60)
+        days, minutes = divmod(tod.todHour * 60 + tod.todMin - m + int(carried), 24 * 60)
+
+
+def _zoned(found: _Match) -> ZonedTime = ZonedTime(
+    _local(found), minutesToTimeZone(_offset(found) // 60)
+)
+
+
+#: parseDay :: ByteString -> Either String Day
+parseDay: bytes -> Either[str, Day] = _parsed(_DAY_ONLY, _day)
+
+#: parseTimeOfDay :: ByteString -> Either String TimeOfDay
+parseTimeOfDay: bytes -> Either[str, TimeOfDay] = _parsed(_TIME_ONLY, _time_of_day)
+
+#: parseLocalTime :: ByteString -> Either String LocalTime
+parseLocalTime: bytes -> Either[str, LocalTime] = _parsed(_LOCAL, _local)
+
+#: parseUTCTime :: ByteString -> Either String UTCTime
+parseUTCTime: bytes -> Either[str, UTCTime] = _parsed(_WITH_ZONE, _utc)
+
+#: parseZonedTime :: ByteString -> Either String ZonedTime
+parseZonedTime: bytes -> Either[str, ZonedTime] = _parsed(_WITH_ZONE, _zoned)
+
+
+case def parseUnbounded[A]:
+    """
+    getUnbounded :: Parser a -> Parser (Unbounded a)
+    """
+    type(parse: bytes -> Either[str, A], text: bytes) -> Either[str, Unbounded[A]]
+    case(_, b"-infinity") = Right(NegInfinity())
+    case(_, b"infinity") = Right(PosInfinity())
+    case(parse, text) = parse(text).__fmap__(Finite)
+
+
+#: parseDate :: ByteString -> Either String Date
+parseDate = parseUnbounded$(parseDay)
+
+#: parseUTCTimestamp :: ByteString -> Either String UTCTimestamp
+parseUTCTimestamp = parseUnbounded$(parseUTCTime)
+
+#: parseZonedTimestamp :: ByteString -> Either String ZonedTimestamp
+parseZonedTimestamp = parseUnbounded$(parseZonedTime)
+
+#: parseLocalTimestamp :: ByteString -> Either String LocalTimestamp
+parseLocalTimestamp = parseUnbounded$(parseLocalTime)
+
+
+# (1 year 2 mons -3 days +04:05:06.7)
+_PART = _re.compile(
+    r"([-+]?\d+) (year|mon|day)s?(?: |\Z)|([-+]?)(\d+):(\d\d):(\d\d(?:\.\d+)?)\Z"
+)
+
+
+def _amount(part: _Match) -> (int; _Fraction):
+    """The months and seconds in a part of an interval."""
+    if part[2] is None:
+        seconds = int(part[4]) * 3600 + int(part[5]) * 60 + _Fraction(part[6])
+        return (0, -seconds if part[3] == "-" else seconds)
+    number = int(part[1])
+    return {
+        "year": (12 * number, _Fraction(0)),
+        "mon": (number, _Fraction(0)),
+        "day": (0, _Fraction(86400 * number)),
+    }[part[2]]
+
+
+def parseCalendarDiffTime(text: bytes) -> Either[str, CalendarDiffTime]:
+    """
+    parseCalendarDiffTime :: ByteString -> Either String CalendarDiffTime
+    -- an interval, in the database's usual style, or in iso_8601 (which is
+    --  the only one that Haskell's can read)
+    """
+    shown = text.decode("ascii", "replace")
+    if shown.startswith("P"):
+        return iso8601ParseM(CalendarDiffTime, shown) |> maybe$(
+            Left(f"not an interval: {text!r}"), Right
+        )
+    parts = [*_PART.finditer(shown)]
+    if not parts or sum(len(part[0]) for part in parts) != len(shown):
+        return Left(f"not an interval: {text!r}")
+    amounts = [*map(_amount, parts)]
+    return Right(CalendarDiffTime(
+        sum(months for months, _ in amounts),
+        NominalDiffTime(int(sum(seconds for _, seconds in amounts) * 10**12)),
+    ))
+
+
+# Writing:
+
+
+def dayToBuilder(day: Day) -> bytes:
+    """
+    dayToBuilder :: Day -> Builder
+    -- a ValueError if it's before the year 1
+    """
+    y, m, d = toGregorian(day)
+    if y <= 0:
+        raise ValueError("years BCE not supported")
+    return b"%04d-%02d-%02d" % (y, m, d)
+
+
+def _decimals(picoseconds: int) -> bytes =
+    """A fraction of a second, with only the digits that it needs."""
+    b"" if picoseconds == 0 else b"." + (b"%012d" % picoseconds).rstrip(b"0")
+
+
+def timeOfDayToBuilder(tod: TimeOfDay) -> bytes =
+    """
+    timeOfDayToBuilder :: TimeOfDay -> Builder
+    """
+    b"%02d:%02d:%02d" % (tod.todHour, tod.todMin, whole) + _decimals(rest) where:
+        whole, rest = divmod(int(tod.todSec * 10**12), 10**12)
+
+
+def timeZoneToBuilder(tz: TimeZone) -> bytes =
+    """
+    timeZoneToBuilder :: TimeZone -> Builder
+    """
+    sign + b"%02d" % h + (b":%02d" % m if m else b"") where:
+        sign = b"+" if tz.timeZoneMinutes >= 0 else b"-"
+        h, m = divmod(abs(tz.timeZoneMinutes), 60)
+
+
+def localTimeToBuilder(t: LocalTime) -> bytes =
+    """
+    localTimeToBuilder :: LocalTime -> Builder
+    """
+    dayToBuilder(t.localDay) + b" " + timeOfDayToBuilder(t.localTimeOfDay)
+
+
+def utcTimeToBuilder(t: UTCTime) -> bytes =
+    """
+    utcTimeToBuilder :: UTCTime -> Builder
+    """
+    (
+        dayToBuilder(t.utctDay)
+        + b" "
+        + timeOfDayToBuilder(timeToTimeOfDay(t.utctDayTime))
+        + b"Z"
+    )
+
+
+def zonedTimeToBuilder(t: ZonedTime) -> bytes =
+    """
+    zonedTimeToBuilder :: ZonedTime -> Builder
+    """
+    localTimeToBuilder(t.zonedTimeToLocalTime) + timeZoneToBuilder(t.zonedTimeZone)
+
+
+case def unboundedToBuilder[A]:
+    """
+    unboundedToBuilder :: (a -> Builder) -> (Unbounded a -> Builder)
+    """
+    type(finite: A -> bytes, t: Unbounded[A]) -> bytes
+    case(_, NegInfinity()) = b"-infinity"
+    case(_, PosInfinity()) = b"infinity"
+    case(finite, Finite(time)) = finite(time)
+
+
+#: utcTimestampToBuilder :: UTCTimestamp -> Builder
+utcTimestampToBuilder = unboundedToBuilder$(utcTimeToBuilder)
+
+#: zonedTimestampToBuilder :: ZonedTimestamp -> Builder
+zonedTimestampToBuilder = unboundedToBuilder$(zonedTimeToBuilder)
+
+#: localTimestampToBuilder :: LocalTimestamp -> Builder
+localTimestampToBuilder = unboundedToBuilder$(localTimeToBuilder)
+
+#: dateToBuilder :: Date -> Builder
+dateToBuilder = unboundedToBuilder$(dayToBuilder)
+
+
+def nominalDiffTimeToBuilder(t: NominalDiffTime) -> bytes =
+    """
+    nominalDiffTimeToBuilder :: NominalDiffTime -> Builder
+    -- a number of seconds
+    """
+    (b"-" if t.picoseconds < 0 else b"") + b"%d" % whole + _decimals(rest) where:
+        whole, rest = divmod(abs(t.picoseconds), 10**12)
+
+
+def calendarDiffTimeToBuilder(t: CalendarDiffTime) -> bytes =
+    """
+    calendarDiffTimeToBuilder :: CalendarDiffTime -> Builder
+    """
+    iso8601Show(t).encode()
+
+
+__all__ = [
+    "Unbounded",
+    "NegInfinity",
+    "Finite",
+    "PosInfinity",
+    "LocalTimestamp",
+    "UTCTimestamp",
+    "ZonedTimestamp",
+    "Date",
+    "localToUTCTimeOfDayHMS",
+    "parseDay",
+    "parseTimeOfDay",
+    "parseLocalTime",
+    "parseUTCTime",
+    "parseZonedTime",
+    "parseUnbounded",
+    "parseDate",
+    "parseUTCTimestamp",
+    "parseZonedTimestamp",
+    "parseLocalTimestamp",
+    "parseCalendarDiffTime",
+    "dayToBuilder",
+    "timeOfDayToBuilder",
+    "timeZoneToBuilder",
+    "localTimeToBuilder",
+    "utcTimeToBuilder",
+    "zonedTimeToBuilder",
+    "unboundedToBuilder",
+    "utcTimestampToBuilder",
+    "zonedTimestampToBuilder",
+    "localTimestampToBuilder",
+    "dateToBuilder",
+    "nominalDiffTimeToBuilder",
+    "calendarDiffTimeToBuilder",
+]

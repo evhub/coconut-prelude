@@ -1,0 +1,113 @@
+"""
+Database.PostgreSQL.LibPQ.Auth: answers to a server that asks for a password:
+hashed with MD5, or proven to be known with SCRAM-SHA-256 (RFC 5802 and 7677).
+"""
+
+import base64 as _base64
+import hashlib as _hashlib
+import hmac as _hmac
+import secrets as _secrets
+import stringprep as _stringprep
+import unicodedata as _unicodedata
+
+
+class AuthenticationError(Exception):
+    """The server can't be logged in to, or isn't the one that knows the password."""
+
+
+def _md5(data: bytes) -> bytes = _hashlib.md5(data).hexdigest().encode()
+
+
+def md5_password(user: bytes, password: bytes, salt: bytes) -> bytes =
+    b"md5" + _md5(_md5(password + user) + salt)
+
+
+# SCRAM:
+
+
+_PROHIBITED = (
+    _stringprep.in_table_a1,
+    _stringprep.in_table_c12,
+    _stringprep.in_table_c21_c22,
+    _stringprep.in_table_c3,
+    _stringprep.in_table_c4,
+    _stringprep.in_table_c5,
+    _stringprep.in_table_c6,
+    _stringprep.in_table_c7,
+    _stringprep.in_table_c8,
+    _stringprep.in_table_c9,
+)
+
+
+def _mixes_directions(text: str) -> bool = any(right) and (
+    any(map(_stringprep.in_table_d2, text)) or not (right[0] and right[-1])
+) where:
+    right = [*map(_stringprep.in_table_d1, text)]
+
+
+def saslprep(password: str) -> str:
+    """The form that a password is compared in (RFC 4013), or itself if it has something that's not allowed."""
+    if password.isascii():
+        return password
+    prepared = _unicodedata.normalize("NFKC", "".join(
+        " " if _stringprep.in_table_c12(c) else c
+        for c in password if not _stringprep.in_table_b1(c)
+    ))
+    bad = any(prohibited(c) for c in prepared for prohibited in _PROHIBITED)
+    return password if not prepared or bad or _mixes_directions(prepared) else prepared
+
+
+def _hmac_of(key: bytes, message: bytes) -> bytes = _hmac.new(
+    key, message, "sha256"
+).digest()
+
+
+def _attributes(message: bytes) -> dict[bytes, bytes] = {
+    part[:1]: part[2:] for part in message.split(b",")
+}
+
+
+data Scram(password: str, nonce: bytes):
+    """One conversation, whose nonce isn't ever used again."""
+
+    @staticmethod
+    def new(password: str) -> Scram = Scram(
+        password, _base64.b64encode(_secrets.token_bytes(18))
+    )
+
+    @property
+    def _first_bare(self) -> bytes = b"n=,r=" + self.nonce
+
+    @property
+    def first(self) -> bytes =
+        """The first message (which says that this can't bind the channel)."""
+        b"n,," + self._first_bare
+
+    def answer(self, challenge: bytes) -> (bytes; bytes):
+        """The proof for the server's first message, and what its last one has to be."""
+        given = _attributes(challenge)
+        if not given.get(b"r", b"").startswith(self.nonce) or b"m" in given:
+            raise AuthenticationError(
+                "the server's SCRAM message isn't an answer to ours"
+            )
+        salted = _hashlib.pbkdf2_hmac(
+            "sha256",
+            saslprep(self.password).encode(),
+            _base64.b64decode(given[b"s"]),
+            int(given[b"i"]),
+        )
+        client_key = _hmac_of(salted, b"Client Key")
+        # (biws is n,, in base64)
+        last = b"c=biws,r=" + given[b"r"]
+        signed = b",".join([self._first_bare, challenge, last])
+        signature = _hmac_of(_hashlib.sha256(client_key).digest(), signed)
+        proof = bytes(x ^ y for x, y in zip(client_key, signature))
+        expected = _hmac_of(_hmac_of(salted, b"Server Key"), signed)
+        return (
+            last + b",p=" + _base64.b64encode(proof), b"v=" + _base64.b64encode(expected)
+        )
+
+
+__all__ = [
+    "AuthenticationError", "md5_password", "saslprep", "Scram"
+]

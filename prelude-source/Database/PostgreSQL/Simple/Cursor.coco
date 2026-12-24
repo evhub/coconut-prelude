@@ -1,0 +1,86 @@
+"""
+Database.PostgreSQL.Simple.Cursor: reading a query's rows a few at a time, in
+a transaction. (Database.PostgreSQL.Simple.fold does this by itself.)
+"""
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right, Unit
+from prelude.Control.Exception import \catch, throwIO
+from prelude.Control.Monad import foldM, unless, void
+from prelude.Database.PostgreSQL.Simple.Errors import isFailedTransactionError
+from prelude.Database.PostgreSQL.Simple.FromRow import RowParser, fromRow
+from prelude.Database.PostgreSQL.Simple.Internal import (
+    Connection, SqlError, \exec as _exec, execute_, newTempName,
+)
+from prelude.Database.PostgreSQL.Simple.Internal.PQResultUtils import finishQueryWith
+from prelude.Database.PostgreSQL.Simple.Types import Query
+from prelude.typevars import TypeForm
+
+
+data Cursor(name: Query, connection: Connection):
+    """
+    data Cursor
+    """
+
+
+def declareCursor(conn: Connection, sql: Query | bytes) -> IO[Cursor] =
+    """
+    declareCursor :: Connection -> Query -> IO Cursor
+    """
+    newTempName(conn) `bind` (name => (
+        execute_(conn, f"DECLARE {name} NO SCROLL CURSOR FOR ".encode() + _encoded(sql)) |> fmap$(
+            const(Cursor(name, conn))
+        )
+    ))
+
+
+def _encoded(sql: Query | bytes) -> bytes = (
+    sql if sql `isinstance` bytes else sql.encode()
+)
+
+
+def closeCursor(cursor: Cursor) -> IO[Unit] =
+    """
+    closeCursor :: Cursor -> IO ()
+    -- (which a transaction that failed has already done)
+    """
+    catch(void(execute_(cursor.connection, f"CLOSE {cursor.name}")), def (err: SqlError) => (
+        unless(isFailedTransactionError(err), throwIO(err))
+    ))
+
+
+def foldForwardWithParser[A, B](
+    cursor: Cursor,
+    parser: RowParser[B],
+    chunkSize: int,
+    func: (A, B) -> IO[A],
+    acc: A,
+) -> IO[Either[A, A]] =
+    """
+    foldForwardWithParser :: Cursor -> RowParser r -> Int -> (a -> r -> IO a) -> a -> IO (Either a a)
+    """
+    _exec(cursor.connection, sql) `bind` finishQueryWith$(parser, cursor.connection, sql) `bind` (
+        rows => foldM(func, acc, rows) |> fmap$(Right if rows else Left)
+    ) where:
+        sql = f"FETCH FORWARD {chunkSize} FROM {cursor.name}"
+
+
+def foldForward[A, B](
+    tp: TypeForm[B],
+    cursor: Cursor,
+    chunkSize: int,
+    func: (A, B) -> IO[A],
+    acc: A,
+) -> IO[Either[A, A]] =
+    """
+    foldForward :: FromRow r => Cursor -> Int -> (a -> r -> IO a) -> a -> IO (Either a a)
+    -- the next rows, at most chunkSize of them: Left when there are no more,
+    --  and otherwise Right
+    """
+    foldForwardWithParser(cursor, fromRow(tp), chunkSize, func, acc)
+
+
+__all__ = [
+    "Cursor", "declareCursor", "closeCursor", "foldForwardWithParser", "foldForward"
+]

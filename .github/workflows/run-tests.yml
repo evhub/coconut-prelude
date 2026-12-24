@@ -18,6 +18,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           architecture: x64
+      # (what the tests of Database.PostgreSQL and Database.Redis start)
+      - run: sudo apt-get update && sudo apt-get install -y postgresql redis-server
       - run: make setup
       - run: make test
       - run: make format-check

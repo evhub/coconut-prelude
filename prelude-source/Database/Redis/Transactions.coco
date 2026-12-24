@@ -1,0 +1,103 @@
+"""
+Database.Redis.Transactions: running several commands as one, without anything
+from other clients in between.
+
+    @do
+    async def both() -> RedisTx[Queued[(Maybe[bytes]; Maybe[bytes])]]:
+        hello = await queued(get("hello"))
+        world = await queued(get("world"))
+        return pure(liftA2((,), hello, world))
+
+    await multiExec(both())  # TxSuccess((Just(b"..."), Just(b"...")))
+
+Between multiExec's MULTI and EXEC, the server only takes notes, so that a
+command's result is a Queued, which can't be looked at yet.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, liftIO
+from prelude.base.do_notation import \do
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Nothing, either
+from prelude.Control.Monad.Catch import onException
+from prelude.Control.Monad.Reader.Class import local
+from prelude.Data.IORef import newIORef
+from prelude.Database.Redis.Core import Queued, Redis, reRedis, sendRequest, unRedis
+from prelude.Database.Redis.Protocol import MultiBulk, Reply
+from prelude.Database.Redis.Types import ByteString, Status
+
+#: newtype RedisTx a -- a Redis action whose commands are part of a transaction
+type RedisTx[A] = Redis[A]
+
+
+union TxResult[A]:
+    """
+    data TxResult a = TxSuccess a | TxAborted | TxError String
+    -- the result of a transaction: what its Queued value is, or TxAborted if
+    --  a key that was being watched was changed, or the first error
+    """
+    data TxSuccess(result: A)
+    data TxAborted()
+    data TxError(message: str)
+
+
+def queued[A](command: Redis[Either[Reply, A]]) -> RedisTx[Queued[A]] =
+    """
+    A command in a transaction. This only has a purpose for the type checker,
+    which thinks that commands give what they do outside of one.
+    """
+    T.cast(T.Any, command)
+
+
+def watch(keys: ByteString[]) -> Redis[Either[Reply, Status]] =
+    """
+    watch :: [ByteString] -> Redis (Either Reply Status)
+    -- if any of these keys is changed by someone before the next transaction,
+    --  it's aborted
+    """
+    sendRequest(Status, ["WATCH", *keys])
+
+
+#: unwatch :: Redis (Either Reply Status) -- forget about all watched keys
+unwatch: Redis[Either[Reply, Status]] = sendRequest(Status, ["UNWATCH"])
+
+
+@do
+async def multiExec[A](tx: RedisTx[Queued[A]]) -> Redis[TxResult[A]]:
+    """
+    multiExec :: RedisTx (Queued a) -> Redis (TxResult a)
+    -- runs commands inside a transaction
+    """
+    await sendRequest(Status, ["MULTI"])
+    number = await liftIO(newIORef(0))
+    result = await (
+        reRedis(local(.with_queued(number), unRedis(tx)))
+        `onException` sendRequest(Status, ["DISCARD"])
+    )
+    return sendRequest(Reply, ["EXEC"]) |> fmap$(
+        either$(ident, ident) ..> _finished$(result)
+    )
+
+
+case def _finished[A]:
+    type(result: Queued[A], reply: Reply) -> TxResult[A]
+    case(result, MultiBulk(Just(replies))) = either(
+        show ..> TxError, TxSuccess, result.func(replies)
+    )
+    case(_, MultiBulk(Nothing())) = TxAborted()
+    # (such as for a command that has the wrong number of arguments)
+    case(_, reply) = TxError(show(reply))
+
+
+__all__ = [
+    "RedisTx",
+    "TxResult",
+    "TxSuccess",
+    "TxAborted",
+    "TxError",
+    "Queued",
+    "queued",
+    "watch",
+    "unwatch", "multiExec",
+]

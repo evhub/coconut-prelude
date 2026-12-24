@@ -1,0 +1,178 @@
+"""
+Database.Redis.Sentinel: connecting to whichever server is the master, by
+asking Redis Sentinels, which make a replica the new master when it fails.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure, seqM
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right
+from prelude.Control.Concurrent.MVar import MVar, modifyMVar, modifyMVar_, newMVar
+from prelude.Control.Exception import bracket, \catch, throwIO
+from prelude.Control.Monad import when
+from prelude.Database.Redis.Connection import (
+    ConnInfo,
+    Connection,
+    connect as _connect,
+    defaultConnectInfo,
+    disconnect,
+    runRedis as _run,
+)
+from prelude.Database.Redis.ConnectionContext import (
+    ConnectAddrHostPort, ConnectionLostException, ConnectTimeout,
+)
+from prelude.Database.Redis.Core import Redis, sendRequest
+from prelude.Database.Redis.Protocol import Error
+from prelude.Database.Redis.Types import ByteString
+
+type _Sentinel = (str; int)
+
+
+data SentinelConnectInfo(
+    connectSentinels: _Sentinel[],
+    connectMasterName: ByteString,
+    connectBaseInfo: ConnInfo = defaultConnectInfo,
+):
+    """
+    data SentinelConnectInfo = SentinelConnectInfo {..}
+    -- the hosts and ports of some sentinels; what they call the master; and how
+    --  to connect to it, except for where it is
+    """
+
+
+class RedisSentinelException(Exception):
+    """
+    data RedisSentinelException = NoSentinels (NonEmpty (HostName, PortNumber))
+    -- none of the sentinels knew where the master is
+    """
+
+
+NoSentinels = RedisSentinelException
+
+
+data _Current(
+    checkFailover: bool,
+    number: int,
+    info: SentinelConnectInfo,
+    masterInfo: ConnInfo,
+    connection: Connection,
+):
+    """
+    The connection to the master, where number goes up each time that it's
+    checked, so that a failure of one that was replaced since is ignored.
+    """
+
+
+data SentinelConnection(current: MVar[_Current]):
+    """
+    newtype SentinelConnection
+    -- interchangeable with a Connection, except that it's used with this
+    --  module's runRedis
+    """
+
+
+@do
+async def connect(info: SentinelConnectInfo) -> IO[SentinelConnection]:
+    """
+    connect :: SentinelConnectInfo -> IO SentinelConnection
+    -- throws NoSentinels if no sentinel knows where the master is. (Other
+    --  settings are the same as for Database.Redis' connect)
+    """
+    known, master = await _find_master(info)
+    conn = await _connect(master)
+    return newMVar(_Current(False, 0, known, master, conn)) |> fmap$(SentinelConnection)
+
+
+@do
+async def runRedis[A](conn: SentinelConnection, redis: Redis[A]) -> IO[A]:
+    """
+    runRedis :: SentinelConnection -> Redis (Either Reply a) -> IO (Either Reply a)
+    -- uses the current master. If the connection to it is lost, or it says that
+    --  it's only a replica, the next runRedis asks the sentinels again
+    """
+    used, number = await modifyMVar(conn.current, _checked)
+    failed = modifyMVar_(conn.current, _to_check$(?, number))
+    result = await (
+        _run(used, redis) `catch` def (
+            error: ConnectionLostException | ConnectTimeout | OSError
+        ) => failed `seqM` throwIO(error)
+    )
+    await when(_is_read_only(result), failed)
+    return pure(result)
+
+
+case def _is_read_only:
+    type(result: T.Any) -> bool
+    case(Left(Error(message))) = message.startswith(b"READONLY ")
+    case(_) = False
+
+
+def _to_check(current: _Current, number: int) -> IO[_Current] = pure(
+    current._replace(checkFailover=True, number=number + 1) if current.number == number
+    else current
+)
+
+
+@do
+async def _checked(current: _Current) -> IO[(_Current; (Connection; int))]:
+    """The connection to use, after looking for the master again if that failed."""
+    if not current.checkFailover:
+        return pure((current, (current.connection, current.number)))
+    known, master = await _find_master(current.info)
+    same = master.connectAddr == current.masterInfo.connectAddr
+    used = current.connection if same else await _connect(master)
+    await when(not same, disconnect(current.connection))
+    number = current.number + 1
+    return pure((_Current(False, number, known, master, used), (used, number)))
+
+
+@do
+async def _find_master(info: SentinelConnectInfo) -> IO[(SentinelConnectInfo; ConnInfo)]:
+    """Where the master is, and the sentinels, with the one that knew it first."""
+    return _ask_sentinels(info, list(info.connectSentinels))
+
+
+@do
+async def _ask_sentinels(
+    info: SentinelConnectInfo,
+    left: _Sentinel[],
+) -> IO[(SentinelConnectInfo; ConnInfo)]:
+    match left:
+        case [sentinel, *others]:
+            match await _ask_sentinel(sentinel, info.connectMasterName):
+                case Right([host, port]):
+                    first = [
+                        sentinel, *(x for x in info.connectSentinels if x != sentinel)
+                    ]
+                    return pure((
+                        info._replace(connectSentinels=first),
+                        info.connectBaseInfo._replace(
+                            connectAddr=ConnectAddrHostPort(host, int(port))
+                        ),
+                    ))
+                case _:
+                    return _ask_sentinels(info, others)
+        case _:
+            return throwIO(NoSentinels(info.connectSentinels))
+
+
+def _ask_sentinel(sentinel: _Sentinel, master: ByteString) -> IO[Either[T.Any, str[]]] =
+    bracket(
+        _connect(defaultConnectInfo._replace(
+            connectAddr=ConnectAddrHostPort(*sentinel), connectMaxConnections=1
+        )),
+        disconnect,
+        _run$(?, sendRequest(
+            type str[], ["SENTINEL", "get-master-addr-by-name", master]
+        )),
+    ) `catch` def (
+        error: ConnectionLostException | ConnectTimeout | OSError
+    ) => pure(Left(error))
+
+
+__all__ = [
+    "SentinelConnectInfo", "SentinelConnection", "RedisSentinelException", "NoSentinels",
+    "connect", "runRedis",
+]

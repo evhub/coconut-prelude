@@ -1,0 +1,329 @@
+"""
+Database.Redis.Cluster: connections to a cluster, whose nodes each have some of
+the keys. Commands go to the node that has their keys, and are sent there again
+if the server says that those have moved.
+"""
+
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Nothing, Unit
+from prelude.Data.IORef import IORef, readIORef, writeIORef
+from prelude.Database.Redis.Cluster.Command import (
+    CommandInfo, InfoMap, keysForRequest, newInfoMap,
+)
+from prelude.Database.Redis.Cluster.HashSlot import HashSlot, keyToSlot
+from prelude.Database.Redis.ConnectionContext import ConnectionLostException
+from prelude.Database.Redis.Hooks import Hooks
+from prelude.Database.Redis.Protocol import Error, Reply, SingleLine
+from prelude.Database.Redis.Types import encode
+import prelude.Database.Redis.ProtocolPipelining as _PP
+
+type Host = str
+type Port = int
+type NodeID = bytes
+type _Address = (Host; Port)
+
+
+union NodeRole:
+    """
+    data NodeRole = Master | Slave
+    """
+    data Master()
+    data Slave()
+
+
+data Node(nodeId: NodeID, nodeRole: NodeRole, nodeHost: Host, nodePort: Port):
+    """
+    data Node = Node {nodeId :: NodeID, nodeRole :: NodeRole, nodeHost :: Host, nodePort :: Port}
+    -- one of a cluster's servers
+    """
+
+    @property
+    def address(self) -> _Address = (self.nodeHost, self.nodePort)
+
+
+data Shard(shardMaster: Node, shardSlaves: Node[]):
+    """
+    data Shard = Shard {shardMaster :: MasterNode, shardSlaves :: [SlaveNode]}
+    -- a master, and its replicas, which have the same keys
+    """
+
+
+data ShardMap(shards: dict[int, Shard]):
+    """
+    newtype ShardMap = ShardMap (IntMap Shard)
+    -- which shard has each slot
+    """
+
+    def __repr__(self) -> str = f"<ShardMap of {len(self.shards)} slots>"
+
+
+class MissingNodeException(Exception):
+    """
+    newtype MissingNodeException = MissingNodeException [ByteString]
+    -- no node has the slot of this request's keys
+    """
+
+
+class UnsupportedClusterCommandException(Exception):
+    """
+    newtype UnsupportedClusterCommandException = UnsupportedClusterCommandException [ByteString]
+    -- it isn't known which keys this request uses
+    """
+
+
+class CrossSlotException(Exception):
+    """
+    newtype CrossSlotException = CrossSlotException [[ByteString]]
+    -- the keys of a request, or a transaction, aren't all in the same slot
+    """
+
+
+class ClusterAuthError(Exception):
+    """
+    data ClusterAuthError = ClusterAuthError Host Port Reply
+    -- a node didn't accept the password
+    """
+
+
+#: what's sent to all of the masters
+_EVERYWHERE = (b"FLUSHALL", b"FLUSHDB", b"QUIT", b"UNWATCH")
+
+
+def _redirection(r: Reply) -> (bytes; _Address)?:
+    """Where a reply such as "MOVED 3999 127.0.0.1:6381" says that a request should go."""
+    if not r `isinstance` Error:
+        return None
+    match r.message.split():
+        case [(b"MOVED" or b"ASK") as kind, _, address]:
+            host, _, port = address.decode().rpartition(":")
+            return (kind, (host, int(port)))
+        case _:
+            return None
+
+
+class Connection:
+    """
+    data Connection
+    -- the connections to a cluster's nodes, which are made when they're first
+    --  used. One thread at a time can use it
+    """
+    __slots__ = ("nodes", "open", "shardMap", "infos", "hooks", "transaction")
+
+    def __init__(
+        self,
+        \open: (Host, Port) -> _PP.Connection,
+        shardMap: IORef[ShardMap],
+        infos: InfoMap,
+        hooks: Hooks,
+    ) -> None:
+        self.nodes: dict[_Address, _PP.Connection] = {}  # NOQA (a connection's state)
+        self.open = open  # NOQA (a connection's state)
+        self.shardMap = shardMap  # NOQA (a connection's state)
+        self.infos = infos  # NOQA (a connection's state)
+        self.hooks = hooks  # NOQA (a connection's state)
+        self.transaction: T.List[bytes[]]? = None  # NOQA (requests since a MULTI, if there was one)
+
+    def at(self, address: _Address) -> _PP.Connection:
+        """The connection to a node."""
+        known = self.nodes.get(address)
+        if known is not None:
+            return known
+        opened = self.open(*address)
+        self.nodes[address] = opened  # NOQA (a connection's state)
+        return opened
+
+    def masters(self) -> T.List[_Address] =
+        """The nodes that have slots."""
+        list(dict.fromkeys(
+            shard.shardMaster.address
+            for shard in unIO(readIORef(self.shardMap)).shards.values()
+        ))
+
+    def _address_for(self, requests: bytes[][]) -> _Address:
+        """Which node has the keys of some requests."""
+        keys = [*flatten(map(self._keys, requests))]
+        slots = set(map(keyToSlot, keys)) or {0}
+        if len(slots) > 1:
+            raise CrossSlotException(requests)
+        shard = unIO(readIORef(self.shardMap)).shards.get(slots.pop())
+        if shard is None:
+            raise MissingNodeException(requests[0])
+        return shard.shardMaster.address
+
+    def _keys(self, request: bytes[]) -> bytes[]:
+        match keysForRequest(self.infos, request):
+            case Just(keys):
+                return keys
+            case Nothing():
+                raise UnsupportedClusterCommandException(request)
+
+    def _addresses(self, request: bytes[]) -> T.List[_Address] = (
+        self.masters()
+        if request[0].upper() in _EVERYWHERE
+        else [self._address_for([request])]
+    )
+
+    def _refresh(self, refresh: IO[ShardMap]) -> None:
+        unIO(writeIORef(self.shardMap, unIO(refresh)))
+
+    def exchange(self, refresh: IO[ShardMap], requests: bytes[][]) -> T.List[Reply]:
+        """The replies to some requests; refresh asks for which node has which slots."""
+        try:
+            return (
+                self._pipelined(refresh, requests)
+                if self.transaction is None and [b"MULTI"] not in requests
+                else [self._one(refresh, request) for request in requests]
+            )
+        except (ConnectionLostException, OSError):
+            # (another node may already have taken over from the one that's gone)
+            self._try_refreshing(refresh)
+            raise
+
+    def _try_refreshing(self, refresh: IO[ShardMap]) -> None:
+        try:
+            self._refresh(refresh)
+        except Exception:
+            pass
+
+    def _pipelined(self, refresh: IO[ShardMap], requests: bytes[][]) -> T.List[Reply]:
+        """Send each node all of its requests at once, and then go where the replies say."""
+        by_node = collectby(
+            (.[0]),
+            [
+                (address, i) for i, request in enumerate(requests)
+                for address in self._addresses(request)
+            ],
+            value_func=(.[1]),
+        )
+        replies = [*flatten(
+            zip(places, self.at(address).exchange([requests[i] for i in places]))
+            for address, places in by_node.items()
+        )]
+        by_request = collectby((.[0]), replies, value_func=(.[1]))
+        found = [
+            next((r for r in by_request[i] if r `isinstance` Error), by_request[i][0])
+            for i in range(len(requests))
+        ]
+        if any(
+            (redirected := _redirection(r)) and redirected[0] == b"MOVED" for r in found
+        ):
+            self._refresh(refresh)
+        return [self._followed([request], r) for request, r in zip(requests, found)]
+
+    def _followed(self, requests: bytes[][], r: Reply, times: int = 3) -> Reply:
+        """The last reply to some requests, sent to where the first reply to them says."""
+        redirected = _redirection(r)
+        if redirected is None or times == 0:
+            return r
+        kind, address = redirected
+        replies = self.at(address).exchange(
+            [[b"ASKING"], *requests] if kind == b"ASK" else requests
+        )
+        return self._followed(
+            requests,
+            next((x for x in replies if _redirection(x)), replies[-1]),
+            times - 1,
+        )
+
+    # A transaction is sent as a whole, when it's clear which keys it uses:
+
+    def _one(self, refresh: IO[ShardMap], request: bytes[]) -> Reply:
+        pending = self.transaction
+        match request[0].upper():
+            case ==b"MULTI":
+                self.transaction = [request]  # NOQA (a connection's state)
+                return SingleLine(b"OK")
+            case _ if pending is None:
+                return self._pipelined(refresh, [request])[0]
+            case ==b"DISCARD":
+                self.transaction = None  # NOQA (a connection's state)
+                return SingleLine(b"OK")
+            case ==b"EXEC":
+                self.transaction = None  # NOQA (a connection's state)
+                return self._transacted(refresh, [*pending ?? (), request])
+            case _:
+                self.transaction = [*pending ?? (), request]  # NOQA (a connection's state)
+                return SingleLine(b"QUEUED")
+
+    def _transacted(self, refresh: IO[ShardMap], requests: bytes[][]) -> Reply:
+        replies = self.at(self._address_for(requests[1:-1])).exchange(requests)
+        moved = next((r for r in replies if _redirection(r)), None)
+        if moved is None:
+            return replies[-1]
+        self._refresh(refresh)
+        return self._followed(requests, moved)
+
+
+def connect(
+    infos: CommandInfo[],
+    shardMap: IORef[ShardMap],
+    open_node: (Host, Port) -> _PP.Connection,
+    hooks: Hooks,
+) -> IO[Connection] =
+    """
+    connect :: [CommandInfo] -> MVar ShardMap -> (Host -> Port -> IO Connection) -> Hooks -> IO Connection
+    -- given how to connect to one node
+    """
+    IO(() => Connection(open_node, shardMap, newInfoMap(infos), hooks))
+
+
+def disconnect(conn: Connection) -> IO[Unit] =
+    """
+    disconnect :: Connection -> IO ()
+    """
+    IO(() => (consume(map(node => node.ctx.close(), conn.nodes.values())), ())[1])
+
+
+def requestPipelined(
+    refresh: IO[ShardMap],
+    conn: Connection,
+    request: bytes[],
+) -> IO[Reply] =
+    """
+    requestPipelined :: IO ShardMap -> Connection -> [ByteString] -> IO Reply
+    """
+    IO(() => conn.exchange(refresh, [request])[0])
+
+
+def nodes(shardMap: ShardMap) -> T.List[Node] =
+    """
+    nodes :: ShardMap -> [Node]
+    """
+    list(dict.fromkeys(flatten(
+        [shard.shardMaster, *shard.shardSlaves] for shard in shardMap.shards.values()
+    )))
+
+
+def hooks(conn: Connection) -> Hooks =
+    """
+    hooks :: Connection -> Hooks
+    """
+    conn.hooks
+
+
+def masterNodes(conn: Connection) -> IO[T.List[_PP.Connection]] =
+    """
+    masterNodes :: Connection -> IO [NodeConnection]
+    """
+    IO(() => [*map(conn.at, conn.masters())])
+
+
+def requestMasterNodes(conn: Connection, request: bytes$[]) -> IO[T.List[Reply]] =
+    """
+    requestMasterNodes :: Connection -> [ByteString] -> IO [Reply]
+    -- the replies of all of the masters to a request
+    """
+    IO(() => [
+        conn.at(address).exchange([[*map(encode, request)]])[0]
+        for address in conn.masters()
+    ])
+
+
+__all__ = [
+    "Connection", "NodeRole", "Master", "Slave", "Node", "ShardMap", "Shard", "HashSlot",
+    "MissingNodeException", "UnsupportedClusterCommandException", "CrossSlotException",
+    "ClusterAuthError", "connect", "disconnect", "requestPipelined", "nodes", "hooks",
+    "masterNodes", "requestMasterNodes",
+]

@@ -130,6 +130,8 @@ class Connection:
         False, () => self.sock.recv_into(buffer)
     )
 
+    def receive(self) -> bytes = self._once_ready(False, () => self.sock.recv(_CHUNK))
+
     def _send_some(self, data: memoryview) -> int = self._once_ready(
         True, () => self.sock.send(data[:_CHUNK])
     )

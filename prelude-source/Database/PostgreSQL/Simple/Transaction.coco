@@ -1,0 +1,317 @@
+"""
+Database.PostgreSQL.Simple.Transaction: doing several things or none of them.
+"""
+
+from prelude.base.classes import bind, \fmap, pure, seqM
+from prelude.base.deriving import Bounded, Enum, Ord, Read, deriving
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.types import Either, Unit, either
+from prelude.Control.Exception import \catch, mask, onException, throwIO, try_
+from prelude.Control.Monad import void
+from prelude.Database.PostgreSQL.Simple.Errors import (
+    isFailedTransactionError, isNoActiveTransactionError, isSerializationError,
+)
+from prelude.Database.PostgreSQL.Simple.Internal import (
+    Connection, SqlError, execute_, newTempName,
+)
+from prelude.Database.PostgreSQL.Simple.Types import Savepoint
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union IsolationLevel:
+    """
+    data IsolationLevel = DefaultIsolationLevel | ReadCommitted | RepeatableRead | Serializable
+    -- what a transaction sees of others: with ReadCommitted, whatever has
+    --  been committed before each of its statements; with RepeatableRead,
+    --  only what had been when it started; and with Serializable, it's as if
+    --  it was the only one, though it can fail, and then has to be tried
+    --  again. The default is the database's setting, usually ReadCommitted
+    """
+    data DefaultIsolationLevel()
+    data ReadCommitted()
+    data RepeatableRead()
+    data Serializable()
+
+
+@deriving(Ord, Enum, Bounded, Read)
+union ReadWriteMode:
+    """
+    data ReadWriteMode = DefaultReadWriteMode | ReadWrite | ReadOnly
+    """
+    data DefaultReadWriteMode()
+    data ReadWrite()
+    data ReadOnly()
+
+
+@deriving(Read)
+data TransactionMode(
+    isolationLevel: IsolationLevel = DefaultIsolationLevel(),
+    readWriteMode: ReadWriteMode = DefaultReadWriteMode(),
+):
+    """
+    data TransactionMode = TransactionMode { isolationLevel :: IsolationLevel, readWriteMode :: ReadWriteMode }
+    """
+    __record_syntax__ = True
+
+
+#: defaultTransactionMode :: TransactionMode
+defaultTransactionMode: TransactionMode = TransactionMode()
+
+#: defaultIsolationLevel :: IsolationLevel
+defaultIsolationLevel: IsolationLevel = DefaultIsolationLevel()
+
+#: defaultReadWriteMode :: ReadWriteMode
+defaultReadWriteMode: ReadWriteMode = DefaultReadWriteMode()
+
+
+# Transactions:
+
+
+_LEVELS = {
+    DefaultIsolationLevel(): "",
+    ReadCommitted(): " ISOLATION LEVEL READ COMMITTED",
+    RepeatableRead(): " ISOLATION LEVEL REPEATABLE READ",
+    Serializable(): " ISOLATION LEVEL SERIALIZABLE",
+}
+
+_MODES = {
+    DefaultReadWriteMode(): "", ReadWrite(): " READ WRITE", ReadOnly(): " READ ONLY"
+}
+
+
+def beginMode(mode: TransactionMode, conn: Connection) -> IO[Unit] =
+    """
+    beginMode :: TransactionMode -> Connection -> IO ()
+    """
+    void(
+        execute_(
+            conn, "BEGIN" + _LEVELS[mode.isolationLevel] + _MODES[mode.readWriteMode]
+        )
+    )
+
+
+def beginLevel(level: IsolationLevel, conn: Connection) -> IO[Unit] =
+    """
+    beginLevel :: IsolationLevel -> Connection -> IO ()
+    """
+    beginMode(TransactionMode(isolationLevel=level), conn)
+
+
+def begin(conn: Connection) -> IO[Unit] =
+    """
+    begin :: Connection -> IO ()
+    """
+    beginMode(defaultTransactionMode, conn)
+
+
+def commit(conn: Connection) -> IO[Unit] =
+    """
+    commit :: Connection -> IO ()
+    """
+    void(execute_(conn, "COMMIT"))
+
+
+def rollback(conn: Connection) -> IO[Unit] =
+    """
+    rollback :: Connection -> IO ()
+    """
+    void(execute_(conn, "ROLLBACK"))
+
+
+def _undo(conn: Connection) -> IO[Unit] =
+    """Roll back, unless the connection is gone (which does that by itself)."""
+    catch(rollback(conn), def (_: OSError | SqlError) => pure(()))
+
+
+def withTransactionMode[A](
+    mode: TransactionMode,
+    conn: Connection,
+    action: IO[A],
+) -> IO[A] =
+    """
+    withTransactionMode :: TransactionMode -> Connection -> IO a -> IO a
+    """
+    mask(restore => beginMode(mode, conn) `seqM` _finished(conn, restore(action)))
+
+
+def _finished[A](conn: Connection, action: IO[A]) -> IO[A] =
+    (action `onException` _undo(conn)) `bind` (x => commit(conn) |> fmap$(const(x)))
+
+
+def withTransaction[A](conn: Connection, action: IO[A]) -> IO[A] =
+    """
+    withTransaction :: Connection -> IO a -> IO a
+    -- does all of action or, if it raises an exception, none of it; for one
+    --  inside of another, use withSavepoint
+    """
+    withTransactionMode(defaultTransactionMode, conn, action)
+
+
+def withTransactionLevel[A](
+    level: IsolationLevel,
+    conn: Connection,
+    action: IO[A],
+) -> IO[A] =
+    """
+    withTransactionLevel :: IsolationLevel -> Connection -> IO a -> IO a
+    """
+    withTransactionMode(TransactionMode(isolationLevel=level), conn, action)
+
+
+def withTransactionSerializable[A](conn: Connection, action: IO[A]) -> IO[A] =
+    """
+    withTransactionSerializable :: Connection -> IO a -> IO a
+    -- does action again as long as another transaction gets in its way, so it
+    --  shouldn't do anything outside of the database
+    """
+    withTransactionModeRetry(
+        TransactionMode(Serializable(), ReadWrite()), isSerializationError, conn, action
+    )
+
+
+def withTransactionModeRetry[A](
+    mode: TransactionMode,
+    shouldRetry: SqlError -> bool,
+    conn: Connection,
+    action: IO[A],
+) -> IO[A] =
+    """
+    withTransactionModeRetry :: TransactionMode -> (SqlError -> Bool) -> Connection -> IO a -> IO a
+    -- does action again after the errors that should be
+    """
+    withTransactionModeRetry_(SqlError, mode, shouldRetry, conn, action)
+
+
+def withTransactionModeRetry_[A, E <: BaseException](
+    exc_type: type[E],
+    mode: TransactionMode,
+    shouldRetry: E -> bool,
+    conn: Connection,
+    action: IO[A],
+) -> IO[A] =
+    """
+    withTransactionModeRetry' :: Exception e => TransactionMode -> (e -> Bool) -> Connection -> IO a -> IO a
+    -- the same, for any type of exception
+    """
+    mask(restore => _retrying(exc_type, mode, shouldRetry, conn, restore(action)))
+
+
+@do
+async def _retrying[A, E <: BaseException](
+    exc_type: type[E],
+    mode: TransactionMode,
+    shouldRetry: E -> bool,
+    conn: Connection,
+    action: IO[A],
+) -> IO[A]:
+    await beginMode(mode, conn)
+    # (committing can be what fails, after which there's nothing to roll back)
+    result: Either[E, A] = await try_(_finished(conn, action), exc_type)
+    return either(
+        err => (
+            _retrying(exc_type, mode, shouldRetry, conn, action)
+            if shouldRetry(err)
+            else throwIO(err)
+        ),
+        pure,
+        result,
+    )
+
+
+# Savepoints:
+
+
+def newSavepoint(conn: Connection) -> IO[Savepoint] =
+    """
+    newSavepoint :: Connection -> IO Savepoint
+    """
+    newTempName(conn) `bind` (
+        name => execute_(conn, f"SAVEPOINT {name}") |> fmap$(const(Savepoint(name)))
+    )
+
+
+def releaseSavepoint(conn: Connection, savepoint: Savepoint) -> IO[Unit] =
+    """
+    releaseSavepoint :: Connection -> Savepoint -> IO ()
+    -- forgets it, and keeps what was done since
+    """
+    void(execute_(conn, f"RELEASE SAVEPOINT {savepoint.name}"))
+
+
+def rollbackToSavepoint(conn: Connection, savepoint: Savepoint) -> IO[Unit] =
+    """
+    rollbackToSavepoint :: Connection -> Savepoint -> IO ()
+    -- undoes what was done since, and keeps the savepoint
+    """
+    void(execute_(conn, f"ROLLBACK TO SAVEPOINT {savepoint.name}"))
+
+
+def rollbackToAndReleaseSavepoint(conn: Connection, savepoint: Savepoint) -> IO[Unit] =
+    """
+    rollbackToAndReleaseSavepoint :: Connection -> Savepoint -> IO ()
+    """
+    void(execute_(
+        conn,
+        f"ROLLBACK TO SAVEPOINT {savepoint.name}; RELEASE SAVEPOINT {savepoint.name}",
+    ))
+
+
+def withSavepoint[A](conn: Connection, action: IO[A]) -> IO[A] =
+    """
+    withSavepoint :: Connection -> IO a -> IO a
+    -- does all of action or none of it, within a transaction. (If something in
+    --  it went wrong and was caught, it's none of it)
+    """
+    mask(
+        restore => newSavepoint(conn) `bind` (
+            savepoint => _saved(conn, savepoint, restore(action))
+        )
+    )
+
+
+@do
+async def _saved[A](conn: Connection, savepoint: Savepoint, action: IO[A]) -> IO[A]:
+    undo = rollbackToAndReleaseSavepoint(conn, savepoint)
+    result = await (action `onException` undo)
+    await catch(releaseSavepoint(conn, savepoint), def (err: SqlError) => (
+        undo if isFailedTransactionError(err) else throwIO(err)
+    ))
+    return pure(result)
+
+
+__all__ = [
+    "Savepoint",
+    "isSerializationError",
+    "isNoActiveTransactionError",
+    "isFailedTransactionError",
+    "IsolationLevel",
+    "DefaultIsolationLevel",
+    "ReadCommitted",
+    "RepeatableRead",
+    "Serializable",
+    "ReadWriteMode",
+    "DefaultReadWriteMode",
+    "ReadWrite",
+    "ReadOnly",
+    "TransactionMode",
+    "defaultTransactionMode",
+    "defaultIsolationLevel",
+    "defaultReadWriteMode",
+    "beginMode",
+    "beginLevel",
+    "begin",
+    "commit",
+    "rollback",
+    "withTransactionMode",
+    "withTransaction",
+    "withTransactionLevel",
+    "withTransactionSerializable",
+    "withTransactionModeRetry",
+    "withTransactionModeRetry_",
+    "newSavepoint",
+    "releaseSavepoint",
+    "rollbackToSavepoint",
+    "rollbackToAndReleaseSavepoint",
+    "withSavepoint",
+]

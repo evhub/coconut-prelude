@@ -1,0 +1,114 @@
+"""
+Database.PostgreSQL.Simple.Types: the types that go in queries.
+
+Haskell's (a :. b), for a row that's made of one after another, is a tuple
+of rows here: (User; Address), or (int; User).
+"""
+
+from prelude.base.deriving import Ord, Read, deriving
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Tuple.Only import Only, fromOnly  # NOQA (re-exported)
+from prelude.Database.PostgreSQL.LibPQ.Types import Oid  # NOQA (re-exported)
+
+
+@deriving(Read)
+data Null():
+    """
+    data Null = Null
+    -- NULL, as a parameter, or a column that's always that
+    """
+
+
+@deriving(Read)
+data Default():
+    """
+    data Default = Default
+    -- a column's own default, in an INSERT
+    """
+
+
+#: newtype Query = Query { fromQuery :: ByteString }
+#: -- never put values in a query yourself: give them as its parameters
+type Query = str
+
+
+@deriving(Ord, Read)
+data In[A](xs: A) from Wrapper:
+    """
+    newtype In a = In a
+    -- a list for after an IN: query(User, conn, "SELECT * FROM users WHERE id IN ?", Only(In([1, 2])))
+    """
+
+
+@deriving(Ord, Read)
+data Binary[A](fromBinary: A) from Wrapper:
+    """
+    newtype Binary a = Binary {fromBinary :: a}
+    -- a bytea. As a parameter, any bytes are one; as a result, bytes can also
+    --  be the text of a column that isn't
+    """
+
+
+@deriving(Ord, Read)
+data Identifier(fromIdentifier: str) from Wrapper:
+    """
+    newtype Identifier = Identifier {fromIdentifier :: Text}
+    -- the name of a table or a column, which is put in double quotes
+    """
+
+
+@deriving(Ord, Read)
+data QualifiedIdentifier(schema: Maybe[str], name: str):
+    """
+    data QualifiedIdentifier = QualifiedIdentifier (Maybe Text) Text
+    -- a name that can be in a schema, such as "public"."users"
+    """
+
+    @staticmethod
+    def __fromString__(text: str) -> QualifiedIdentifier =
+        """Of "users" or "public.users"."""
+        QualifiedIdentifier(Just(first), second) if dot else QualifiedIdentifier(nothing, first) where:
+            first, dot, second = text.partition(".")
+
+
+@deriving(Ord, Read)
+data PGArray[A](fromPGArray: A[]) from Wrapper:
+    """
+    newtype PGArray a = PGArray {fromPGArray :: [a]}
+    -- an array. A list that's in a row is one too, and so is a Vector in a
+    --  type that rows are read as
+    """
+
+
+data Savepoint(name: Query):
+    """
+    newtype Savepoint = Savepoint Query
+    """
+
+
+@deriving(Ord, Read)
+data Values[A](types: (str | QualifiedIdentifier)[], rows: A[]):
+    """
+    data Values a = Values [QualifiedIdentifier] [a]
+    -- a table of rows, for anywhere that a VALUES can be:
+    --  execute(conn, "INSERT INTO users ?", Only(Values(["text", "int4"], [("Ada", 36)])))
+    --  The types can be left out ([]), unless there might be no rows
+    """
+
+
+__all__ = [
+    "Null",
+    "Default",
+    "Only",
+    "fromOnly",
+    "In",
+    "Binary",
+    "Identifier",
+    "QualifiedIdentifier",
+    "Query",
+    "Oid",
+    "Savepoint",
+    "PGArray",
+    "Values",
+]

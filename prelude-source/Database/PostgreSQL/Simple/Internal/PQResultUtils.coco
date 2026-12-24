@@ -1,0 +1,50 @@
+"""
+Database.PostgreSQL.Simple.Internal.PQResultUtils: the rows of a result.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.Control.Exception import throwIO
+from prelude.Database.PostgreSQL.LibPQ import (
+    CommandOk, CopyIn, CopyOut, EmptyQuery, Result, TuplesOk,
+)
+from prelude.Database.PostgreSQL.Simple.FromRow import RowParser, _converted_rows
+from prelude.Database.PostgreSQL.Simple.Internal import (
+    Connection,
+    QueryError,
+    throwResultError,
+)
+from prelude.Database.PostgreSQL.Simple.Types import Query
+
+
+def finishQueryWith[A](
+    parser: RowParser[A],
+    conn: Connection,
+    sql: Query,
+    result: Result,
+) -> IO[T.List[A]]:
+    """
+    finishQueryWith :: RowParser r -> Connection -> Query -> Result -> IO [r]
+    """
+    match result.status:
+        case TuplesOk():
+            return IO(() => _converted_rows(parser, conn, result))
+        case EmptyQuery():
+            return throwIO(QueryError("query: Empty query", sql))
+        case CommandOk():
+            return throwIO(QueryError(
+                "query resulted in a command response (did you mean to use `execute` or forget a RETURNING?)",
+                sql,
+            ))
+        case CopyOut():
+            return throwIO(QueryError("query: COPY TO is not supported", sql))
+        case CopyIn():
+            return throwIO(QueryError("query: COPY FROM is not supported", sql))
+        case _:
+            return throwResultError(result)
+
+
+__all__ = [
+    "finishQueryWith",
+]

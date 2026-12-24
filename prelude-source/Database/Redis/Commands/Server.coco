@@ -1,0 +1,513 @@
+"""
+Database.Redis.Commands.Server: the server's settings, clients, and state.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.types import Either, Just, Left, Maybe, maybe, nothing, Right
+from prelude.Database.Redis.Core import Returning, sendRequest
+from prelude.Database.Redis.Protocol import MultiBulk, Reply
+from prelude.Database.Redis.Types import ByteString, decode, option, record, Status
+
+
+#: bgrewriteaof :: RedisCtx m f => m (f Status)
+#:  -- asynchronously rewrite the append-only file
+bgrewriteaof: Returning[Status] = sendRequest(Status, ["BGREWRITEAOF"])
+
+
+#: save :: RedisCtx m f => m (f Status)
+#:  -- synchronously save the dataset to disk
+save: Returning[Status] = sendRequest(Status, ["SAVE"])
+
+
+#: bgsave :: RedisCtx m f => m (f Status)
+#:  -- asynchronously save the dataset to disk
+bgsave: Returning[Status] = sendRequest(Status, ["BGSAVE"])
+
+
+#: bgsaveSchedule :: RedisCtx m f => m (f Status)
+#:  -- asynchronously save the dataset to disk
+bgsaveSchedule: Returning[Status] = sendRequest(Status, ["BGSAVE", "SCHEDULE"])
+
+
+#: clientGetname :: RedisCtx m f => m (f (Maybe ByteString))
+#:  -- get the current connection name
+clientGetname: Returning[Maybe[bytes]] = sendRequest(Maybe[bytes], ["CLIENT", "GETNAME"])
+
+
+#: clientId :: RedisCtx m f => m (f Integer)
+#:  -- get the current connection ID
+clientId: Returning[int] = sendRequest(int, ["CLIENT", "ID"])
+
+
+#: clientList :: RedisCtx m f => m (f [ByteString])
+#:  -- get the list of client connections
+clientList: Returning[bytes[]] = sendRequest(type bytes[], ["CLIENT", "LIST"])
+
+
+def clientPause(timeout: int) -> Returning[Status] =
+    """
+    clientPause :: RedisCtx m f => Integer -> m (f Status)
+    -- stop processing commands from clients for some time
+    """
+    sendRequest(Status, ["CLIENT", "PAUSE", timeout])
+
+
+union ReplyMode:
+    """
+    data ReplyMode = On | Off | Skip
+    """
+    data On()
+    data Off()
+    data Skip()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(On()) = b"ON"
+            case(Off()) = b"OFF"
+            case(Skip()) = b"SKIP"
+
+
+def clientReply(mode: ReplyMode) -> Returning[bool] =
+    """
+    clientReply :: RedisCtx m f => ReplyMode -> m (f Bool)
+    -- instruct the server whether to reply to commands
+    """
+    sendRequest(bool, ["CLIENT REPLY", mode])
+
+
+#: clientUnpause :: RedisCtx m f => m (f Status)
+#:  -- resumes processing commands from paused clients
+clientUnpause: Returning[Status] = sendRequest(Status, ["CLIENT", "UNPAUSE"])
+
+
+def clientSetname(connectionName: ByteString) -> Returning[Status] =
+    """
+    clientSetname :: RedisCtx m f => ByteString -> m (f Status)
+    -- set the current connection name
+    """
+    sendRequest(Status, ["CLIENT", "SETNAME", connectionName])
+
+
+def clientNoTouch(on: bool) -> Returning[Status] =
+    """
+    clientNoTouch :: RedisCtx m f => Bool -> m (f Status)
+    -- controls whether commands sent by the client affect the LRU/LFU of accessed keys
+    """
+    sendRequest(Status, ["CLIENT", "NO-TOUCH", "ON" if on else "OFF"])
+
+
+union ClientSetInfoOpts:
+    """
+    data ClientSetInfoOpts = ClientSetInfoLibName ByteString | ClientSetInfoLibVer
+        ByteString
+    """
+    data ClientSetInfoLibName(x: ByteString)
+    data ClientSetInfoLibVer(x: ByteString)
+
+
+case def clientSetinfo:
+    """
+    clientSetinfo :: RedisCtx m f => ClientSetInfoOpts -> m (f Status)
+    -- sets information about the client's library, that CLIENT LIST shows
+    """
+    type(info: ClientSetInfoOpts) -> Returning[Status]
+    case(ClientSetInfoLibName(name)) =
+        sendRequest(Status, ["CLIENT", "SETINFO", "LIB-NAME", name])
+    case(ClientSetInfoLibVer(version)) =
+        sendRequest(Status, ["CLIENT", "SETINFO", "LIB-VER", version])
+
+
+#: commandCount :: RedisCtx m f => m (f Integer)
+#:  -- get total number of Redis commands
+commandCount: Returning[int] = sendRequest(int, ["COMMAND", "COUNT"])
+
+
+def commandInfo(commandName: ByteString[]) -> Returning[bytes[]] =
+    """
+    commandInfo :: RedisCtx m f => [ByteString] -> m (f [ByteString])
+    -- get array of specific Redis command details
+    """
+    sendRequest(type bytes[], ["COMMAND", "INFO", *commandName])
+
+
+union CommandListFilter:
+    """
+    data CommandListFilter = CommandListFilterByModule ByteString |
+        CommandListFilterByAclCat ByteString | CommandListFilterByPattern
+        ByteString
+    """
+    data CommandListFilterByModule(x: ByteString)
+    data CommandListFilterByAclCat(x: ByteString)
+    data CommandListFilterByPattern(x: ByteString)
+
+
+def commandListOpts(command_filter: Maybe[CommandListFilter]) -> Returning[bytes[]] =
+    """
+    commandListOpts :: RedisCtx m f => Maybe CommandListFilter -> m (f [ByteString])
+    -- returns a list of command names
+    """
+    sendRequest(
+        type bytes[],
+        ["COMMAND", "LIST", *maybe([], commandFilterToArgs, command_filter)],
+    )
+
+
+case def commandFilterToArgs:
+    type(command_filter: CommandListFilter) -> T.List[T.Any]
+    case(CommandListFilterByModule(name)) = ["FILTERBY", "MODULE", name]
+    case(CommandListFilterByAclCat(category)) = ["FILTERBY", "ACLCAT", category]
+    case(CommandListFilterByPattern(pattern)) = ["FILTERBY", "PATTERN", pattern]
+
+
+#: commandList :: RedisCtx m f => m (f [ByteString])
+#:  -- returns a list of command names
+commandList: Returning[bytes[]] = commandListOpts(nothing)
+
+
+union HotkeysMetric:
+    """
+    data HotkeysMetric = HotkeysMetricCPU | HotkeysMetricNET
+    """
+    data HotkeysMetricCPU()
+    data HotkeysMetricNET()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(HotkeysMetricCPU()) = b"CPU"
+            case(HotkeysMetricNET()) = b"NET"
+
+
+data HotkeysStartOpts(
+    hotkeysStartTopKCount: Maybe[int] = nothing,
+    hotkeysStartDurationSeconds: Maybe[int] = nothing,
+    hotkeysStartSampleRatio: Maybe[int] = nothing,
+    hotkeysStartSlots: Maybe[int[]] = nothing,
+):
+    """
+    data HotkeysStartOpts = HotkeysStartOpts {..}
+    """
+
+
+#: defaultHotkeysStartOpts :: HotkeysStartOpts
+defaultHotkeysStartOpts: HotkeysStartOpts = HotkeysStartOpts()
+
+
+data HotkeysSlotRange(hotkeysSlotRangeStart: int, hotkeysSlotRangeEnd: int):
+    """
+    data HotkeysSlotRange = HotkeysSlotRange {..}
+    """
+
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, HotkeysSlotRange] =
+        # (a slot on its own is a range of one)
+        decode(type int[], r) `bind` (slots => (
+            Right(HotkeysSlotRange(slots[0], slots[-1]))
+            if len(slots) in (1, 2)
+            else Left(r)
+        ))
+
+
+data HotkeysGetResponse(
+    hotkeysGetTrackingActive: bool,
+    hotkeysGetSampleRatio: int,
+    hotkeysGetSelectedSlots: HotkeysSlotRange[],
+    hotkeysGetAllCommandsAllSlotsUs: int,
+    hotkeysGetNetBytesAllCommandsAllSlots: int,
+    hotkeysGetCollectionStartTimeUnixMs: int,
+    hotkeysGetCollectionDurationMs: int,
+    hotkeysGetTotalCpuTimeUserMs: Maybe[int],
+    hotkeysGetTotalCpuTimeSysMs: Maybe[int],
+    hotkeysGetTotalNetBytes: Maybe[int],
+    hotkeysGetByCpuTimeUs: Maybe[(bytes; int)[]],
+    hotkeysGetByNetBytes: Maybe[(bytes; int)[]],
+    hotkeysGetSampledCommandsSelectedSlotsUs: Maybe[int],
+    hotkeysGetAllCommandsSelectedSlotsUs: Maybe[int],
+    hotkeysGetNetBytesSampledCommandsSelectedSlots: Maybe[int],
+    hotkeysGetNetBytesAllCommandsSelectedSlots: Maybe[int],
+):
+    """
+    data HotkeysGetResponse = HotkeysGetResponse {..}
+    """
+
+    @staticmethod
+    def __decode__(r: Reply) -> Either[Reply, HotkeysGetResponse]:
+        match r:
+            case MultiBulk(Just([payload])):
+                return decode(HotkeysGetResponse, payload)
+            case _:
+                return record(HotkeysGetResponse, _HOTKEYS, r)
+
+
+_HOTKEYS = (
+    "tracking-active",
+    "sample-ratio",
+    "selected-slots",
+    "all-commands-all-slots-us",
+    "net-bytes-all-commands-all-slots",
+    "collection-start-time-unix-ms",
+    "collection-duration-ms",
+    "total-cpu-time-user-ms",
+    "total-cpu-time-sys-ms",
+    "total-net-bytes",
+    "by-cpu-time-us",
+    "by-net-bytes",
+    "sampled-commands-selected-slots-us",
+    "all-commands-selected-slots-us",
+    "net-bytes-sampled-commands-selected-slots",
+    "net-bytes-all-commands-selected-slots",
+)
+
+
+#: hotkeysGet :: RedisCtx m f => m (f HotkeysGetResponse)
+#:  -- returns tracking results and metadata from the current or most recent hotkeys tracking session
+hotkeysGet: Returning[HotkeysGetResponse] = sendRequest(
+    HotkeysGetResponse, ["HOTKEYS", "GET"]
+)
+
+
+def hotkeysStart(metrics: HotkeysMetric[]) -> Returning[Status] =
+    """
+    hotkeysStart :: RedisCtx m f => NonEmpty HotkeysMetric -> m (f Status)
+    -- starts hotkeys tracking
+    """
+    hotkeysStartOpts(metrics, defaultHotkeysStartOpts)
+
+
+def hotkeysStartOpts(
+    metrics: HotkeysMetric[],
+    opts: HotkeysStartOpts,
+) -> Returning[Status] =
+    """
+    hotkeysStartOpts :: RedisCtx m f => NonEmpty HotkeysMetric -> HotkeysStartOpts -> m (f Status)
+    -- starts hotkeys tracking
+    """
+    sendRequest(
+        Status,
+        [
+            "HOTKEYS",
+            "START",
+            "METRICS",
+            len(metrics),
+            *metrics,
+            *option(opts.hotkeysStartTopKCount, "COUNT"),
+            *option(opts.hotkeysStartDurationSeconds, "DURATION"),
+            *option(opts.hotkeysStartSampleRatio, "SAMPLE"),
+            *maybe([], slots => ["SLOTS", len(slots), *slots], opts.hotkeysStartSlots),
+        ],
+    )
+
+
+#: hotkeysStop :: RedisCtx m f => m (f Status)
+#:  -- stops hotkeys tracking
+hotkeysStop: Returning[Status] = sendRequest(Status, ["HOTKEYS", "STOP"])
+
+
+#: hotkeysReset :: RedisCtx m f => m (f Status)
+#:  -- release the resources used for hotkey tracking
+hotkeysReset: Returning[Status] = sendRequest(Status, ["HOTKEYS", "RESET"])
+
+
+def configGet(parameters: ByteString[]) -> Returning[(bytes; bytes)[]] =
+    """
+    configGet :: RedisCtx m f => NonEmpty ByteString -> m (f [(ByteString, ByteString)])
+    -- get the value of a configuration parameter
+    """
+    sendRequest(:type (bytes; bytes)[], ["CONFIG", "GET", *parameters])
+
+
+#: configResetstat :: RedisCtx m f => m (f Status)
+#:  -- reset the stats returned by INFO
+configResetstat: Returning[Status] = sendRequest(Status, ["CONFIG", "RESETSTAT"])
+
+
+#: configRewrite :: RedisCtx m f => m (f Status)
+#:  -- rewrite the configuration file with the in memory configuration
+configRewrite: Returning[Status] = sendRequest(Status, ["CONFIG", "REWRITE"])
+
+
+def configSet(parameter: ByteString, value: ByteString) -> Returning[Status] =
+    """
+    configSet :: RedisCtx m f => ByteString -> ByteString -> m (f Status)
+    -- set a configuration parameter to the given value
+    """
+    sendRequest(Status, ["CONFIG", "SET", parameter, value])
+
+
+#: dbsize :: RedisCtx m f => m (f Integer)
+#:  -- return the number of keys in the selected database
+dbsize: Returning[int] = sendRequest(int, ["DBSIZE"])
+
+
+def debugObject(key: ByteString) -> Returning[bytes] =
+    """
+    debugObject :: RedisCtx m f => ByteString -> m (f ByteString)
+    -- get debugging information about a key
+    """
+    sendRequest(bytes, ["DEBUG", "OBJECT", key])
+
+
+#: flushall :: RedisCtx m f => m (f Status)
+#:  -- remove all keys from all databases
+flushall: Returning[Status] = sendRequest(Status, ["FLUSHALL"])
+
+
+def flushallOpts(opts: FlushOpts) -> Returning[Status] =
+    """
+    flushallOpts :: RedisCtx m f => FlushOpts -> m (f Status)
+    -- remove all keys from the current database
+    """
+    sendRequest(Status, ["FLUSHALL", opts])
+
+
+union FlushOpts:
+    """
+    data FlushOpts = FlushOptsSync | FlushOptsAsync
+    """
+    data FlushOptsSync()
+    data FlushOptsAsync()
+
+    with:
+        case def __encode__:
+            type(self) -> bytes
+            case(FlushOptsSync()) = b"SYNC"
+            case(FlushOptsAsync()) = b"ASYNC"
+
+
+#: flushdb :: RedisCtx m f => m (f Status)
+#:  -- remove all keys from the current database
+flushdb: Returning[Status] = sendRequest(Status, ["FLUSHDB"])
+
+
+def flushdbOpts(opts: FlushOpts) -> Returning[Status] =
+    """
+    flushdbOpts :: RedisCtx m f => FlushOpts -> m (f Status)
+    -- remove all keys from the current database
+    """
+    sendRequest(Status, ["FLUSHDB", opts])
+
+
+#: info :: RedisCtx m f => m (f ByteString)
+info: Returning[bytes] = sendRequest(bytes, ["INFO"])
+
+
+def infoSection(section: ByteString) -> Returning[bytes] =
+    """
+    infoSection :: RedisCtx m f => ByteString -> m (f ByteString)
+    """
+    sendRequest(bytes, ["INFO", section])
+
+
+#: lastsave :: RedisCtx m f => m (f Integer)
+lastsave: Returning[int] = sendRequest(int, ["LASTSAVE"])
+
+
+def slaveof(host: ByteString, port: ByteString) -> Returning[Status] =
+    """
+    slaveof :: RedisCtx m f => ByteString -> ByteString -> m (f Status)
+    -- make the server a slave of another instance, or promote it as master
+    """
+    sendRequest(Status, ["SLAVEOF", host, port])
+
+
+data Slowlog(
+    slowlogId: int,
+    slowlogTimestamp: int,
+    slowlogMicros: int,
+    slowlogCmd: bytes[],
+    slowlogClientIpAndPort: Maybe[bytes],
+    slowlogClientName: Maybe[bytes],
+):
+    """
+    data Slowlog = Slowlog {..}
+    -- a single entry from the slowlog
+    """
+
+
+def slowlogGet(n: int) -> Returning[Slowlog[]] =
+    """
+    slowlogGet :: RedisCtx m f => Integer -> m (f [Slowlog])
+    """
+    sendRequest(type Slowlog[], ["SLOWLOG", "GET", n])
+
+
+#: slowlogLen :: RedisCtx m f => m (f Integer)
+slowlogLen: Returning[int] = sendRequest(int, ["SLOWLOG", "LEN"])
+
+
+#: slowlogReset :: RedisCtx m f => m (f Status)
+slowlogReset: Returning[Status] = sendRequest(Status, ["SLOWLOG", "RESET"])
+
+
+#: time :: RedisCtx m f => m (f (Integer, Integer))
+#:  -- return the current server time
+\time: Returning[(int; int)] = sendRequest(:type (int; int), ["TIME"])
+
+
+__all__ = [
+    "bgrewriteaof",
+    "save",
+    "bgsave",
+    "bgsaveSchedule",
+    "clientGetname",
+    "clientId",
+    "clientList",
+    "clientPause",
+    "ReplyMode",
+    "On",
+    "Off",
+    "Skip",
+    "clientReply",
+    "clientUnpause",
+    "clientSetname",
+    "clientNoTouch",
+    "ClientSetInfoOpts",
+    "ClientSetInfoLibName",
+    "ClientSetInfoLibVer",
+    "clientSetinfo",
+    "commandCount",
+    "commandInfo",
+    "CommandListFilter",
+    "CommandListFilterByModule",
+    "CommandListFilterByAclCat",
+    "CommandListFilterByPattern",
+    "commandListOpts",
+    "commandList",
+    "HotkeysMetric",
+    "HotkeysMetricCPU",
+    "HotkeysMetricNET",
+    "HotkeysStartOpts",
+    "defaultHotkeysStartOpts",
+    "HotkeysSlotRange",
+    "HotkeysGetResponse",
+    "hotkeysGet",
+    "hotkeysStart",
+    "hotkeysStartOpts",
+    "hotkeysStop",
+    "hotkeysReset",
+    "configGet",
+    "configResetstat",
+    "configRewrite",
+    "configSet",
+    "dbsize",
+    "debugObject",
+    "flushall",
+    "flushallOpts",
+    "FlushOpts",
+    "FlushOptsSync",
+    "FlushOptsAsync",
+    "flushdb",
+    "flushdbOpts",
+    "info",
+    "infoSection",
+    "lastsave",
+    "slaveof",
+    "Slowlog",
+    "slowlogGet",
+    "slowlogLen",
+    "slowlogReset",
+    "time",
+]

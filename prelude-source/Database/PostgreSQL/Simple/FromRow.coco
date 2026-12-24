@@ -1,0 +1,117 @@
+"""
+Database.PostgreSQL.Simple.FromRow: values of a type from rows. A data type or
+a tuple has a column for each of its fields, and any fields that are rows
+themselves have several, but a list or a Vector is one, with an array. For a
+type of your own that's different, give it a __fromPGRow__ method:
+
+    data User(name: str, age: int):
+        @staticmethod
+        def __fromPGRow__() -> RowParser[User] = liftA2(User, field(str), field(int))
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, \fmap
+from prelude.base.ok import Errors, Ok
+from prelude.base.rows import (
+    ColumnOutOfBounds, RowParser, convert_row, numFieldsRemaining, row_parser,
+)
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Database.PostgreSQL.LibPQ.Types import Oid, Result
+from prelude.Database.PostgreSQL.Simple.FromField import (
+    ConversionFailed, Field, FieldParser, _field_parser, fromField, typename
+)
+from prelude.Database.PostgreSQL.Simple.Internal import Connection, Row
+from prelude.Database.PostgreSQL.Simple.ToField import _Parameters
+from prelude.typevars import TypeForm
+
+
+def _ellipsis(text: bytes) -> bytes = text if len(text) <= 15 else text[:10] + b"[...]"
+
+
+class _PostgreSQL(_Parameters):
+    def column(self, origin: T.Any, args: T.Tuple[T.Any, ...]) -> RowParser[T.Any] =
+        fieldWith(_field_parser(origin, args))
+
+    def is_null(
+        self,
+        column: (Field; Maybe[bytes]),
+    ) -> bool = column[1] `isinstance` Nothing
+
+    def unknown_error(self) -> ConversionFailed = ConversionFailed(
+        errMessage="unknown error"
+    )
+
+    def mismatch(self, row: Row, slots: int) -> ConversionFailed =
+        ConversionFailed(
+            f"{len(row)} values: {[(typename(f), value |> fmap$(_ellipsis)) for f, value in row]}",
+            nothing,
+            "",
+            f"{'at least ' if slots > len(row) else ''}{slots} slots in target type",
+            "mismatch between number of columns to convert and number in target type",
+        )
+
+
+_postgres = _PostgreSQL()
+
+
+def fieldWith[A](parser: FieldParser[A]) -> RowParser[A] =
+    """
+    fieldWith :: FieldParser a -> RowParser a
+    -- the next column, converted with parser
+    """
+    RowParser((row, i) => (
+        asTypeOf(parser(*row[i]), Ok(())) |> fmap$(x => (x, i + 1))
+        if i < len(row)
+        else Errors([ColumnOutOfBounds(i + 1)])
+    ))
+
+
+case def field[A]:
+    """
+    field :: FromField a => RowParser a
+    -- the next column, as a tp
+    """
+    type(tp: TypeForm[A]) -> RowParser[A]
+    case(tp) = fieldWith(fromField(tp))
+
+
+case def fromRow[A]:
+    """
+    fromRow :: FromRow a => RowParser a
+    -- overridden by a static __fromPGRow__(*args) method, where args are the
+    --  type's arguments; a type that's one column is also a row of one, a
+    --  list or a Vector is a row of any length (an array is in Only[type int[]],
+    --  or field(type int[])), a Maybe of a row is Nothing if all of its columns are
+    --  NULL (as in a LEFT JOIN), and T.Any is a tuple of whatever there is
+    """
+    type(tp: TypeForm[A]) -> RowParser[A]
+    case(tp) = row_parser(_postgres, tp)
+
+
+def _converted_rows(
+    parser: RowParser[T.Any],
+    conn: Connection,
+    result: Result,
+) -> T.List[T.Any] =
+    """Each row of a result."""
+    [
+        convert_row(_postgres, parser, [
+            (f, nothing if value is None else Just(value)) for f, value in zip(fields, row)
+        ])
+        for row in result.rows
+    ] where:
+        fields = [
+            Field(result, i, Oid(column.typeOid), conn)
+            for i, column in enumerate(result.columns)
+        ]
+
+
+__all__ = [
+    "ColumnOutOfBounds",
+    "RowParser",
+    "fieldWith",
+    "field",
+    "numFieldsRemaining",
+    "fromRow",
+]
