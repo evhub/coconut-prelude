@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x97493913
+# __coconut_hash__ = 0x29519df2
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Statistics/Test/WilcoxonT.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -195,6 +195,11 @@ if TYPE_CHECKING:  #76 (line in Coconut source)
     def _tails(test: PositionTest, plus: float, minus: float) -> (_coconut.typing.Tuple[float, int]):  #76 (line in Coconut source)
         """The sum of ranks that has to be small enough, and how many tails there are."""  #76 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #76 (line in Coconut source)
+            if _coconut.isinstance(test, _coconut.unhandled_data_type(AGreater, 0)[0] or AGreater) or _coconut.isinstance(test, _coconut.unhandled_data_type(BGreater, 0)[0] or BGreater) or _coconut.isinstance(test, _coconut.unhandled_data_type(SamplesDiffer, 0)[0] or SamplesDiffer):  #76 (line in Coconut source)
+                pass  #76 (line in Coconut source)
+            else:  #76 (line in Coconut source)
+                _coconut.match_must_be_total(test)  #76 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, AGreater, 'AGreater', 0)  # type: _coconut_matched_fields  #79 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, BGreater, 'BGreater', 0)  # type: _coconut_matched_fields  #80 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, SamplesDiffer, 'SamplesDiffer', 0)  # type: _coconut_matched_fields  #81 (line in Coconut source)
@@ -210,12 +215,6 @@ if TYPE_CHECKING:  #76 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #76 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(test: PositionTest, plus: float, minus: float) -> None:  #76 (line in Coconut source)
-        if _coconut.isinstance(test, _coconut.unhandled_data_type(AGreater, 0)[0] or AGreater) or _coconut.isinstance(test, _coconut.unhandled_data_type(BGreater, 0)[0] or BGreater) or _coconut.isinstance(test, _coconut.unhandled_data_type(SamplesDiffer, 0)[0] or SamplesDiffer):  #76 (line in Coconut source)
-            pass  #76 (line in Coconut source)
-        else:  #76 (line in Coconut source)
-            _coconut.match_must_be_total(test)  #76 (line in Coconut source)
-
 else:  #76 (line in Coconut source)
     @_coconut_match_params('1 test, plus, minus', {"test": 'PositionTest', "plus": 'float', "minus": 'float', "return": '(_coconut.typing.Tuple[float, int])'})  #76 (line in Coconut source)
     def _tails(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #76 (line in Coconut source)

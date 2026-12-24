@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x11698fbb
+# __coconut_hash__ = 0x1a10bfde
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Core/Runner.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -1030,6 +1030,11 @@ if TYPE_CHECKING:  #428 (line in Coconut source)
     @_coconut_tco  #428 (line in Coconut source)
     def _steps(groups: T.Tuple[str, ...], cleanups: _Cleanups, tree: Tree) -> T.List[_Step]:  #428 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #428 (line in Coconut source)
+            if _coconut.isinstance(tree, _coconut.unhandled_data_type(Node, 2)[0] or Node) or _coconut.isinstance(tree, _coconut.unhandled_data_type(NodeWithCleanup, 2)[0] or NodeWithCleanup) or _coconut.isinstance(tree, _coconut.unhandled_data_type(Leaf, 1)[0] or Leaf):  #428 (line in Coconut source)
+                pass  #428 (line in Coconut source)
+            else:  #428 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #428 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Node, 'Node', 2)  # type: _coconut_matched_fields  #430 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, NodeWithCleanup, 'NodeWithCleanup', 2)  # type: _coconut_matched_fields  #435 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Leaf, 'Leaf', 1)  # type: _coconut_matched_fields  #437 (line in Coconut source)
@@ -1049,12 +1054,6 @@ if TYPE_CHECKING:  #428 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #428 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(groups: T.Tuple[str, ...], cleanups: _Cleanups, tree: Tree) -> None:  #428 (line in Coconut source)
-        if _coconut.isinstance(tree, _coconut.unhandled_data_type(Node, 2)[0] or Node) or _coconut.isinstance(tree, _coconut.unhandled_data_type(NodeWithCleanup, 2)[0] or NodeWithCleanup) or _coconut.isinstance(tree, _coconut.unhandled_data_type(Leaf, 1)[0] or Leaf):  #428 (line in Coconut source)
-            pass  #428 (line in Coconut source)
-        else:  #428 (line in Coconut source)
-            _coconut.match_must_be_total(tree)  #428 (line in Coconut source)
-
 else:  #428 (line in Coconut source)
     @_coconut_tco  #428 (line in Coconut source)
     @_coconut_match_params('3 groups, cleanups, tree', {"groups": 'T.Tuple[str, ...]', "cleanups": '_Cleanups', "tree": 'Tree', "return": 'T.List[_Step]'})  #429 (line in Coconut source)
@@ -1388,6 +1387,28 @@ if TYPE_CHECKING:  #527 (line in Coconut source)
     def _merged(result: Result, cleanup: ResultStatus) -> Result:  #527 (line in Coconut source)
         """A result, after a cleanup's."""  #527 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #527 (line in Coconut source)
+            if _coconut.isinstance(cleanup, _coconut.unhandled_data_type(Success, 0)[0] or Success) or _coconut.isinstance(cleanup, _coconut.unhandled_data_type(Pending, 2)[0] or Pending) and _coconut.isinstance(cleanup, _coconut.unhandled_data_type(Failure, 2)[0] or Failure):  #527 (line in Coconut source)
+                pass  #527 (line in Coconut source)
+            elif _coconut.isinstance(cleanup, _coconut.unhandled_data_type(Pending, 2)[0] or Pending):  #527 (line in Coconut source)
+                _coconut.match_unhandled(cleanup)  #527 (line in Coconut source)
+                if _coconut.isinstance(result, _coconut.unhandled_data_type(Result, 2)[0] or Result):  #527 (line in Coconut source)
+                    pass  #527 (line in Coconut source)
+                else:  #527 (line in Coconut source)
+                    _coconut.match_must_be_total(result)  #527 (line in Coconut source)
+            elif _coconut.isinstance(cleanup, _coconut.unhandled_data_type(Failure, 2)[0] or Failure):  #527 (line in Coconut source)
+                _coconut.match_unhandled(cleanup)  #527 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Failure)(cleanup)[1]  #527 (line in Coconut source)
+                if _coconut.isinstance(result, _coconut.unhandled_data_type(Result, 2)[0] or Result):  #527 (line in Coconut source)
+                    pass  #527 (line in Coconut source)
+                else:  #527 (line in Coconut source)
+                    _coconut.match_must_be_total(result)  #527 (line in Coconut source)
+            else:  #527 (line in Coconut source)
+                _coconut.match_unhandled(cleanup)  #527 (line in Coconut source)
+                if _coconut.isinstance(result, _coconut.unhandled_data_type(Result, 2)[0] or Result):  #527 (line in Coconut source)
+                    pass  #527 (line in Coconut source)
+                else:  #527 (line in Coconut source)
+                    _coconut.match_must_be_total(result)  #527 (line in Coconut source)
         _coconut_case_fields_8 = _coconut_match_fields(None, Success, 'Success', 0)  # type: _coconut_matched_fields  #530 (line in Coconut source)
         _coconut_case_fields_9 = _coconut_match_fields(None, Result, 'Result', 2)  # type: _coconut_matched_fields  #531 (line in Coconut source)
         _coconut_case_fields_10 = _coconut_match_fields(None, Failure, 'Failure', 2)  # type: _coconut_matched_fields  #531 (line in Coconut source)
@@ -1427,29 +1448,6 @@ if TYPE_CHECKING:  #527 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #527 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(result: Result, cleanup: ResultStatus) -> None:  #527 (line in Coconut source)
-        if _coconut.isinstance(cleanup, _coconut.unhandled_data_type(Success, 0)[0] or Success) or _coconut.isinstance(cleanup, _coconut.unhandled_data_type(Pending, 2)[0] or Pending) and _coconut.isinstance(cleanup, _coconut.unhandled_data_type(Failure, 2)[0] or Failure):  #527 (line in Coconut source)
-            pass  #527 (line in Coconut source)
-        elif _coconut.isinstance(cleanup, _coconut.unhandled_data_type(Pending, 2)[0] or Pending):  #527 (line in Coconut source)
-            _coconut.match_unhandled(cleanup)  #527 (line in Coconut source)
-            if _coconut.isinstance(result, _coconut.unhandled_data_type(Result, 2)[0] or Result):  #527 (line in Coconut source)
-                pass  #527 (line in Coconut source)
-            else:  #527 (line in Coconut source)
-                _coconut.match_must_be_total(result)  #527 (line in Coconut source)
-        elif _coconut.isinstance(cleanup, _coconut.unhandled_data_type(Failure, 2)[0] or Failure):  #527 (line in Coconut source)
-            _coconut.match_unhandled(cleanup)  #527 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = _coconut.fields_of(Failure)(cleanup)[1]  #527 (line in Coconut source)
-            if _coconut.isinstance(result, _coconut.unhandled_data_type(Result, 2)[0] or Result):  #527 (line in Coconut source)
-                pass  #527 (line in Coconut source)
-            else:  #527 (line in Coconut source)
-                _coconut.match_must_be_total(result)  #527 (line in Coconut source)
-        else:  #527 (line in Coconut source)
-            _coconut.match_unhandled(cleanup)  #527 (line in Coconut source)
-            if _coconut.isinstance(result, _coconut.unhandled_data_type(Result, 2)[0] or Result):  #527 (line in Coconut source)
-                pass  #527 (line in Coconut source)
-            else:  #527 (line in Coconut source)
-                _coconut.match_must_be_total(result)  #527 (line in Coconut source)
-
 else:  #527 (line in Coconut source)
     @_coconut_tco  #527 (line in Coconut source)
     @_coconut_match_params('2 result, cleanup', {"result": 'Result', "cleanup": 'ResultStatus', "return": 'Result'})  #528 (line in Coconut source)

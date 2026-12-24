@@ -18,9 +18,10 @@ from prelude.base.classes import (
 )  # NOQA (re-exported)
 from prelude.base.classes import \fmap, ap, liftA2, bind, alt, empty
 from prelude.base.arithmetic import LiftedNum
+from prelude.base.deriving import deriving, Read
+from prelude.base.foldable import traverse
 from prelude.base.types import Maybe, Just, nothing
 from prelude.base.enum import minBound, maxBound
-from prelude.util import deriving
 from prelude.base.newtype import Wrapper
 from prelude.base.newtype import Newtype  # NOQA (re-exported)
 
@@ -28,6 +29,7 @@ from prelude.base.newtype import Newtype  # NOQA (re-exported)
 # Numeric monoids:
 
 
+@deriving(Read)
 data Sum[A](getSum: A) from Newtype:
     """
     newtype Sum a = Sum {getSum :: a}
@@ -39,6 +41,7 @@ data Sum[A](getSum: A) from Newtype:
     def __mempty__() -> Sum[T.Any] = Sum(0)
 
 
+@deriving(Read)
 data Product[A](getProduct: A) from Newtype:
     """
     newtype Product a = Product {getProduct :: a}
@@ -50,6 +53,7 @@ data Product[A](getProduct: A) from Newtype:
     def __mempty__() -> Product[T.Any] = Product(1)
 
 
+@deriving(Read)
 data Min[A](getMin: A) from Newtype:
     """
     newtype Min a = Min {getMin :: a}
@@ -62,6 +66,7 @@ data Min[A](getMin: A) from Newtype:
     def __mempty__(self) -> Min[A] = Min(maxBound(self.getMin))
 
 
+@deriving(Read)
 data Max[A](getMax: A) from Newtype:
     """
     newtype Max a = Max {getMax :: a}
@@ -77,6 +82,7 @@ data Max[A](getMax: A) from Newtype:
 # Boolean monoids:
 
 
+@deriving(Read)
 data Any(getAny: bool) from Newtype:
     """
     newtype Any = Any {getAny :: Bool}
@@ -88,6 +94,7 @@ data Any(getAny: bool) from Newtype:
     def __mempty__() -> Any = Any(False)
 
 
+@deriving(Read)
 data All(getAll: bool) from Newtype:
     """
     newtype All = All {getAll :: Bool}
@@ -102,6 +109,7 @@ data All(getAll: bool) from Newtype:
 # Maybe monoids:
 
 
+@deriving(Read)
 data First[A](getFirst: Maybe[A]) from Newtype:
     """
     newtype First a = First {getFirst :: Maybe a}
@@ -125,7 +133,10 @@ data First[A](getFirst: Maybe[A]) from Newtype:
 
     def __toList__(self) -> T.Any$[] = list(self.getFirst)
 
+    def __traverse__(self, func: T.Any) -> T.Any = \fmap(First, traverse(func, self.getFirst))
 
+
+@deriving(Read)
 data Last[A](getLast: Maybe[A]) from Newtype:
     """
     newtype Last a = Last {getLast :: Maybe a}
@@ -149,6 +160,8 @@ data Last[A](getLast: Maybe[A]) from Newtype:
 
     def __toList__(self) -> T.Any$[] = list(self.getLast)
 
+    def __traverse__(self, func: T.Any) -> T.Any = \fmap(Last, traverse(func, self.getLast))
+
 
 # Function and wrapper monoids:
 
@@ -166,6 +179,7 @@ data Endo[A](appEndo: A -> A) from Newtype:
     def __call__(self, x: A) -> A = self.appEndo(x)
 
 
+@deriving(Read)
 data Dual[A](getDual: A) from Newtype:
     """
     newtype Dual a = Dual {getDual :: a}
@@ -234,9 +248,6 @@ data Alt(getAlt: T.Any) from _InFunctor:
 
     @staticmethod
     def __mempty__() -> Alt = Alt(empty)
-
-
-deriving("Read")(Sum, Product, Min, Max, Any, All, First, Last, Dual)
 
 
 # Accessor functions (for use in pipelines, e.g. xs |> foldMap$(Sum) |> getSum):

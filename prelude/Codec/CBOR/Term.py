@@ -1,0 +1,670 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0xebac6d73
+
+# Compiled with Coconut version 3.4.0-post_dev37
+# This file was compiled from ../../../prelude-source/Codec/CBOR/Term.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Codec.CBOR.Term (the cborg package): CBOR (RFC 8949), a binary format like JSON.
+
+    encodeTerm({"a": [1, 2.5, None]})       # b"\\xa1aa\\x83\\x01\\xf9A\\x00\\xf6"
+    decodeTerm(b"\\x82\\x01aa")               # Right([1, "a"])
+
+Terms are Python's own values: ints, floats, bools, None, strs, bytes, lists,
+and dicts (and tuples, which are encoded as lists). TTagged is a term with a
+tag, and TSimple one of the values that don't have a meaning, or undefined (23).
+Numbers and lengths are written in as few bytes as they can be, as are floats
+that lose nothing by it.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+TYPE_CHECKING = False
+if not TYPE_CHECKING:
+    import os as _coconut_os
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
+    _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+    _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
+    _coconut_pop_path = False
+    _coconut_other_header = None
+    if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+        # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+        #  use the header that was already loaded for this package if there is one, since running it again would give
+        #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+        _coconut_other_header = _coconut_cached__coconut__
+        if _coconut_other_header is not None:
+            _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+        if _coconut_loaded_header is not None:
+            _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+        else:
+            _coconut_sys.modules.pop('__coconut__', None)
+            _coconut_sys.path.insert(0, _coconut_file_dir)
+            _coconut_pop_path = True
+            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+                _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+                import __coconut__ as _coconut__coconut__
+                _coconut__coconut__.__name__ = _coconut_full_module_name
+                for _coconut_v in vars(_coconut__coconut__).values():
+                    if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                        try:
+                            _coconut_v.__module__ = _coconut_full_module_name
+                        except AttributeError:
+                            _coconut_v_type = type(_coconut_v)
+                            if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                                _coconut_v_type.__module__ = _coconut_full_module_name
+                _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if not TYPE_CHECKING:
+    if _coconut_pop_path:
+        _coconut_sys.path.pop(0)
+        _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+        if _coconut_loaded_header is not None:
+            _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+            _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+            _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_other_header
+if not TYPE_CHECKING:
+    try:
+        __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+    except NameError:
+        pass
+    else:
+        if __file__ and '__coconut_cache__' in __file__:
+            _coconut_file_comps = []
+            while __file__:
+                __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+                if not _coconut_file_comp:
+                    _coconut_file_comps.append(__file__)
+                    break
+                if _coconut_file_comp != '__coconut_cache__':
+                    _coconut_file_comps.append(_coconut_file_comp)
+            __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+import struct as _struct  #14 (line in Coconut source)
+if TYPE_CHECKING:  #15 (line in Coconut source)
+    import typing as T  #15 (line in Coconut source)
+else:  #15 (line in Coconut source)
+    try:  #15 (line in Coconut source)
+        T = _coconut.typing  #15 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #15 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #15 (line in Coconut source)
+
+from prelude.base.types import Either  #17 (line in Coconut source)
+from prelude.base.types import Left  #17 (line in Coconut source)
+from prelude.base.types import Right  #17 (line in Coconut source)
+
+if TYPE_CHECKING:  #19 (line in Coconut source)
+    Term = _coconut.TypeAliasType("Term", 'T.Any')  # type: _coconut.typing.TypeAlias  #19 (line in Coconut source)
+else:  #19 (line in Coconut source)
+    Term = _coconut_type_alias('Term', 'T.Any', _coconut.globals())  #19 (line in Coconut source)
+
+
+
+class TTagged(_coconut.typing.NamedTuple("TTagged", [("tag", 'int'), ("term", 'Term')])):  #22 (line in Coconut source)
+    __slots__ = ()  #22 (line in Coconut source)
+    _coconut_is_data = True  #22 (line in Coconut source)
+    __match_args__ = ('tag', 'term')  #22 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #22 (line in Coconut source)
+    def __eq__(self, other):  #22 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #22 (line in Coconut source)
+    def __hash__(self):  #22 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #22 (line in Coconut source)
+    if not TYPE_CHECKING:  #22 (line in Coconut source)
+        tag: int  #22 (line in Coconut source)
+        term: Term  #22 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #22 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #22 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #22 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #22 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #22 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (tag, term,) = _coconut.data_field_getters(2)  #22 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tag', 'term'))  #22 (line in Coconut source)
+class TSimple(_coconut.typing.NamedTuple("TSimple", [("value", 'int')])):  #23 (line in Coconut source)
+    __slots__ = ()  #23 (line in Coconut source)
+    _coconut_is_data = True  #23 (line in Coconut source)
+    __match_args__ = ('value',)  #23 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #23 (line in Coconut source)
+    def __eq__(self, other):  #23 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #23 (line in Coconut source)
+    def __hash__(self):  #23 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #23 (line in Coconut source)
+    if not TYPE_CHECKING:  #23 (line in Coconut source)
+        value: int  #23 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #23 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #23 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #23 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #23 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #23 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (value,) = _coconut.data_field_getters(1)  #23 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value',))  #23 (line in Coconut source)
+
+
+# Encoding:
+
+
+def encodeTerm(term: Term) -> bytes:  #29 (line in Coconut source)
+    """
+    encodeTerm :: Term -> Encoding
+    """  #32 (line in Coconut source)
+    return b"".join(_encoded(term))  #33 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeTerm)  #29 (line in Coconut source)
+
+
+@_coconut_tco  #36 (line in Coconut source)
+def _encoded(term: Term) -> _coconut.typing.Iterable[bytes]:  #36 (line in Coconut source)
+    while True:  #36 (line in Coconut source)
+        _coconut_case_match_to_0 = term  #37 (line in Coconut source)
+        _coconut_case_match_check_0 = False  # type: _coconut.bool  #38 (line in Coconut source)
+        if TYPE_CHECKING:  #38 (line in Coconut source)
+            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #38 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_sentinel  #38 (line in Coconut source)
+            x = _coconut_sentinel  #38 (line in Coconut source)
+        if (isinstance)(_coconut_case_match_to_0, str):  #38 (line in Coconut source)
+            _coconut_match_set_name_x = _coconut_case_match_to_0  #38 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #38 (line in Coconut source)
+        if _coconut_case_match_check_0:  #38 (line in Coconut source)
+            x = _coconut_match_set_name_x  #38 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #38 (line in Coconut source)
+            text = x.encode("utf-8")  #39 (line in Coconut source)
+            return (_head(3, len(text)), text)  #40 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #41 (line in Coconut source)
+            if TYPE_CHECKING:  #41 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #41 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #41 (line in Coconut source)
+                x = _coconut_sentinel  #41 (line in Coconut source)
+            if (isinstance)(_coconut_case_match_to_0, bool):  #41 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_case_match_to_0  #41 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #41 (line in Coconut source)
+            if _coconut_case_match_check_0:  #41 (line in Coconut source)
+                x = _coconut_match_set_name_x  #41 (line in Coconut source)
+            if _coconut_case_match_check_0 is True:  #41 (line in Coconut source)
+                return (b"\xf5" if x else b"\xf4",)  #42 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #43 (line in Coconut source)
+            if TYPE_CHECKING:  #43 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #43 (line in Coconut source)
+            if _coconut_case_match_to_0 is None:  #43 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #43 (line in Coconut source)
+            if _coconut_case_match_check_0 is True:  #43 (line in Coconut source)
+                return (b"\xf6",)  #44 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #45 (line in Coconut source)
+            if TYPE_CHECKING:  #45 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #45 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #45 (line in Coconut source)
+                x = _coconut_sentinel  #45 (line in Coconut source)
+            if (isinstance)(_coconut_case_match_to_0, int):  #45 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_case_match_to_0  #45 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #45 (line in Coconut source)
+            if _coconut_case_match_check_0:  #45 (line in Coconut source)
+                x = _coconut_match_set_name_x  #45 (line in Coconut source)
+            if _coconut_case_match_check_0 is True:  #45 (line in Coconut source)
+                if 0 <= x < 1 << 64:  #47 (line in Coconut source)
+                    return (_head(0, x),)  #47 (line in Coconut source)
+                if -1 << 64 <= x < 0:  #48 (line in Coconut source)
+                    return (_head(1, -1 - x),)  #48 (line in Coconut source)
+                try:  #49 (line in Coconut source)
+                    _coconut_tre_check_0 = _encoded is _coconut_recursive_func_0  #49 (line in Coconut source)
+                except _coconut.NameError:  #49 (line in Coconut source)
+                    _coconut_tre_check_0 = False  #49 (line in Coconut source)
+                if _coconut_tre_check_0:  #49 (line in Coconut source)
+                    (term,) = (TTagged(2 if x > 0 else 3, _big_endian(x if x > 0 else -1 - x)),)  #49 (line in Coconut source)
+                    continue  #49 (line in Coconut source)
+                else:  #49 (line in Coconut source)
+                    return _coconut_tail_call_of(_encoded)(TTagged(2 if x > 0 else 3, _big_endian(x if x > 0 else -1 - x)))  #49 (line in Coconut source)
+
+        if _coconut_case_match_check_0 is False:  #51 (line in Coconut source)
+            if TYPE_CHECKING:  #51 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #51 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #51 (line in Coconut source)
+                x = _coconut_sentinel  #51 (line in Coconut source)
+            if (isinstance)(_coconut_case_match_to_0, float):  #51 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_case_match_to_0  #51 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #51 (line in Coconut source)
+            if _coconut_case_match_check_0:  #51 (line in Coconut source)
+                x = _coconut_match_set_name_x  #51 (line in Coconut source)
+            if _coconut_case_match_check_0 is True:  #51 (line in Coconut source)
+                return (_float(x),)  #52 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #53 (line in Coconut source)
+            if TYPE_CHECKING:  #53 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #53 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #53 (line in Coconut source)
+                x = _coconut_sentinel  #53 (line in Coconut source)
+            if (isinstance)(_coconut_case_match_to_0, bytes):  #53 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_case_match_to_0  #53 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #53 (line in Coconut source)
+            if _coconut_case_match_check_0:  #53 (line in Coconut source)
+                x = _coconut_match_set_name_x  #53 (line in Coconut source)
+            if _coconut_case_match_check_0 is True:  #53 (line in Coconut source)
+                return (_head(2, len(x)), x)  #54 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #55 (line in Coconut source)
+            if TYPE_CHECKING:  #55 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #55 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #55 (line in Coconut source)
+                x = _coconut_sentinel  #55 (line in Coconut source)
+            if (isinstance)(_coconut_case_match_to_0, dict):  #55 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_case_match_to_0  #55 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #55 (line in Coconut source)
+            if _coconut_case_match_check_0:  #55 (line in Coconut source)
+                x = _coconut_match_set_name_x  #55 (line in Coconut source)
+            if _coconut_case_match_check_0 is True:  #55 (line in Coconut source)
+                return (_head(5, len(x)), *(part for key, y in x.items() for z in (key, y) for part in _encoded(z)))  #56 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #57 (line in Coconut source)
+            if TYPE_CHECKING:  #57 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #57 (line in Coconut source)
+                _coconut_match_set_name_tag = _coconut_sentinel  #57 (line in Coconut source)
+                _coconut_match_set_name_inner = _coconut_sentinel  #57 (line in Coconut source)
+                tag = _coconut_sentinel  #57 (line in Coconut source)
+                inner = _coconut_sentinel  #57 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, TTagged):  #57 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is TTagged and _coconut.len(_coconut_case_match_to_0) == 2 else _coconut_match_data_fields(_coconut_case_match_to_0, TTagged, 'TTagged', 2)  #57 (line in Coconut source)
+                if _coconut_match_temp_0 is not None:  #57 (line in Coconut source)
+                    _coconut_match_set_name_tag = _coconut_match_temp_0[0]  #57 (line in Coconut source)
+                    _coconut_match_set_name_inner = _coconut_match_temp_0[1]  #57 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #57 (line in Coconut source)
+            if _coconut_case_match_check_0:  #57 (line in Coconut source)
+                tag = _coconut_match_set_name_tag  #57 (line in Coconut source)
+                inner = _coconut_match_set_name_inner  #57 (line in Coconut source)
+            if _coconut_case_match_check_0 is True:  #57 (line in Coconut source)
+                return (_head(6, tag), *_encoded(inner))  #58 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #59 (line in Coconut source)
+            if TYPE_CHECKING:  #59 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #59 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_sentinel  #59 (line in Coconut source)
+                n = _coconut_sentinel  #59 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, TSimple):  #59 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is TSimple and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, TSimple, 'TSimple', 1)  #59 (line in Coconut source)
+                if _coconut_match_temp_1 is not None:  #59 (line in Coconut source)
+                    _coconut_match_set_name_n = _coconut_match_temp_1[0]  #59 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #59 (line in Coconut source)
+            if _coconut_case_match_check_0:  #59 (line in Coconut source)
+                n = _coconut_match_set_name_n  #59 (line in Coconut source)
+            if _coconut_case_match_check_0 is True:  #59 (line in Coconut source)
+                return (_head(7, n) if n < 24 else bytes((0xF8, n)),)  #60 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #61 (line in Coconut source)
+            if TYPE_CHECKING:  #61 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #61 (line in Coconut source)
+                try: assert not _coconut.isinstance(_coconut_case_match_to_0, (TTagged, TSimple)) and _coconut_case_match_to_0 is not None  #61 (line in Coconut source)
+                finally: pass  #61 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_sentinel  #61 (line in Coconut source)
+                x = _coconut_sentinel  #61 (line in Coconut source)
+            if (isinstance)(_coconut_case_match_to_0, (list, tuple)):  #61 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_case_match_to_0  #61 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #61 (line in Coconut source)
+            if _coconut_case_match_check_0:  #61 (line in Coconut source)
+                x = _coconut_match_set_name_x  #61 (line in Coconut source)
+            if _coconut_case_match_check_0 is True:  #61 (line in Coconut source)
+                return (_head(4, len(x)), *(part for y in x for part in _encoded(y)))  #62 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #63 (line in Coconut source)
+            if TYPE_CHECKING:  #63 (line in Coconut source)
+                try: assert not _coconut.isinstance(term, (TTagged, TSimple)) and term is not None  #63 (line in Coconut source)
+                finally: pass  #63 (line in Coconut source)
+            raise TypeError(f"encodeTerm: {type(term).__name__} isn't in CBOR")  #64 (line in Coconut source)
+        return None  #36 (line in Coconut source)
+
+_coconut_recursive_func_0 = _encoded  #36 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_encoded)  #36 (line in Coconut source)
+
+
+@_coconut_tco  #67 (line in Coconut source)
+def _big_endian(n: int) -> bytes:  #67 (line in Coconut source)
+    return _coconut_tail_call_of(n.to_bytes)((n.bit_length() + 7) // 8, "big")  #67 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_big_endian)  #67 (line in Coconut source)
+
+
+def _head(major: int, n: int) -> bytes:  #70 (line in Coconut source)
+    """The kind of what follows, with a number (such as its length)."""  #71 (line in Coconut source)
+    kind = major << 5  #72 (line in Coconut source)
+    if n < 24:  #73 (line in Coconut source)
+        return bytes((kind | n,))  #74 (line in Coconut source)
+    size, format_ = (  #75 (line in Coconut source)
+        (24, "B") if n < 1 << 8 else (25, ">H") if n < 1 << 16 else (26, ">I") if n < 1 << 32 else (27, ">Q"))  #76 (line in Coconut source)
+    return bytes((kind | size,)) + _struct.pack(format_, n)  #78 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_head)  #70 (line in Coconut source)
+
+
+_FLOATS: _coconut.typing.Sequence[((_coconut.typing.Tuple[bytes, str]))] = [(b"\xf9", ">e"), (b"\xfa", ">f"), (b"\xfb", ">d")]  #81 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #81 (line in Coconut source)
+
+
+def _float(x: float) -> bytes:  #84 (line in Coconut source)
+    if x != x:  #85 (line in Coconut source)
+        return b"\xf9\x7e\x00"  #86 (line in Coconut source)
+    return next((head + packed for head, format_ in _FLOATS for packed in _packed(format_, x)))  #87 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_float)  #84 (line in Coconut source)
+
+
+def _packed(format_: str, x: float) -> _coconut.typing.Sequence[bytes]:  #90 (line in Coconut source)
+    """A float in this format, if that's the same number."""  #91 (line in Coconut source)
+    try:  #92 (line in Coconut source)
+        packed = _struct.pack(format_, x)  #93 (line in Coconut source)
+    except OverflowError:  #94 (line in Coconut source)
+        return []  #95 (line in Coconut source)
+    return [packed,] if _struct.unpack(format_, packed)[0] == x else []  #96 (line in Coconut source)
+
+
+# Decoding:
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_packed)  #90 (line in Coconut source)
+
+
+@_coconut_tco  #102 (line in Coconut source)
+def decodeTerm(encoded: bytes) -> Either[str, Term]:  #102 (line in Coconut source)
+    """
+    decodeTerm :: Decoder s Term
+    -- the only term in some bytes
+    """  #106 (line in Coconut source)
+    try:  #107 (line in Coconut source)
+        term, end = _decoded(encoded, 0)  #108 (line in Coconut source)
+    except (ValueError, IndexError, _struct.error, TypeError, RecursionError) as err:  #109 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(str(err) if (isinstance)(err, ValueError) else "the end of the input is missing")  #110 (line in Coconut source)
+    if end == len(encoded):  #111 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(term)  #111 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f"there are {len(encoded) - end} bytes left after the term")  #111 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeTerm)  #102 (line in Coconut source)
+
+
+class _Break(_coconut.collections.namedtuple("_Break", ())):  #114 (line in Coconut source)
+    __slots__ = ()  #114 (line in Coconut source)
+    _coconut_is_data = True  #114 (line in Coconut source)
+    __match_args__ = ()  #114 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #114 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #114 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #114 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #114 (line in Coconut source)
+    def __eq__(self, other):  #114 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #114 (line in Coconut source)
+    def __hash__(self):  #114 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #114 (line in Coconut source)
+    if not TYPE_CHECKING:  #114 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #114 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #114 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #114 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #114 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #114 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #114 (line in Coconut source)
+
+
+_break = _Break()  #116 (line in Coconut source)
+_SIZES: T.Dict[int, (_coconut.typing.Tuple[int, str])] = {24: (1, "B"), 25: (2, ">H"), 26: (4, ">I"), 27: (8, ">Q")}  #117 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #117 (line in Coconut source)
+_FLOAT_SIZES: T.Dict[int, (_coconut.typing.Tuple[int, str])] = {25: (2, ">e"), 26: (4, ">f"), 27: (8, ">d")}  #118 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #118 (line in Coconut source)
+
+
+@_coconut_tco  #121 (line in Coconut source)
+def _decoded(data_: bytes, start: int) -> (_coconut.typing.Tuple[Term, int]):  #121 (line in Coconut source)
+    """The term at an index, and the index after it."""  #122 (line in Coconut source)
+    major, info = data_[start] >> 5, data_[start] & 31  #123 (line in Coconut source)
+    after = start + 1  #124 (line in Coconut source)
+    if major == 7:  #125 (line in Coconut source)
+        return _coconut_tail_call_of(_simple)(data_, info, after)  #126 (line in Coconut source)
+    if info == 31:  #127 (line in Coconut source)
+        return _coconut_tail_call_of(_indefinite)(data_, major, after)  #128 (line in Coconut source)
+    n, end = _number(data_, info, after)  #129 (line in Coconut source)
+    if major == 0:  #131 (line in Coconut source)
+        return (n, end)  #131 (line in Coconut source)
+    if major == 1:  #132 (line in Coconut source)
+        return (-1 - n, end)  #132 (line in Coconut source)
+    if major == 2:  #133 (line in Coconut source)
+        return (_slice(data_, end, n), end + n)  #133 (line in Coconut source)
+    if major == 3:  #134 (line in Coconut source)
+        return (_slice(data_, end, n).decode("utf-8"), end + n)  #134 (line in Coconut source)
+    if major == 4:  #135 (line in Coconut source)
+        return _coconut_tail_call_of(_items)(data_, end, n)  #135 (line in Coconut source)
+    if major == 5:  #136 (line in Coconut source)
+        return _coconut_tail_call_of(_mapping)(*_items(data_, end, 2 * n))  #136 (line in Coconut source)
+    return _coconut_tail_call_of(_tagged)(n, *_decoded(data_, end))  #137 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decoded)  #121 (line in Coconut source)
+
+
+def _number(data_: bytes, info: int, start: int) -> (_coconut.typing.Tuple[int, int]):  #141 (line in Coconut source)
+    if info < 24:  #142 (line in Coconut source)
+        return (info, start)  #143 (line in Coconut source)
+    if info not in _SIZES:  #144 (line in Coconut source)
+        raise ValueError(f"unknown length {info} at byte {start - 1}")  #145 (line in Coconut source)
+    size, format_ = _SIZES[info]  #146 (line in Coconut source)
+    return (_struct.unpack_from(format_, data_, start)[0], start + size)  #147 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #141 (line in Coconut source)
+
+
+def _slice(data_: bytes, start: int, n: int) -> bytes:  #150 (line in Coconut source)
+    if start + n > len(data_):  #151 (line in Coconut source)
+        raise ValueError("the end of the input is missing")  #152 (line in Coconut source)
+    return data_[start:start + n]  #153 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_slice)  #150 (line in Coconut source)
+
+
+def _simple(data_: bytes, info: int, start: int) -> (_coconut.typing.Tuple[Term, int]):  #156 (line in Coconut source)
+    if info in _FLOAT_SIZES:  #157 (line in Coconut source)
+        size, format_ = _FLOAT_SIZES[info]  #158 (line in Coconut source)
+        return (_struct.unpack_from(format_, data_, start)[0], start + size)  #159 (line in Coconut source)
+    known: T.Dict[int, Term] = {20: False, 21: True, 22: None, 31: _break}  #160 (line in Coconut source)
+    return (  #161 (line in Coconut source)
+        (known[info], start)  #162 (line in Coconut source)
+        if info in known  #163 (line in Coconut source)
+        else (TSimple(data_[start]), start + 1)  #164 (line in Coconut source)
+        if info == 24  #165 (line in Coconut source)
+        else (TSimple(info), start))  #166 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_simple)  #156 (line in Coconut source)
+
+
+def _items(data_: bytes, start: int, n: int) -> (_coconut.typing.Tuple[T.List[Term], int]):  #170 (line in Coconut source)
+    if n > len(data_) - start:  #171 (line in Coconut source)
+        raise ValueError("the end of the input is missing")  #172 (line in Coconut source)
+    if TYPE_CHECKING:  #173 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0, _coconut_lambda_arg_1: ([(_decoded(data_, end)) for [_coconut_wildcard, end] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #173 (line in Coconut source)
+    else:  #173 (line in Coconut source)
+        @_coconut_tco  #173 (line in Coconut source)
+        @_coconut_match_params('2 _coconut_match_arg_0, _coconut_match_arg_1')  #173 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #173 (line in Coconut source)
+            _coconut_match_check_0 = False  #173 (line in Coconut source)
+            if TYPE_CHECKING:  #173 (line in Coconut source)
+                _coconut_match_set_name_end = _coconut_sentinel  #173 (line in Coconut source)
+                end = _coconut_sentinel  #173 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #173 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #173 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #173 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #173 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #173 (line in Coconut source)
+                    _coconut_match_set_name_end = _coconut_match_temp_2[1]  #173 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #173 (line in Coconut source)
+                        _coconut_match_check_0 = True  #173 (line in Coconut source)
+            if _coconut_match_check_0:  #173 (line in Coconut source)
+                end = _coconut_match_set_name_end  #173 (line in Coconut source)
+            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_2, _coconut.str_like_types)):  #173 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'found = scan((def ((_, end), _) => _decoded(data_, end)), range(n), (None, start)) |> list\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #173 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #173 (line in Coconut source)
+                raise _coconut_FunctionMatchError('found = scan((def ((_, end), _) => _decoded(data_, end)), range(n), (None, start)) |> list', _coconut_match_args, _coconut_match_kwargs)  #173 (line in Coconut source)
+            return _coconut_tail_call_of(_decoded)(data_, end)  #173 (line in Coconut source)
+
+    found = (list)(scan((((lambda _coconut_lambda_arg_0, _coconut_lambda_arg_1: ([(_decoded(data_, end)) for [_coconut_wildcard, end] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), range(n), (None, start)))  #173 (line in Coconut source)
+    items = [term for term, _ in found[1:]]  #174 (line in Coconut source)
+    if _break in items:  #175 (line in Coconut source)
+        raise ValueError("a break that doesn't end anything")  #176 (line in Coconut source)
+    return (items, found[-1][1])  #177 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_items)  #170 (line in Coconut source)
+
+
+@_coconut_tco  #180 (line in Coconut source)
+def _indefinite(data_: bytes, major: int, start: int) -> (_coconut.typing.Tuple[Term, int]):  #180 (line in Coconut source)
+    """What goes on until a break."""  #181 (line in Coconut source)
+    if major not in (2, 3, 4, 5):  #182 (line in Coconut source)
+        raise ValueError(f"unknown length 31 at byte {start - 1}")  #183 (line in Coconut source)
+    items, end = _until_break(data_, start, ())  #184 (line in Coconut source)
+    if major == 4:  #186 (line in Coconut source)
+        return (items, end)  #186 (line in Coconut source)
+    if major == 5:  #187 (line in Coconut source)
+        return _coconut_tail_call_of(_mapping)(items, end)  #187 (line in Coconut source)
+    return ((b"" if major == 2 else "").join(items), end)  #188 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_indefinite)  #180 (line in Coconut source)
+
+
+@_coconut_tco  #192 (line in Coconut source)
+def _until_break(data_: bytes, start: int, done: T.Any) -> (_coconut.typing.Tuple[T.List[Term], int]):  #192 (line in Coconut source)
+    while True:  #192 (line in Coconut source)
+        term, end = _decoded(data_, start)  #193 (line in Coconut source)
+        if term is _break:  #196 (line in Coconut source)
+            return ([*unfold(ident, done or None),][::-1], end)  #195 (line in Coconut source)
+        try:  #197 (line in Coconut source)
+            _coconut_tre_check_0 = _until_break is _coconut_recursive_func_1  #197 (line in Coconut source)
+        except _coconut.NameError:  #197 (line in Coconut source)
+            _coconut_tre_check_0 = False  #197 (line in Coconut source)
+        if _coconut_tre_check_0:  #197 (line in Coconut source)
+            (data_, start, done,) = (data_, end, (term, done or None),)  #197 (line in Coconut source)
+            continue  #197 (line in Coconut source)
+        else:  #197 (line in Coconut source)
+            return _coconut_tail_call_of(_until_break)(data_, end, (term, done or None))  #197 (line in Coconut source)
+        return None  #192 (line in Coconut source)
+
+
+_coconut_recursive_func_1 = _until_break  #192 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_until_break)  #192 (line in Coconut source)
+
+
+def _mapping(items: T.List[Term], end: int) -> (_coconut.typing.Tuple[T.Dict[Term, Term], int]):  #201 (line in Coconut source)
+    if len(items) % 2:  #202 (line in Coconut source)
+        raise ValueError("a map with a key without a value")  #203 (line in Coconut source)
+    return (dict(zip(_coconut_iter_getitem(items, _coconut.slice(None, None, 2)), _coconut_iter_getitem(items, _coconut.slice(1, None, 2)))), end)  #204 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mapping)  #201 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #207 (line in Coconut source)
+    def _tagged(tag: int, term: Term, end: int) -> (_coconut.typing.Tuple[Term, int]):  #207 (line in Coconut source)
+
+        if tag == 2 and _coconut.isinstance(term, bytes):  #209 (line in Coconut source)
+            _coconut_case_digits_0 = term  #209 (line in Coconut source)
+            return (int.from_bytes(_coconut_case_digits_0, "big"), end)  #209 (line in Coconut source)
+        if tag == 3 and _coconut.isinstance(term, bytes):  #210 (line in Coconut source)
+            _coconut_case_digits_1 = term  #210 (line in Coconut source)
+            return (-1 - int.from_bytes(_coconut_case_digits_1, "big"), end)  #210 (line in Coconut source)
+        _coconut_case_term_0 = _coconut_sentinel  #211 (line in Coconut source)
+        return (TTagged(tag, _coconut_case_term_0), end)  #211 (line in Coconut source)
+
+
+else:  #207 (line in Coconut source)
+    @_coconut_match_params('0 tag, term, end', {"tag": 'int', "term": 'Term', "end": 'int', "return": '(_coconut.typing.Tuple[Term, int])'})  #207 (line in Coconut source)
+    def _tagged(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #207 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #207 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #207 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #207 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #207 (line in Coconut source)
+        if not _coconut_match_check_1:  #209 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #209 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("digits" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("end" in _coconut_match_kwargs)):  #209 (line in Coconut source)
+                if _coconut_match_args[0] == 2:  #209 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("digits")  #209 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("end")  #209 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_3, bytes):  #209 (line in Coconut source)
+                        _coconut_match_temp_5 = (_coconut_match_temp_3,) if bytes is _coconut.bytes else _coconut_match_fields(_coconut_match_temp_3, bytes, 'bytes', 1)  #209 (line in Coconut source)
+                        _coconut_match_set_name_end = _coconut_match_temp_4  #209 (line in Coconut source)
+                        if _coconut_match_temp_5 is not None:  #209 (line in Coconut source)
+                            _coconut_match_set_name_digits = _coconut_match_temp_5[0]  #209 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #209 (line in Coconut source)
+                                _coconut_match_check_1 = True  #209 (line in Coconut source)
+            if _coconut_match_check_1:  #209 (line in Coconut source)
+                digits = _coconut_match_set_name_digits  #209 (line in Coconut source)
+                end = _coconut_match_set_name_end  #209 (line in Coconut source)
+
+                return (int.from_bytes(digits, "big"), end)  #209 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #210 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #210 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("digits" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("end" in _coconut_match_kwargs)):  #210 (line in Coconut source)
+                if _coconut_match_args[0] == 3:  #210 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("digits")  #210 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("end")  #210 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_6, bytes):  #210 (line in Coconut source)
+                        _coconut_match_temp_8 = (_coconut_match_temp_6,) if bytes is _coconut.bytes else _coconut_match_fields(_coconut_match_temp_6, bytes, 'bytes', 1)  #210 (line in Coconut source)
+                        _coconut_match_set_name_end = _coconut_match_temp_7  #210 (line in Coconut source)
+                        if _coconut_match_temp_8 is not None:  #210 (line in Coconut source)
+                            _coconut_match_set_name_digits = _coconut_match_temp_8[0]  #210 (line in Coconut source)
+                            if not _coconut_match_kwargs:  #210 (line in Coconut source)
+                                _coconut_match_check_1 = True  #210 (line in Coconut source)
+            if _coconut_match_check_1:  #210 (line in Coconut source)
+                digits = _coconut_match_set_name_digits  #210 (line in Coconut source)
+                end = _coconut_match_set_name_end  #210 (line in Coconut source)
+
+                return (-1 - int.from_bytes(digits, "big"), end)  #210 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #211 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #211 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("tag" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("term" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("end" in _coconut_match_kwargs)):  #211 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tag")  #211 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("term")  #211 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("end")  #211 (line in Coconut source)
+                _coconut_match_set_name_tag = _coconut_match_temp_9  #211 (line in Coconut source)
+                _coconut_match_set_name_term = _coconut_match_temp_10  #211 (line in Coconut source)
+                _coconut_match_set_name_end = _coconut_match_temp_11  #211 (line in Coconut source)
+                if not _coconut_match_kwargs:  #211 (line in Coconut source)
+                    _coconut_match_check_1 = True  #211 (line in Coconut source)
+            if _coconut_match_check_1:  #211 (line in Coconut source)
+                tag = _coconut_match_set_name_tag  #211 (line in Coconut source)
+                term = _coconut_match_set_name_term  #211 (line in Coconut source)
+                end = _coconut_match_set_name_end  #211 (line in Coconut source)
+
+                return (TTagged(tag, term), end)  #211 (line in Coconut source)
+
+
+
+        if _coconut_match_check_1 is False:  #207 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _tagged:', _coconut_match_args, _coconut_match_kwargs)  #207 (line in Coconut source)
+
+
+
+
+__all__ = [  #214 (line in Coconut source)
+    "Term",  #215 (line in Coconut source)
+    "TTagged",  #216 (line in Coconut source)
+    "TSimple",  #217 (line in Coconut source)
+    "encodeTerm",  #218 (line in Coconut source)
+    "decodeTerm"]  #219 (line in Coconut source)

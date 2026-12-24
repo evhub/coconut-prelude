@@ -14,6 +14,7 @@ import typing as T
 import prelude.Test.QuickCheck as _QC
 from prelude.Test.QuickCheck import Args
 from prelude.base.classes import liftA2, \fmap
+from prelude.base.deriving import deriving, Ord
 from prelude.base.io import IO
 from prelude.base.types import Maybe, Just, nothing
 from prelude.Options.Applicative import Parser, metavar
@@ -25,12 +26,12 @@ from prelude.Test.Tasty.Options import (
 from prelude.Test.Tasty.Providers import (
     IsTest, Progress, Result as TestResult, TestName, TestTree, singleTest, testFailed, testPassed,
 )
-from prelude.util import deriving
 
 
 def _number(tp: T.Any, text: str) -> Maybe[T.Any] = safeRead(int, text.replace("_", "")) |> fmap$(tp)
 
 
+@deriving(Ord)
 data QuickCheckTests(getTests: int) from IsOption:
     """
     newtype QuickCheckTests = QuickCheckTests Int
@@ -94,6 +95,7 @@ data QuickCheckShowReplay(isShowing: bool) from IsOption:
     def __parseValue__(text: str) -> Maybe[QuickCheckShowReplay] = safeReadBool(text) |> fmap$(QuickCheckShowReplay)
 
 
+@deriving(Ord)
 data QuickCheckMaxSize(getMaxSize: int) from IsOption:
     """
     newtype QuickCheckMaxSize = QuickCheckMaxSize Int
@@ -114,6 +116,7 @@ data QuickCheckMaxSize(getMaxSize: int) from IsOption:
     def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("NUMBER"))
 
 
+@deriving(Ord)
 data QuickCheckMaxRatio(getMaxRatio: int) from IsOption:
     """
     newtype QuickCheckMaxRatio = QuickCheckMaxRatio Int
@@ -151,6 +154,7 @@ data QuickCheckVerbose(isVerbose: bool) from IsOption:
     def __optionCLParser__(cls) -> Parser = mkFlagCLParser(idm, QuickCheckVerbose(True))
 
 
+@deriving(Ord)
 data QuickCheckMaxShrinks(getMaxShrinks: int) from IsOption:
     """
     newtype QuickCheckMaxShrinks = QuickCheckMaxShrinks Int
@@ -169,12 +173,6 @@ data QuickCheckMaxShrinks(getMaxShrinks: int) from IsOption:
 
     @classmethod
     def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("NUMBER"))
-
-
-deriving("Ord")(QuickCheckTests)
-deriving("Ord")(QuickCheckMaxSize)
-deriving("Ord")(QuickCheckMaxRatio)
-deriving("Ord")(QuickCheckMaxShrinks)
 
 
 def optionSetToArgs(options: OptionSet) -> Args =

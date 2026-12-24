@@ -15,16 +15,14 @@ from prelude.Linear.Internal import E, Vector, component
 from prelude.Linear.Metric import dot
 from prelude.Linear.V3 import V3, cross
 from prelude.Linear.V4 import V4, _extended, normalizePoint
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Ord, Read
 
 
+@deriving(Ord, Read)
 data Plucker[A](x01: A, x02: A, x03: A, x23: A, x31: A, x12: A) from Vector[A]:
     """
     data Plucker a = Plucker !a !a !a !a !a !a
     """
-
-
-deriving("Ord", "Read")(Plucker)
 
 
 def plucker(p: V4[T.Any], q: V4[T.Any]) -> Plucker[T.Any] =

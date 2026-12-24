@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfdb2f7e8
+# __coconut_hash__ = 0x8ab2af89
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Graphics/Rendering/Chart/Grid.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -147,6 +147,11 @@ class _coconut_union_Grid(_coconut.union_base, _coconut.typing.Generic[_coconut_
     if TYPE_CHECKING:  #46 (line in Coconut source)
         def __fmap__(self: _coconut.typing.Union[Value[_coconut_typevar_A_0], Above[_coconut_typevar_A_0], Beside[_coconut_typevar_A_0], Overlay[_coconut_typevar_A_0], Empty[_coconut_typevar_A_0], Null[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Grid[_coconut_typevar_B_0]:  # pyright: ignore[reportGeneralTypeIssues]  #46 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #46 (line in Coconut source)
+                if _coconut.isinstance(self, Value) or _coconut.isinstance(self, Above) or _coconut.isinstance(self, Beside) or _coconut.isinstance(self, Overlay) or _coconut.isinstance(self, Empty) or _coconut.isinstance(self, Null):  #46 (line in Coconut source)
+                    pass  #46 (line in Coconut source)
+                else:  #46 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #46 (line in Coconut source)
             if _coconut.isinstance(self, Value):  #48 (line in Coconut source)
                 x = self.value  #48 (line in Coconut source)
                 span = self.span  #48 (line in Coconut source)
@@ -173,12 +178,6 @@ class _coconut_union_Grid(_coconut.union_base, _coconut.typing.Generic[_coconut_
                 return Null()  #53 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #46 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[Value[_coconut_typevar_A_0], Above[_coconut_typevar_A_0], Beside[_coconut_typevar_A_0], Overlay[_coconut_typevar_A_0], Empty[_coconut_typevar_A_0], Null[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #46 (line in Coconut source)
-            if _coconut.isinstance(self, Value) or _coconut.isinstance(self, Above) or _coconut.isinstance(self, Beside) or _coconut.isinstance(self, Overlay) or _coconut.isinstance(self, Empty) or _coconut.isinstance(self, Null):  #46 (line in Coconut source)
-                pass  #46 (line in Coconut source)
-            else:  #46 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #46 (line in Coconut source)
-
     else:  #46 (line in Coconut source)
         @_coconut_match_params('1 self, func')  #46 (line in Coconut source)
         def __fmap__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #46 (line in Coconut source)
@@ -564,6 +563,11 @@ else:  #28 (line in Coconut source)
 if TYPE_CHECKING:  #60 (line in Coconut source)
     def _size_of(grid: Grid) -> (_coconut.typing.Tuple[int, int]):  #60 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #60 (line in Coconut source)
+            if _coconut.isinstance(grid, Null) or _coconut.isinstance(grid, Empty) or _coconut.isinstance(grid, Value) or _coconut.isinstance(grid, Above) or _coconut.isinstance(grid, Beside) or _coconut.isinstance(grid, Overlay):  #60 (line in Coconut source)
+                pass  #60 (line in Coconut source)
+            else:  #60 (line in Coconut source)
+                _coconut.match_must_be_total(grid)  #60 (line in Coconut source)
         if _coconut.isinstance(grid, Null):  #62 (line in Coconut source)
             return (0, 0)  #62 (line in Coconut source)
         if _coconut.isinstance(grid, Empty):  #63 (line in Coconut source)
@@ -576,12 +580,6 @@ if TYPE_CHECKING:  #60 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #60 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(grid: Grid) -> None:  #60 (line in Coconut source)
-        if _coconut.isinstance(grid, Null) or _coconut.isinstance(grid, Empty) or _coconut.isinstance(grid, Value) or _coconut.isinstance(grid, Above) or _coconut.isinstance(grid, Beside) or _coconut.isinstance(grid, Overlay):  #60 (line in Coconut source)
-            pass  #60 (line in Coconut source)
-        else:  #60 (line in Coconut source)
-            _coconut.match_must_be_total(grid)  #60 (line in Coconut source)
-
 else:  #60 (line in Coconut source)
     @_coconut_match_params('1 grid', {"grid": 'Grid', "return": '(_coconut.typing.Tuple[int, int])'})  #60 (line in Coconut source)
     def _size_of(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #60 (line in Coconut source)

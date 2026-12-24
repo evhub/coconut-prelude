@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf534ae12
+# __coconut_hash__ = 0x275155e5
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Algorithm/DiffOutput.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -652,6 +652,31 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shown_lines)  #73 (line in Coc
 if TYPE_CHECKING:  #76 (line in Coconut source)
     def _shown_operation(op: DiffOperation[LineRange]) -> T.List[str]:  #76 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #76 (line in Coconut source)
+            if _coconut.isinstance(op, Deletion):  #76 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = op[0]  #76 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, LineRange):  #76 (line in Coconut source)
+                    pass  #76 (line in Coconut source)
+                else:  #76 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #76 (line in Coconut source)
+            elif _coconut.isinstance(op, Addition):  #76 (line in Coconut source)
+                _coconut_exhaustiveness_field_1 = op[0]  #76 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_1, LineRange):  #76 (line in Coconut source)
+                    pass  #76 (line in Coconut source)
+                else:  #76 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #76 (line in Coconut source)
+            elif _coconut.isinstance(op, Change):  #76 (line in Coconut source)
+                _coconut_exhaustiveness_field_2 = op[0]  #76 (line in Coconut source)
+                _coconut_exhaustiveness_field_3 = op[1]  #76 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_2, LineRange):  #76 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_exhaustiveness_field_3, LineRange):  #76 (line in Coconut source)
+                        pass  #76 (line in Coconut source)
+                    else:  #76 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut_exhaustiveness_field_3)  #76 (line in Coconut source)
+                else:  #76 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_2)  #76 (line in Coconut source)
+            else:  #76 (line in Coconut source)
+                _coconut.match_must_be_total(op)  #76 (line in Coconut source)
         if _coconut.isinstance(op, Deletion) and _coconut.isinstance(op.left, LineRange) and _coconut.bool():  #78 (line in Coconut source)
             _coconut_case_numbers_0 = op.left.lrNumbers  #78 (line in Coconut source)
             _coconut_case_contents_0 = op.left.lrContents  #78 (line in Coconut source)
@@ -671,32 +696,6 @@ if TYPE_CHECKING:  #76 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #76 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(op: DiffOperation[LineRange]) -> None:  #76 (line in Coconut source)
-        if _coconut.isinstance(op, Deletion):  #76 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = op[0]  #76 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, LineRange):  #76 (line in Coconut source)
-                pass  #76 (line in Coconut source)
-            else:  #76 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #76 (line in Coconut source)
-        elif _coconut.isinstance(op, Addition):  #76 (line in Coconut source)
-            _coconut_exhaustiveness_field_1 = op[0]  #76 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_1, LineRange):  #76 (line in Coconut source)
-                pass  #76 (line in Coconut source)
-            else:  #76 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #76 (line in Coconut source)
-        elif _coconut.isinstance(op, Change):  #76 (line in Coconut source)
-            _coconut_exhaustiveness_field_2 = op[0]  #76 (line in Coconut source)
-            _coconut_exhaustiveness_field_3 = op[1]  #76 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_2, LineRange):  #76 (line in Coconut source)
-                if _coconut.isinstance(_coconut_exhaustiveness_field_3, LineRange):  #76 (line in Coconut source)
-                    pass  #76 (line in Coconut source)
-                else:  #76 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_3)  #76 (line in Coconut source)
-            else:  #76 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_2)  #76 (line in Coconut source)
-        else:  #76 (line in Coconut source)
-            _coconut.match_must_be_total(op)  #76 (line in Coconut source)
-
 else:  #76 (line in Coconut source)
     @_coconut_match_params('1 op', {"op": 'DiffOperation[LineRange]', "return": 'T.List[str]'})  #76 (line in Coconut source)
     def _shown_operation(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #76 (line in Coconut source)

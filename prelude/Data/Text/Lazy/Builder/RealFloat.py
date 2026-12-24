@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xda060ff4
+# __coconut_hash__ = 0xa333159e
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../../prelude-source/Data/Text/Lazy/Builder/RealFloat.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -88,46 +88,29 @@ if not TYPE_CHECKING:
 from prelude.Numeric import showEFloat  #6 (line in Coconut source)
 from prelude.Numeric import showFFloat  #6 (line in Coconut source)
 from prelude.Numeric import showGFloat  #6 (line in Coconut source)
-from prelude.util import deriving  #7 (line in Coconut source)
+from prelude.base.deriving import deriving  #7 (line in Coconut source)
+from prelude.base.deriving import Enum  #7 (line in Coconut source)
+from prelude.base.deriving import Read  #7 (line in Coconut source)
 from prelude.base.types import Maybe  #8 (line in Coconut source)
 from prelude.base.types import nothing  #8 (line in Coconut source)
 from prelude.Data.Text.Lazy.Builder import Builder  #9 (line in Coconut source)
 
 
-class _coconut_union_FPFormat(_coconut.union_base):  #12 (line in Coconut source)
+@deriving(Enum, Read)  #12 (line in Coconut source)
+@_coconut.class_named(_coconut_py_str('FPFormat'))  #13 (line in Coconut source)
+class _coconut_union_FPFormat(_coconut.union_base):  #13 (line in Coconut source)
     """
     data FPFormat = Exponent | Fixed | Generic
     -- scientific notation, a plain decimal, or (Generic) whichever show
     --  would use: a plain decimal if 0.1 <= |x| < 10^7
-    """  #17 (line in Coconut source)
-    __slots__ = ()  #12 (line in Coconut source)
-    if TYPE_CHECKING:  #12 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Exponent], _coconut.typing.Type[Fixed], _coconut.typing.Type[Generic]], ...]]'  #12 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_FPFormat]]'  #12 (line in Coconut source)
-    else:  #12 (line in Coconut source)
-        _coconut_union_variants = ('Exponent', 'Fixed', 'Generic')  #12 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('FPFormat'))(_coconut_union_FPFormat)  #12 (line in Coconut source)
-class Exponent(_coconut_union_FPFormat, _coconut.collections.namedtuple("Exponent", ()), _coconut.union_variant):  #18 (line in Coconut source)
-    __slots__ = ()  #18 (line in Coconut source)
-    _coconut_is_data = True  #18 (line in Coconut source)
-    __match_args__ = ()  #18 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #18 (line in Coconut source)
-    def __eq__(self, other):  #18 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #18 (line in Coconut source)
-    def __hash__(self):  #18 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #18 (line in Coconut source)
-    if not TYPE_CHECKING:  #18 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #18 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #18 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #18 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #18 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #18 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #18 (line in Coconut source)
-
-class Fixed(_coconut_union_FPFormat, _coconut.collections.namedtuple("Fixed", ()), _coconut.union_variant):  #19 (line in Coconut source)
+    """  #18 (line in Coconut source)
+    __slots__ = ()  #13 (line in Coconut source)
+    if TYPE_CHECKING:  #13 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Exponent], _coconut.typing.Type[Fixed], _coconut.typing.Type[Generic]], ...]]'  #13 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_FPFormat]]'  #13 (line in Coconut source)
+    else:  #13 (line in Coconut source)
+        _coconut_union_variants = ('Exponent', 'Fixed', 'Generic')  #13 (line in Coconut source)
+class Exponent(_coconut_union_FPFormat, _coconut.collections.namedtuple("Exponent", ()), _coconut.union_variant):  #19 (line in Coconut source)
     __slots__ = ()  #19 (line in Coconut source)
     _coconut_is_data = True  #19 (line in Coconut source)
     __match_args__ = ()  #19 (line in Coconut source)
@@ -147,7 +130,7 @@ class Fixed(_coconut_union_FPFormat, _coconut.collections.namedtuple("Fixed", ()
         __replace__ = _coconut.data_copy_replace  #19 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #19 (line in Coconut source)
 
-class Generic(_coconut_union_FPFormat, _coconut.collections.namedtuple("Generic", ()), _coconut.union_variant):  #20 (line in Coconut source)
+class Fixed(_coconut_union_FPFormat, _coconut.collections.namedtuple("Fixed", ()), _coconut.union_variant):  #20 (line in Coconut source)
     __slots__ = ()  #20 (line in Coconut source)
     _coconut_is_data = True  #20 (line in Coconut source)
     __match_args__ = ()  #20 (line in Coconut source)
@@ -167,138 +150,154 @@ class Generic(_coconut_union_FPFormat, _coconut.collections.namedtuple("Generic"
         __replace__ = _coconut.data_copy_replace  #20 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
 
+class Generic(_coconut_union_FPFormat, _coconut.collections.namedtuple("Generic", ()), _coconut.union_variant):  #21 (line in Coconut source)
+    __slots__ = ()  #21 (line in Coconut source)
+    _coconut_is_data = True  #21 (line in Coconut source)
+    __match_args__ = ()  #21 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #21 (line in Coconut source)
+    def __eq__(self, other):  #21 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #21 (line in Coconut source)
+    def __hash__(self):  #21 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #21 (line in Coconut source)
+    if not TYPE_CHECKING:  #21 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #21 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #21 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #21 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #21 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #12 (line in Coconut source)
-    FPFormat = Exponent | Fixed | Generic  #12 (line in Coconut source)
-else:  #12 (line in Coconut source)
-    _coconut_union_FPFormat.__union_variants__ = (Exponent, Fixed, Generic)  #12 (line in Coconut source)
-    _coconut_union_FPFormat.__union__ = _coconut_union_FPFormat  #12 (line in Coconut source)
-    FPFormat = _coconut_union_FPFormat  #12 (line in Coconut source)
 
-deriving("Enum", "Read")(FPFormat)  #23 (line in Coconut source)
+if TYPE_CHECKING:  #13 (line in Coconut source)
+    FPFormat = Exponent | Fixed | Generic  #13 (line in Coconut source)
+else:  #13 (line in Coconut source)
+    _coconut_union_FPFormat.__union_variants__ = (Exponent, Fixed, Generic)  #13 (line in Coconut source)
+    _coconut_union_FPFormat.__union__ = _coconut_union_FPFormat  #13 (line in Coconut source)
+    FPFormat = _coconut_union_FPFormat  #13 (line in Coconut source)
 
-
-if TYPE_CHECKING:  #26 (line in Coconut source)
-    @_coconut_tco  #26 (line in Coconut source)
-    def formatRealFloat(fmt: FPFormat, decs: Maybe[int], x: float) -> Builder:  #26 (line in Coconut source)
+if TYPE_CHECKING:  #24 (line in Coconut source)
+    @_coconut_tco  #24 (line in Coconut source)
+    def formatRealFloat(fmt: FPFormat, decs: Maybe[int], x: float) -> Builder:  #24 (line in Coconut source)
         """
     formatRealFloat :: RealFloat a => FPFormat -> Maybe Int -> a -> Builder
     -- with the given number of digits after the decimal point, or as many as
     --  needed
-    """  #26 (line in Coconut source)
+    """  #24 (line in Coconut source)
 
-        if _coconut.isinstance(fmt, Exponent):  #33 (line in Coconut source)
-            return Builder(showEFloat(decs, x)(""))  #33 (line in Coconut source)
-        if _coconut.isinstance(fmt, Fixed):  #34 (line in Coconut source)
-            return Builder(showFFloat(decs, x)(""))  #34 (line in Coconut source)
-        if _coconut.isinstance(fmt, Generic):  #35 (line in Coconut source)
-            return Builder(showGFloat(decs, x)(""))  #35 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #24 (line in Coconut source)
+            if _coconut.isinstance(fmt, Exponent) or _coconut.isinstance(fmt, Fixed) or _coconut.isinstance(fmt, Generic):  #24 (line in Coconut source)
+                pass  #24 (line in Coconut source)
+            else:  #24 (line in Coconut source)
+                _coconut.match_must_be_total(fmt)  #24 (line in Coconut source)
+        if _coconut.isinstance(fmt, Exponent):  #31 (line in Coconut source)
+            return Builder(showEFloat(decs, x)(""))  #31 (line in Coconut source)
+        if _coconut.isinstance(fmt, Fixed):  #32 (line in Coconut source)
+            return Builder(showFFloat(decs, x)(""))  #32 (line in Coconut source)
+        if _coconut.isinstance(fmt, Generic):  #33 (line in Coconut source)
+            return Builder(showGFloat(decs, x)(""))  #33 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #26 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(fmt: FPFormat, decs: Maybe[int], x: float) -> None:  #26 (line in Coconut source)
-        if _coconut.isinstance(fmt, Exponent) or _coconut.isinstance(fmt, Fixed) or _coconut.isinstance(fmt, Generic):  #26 (line in Coconut source)
-            pass  #26 (line in Coconut source)
-        else:  #26 (line in Coconut source)
-            _coconut.match_must_be_total(fmt)  #26 (line in Coconut source)
-
-else:  #26 (line in Coconut source)
-    @_coconut_tco  #26 (line in Coconut source)
-    @_coconut_match_params('1 fmt, decs, x', {"fmt": 'FPFormat', "decs": 'Maybe[int]', "x": 'float', "return": 'Builder'})  #31 (line in Coconut source)
-    def formatRealFloat(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #26 (line in Coconut source)
+        raise _coconut.NotImplementedError  #24 (line in Coconut source)
+else:  #24 (line in Coconut source)
+    @_coconut_tco  #24 (line in Coconut source)
+    @_coconut_match_params('1 fmt, decs, x', {"fmt": 'FPFormat', "decs": 'Maybe[int]', "x": 'float', "return": 'Builder'})  #29 (line in Coconut source)
+    def formatRealFloat(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #24 (line in Coconut source)
         """
     formatRealFloat :: RealFloat a => FPFormat -> Maybe Int -> a -> Builder
     -- with the given number of digits after the decimal point, or as many as
     --  needed
-    """  #26 (line in Coconut source)
+    """  #24 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #26 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #26 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #24 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #24 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #26 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #26 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #24 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #24 (line in Coconut source)
+        if not _coconut_match_check_0:  #31 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #31 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("decs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("x" in _coconut_match_kwargs)):  #31 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #31 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("decs")  #31 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #31 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Exponent):  #31 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_data_fields(_coconut_match_temp_0, Exponent, 'Exponent', 0)  #31 (line in Coconut source)
+                    _coconut_match_set_name_decs = _coconut_match_temp_1  #31 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_2  #31 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #31 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #31 (line in Coconut source)
+                            _coconut_match_check_0 = True  #31 (line in Coconut source)
+            if _coconut_match_check_0:  #31 (line in Coconut source)
+                decs = _coconut_match_set_name_decs  #31 (line in Coconut source)
+                x = _coconut_match_set_name_x  #31 (line in Coconut source)
+
+                return _coconut_tail_call_of(Builder)(showEFloat(decs, x)(""))  #31 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #32 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #32 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("decs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("x" in _coconut_match_kwargs)):  #32 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0]  #32 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("decs")  #32 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #32 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, Fixed):  #32 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_data_fields(_coconut_match_temp_4, Fixed, 'Fixed', 0)  #32 (line in Coconut source)
+                    _coconut_match_set_name_decs = _coconut_match_temp_5  #32 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_6  #32 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #32 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #32 (line in Coconut source)
+                            _coconut_match_check_0 = True  #32 (line in Coconut source)
+            if _coconut_match_check_0:  #32 (line in Coconut source)
+                decs = _coconut_match_set_name_decs  #32 (line in Coconut source)
+                x = _coconut_match_set_name_x  #32 (line in Coconut source)
+
+                return _coconut_tail_call_of(Builder)(showFFloat(decs, x)(""))  #32 (line in Coconut source)
+
         if not _coconut_match_check_0:  #33 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #33 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #33 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("decs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("x" in _coconut_match_kwargs)):  #33 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #33 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("decs")  #33 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #33 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Exponent):  #33 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is Exponent and _coconut.len(_coconut_match_temp_0) == 0 else _coconut_match_data_fields(_coconut_match_temp_0, Exponent, 'Exponent', 0)  #33 (line in Coconut source)
-                    _coconut_match_set_name_decs = _coconut_match_temp_1  #33 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_2  #33 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #33 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0]  #33 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("decs")  #33 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #33 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, Generic):  #33 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_data_fields(_coconut_match_temp_8, Generic, 'Generic', 0)  #33 (line in Coconut source)
+                    _coconut_match_set_name_decs = _coconut_match_temp_9  #33 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_10  #33 (line in Coconut source)
+                    if _coconut_match_temp_11 is not None:  #33 (line in Coconut source)
                         if not _coconut_match_kwargs:  #33 (line in Coconut source)
                             _coconut_match_check_0 = True  #33 (line in Coconut source)
             if _coconut_match_check_0:  #33 (line in Coconut source)
                 decs = _coconut_match_set_name_decs  #33 (line in Coconut source)
                 x = _coconut_match_set_name_x  #33 (line in Coconut source)
 
-                return _coconut_tail_call_of(Builder)(showEFloat(decs, x)(""))  #33 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #34 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #34 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("decs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("x" in _coconut_match_kwargs)):  #34 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0]  #34 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("decs")  #34 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #34 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, Fixed):  #34 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is Fixed and _coconut.len(_coconut_match_temp_4) == 0 else _coconut_match_data_fields(_coconut_match_temp_4, Fixed, 'Fixed', 0)  #34 (line in Coconut source)
-                    _coconut_match_set_name_decs = _coconut_match_temp_5  #34 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_6  #34 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #34 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #34 (line in Coconut source)
-                            _coconut_match_check_0 = True  #34 (line in Coconut source)
-            if _coconut_match_check_0:  #34 (line in Coconut source)
-                decs = _coconut_match_set_name_decs  #34 (line in Coconut source)
-                x = _coconut_match_set_name_x  #34 (line in Coconut source)
-
-                return _coconut_tail_call_of(Builder)(showFFloat(decs, x)(""))  #34 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #35 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #35 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("decs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("x" in _coconut_match_kwargs)):  #35 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0]  #35 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("decs")  #35 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("x")  #35 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_8, Generic):  #35 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_temp_8 if _coconut_type(_coconut_match_temp_8) is Generic and _coconut.len(_coconut_match_temp_8) == 0 else _coconut_match_data_fields(_coconut_match_temp_8, Generic, 'Generic', 0)  #35 (line in Coconut source)
-                    _coconut_match_set_name_decs = _coconut_match_temp_9  #35 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_10  #35 (line in Coconut source)
-                    if _coconut_match_temp_11 is not None:  #35 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #35 (line in Coconut source)
-                            _coconut_match_check_0 = True  #35 (line in Coconut source)
-            if _coconut_match_check_0:  #35 (line in Coconut source)
-                decs = _coconut_match_set_name_decs  #35 (line in Coconut source)
-                x = _coconut_match_set_name_x  #35 (line in Coconut source)
-
-                return _coconut_tail_call_of(Builder)(showGFloat(decs, x)(""))  #35 (line in Coconut source)
+                return _coconut_tail_call_of(Builder)(showGFloat(decs, x)(""))  #33 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #26 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def formatRealFloat:', _coconut_match_args, _coconut_match_kwargs)  #26 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #24 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def formatRealFloat:', _coconut_match_args, _coconut_match_kwargs)  #24 (line in Coconut source)
 
 
 
 
-@_coconut_tco  #38 (line in Coconut source)
-def realFloat(x: float) -> Builder:  #38 (line in Coconut source)
+@_coconut_tco  #36 (line in Coconut source)
+def realFloat(x: float) -> Builder:  #36 (line in Coconut source)
     """
     realFloat :: RealFloat a => a -> Builder
     -- as show writes it
-    """  #42 (line in Coconut source)
-    return _coconut_tail_call_of(formatRealFloat)(Generic(), nothing, x)  #43 (line in Coconut source)
+    """  #40 (line in Coconut source)
+    return _coconut_tail_call_of(formatRealFloat)(Generic(), nothing, x)  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(realFloat)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(realFloat)  #36 (line in Coconut source)
 
 
-__all__ = [  #46 (line in Coconut source)
-    "FPFormat",  #47 (line in Coconut source)
-    "Exponent",  #48 (line in Coconut source)
-    "Fixed",  #49 (line in Coconut source)
-    "Generic",  #50 (line in Coconut source)
-    "realFloat",  #51 (line in Coconut source)
-    "formatRealFloat"]  #52 (line in Coconut source)
+__all__ = [  #44 (line in Coconut source)
+    "FPFormat",  #45 (line in Coconut source)
+    "Exponent",  #46 (line in Coconut source)
+    "Fixed",  #47 (line in Coconut source)
+    "Generic",  #48 (line in Coconut source)
+    "realFloat",  #49 (line in Coconut source)
+    "formatRealFloat"]  #50 (line in Coconut source)

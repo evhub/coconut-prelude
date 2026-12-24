@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2506fa6a
+# __coconut_hash__ = 0xf01ce541
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Text/XML/Stream/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -745,6 +745,11 @@ if TYPE_CHECKING:  #294 (line in Coconut source)
     it still come out first, and then the next step raises.
     """  #294 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #294 (line in Coconut source)
+            if _coconut.isinstance(state, _Failed) or _coconut.isinstance(state, _Unread):  #294 (line in Coconut source)
+                pass  #294 (line in Coconut source)
+            else:  #294 (line in Coconut source)
+                _coconut.match_must_be_total(state)  #294 (line in Coconut source)
         if _coconut.isinstance(state, _Failed):  #300 (line in Coconut source)
             err = state.error  #300 (line in Coconut source)
             raise err  #301 (line in Coconut source)
@@ -755,12 +760,6 @@ if TYPE_CHECKING:  #294 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #294 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(settings: ParseSettings, state: T.Any, chunk: _coconut.typing.Optional[str]) -> None:  #294 (line in Coconut source)
-        if _coconut.isinstance(state, _Failed) or _coconut.isinstance(state, _Unread):  #294 (line in Coconut source)
-            pass  #294 (line in Coconut source)
-        else:  #294 (line in Coconut source)
-            _coconut.match_must_be_total(state)  #294 (line in Coconut source)
-
 else:  #294 (line in Coconut source)
     @_coconut_tco  #294 (line in Coconut source)
     @_coconut_match_params('2 settings, state, chunk', {"settings": 'ParseSettings', "state": 'T.Any', "chunk": '_coconut.typing.Optional[str]', "return": '_Step'})  #298 (line in Coconut source)
@@ -932,6 +931,18 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_name)  #354 (line in Coconut s
 if TYPE_CHECKING:  #360 (line in Coconut source)
     def _token_to_events(settings: ParseSettings, entities: T.Any, levels: T.Any, token: Token) -> (_coconut.typing.Tuple[T.Any, T.Any, T.List[Event]]):  #360 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #360 (line in Coconut source)
+            if _coconut.isinstance(token, TokenBeginElement) or _coconut.isinstance(token, TokenEndElement) or _coconut.isinstance(token, TokenDoctype) or _coconut.isinstance(token, TokenComment) or _coconut.isinstance(token, TokenCDATA) or _coconut.isinstance(token, TokenInstruction) or _coconut.isinstance(token, TokenXMLDeclaration):  #360 (line in Coconut source)
+                pass  #360 (line in Coconut source)
+            elif _coconut.isinstance(token, TokenContent):  #360 (line in Coconut source)
+                _coconut.match_unhandled(token)  #360 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = token[0]  #360 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(ContentText, 1)[0] or ContentText) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(ContentEntity, 1)[0] or ContentEntity):  #360 (line in Coconut source)
+                    pass  #360 (line in Coconut source)
+                else:  #360 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #360 (line in Coconut source)
+            else:  #360 (line in Coconut source)
+                _coconut.match_must_be_total(token)  #360 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, ContentText, 'ContentText', 1)  # type: _coconut_matched_fields  #362 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, ContentEntity, 'ContentEntity', 1)  # type: _coconut_matched_fields  #385 (line in Coconut source)
         if _coconut.isinstance(token, TokenContent) and _coconut.isinstance(token.content, ContentText) and _coconut.bool():  #363 (line in Coconut source)
@@ -984,19 +995,6 @@ if TYPE_CHECKING:  #360 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #360 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(settings: ParseSettings, entities: T.Any, levels: T.Any, token: Token) -> None:  #360 (line in Coconut source)
-        if _coconut.isinstance(token, TokenBeginElement) or _coconut.isinstance(token, TokenEndElement) or _coconut.isinstance(token, TokenDoctype) or _coconut.isinstance(token, TokenComment) or _coconut.isinstance(token, TokenCDATA) or _coconut.isinstance(token, TokenInstruction) or _coconut.isinstance(token, TokenXMLDeclaration):  #360 (line in Coconut source)
-            pass  #360 (line in Coconut source)
-        elif _coconut.isinstance(token, TokenContent):  #360 (line in Coconut source)
-            _coconut.match_unhandled(token)  #360 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = token[0]  #360 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(ContentText, 1)[0] or ContentText) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(ContentEntity, 1)[0] or ContentEntity):  #360 (line in Coconut source)
-                pass  #360 (line in Coconut source)
-            else:  #360 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #360 (line in Coconut source)
-        else:  #360 (line in Coconut source)
-            _coconut.match_must_be_total(token)  #360 (line in Coconut source)
-
 else:  #360 (line in Coconut source)
     @_coconut_match_params('0 settings, entities, levels, token', {"settings": 'ParseSettings', "entities": 'T.Any', "levels": 'T.Any', "token": 'Token', "return": '(_coconut.typing.Tuple[T.Any, T.Any, T.List[Event]])'})  #360 (line in Coconut source)
     def _token_to_events(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #360 (line in Coconut source)
@@ -1477,6 +1475,11 @@ if TYPE_CHECKING:  #564 (line in Coconut source)
     @_coconut_tco  #564 (line in Coconut source)
     def _render_content(escapes: T.Any, content: Content) -> str:  #564 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #564 (line in Coconut source)
+            if _coconut.isinstance(content, _coconut.unhandled_data_type(ContentText, 1)[0] or ContentText) or _coconut.isinstance(content, _coconut.unhandled_data_type(ContentEntity, 1)[0] or ContentEntity):  #564 (line in Coconut source)
+                pass  #564 (line in Coconut source)
+            else:  #564 (line in Coconut source)
+                _coconut.match_must_be_total(content)  #564 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, ContentText, 'ContentText', 1)  # type: _coconut_matched_fields  #566 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, ContentEntity, 'ContentEntity', 1)  # type: _coconut_matched_fields  #567 (line in Coconut source)
         if _coconut.isinstance(content, ContentText):  #566 (line in Coconut source)
@@ -1488,12 +1491,6 @@ if TYPE_CHECKING:  #564 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #564 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(escapes: T.Any, content: Content) -> None:  #564 (line in Coconut source)
-        if _coconut.isinstance(content, _coconut.unhandled_data_type(ContentText, 1)[0] or ContentText) or _coconut.isinstance(content, _coconut.unhandled_data_type(ContentEntity, 1)[0] or ContentEntity):  #564 (line in Coconut source)
-            pass  #564 (line in Coconut source)
-        else:  #564 (line in Coconut source)
-            _coconut.match_must_be_total(content)  #564 (line in Coconut source)
-
 else:  #564 (line in Coconut source)
     @_coconut_tco  #564 (line in Coconut source)
     @_coconut_match_params('2 escapes, content', {"escapes": 'T.Any', "content": 'Content', "return": 'str'})  #565 (line in Coconut source)
@@ -1545,6 +1542,17 @@ if TYPE_CHECKING:  #570 (line in Coconut source)
     @_coconut_tco  #570 (line in Coconut source)
     def _render_token(token: Token) -> str:  #570 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #570 (line in Coconut source)
+            if _coconut.isinstance(token, TokenContent) or _coconut.isinstance(token, TokenBeginElement) or _coconut.isinstance(token, TokenEndElement) or _coconut.isinstance(token, TokenCDATA) or _coconut.isinstance(token, TokenComment) or _coconut.isinstance(token, TokenDoctype) or _coconut.isinstance(token, TokenXMLDeclaration):  #570 (line in Coconut source)
+                pass  #570 (line in Coconut source)
+            elif _coconut.isinstance(token, TokenInstruction):  #570 (line in Coconut source)
+                _coconut_exhaustiveness_field_1 = token[0]  #570 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(Instruction, 2)[0] or Instruction):  #570 (line in Coconut source)
+                    pass  #570 (line in Coconut source)
+                else:  #570 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #570 (line in Coconut source)
+            else:  #570 (line in Coconut source)
+                _coconut.match_must_be_total(token)  #570 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Instruction, 'Instruction', 2)  # type: _coconut_matched_fields  #583 (line in Coconut source)
         if _coconut.isinstance(token, TokenContent):  #572 (line in Coconut source)
             content = token.content  #572 (line in Coconut source)
@@ -1583,18 +1591,6 @@ if TYPE_CHECKING:  #570 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #570 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(token: Token) -> None:  #570 (line in Coconut source)
-        if _coconut.isinstance(token, TokenContent) or _coconut.isinstance(token, TokenBeginElement) or _coconut.isinstance(token, TokenEndElement) or _coconut.isinstance(token, TokenCDATA) or _coconut.isinstance(token, TokenComment) or _coconut.isinstance(token, TokenDoctype) or _coconut.isinstance(token, TokenXMLDeclaration):  #570 (line in Coconut source)
-            pass  #570 (line in Coconut source)
-        elif _coconut.isinstance(token, TokenInstruction):  #570 (line in Coconut source)
-            _coconut_exhaustiveness_field_1 = token[0]  #570 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(Instruction, 2)[0] or Instruction):  #570 (line in Coconut source)
-                pass  #570 (line in Coconut source)
-            else:  #570 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #570 (line in Coconut source)
-        else:  #570 (line in Coconut source)
-            _coconut.match_must_be_total(token)  #570 (line in Coconut source)
-
 else:  #570 (line in Coconut source)
     @_coconut_tco  #570 (line in Coconut source)
     @_coconut_match_params('1 token', {"token": 'Token', "return": 'str'})  #571 (line in Coconut source)
@@ -1746,6 +1742,11 @@ else:  #570 (line in Coconut source)
 if TYPE_CHECKING:  #588 (line in Coconut source)
     def _render_external(external: ExternalID) -> str:  #588 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #588 (line in Coconut source)
+            if _coconut.isinstance(external, _coconut.unhandled_data_type(SystemID, 1)[0] or SystemID) or _coconut.isinstance(external, _coconut.unhandled_data_type(PublicID, 2)[0] or PublicID):  #588 (line in Coconut source)
+                pass  #588 (line in Coconut source)
+            else:  #588 (line in Coconut source)
+                _coconut.match_must_be_total(external)  #588 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, SystemID, 'SystemID', 1)  # type: _coconut_matched_fields  #590 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, PublicID, 'PublicID', 2)  # type: _coconut_matched_fields  #591 (line in Coconut source)
         if _coconut.isinstance(external, SystemID):  #590 (line in Coconut source)
@@ -1762,12 +1763,6 @@ if TYPE_CHECKING:  #588 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #588 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_4(external: ExternalID) -> None:  #588 (line in Coconut source)
-        if _coconut.isinstance(external, _coconut.unhandled_data_type(SystemID, 1)[0] or SystemID) or _coconut.isinstance(external, _coconut.unhandled_data_type(PublicID, 2)[0] or PublicID):  #588 (line in Coconut source)
-            pass  #588 (line in Coconut source)
-        else:  #588 (line in Coconut source)
-            _coconut.match_must_be_total(external)  #588 (line in Coconut source)
-
 else:  #588 (line in Coconut source)
     @_coconut_match_params('1 external', {"external": 'ExternalID', "return": 'str'})  #588 (line in Coconut source)
     def _render_external(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #588 (line in Coconut source)
@@ -2297,6 +2292,11 @@ if TYPE_CHECKING:  #741 (line in Coconut source)
     @_coconut_tco  #741 (line in Coconut source)
     def _prettify(state: _Layout, event: _coconut.typing.Optional[Event]) -> (_coconut.typing.Tuple[_Layout, T.List[Event]]):  #741 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_5() -> None:  #741 (line in Coconut source)
+            if _coconut.isinstance(state, _Layout):  #741 (line in Coconut source)
+                pass  #741 (line in Coconut source)
+            else:  #741 (line in Coconut source)
+                _coconut.match_must_be_total(state)  #741 (line in Coconut source)
         _coconut_case_fields_16 = _coconut_match_fields(None, EventContent, 'EventContent', 1)  # type: _coconut_matched_fields  #743 (line in Coconut source)
         _coconut_case_fields_17 = _coconut_match_fields(None, EventCDATA, 'EventCDATA', 1)  # type: _coconut_matched_fields  #746 (line in Coconut source)
         _coconut_case_fields_18 = _coconut_match_fields(None, EventEndElement, 'EventEndElement', 1)  # type: _coconut_matched_fields  #752 (line in Coconut source)
@@ -2331,12 +2331,6 @@ if TYPE_CHECKING:  #741 (line in Coconut source)
             return (_coconut_where_new_state_1, [*_indented(_coconut_case_level_4, [_coconut_case_beginning_1,]), *_coconut_where_events_1])  #754 (line in Coconut source)
 
         raise _coconut.NotImplementedError  #741 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_5(state: _Layout, event: _coconut.typing.Optional[Event]) -> None:  #741 (line in Coconut source)
-        if _coconut.isinstance(state, _Layout):  #741 (line in Coconut source)
-            pass  #741 (line in Coconut source)
-        else:  #741 (line in Coconut source)
-            _coconut.match_must_be_total(state)  #741 (line in Coconut source)
-
 else:  #741 (line in Coconut source)
     @_coconut_tco  #741 (line in Coconut source)
     @_coconut_match_params('0 state, event', {"state": '_Layout', "event": '_coconut.typing.Optional[Event]', "return": '(_coconut.typing.Tuple[_Layout, T.List[Event]])'})  #742 (line in Coconut source)

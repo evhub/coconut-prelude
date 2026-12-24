@@ -5,6 +5,7 @@ Test.Tasty.Ingredients.ListTests: printing the names of the tests.
 import typing as T
 
 from prelude.base.classes import \fmap
+from prelude.base.deriving import deriving, Ord
 from prelude.base.foldable import mapM_
 from prelude.base.io import IO, putStrLn
 from prelude.base.types import Maybe, Just, nothing
@@ -12,9 +13,9 @@ from prelude.Options.Applicative import Parser, short
 from prelude.Test.Tasty.Core import TestName, TestTree, foldTestTree0, trivialFold
 from prelude.Test.Tasty.Ingredients import TestManager
 from prelude.Test.Tasty.Options import IsOption, Option, OptionSet, lookupOption, mkFlagCLParser, safeReadBool
-from prelude.util import deriving
 
 
+@deriving(Ord)
 data ListTests(isListing: bool) from IsOption:
     """
     newtype ListTests = ListTests Bool
@@ -30,9 +31,6 @@ data ListTests(isListing: bool) from IsOption:
 
     @classmethod
     def __optionCLParser__(cls) -> Parser = mkFlagCLParser(short("l"), ListTests(True))
-
-
-deriving("Ord")(ListTests)
 
 
 def testsNames(options: OptionSet, tree: TestTree) -> T.List[TestName] =

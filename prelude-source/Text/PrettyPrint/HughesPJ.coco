@@ -23,9 +23,9 @@ import typing as T
 from fractions import Fraction as _Fraction
 from functools import cached_property as _cached_property
 
+from prelude.base.deriving import Bounded, deriving, Enum, Read
 from prelude.base.show import show
 from prelude.base.operators import operator <>
-from prelude.util import deriving
 
 
 union TextDetails:
@@ -579,6 +579,7 @@ case def _non_empty_set:
 # Rendering:
 
 
+@deriving(Enum, Bounded, Read)
 union Mode:
     """
     data Mode = PageMode | ZigZagMode | LeftMode | OneLineMode
@@ -591,9 +592,6 @@ union Mode:
     data ZigZagMode()
     data LeftMode()
     data OneLineMode()
-
-
-deriving("Enum", "Bounded", "Read")(Mode)
 
 
 data Style(mode: Mode = PageMode(), lineLength: int = 100, ribbonsPerLine: float = 1.5):

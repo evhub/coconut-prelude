@@ -15,9 +15,10 @@ from prelude.Brick.Widgets.Core import (
 )
 from prelude.Data.List import intersperse
 from prelude.Graphics.Vty.Image import charFill, imageHeight, imageWidth
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Read
 
 
+@deriving(Read)
 union ColumnAlignment:
     """data ColumnAlignment = AlignLeft | AlignCenter | AlignRight"""
     data AlignLeft()
@@ -25,17 +26,12 @@ union ColumnAlignment:
     data AlignRight()
 
 
-deriving("Read")(ColumnAlignment)
-
-
+@deriving(Read)
 union RowAlignment:
     """data RowAlignment = AlignTop | AlignMiddle | AlignBottom"""
     data AlignTop()
     data AlignMiddle()
     data AlignBottom()
-
-
-deriving("Read")(RowAlignment)
 
 
 class TableException(Exception):

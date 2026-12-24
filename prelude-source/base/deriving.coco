@@ -1,0 +1,404 @@
+"""
+Deriving type classes for data types: the classes that can be derived, and the
+decorator that derives them.
+
+    @deriving(Ord, Read, Functor, Foldable, Traversable)
+    union Tree[A]:
+        data Leaf()
+        data Branch(left: Tree[A], value: A, right: Tree[A])
+"""
+
+import typing as T
+import threading as _threading
+
+from prelude.base.classes import bot
+
+
+# The type classes:
+
+
+class Eq(T.Protocol):
+    """
+    class Eq a where
+        (==), (/=) :: a -> a -> Bool
+    -- Eq is just Python's __eq__ and __ne__
+    """
+    def __eq__(self, other: T.Any, /) -> bool = bot
+
+
+class Ord(Eq, T.Protocol):
+    """
+    class Eq a => Ord a where
+        compare :: a -> a -> Ordering
+        (<), (<=), (>), (>=) :: a -> a -> Bool
+        max, min :: a -> a -> a
+    -- Ord is just Python's __lt__, __le__, __gt__, and __ge__
+    """
+    def __lt__(self, other: T.Any, /) -> bool = bot
+    def __le__(self, other: T.Any, /) -> bool = bot
+    def __gt__(self, other: T.Any, /) -> bool = bot
+    def __ge__(self, other: T.Any, /) -> bool = bot
+
+
+class Show(T.Protocol):
+    """
+    class Show a where
+        showsPrec :: Int -> a -> ShowS
+        show :: a -> String
+        showList :: [a] -> ShowS
+    -- show is overridden by either the __showsPrec__(self, d) method, which
+    --  should return a ShowS, or the __show__(self) method, which should
+    --  return a String; by default, data types are shown as constructor
+    --  applications (e.g. show(Just(-1)) == "Just (-1)"), or in record
+    --  syntax if the class sets __record_syntax__ = True (e.g.
+    --  show(Sum(1)) == "Sum {getSum = 1}"), and Python's
+    --  built-in types are shown in Haskell syntax (e.g. lists as
+    --  "[1,2,3]", strs as Haskell string literals, None as "()", dicts as
+    --  "fromList [(k,v)]", Fractions as "n % d", and complex numbers as
+    --  "re :+ im")
+    """
+
+
+class Read(T.Protocol):
+    """
+    class Read a where
+        readsPrec :: Int -> ReadS a
+        readList :: ReadS [a]
+    -- since Python can't dispatch on return types, read parses any Haskell
+    --  syntax it knows: numbers, Chars and Strings (as strs), lists, tuples
+    --  (with () as the empty tuple), Bools, Rationals ("n % d"), complex
+    --  numbers ("re :+ im"), "fromList [...]" (as a dict or set), and the
+    --  constructors of data types with deriving(Read), such as Maybe,
+    --  Either, and Ordering (e.g. read("Just (-1)") == Just(-1)); read
+    --  optionally takes the type to read, as in read("1", float) == 1.0
+    """
+
+
+class Enum(T.Protocol):
+    """
+    class Enum a where
+        succ, pred :: a -> a
+        toEnum :: Int -> a
+        fromEnum :: a -> Int
+        enumFrom :: a -> [a]                    -- [n..]
+        enumFromThen :: a -> a -> [a]           -- [n,n'..]
+        enumFromTo :: a -> a -> [a]             -- [n..m]
+        enumFromThenTo :: a -> a -> a -> [a]    -- [n,n'..m]
+    -- instances: bool, int, float, Fraction, str (Char), None (()), and
+    --  data types with deriving(Enum) (or that define __fromEnum__ and
+    --  __toEnum__)
+    """
+
+
+class Bounded(T.Protocol):
+    """
+    class Bounded a where
+        minBound, maxBound :: a
+    -- minBound and maxBound take either a type or a value of that type
+    --  (e.g. minBound(Ordering) or minBound(eq)), since Python can't
+    --  infer them from the type of their result; overridden by the
+    --  __minBound__ and __maxBound__ static methods
+    """
+
+
+class Functor(T.Protocol):
+    """
+    class Functor f where
+        fmap :: (a -> b) -> f a -> f b
+        (<$) :: a -> f b -> f a
+    -- overridden by __fmap__. (Python has no higher-kinded types, so this is
+    --  for deriving(Functor); see SupportsFmap for annotations)
+    """
+
+
+#: class Foldable t where ...
+#: -- as a type, anything with elements of a type; overridden by __toList__
+type Foldable[A] = A$[]
+
+
+#: class (Functor t, Foldable t) => Traversable t where ...
+#: -- as a type, anything with elements of a type; overridden by __traverse__
+type Traversable[A] = A$[]
+
+
+# Deriving them:
+
+#: how to derive each class that can be, as (class, deriver) pairs (which are
+#:  found by identity, since the classes can be type aliases)
+_derivers: T.List[(T.Any; type -> None)] = []
+
+
+def _class_name(cls: T.Any) -> str = getattr(cls, "__name__", repr(cls))
+
+
+def derivable[F](cls: T.Any) -> (F -> F):
+    """
+    A decorator for the function that derives a type class, which makes
+    deriving(cls) work. It's given the type, and gives it the class's methods:
+
+        class Describe(T.Protocol):
+            def describe(self) -> str = ...
+
+        @derivable(Describe)
+        def _(tp):
+            tp.describe = self => f"a {type(self).__name__} with {len(self)} fields"
+
+        @deriving(Describe)
+        data Point(x: int, y: int)
+
+    A union is given before its variants exist, which inherit what it gets;
+    prelude.util's constructors_of(tp) finds them once a method is called.
+    """
+
+    def register(deriver: F) -> F:
+        _derivers.append((cls, T.cast(T.Any, deriver)))  # NOQA (registering how the class is derived)
+        return deriver
+
+    return register
+
+
+def _deriver_of(cls: T.Any) -> (type -> None):
+    found = [deriver for known, deriver in _derivers if known is cls]
+    if not found:
+        hint = f" (import {cls}, and give that instead of its name)" if cls `isinstance` str else ""
+        raise TypeError(
+            f"cannot derive {_class_name(cls)}{hint} (can derive {', '.join(_class_name(known) for known, _ in _derivers)})"
+        )
+    return found[-1]
+
+
+def deriving[C](*classes: T.Any) -> (C -> C):
+    """
+    A decorator that derives type classes for a data type or a union:
+
+        @deriving(Ord, Enum, Bounded, Read)
+        union Color:
+            data Red()
+            data Green()
+            data Blue()
+
+    is the Haskell
+
+        data Color = Red | Green | Blue
+            deriving (Eq, Show, Ord, Enum, Bounded, Read)
+
+    (Eq and Show are always derived, since data types already support them.)
+    The type classes are the prelude's own Eq, Ord, Show, Read, Enum, Bounded,
+    Functor, Foldable, and Traversable, Data.Functor.Rep's Representable, and
+    any that derivable has been used for.
+
+    Functor, Foldable, and Traversable go by the fields' annotations: a type's
+    elements are what has the type of its last parameter, whether it's a
+    field, in a list (or any other Functor), in a tuple, or (for Functor) what
+    a function gives.
+
+    For a type that's already defined, call it: deriving(Ord)(MyType).
+    """
+    derivers = [_deriver_of(cls) for cls in classes]
+
+    def derive(tp: C) -> C:
+        consume(deriver(T.cast(T.Any, tp)) for deriver in derivers)
+        return tp
+
+    return derive
+
+
+def derivingOrd[C](tp: C) -> C =
+    """@derivingOrd is @deriving(Ord)"""
+    deriving(Ord)(tp)
+
+
+# What derivers are made from:
+
+
+def _set_attr(obj: T.Any, name: str, val: T.Any) -> None =
+    """Set obj.name = val; used only to add instances to classes, as deriving does."""
+    setattr(obj, name, val)
+
+
+def _set_attrs(cls: type, **attrs: T.Any) -> None:
+    """Set each of attrs on a class."""
+    consume(_set_attr(cls, name, val) for name, val in attrs.items())
+
+
+def _union_of(cls: type) -> type? =
+    """The union that cls is a variant of (or is), if any."""
+    getattr(cls, "__union__", None)
+
+
+def _union_variants(union: type) -> T.Tuple[type, ...] =
+    """The variants of a union, in the order they're defined (none for anything else)."""
+    union.__dict__.get("__union_variants__", ())
+
+
+def constructors_of(tp: T.Any) -> T.Tuple[T.Any, ...] =
+    """A type's constructors: a union's variants, or just the type itself."""
+    (tp,) if tp `hasattr` "_fields" else _union_variants(tp)
+
+
+def _nullary_constructors(cls: T.Any, tp: T.Any) -> T.Tuple[T.Any, ...]:
+    cons = constructors_of(tp)
+    if any(con._fields for con in cons):
+        raise TypeError(
+            f"can only derive {_class_name(cls)} for types whose constructors are all nullary, unlike {tp.__name__}"
+        )
+    return cons
+
+
+@derivable(Show)
+@derivable(Eq)
+def _derive_nothing(tp: T.Any) -> None:
+    """Data types already have structural equality, and show works on them all."""
+
+
+@derivable(Ord)
+def _derive_ord(tp: T.Any) -> None:
+    def compare(op: (T.Any, T.Any) -> bool) -> (T.Any, T.Any) -> T.Any:
+        """Compares the positions of the constructors, and then their fields."""
+
+        def comparison(x: T.Any, y: T.Any) -> T.Any:
+            cons = constructors_of(tp)
+            if type(x) not in cons or type(y) not in cons:
+                return NotImplemented
+            return op((cons.index(type(x)), tuple(tuple.__iter__(x))), (cons.index(type(y)), tuple(tuple.__iter__(y))))
+
+        return comparison
+
+    _set_attrs(tp, __lt__=compare((<)), __le__=compare((<=)), __gt__=compare((>)), __ge__=compare((>=)))
+
+
+@derivable(Enum)
+def _derive_enum(tp: T.Any) -> None:
+    def to_enum(n: int) -> T.Any:
+        cons = _nullary_constructors(Enum, tp)
+        if not 0 <= n < len(cons):
+            raise ValueError(f"toEnum: bad argument {n!r} for {cons!r}")
+        return cons[n]()
+
+    _nullary_constructors(Enum, tp)
+    _set_attrs(
+        tp,
+        __fromEnum__=x => _nullary_constructors(Enum, tp).index(type(x)),
+        __toEnum__=staticmethod(to_enum),
+    )
+
+
+@derivable(Bounded)
+def _derive_bounded(tp: T.Any) -> None:
+    _nullary_constructors(Bounded, tp)
+    _set_attrs(
+        tp,
+        __minBound__=staticmethod(() => _nullary_constructors(Bounded, tp)[0]()),
+        __maxBound__=staticmethod(() => _nullary_constructors(Bounded, tp)[-1]()),
+    )
+
+
+def derivingBoundedEnum[C](tp: C) -> C =
+    """@derivingBoundedEnum is @deriving(Bounded, Enum)"""
+    deriving(Bounded, Enum)(tp)
+
+
+# Read:
+
+#: the constructors that read knows about (see deriving(Read)), as {name:
+#:  constructors with that name, most recently registered first}; read tries
+#:  each, since different types can have constructors with the same name, but
+#:  the prelude's own only if none of a program's can be read there
+_readable_constructors: T.Dict[str, T.Tuple[T.Any, ...]] = {}
+
+#: the types whose constructors aren't there yet, since a union derives Read
+#:  before it has any
+_readable_types: T.List[T.Any] = []
+_readable_lock = _threading.Lock()
+
+#: infix constructors that read understands, as {operator: (precedence, constructor)}
+readable_infix_constructors: T.Dict[str, (int; T.Any)] = {}
+
+
+def _is_library(module: str) -> bool =
+    """Whether a module is part of the prelude, rather than of a program that uses it."""
+    module.startswith("prelude.") and not module.startswith(("prelude.tests.", "prelude.examples."))
+
+
+def _constructors_named(name: str) -> T.List[T.List[T.Any]]:
+    """The constructors that read takes a name for: a program's own, and then the prelude's."""
+    with _readable_lock:
+        consume(_add_readable(con) for tp in _readable_types for con in constructors_of(tp))
+        _readable_types.clear()  # NOQA (they're all there now)
+    named = _readable_constructors.get(name, ())
+    return [[con for con in named if _is_library(con.__module__) is library] for library in (False, True)]
+
+
+def _add_readable(con: T.Any) -> None:
+    others = tuple(c for c in _readable_constructors.get(con.__name__, ()) if c is not con)
+    _readable_constructors[con.__name__] = (con,) + others  # NOQA (registering constructors is how deriving Read works)
+
+
+@derivable(Read)
+def _derive_read(tp: T.Any) -> None:
+    with _readable_lock:
+        _readable_types.append(tp)  # NOQA (registering constructors is how deriving Read works)
+
+
+class _SmartConstructor:
+    """A function that read takes for the constructor of a type that's shown as a call of it."""
+
+    def __init__(self, func: (...) -> T.Any, arity: int) -> None:
+        self.func = func  # NOQA (setting the fields of a new object)
+        self._fields = (None,) * arity  # NOQA (setting the fields of a new object)
+        self.__name__ = func.__name__  # NOQA (setting the fields of a new object)
+
+    def __call__(self, *args: T.Any) -> T.Any = self.func(*args)
+
+
+def readable_function(func: (...) -> T.Any, arity: int) -> None:
+    """
+    Make read understand calls of a function, for types that are shown as one
+    rather than as their constructor (as an fgl graph is, as mkGraph ...).
+    """
+    _derive_read(_SmartConstructor(func, arity))
+
+
+# Functor, Foldable, and Traversable:
+
+
+def _derive_for_elements(cls: T.Any, method: str) -> None:
+    """Makes a class derivable whose method works on a type's elements, which are found once they're needed."""
+
+    @derivable(cls)
+    def _(tp: T.Any) -> None:
+        @memoize()
+        def shapes(con: T.Any) -> T.Any:
+            from prelude.base.fields import shapes_of
+            return shapes_of(con)
+
+        def derived_method(self: T.Any, *args: T.Any) -> T.Any:
+            from prelude.base.fields import derived
+            return derived(_class_name(cls), () => shapes(type(self)))(self, *args)
+
+        _set_attr(tp, method, derived_method)
+
+
+_derive_for_elements(Functor, "__fmap__")
+_derive_for_elements(Foldable, "__toList__")
+_derive_for_elements(Traversable, "__traverse__")
+
+
+__all__ = [
+    "Eq",
+    "Ord",
+    "Show",
+    "Read",
+    "Enum",
+    "Bounded",
+    "Functor",
+    "Foldable",
+    "Traversable",
+    "deriving",
+    "derivable",
+    "derivingOrd",
+    "derivingBoundedEnum",
+    "constructors_of",
+    "readable_function",
+    "readable_infix_constructors",
+]

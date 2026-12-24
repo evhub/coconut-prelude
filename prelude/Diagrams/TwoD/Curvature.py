@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6c7539c5
+# __coconut_hash__ = 0x28c1c497
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Curvature.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -99,6 +99,11 @@ if TYPE_CHECKING:  #12 (line in Coconut source)
     def _parts(segment: Segment, t: float) -> (_coconut.typing.Tuple[float, float]):  #12 (line in Coconut source)
         """The two numbers whose quotient is the curvature, before the root of the second one."""  #12 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #12 (line in Coconut source)
+            if _coconut.isinstance(segment, _coconut.unhandled_data_type(Linear, 1)[0] or Linear) or _coconut.isinstance(segment, _coconut.unhandled_data_type(Cubic, 3)[0] or Cubic):  #12 (line in Coconut source)
+                pass  #12 (line in Coconut source)
+            else:  #12 (line in Coconut source)
+                _coconut.match_must_be_total(segment)  #12 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Linear, 'Linear', 1)  # type: _coconut_matched_fields  #15 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Cubic, 'Cubic', 3)  # type: _coconut_matched_fields  #16 (line in Coconut source)
         if _coconut.isinstance(segment, Linear):  #15 (line in Coconut source)
@@ -114,12 +119,6 @@ if TYPE_CHECKING:  #12 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #12 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(segment: Segment, t: float) -> None:  #12 (line in Coconut source)
-        if _coconut.isinstance(segment, _coconut.unhandled_data_type(Linear, 1)[0] or Linear) or _coconut.isinstance(segment, _coconut.unhandled_data_type(Cubic, 3)[0] or Cubic):  #12 (line in Coconut source)
-            pass  #12 (line in Coconut source)
-        else:  #12 (line in Coconut source)
-            _coconut.match_must_be_total(segment)  #12 (line in Coconut source)
-
 else:  #12 (line in Coconut source)
     @_coconut_match_params('0 segment, t', {"segment": 'Segment', "t": 'float', "return": '(_coconut.typing.Tuple[float, float])'})  #12 (line in Coconut source)
     def _parts(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #12 (line in Coconut source)

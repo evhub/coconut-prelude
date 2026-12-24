@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x233dd00f
+# __coconut_hash__ = 0x88823a87
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Web/Scotty/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -43,7 +43,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -491,7 +491,8 @@ class StatusError(Exception):  #197 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # NOQA (an exception's fields)  #206 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  # NOQA (an exception's fields)  #206 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # NOQA (an exception's fields)  #206 (line in Coconut source)
 
 class ScottyException(Exception):  #209 (line in Coconut source)
     """
@@ -513,7 +514,8 @@ class ScottyException(Exception):  #209 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #224 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #224 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #224 (line in Coconut source)
 
 class RequestTooLarge(ScottyException):  #227 (line in Coconut source)
     """RequestTooLarge :: ScottyException"""  #228 (line in Coconut source)
@@ -527,7 +529,8 @@ class RequestTooLarge(ScottyException):  #227 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #232 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #232 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #232 (line in Coconut source)
 
 class MalformedJSON(ScottyException):  #235 (line in Coconut source)
     """MalformedJSON :: ByteString -> Text -> ScottyException"""  #236 (line in Coconut source)
@@ -537,7 +540,8 @@ class MalformedJSON(ScottyException):  #235 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #238 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #238 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #238 (line in Coconut source)
 
 class MalformedForm(ScottyException):  #243 (line in Coconut source)
     """MalformedForm :: Text -> ScottyException"""  #244 (line in Coconut source)
@@ -547,7 +551,8 @@ class MalformedForm(ScottyException):  #243 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #246 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #246 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #246 (line in Coconut source)
 
 class FailedToParseJSON(ScottyException):  #249 (line in Coconut source)
     """FailedToParseJSON :: ByteString -> Text -> ScottyException"""  #250 (line in Coconut source)
@@ -561,7 +566,8 @@ class FailedToParseJSON(ScottyException):  #249 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #256 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #256 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #256 (line in Coconut source)
 
 class PathParameterNotFound(ScottyException):  #259 (line in Coconut source)
     """PathParameterNotFound :: Text -> ScottyException"""  #260 (line in Coconut source)
@@ -575,7 +581,8 @@ class PathParameterNotFound(ScottyException):  #259 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #264 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #264 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #264 (line in Coconut source)
 
 class QueryParameterNotFound(ScottyException):  #267 (line in Coconut source)
     """QueryParameterNotFound :: Text -> ScottyException"""  #268 (line in Coconut source)
@@ -585,7 +592,8 @@ class QueryParameterNotFound(ScottyException):  #267 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #270 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #270 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #270 (line in Coconut source)
 
 class FormFieldNotFound(ScottyException):  #273 (line in Coconut source)
     """FormFieldNotFound :: Text -> ScottyException"""  #274 (line in Coconut source)
@@ -595,7 +603,8 @@ class FormFieldNotFound(ScottyException):  #273 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #276 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #276 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #276 (line in Coconut source)
 
 class FailedToParseParameter(ScottyException):  #279 (line in Coconut source)
     """FailedToParseParameter :: Text -> Text -> Text -> ScottyException"""  #280 (line in Coconut source)
@@ -605,7 +614,8 @@ class FailedToParseParameter(ScottyException):  #279 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #282 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #282 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #282 (line in Coconut source)
 
 class WaiRequestParseException(ScottyException):  #285 (line in Coconut source)
     """WaiRequestParseException :: RequestParseException -> ScottyException"""  #286 (line in Coconut source)
@@ -619,7 +629,8 @@ class WaiRequestParseException(ScottyException):  #285 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #290 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #290 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #290 (line in Coconut source)
 
 @_coconut_tco  #293 (line in Coconut source)
 def throw(exc: BaseException) -> ActionM[T.Any]:  #293 (line in Coconut source)
@@ -1127,6 +1138,11 @@ if TYPE_CHECKING:  #453 (line in Coconut source)
     def _given(tp: T.Any, found: Maybe[str], missing: _coconut.typing.Callable[[], T.Any], invalid: _coconut.typing.Callable[[str, str], T.Any]) -> T.Any:  #453 (line in Coconut source)
         """A parameter's value, or what to do if it isn't there or can't be parsed."""  #453 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #453 (line in Coconut source)
+            if _coconut.isinstance(found, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(found, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #453 (line in Coconut source)
+                pass  #453 (line in Coconut source)
+            else:  #453 (line in Coconut source)
+                _coconut.match_must_be_total(found)  #453 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #456 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #457 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #456 (line in Coconut source)
@@ -1138,12 +1154,6 @@ if TYPE_CHECKING:  #453 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #453 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(tp: T.Any, found: Maybe[str], missing: _coconut.typing.Callable[[], T.Any], invalid: _coconut.typing.Callable[[str, str], T.Any]) -> None:  #453 (line in Coconut source)
-        if _coconut.isinstance(found, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(found, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #453 (line in Coconut source)
-            pass  #453 (line in Coconut source)
-        else:  #453 (line in Coconut source)
-            _coconut.match_must_be_total(found)  #453 (line in Coconut source)
-
 else:  #453 (line in Coconut source)
     @_coconut_tco  #453 (line in Coconut source)
     @_coconut_match_params('2 tp, found, missing, invalid', {"tp": 'T.Any', "found": 'Maybe[str]', "missing": '_coconut.typing.Callable[[], T.Any]', "invalid": '_coconut.typing.Callable[[str, str], T.Any]', "return": 'T.Any'})  #454 (line in Coconut source)
@@ -2169,6 +2179,11 @@ if TYPE_CHECKING:  #770 (line in Coconut source)
     @_coconut_tco  #770 (line in Coconut source)
     def _match_route(pattern: RoutePattern, req: Request) -> Maybe[_coconut.typing.Sequence[Param]]:  #770 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #770 (line in Coconut source)
+            if _coconut.isinstance(pattern, Literal) or _coconut.isinstance(pattern, Function) or _coconut.isinstance(pattern, Capture):  #770 (line in Coconut source)
+                pass  #770 (line in Coconut source)
+            else:  #770 (line in Coconut source)
+                _coconut.match_must_be_total(pattern)  #770 (line in Coconut source)
         if _coconut.isinstance(pattern, Literal):  #772 (line in Coconut source)
             path = pattern.path  #772 (line in Coconut source)
             return Just([]) if path == _path(req) else nothing  #772 (line in Coconut source)
@@ -2181,12 +2196,6 @@ if TYPE_CHECKING:  #770 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #770 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(pattern: RoutePattern, req: Request) -> None:  #770 (line in Coconut source)
-        if _coconut.isinstance(pattern, Literal) or _coconut.isinstance(pattern, Function) or _coconut.isinstance(pattern, Capture):  #770 (line in Coconut source)
-            pass  #770 (line in Coconut source)
-        else:  #770 (line in Coconut source)
-            _coconut.match_must_be_total(pattern)  #770 (line in Coconut source)
-
 else:  #770 (line in Coconut source)
     @_coconut_tco  #770 (line in Coconut source)
     @_coconut_match_params('1 pattern, req', {"pattern": 'RoutePattern', "req": 'Request', "return": 'Maybe[_coconut.typing.Sequence[Param]]'})  #771 (line in Coconut source)

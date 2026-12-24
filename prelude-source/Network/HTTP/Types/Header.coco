@@ -11,11 +11,11 @@ which compare without regard to case, and byte ranges.
 import typing as T
 
 from prelude.base.classes import bind
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.types import Just, Maybe, nothing
 from prelude.Data.ByteString.Builder import Builder, byteString
 from prelude.Data.ByteString.Char8 import readInteger, stripPrefix
 from prelude.Data.CaseInsensitive import CI, mk
-from prelude.util import deriving
 
 
 #: type HeaderName = CI ByteString
@@ -95,6 +95,7 @@ def _header_name(name: CI[bytes] | bytes | str) -> HeaderName =
 def _to_header(header: T.Any) -> Header = (_header_name(header[0]), _to_bytes(header[1]))
 
 
+@deriving(Ord, Read)
 union ByteRange:
     """
     data ByteRange = ByteRangeFrom Integer | ByteRangeFromTo Integer Integer | ByteRangeSuffix Integer
@@ -105,8 +106,6 @@ union ByteRange:
     data ByteRangeFromTo(start: int, end: int)
     data ByteRangeSuffix(size: int)
 
-
-deriving("Ord", "Read")(ByteRange)
 
 #: type ByteRanges = [ByteRange]
 type ByteRanges = ByteRange[]

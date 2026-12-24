@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5b0f14e9
+# __coconut_hash__ = 0x3dca30cf
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Test/SmallCheck/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -483,6 +483,11 @@ if TYPE_CHECKING:  #92 (line in Coconut source)
     @_coconut_tco  #92 (line in Coconut source)
     def _pretty(result: _coconut.typing.Union[PropertySuccess, PropertyFailure]) -> Doc:  #92 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #92 (line in Coconut source)
+            if _coconut.isinstance(result, PropertyTrue) or _coconut.isinstance(result, PropertyFalse) or _coconut.isinstance(result, Exist) or _coconut.isinstance(result, CounterExample) or _coconut.isinstance(result, ExistUnique) or _coconut.isinstance(result, Vacuously) or _coconut.isinstance(result, NotExist) or _coconut.isinstance(result, AtLeastTwo):  #92 (line in Coconut source)
+                pass  #92 (line in Coconut source)
+            else:  #92 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #92 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #94 (line in Coconut source)
         if (_coconut.isinstance(result, PropertyTrue) and _coconut.isinstance(result.reason, Just) or _coconut.isinstance(result, PropertyFalse) and _coconut.isinstance(result.reason, Just)) and _coconut.bool():  #94 (line in Coconut source)
             reason = _coconut_sentinel  #94 (line in Coconut source)
@@ -515,12 +520,6 @@ if TYPE_CHECKING:  #92 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #92 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(result: _coconut.typing.Union[PropertySuccess, PropertyFailure]) -> None:  #92 (line in Coconut source)
-        if _coconut.isinstance(result, PropertyTrue) or _coconut.isinstance(result, PropertyFalse) or _coconut.isinstance(result, Exist) or _coconut.isinstance(result, CounterExample) or _coconut.isinstance(result, ExistUnique) or _coconut.isinstance(result, Vacuously) or _coconut.isinstance(result, NotExist) or _coconut.isinstance(result, AtLeastTwo):  #92 (line in Coconut source)
-            pass  #92 (line in Coconut source)
-        else:  #92 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #92 (line in Coconut source)
-
 else:  #92 (line in Coconut source)
     @_coconut_tco  #92 (line in Coconut source)
     @_coconut_match_params('1 result', {"result": '_coconut.typing.Union[PropertySuccess, PropertyFailure]', "return": 'Doc'})  #93 (line in Coconut source)
@@ -1271,6 +1270,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_closest)  #232 (line in Coconu
 if TYPE_CHECKING:  #236 (line in Coconut source)
     def _quantified(quantifier: _Quantifier, env: _Env, s: Series, tested: _Tested) -> _PropertySeries:  #236 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #236 (line in Coconut source)
+            if _coconut.isinstance(quantifier, _ForAll) or _coconut.isinstance(quantifier, _Exists) or _coconut.isinstance(quantifier, _ExistsUnique):  #236 (line in Coconut source)
+                pass  #236 (line in Coconut source)
+            else:  #236 (line in Coconut source)
+                _coconut.match_must_be_total(quantifier)  #236 (line in Coconut source)
         if _coconut.isinstance(quantifier, _ForAll):  #238 (line in Coconut source)
             _coconut_where_failure_0 = (bind)(s, (lambda x: (fmap)(_coconut_partial(_with_counterexample, show(x)), tested(x).counterExamples)))  #241 (line in Coconut source)
             return _PropertySeries(  #238 (line in Coconut source)
@@ -1318,12 +1322,6 @@ if TYPE_CHECKING:  #236 (line in Coconut source)
                 (bind)(_coconut_where_search_0, _only_one), (bind)(_coconut_where_search_0, _not_one), _coconut_where_closest_0)  #247 (line in Coconut source)
 
         raise _coconut.NotImplementedError  #236 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(quantifier: _Quantifier, env: _Env, s: Series, tested: _Tested) -> None:  #236 (line in Coconut source)
-        if _coconut.isinstance(quantifier, _ForAll) or _coconut.isinstance(quantifier, _Exists) or _coconut.isinstance(quantifier, _ExistsUnique):  #236 (line in Coconut source)
-            pass  #236 (line in Coconut source)
-        else:  #236 (line in Coconut source)
-            _coconut.match_must_be_total(quantifier)  #236 (line in Coconut source)
-
 else:  #236 (line in Coconut source)
     @_coconut_match_params('1 quantifier, env, s, tested', {"quantifier": '_Quantifier', "env": '_Env', "s": 'Series', "tested": '_Tested', "return": '_PropertySeries'})  #236 (line in Coconut source)
     def _quantified(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #236 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xec078620
+# __coconut_hash__ = 0x6d5d64cf
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Network/Wai/Handler/Warp.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -38,7 +38,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -665,8 +665,9 @@ class _Turn():  #357 (line in Coconut source)
 
 
 
-    global _coconut_recursive_func_0  #410 (line in Coconut source)
-    _coconut_recursive_func_0 = _skip  #410 (line in Coconut source)
+    if not TYPE_CHECKING:  #410 (line in Coconut source)
+        global _coconut_recursive_func_0  #410 (line in Coconut source)
+        _coconut_recursive_func_0 = _skip  #410 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #412 (line in Coconut source)
@@ -726,6 +727,11 @@ if TYPE_CHECKING:  #455 (line in Coconut source)
     def _send_response(turn: _Turn, res: Response) -> None:  #455 (line in Coconut source)
         """Send a response."""  #455 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #455 (line in Coconut source)
+            if _coconut.isinstance(res, _coconut.unhandled_data_type(ResponseBuilder, 3)[0] or ResponseBuilder) or _coconut.isinstance(res, _coconut.unhandled_data_type(ResponseStream, 3)[0] or ResponseStream) or _coconut.isinstance(res, _coconut.unhandled_data_type(ResponseFile, 4)[0] or ResponseFile) or _coconut.isinstance(res, _coconut.unhandled_data_type(ResponseRaw, 2)[0] or ResponseRaw):  #455 (line in Coconut source)
+                pass  #455 (line in Coconut source)
+            else:  #455 (line in Coconut source)
+                _coconut.match_must_be_total(res)  #455 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, ResponseBuilder, 'ResponseBuilder', 3)  # type: _coconut_matched_fields  #458 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, ResponseStream, 'ResponseStream', 3)  # type: _coconut_matched_fields  #471 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, ResponseFile, 'ResponseFile', 4)  # type: _coconut_matched_fields  #473 (line in Coconut source)
@@ -771,12 +777,6 @@ if TYPE_CHECKING:  #455 (line in Coconut source)
 
             return None  #475 (line in Coconut source)
         raise _coconut.NotImplementedError  #455 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(turn: _Turn, res: Response) -> None:  #455 (line in Coconut source)
-        if _coconut.isinstance(res, _coconut.unhandled_data_type(ResponseBuilder, 3)[0] or ResponseBuilder) or _coconut.isinstance(res, _coconut.unhandled_data_type(ResponseStream, 3)[0] or ResponseStream) or _coconut.isinstance(res, _coconut.unhandled_data_type(ResponseFile, 4)[0] or ResponseFile) or _coconut.isinstance(res, _coconut.unhandled_data_type(ResponseRaw, 2)[0] or ResponseRaw):  #455 (line in Coconut source)
-            pass  #455 (line in Coconut source)
-        else:  #455 (line in Coconut source)
-            _coconut.match_must_be_total(res)  #455 (line in Coconut source)
-
 else:  #455 (line in Coconut source)
     @_coconut_match_params('2 turn, res', {"turn": '_Turn', "res": 'Response', "return": 'None'})  #455 (line in Coconut source)
     def _send_response(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #455 (line in Coconut source)
@@ -945,6 +945,11 @@ if TYPE_CHECKING:  #518 (line in Coconut source)
     def _range_of(byte_range: ByteRange, size: int) -> (_coconut.typing.Tuple[int, int]):  #518 (line in Coconut source)
         """The first position, and the one after the last, of a range."""  #518 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #518 (line in Coconut source)
+            if _coconut.isinstance(byte_range, _coconut.unhandled_data_type(ByteRangeFrom, 1)[0] or ByteRangeFrom) or _coconut.isinstance(byte_range, _coconut.unhandled_data_type(ByteRangeFromTo, 2)[0] or ByteRangeFromTo) or _coconut.isinstance(byte_range, _coconut.unhandled_data_type(ByteRangeSuffix, 1)[0] or ByteRangeSuffix):  #518 (line in Coconut source)
+                pass  #518 (line in Coconut source)
+            else:  #518 (line in Coconut source)
+                _coconut.match_must_be_total(byte_range)  #518 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, ByteRangeFrom, 'ByteRangeFrom', 1)  # type: _coconut_matched_fields  #521 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, ByteRangeFromTo, 'ByteRangeFromTo', 2)  # type: _coconut_matched_fields  #522 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, ByteRangeSuffix, 'ByteRangeSuffix', 1)  # type: _coconut_matched_fields  #523 (line in Coconut source)
@@ -961,12 +966,6 @@ if TYPE_CHECKING:  #518 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #518 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(byte_range: ByteRange, size: int) -> None:  #518 (line in Coconut source)
-        if _coconut.isinstance(byte_range, _coconut.unhandled_data_type(ByteRangeFrom, 1)[0] or ByteRangeFrom) or _coconut.isinstance(byte_range, _coconut.unhandled_data_type(ByteRangeFromTo, 2)[0] or ByteRangeFromTo) or _coconut.isinstance(byte_range, _coconut.unhandled_data_type(ByteRangeSuffix, 1)[0] or ByteRangeSuffix):  #518 (line in Coconut source)
-            pass  #518 (line in Coconut source)
-        else:  #518 (line in Coconut source)
-            _coconut.match_must_be_total(byte_range)  #518 (line in Coconut source)
-
 else:  #518 (line in Coconut source)
     @_coconut_match_params('1 byte_range, size', {"byte_range": 'ByteRange', "size": 'int', "return": '(_coconut.typing.Tuple[int, int])'})  #518 (line in Coconut source)
     def _range_of(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #518 (line in Coconut source)

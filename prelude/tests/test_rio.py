@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xff566a17
+# __coconut_hash__ = 0x6f8de653
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/tests/test_rio.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -431,6 +431,11 @@ class _coconut_union_Event(_coconut.union_base):  #282 (line in Coconut source)
     if TYPE_CHECKING:  #287 (line in Coconut source)
         def __display__(self: Event) -> str:  # pyright: ignore[reportGeneralTypeIssues]  #287 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #287 (line in Coconut source)
+                if _coconut.isinstance(self, Started) or _coconut.isinstance(self, Failed):  #287 (line in Coconut source)
+                    pass  #287 (line in Coconut source)
+                else:  #287 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #287 (line in Coconut source)
             if _coconut.isinstance(self, Started):  #289 (line in Coconut source)
                 _coconut_case_name_0 = self.name  #289 (line in Coconut source)
                 return f"started {_coconut_case_name_0}"  #289 (line in Coconut source)
@@ -440,12 +445,6 @@ class _coconut_union_Event(_coconut.union_base):  #282 (line in Coconut source)
                 return f"{_coconut_case_name_1} failed: {code}"  #290 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #287 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self: Event) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #287 (line in Coconut source)
-            if _coconut.isinstance(self, Started) or _coconut.isinstance(self, Failed):  #287 (line in Coconut source)
-                pass  #287 (line in Coconut source)
-            else:  #287 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #287 (line in Coconut source)
-
     else:  #287 (line in Coconut source)
         @_coconut_match_params('1 self', {"return": 'str'}, classdict=_coconut.locals())  #287 (line in Coconut source)
         def __display__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #287 (line in Coconut source)

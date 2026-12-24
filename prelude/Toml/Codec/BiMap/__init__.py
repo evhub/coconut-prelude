@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd7ef1f90
+# __coconut_hash__ = 0xc73577ba
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Toml/Codec/BiMap/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -310,6 +310,17 @@ if TYPE_CHECKING:  #67 (line in Coconut source)
     prettyBiMapError :: TomlBiMapError -> Text
     """  #67 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #67 (line in Coconut source)
+            if _coconut.isinstance(e, ArbitraryError) or _coconut.isinstance(e, WrongConstructor):  #67 (line in Coconut source)
+                pass  #67 (line in Coconut source)
+            elif _coconut.isinstance(e, WrongValue):  #67 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = e[0]  #67 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(TomlMatchError, 2)[0] or TomlMatchError):  #67 (line in Coconut source)
+                    pass  #67 (line in Coconut source)
+                else:  #67 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #67 (line in Coconut source)
+            else:  #67 (line in Coconut source)
+                _coconut.match_must_be_total(e)  #67 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, TomlMatchError, 'TomlMatchError', 2)  # type: _coconut_matched_fields  #73 (line in Coconut source)
         if _coconut.isinstance(e, ArbitraryError):  #72 (line in Coconut source)
             message = e.message  #72 (line in Coconut source)
@@ -326,18 +337,6 @@ if TYPE_CHECKING:  #67 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #67 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(e: TomlBiMapError) -> None:  #67 (line in Coconut source)
-        if _coconut.isinstance(e, ArbitraryError) or _coconut.isinstance(e, WrongConstructor):  #67 (line in Coconut source)
-            pass  #67 (line in Coconut source)
-        elif _coconut.isinstance(e, WrongValue):  #67 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = e[0]  #67 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(TomlMatchError, 2)[0] or TomlMatchError):  #67 (line in Coconut source)
-                pass  #67 (line in Coconut source)
-            else:  #67 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #67 (line in Coconut source)
-        else:  #67 (line in Coconut source)
-            _coconut.match_must_be_total(e)  #67 (line in Coconut source)
-
 else:  #67 (line in Coconut source)
     @_coconut_tco  #67 (line in Coconut source)
     @_coconut_match_params('1 e', {"e": 'TomlBiMapError', "return": 'str'})  #70 (line in Coconut source)

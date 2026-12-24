@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb02e350d
+# __coconut_hash__ = 0x7ca9c50f
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Args.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -559,6 +559,11 @@ if TYPE_CHECKING:  #297 (line in Coconut source)
     @_coconut_tco  #297 (line in Coconut source)
     def _map_arg(func: _coconut.typing.Callable[[T.Any], T.Any], arg: ArgDescr[T.Any]) -> ArgDescr[T.Any]:  #297 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #297 (line in Coconut source)
+            if _coconut.isinstance(arg, _coconut.unhandled_data_type(NoArg, 1)[0] or NoArg) or _coconut.isinstance(arg, _coconut.unhandled_data_type(ReqArg, 2)[0] or ReqArg) or _coconut.isinstance(arg, _coconut.unhandled_data_type(OptArg, 2)[0] or OptArg):  #297 (line in Coconut source)
+                pass  #297 (line in Coconut source)
+            else:  #297 (line in Coconut source)
+                _coconut.match_must_be_total(arg)  #297 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, NoArg, 'NoArg', 1)  # type: _coconut_matched_fields  #299 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, ReqArg, 'ReqArg', 2)  # type: _coconut_matched_fields  #300 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, OptArg, 'OptArg', 2)  # type: _coconut_matched_fields  #301 (line in Coconut source)
@@ -576,12 +581,6 @@ if TYPE_CHECKING:  #297 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #297 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(func: _coconut.typing.Callable[[T.Any], T.Any], arg: ArgDescr[T.Any]) -> None:  #297 (line in Coconut source)
-        if _coconut.isinstance(arg, _coconut.unhandled_data_type(NoArg, 1)[0] or NoArg) or _coconut.isinstance(arg, _coconut.unhandled_data_type(ReqArg, 2)[0] or ReqArg) or _coconut.isinstance(arg, _coconut.unhandled_data_type(OptArg, 2)[0] or OptArg):  #297 (line in Coconut source)
-            pass  #297 (line in Coconut source)
-        else:  #297 (line in Coconut source)
-            _coconut.match_must_be_total(arg)  #297 (line in Coconut source)
-
 else:  #297 (line in Coconut source)
     @_coconut_tco  #297 (line in Coconut source)
     @_coconut_match_params('2 func, arg', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "arg": 'ArgDescr[T.Any]', "return": 'ArgDescr[T.Any]'})  #298 (line in Coconut source)
@@ -677,6 +676,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without_overlap)  #309 (line i
 if TYPE_CHECKING:  #322 (line in Coconut source)
     def _names(short: str, long: _coconut.typing.Sequence[str], arg: ArgDescr[T.Any]) -> T.List[str]:  #322 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #322 (line in Coconut source)
+            if _coconut.isinstance(arg, _coconut.unhandled_data_type(NoArg, 1)[0] or NoArg) or _coconut.isinstance(arg, _coconut.unhandled_data_type(ReqArg, 2)[0] or ReqArg) or _coconut.isinstance(arg, _coconut.unhandled_data_type(OptArg, 2)[0] or OptArg):  #322 (line in Coconut source)
+                pass  #322 (line in Coconut source)
+            else:  #322 (line in Coconut source)
+                _coconut.match_must_be_total(arg)  #322 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, NoArg, 'NoArg', 1)  # type: _coconut_matched_fields  #324 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, ReqArg, 'ReqArg', 2)  # type: _coconut_matched_fields  #325 (line in Coconut source)
         _coconut_case_fields_7 = _coconut_match_fields(None, OptArg, 'OptArg', 2)  # type: _coconut_matched_fields  #326 (line in Coconut source)
@@ -691,12 +695,6 @@ if TYPE_CHECKING:  #322 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #322 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(short: str, long: _coconut.typing.Sequence[str], arg: ArgDescr[T.Any]) -> None:  #322 (line in Coconut source)
-        if _coconut.isinstance(arg, _coconut.unhandled_data_type(NoArg, 1)[0] or NoArg) or _coconut.isinstance(arg, _coconut.unhandled_data_type(ReqArg, 2)[0] or ReqArg) or _coconut.isinstance(arg, _coconut.unhandled_data_type(OptArg, 2)[0] or OptArg):  #322 (line in Coconut source)
-            pass  #322 (line in Coconut source)
-        else:  #322 (line in Coconut source)
-            _coconut.match_must_be_total(arg)  #322 (line in Coconut source)
-
 else:  #322 (line in Coconut source)
     @_coconut_match_params('3 short, long, arg', {"short": 'str', "long": '_coconut.typing.Sequence[str]', "arg": 'ArgDescr[T.Any]', "return": 'T.List[str]'})  #322 (line in Coconut source)
     def _names(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #322 (line in Coconut source)

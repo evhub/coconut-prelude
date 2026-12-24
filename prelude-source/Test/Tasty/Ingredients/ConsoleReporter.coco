@@ -9,6 +9,7 @@ import shutil as _shutil
 import sys as _sys
 
 from prelude.base.classes import bind, mappend, \fmap, pure, seqM
+from prelude.base.deriving import deriving, Ord
 from prelude.base.do_notation import do
 from prelude.base.io import IO
 from prelude.base.types import Either, Left, Right, Maybe, Just, Unit, either, nothing
@@ -34,12 +35,12 @@ from prelude.Test.Tasty.Providers.ConsoleFormat import (
     ConsoleFormat, failFormat, infoFailFormat, infoOkFormat, okFormat, skippedFormat,
 )
 from prelude.Test.Tasty.Run import Done, Executing, Status, StatusMap, patiently
-from prelude.util import deriving
 
 
 # Options:
 
 
+@deriving(Ord)
 data Quiet(isQuiet: bool) from IsOption:
     """
     newtype Quiet = Quiet Bool
@@ -57,6 +58,7 @@ data Quiet(isQuiet: bool) from IsOption:
     def __optionCLParser__(cls) -> Parser = mkFlagCLParser(short("q"), Quiet(True))
 
 
+@deriving(Ord)
 data HideSuccesses(isHiding: bool) from IsOption:
     """
     newtype HideSuccesses = HideSuccesses Bool
@@ -74,6 +76,7 @@ data HideSuccesses(isHiding: bool) from IsOption:
     def __optionCLParser__(cls) -> Parser = mkFlagCLParser(idm, HideSuccesses(True))
 
 
+@deriving(Ord)
 data MinDurationToReport(minDurationMicros: int) from IsOption:
     """
     newtype MinDurationToReport = MinDurationToReport {minDurationMicros :: Integer}
@@ -94,6 +97,7 @@ data MinDurationToReport(minDurationMicros: int) from IsOption:
     def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("DURATION"))
 
 
+@deriving(Ord)
 union UseColor from IsOption:
     """
     data UseColor = Never | Always | Auto
@@ -148,12 +152,6 @@ data AnsiTricks(getAnsiTricks: bool) from IsOption:
 
     @staticmethod
     def __showDefaultValue__(x: AnsiTricks) -> Maybe[str] = Just(str(x.getAnsiTricks).lower())
-
-
-deriving("Ord")(Quiet)
-deriving("Ord")(HideSuccesses)
-deriving("Ord")(MinDurationToReport)
-deriving("Ord")(UseColor)
 
 
 # Writing:

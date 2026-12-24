@@ -6,8 +6,8 @@ the bytes in a request, and as the values of a type.
     parseMethod(b"BREW") == Left(b"BREW")
 """
 
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 from prelude.base.types import Either, Left, Right, either
-from prelude.util import deriving
 
 
 #: type Method = ByteString
@@ -24,6 +24,7 @@ methodOptions: Method = b"OPTIONS"
 methodPatch: Method = b"PATCH"
 
 
+@deriving(Ord, Read, Enum, Bounded)
 union StdMethod:
     """
     data StdMethod = GET | POST | HEAD | PUT | DELETE | TRACE | CONNECT | OPTIONS | PATCH
@@ -38,9 +39,6 @@ union StdMethod:
     data CONNECT()
     data OPTIONS()
     data PATCH()
-
-
-deriving("Ord", "Read", "Enum", "Bounded")(StdMethod)
 
 
 def renderStdMethod(method: StdMethod) -> Method =

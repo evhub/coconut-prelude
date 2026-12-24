@@ -3,9 +3,10 @@ Algebra.Lattice.ZeroHalfOne: false, true, and something between, which is the
 least Heyting algebra whose x | neg(x) isn't always the top.
 """
 
-from prelude.util import deriving
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union ZeroHalfOne:
     """
     data ZeroHalfOne = Zero | Half | One
@@ -26,9 +27,6 @@ union ZeroHalfOne:
         def __top__() -> ZeroHalfOne = One()
 
         def __implies__(self, other: ZeroHalfOne) -> ZeroHalfOne = One() if self <= other else other  # type: ignore
-
-
-deriving("Ord", "Enum", "Bounded", "Read")(ZeroHalfOne)
 
 
 __all__ = [

@@ -1,0 +1,404 @@
+"""
+Dhall.Syntax (the dhall package): Dhall's expressions, as they're parsed.
+
+    App(Builtin("Natural/show"), Op("+", Var("x"), NaturalLit(1)))      # Natural/show (x + 1)
+
+Haskell has a constructor for each builtin and each operator, which here are
+Builtin and Op with their names in Dhall. The builtins have their names from
+Haskell too, such as Natural and NaturalFold, so import this module qualified.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.deriving import constructors_of
+from prelude.base.fields import Constant, elements_in, map_in, Shape, shape_of, traverse_fields
+
+type Path = T.Tuple[str, ...]
+
+
+# Expressions:
+
+
+union Expr:
+    """
+    data Expr s a
+    -- an expression, whose imports are Embeds (Haskell's a), and whose places
+    --  in the source, if it was parsed, are in Notes (Haskell's s)
+    """
+    data Const(sort: str)  # Type, Kind, or Sort
+    data Var(name: str, index: int = 0)  # x@1 is the x outside of the nearest one
+    data Lam(name: str, type: Expr, body: Expr)
+    data Pi(name: str, type: Expr, body: Expr)
+    data App(function: Expr, argument: Expr)
+    data Let(name: str, type: Expr?, value: Expr, body: Expr)
+    data Annot(value: Expr, type: Expr)
+    data Builtin(name: str)
+    data Op(op: str, left: Expr, right: Expr)  # one of OPERATORS
+    data BoolLit(value: bool)
+    data BoolIf(condition: Expr, yes: Expr, no: Expr)
+    data NaturalLit(value: int)
+    data IntegerLit(value: int)
+    data DoubleLit(value: float)
+    data TextLit(chunks: T.Tuple[(str; Expr), ...], end: str = "")  # each chunk has the text before it
+    data BytesLit(value: bytes)
+    data DateLiteral(year: int, month: int, day: int)
+    data TimeLiteral(hour: int, minute: int, second: int, fraction: str = "")  # the fraction's digits
+    data TimeZoneLiteral(minutes: int)
+    data ListLit(type: Expr?, items: T.Tuple[Expr, ...])  # an empty list has its own type
+    data Some(value: Expr)
+    data Record(fields: T.Mapping[str, Expr])
+    data RecordLit(fields: T.Mapping[str, Expr])
+    data Union(alternatives: T.Mapping[str, Expr?])
+    data Merge(handlers: Expr, value: Expr, type: Expr?)
+    data ToMap(record: Expr, type: Expr?)
+    data ShowConstructor(value: Expr)
+    data Field(record: Expr, label: str)
+    data Project(record: Expr, labels: Path)
+    data ProjectByType(record: Expr, type: Expr)
+    data Assert(type: Expr)
+    data With(record: Expr, path: T.Tuple[str?, ...], value: Expr)  # None is the ? of an Optional's value
+    data Embed(value: T.Any)
+    data Note(source: T.Any, expr: Expr)
+
+
+# (two doubles are the same if they're written the same: -0.0 isn't 0.0, and NaN is NaN)
+DoubleLit.__eq__ = (self, other) => other `isinstance` DoubleLit and repr(self.value) == repr(other.value)  # type: ignore  # NOQA (an instance)
+DoubleLit.__ne__ = (self, other) => not self == other  # type: ignore  # NOQA (an instance)
+DoubleLit.__hash__ = self => hash(repr(self.value))  # type: ignore  # NOQA (an instance)
+
+#: the operators, each of which binds tighter than the ones before it
+OPERATORS: T.Tuple[str, ...] = ("===", "?", "||", "+", "++", "#", "&&", "/\\", "//", "//\\\\", "*", "==", "!=", "::")
+
+Type, Kind, Sort = Const("Type"), Const("Kind"), Const("Sort")
+
+
+# Builtins:
+
+
+Bool = Builtin("Bool")
+Bytes = Builtin("Bytes")
+Natural = Builtin("Natural")
+NaturalFold = Builtin("Natural/fold")
+NaturalBuild = Builtin("Natural/build")
+NaturalIsZero = Builtin("Natural/isZero")
+NaturalEven = Builtin("Natural/even")
+NaturalOdd = Builtin("Natural/odd")
+NaturalToInteger = Builtin("Natural/toInteger")
+NaturalShow = Builtin("Natural/show")
+NaturalSubtract = Builtin("Natural/subtract")
+Integer = Builtin("Integer")
+IntegerClamp = Builtin("Integer/clamp")
+IntegerNegate = Builtin("Integer/negate")
+IntegerShow = Builtin("Integer/show")
+IntegerToDouble = Builtin("Integer/toDouble")
+Double = Builtin("Double")
+DoubleShow = Builtin("Double/show")
+Text = Builtin("Text")
+TextReplace = Builtin("Text/replace")
+TextShow = Builtin("Text/show")
+Date = Builtin("Date")
+DateShow = Builtin("Date/show")
+Time = Builtin("Time")
+TimeShow = Builtin("Time/show")
+TimeZone = Builtin("TimeZone")
+TimeZoneShow = Builtin("TimeZone/show")
+List = Builtin("List")
+ListBuild = Builtin("List/build")
+ListFold = Builtin("List/fold")
+ListLength = Builtin("List/length")
+ListHead = Builtin("List/head")
+ListLast = Builtin("List/last")
+ListIndexed = Builtin("List/indexed")
+ListReverse = Builtin("List/reverse")
+Optional = Builtin("Optional")
+None_ = Builtin("None")
+
+BUILTINS: T.FrozenSet[str] = frozenset((
+    "Bool", "Bytes", "Natural", "Natural/fold", "Natural/build", "Natural/isZero", "Natural/even", "Natural/odd",
+    "Natural/toInteger", "Natural/show", "Natural/subtract", "Integer", "Integer/clamp", "Integer/negate",
+    "Integer/show", "Integer/toDouble", "Double", "Double/show", "Text", "Text/replace", "Text/show", "Date",
+    "Date/show", "Time", "Time/show", "TimeZone", "TimeZone/show", "List", "List/build", "List/fold", "List/length",
+    "List/head", "List/last", "List/indexed", "List/reverse", "Optional", "None",
+))
+
+KEYWORDS: T.FrozenSet[str] = frozenset((
+    "if", "then", "else", "let", "in", "using", "missing", "as", "Infinity", "NaN", "merge", "Some", "toMap",
+    "assert", "forall", "with", "showConstructor",
+))
+
+reservedIdentifiers: T.FrozenSet[str] = BUILTINS | {"Type", "Kind", "Sort", "True", "False"}
+
+
+# Imports:
+
+
+union ImportType:
+    data Local(prefix: str, path: Path)  # the prefix is "", ".", "..", or "~"
+    data Remote(scheme: str, authority: str, path: Path, query: str? = None, headers: Expr? = None)
+    data Env(name: str)
+    data Missing()
+
+
+data Import(type: ImportType, hash: bytes? = None, mode: str = "Code"):
+    """
+    data Import = Import { importHashed :: ImportHashed, importMode :: ImportMode }
+    -- the hash is the SHA-256 of the normal form's encoding, and the mode is
+    --  Code, Text, Bytes, or Location
+    """
+
+
+case def chain:
+    """
+    (<>) :: Import -> Import -> Import
+    -- an import that's in what another one gives, as it is from outside
+    """
+    type(parent: Import, child: Import) -> Import
+    case(Import(outer, _, _), Import(inner, hash_, mode)) = Import(canonicalized(_chained(outer, inner)), hash_, mode)
+
+
+case def _chained:
+    type(parent: ImportType, child: ImportType) -> ImportType
+    case(Local(prefix, path), Local(".", more)) = Local(prefix, (*path[:-1], *more))
+    case(Local(prefix, path), Local("..", more)) = Local(prefix, (*path[:-1], "..", *more))
+    case(Remote(scheme, authority, path, query, headers), Local(".", more)) =
+        Remote(scheme, authority, (*path[:-1], *more), query, headers)
+    case(Remote(scheme, authority, path, query, headers), Local("..", more)) =
+        Remote(scheme, authority, (*path[:-1], "..", *more), query, headers)
+    case(outer, Remote(scheme, authority, path, query, headers) if headers is not None) =
+        Remote(scheme, authority, path, query, over_embeds(i => Embed(chain(Import(outer), i)), headers))
+    case(_, inner) = inner
+
+
+case def canonicalized:
+    """An import without any . or .. in its path, apart from the first ones."""
+    type(tp: ImportType) -> ImportType
+    case(Local(".", path)) = Local("..", rest[1:]) if rest[0] == ".." else Local(".", rest) where:
+        rest = _without_dots(path)
+    case(Local(prefix, path)) = Local(prefix, _without_dots(path))
+    case(Remote(scheme, authority, path, query, headers)) =
+        Remote(scheme, authority, _without_dots(path), query, headers)
+    case(tp) = tp
+
+
+def _without_dots(path: Path) -> Path =
+    """A path without its dots, apart from the ones for directories above where it starts."""
+    (*reduce(_enter, path[:-1], ()), *path[-1:])
+
+
+case def _enter:
+    type(path: Path, part: str) -> Path
+    case(path, ".") = path
+    case(path, ".." if path and path[-1] != "..") = path[:-1]
+    case(path, part) = (*path, part)
+
+
+# What's inside of expressions:
+
+
+def _shapes(con: T.Any) -> T.Tuple[Shape, ...]:
+    hints = T.get_type_hints(con)
+    return tuple(shape_of(hints[name], Expr) for name in con._fields)
+
+
+_SHAPES: T.Dict[T.Any, T.Tuple[Shape, ...]] = {con: _shapes(con) for con in constructors_of(Expr)}
+_LEAVES: T.FrozenSet[T.Any] = frozenset(
+    con for con, shapes in _SHAPES.items() if all(shape `isinstance` Constant for shape in shapes)
+)
+
+
+def subExpressions(e: Expr) -> T.List[Expr] =
+    """
+    toListOf subExpressions :: Expr s a -> [Expr s a]
+    -- the expressions right inside of one
+    """
+    [] if type(e) in _LEAVES else [
+        x for shape, field in zip(_SHAPES[type(e)], tuple.__iter__(e)) for x in elements_in(shape, field)
+    ]
+
+
+def overSubExpressions(func: Expr -> Expr, e: Expr) -> Expr =
+    """
+    over subExpressions :: (Expr s a -> Expr s a) -> Expr s a -> Expr s a
+    """
+    e if type(e) in _LEAVES else type(e)(*map(map_in$(?, func), _SHAPES[type(e)], tuple.__iter__(e)))
+
+
+def traverseSubExpressions(func: Expr -> T.Any, e: Expr) -> T.Any =
+    """
+    subExpressions :: Applicative f => (Expr s a -> f (Expr s a)) -> Expr s a -> f (Expr s a)
+    """
+    pure(e) if type(e) in _LEAVES else \fmap(
+        (xs => type(e)(*xs)), traverse_fields(_SHAPES[type(e)], func, tuple.__iter__(e))
+    )
+
+
+case def over_embeds:
+    """An expression with a function done to each value that's embedded in it, such as its imports."""
+    type(func: T.Any -> Expr, e: Expr) -> Expr
+    case(func, Embed(x)) = func(x)
+    case(func, e) = overSubExpressions(over_embeds$(func), e)
+
+
+def embeds(e: Expr) -> T.List[T.Any] =
+    """What's embedded in an expression, in order."""
+    [e.value] if e `isinstance` Embed else [x for child in subExpressions(e) for x in embeds(child)]
+
+
+case def denote:
+    """
+    denote :: Expr s a -> Expr t a
+    -- without any Notes
+    """
+    type(e: Expr) -> Expr
+    case(Note(_, e)) = denote(e)
+    case(e) = overSubExpressions(denote, e)
+
+
+case def shallowDenote:
+    """
+    shallowDenote :: Expr s a -> Expr s a
+    """
+    type(e: Expr) -> Expr
+    case(Note(_, e)) = shallowDenote(e)
+    case(e) = e
+
+
+# Variables:
+
+
+def \shift(by: int, name: str, start: int, e: Expr) -> Expr =
+    """
+    shift :: Int -> Var -> Expr s a -> Expr s a
+    -- adds to the indexes of an expression's free variables with this name,
+    --  for it to go under another binding of the name (or out from under one)
+    """
+    _over_variables(name, (n, depth) => Var(name, n + by) if n >= start + depth else Var(name, n), 0, e)
+
+
+case def _over_variables:
+    """An expression with a function done to each variable of a name, by its index and how many bindings it's under."""
+    type(name: str, func: (int, int) -> Expr, depth: int, e: Expr) -> Expr
+    case(name, func, depth, Var(==name, n)) = func(n, depth)
+    case(name, func, depth, Lam(x, tp, body)) =
+        Lam(x, _over_variables(name, func, depth, tp), _over_variables(name, func, depth + int(x == name), body))
+    case(name, func, depth, Pi(x, tp, body)) =
+        Pi(x, _over_variables(name, func, depth, tp), _over_variables(name, func, depth + int(x == name), body))
+    case(name, func, depth, Let(x, tp, value, body)) = Let(
+        x,
+        _over_variables(name, func, depth, tp) if tp is not None else None,
+        _over_variables(name, func, depth, value),
+        _over_variables(name, func, depth + int(x == name), body),
+    )
+    case(name, func, depth, e) = overSubExpressions(_over_variables$(name, func, depth), e)
+
+
+case def freeIn:
+    """
+    freeIn :: Eq a => Var -> Expr s a -> Bool
+    """
+    type(name: str, index: int, e: Expr) -> bool
+    case(name, index, Var(x, n)) = x == name and n == index
+    case(name, index, Lam(x, tp, body) or Pi(x, tp, body)) =
+        freeIn(name, index, tp) or freeIn(name, index + int(x == name), body)
+    case(name, index, Let(x, tp, value, body)) = (
+        tp is not None and freeIn(name, index, tp)
+        or freeIn(name, index, value) or freeIn(name, index + int(x == name), body)
+    )
+    case(name, index, e) = any(freeIn(name, index, child) for child in subExpressions(e))
+
+
+__all__ = [
+    "Path",
+    "Expr",
+    "Const",
+    "Var",
+    "Lam",
+    "Pi",
+    "App",
+    "Let",
+    "Annot",
+    "Builtin",
+    "Op",
+    "BoolLit",
+    "BoolIf",
+    "NaturalLit",
+    "IntegerLit",
+    "DoubleLit",
+    "TextLit",
+    "BytesLit",
+    "DateLiteral",
+    "TimeLiteral",
+    "TimeZoneLiteral",
+    "ListLit",
+    "Some",
+    "Record",
+    "RecordLit",
+    "Union",
+    "Merge",
+    "ToMap",
+    "ShowConstructor",
+    "Field",
+    "Project",
+    "ProjectByType",
+    "Assert",
+    "With",
+    "Embed",
+    "Note",
+    "OPERATORS",
+    "Bool",
+    "Bytes",
+    "Natural",
+    "NaturalFold",
+    "NaturalBuild",
+    "NaturalIsZero",
+    "NaturalEven",
+    "NaturalOdd",
+    "NaturalToInteger",
+    "NaturalShow",
+    "NaturalSubtract",
+    "Integer",
+    "IntegerClamp",
+    "IntegerNegate",
+    "IntegerShow",
+    "IntegerToDouble",
+    "Double",
+    "DoubleShow",
+    "Text",
+    "TextReplace",
+    "TextShow",
+    "Date",
+    "DateShow",
+    "Time",
+    "TimeShow",
+    "TimeZone",
+    "TimeZoneShow",
+    "List",
+    "ListBuild",
+    "ListFold",
+    "ListLength",
+    "ListHead",
+    "ListLast",
+    "ListIndexed",
+    "ListReverse",
+    "Optional",
+    "None_",
+    "BUILTINS",
+    "KEYWORDS",
+    "reservedIdentifiers",
+    "ImportType",
+    "Local",
+    "Remote",
+    "Env",
+    "Missing",
+    "Import",
+    "chain",
+    "canonicalized",
+    "subExpressions",
+    "overSubExpressions",
+    "traverseSubExpressions",
+    "denote",
+    "shallowDenote",
+    "shift",
+    "freeIn",
+]

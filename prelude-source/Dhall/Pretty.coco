@@ -1,0 +1,654 @@
+"""
+Dhall.Pretty (the dhall package): expressions as text, laid out as
+`dhall format` does.
+
+    \\pretty(expr)                       # "λ(x : Natural) → x + 1"
+    \\pretty(expr, ASCII)                # "\\\\(x : Natural) -> x + 1"
+    prettyExpr(expr)                    # a Doc, from prelude.Prettyprinter
+
+Comments aren't kept, since the parser leaves them out.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.Dhall.Eval import showDate, showDouble, showInteger, showTime, showTimeZone
+from prelude.Dhall.Syntax import (
+    Annot,
+    App,
+    Assert,
+    BoolIf,
+    BoolLit,
+    Builtin,
+    BUILTINS,
+    BytesLit,
+    Const,
+    DateLiteral,
+    DoubleLit,
+    Embed,
+    Env,
+    Expr,
+    Field,
+    Import,
+    ImportType,
+    IntegerLit,
+    KEYWORDS,
+    Lam,
+    Let,
+    ListLit,
+    Local,
+    Merge,
+    Missing,
+    NaturalLit,
+    Note,
+    Op,
+    OPERATORS,
+    Pi,
+    Project,
+    ProjectByType,
+    Record,
+    RecordLit,
+    Remote,
+    ShowConstructor,
+    Some,
+    TextLit,
+    TimeLiteral,
+    TimeZoneLiteral,
+    ToMap,
+    Union,
+    Var,
+    With,
+)
+from prelude.Prettyprinter import (
+    align,
+    annotate,
+    AvailablePerLine,
+    _cat,
+    Doc,
+    flatAlt,
+    group,
+    hardline,
+    indent,
+    LayoutOptions,
+    layoutSmart,
+    \pretty as _pretty_doc,
+    removeTrailingWhitespace,
+    renderString,
+)
+
+type Pair = (Doc; Doc)  # how something is on one line, and how it is on more
+
+#: the symbols that expressions are written with, by how they are in ASCII
+Unicode: T.Mapping[str, str] = frozendict({
+    "\\": "λ", "forall": "∀", "->": "→", "/\\": "∧", "//\\\\": "⩓", "//": "⫽", "===": "≡",
+})
+ASCII: T.Mapping[str, str] = frozendict({"\\": "\\", "forall": "forall "})
+
+
+def \pretty(e: Expr, characters: T.Mapping[str, str] = Unicode) -> str =
+    """
+    pretty :: Pretty a => a -> Text
+    -- an expression as text, in lines of up to 80 characters
+    """
+    (
+        prettyExpr(e, characters)
+        |> layoutSmart$(LayoutOptions(AvailablePerLine(80, 1.0)))
+        |> removeTrailingWhitespace
+        |> renderString
+    )
+
+
+def prettyExpr(e: Expr, characters: T.Mapping[str, str] = Unicode) -> Doc =
+    """
+    prettyExpr :: Pretty a => Expr s a -> Doc Ann
+    """
+    group(_expression(characters, e))
+
+
+case def _bare:
+    """An expression without the Notes around it, where a number is still as it was written."""
+    type(e: Expr) -> Expr
+    case(Note(source, NaturalLit(_) or IntegerLit(_) or DoubleLit(_))) = Builtin(source.text)
+    case(Note(_, e)) = _bare(e)
+    case(e) = e
+
+
+# Labels:
+
+
+_LABEL = _re.compile(r"[A-Za-z_][A-Za-z0-9_/-]*")
+_RESERVED = BUILTINS | KEYWORDS | {"Type", "Kind", "Sort", "True", "False"}
+
+
+def _escaped(reserved: T.AbstractSet[str], name: str) -> str =
+    name if _LABEL.fullmatch(name) and name not in reserved else f"`{name}`"
+
+
+def prettyLabel(name: str) -> str =
+    """
+    prettyLabel :: Text -> Doc Ann
+    -- the name of a variable, in backticks if it has to be
+    """
+    _escaped(_RESERVED, name)
+
+
+_any_label = _escaped$(KEYWORDS)
+_any_label_or_some = _escaped$(KEYWORDS - {"Some"})
+
+
+def _labels(names: str[]) -> Doc = (
+    _enclosed("{ ", ", ", " }", "}", [(d, d) for d in map(_any_label_or_some ..> _pretty_doc, names)])
+    if names
+    else _cat("{ }")
+)
+
+
+# Layouts:
+
+
+def _either(long: Doc, short: Doc) -> Doc = group(flatAlt(long, short))
+
+
+def _lines(docs: T.Any$[]) -> Doc = align(_joined(hardline, docs))
+
+
+def _joined(separator: T.Any, docs: T.Any$[]) -> Doc = _cat(*(
+    x for i, doc in enumerate(docs) for x in ((separator, doc) if i else (doc,))
+))
+
+
+def _enclosed(
+    begin: str, separator: str, end_short: str, end_long: str, pairs: Pair[], short_separator: str? = None
+) -> Doc =
+    """Something with brackets around it, and on more than one line, a separator at the start of each one."""
+    _either(
+        align(
+            _cat(
+                *(x for i, (_, long) in enumerate(pairs) for x in (separator if i else begin, long, hardline)),
+                end_long,
+            )
+        ),
+        _cat(begin, _joined(short_separator ?? separator, map(.[0], pairs)), end_short),
+    )
+
+
+def _listed(begin_long: str, short_separator: str, long_separator: str, pairs: Pair[]) -> Doc =
+    """Something without an end, such as operators and what they're between."""
+    _either(
+        _lines(_cat(long_separator if i else begin_long, long) for i, (_, long) in enumerate(pairs)),
+        _joined(short_separator, map(.[0], pairs)),
+    )
+
+
+def _twice(doc: Doc) -> Pair = (doc, doc)
+
+
+# Expressions, from the loosest to the tightest:
+
+
+def _expression(c: T.Mapping[str, str], e: Expr) -> Doc:
+    inner = _expression$(c)
+    match _bare(e):
+        case Lam(_, _, _) as function:
+            return _arrows(c, _lambdas(c, function))
+        case Pi(_, _, _) as function:
+            return _arrows(c, _foralls(c, function))
+        case BoolIf(_, _, _) as branches:
+            return _branches(c, branches)
+        case Let(*_) as bindings:
+            return _bindings(c, bindings)
+        case With(record, path, value):
+            update = _cat("with ", _key_value(c, "=", path, value, _operators$(c, 0))[0])
+            nested = _bare(record) `isinstance` With
+            return _cat(
+                inner(record) if nested else _import_level(c, record),
+                flatAlt(_cat(hardline, "  ", align(update)), _cat(" ", update)),
+            )
+        case Assert(tp):
+            return _either(_lines(["  assert", _cat(": ", inner(tp))]), _cat("assert : ", inner(tp)))
+        case Merge(handlers, x, tp) if tp is not None:
+            return _annotated(c, "merge", [handlers, x], tp)
+        case ToMap(x, tp) if tp is not None:
+            return _annotated(c, "toMap", [x], tp)
+        case Annot(_, _) as annotated:
+            return _listed("  ", " : ", ": ", [*map(_twice, _annotations(c, annotated))])
+        case ListLit(tp, items) if tp is not None:
+            return _cat(_list(c, items), " : ", inner(tp))
+        case other:
+            return _operators(c, 0, other)
+
+
+def _arrows(c: T.Mapping[str, str], docs: Doc[]) -> Doc =
+    _either(
+        _lines([*(_cat(doc, " ", arrow) for doc in docs[:-1]), _cat("  ", docs[-1])]),
+        _joined(f" {arrow} ", docs),
+    ) where:
+        arrow = c.get("->", "->")
+
+
+def _lambdas(c: T.Mapping[str, str], e: Expr) -> T.List[Doc] = match _bare(e):
+    case Lam(name, tp, body) = [_binder(c, c["\\"], c["\\"], name, tp), *_lambdas(c, body)]
+    case other = [_expression(c, other)]
+
+
+def _foralls(c: T.Mapping[str, str], e: Expr) -> T.List[Doc] = match _bare(e):
+    case Pi("_", tp, body) = [_operators(c, 0, tp), *_foralls(c, body)]
+    case Pi(name, tp, body) = [_binder(c, c["forall"].rstrip(), c["forall"], name, tp), *_foralls(c, body)]
+    case other = [_expression(c, other)]
+
+
+def _binder(c: T.Mapping[str, str], long: str, short: str, name: str, tp: Expr) -> Doc =
+    _either(
+        _cat(long, " ", _lines([f"( {prettyLabel(name)}", _cat(": ", _expression(c, tp)), ")"])),
+        _cat(short, "(", prettyLabel(name), " : ", _expression(c, tp), ")"),
+    )
+
+
+def _branches(c: T.Mapping[str, str], e: Expr) -> Doc:
+    def parts(e: Expr) -> T.List[Doc] = match _bare(e):
+        case BoolIf(condition, yes, no) = [_expression(c, condition), _expression(c, yes), *parts(no)]
+        case other = [_expression(c, other)]
+
+    first, *others = parts(e)
+    last = len(others) - 1
+    return _either(
+        _lines([_cat("if    ", first), *(
+            _cat("then  " if i % 2 == 0 else "else  ", "if " if i % 2 and i != last else "", doc)
+            for i, doc in enumerate(others)
+        )]),
+        _cat("if ", first, *(
+            _cat(" then " if i % 2 == 0 else " else ", "if " if i % 2 and i != last else "", doc)
+            for i, doc in enumerate(others)
+        )),
+    )
+
+
+def _bindings(c: T.Mapping[str, str], e: Expr) -> Doc:
+    def parts(e: Expr) -> T.List[Pair] = match e:
+        case Let(name, tp, x, body) = [_twice(_binding(c, name, tp, x)), *parts(body)]
+        case other = [(_cat("in ", _expression(c, other)), _cat("in  ", _expression(c, other)))]
+
+    pairs = parts(e)
+    return _either(
+        align(_joined(_cat(hardline, hardline), map(.[1], pairs))),
+        _joined(" ", map(.[0], pairs)),
+    )
+
+
+def _binding(c: T.Mapping[str, str], name: str, tp: Expr?, x: Expr) -> Doc =
+    (
+        _cat("let ", _lines([prettyLabel(name), _cat(": ", _expression(c, tp)), _cat("= ", _expression(c, x))]))
+        if tp is not None
+        else _either(
+            _cat("let ", _lines([f"{prettyLabel(name)} =", _cat("  ", _expression(c, x))])),
+            _cat("let ", prettyLabel(name), " = ", _expression(c, x)),
+        )
+    )
+
+
+def _annotated(c: T.Mapping[str, str], keyword: str, args: Expr[], tp: Expr) -> Doc =
+    """merge or toMap with its type."""
+    _either(
+        _lines([keyword, *(indent(2, doc) for doc in docs), _cat(": ", _expression(c, tp))]),
+        _cat(_joined(" ", [keyword, *docs]), " : ", _expression(c, tp)),
+    ) where:
+        docs = [*map(_import_level$(c), args)]
+
+
+def _annotations(c: T.Mapping[str, str], e: Expr) -> T.List[Doc] = match _bare(e):
+    case Annot(x, tp) = [_operators(c, 0, x), *_annotations(c, tp)]
+    case other = [_expression(c, other)]
+
+
+def _operators(c: T.Mapping[str, str], least: int, e: Expr) -> Doc:
+    """An expression whose operators bind at least this tightly (or else are in parentheses)."""
+    match _bare(e):
+        case Op(op, _, _) as whole if op != "::" and OPERATORS.index(op) >= least:
+            symbol = c.get(op, op)
+            short = len(symbol) == 1
+            docs = map(_operators$(c, OPERATORS.index(op) + 1), _operands(op, whole)) |> list
+            return _listed(
+                "  " if short else "    ",
+                f" {symbol} ",
+                f"{symbol} " if short else f"{symbol}  ",
+                [*map(_twice, docs)],
+            )
+        case other:
+            return _application(c, other, ())
+
+
+def _operands(op: str, e: Expr) -> T.List[Expr] = match _bare(e):
+    case Op(==op, left, right) = [*_operands(op, left), right]
+    case other = [other]
+
+
+def _application(c: T.Mapping[str, str], e: Expr, args: T.Tuple[Expr, ...]) -> Doc =
+    match _bare(e):
+        case App(f, x) = _application(c, f, (x, *args))
+        case Some(x) = _applied(c, _cat("Some"), (x, *args))
+        case Merge(handlers, x, None) = _applied(c, _cat("merge"), (handlers, x, *args))
+        case ToMap(x, None) = _applied(c, _cat("toMap"), (x, *args))
+        case ShowConstructor(x) = _applied(c, _cat("showConstructor"), (x, *args))
+        case other = _applied(c, _import_level(c, other), args)
+
+
+def _applied(c: T.Mapping[str, str], f: Doc, args: T.Tuple[Expr, ...]) -> Doc =
+    _listed("", " ", "", [_twice(f), *((doc, indent(2, doc)) for doc in map(_import_level$(c), args))]) if args else f
+
+
+def _import_level(c: T.Mapping[str, str], e: Expr) -> Doc = match _bare(e):
+    case Embed(x) = _import(c, x)
+    case Op("::", schema, x) = _completion(c, 0, schema, x)
+    case other = _selector(c, other)
+
+
+def _completion(c: T.Mapping[str, str], n: int, schema: Expr, x: Expr) -> Doc:
+    fields = _bare(x)
+    whole = _cat(
+        _selector(c, schema),
+        "::",
+        _record_literal(c, n, fields.fields) if fields `isinstance` RecordLit else _selector(c, x),
+    )
+    return whole if n else align(whole)
+
+
+def _selector(c: T.Mapping[str, str], e: Expr) -> Doc = match _bare(e):
+    case Field(record, label) = _cat(_selector(c, record), ".", _any_label(label))
+    case Project(record, labels) = _cat(_selector(c, record), ".", _labels(labels))
+    case ProjectByType(record, tp) = _cat(_selector(c, record), ".(", _expression(c, tp), ")")
+    case other = _primitive(c, other)
+
+
+def _primitive(c: T.Mapping[str, str], e: Expr) -> Doc:
+    match e:
+        case Var(name, index):
+            return _cat(prettyLabel(name) + (f"@{index}" if index else ""))
+        case Const(name) or Builtin(name):
+            return _cat(name)
+        case BoolLit(x):
+            return _cat(str(x))
+        case NaturalLit(n):
+            return _cat(str(n))
+        case IntegerLit(n):
+            return _cat(showInteger(n))
+        case DoubleLit(x):
+            return _cat(showDouble(x))
+        case DateLiteral(_, _, _) or TimeLiteral(_, _, _, _) or TimeZoneLiteral(_):
+            return _cat(_temporal(e))
+        case BytesLit(x):
+            return _cat(f'0x"{x.hex().upper()}"')
+        case TextLit(chunks, end):
+            return _text(c, chunks, end)
+        case Record(fields):
+            return _enclosed("{ ", ", ", " }", "}", [
+                _key_value(c, ":", (name,), tp, _expression$(c)) for name, tp in fields.items()
+            ]) if fields else _cat("{}")
+        case RecordLit(fields):
+            return _cat(_temporal(e)) if temporalToText(e) is not None else _record_literal(c, None, fields)
+        case Union(alternatives):
+            return _enclosed("< ", "| ", " >", ">", [
+                _key_value(c, ":", (name,), tp, _expression$(c)) if tp is not None else _twice(
+                    _cat(_any_label_or_some(name))
+                )
+                for name, tp in alternatives.items()
+            ], " | ") if alternatives else _cat("<>")
+        case ListLit(None, items):
+            return _list(c, items)
+        case _ if not e `isinstance` Expr:
+            raise TypeError(f"not a Dhall expression: {e!r}")
+        case _:
+            return _either(
+                align(_cat("( ", _expression(c, e), hardline, ")")),
+                _cat("(", _expression(c, e), ")"),
+            )
+
+
+def _list(c: T.Mapping[str, str], items: Expr[]) -> Doc =
+    _enclosed("[ ", ", ", " ]", "]", [_twice(_expression(c, x)) for x in items]) if items else _cat("[]")
+
+
+# Dates and times:
+
+
+_SHOWN: T.Dict[T.Any, T.Any -> str] = {DateLiteral: showDate, TimeLiteral: showTime, TimeZoneLiteral: showTimeZone}
+_TEMPORAL = (
+    {"date": DateLiteral, "time": TimeLiteral, "timeZone": TimeZoneLiteral},
+    {"date": DateLiteral, "time": TimeLiteral},
+    {"time": TimeLiteral, "timeZone": TimeZoneLiteral},
+)
+
+
+def temporalToText(e: Expr) -> str? =
+    """
+    temporalToText :: Pretty a => Expr s a -> Maybe Text
+    -- a date, a time, a time zone, or a record of them, as a literal
+    """
+    match _bare(e):
+        case RecordLit(fields) = _temporal(_bare(e)) if {
+            name: type(_bare(x)) for name, x in fields.items()
+        } in _TEMPORAL else None
+        case other = _temporal(other) if type(other) in _SHOWN else None
+
+
+def _temporal(e: Expr) -> str:
+    if not e `isinstance` RecordLit:
+        return _SHOWN[type(e)](e)
+    parts = {name: _temporal(_bare(x)) for name, x in e.fields.items()}
+    return (
+        ("T" if "date" in parts else "").join(parts[name] for name in ("date", "time") if name in parts)
+        + parts.get("timeZone", "")
+    )
+
+
+# Records:
+
+
+def _record_literal(c: T.Mapping[str, str], hanging: int?, fields: T.Mapping[str, Expr]) -> Doc:
+    """A record, whose brackets can hang (indented by a number of spaces) if it's after ::."""
+    if not fields:
+        return _cat("{=}")
+    pairs = [_entry(c, *_consolidated((name,), x)) for name, x in fields.items()]
+    return _enclosed("{ ", ", ", " }", "}", pairs) if hanging is None else _either(
+        _cat("{", hardline, indent(hanging, _cat(*(x for _, long in pairs for x in (", ", long, hardline)), "}"))),
+        _cat("{ ", _joined(", ", map(.[0], pairs)), " }"),
+    )
+
+
+def _consolidated(path: T.Tuple[str, ...], x: Expr) -> (T.Tuple[str, ...]; Expr):
+    """a.b.c = x, for a record in a record that has nothing else in it."""
+    inner = _bare(x)
+    match [*inner.fields.items()] if inner `isinstance` RecordLit else []:
+        case [(name, y)]:
+            return _consolidated((*path, name), y)
+        case _:
+            return (path, x)
+
+
+def _entry(c: T.Mapping[str, str], path: T.Tuple[str, ...], x: Expr) -> Pair =
+    (
+        _twice(_cat(_any_label_or_some(path[0]))) if len(path) == 1 and _bare(x) == Var(path[0])
+        else _key_value(c, "=", path, x, _expression$(c))
+    )
+
+
+def _key_value(
+    c: T.Mapping[str, str], separator: str, path: T.Tuple[str?, ...], x: Expr, value_doc: Expr -> Doc
+) -> Pair:
+    key = ".".join("?" if name is None else _any_label_or_some(name) for name in path)
+    return _twice(_either(
+        _cat(align(_cat(key, " " if len(path) == 1 else hardline)), separator, _long_value(c, x, value_doc)),
+        _cat(f"{key} {separator} ", value_doc(x)),
+    ))
+
+
+def _long_value(c: T.Mapping[str, str], x: Expr, value_doc: Expr -> Doc) -> Doc = match _bare(x):
+    case Some(inner) = _cat(" Some", _long_argument(c, inner, True))
+    case ToMap(inner, None) = _cat(" toMap", _long_argument(c, inner, False))
+    case ShowConstructor(inner) = _cat(" showConstructor", _long_argument(c, inner, False))
+    case Op("::", schema, inner) = _cat(" ", _completion(c, 2, schema, inner))
+    case RecordLit(_) = _cat(hardline, "  ", value_doc(x))
+    case ListLit(_, items) if items = _cat(hardline, "  ", value_doc(x))
+    case _ = group(_cat(flatAlt(_cat(hardline, "    "), " "), value_doc(x)))
+
+
+def _long_argument(c: T.Mapping[str, str], x: Expr, brackets: bool) -> Doc = match _bare(x):
+    case Op("::", schema, inner) = _cat(" ", _completion(c, 2, schema, inner))
+    case other = _cat(
+        hardline,
+        "  " if brackets and (other `isinstance` RecordLit or other `isinstance` ListLit and other.items) else "    ",
+        _import_level(c, x),
+    )
+
+
+# Text:
+
+
+_ESCAPES: T.Dict[str, str] = {
+    '"': '\\"', "$": "\\$", "\\": "\\\\", "\b": "\\b", "\f": "\\f", "\n": "\\n", "\r": "\\r", "\t": "\\t",
+}
+
+
+def escapeText(text: str) -> str =
+    """
+    escapeText_ :: Text -> Text
+    -- how text is in a literal, without the quotes around it
+    """
+    _re.sub('["$\\\\\x00-\x1f]', (m => _ESCAPES.get(m[0]) ?? f"\\u{ord(m[0]):04X}"), text)
+
+
+def _text(c: T.Mapping[str, str], chunks: T.Tuple[(str; Expr), ...], end: str) -> Doc:
+    texts = [*map(.[0], chunks), end]
+    short = _cat(
+        '"',
+        *(part for text, x in chunks for part in (escapeText(text), "${", _expression(c, x), "}")),
+        escapeText(end),
+        '"',
+    )
+    if not any("\n" in text for text in texts):
+        return short
+    long = align(_cat("''", hardline, align(_cat(*(
+        _joined(
+            hardline, (annotate("literal", line) if line else "" for line in part.split("\n"))
+        ) if part `isinstance` str else _cat("${", _expression(c, part), "}")
+        for part in _multiline(chunks, end)
+    ))), "''"))
+    return long if chunks or end.strip("\n") else _either(long, short)
+
+
+def _multiline(chunks: T.Tuple[(str; Expr), ...], end: str) -> (str | Expr)$[]:
+    """The parts of a text as it's written between ''s, with whatever can't be there by itself in ${"..."}."""
+    lines = _lines_of(chunks, end)
+    kept = [line for i, line in enumerate(lines) if line != ("",) or i == len(lines) - 1]
+    indents = [_re.match("[ \t]*", line[0])[0] for line in kept]  # type: ignore
+    shared = reduce(_common_start, indents)
+    parts = [part for i, line in enumerate(lines) for part in (
+        *(["\n"] if i else []),
+        *((TextLit((), shared), line[0][len(shared) :], *line[1:]) if shared and line[0].startswith(shared) else line),
+    )]
+    return (piece for i, part in enumerate(parts) for piece in (
+        _escaped_parts(part, i == len(parts) - 1) if part `isinstance` str else (part,)
+    ))
+
+
+def _lines_of(chunks: T.Tuple[(str; Expr), ...], end: str) -> T.List[T.Tuple[T.Any, ...]]:
+    """The lines of a text, each of which is a str, and then any number of expressions, with the text after each."""
+
+    def step(lines: T.List[T.Tuple[T.Any, ...]], part: str | Expr) -> T.List[T.Tuple[T.Any, ...]]:
+        if not part `isinstance` str:
+            return [*lines[:-1], (*lines[-1], part)]
+        first, *others = part.split("\n")
+        return [*lines[:-1], (*lines[-1], first), *((line,) for line in others)]
+
+    return reduce(step, (part for text, x in chunks for part in (text, x)) :: (end,), [()])
+
+
+def _common_start(x: str, y: str) -> str =
+    x[: next((i for i, (a, b) in enumerate(zip(x, y)) if a != b), min(len(x), len(y)))]
+
+
+_NOT_BY_ITSELF = _re.compile(r"('(?=\$\{)|[\x00-\x08\x0B-\x1F\x7F-\x9F]+)")
+_NOT_AT_THE_END = _re.compile(r"('(?=\$\{|\Z)|[\x00-\x08\x0B-\x1F\x7F-\x9F]+)")
+
+
+def _escaped_parts(text: str, last: bool) -> (str | Expr)[] = [
+    TextLit((), piece) if i % 2 else piece.replace("''", "'''").replace("${", "''${")
+    for i, piece in enumerate((_NOT_AT_THE_END if last else _NOT_BY_ITSELF).split(text))
+]
+
+
+# Imports:
+
+
+def _import(c: T.Mapping[str, str], x: T.Any) -> Doc = match x:
+    case Import(tp, hash_, mode) = _cat(
+        _import_type(c, tp),
+        flatAlt(_cat(hardline, "  "), " ") if hash_ is not None else "",
+        f"sha256:{hash_.hex()}" if hash_ is not None else "",
+        f" as {mode}" if mode != "Code" else "",
+    ) |> align |> group
+    case _ = _cat(str(x))
+
+
+case def _import_type:
+    type(c: T.Mapping[str, str], tp: ImportType) -> Doc
+    case(_, Local(prefix, path)) = _cat(prefix, *map(_path_part, path))
+    case(c, Remote(scheme, authority, path, query, headers)) = _cat(
+        f"{scheme}://{authority}", *(f"/{_url_part(part)}" for part in path), f"?{query}" if query is not None else "",
+        _cat(" using ", _import_level(c, headers)) if headers is not None else "",
+    )
+    case(_, Env(name)) = _cat(f"env:{_environment_variable(name)}")
+    case(_, Missing()) = _cat("missing")
+
+
+def _url_part(part: str) -> str =
+    """A part of a URL, where only what has to be is escaped, in capitals."""
+    _re.sub("%([0-9A-Fa-f]{2})", _escape, part)
+
+
+def _escape(found: _re.Match[str]) -> str =
+    plain if _re.fullmatch(r"[A-Za-z0-9._~-]", plain) else found[0].upper() where:
+        plain = chr(int(found[1], 16))
+
+
+_PATH_PART = _re.compile(r"[!$-'*+\-.0-;=@-Z^-z|~]+")
+
+
+def _path_part(part: str) -> str = f"/{part}" if _PATH_PART.fullmatch(part) else f'/"{part}"'
+
+
+_ENV_ESCAPES: T.Dict[str, str] = {
+    '"': '\\"',
+    "\\": "\\\\",
+    "\a": "\\a",
+    "\b": "\\b",
+    "\f": "\\f",
+    "\n": "\\n",
+    "\r": "\\r",
+    "\t": "\\t",
+    "\v": "\\v",
+}
+
+
+def _environment_variable(name: str) -> str =
+    name if _re.fullmatch("[A-Za-z_][A-Za-z0-9_]*", name) else '"' + "".join(
+        _ENV_ESCAPES.get(c, c) for c in name
+    ) + '"'
+
+
+def prettyImport(x: Import, characters: T.Mapping[str, str] = Unicode) -> str =
+    """
+    pretty :: Import -> Text
+    """
+    \pretty(Embed(x), characters)
+
+
+__all__ = [
+    "Unicode",
+    "ASCII",
+    "pretty",
+    "prettyExpr",
+    "prettyLabel",
+    "temporalToText",
+    "escapeText",
+    "prettyImport",
+]

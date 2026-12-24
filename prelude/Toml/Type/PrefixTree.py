@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb1202586
+# __coconut_hash__ = 0xe35c9cfb
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Toml/Type/PrefixTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -258,6 +258,11 @@ if TYPE_CHECKING:  #44 (line in Coconut source)
     addPrefixT :: Prefix -> PrefixTree a -> PrefixTree a
     """  #44 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #44 (line in Coconut source)
+            if _coconut.isinstance(tree, Leaf) or _coconut.isinstance(tree, Branch):  #44 (line in Coconut source)
+                pass  #44 (line in Coconut source)
+            else:  #44 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #44 (line in Coconut source)
         if _coconut.isinstance(tree, Leaf):  #49 (line in Coconut source)
             _coconut_case_k_0 = tree.key  #49 (line in Coconut source)
             _coconut_case_x_0 = tree.value  #49 (line in Coconut source)
@@ -270,12 +275,6 @@ if TYPE_CHECKING:  #44 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #44 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(prefix: Prefix, tree: PrefixTree[_coconut_typevar_A_4]) -> None:  #44 (line in Coconut source)
-        if _coconut.isinstance(tree, Leaf) or _coconut.isinstance(tree, Branch):  #44 (line in Coconut source)
-            pass  #44 (line in Coconut source)
-        else:  #44 (line in Coconut source)
-            _coconut.match_must_be_total(tree)  #44 (line in Coconut source)
-
 else:  #44 (line in Coconut source)
     @_coconut_match_params('2 prefix, tree', {"prefix": 'Prefix'})  #44 (line in Coconut source)
     def addPrefixT(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #44 (line in Coconut source)
@@ -338,6 +337,11 @@ if TYPE_CHECKING:  #53 (line in Coconut source)
     def _with_prefix(k: Key, tree: PrefixTree[_coconut_typevar_A_5]) -> PrefixTree[_coconut_typevar_A_5]:  #53 (line in Coconut source)
         """tree, whose key is known to be this instead."""  #53 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #53 (line in Coconut source)
+            if _coconut.isinstance(tree, Leaf) or _coconut.isinstance(tree, Branch):  #53 (line in Coconut source)
+                pass  #53 (line in Coconut source)
+            else:  #53 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #53 (line in Coconut source)
         if _coconut.isinstance(tree, Leaf):  #56 (line in Coconut source)
             _coconut_case_x_2 = tree.value  #56 (line in Coconut source)
             return Leaf(k, _coconut_case_x_2)  #56 (line in Coconut source)
@@ -348,12 +352,6 @@ if TYPE_CHECKING:  #53 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #53 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(k: Key, tree: PrefixTree[_coconut_typevar_A_5]) -> None:  #53 (line in Coconut source)
-        if _coconut.isinstance(tree, Leaf) or _coconut.isinstance(tree, Branch):  #53 (line in Coconut source)
-            pass  #53 (line in Coconut source)
-        else:  #53 (line in Coconut source)
-            _coconut.match_must_be_total(tree)  #53 (line in Coconut source)
-
 else:  #53 (line in Coconut source)
     @_coconut_match_params('2 k, tree', {"k": 'Key'})  #53 (line in Coconut source)
     def _with_prefix(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #53 (line in Coconut source)
@@ -410,6 +408,11 @@ if TYPE_CHECKING:  #60 (line in Coconut source)
     def _own(tree: PrefixTree[_coconut_typevar_A_6]) -> (_coconut.typing.Tuple[Key, Maybe[_coconut_typevar_A_6]]):  #60 (line in Coconut source)
         """The key of a tree, and its value there."""  #60 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #60 (line in Coconut source)
+            if _coconut.isinstance(tree, Leaf) or _coconut.isinstance(tree, Branch):  #60 (line in Coconut source)
+                pass  #60 (line in Coconut source)
+            else:  #60 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #60 (line in Coconut source)
         if _coconut.isinstance(tree, Leaf):  #63 (line in Coconut source)
             _coconut_case_k_2 = tree.key  #63 (line in Coconut source)
             _coconut_case_x_4 = tree.value  #63 (line in Coconut source)
@@ -421,12 +424,6 @@ if TYPE_CHECKING:  #60 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #60 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(tree: PrefixTree[_coconut_typevar_A_6]) -> None:  #60 (line in Coconut source)
-        if _coconut.isinstance(tree, Leaf) or _coconut.isinstance(tree, Branch):  #60 (line in Coconut source)
-            pass  #60 (line in Coconut source)
-        else:  #60 (line in Coconut source)
-            _coconut.match_must_be_total(tree)  #60 (line in Coconut source)
-
 else:  #60 (line in Coconut source)
     @_coconut_match_params('1 tree')  #60 (line in Coconut source)
     def _own(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #60 (line in Coconut source)
@@ -659,6 +656,11 @@ if TYPE_CHECKING:  #115 (line in Coconut source)
     toListT :: PrefixTree a -> [(Key, a)]
     """  #115 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #115 (line in Coconut source)
+            if _coconut.isinstance(tree, Leaf) or _coconut.isinstance(tree, Branch):  #115 (line in Coconut source)
+                pass  #115 (line in Coconut source)
+            else:  #115 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #115 (line in Coconut source)
         if _coconut.isinstance(tree, Leaf):  #120 (line in Coconut source)
             _coconut_case_k_4 = tree.key  #120 (line in Coconut source)
             _coconut_case_x_6 = tree.value  #120 (line in Coconut source)
@@ -672,12 +674,6 @@ if TYPE_CHECKING:  #115 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #115 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(tree: PrefixTree[_coconut_typevar_A_12]) -> None:  #115 (line in Coconut source)
-        if _coconut.isinstance(tree, Leaf) or _coconut.isinstance(tree, Branch):  #115 (line in Coconut source)
-            pass  #115 (line in Coconut source)
-        else:  #115 (line in Coconut source)
-            _coconut.match_must_be_total(tree)  #115 (line in Coconut source)
-
 else:  #115 (line in Coconut source)
     @_coconut_match_params('1 tree')  #115 (line in Coconut source)
     def toListT(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #115 (line in Coconut source)
@@ -767,6 +763,11 @@ if TYPE_CHECKING:  #145 (line in Coconut source)
     @_coconut_tco  #145 (line in Coconut source)
     def _maybe_with(func: _coconut.typing.Callable[[_coconut_typevar_A_15, _coconut_typevar_B_1], Maybe[_coconut_typevar_A_15]], x: _coconut_typevar_A_15, y: Maybe[_coconut_typevar_B_1]) -> Maybe[_coconut_typevar_A_15]:  #145 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #145 (line in Coconut source)
+            if _coconut.isinstance(y, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(y, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #145 (line in Coconut source)
+                pass  #145 (line in Coconut source)
+            else:  #145 (line in Coconut source)
+                _coconut.match_must_be_total(y)  #145 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #147 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #148 (line in Coconut source)
         if _coconut.isinstance(y, Just):  #147 (line in Coconut source)
@@ -778,12 +779,6 @@ if TYPE_CHECKING:  #145 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #145 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_4(func: _coconut.typing.Callable[[_coconut_typevar_A_15, _coconut_typevar_B_1], Maybe[_coconut_typevar_A_15]], x: _coconut_typevar_A_15, y: Maybe[_coconut_typevar_B_1]) -> None:  #145 (line in Coconut source)
-        if _coconut.isinstance(y, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(y, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #145 (line in Coconut source)
-            pass  #145 (line in Coconut source)
-        else:  #145 (line in Coconut source)
-            _coconut.match_must_be_total(y)  #145 (line in Coconut source)
-
 else:  #145 (line in Coconut source)
     @_coconut_tco  #145 (line in Coconut source)
     @_coconut_match_params('3 func, x, y')  #146 (line in Coconut source)

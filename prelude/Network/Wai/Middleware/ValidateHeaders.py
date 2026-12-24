@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xad1c3cd4
+# __coconut_hash__ = 0x782a29c
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/ValidateHeaders.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -288,6 +288,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_octet)  #73 (line in Coco
 if TYPE_CHECKING:  #76 (line in Coconut source)
     def _show_reason(reason: InvalidHeaderReason) -> str:  #76 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #76 (line in Coconut source)
+            if _coconut.isinstance(reason, InvalidOctetInHeaderName) or _coconut.isinstance(reason, InvalidOctetInHeaderValue) or _coconut.isinstance(reason, TrailingWhitespaceInHeaderValue):  #76 (line in Coconut source)
+                pass  #76 (line in Coconut source)
+            else:  #76 (line in Coconut source)
+                _coconut.match_must_be_total(reason)  #76 (line in Coconut source)
         if _coconut.isinstance(reason, InvalidOctetInHeaderName):  #78 (line in Coconut source)
             _coconut_case_octet_0 = reason.octet  #78 (line in Coconut source)
             return f"Name contains invalid octet {_show_octet(_coconut_case_octet_0)}"  #78 (line in Coconut source)
@@ -299,12 +304,6 @@ if TYPE_CHECKING:  #76 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #76 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(reason: InvalidHeaderReason) -> None:  #76 (line in Coconut source)
-        if _coconut.isinstance(reason, InvalidOctetInHeaderName) or _coconut.isinstance(reason, InvalidOctetInHeaderValue) or _coconut.isinstance(reason, TrailingWhitespaceInHeaderValue):  #76 (line in Coconut source)
-            pass  #76 (line in Coconut source)
-        else:  #76 (line in Coconut source)
-            _coconut.match_must_be_total(reason)  #76 (line in Coconut source)
-
 else:  #76 (line in Coconut source)
     @_coconut_match_params('1 reason', {"reason": 'InvalidHeaderReason', "return": 'str'})  #76 (line in Coconut source)
     def _show_reason(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #76 (line in Coconut source)

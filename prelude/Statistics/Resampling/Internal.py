@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdbb72d43
+# __coconut_hash__ = 0xb95bd226
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Statistics/Resampling/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -323,6 +323,11 @@ if TYPE_CHECKING:  #51 (line in Coconut source)
     estimate :: Estimator -> Sample -> Double
     """  #51 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #51 (line in Coconut source)
+            if _coconut.isinstance(e, Mean) or _coconut.isinstance(e, Variance) or _coconut.isinstance(e, VarianceUnbiased) or _coconut.isinstance(e, StdDev) or _coconut.isinstance(e, Function):  #51 (line in Coconut source)
+                pass  #51 (line in Coconut source)
+            else:  #51 (line in Coconut source)
+                _coconut.match_must_be_total(e)  #51 (line in Coconut source)
         if _coconut.isinstance(e, Mean):  #56 (line in Coconut source)
             return mean(xs)  #56 (line in Coconut source)
         if _coconut.isinstance(e, Variance):  #57 (line in Coconut source)
@@ -337,12 +342,6 @@ if TYPE_CHECKING:  #51 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #51 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(e: Estimator, xs: _coconut.typing.Sequence[float]) -> None:  #51 (line in Coconut source)
-        if _coconut.isinstance(e, Mean) or _coconut.isinstance(e, Variance) or _coconut.isinstance(e, VarianceUnbiased) or _coconut.isinstance(e, StdDev) or _coconut.isinstance(e, Function):  #51 (line in Coconut source)
-            pass  #51 (line in Coconut source)
-        else:  #51 (line in Coconut source)
-            _coconut.match_must_be_total(e)  #51 (line in Coconut source)
-
 else:  #51 (line in Coconut source)
     @_coconut_tco  #51 (line in Coconut source)
     @_coconut_match_params('1 e, xs', {"e": 'Estimator', "xs": '_coconut.typing.Sequence[float]', "return": 'float'})  #54 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x75e019cf
+# __coconut_hash__ = 0x8c7c89d5
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Test/SmallCheck/Series.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -738,7 +738,8 @@ class Char(str):  #340 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #351 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #351 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #351 (line in Coconut source)
 
 if TYPE_CHECKING:  #354 (line in Coconut source)
     _Ratio = _coconut.TypeAliasType("_Ratio", '(_coconut.typing.Tuple[int, Positive[int]])')  # type: _coconut.typing.TypeAlias  #354 (line in Coconut source)
@@ -945,8 +946,8 @@ if TYPE_CHECKING:  #399 (line in Coconut source)
         if _coconut.bool():  # type: ignore  #413 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_5, _coconut.abc.Sequence)  # type: ignore  #413 (line in Coconut source)
             assert _coconut.len(_coconut_case_item_5) == 2  # type: ignore  #413 (line in Coconut source)
-            _coconut_case_item_6 = _coconut_case_item_5[1]  # pyright: ignore[reportGeneralTypeIssues]  # type: ignore  #413 (line in Coconut source)
-            elem_tp = _coconut_case_item_5[0]  # pyright: ignore[reportGeneralTypeIssues]  # type: ignore  #413 (line in Coconut source)
+            _coconut_case_item_6 = _coconut_case_item_5[1]  # type: ignore  # pyright: ignore[reportGeneralTypeIssues]  #413 (line in Coconut source)
+            elem_tp = _coconut_case_item_5[0]  # type: ignore  # pyright: ignore[reportGeneralTypeIssues]  #413 (line in Coconut source)
             return (fmap)(tuple, series(T.List[elem_tp]))  # type: ignore  #413 (line in Coconut source)
         _coconut_case_item_7 = origin  #414 (line in Coconut source)
         _coconut_case_item_8 = args  #414 (line in Coconut source)
@@ -2164,7 +2165,8 @@ class _NaturalSerial(Natural):  #632 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #638 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #638 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #638 (line in Coconut source)
 
 @instance(FixedInt)  #641 (line in Coconut source)
 class _FixedIntSerial(FixedInt):  #642 (line in Coconut source)
@@ -2182,7 +2184,8 @@ class _FixedIntSerial(FixedInt):  #642 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #650 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #650 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #650 (line in Coconut source)
 
 @instance(_Fraction)  #653 (line in Coconut source)
 class _FractionSerial(_Fraction):  #654 (line in Coconut source)
@@ -2231,7 +2234,8 @@ class _FractionSerial(_Fraction):  #654 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #659 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #659 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #659 (line in Coconut source)
 
 @instance(complex)  #662 (line in Coconut source)
 class _ComplexSerial(complex):  #663 (line in Coconut source)
@@ -2280,7 +2284,8 @@ class _ComplexSerial(complex):  #663 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #668 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #668 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #668 (line in Coconut source)
 
 __all__ = [  #671 (line in Coconut source)
     "Series",  #672 (line in Coconut source)

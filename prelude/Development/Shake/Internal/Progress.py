@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7a283310
+# __coconut_hash__ = 0xe111a56a
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Progress.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -209,6 +209,19 @@ if TYPE_CHECKING:  #49 (line in Coconut source)
     @_coconut_tco  #49 (line in Coconut source)
     def _decay_step(factor: float, rate: float, x: (_coconut.typing.Tuple[(_coconut.typing.Tuple[float, float]), (_coconut.typing.Tuple[float, float])])) -> float:  #49 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #49 (line in Coconut source)
+            if _coconut.isinstance(x, _coconut.tuple) and _coconut.len(x) == 2:  #49 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = x[0]  #49 (line in Coconut source)
+                _coconut_exhaustiveness_field_1 = x[1]  #49 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #49 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_1) == 2:  #49 (line in Coconut source)
+                        pass  #49 (line in Coconut source)
+                    else:  #49 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_1, _coconut_exhaustiveness_field_1 if not _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #49 (line in Coconut source)
+                else:  #49 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #49 (line in Coconut source)
+            else:  #49 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(x, x if not _coconut.isinstance(x, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #49 (line in Coconut source)
         _coconut_case_item_0 = x  #51 (line in Coconut source)
         if _coconut.bool():  #51 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence)  #51 (line in Coconut source)
@@ -239,20 +252,6 @@ if TYPE_CHECKING:  #49 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #49 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(factor: float, rate: float, x: (_coconut.typing.Tuple[(_coconut.typing.Tuple[float, float]), (_coconut.typing.Tuple[float, float])])) -> None:  #49 (line in Coconut source)
-        if _coconut.isinstance(x, _coconut.tuple) and _coconut.len(x) == 2:  #49 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = x[0]  #49 (line in Coconut source)
-            _coconut_exhaustiveness_field_1 = x[1]  #49 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #49 (line in Coconut source)
-                if _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_1) == 2:  #49 (line in Coconut source)
-                    pass  #49 (line in Coconut source)
-                else:  #49 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_1, _coconut_exhaustiveness_field_1 if not _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #49 (line in Coconut source)
-            else:  #49 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #49 (line in Coconut source)
-        else:  #49 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(x, x if not _coconut.isinstance(x, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #49 (line in Coconut source)
-
 else:  #49 (line in Coconut source)
     @_coconut_tco  #49 (line in Coconut source)
     @_coconut_match_params('3 factor, rate, x', {"factor": 'float', "rate": 'float', "x": '(_coconut.typing.Tuple[(_coconut.typing.Tuple[float, float]), (_coconut.typing.Tuple[float, float])])', "return": 'float'})  #50 (line in Coconut source)

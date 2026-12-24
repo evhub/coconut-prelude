@@ -1,0 +1,339 @@
+"""
+Reactive.Banana.Types: events, behaviors, and the networks that they're in.
+
+A network goes on in steps, one for each value that comes in. An event is a
+function that says whether it occurs in a step, and a behavior one that says
+what its value is, and both are worked out when they're needed, at most once
+in each step. What's remembered from one step to the next is in latches, which
+all change together when everything else in the step has been worked out, so
+that an event can depend on a behavior that depends on the event.
+"""
+
+import typing as T
+from weakref import WeakSet as _WeakSet
+
+from prelude.base.arithmetic import LiftedNum
+from prelude.base.classes import Monadic, asActionOf, \lift, liftA2, mappend, mempty
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Control.Concurrent.MVar import MVar, newMVar, withMVar
+from prelude.Control.Monad.Fix import mfix
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
+import prelude.base.num as _num
+
+
+# Steps:
+
+
+class Step:
+    """A step of a network: what comes in, and what has been worked out already."""
+
+    def __init__(self, network: Network, inputs: T.Any, polled: T.Dict[T.Any, T.Any]? = None) -> None:
+        self.network = network  # NOQA (setting the fields of a new object)
+        self.inputs = inputs  # NOQA (setting the fields of a new object)
+        self.found: T.Dict[T.Any, T.Any] = {}  # NOQA (setting the fields of a new object)
+        self.polled: T.Dict[T.Any, T.Any] = {} if polled is None else polled  # NOQA (setting the fields of a new object)
+
+    def once(self, node: T.Any, find: Step -> T.Any) -> T.Any:
+        """What find gives for the node, which is only called once in each step."""
+        if node not in self.found:
+            self.found[node] = _finding  # NOQA (a cache)
+            try:
+                self.found[node] = find(self)  # NOQA (a cache)
+            except BaseException:
+                del self.found[node]  # NOQA (a cache)
+                raise
+        found = self.found[node]
+        if found is _finding:
+            raise RecursionError("an event or behavior depends on itself, without a stepper or accumE in between")
+        return found
+
+    def after(self) -> Step =
+        """The moment just after this step, for what a behavior changes to."""
+        Step(self.network, {}, self.polled)
+
+
+_finding = object()
+
+
+# Events and behaviors:
+
+
+class Event[A]:
+    """
+    data Event a
+    -- things that happen, each with a value: fmap changes the values, and
+    --  mappend (<>) merges two events, putting together the values of what
+    --  happens at the same time
+    """
+
+    def __init__(self, occurrence: Step -> Maybe[A]) -> None:
+        self._occurrence = occurrence  # NOQA (setting the fields of a new object)
+
+    def at(self, step: Step) -> Maybe[A] = step.once(self, self._occurrence)
+
+    def __fmap__[B](self, func: A -> B) -> Event[B] = Event(step => self.at(step).__fmap__(func))
+
+    def __mappend__(self, other: Event[T.Any]) -> Event[T.Any] = _merged(mappend, self, other)
+
+    @staticmethod
+    def __mempty__() -> Event[T.Any] = never
+
+    def __repr__(self) -> str = "<Event>"
+
+
+#: never :: Event a
+#: -- an event that doesn't occur
+never: Event[T.Any] = Event(const(nothing))
+
+
+#: an event that occurs in every step
+always: Event[Unit] = Event(const(Just(())))
+
+
+def _merged(func: (T.Any, T.Any) -> T.Any, one: Event[T.Any], other: Event[T.Any]) -> Event[T.Any] =
+    Event(step => _both(func, one.at(step), other.at(step)))
+
+
+case def _both:
+    type(func: (T.Any, T.Any) -> T.Any, x: Maybe[T.Any], y: Maybe[T.Any]) -> Maybe[T.Any]
+    case(func, Just(x), Just(y)) = Just(func(x, y))
+    case(_, Just(x), _) = Just(x)
+    case(_, _, y) = y
+
+
+class Behavior[A](LiftedNum, _num.FloatingNumber):
+    """
+    data Behavior a
+    -- a value that changes over time: an Applicative, whose arithmetic is
+    --  that of the values
+    """
+
+    def __init__(self, value: Step -> A, changed: Event[T.Any] = never) -> None:
+        self._value = value  # NOQA (setting the fields of a new object)
+        self.changed = changed  # NOQA (setting the fields of a new object)
+
+    def at(self, step: Step) -> A = step.once(self, self._value)
+
+    def __fmap__[B](self, func: A -> B) -> Behavior[B] = Behavior(step => func(self.at(step)), self.changed)
+
+    @staticmethod
+    def __pure__[B](x: B) -> Behavior[B] = Behavior(const(x))
+
+    def __ap__(self, other: Behavior[T.Any]) -> Behavior[T.Any] = Behavior(
+        step => T.cast(T.Any, self.at(step))(other.at(step)), _merged((x, _) => x, self.changed, other.changed)
+    )
+
+    def __mappend__(self, other: Behavior[T.Any]) -> Behavior[T.Any] = liftA2(mappend, self, other)
+
+    @staticmethod
+    def __mempty__() -> Behavior[T.Any] = Behavior.__pure__(mempty)
+
+    def _over(self, func: T.Any) -> Behavior[T.Any] = self.__fmap__(func)
+
+    def __signum__(self) -> Behavior[T.Any] = self._over(_num.signum)
+
+    def __exp__(self) -> Behavior[T.Any] = self._over(_num.exp)
+
+    def __expm1__(self) -> Behavior[T.Any] = self._over(_num.expm1)
+
+    def __log__(self) -> Behavior[T.Any] = self._over(_num.log)
+
+    def __log1p__(self) -> Behavior[T.Any] = self._over(_num.log1p)
+
+    def __sqrt__(self) -> Behavior[T.Any] = self._over(_num.sqrt)
+
+    def __sin__(self) -> Behavior[T.Any] = self._over(_num.sin)
+
+    def __cos__(self) -> Behavior[T.Any] = self._over(_num.cos)
+
+    def __tan__(self) -> Behavior[T.Any] = self._over(_num.tan)
+
+    def __asin__(self) -> Behavior[T.Any] = self._over(_num.asin)
+
+    def __acos__(self) -> Behavior[T.Any] = self._over(_num.acos)
+
+    def __atan__(self) -> Behavior[T.Any] = self._over(_num.atan)
+
+    def __sinh__(self) -> Behavior[T.Any] = self._over(_num.sinh)
+
+    def __cosh__(self) -> Behavior[T.Any] = self._over(_num.cosh)
+
+    def __tanh__(self) -> Behavior[T.Any] = self._over(_num.tanh)
+
+    def __asinh__(self) -> Behavior[T.Any] = self._over(_num.asinh)
+
+    def __acosh__(self) -> Behavior[T.Any] = self._over(_num.acosh)
+
+    def __atanh__(self) -> Behavior[T.Any] = self._over(_num.atanh)
+
+    def __repr__(self) -> str = "<Behavior>"
+
+
+data Future[A](value: Step -> A) from Monadic[A]:
+    """
+    newtype Future a
+    -- a value that's only there once a step is over, from changes; it's for reactimate_
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> Future[B] = Future(const(x))
+
+    def __fmap__[B](self, func: A -> B) -> Future[B] = Future(self.value ..> func)
+
+    def __bind__[B](self, func: A -> Future[B]) -> Future[B] = Future(
+        step => asActionOf(func(self.value(step)), _nullFuture).value(step)
+    )
+
+    def __repr__(self) -> str = "<Future>"
+
+
+_nullFuture: Future[T.Any] = Future(const(None))
+
+
+# Networks:
+
+
+class Latch[A]:
+    """What a network remembers, and how to find what it changes to in a step."""
+
+    def __init__(self, value: A, change: Step -> Maybe[A]) -> None:
+        self.value = value  # NOQA (setting the fields of a new object)
+        self.change = change  # NOQA (setting the fields of a new object)
+
+
+class Network:
+    """
+    A network's latches and events, of which it keeps only the ones that
+    something else can still use, and its outputs.
+    """
+
+    def __init__(self) -> None:
+        self.running = False  # NOQA (setting the fields of a new object)
+        self.lock: MVar[Unit] = unIO(newMVar(()))  # NOQA (setting the fields of a new object)
+        self.latches: _WeakSet[Latch[T.Any]] = _WeakSet()  # NOQA (setting the fields of a new object)
+        self.effects: _WeakSet[Event[T.Any]] = _WeakSet()  # NOQA (setting the fields of a new object)
+        self.outputs: T.List[Event[Future[IO[T.Any]]]] = []  # NOQA (setting the fields of a new object)
+        self.later: T.List[IO[T.Any]] = []  # NOQA (setting the fields of a new object)
+
+    def advance[A](self, inputs: T.Any, starting: Step -> A) -> (A; T.List[IO[T.Any]]):
+        """Take a step: what starting gives, and the actions that have to be run now that it's over."""
+
+        def advancing() -> (A; T.List[IO[T.Any]]):
+            step = Step(self, inputs)
+            started = starting(step)
+            consume(effect.at(step) for effect in list(self.effects))
+            futures = [
+                action.x for output in list(self.outputs) for action in [output.at(step)] if action `isinstance` Just
+            ]
+            (
+                _changes(step, (), ())
+                |> starmap$(setattr$(?, "value", ?))
+                |> consume
+            )
+            after = step.after()
+            later = list(self.later)
+            self.later.clear()  # NOQA (this is what later is for)
+            return started, later + [future.value(after) for future in futures]
+
+        return unIO(withMVar(self.lock, _ => IO(advancing)))
+
+    def remember[A](self, latch: Latch[A]) -> Latch[A]:
+        """Change a latch in each step, for as long as something uses it."""
+        self.latches.add(latch)  # NOQA (a network is mutable)
+        return latch
+
+    def fire(self, source: T.Any, x: T.Any) -> None:
+        """A value comes in from a source."""
+        if self.running:
+            _, actions = self.advance({source: x}, const(None))
+            consume(map(unIO, actions))
+
+
+def _changes(step: Step, seen: Latch[T.Any][], changes: (Latch[T.Any]; T.Any)[]) -> (Latch[T.Any]; T.Any)[]:
+    """What each latch changes to, also those that are made while that's worked out."""
+    latches = [latch for latch in list(step.network.latches) if all(latch is not known for known in seen)]
+    if not latches:
+        return changes
+    found = [(latch, change.x) for latch in latches for change in [latch.change(step)] if change `isinstance` Just]
+    return _changes(step, (*seen, *latches), (*changes, *found))
+
+
+# Moments:
+
+
+data Moment[A](unMoment: ReaderT) from Monadic[A]:
+    """
+    newtype Moment a
+    -- something to do at some moment, when behaviors have values, and events
+    --  can be remembered from. Haskell has MomentIO too, for those with
+    --  effects; here they're the same
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> Moment[B] = Moment(ReaderT.__pure__(x))
+
+    def __fmap__[B](self, func: A -> B) -> Moment[B] = Moment(self.unMoment.__fmap__(func))
+
+    def __bind__[B](self, func: A -> Moment[B]) -> Moment[B] = Moment(
+        self.unMoment.__bind__(x => asMoment(func(x)).unMoment)
+    )
+
+    @staticmethod
+    def __mfix__(func: (() -> T.Any) -> T.Any) -> Moment[T.Any] = atStep(
+        step => unIO(mfix(again => runMoment(asMoment(func(again)), step)))
+    )
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> Moment[T.Any] = Moment(ReaderT.__liftIO__(io))
+
+    @staticmethod
+    def __mempty__() -> Moment[T.Any] = Moment.__pure__(mempty)
+
+    def __mappend__(self, other: Moment[T.Any]) -> Moment[T.Any] = liftA2(mappend, self, other)
+
+    def __repr__(self) -> str = "<Moment>"
+
+
+#: newtype MomentIO a -- a Moment, which can have effects here too
+MomentIO = Moment
+
+
+_nullMoment: Moment[T.Any] = Moment.__pure__(None)
+
+
+def asMoment(m: T.Any) -> Moment[T.Any] =
+    """Resolves placeholders like pure(x) and liftIO(io) to Moment."""
+    m `asActionOf` _nullMoment
+
+
+def atStep[A](func: Step -> A) -> Moment[A] =
+    """A Moment from what it does with the step that it's in."""
+    Moment(ReaderT(step => IO(() => func(step))))
+
+
+def runMoment[A](m: Moment[A], step: Step) -> IO[A] = runReaderT(asMoment(m).unMoment, step)
+
+
+def newLatch[A](value: A, change: Step -> Maybe[A]) -> Moment[Latch[A]] =
+    """Something for the network to remember, from its value and how it changes."""
+    atStep(step => step.network.remember(Latch(value, change)))
+
+
+def liftMoment[A](m: Moment[A]) -> T.Any =
+    """
+    liftMoment :: MonadMoment m => Moment a -> m a
+    -- what's made from moments (stepper, accumE, ...) is a Moment here, so
+    --  this is for monad transformers over it
+    """
+    \lift(m)
+
+
+__all__ = [
+    "Event",
+    "Behavior",
+    "Moment",
+    "MomentIO",
+    "Future",
+    "liftMoment",
+]

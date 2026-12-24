@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x966f58ea
+# __coconut_hash__ = 0x1a70e247
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Set/NonEmpty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -175,7 +175,8 @@ class NESet(T.FrozenSet[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #72 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #72 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #72 (line in Coconut source)
 
 @_coconut_tco  #78 (line in Coconut source)
 def nonEmptySet(s: T.AbstractSet[A]) -> Maybe[NESet[A]]:  #78 (line in Coconut source)
@@ -423,6 +424,11 @@ if TYPE_CHECKING:  #250 (line in Coconut source)
     def _these(parts: (_coconut.typing.Tuple[T.AbstractSet[A], T.AbstractSet[A]])) -> These_[NESet[A], NESet[A]]:  #250 (line in Coconut source)
         """The parts that aren't empty, of which there has to be one."""  #250 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #250 (line in Coconut source)
+            if _coconut.isinstance(parts, _coconut.tuple) and _coconut.len(parts) == 2:  #250 (line in Coconut source)
+                pass  #250 (line in Coconut source)
+            else:  #250 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(parts, parts if not _coconut.isinstance(parts, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #250 (line in Coconut source)
         _coconut_case_item_0 = parts  #253 (line in Coconut source)
         if _coconut.bool():  #253 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence)  #253 (line in Coconut source)
@@ -445,12 +451,6 @@ if TYPE_CHECKING:  #250 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #250 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(parts: (_coconut.typing.Tuple[T.AbstractSet[A], T.AbstractSet[A]])) -> None:  #250 (line in Coconut source)
-        if _coconut.isinstance(parts, _coconut.tuple) and _coconut.len(parts) == 2:  #250 (line in Coconut source)
-            pass  #250 (line in Coconut source)
-        else:  #250 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(parts, parts if not _coconut.isinstance(parts, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #250 (line in Coconut source)
-
 else:  #250 (line in Coconut source)
     @_coconut_tco  #250 (line in Coconut source)
     @_coconut_match_params('1 parts', {"parts": '(_coconut.typing.Tuple[T.AbstractSet[A], T.AbstractSet[A]])', "return": 'These_[NESet[A], NESet[A]]'})  #251 (line in Coconut source)

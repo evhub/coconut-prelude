@@ -13,9 +13,10 @@ starts with, and then from the default: a fatal error is bold red on blue.
 import typing as T
 
 from prelude.Graphics.Vty.Attributes import Attr, MaybeDefault, SetTo, Style
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Ord, Read
 
 
+@deriving(Ord, Read)
 data AttrName(components: T.Tuple[str, ...]):
     """data AttrName -- instance Monoid, Ord, Read, Show AttrName"""
 
@@ -25,9 +26,6 @@ data AttrName(components: T.Tuple[str, ...]):
     def __mappend__(self, other: AttrName) -> AttrName = AttrName(self.components + other.components)
 
     def __add__(self, other: AttrName) -> AttrName = self.__mappend__(other)
-
-
-deriving("Ord", "Read")(AttrName)
 
 
 union AttrMap:

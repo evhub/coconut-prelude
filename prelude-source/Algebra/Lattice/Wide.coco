@@ -8,9 +8,10 @@ to be two different things (Top()).
 import typing as T
 
 from prelude.base.classes import Monadic
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Foldable, Functor, Ord, Read, Traversable
 
 
+@deriving(Ord, Read, Functor, Foldable, Traversable)
 union Wide[A] from Monadic[A]:
     """
     data Wide a = Top | Middle a | Bottom
@@ -48,9 +49,6 @@ union Wide[A] from Monadic[A]:
 
         def __leq__(self, other: Wide[A]) -> bool =
             self == other or self `isinstance` Bottom or other `isinstance` Top
-
-
-deriving("Ord", "Read", "Functor", "Foldable", "Traversable")(Wide)
 
 
 __all__ = [

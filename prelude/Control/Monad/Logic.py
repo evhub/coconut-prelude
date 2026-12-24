@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x753a5041
+# __coconut_hash__ = 0x55487c2d
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Control/Monad/Logic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -46,7 +46,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1882,6 +1882,11 @@ if TYPE_CHECKING:  #393 (line in Coconut source)
     @_coconut_tco  #393 (line in Coconut source)
     def _observe_pulled(n: _coconut.typing.Optional[int], pulled: (_coconut.typing.Tuple[T.Any, Logic]), seen: T.Any) -> T.Any:  #393 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #393 (line in Coconut source)
+            if _coconut.isinstance(pulled, _coconut.tuple) and _coconut.len(pulled) == 2:  #393 (line in Coconut source)
+                pass  #393 (line in Coconut source)
+            else:  #393 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(pulled, pulled if not _coconut.isinstance(pulled, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #393 (line in Coconut source)
         if _coconut.isinstance(pulled, _coconut.abc.Sequence) and _coconut.len(pulled) == 2 and _coconut.bool():  #395 (line in Coconut source)
             _coconut_case_item_3 = pulled[0]  # pyright: ignore[reportGeneralTypeIssues]  #395 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_3, _Lifted)  #395 (line in Coconut source)
@@ -1904,12 +1909,6 @@ if TYPE_CHECKING:  #393 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #393 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(n: _coconut.typing.Optional[int], pulled: (_coconut.typing.Tuple[T.Any, Logic]), seen: T.Any) -> None:  #393 (line in Coconut source)
-        if _coconut.isinstance(pulled, _coconut.tuple) and _coconut.len(pulled) == 2:  #393 (line in Coconut source)
-            pass  #393 (line in Coconut source)
-        else:  #393 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(pulled, pulled if not _coconut.isinstance(pulled, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #393 (line in Coconut source)
-
 else:  #393 (line in Coconut source)
     @_coconut_tco  #393 (line in Coconut source)
     @_coconut_match_params('2 n, pulled, seen', {"n": '_coconut.typing.Optional[int]', "pulled": '(_coconut.typing.Tuple[T.Any, Logic])', "seen": 'T.Any', "return": 'T.Any'})  #394 (line in Coconut source)
@@ -2068,6 +2067,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistLogicT)  #443 (line in Coc
 if TYPE_CHECKING:  #451 (line in Coconut source)
     def _hoist(nat: _coconut.typing.Callable[[T.Any], T.Any], pulled: (_coconut.typing.Tuple[T.Any, Logic])) -> Logic[T.Any]:  #451 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #451 (line in Coconut source)
+            if _coconut.isinstance(pulled, _coconut.tuple) and _coconut.len(pulled) == 2:  #451 (line in Coconut source)
+                pass  #451 (line in Coconut source)
+            else:  #451 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(pulled, pulled if not _coconut.isinstance(pulled, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #451 (line in Coconut source)
         if _coconut.isinstance(pulled, _coconut.abc.Sequence) and _coconut.len(pulled) == 2 and _coconut.bool():  #453 (line in Coconut source)
             _coconut_case_item_5 = pulled[0]  # pyright: ignore[reportGeneralTypeIssues]  #453 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_5, _Lifted)  #453 (line in Coconut source)
@@ -2088,12 +2092,6 @@ if TYPE_CHECKING:  #451 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #451 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(nat: _coconut.typing.Callable[[T.Any], T.Any], pulled: (_coconut.typing.Tuple[T.Any, Logic])) -> None:  #451 (line in Coconut source)
-        if _coconut.isinstance(pulled, _coconut.tuple) and _coconut.len(pulled) == 2:  #451 (line in Coconut source)
-            pass  #451 (line in Coconut source)
-        else:  #451 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(pulled, pulled if not _coconut.isinstance(pulled, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #451 (line in Coconut source)
-
 else:  #451 (line in Coconut source)
     @_coconut_match_params('2 nat, pulled', {"nat": '_coconut.typing.Callable[[T.Any], T.Any]', "pulled": '(_coconut.typing.Tuple[T.Any, Logic])', "return": 'Logic[T.Any]'})  #451 (line in Coconut source)
     def _hoist(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #451 (line in Coconut source)

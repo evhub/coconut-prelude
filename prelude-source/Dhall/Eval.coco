@@ -1,0 +1,647 @@
+"""
+Dhall.Eval (the dhall package): normalizes expressions by evaluating them to
+values and turning those back into expressions.
+
+    normalize(exprFromText("(λ(x : Natural) → x + 1) 2"))       # NaturalLit(3)
+
+A value is an Expr whose subexpressions are values, apart from the ones here:
+functions are Python's, and variables are numbered from the outside in, so that
+they stay the same inside of other bindings.
+"""
+
+import typing as T
+
+from prelude.base.show import \show
+from prelude.Dhall.Syntax import (
+    Annot,
+    App,
+    BoolIf,
+    BoolLit,
+    Builtin,
+    Const,
+    DateLiteral,
+    DoubleLit,
+    Expr,
+    Field,
+    IntegerLit,
+    Lam,
+    Let,
+    ListLit,
+    Merge,
+    NaturalLit,
+    Note,
+    Op,
+    Pi,
+    Project,
+    ProjectByType,
+    Record,
+    RecordLit,
+    ShowConstructor,
+    Some,
+    subExpressions,
+    overSubExpressions,
+    TextLit,
+    TimeLiteral,
+    TimeZoneLiteral,
+    ToMap,
+    Union,
+    Var,
+    With,
+)
+
+type Val = T.Any
+type Environment = T.Mapping[str, T.Tuple[Val, ...]]  # the values of each name, from the nearest binding out
+type Names = T.Mapping[str, int]  # how many bindings of each name there are
+
+
+# Values:
+
+
+operator ~>
+
+
+data VLam(name: str, type: Val, func: Val -> Val)
+data VPi(name: str, type: Val, func: Val -> Val)
+data VVar(name: str, level: T.Any)  # numbered from the outside in (negative if it's free)
+data VBuiltin(name: str, args: T.Tuple[Val, ...] = ())  # with as many arguments as it's been given
+
+
+vType, vKind, vSort = Const("Type"), Const("Kind"), Const("Sort")
+vTrue, vFalse = BoolLit(True), BoolLit(False)
+vBool, vNatural, vInteger, vDouble, vText = map(VBuiltin, ("Bool", "Natural", "Integer", "Double", "Text"))
+vBytes, vDate, vTime, vTimeZone = map(VBuiltin, ("Bytes", "Date", "Time", "TimeZone"))
+
+
+def vList(a: Val) -> Val = VBuiltin("List", (a,))
+
+
+def vOptional(a: Val) -> Val = VBuiltin("Optional", (a,))
+
+
+def vNone(a: Val) -> Val = VBuiltin("None", (a,))
+
+
+def vPlain(text: str) -> Val = TextLit((), text)
+
+
+def (domain: Val) ~> (result: Val) -> Val =
+    """The type of functions between these."""
+    VPi("_", domain, _ => result)
+
+
+def record(cons: T.Any, fields: T.Mapping[str, Val]) -> Val = cons(frozendict(sorted(fields.items())))
+
+
+def bind_name(env: Environment, name: str, value: Val) -> Environment =
+    {**env, name: (value, *env.get(name, ()))}
+
+
+# Evaluation:
+
+
+def evaluate(env: Environment, e: Expr) -> Val:
+    """
+    eval :: Environment a -> Expr Void a -> Val a
+    """
+    match e:
+        case Builtin(name):
+            return VBuiltin(name)
+        case Note(_, inner):
+            return evaluate(env, inner)
+        case App(f, x):
+            return vApp(evaluate(env, f), evaluate(env, x))
+        case Var(name, index):
+            values = env.get(name, ())
+            return values[index] if index < len(values) else VVar(name, len(values) - index - 1)
+        case Record(fields):
+            return Record({name: evaluate(env, fields[name]) for name in sorted(fields)})
+        case Lam(name, tp, body):
+            return VLam(name, evaluate(env, tp), x => evaluate(bind_name(env, name, x), body))
+        case TextLit(chunks, end):
+            return vText_(chunks |> map$(def ((before, x)) => (before, evaluate(env, x))), end)
+        case Pi(name, tp, body):
+            return VPi(name, evaluate(env, tp), x => evaluate(bind_name(env, name, x), body))
+        case Field(x, label):
+            return vField(evaluate(env, x), label)
+        case RecordLit(fields):
+            return RecordLit({name: evaluate(env, fields[name]) for name in sorted(fields)})
+        case ListLit(tp, items):
+            return ListLit(
+                evaluate(env, tp) if tp is not None and not items else None, tuple(evaluate(env, x) for x in items)
+            )
+        case Op(op, left, right):
+            return _operators[op](evaluate(env, left), evaluate(env, right)) if op != "?" else evaluate(env, left)
+        case Union(alternatives):
+            return Union({
+                name: evaluate(env, tp) if tp is not None else None
+                for name, tp in sorted(alternatives.items(), key=.[0])
+            })
+        case Let(name, _, value, body):
+            return evaluate(bind_name(env, name, evaluate(env, value)), body)
+        case Annot(x, _):
+            return evaluate(env, x)
+        case BoolIf(condition, yes, no):
+            return _if(evaluate(env, condition), () => evaluate(env, yes), () => evaluate(env, no))
+        case Merge(handlers, x, tp):
+            return _merge(evaluate(env, handlers), evaluate(env, x), tp |> fmap_none$(evaluate$(env)))
+        case ToMap(x, tp):
+            return _to_map(evaluate(env, x), tp |> fmap_none$(evaluate$(env)))
+        case Project(x, labels):
+            return vProject(evaluate(env, x), sorted({*labels}))
+        case ProjectByType(x, tp):
+            return _project_by_type(evaluate(env, x), evaluate(env, tp))
+        case ShowConstructor(x):
+            return _show_constructor(evaluate(env, x))
+        case With(x, path, value):
+            return vWith(evaluate(env, x), path, evaluate(env, value))
+        case _:
+            return overSubExpressions(evaluate$(env), e)  # literals, Some, and so on
+
+
+def fmap_none(func: T.Any -> T.Any, x: T.Any) -> T.Any = func(x) if x is not None else None
+
+
+def vApp(f: Val, x: Val) -> Val:
+    """The result of a function, if it's known what that is."""
+    match f:
+        case VLam(_, _, func):
+            return func(x)
+        case VBuiltin(name, args) if len(args) < _ARITIES.get(name, 1):
+            applied = VBuiltin(name, (*args, x))
+            if len(applied.args) == _ARITIES.get(name, 1) and name in _builtins:
+                return _builtins[name](*applied.args) ?? applied
+            return applied
+        case _:
+            return App(f, x)
+
+
+case def vField:
+    type(x: Val, label: str) -> Val
+    case(RecordLit(fields), label) = fields[label]
+    case(Project(x, _), label) = vField(x, label)
+    case(Op("//", RecordLit(fields), right), label) = (
+        Field(Op("//", RecordLit({label: fields[label]}), right), label) if label in fields else vField(right, label)
+    )
+    case(Op("//", left, RecordLit(fields)), label) = fields[label] if label in fields else vField(left, label)
+    case(Op("/\\", RecordLit(fields), right), label) = (
+        Field(Op("/\\", RecordLit({label: fields[label]}), right), label) if label in fields else vField(right, label)
+    )
+    case(Op("/\\", left, RecordLit(fields)), label) = (
+        Field(Op("/\\", left, RecordLit({label: fields[label]})), label) if label in fields else vField(left, label)
+    )
+    case(x, label) = Field(x, label)
+
+
+case def vProject:
+    type(x: Val, labels: str[]) -> Val
+    case(_, []) = RecordLit({})
+    case(RecordLit(fields), labels) = RecordLit({name: x for name, x in fields.items() if name in labels})
+    case(Project(x, _), labels) = vProject(x, labels)
+    case(Op("//", left, RecordLit(fields)), labels) = _prefer(
+        vProject(left, [name for name in labels if name not in fields]),
+        RecordLit({name: x for name, x in fields.items() if name in labels}),
+    )
+    case(x, labels) = Project(x, tuple(labels))
+
+
+case def _project_by_type:
+    type(x: Val, tp: Val) -> Val
+    case(x, Record(fields)) = vProject(x, sorted(fields))
+    case(x, tp) = ProjectByType(x, tp)
+
+
+case def vWith:
+    type(x: Val, path: T.Tuple[str?, ...], value: Val) -> Val
+    case(_, (), value) = value
+    case(RecordLit(fields), (str(label), *rest), value) = record(
+        RecordLit, {**fields, label: vWith(fields.get(label, RecordLit({})) if rest else value, tuple(rest), value)},
+    )
+    case(VBuiltin("None", _) as x, (None, *_), _) = x
+    case(Some(x), (None, *rest), value) = Some(vWith(x, tuple(rest), value))
+    case(x, path, value) = With(x, path, value)
+
+
+case def _if:
+    type(condition: Val, yes: () -> Val, no: () -> Val) -> Val
+    case(BoolLit(x), yes, no) = yes() if x else no()
+    case(condition, yes, no) = _undecided(condition, yes(), no())
+
+
+case def _undecided:
+    type(condition: Val, yes: Val, no: Val) -> Val
+    case(condition, BoolLit(True), BoolLit(False)) = condition
+    case(condition, yes, no) = yes if conv(yes, no) else BoolIf(condition, yes, no)
+
+
+case def alternative:
+    """The name and value of an alternative of a union (or an Optional), if it's known which it is."""
+    type(x: Val) -> (str; T.Tuple[Val, ...])?
+    case(App(Field(Union(_), name), x)) = (name, (x,))
+    case(Field(Union(_), name)) = (name, ())
+    case(Some(x)) = ("Some", (x,))
+    case(VBuiltin("None", (_,))) = ("None", ())
+    case(_) = None
+
+
+def _merge(handlers: Val, x: Val, tp: Val?) -> Val:
+    chosen = alternative(x)
+    if handlers `isinstance` RecordLit and chosen is not None:
+        name, args = chosen
+        return reduce(vApp, args, handlers.fields[name])
+    return Merge(handlers, x, tp)
+
+
+def _show_constructor(x: Val) -> Val:
+    chosen = alternative(x)
+    return vPlain(chosen[0]) if chosen is not None else ShowConstructor(x)
+
+
+case def _to_map:
+    type(x: Val, tp: Val?) -> Val
+    case(RecordLit(fields), tp) = ListLit(None if fields else tp, tuple(
+        RecordLit({"mapKey": vPlain(name), "mapValue": x}) for name, x in fields.items()
+    ))
+    case(x, tp) = ToMap(x, tp)
+
+
+def vText_(chunks: (str; Val)$[], end: str) -> Val:
+    """Text with values in it, some of which could also be known."""
+
+    def step(done: (T.Tuple[(str; Val), ...]; str), chunk: (str; Val)) -> (T.Tuple[(str; Val), ...]; str):
+        so_far, before = done
+        text, x = chunk
+        match x:
+            case TextLit((), inner):
+                return (so_far, before + text + inner)
+            case TextLit(((first, y), *others), inner):
+                return ((*so_far, (before + text + first, y), *others), inner)
+            case _:
+                return ((*so_far, (before + text, x)), "")
+
+    known, last = reduce(step, chunks, ((), ""))
+    match (known, last + end):
+        case ((("", x),), ""):
+            return x
+        case (parts, ending):
+            return TextLit(parts, ending)
+
+
+# Operators:
+
+
+def _and(x: Val, y: Val) -> Val =
+    y if x == vTrue else vFalse if x == vFalse or y == vFalse else x if y == vTrue or conv(x, y) else Op("&&", x, y)
+
+
+def _or(x: Val, y: Val) -> Val =
+    y if x == vFalse else vTrue if x == vTrue or y == vTrue else x if y == vFalse or conv(x, y) else Op("||", x, y)
+
+
+def _equal(x: Val, y: Val) -> Val =
+    y if x == vTrue else x if y == vTrue else vTrue if conv(x, y) else Op("==", x, y)
+
+
+def _not_equal(x: Val, y: Val) -> Val =
+    y if x == vFalse else x if y == vFalse else vFalse if conv(x, y) else Op("!=", x, y)
+
+
+case def _plus:
+    type(x: Val, y: Val) -> Val
+    case(NaturalLit(m), NaturalLit(n)) = NaturalLit(m + n)
+    case(NaturalLit(0), y) = y
+    case(x, NaturalLit(0)) = x
+    case(x, y) = Op("+", x, y)
+
+
+case def _times:
+    type(x: Val, y: Val) -> Val
+    case(NaturalLit(m), NaturalLit(n)) = NaturalLit(m * n)
+    case(NaturalLit(0) as x, _) = x
+    case(_, NaturalLit(0) as y) = y
+    case(NaturalLit(1), y) = y
+    case(x, NaturalLit(1)) = x
+    case(x, y) = Op("*", x, y)
+
+
+case def _append:
+    type(xs: Val, ys: Val) -> Val
+    case(ListLit(_, ()), ys) = ys
+    case(xs, ListLit(_, ())) = xs
+    case(ListLit(_, xs), ListLit(_, ys)) = ListLit(None, (*xs, *ys))
+    case(xs, ys) = Op("#", xs, ys)
+
+
+case def _prefer:
+    type(left: Val, right: Val) -> Val
+    case(RecordLit(xs), right if not xs) = right
+    case(left, RecordLit(ys) if not ys) = left
+    case(RecordLit(xs), RecordLit(ys)) = record(RecordLit, {**xs, **ys})
+    case(left, right) = left if conv(left, right) else Op("//", left, right)
+
+
+case def _combine:
+    type(left: Val, right: Val) -> Val
+    case(RecordLit(xs), right if not xs) = right
+    case(left, RecordLit(ys) if not ys) = left
+    case(RecordLit(xs), RecordLit(ys)) = record(RecordLit, _united(_combine, xs, ys))
+    case(left, right) = Op("/\\", left, right)
+
+
+case def _combine_types:
+    type(left: Val, right: Val) -> Val
+    case(Record(xs), right if not xs) = right
+    case(left, Record(ys) if not ys) = left
+    case(Record(xs), Record(ys)) = record(Record, _united(_combine_types, xs, ys))
+    case(left, right) = Op("//\\\\", left, right)
+
+
+def _united(func: (Val, Val) -> Val, xs: T.Mapping[str, Val], ys: T.Mapping[str, Val]) -> T.Mapping[str, Val] =
+    {**xs, **{name: func(xs[name], y) if name in xs else y for name, y in ys.items()}}
+
+
+_operators: T.Dict[str, (Val, Val) -> Val] = {
+    "&&": _and,
+    "||": _or,
+    "==": _equal,
+    "!=": _not_equal,
+    "+": _plus,
+    "*": _times,
+    "++": (x, y) => vText_([("", x), ("", y)], ""),
+    "#": _append,
+    "//": _prefer,
+    "/\\": _combine,
+    "//\\\\": _combine_types,
+    "===": Op$("==="),
+    "::": (schema, x) => _prefer(vField(schema, "default"), x),
+}
+
+
+# Builtins, which give None if they need to know more about their arguments:
+
+
+_ARITIES: T.Dict[str, int] = {
+    "Natural/fold": 4, "Natural/subtract": 2, "Text/replace": 3, "List/build": 2, "List/fold": 5, "List/length": 2,
+    "List/head": 2, "List/last": 2, "List/indexed": 2, "List/reverse": 2,
+}
+
+
+def _natural_fold(n: Val, _: Val, succ: Val, zero: Val) -> Val? =
+    _repeated(succ, zero, n.value) if n `isinstance` NaturalLit else None
+
+
+def _repeated(f: Val, x: Val, n: int) -> Val:
+    if n == 0:
+        return x
+    after = vApp(f, x)
+    return x if conv(after, x) else _repeated(f, after, n - 1)
+
+
+def _natural_build(f: Val) -> Val =
+    reduce(vApp, [vNatural, VLam("x", vNatural, _plus$(?, NaturalLit(1))), NaturalLit(0)], f)
+
+
+case def _subtract:
+    type(m: Val, n: Val) -> Val?
+    case(NaturalLit(m), NaturalLit(n)) = NaturalLit(max(n - m, 0))
+    case(NaturalLit(0), n) = n
+    case(_, NaturalLit(0) as n) = n
+    case(m, n) = NaturalLit(0) if conv(m, n) else None
+
+
+def _of_literal(con: T.Any, func: T.Any -> Val) -> (Val -> Val?) =
+    """A builtin of what's in this kind of literal."""
+    (x => func(x.value) if x `isinstance` con else None)
+
+
+def _replace(needle: Val, replacement: Val, haystack: Val) -> Val?:
+    match (needle, haystack):
+        case (TextLit((), ""), _):
+            return haystack
+        case (TextLit((), old), TextLit((), text)):
+            first, *others = text.split(old)
+            return (
+                vText_([(before, replacement) for before in [first, *others[:-1]]], others[-1]) if others else haystack
+            )
+        case _:
+            return None
+
+
+def _list_build(a: Val, f: Val) -> Val =
+    reduce(vApp, [
+        vList(a),
+        VLam("a", a, x => VLam("as", vList(a), xs => _append(ListLit(None, (x,)), xs))),
+        ListLit(vList(a), ()),
+    ], f)
+
+
+def _list_fold(_: Val, xs: Val, _list: Val, cons: Val, nil: Val) -> Val? =
+    reduce((acc, x) => vApp(vApp(cons, x), acc), reversed(xs.items), nil) if xs `isinstance` ListLit else None
+
+
+def _of_list(func: (Val, T.Tuple[Val, ...]) -> Val) -> ((Val, Val) -> Val?) =
+    ((a, xs) => func(a, xs.items) if xs `isinstance` ListLit else None)
+
+
+def _indexed(a: Val, xs: T.Tuple[Val, ...]) -> Val = ListLit(
+    None if xs else vList(Record({"index": vNatural, "value": a})),  # type: ignore
+    tuple(RecordLit({"index": NaturalLit(i), "value": x}) for i, x in enumerate(xs)),
+)
+
+
+def textShow(text: str) -> str =
+    """
+    textShow :: Text -> Text
+    -- text as a Dhall literal
+    """
+    '"' + "".join(_ESCAPES.get(c) ?? (c if c >= " " else f"\\u{ord(c):04x}") for c in text) + '"'
+
+
+_ESCAPES: T.Dict[str, str] = {
+    '"': '\\"', "$": "\\u0024", "\\": "\\\\", "\b": "\\b", "\n": "\\n", "\r": "\\r", "\t": "\\t", "\f": "\\f",
+}
+
+
+def showDouble(x: float) -> str =
+    """How Double/show shows a number, which is also how it's written."""
+    show(x)
+
+
+def showInteger(n: int) -> str = f"{n:+}"
+
+
+def showDate(d: DateLiteral) -> str = f"{d.year:04}-{d.month:02}-{d.day:02}"
+
+
+def showTime(t: TimeLiteral) -> str =
+    f"{t.hour:02}:{t.minute:02}:{t.second:02}" + ("." + t.fraction if t.fraction else "")
+
+
+def showTimeZone(z: TimeZoneLiteral) -> str =
+    ("-" if z.minutes < 0 else "+") + f"{\abs(z.minutes) // 60:02}:{\abs(z.minutes) % 60:02}"
+
+
+def _to_double(n: int) -> float:
+    try:
+        return float(n)
+    except OverflowError:
+        return float("inf") if n > 0 else -float("inf")
+
+
+_builtins: T.Dict[str, (...) -> Val?] = {
+    "Natural/fold": _natural_fold,
+    "Natural/build": _natural_build,
+    "Natural/isZero": _of_literal(NaturalLit, (n => BoolLit(n == 0))),
+    "Natural/even": _of_literal(NaturalLit, (n => BoolLit(n % 2 == 0))),
+    "Natural/odd": _of_literal(NaturalLit, (n => BoolLit(n % 2 == 1))),
+    "Natural/toInteger": _of_literal(NaturalLit, IntegerLit),
+    "Natural/show": _of_literal(NaturalLit, str ..> vPlain),
+    "Natural/subtract": _subtract,
+    "Integer/clamp": _of_literal(IntegerLit, (n => NaturalLit(max(n, 0)))),
+    "Integer/negate": _of_literal(IntegerLit, (n => IntegerLit(-n))),
+    "Integer/show": _of_literal(IntegerLit, showInteger ..> vPlain),
+    "Integer/toDouble": _of_literal(IntegerLit, _to_double ..> DoubleLit),
+    "Double/show": _of_literal(DoubleLit, showDouble ..> vPlain),
+    "Text/show": x => vPlain(textShow(x.end)) if x `isinstance` TextLit and not x.chunks else None,
+    "Text/replace": _replace,
+    "Date/show": x => vPlain(showDate(x)) if x `isinstance` DateLiteral else None,
+    "Time/show": x => vPlain(showTime(x)) if x `isinstance` TimeLiteral else None,
+    "TimeZone/show": x => vPlain(showTimeZone(x)) if x `isinstance` TimeZoneLiteral else None,
+    "List/build": _list_build,
+    "List/fold": _list_fold,
+    "List/length": _of_list((_, xs) => NaturalLit(len(xs))),
+    "List/head": _of_list((a, xs) => Some(xs[0]) if xs else vNone(a)),
+    "List/last": _of_list((a, xs) => Some(xs[-1]) if xs else vNone(a)),
+    "List/indexed": _of_list(_indexed),
+    "List/reverse": _of_list((a, xs) => ListLit(None if xs else vList(a), xs[::-1])),
+}
+
+
+# Equivalence:
+
+
+def conv(x: Val, y: Val) -> bool:
+    """
+    conv :: Eq a => Environment a -> Val a -> Val a -> Bool
+    -- whether two values are the same, whatever their variables are called
+    """
+    if x is y:
+        return True
+    match (x, y):
+        case (VPi(_, a, f), VPi(_, b, g)):
+            return conv(a, b) and (new => conv(f(new), g(new)))(_new_variable())
+        case (VLam(_, _, f), _):
+            return (new => conv(f(new), vApp(y, new)))(_new_variable())
+        case (_, VLam(_, _, g)):
+            return (new => conv(vApp(x, new), g(new)))(_new_variable())
+        case (VBuiltin(f, xs), VBuiltin(g, ys)):
+            return f == g and len(xs) == len(ys) and all(map(conv, xs, ys))
+        case (class VVar() or class VBuiltin() or class VPi(), _):
+            return x == y
+        case _:
+            return (
+                type(x) is type(y)
+                and _outline(x) == _outline(y)
+                and all(map(conv, subExpressions(x), subExpressions(y)))
+            )
+
+
+def _new_variable() -> Val = VVar("", object())
+
+
+def _outline(x: Val) -> Val =
+    """A value without the ones inside of it."""
+    overSubExpressions(const(vType), x)
+
+
+def judgmentallyEqual(x: Expr, y: Expr) -> bool =
+    """
+    judgmentallyEqual :: Eq a => Expr s a -> Expr t a -> Bool
+    -- whether two expressions are equivalent
+    """
+    conv(evaluate({}, x), evaluate({}, y))
+
+
+# Expressions from values:
+
+
+def quote(names: Names, x: Val, alpha: bool = False) -> Expr:
+    """
+    quote :: Eq a => Names -> Val a -> Expr Void a
+    -- the normal form of a value (with every variable called _, if alpha)
+    """
+
+    def under(con: T.Any, name: str, tp: Val, func: Val -> Val) -> Expr:
+        level = names.get(name, 0)
+        return con(name, quote(names, tp, alpha), quote({**names, name: level + 1}, func(VVar(name, level)), alpha))
+
+    match x:
+        case VBuiltin(name, args):
+            return reduce(App, [quote(names, arg, alpha) for arg in args], Builtin(name))
+        case VVar(name, level):
+            return Var(name, names.get(name, 0) - level - 1)
+        case VLam(name, tp, func):
+            return under(Lam, "_" if alpha else name, tp, func)
+        case VPi(name, tp, func):
+            return under(Pi, "_" if alpha else name, tp, func)
+        case _:
+            return overSubExpressions(quote$(names, ?, alpha), x)
+
+
+def normalize(e: Expr) -> Expr =
+    """
+    normalize :: Eq a => Expr s a -> Expr t a
+    -- an expression's normal form, which should be done only once it's known
+    --  to have a type
+    """
+    quote({}, evaluate({}, e))
+
+
+def alphaNormalize(e: Expr) -> Expr =
+    """
+    alphaNormalize :: Expr s a -> Expr s a
+    -- an expression with every bound variable called _
+    """
+    _renamed({}, e)
+
+
+case def _renamed:
+    """An expression with its variables renamed, where each has the numbers of the bindings of its name, from the nearest."""
+    type(env: T.Mapping[str, T.Tuple[int, ...]], e: Expr) -> Expr
+    case(env, Var(name, index)):
+        depth = env.get("", (0,))[0]
+        levels = env.get(name, ())
+        return (
+            Var("_", depth - levels[index] - 1) if index < len(levels)
+            else Var(name, index - len(levels) + (depth if name == "_" else 0))
+        )
+    case(env, Lam(name, tp, body)) = Lam("_", _renamed(env, tp), _renamed(_binding(env, name), body))
+    case(env, Pi(name, tp, body)) = Pi("_", _renamed(env, tp), _renamed(_binding(env, name), body))
+    case(env, Let(name, tp, x, body)) =
+        Let("_", fmap_none(_renamed$(env), tp), _renamed(env, x), _renamed(_binding(env, name), body))
+    case(env, e) = overSubExpressions(_renamed$(env), e)
+
+
+def _binding(env: T.Mapping[str, T.Tuple[int, ...]], name: str) -> T.Mapping[str, T.Tuple[int, ...]]:
+    depth = env.get("", (0,))[0]
+    return {**env, name: (depth, *env.get(name, ())), "": (depth + 1,)}
+
+
+def isNormalized(e: Expr) -> bool =
+    """
+    isNormalized :: Eq a => Expr s a -> Bool
+    """
+    normalize(e) == e
+
+
+__all__ = [
+    "textShow",
+    "showDouble",
+    "showInteger",
+    "showDate",
+    "showTime",
+    "showTimeZone",
+    "judgmentallyEqual",
+    "normalize",
+    "alphaNormalize",
+    "isNormalized",
+]

@@ -1,0 +1,299 @@
+"""Tests for Dhall's conversions to and from values, JSON, and YAML."""
+
+import datetime
+import enum
+import typing as T
+
+import pytest
+
+from prelude import Either, Just, Left, liftA2, mappend, Maybe, nothing, Right, unIO
+from prelude.Data.Aeson import eitherDecode, encode, Null, Value
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Word import Word8
+from prelude.Dhall import (
+    auto,
+    constructor,
+    defaultInputSettings,
+    encodeConstructor,
+    encodeField,
+    ExtractErrors,
+    field,
+    fromExpr,
+    input_,
+    inputExpr,
+    inputFile,
+    inputWithSettings,
+    natural,
+    rawInput,
+    record,
+    recordEncoder,
+    strictText,
+    toDhall,
+    union_,
+    unionEncoder,
+    unit,
+)
+from prelude.Dhall import operator >*<, operator >|<
+from prelude.Dhall.Core import \pretty, throws
+from prelude.Dhall.Import import MissingImports
+import prelude.Dhall.JSON as J
+import prelude.Dhall.JSONToDhall as F
+import prelude.Dhall.Marshal.Decode as D
+from prelude.Dhall.Marshal.Encode import genericToDhallWith
+from prelude.Dhall.Parser import exprFromText, ParseError
+from prelude.Dhall.Syntax import denote, Expr
+from prelude.Dhall.TypeCheck import TypeError_
+from prelude.Dhall.Yaml import dhallFromYaml, dhallToYaml, Options
+from prelude.Numeric.Natural import Natural
+from prelude.tests.helpers import raised
+
+
+data Server(host: str, port: int, tags: list[str])
+
+
+union Shape:
+    data Circle(radius: float)
+    data Square(side: float)
+    data Dot()
+
+
+union Tree[A]:
+    data Leaf()
+    data Node(left: Tree[A], value: A, right: Tree[A])
+
+
+data Rose(value: int, children: list[Rose])
+
+
+class Color(enum.Enum):
+    RED = 1
+    BLUE = 2
+
+
+type Pair = (int; str)
+type Endo = int -> int
+
+
+def read(tp: T.Any, text: str) -> T.Any = unIO(input_(tp, text))
+
+
+def expr(text: str) -> Expr = denote(throws(exprFromText("(input)", text)))
+
+
+# Decoding:
+
+
+@pytest.mark.parametrize("tp, text, expected", [
+    (int, "2 + 2", 4),
+    (int, "-3", -3),
+    (Word8, "200", Word8(200)),
+    (float, "1.5", 1.5),
+    (Maybe[int], "Some 1", Just(1)),
+    (Maybe[int], "None Natural", nothing),
+    (Pair, '{ _1 = 1, _2 = "b" }', (1, "b")),
+    (T.Mapping[str, int], "toMap { a = 1 }", {"a": 1}),
+    (Either[int, str], "< Left : Natural | Right : Text >.Left 3", Left(3)),
+    (NonEmpty[int], "[ 1, 2 ]", NonEmpty(1, [2])),
+    (Color, "< RED | BLUE >.BLUE", Color.BLUE),
+    (Server, '{ host = "a", port = 80, tags = [ "x" ] }', Server("a", 80, ["x"])),
+    (Shape, "< Circle : { radius : Double } | Dot | Square : { side : Double } >.Dot", Dot()),
+    (datetime.date, "2020-01-02", datetime.date(2020, 1, 2)),
+    (datetime.datetime, "2020-01-02T03:04:05.25", datetime.datetime(2020, 1, 2, 3, 4, 5, 250000)),
+])
+def test_input(tp: T.Any, text: str, expected: T.Any) -> None:
+    assert read(tp, text) == expected
+
+
+def test_input_functions() -> None:
+    assert read(Endo, r"\(x : Natural) -> x + 1")(4) == 5
+    assert read(Endo, "Integer/negate")(4) == -4
+
+
+def test_input_recursive() -> None:
+    assert read(Rose, r"""
+        \(R : Type) -> \(make : { children : List R, value : Natural } -> R) ->
+          make { value = 1, children = [ make { value = 2, children = [] : List R } ] }
+    """) == Rose(1, [Rose(2, [])])
+
+
+def test_input_dynamic() -> None:
+    assert read(T.Any, '{ a = [ 1, 2 ], b = Some "x", c = None Bool, d = < A | B >.A }') == {
+        "a": [1, 2], "b": "x", "c": None, "d": "A"
+    }
+
+
+@pytest.mark.parametrize("tp, text, error", [
+    (int, "1 +", ParseError),
+    (int, "1 + True", TypeError_),
+    (int, "./nothing.dhall", MissingImports),
+    (str, "1", TypeError_),
+    (Server, '{ host = "a", port = 80 }', TypeError_),
+    (Word8, "300", ExtractErrors),
+    (NonEmpty[int], "[] : List Natural", ExtractErrors),
+])
+def test_input_errors(tp: T.Any, text: str, error: T.Any) -> None:
+    assert raised(() => read(tp, text)) `isinstance` error
+
+
+def test_input_file_and_settings(tmp_path) -> None:
+    (tmp_path / "port.dhall").write_text("80")
+    (tmp_path / "server.dhall").write_text('{ host = "a", port = ./port.dhall, tags = [] : List Text }')
+    assert unIO(inputFile(Server, str(tmp_path / "server.dhall"))) == Server("a", 80, [])
+    settings = defaultInputSettings._replace(rootDirectory=str(tmp_path), substitutions={"Port": expr("Natural")})
+    assert unIO(inputWithSettings(settings, int, "./port.dhall : Port")) == 80
+    assert (
+        raised(() => unIO(inputWithSettings(settings._replace(imports=False), int, "./port.dhall")))
+        `isinstance` MissingImports
+    )
+    assert unIO(inputExpr("1 + 1")) == expr("2")
+
+
+def test_decoders() -> None:
+    server = record(liftA2((h, p) => (h, p), field("host", strictText), field("port", natural)))
+    assert read(server, '{ host = "x", port = 1 }') == ("x", 1)
+    named = union_(constructor("Name", strictText) `mappend` constructor("Nobody", unit))  # type: ignore
+    assert read(named, '< Name : Text | Nobody >.Name "x"') == "x"
+    assert read(D.list_(D.maybe_(D.bool_)), "[ Some True, None Bool ]") == [Just(True), nothing]
+    assert rawInput(auto(int), expr("1 + 1")) == 2
+
+
+# Encoding:
+
+
+@pytest.mark.parametrize("tp, x", [
+    (Server, Server("h", 1, [])),
+    (Shape, Square(1.5)),
+    (Shape, Dot()),
+    (Tree[int], Node(Leaf(), 3, Node(Leaf(), 4, Leaf()))),
+    (Rose, Rose(1, [Rose(2, [])])),
+    (T.Mapping[str, Maybe[Natural]], {"a": Just(Natural(1)), "b": nothing}),
+    (Color, Color.RED),
+    (datetime.datetime, datetime.datetime(2020, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc)),
+    (Either[int, str], Right("a")),
+    (T.Tuple[int, ...], (1, 2)),
+    (T.FrozenSet[str], frozenset(["a"])),
+    (Pair, (1, "a")),
+    (Word8, Word8(3)),
+    (bytes, b"ab"),
+])
+def test_round_trip(tp: T.Any, x: T.Any) -> None:
+    assert unIO(fromExpr(tp, toDhall(tp, x))) == x
+
+
+def test_to_dhall() -> None:
+    assert \pretty(toDhall(Server, Server("h", 1, ["a"]))) == '{ host = "h", port = +1, tags = [ "a" ] }'
+    assert \pretty(toDhall(Color, Color.RED)) == "< RED | BLUE >.RED"
+
+
+def test_encoders() -> None:
+    server = recordEncoder(encodeField(str, "host") >*< encodeField(Natural, "port"))
+    assert \pretty(server.embed(("a", 1))) == '{ host = "a", port = 1 }'
+    assert \pretty(server.declared) == "{ host : Text, port : Natural }"
+    named = unionEncoder(encodeConstructor(str, "Name") >|< encodeConstructor(T.Tuple[()], "Nobody"))
+    assert \pretty(named.embed(Left("a"))) == '< Name : Text | Nobody >.Name "a"'
+    assert \pretty(named.embed(Right(()))) == "< Name : Text | Nobody >.Nobody"
+
+
+def test_options() -> None:
+    options = D.defaultInterpretOptions._replace(fieldModifier=(name => "server_" + name))
+    assert \pretty(genericToDhallWith(options, Server).embed(Server("h", 1, ["a"]))).startswith("{ server_host =")
+    assert (
+        unIO(
+            input_(D.genericAutoWith(options, Server), '{ server_host = "h", server_port = 1, server_tags = [ "a" ] }')
+        )
+        == Server("h", 1, ["a"])
+    )
+
+
+# JSON:
+
+
+def value(text: str) -> T.Any = eitherDecode(Value, text).x
+
+
+@pytest.mark.parametrize("text, expected", [
+    ('{ a = 1, b = [ True ], c = Some -1.5, d = None Bool }', '{"a": 1, "b": [true], "c": -1.5, "d": null}'),
+    ("toMap { a = 1 }", '{"a": 1}'),
+    ("[ < A : Natural | B >.A 1, < A : Natural | B >.B ]", '[1, "B"]'),
+    ("[] : List { mapKey : Text, mapValue : Bool }", "{}"),
+    ("{ day = 2020-01-02, at = 2020-01-02T03:04:05Z }", '{"day": "2020-01-02", "at": "2020-01-02T03:04:05+00:00"}'),
+    ('''let Shape = < Circle : { radius : Natural } | Dot >
+        let Way = < Inline | Nested : Text >
+        in  { a = { field = "type", nesting = Way.Inline, contents = Shape.Circle { radius = 1 } }
+            , b = { field = "type", nesting = Way.Nested "is", contents = Shape.Dot }
+            }''', '{"a": {"type": "Circle", "radius": 1}, "b": {"type": "Dot", "is": null}}'),
+    ('''\\(JSON : Type) ->
+        \\(json : { array : List JSON -> JSON, bool : Bool -> JSON, double : Double -> JSON, integer : Integer -> JSON
+                 , null : JSON, object : List { mapKey : Text, mapValue : JSON } -> JSON, string : Text -> JSON }) ->
+          json.object [ { mapKey = "x", mapValue = json.array [ json.null, json.integer +2 ] } ]''', '{"x": [null, 2]}'),
+])
+def test_to_json(text: str, expected: str) -> None:
+    assert unIO(J.codeToValue(text)) == value(expected)
+
+
+def test_to_json_options() -> None:
+    assert raised(() => unIO(J.codeToValue("Natural"))) `isinstance` J.CompileError
+    assert "λ(x : Bool) → x" in str(raised(() => unIO(J.codeToValue(r"\(x : Bool) -> x"))))
+    assert raised(() => unIO(J.codeToValue("Infinity"))) `isinstance` J.CompileError
+    assert unIO(J.codeToValue("[ NaN, -Infinity ]", mode=J.ApproximateWithinJSON())) == value(
+        "[null, -1.7976931348623157e308]"
+    )
+    assert unIO(J.codeToValue("toMap { a = 1 }", J.NoConversion())) == value('[{"mapKey": "a", "mapValue": 1}]')
+    assert J.omitNull(value('{"a": null, "b": {}}')) == value('{"b": {}}')
+    assert J.omitEmpty(value('{"a": null, "b": {"c": [[]]}}')) == Null()
+
+
+@pytest.mark.parametrize("schema, text, expected", [
+    ("{ a : Natural, b : Optional Bool }", '{"a": 1, "c": 2}', "{ a = 1, b = None Bool }"),
+    ("{ a : Double, b : List Integer }", '{"a": 1, "b": [-1]}', "{ a = 1.0, b = [ -1 ] }"),
+    ("List { mapKey : Text, mapValue : Natural }", '{"x": 1}', "toMap { x = 1 }"),
+    ("{ x : Natural }", '[{"key": "x", "value": 1}]', "{ x = 1 }"),
+    ("< A : Natural | B : Text >", '"x"', '< A : Natural | B : Text >.B "x"'),
+    ("< Off | On >", '"Off"', "< Off | On >.Off"),
+])
+def test_from_json(schema: str, text: str, expected: str) -> None:
+    assert \pretty(throws(F.dhallFromJSON(expr(schema), value(text)))) == \pretty(expr(expected))
+
+
+def test_from_json_options() -> None:
+    def failure(schema: str, text: str, conversion: F.Conversion = F.defaultConversion) -> str =
+        str(F.dhallFromJSON(expr(schema), value(text), conversion).x)
+
+    assert "$.a[1]" in failure("{ a : List Natural }", '{"a": [1, "x"]}')
+    assert "Key b" in failure("{ b : Natural }", "{}")
+    assert "Key(s) c" in failure("{}", '{"c": 1}', F.Conversion(strictRecs=True))
+    assert "More than one" in failure("< A : Natural | B : Integer >", "1", F.Conversion(unions=F.UStrict()))
+    assert "UNone" in failure("< A : Natural >", "1", F.Conversion(unions=F.UNone()))
+    assert "noKeyValArr" in failure("{ x : Natural }", "[]", F.Conversion(noKeyValArr=True))
+    assert "noKeyValMap" in failure("List { mapKey : Text, mapValue : Natural }", "{}", F.Conversion(noKeyValMap=True))
+    assert (
+        \pretty(throws(F.dhallFromJSON(expr("{ a : List Bool }"), value("{}"), F.Conversion(omissibleLists=True))))
+        == "{ a = [] : List Bool }"
+    )
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("[1, -2]", "List Integer"),
+    ("[1, 2.5]", "List Double"),
+    ('[1, "a", true]', "List < Bool : Bool | Natural : Natural | Text : Text >"),
+    ('[{"a": 1}, {"b": null}]', "List { a : Optional Natural, b : Optional <> }"),
+    ("[]", "List <>"),
+])
+def test_infer_schema(text: str, expected: str) -> None:
+    schema = F.schemaToDhallType(F.inferSchema(value(text)))
+    assert \pretty(schema) == \pretty(expr(expected))
+    assert F.dhallFromJSON(schema, value(text)) `isinstance` Right
+
+
+def test_infer_arbitrary() -> None:
+    mixed = value('[1, [2.5], {"a": null}]')
+    e = throws(F.dhallFromJSON(F.schemaToDhallType(F.inferSchema(mixed)), mixed))
+    assert J.dhallToJSON(e) == Right(mixed)
+    assert encode(unIO(J.codeToValue(\pretty(e)))) == encode(mixed)
+
+
+def test_yaml() -> None:
+    assert unIO(dhallToYaml('{ name = "x", ports = [ 80, 443 ] }')) == b"name: x\nports:\n- 80\n- 443\n"
+    assert unIO(dhallToYaml('[ "a", "b" ]', Options(documents=True, quoted=True))) == b'---\n"a"\n---\n"b"\n'
+    assert \pretty(throws(dhallFromYaml(expr("{ a : Natural }"), "a: 1"))) == "{ a = 1 }"
+    assert dhallFromYaml(expr("{ a : Natural }"), "a: [") `isinstance` Left

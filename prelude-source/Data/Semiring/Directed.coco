@@ -3,11 +3,12 @@ Data.Semiring.Directed: the Orderings as a semiring, where plus is the
 maximum and times is the minimum.
 """
 
+from prelude.base.deriving import deriving, Read
 from prelude.base.newtype import Wrapper
 from prelude.base.types import Ordering, lt, gt
-from prelude.util import deriving
 
 
+@deriving(Read)
 data Directed(getDirected: Ordering) from Wrapper:
     """
     newtype Directed = Directed {getDirected :: Ordering}
@@ -21,9 +22,6 @@ data Directed(getDirected: Ordering) from Wrapper:
 
     @staticmethod
     def __one__() -> Directed = Directed(gt)
-
-
-deriving("Read")(Directed)
 
 
 __all__ = ["Directed"]

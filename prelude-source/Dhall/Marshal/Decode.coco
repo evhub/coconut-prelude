@@ -1,0 +1,73 @@
+"""
+Dhall.Marshal.Decode (the dhall package): how to get a value from an expression.
+
+    auto(Server)                                        # from a type
+    record(liftA2(Server, field("host", strictText), field("port", natural)))
+
+See Dhall.Marshal.Internal for what each type is in Dhall. Import this module
+qualified, since it has names like pair and unit.
+"""
+
+from prelude.Dhall.Marshal.Internal import (
+    accepts, auto, bool_, bounded, constructor, day, Decoder, defaultInterpretOptions, double, dynamic, extracted,
+    extractError, ExtractError, ExtractErrors, ExtractionError, Extractor, field, function, genericAuto,
+    genericAutoWith, int_, integer, InterpretOptions, InvalidDecoder, list_, localTime, map_, maybe_, natural, nonEmpty,
+    pair, pairFromMapEntry, record, RecordDecoder, scientific, sequence, setFromDistinctList, setIgnoringDuplicates,
+    SingletonConstructors, Bare, Wrapped, strictBytes, strictText, timeOfDay, timeZone, typeError, TypeMismatch, union_,
+    UnionDecoder, unit, utcTime, zonedTime,
+)  # NOQA (re-exported)
+
+__all__ = [
+    "accepts",
+    "auto",
+    "bool_",
+    "bounded",
+    "constructor",
+    "day",
+    "Decoder",
+    "defaultInterpretOptions",
+    "double",
+    "dynamic",
+    "extracted",
+    "extractError",
+    "ExtractError",
+    "ExtractErrors",
+    "ExtractionError",
+    "Extractor",
+    "field",
+    "function",
+    "genericAuto",
+    "genericAutoWith",
+    "int_",
+    "integer",
+    "InterpretOptions",
+    "InvalidDecoder",
+    "list_",
+    "localTime",
+    "map_",
+    "maybe_",
+    "natural",
+    "nonEmpty",
+    "pair",
+    "pairFromMapEntry",
+    "record",
+    "RecordDecoder",
+    "scientific",
+    "sequence",
+    "setFromDistinctList",
+    "setIgnoringDuplicates",
+    "SingletonConstructors",
+    "Bare",
+    "Wrapped",
+    "strictBytes",
+    "strictText",
+    "timeOfDay",
+    "timeZone",
+    "typeError",
+    "TypeMismatch",
+    "union_",
+    "UnionDecoder",
+    "unit",
+    "utcTime",
+    "zonedTime",
+]

@@ -6,10 +6,10 @@ Bound.TH (the bound package): the Monad of a language's terms, from their types.
 import typing as T
 
 from prelude.base.classes import asTypeOf, bind, \fmap
+from prelude.base.deriving import _set_attr, constructors_of, deriving, Foldable, Functor, Traversable
 from prelude.base.fields import Constant, Element, Inside, Parts, Perhaps, Result, Shape, shapes_of
 from prelude.base.instances import defines
 from prelude.Bound.Class import boundBind
-from prelude.util import _constructors_of, _set_attr, deriving
 
 
 def makeBound(tp: T.Any) -> None:
@@ -22,7 +22,7 @@ def makeBound(tp: T.Any) -> None:
     doesn't have yet. The other constructors can have terms, Scopes of them, and
     lists and tuples of either.
     """
-    constructors = _constructors_of((tp,))
+    constructors = constructors_of(tp)
     shapes = {con: shapes_of(con) for con in constructors}
     variables = [con for con in constructors if shapes[con] == (Element(),)]
     if len(variables) != 1:
@@ -40,11 +40,11 @@ def makeBound(tp: T.Any) -> None:
 
     consume(map(set_methods, constructors))
     if not variable `defines` "__fmap__":
-        deriving("Functor")(tp)
+        deriving(Functor)(tp)
     if not variable `defines` "__toList__":
-        deriving("Foldable")(tp)
+        deriving(Foldable)(tp)
     if not variable `defines` "__traverse__":
-        deriving("Traversable")(tp)
+        deriving(Traversable)(tp)
 
 
 case def _bind_in:

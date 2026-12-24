@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3b65d2ea
+# __coconut_hash__ = 0x57c89734
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Statistics/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -100,319 +100,319 @@ else:  #13 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #13 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #13 (line in Coconut source)
 
-from prelude.base.instances import method  #15 (line in Coconut source)
-from prelude.base.show import ShowS  #16 (line in Coconut source)
-from prelude.base.types import Just  #17 (line in Coconut source)
-from prelude.base.types import Maybe  #17 (line in Coconut source)
-from prelude.base.types import nothing  #17 (line in Coconut source)
-from prelude.util import deriving  #18 (line in Coconut source)
-from prelude.util import readable_function  #18 (line in Coconut source)
-from prelude.Statistics.Distribution import cumulative  #19 (line in Coconut source)
-from prelude.Statistics.Distribution import quantile  #19 (line in Coconut source)
-from prelude.Statistics.Distribution.Normal import standard  #20 (line in Coconut source)
-from prelude.Statistics.Internal import required  #21 (line in Coconut source)
-from prelude.Statistics.Internal import shown  #21 (line in Coconut source)
+from prelude.base.deriving import deriving  #15 (line in Coconut source)
+from prelude.base.deriving import Ord  #15 (line in Coconut source)
+from prelude.base.deriving import Read  #15 (line in Coconut source)
+from prelude.base.instances import method  #16 (line in Coconut source)
+from prelude.base.show import ShowS  #17 (line in Coconut source)
+from prelude.base.types import Just  #18 (line in Coconut source)
+from prelude.base.types import Maybe  #18 (line in Coconut source)
+from prelude.base.types import nothing  #18 (line in Coconut source)
+from prelude.util import readable_function  #19 (line in Coconut source)
+from prelude.Statistics.Distribution import cumulative  #20 (line in Coconut source)
+from prelude.Statistics.Distribution import quantile  #20 (line in Coconut source)
+from prelude.Statistics.Distribution.Normal import standard  #21 (line in Coconut source)
+from prelude.Statistics.Internal import required  #22 (line in Coconut source)
+from prelude.Statistics.Internal import shown  #22 (line in Coconut source)
 
-
-if TYPE_CHECKING:  #24 (line in Coconut source)
-    Sample = _coconut.TypeAliasType("Sample", '_coconut.typing.Sequence[float]')  # type: _coconut.typing.TypeAlias  #24 (line in Coconut source)
-else:  #24 (line in Coconut source)
-    Sample = _coconut_type_alias('Sample', '_coconut.typing.Sequence[float]', _coconut.globals())  #24 (line in Coconut source)
 
 if TYPE_CHECKING:  #25 (line in Coconut source)
-    WeightedSample = _coconut.TypeAliasType("WeightedSample", '_coconut.typing.Sequence[(_coconut.typing.Tuple[float, float])]')  # type: _coconut.typing.TypeAlias  #25 (line in Coconut source)
+    Sample = _coconut.TypeAliasType("Sample", '_coconut.typing.Sequence[float]')  # type: _coconut.typing.TypeAlias  #25 (line in Coconut source)
 else:  #25 (line in Coconut source)
-    WeightedSample = _coconut_type_alias('WeightedSample', '_coconut.typing.Sequence[(_coconut.typing.Tuple[float, float])]', _coconut.globals())  #25 (line in Coconut source)
+    Sample = _coconut_type_alias('Sample', '_coconut.typing.Sequence[float]', _coconut.globals())  #25 (line in Coconut source)
 
 if TYPE_CHECKING:  #26 (line in Coconut source)
-    Weights = _coconut.TypeAliasType("Weights", '_coconut.typing.Sequence[float]')  # type: _coconut.typing.TypeAlias  #26 (line in Coconut source)
+    WeightedSample = _coconut.TypeAliasType("WeightedSample", '_coconut.typing.Sequence[(_coconut.typing.Tuple[float, float])]')  # type: _coconut.typing.TypeAlias  #26 (line in Coconut source)
 else:  #26 (line in Coconut source)
-    Weights = _coconut_type_alias('Weights', '_coconut.typing.Sequence[float]', _coconut.globals())  #26 (line in Coconut source)
+    WeightedSample = _coconut_type_alias('WeightedSample', '_coconut.typing.Sequence[(_coconut.typing.Tuple[float, float])]', _coconut.globals())  #26 (line in Coconut source)
+
+if TYPE_CHECKING:  #27 (line in Coconut source)
+    Weights = _coconut.TypeAliasType("Weights", '_coconut.typing.Sequence[float]')  # type: _coconut.typing.TypeAlias  #27 (line in Coconut source)
+else:  #27 (line in Coconut source)
+    Weights = _coconut_type_alias('Weights', '_coconut.typing.Sequence[float]', _coconut.globals())  #27 (line in Coconut source)
 
 
 
 # Confidence levels:
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #32 (line in Coconut source)
-if TYPE_CHECKING:  #32 (line in Coconut source)
-    class _coconut_data_fields_CL(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #32 (line in Coconut source)
-        __match_args__ = ('significance',)  #32 (line in Coconut source)
-        def __new__(cls, significance: '_coconut_typevar_A_0'):  #32 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #32 (line in Coconut source)
-        @_coconut.property  #32 (line in Coconut source)
-        def significance(self) -> '_coconut_typevar_A_0':  #32 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #32 (line in Coconut source)
-else:  #32 (line in Coconut source)
-    class _coconut_data_fields_CL(_coconut.typing.NamedTuple("CL", [("significance", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #32 (line in Coconut source)
-        __slots__ = ()  #32 (line in Coconut source)
-class CL(_coconut_data_fields_CL[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #32 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #33 (line in Coconut source)
+if TYPE_CHECKING:  #33 (line in Coconut source)
+    class _coconut_data_fields_CL(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #33 (line in Coconut source)
+        __match_args__ = ('significance',)  #33 (line in Coconut source)
+        def __new__(cls, significance: '_coconut_typevar_A_0'):  #33 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #33 (line in Coconut source)
+        @_coconut.property  #33 (line in Coconut source)
+        def significance(self) -> '_coconut_typevar_A_0':  #33 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #33 (line in Coconut source)
+else:  #33 (line in Coconut source)
+    class _coconut_data_fields_CL(_coconut.typing.NamedTuple("CL", [("significance", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #33 (line in Coconut source)
+        __slots__ = ()  #33 (line in Coconut source)
+class CL(_coconut_data_fields_CL[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #33 (line in Coconut source)
     """
     newtype CL a = CL a
     -- how likely an interval is to have the true value in it. They're ordered
     --  by that, so cl90 < cl95.
-    """  #37 (line in Coconut source)
-    __slots__ = ()  #32 (line in Coconut source)
-    _coconut_is_data = True  #32 (line in Coconut source)
-    __match_args__ = ('significance',)  #32 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #32 (line in Coconut source)
-    def __eq__(self, other):  #32 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #32 (line in Coconut source)
-    def __hash__(self):  #32 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #32 (line in Coconut source)
-    if not TYPE_CHECKING:  #32 (line in Coconut source)
-        significance: _coconut_typevar_A_0  #32 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #32 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #32 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #32 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #32 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #32 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (significance,) = _coconut.data_field_getters(1)  #32 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #32 (line in Coconut source)
+    """  #38 (line in Coconut source)
+    __slots__ = ()  #33 (line in Coconut source)
+    _coconut_is_data = True  #33 (line in Coconut source)
+    __match_args__ = ('significance',)  #33 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #33 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #33 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #33 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #33 (line in Coconut source)
+    def __eq__(self, other):  #33 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #33 (line in Coconut source)
+    def __hash__(self):  #33 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #33 (line in Coconut source)
+    if not TYPE_CHECKING:  #33 (line in Coconut source)
+        significance: _coconut_typevar_A_0  #33 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #33 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #33 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #33 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #33 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #33 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (significance,) = _coconut.data_field_getters(1)  #33 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #33 (line in Coconut source)
 
-    def __lt__(self, other: T.Any) -> bool:  #38 (line in Coconut source)
-        return self.significance > other.significance  #38 (line in Coconut source)
+    def __lt__(self, other: T.Any) -> bool:  #39 (line in Coconut source)
+        return self.significance > other.significance  #39 (line in Coconut source)
 
-    def __le__(self, other: T.Any) -> bool:  #39 (line in Coconut source)
-        return self.significance >= other.significance  #39 (line in Coconut source)
+    def __le__(self, other: T.Any) -> bool:  #40 (line in Coconut source)
+        return self.significance >= other.significance  #40 (line in Coconut source)
 
-    def __gt__(self, other: T.Any) -> bool:  #40 (line in Coconut source)
-        return self.significance < other.significance  #40 (line in Coconut source)
+    def __gt__(self, other: T.Any) -> bool:  #41 (line in Coconut source)
+        return self.significance < other.significance  #41 (line in Coconut source)
 
-    def __ge__(self, other: T.Any) -> bool:  #41 (line in Coconut source)
-        return self.significance <= other.significance  #41 (line in Coconut source)
-
-
-    @_coconut_tco  #43 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #43 (line in Coconut source)
-        return _coconut_tail_call_of(shown("mkCLFromSignificance", self.significance))(d)  #43 (line in Coconut source)
+    def __ge__(self, other: T.Any) -> bool:  #42 (line in Coconut source)
+        return self.significance <= other.significance  #42 (line in Coconut source)
 
 
+    @_coconut_tco  #44 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #44 (line in Coconut source)
+        return _coconut_tail_call_of(shown("mkCLFromSignificance", self.significance))(d)  #44 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('significance',))  #43 (line in Coconut source)
 
-@_coconut_tco  #46 (line in Coconut source)
-def mkCL(p: float) -> CL[float]:  #46 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('significance',))  #44 (line in Coconut source)
+
+@_coconut_tco  #47 (line in Coconut source)
+def mkCL(p: float) -> CL[float]:  #47 (line in Coconut source)
     """
     mkCL :: (Ord a, Num a) => a -> CL a
     -- from the level itself, such as 0.95
-    """  #50 (line in Coconut source)
-    return _coconut_tail_call_of(required)("mkCL: probability is out of [0,1] range", mkCLE(p))  #51 (line in Coconut source)
+    """  #51 (line in Coconut source)
+    return _coconut_tail_call_of(required)("mkCL: probability is out of [0,1] range", mkCLE(p))  #52 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkCL)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkCL)  #47 (line in Coconut source)
 
 
-@_coconut_tco  #54 (line in Coconut source)
-def mkCLE(p: float) -> Maybe[CL[float]]:  #54 (line in Coconut source)
+@_coconut_tco  #55 (line in Coconut source)
+def mkCLE(p: float) -> Maybe[CL[float]]:  #55 (line in Coconut source)
     """
     mkCLE :: (Ord a, Num a) => a -> Maybe (CL a)
-    """  #57 (line in Coconut source)
-    return _coconut_tail_call_of(mkCLFromSignificanceE)(1 - p)  #58 (line in Coconut source)
+    """  #58 (line in Coconut source)
+    return _coconut_tail_call_of(mkCLFromSignificanceE)(1 - p)  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkCLE)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkCLE)  #55 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def mkCLFromSignificance(p: float) -> CL[float]:  #61 (line in Coconut source)
+@_coconut_tco  #62 (line in Coconut source)
+def mkCLFromSignificance(p: float) -> CL[float]:  #62 (line in Coconut source)
     """
     mkCLFromSignificance :: (Ord a, Num a) => a -> CL a
     -- from 1 minus the level, such as 0.05
-    """  #65 (line in Coconut source)
-    return _coconut_tail_call_of(required)("mkCLFromSignificance: probability is out of [0,1] range", mkCLFromSignificanceE(p))  #66 (line in Coconut source)
+    """  #66 (line in Coconut source)
+    return _coconut_tail_call_of(required)("mkCLFromSignificance: probability is out of [0,1] range", mkCLFromSignificanceE(p))  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkCLFromSignificance)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkCLFromSignificance)  #62 (line in Coconut source)
 
 
-@_coconut_tco  #69 (line in Coconut source)
-def mkCLFromSignificanceE(p: float) -> Maybe[CL[float]]:  #69 (line in Coconut source)
+@_coconut_tco  #70 (line in Coconut source)
+def mkCLFromSignificanceE(p: float) -> Maybe[CL[float]]:  #70 (line in Coconut source)
     """
     mkCLFromSignificanceE :: (Ord a, Num a) => a -> Maybe (CL a)
-    """  #72 (line in Coconut source)
-    if 0 <= p <= 1:  #73 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(CL(p))  #73 (line in Coconut source)
-    return nothing  #73 (line in Coconut source)
+    """  #73 (line in Coconut source)
+    if 0 <= p <= 1:  #74 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(CL(p))  #74 (line in Coconut source)
+    return nothing  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkCLFromSignificanceE)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkCLFromSignificanceE)  #70 (line in Coconut source)
 
 
-readable_function(mkCLFromSignificance, 1)  #76 (line in Coconut source)
+readable_function(mkCLFromSignificance, 1)  #77 (line in Coconut source)
 
 
-def confidenceLevel(cl: CL[float]) -> float:  #79 (line in Coconut source)
+def confidenceLevel(cl: CL[float]) -> float:  #80 (line in Coconut source)
     """
     confidenceLevel :: Num a => CL a -> a
-    """  #82 (line in Coconut source)
-    return 1 - cl.significance  #83 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    return 1 - cl.significance  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(confidenceLevel)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(confidenceLevel)  #80 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #86 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #87 (line in Coconut source)
 
-def significanceLevel(cl: CL[_coconut_typevar_A_1]) -> _coconut_typevar_A_1:  #86 (line in Coconut source)
+def significanceLevel(cl: CL[_coconut_typevar_A_1]) -> _coconut_typevar_A_1:  #87 (line in Coconut source)
     """
     significanceLevel :: CL a -> a
-    """  #89 (line in Coconut source)
-    return cl.significance  #90 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return cl.significance  #91 (line in Coconut source)
 
 
 #: cl90, cl95, cl99 :: Fractional a => CL a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(significanceLevel)  #86 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(significanceLevel)  #87 (line in Coconut source)
 
 
-cl90: CL[float] = CL(0.10)  #94 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #94 (line in Coconut source)
-cl95: CL[float] = CL(0.05)  #95 (line in Coconut source)
+cl90: CL[float] = CL(0.10)  #95 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #95 (line in Coconut source)
-cl99: CL[float] = CL(0.01)  #96 (line in Coconut source)
+cl95: CL[float] = CL(0.05)  #96 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #96 (line in Coconut source)
+cl99: CL[float] = CL(0.01)  #97 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #97 (line in Coconut source)
 
 
 # P-values:
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #102 (line in Coconut source)
-if TYPE_CHECKING:  #102 (line in Coconut source)
-    class _coconut_data_fields_PValue(_coconut.typing.Tuple['_coconut_typevar_A_2'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2]):  #102 (line in Coconut source)
-        __match_args__ = ('p',)  #102 (line in Coconut source)
-        def __new__(cls, p: '_coconut_typevar_A_2'):  #102 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #102 (line in Coconut source)
-        @_coconut.property  #102 (line in Coconut source)
-        def p(self) -> '_coconut_typevar_A_2':  #102 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #102 (line in Coconut source)
-else:  #102 (line in Coconut source)
-    class _coconut_data_fields_PValue(_coconut.typing.NamedTuple("PValue", [("p", '_coconut_typevar_A_2')]), _coconut.typing.Generic[_coconut_typevar_A_2]):  #102 (line in Coconut source)
-        __slots__ = ()  #102 (line in Coconut source)
-class PValue(_coconut_data_fields_PValue[_coconut_typevar_A_2], _coconut.typing.Generic[_coconut_typevar_A_2]):  #102 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #104 (line in Coconut source)
+if TYPE_CHECKING:  #104 (line in Coconut source)
+    class _coconut_data_fields_PValue(_coconut.typing.Tuple['_coconut_typevar_A_2'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2]):  #104 (line in Coconut source)
+        __match_args__ = ('p',)  #104 (line in Coconut source)
+        def __new__(cls, p: '_coconut_typevar_A_2'):  #104 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #104 (line in Coconut source)
+        @_coconut.property  #104 (line in Coconut source)
+        def p(self) -> '_coconut_typevar_A_2':  #104 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #104 (line in Coconut source)
+else:  #104 (line in Coconut source)
+    class _coconut_data_fields_PValue(_coconut.typing.NamedTuple("PValue", [("p", '_coconut_typevar_A_2')]), _coconut.typing.Generic[_coconut_typevar_A_2]):  #104 (line in Coconut source)
+        __slots__ = ()  #104 (line in Coconut source)
+@deriving(Ord)  #103 (line in Coconut source)
+class PValue(_coconut_data_fields_PValue[_coconut_typevar_A_2], _coconut.typing.Generic[_coconut_typevar_A_2]):  #104 (line in Coconut source)
     """
     newtype PValue a = PValue a
     -- how likely something at least this far from what was expected is
-    """  #106 (line in Coconut source)
-    __slots__ = ()  #102 (line in Coconut source)
-    _coconut_is_data = True  #102 (line in Coconut source)
-    __match_args__ = ('p',)  #102 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #102 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #102 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #102 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #102 (line in Coconut source)
-    def __eq__(self, other):  #102 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #102 (line in Coconut source)
-    def __hash__(self):  #102 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #102 (line in Coconut source)
-    if not TYPE_CHECKING:  #102 (line in Coconut source)
-        p: _coconut_typevar_A_2  #102 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #102 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #102 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #102 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #102 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #102 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (p,) = _coconut.data_field_getters(1)  #102 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #102 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    __slots__ = ()  #104 (line in Coconut source)
+    _coconut_is_data = True  #104 (line in Coconut source)
+    __match_args__ = ('p',)  #104 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #104 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #104 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #104 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #104 (line in Coconut source)
+    def __eq__(self, other):  #104 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #104 (line in Coconut source)
+    def __hash__(self):  #104 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #104 (line in Coconut source)
+    if not TYPE_CHECKING:  #104 (line in Coconut source)
+        p: _coconut_typevar_A_2  #104 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #104 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #104 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #104 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #104 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #104 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (p,) = _coconut.data_field_getters(1)  #104 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #104 (line in Coconut source)
 
-    @_coconut_tco  #107 (line in Coconut source)
-    def __showsPrec__(self, d: int) -> ShowS:  #107 (line in Coconut source)
-        return _coconut_tail_call_of(shown("mkPValue", self.p))(d)  #107 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('p',))  #107 (line in Coconut source)
-
-deriving("Ord")(PValue)  #110 (line in Coconut source)
+    @_coconut_tco  #109 (line in Coconut source)
+    def __showsPrec__(self, d: int) -> ShowS:  #109 (line in Coconut source)
+        return _coconut_tail_call_of(shown("mkPValue", self.p))(d)  #109 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #113 (line in Coconut source)
 
-def pValue(p: PValue[_coconut_typevar_A_3]) -> _coconut_typevar_A_3:  #113 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('p',))  #109 (line in Coconut source)
+
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #112 (line in Coconut source)
+
+def pValue(p: PValue[_coconut_typevar_A_3]) -> _coconut_typevar_A_3:  #112 (line in Coconut source)
     """
     pValue :: PValue a -> a
-    """  #116 (line in Coconut source)
-    return p.p  #117 (line in Coconut source)
+    """  #115 (line in Coconut source)
+    return p.p  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pValue)  #113 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pValue)  #112 (line in Coconut source)
 
 
-@_coconut_tco  #120 (line in Coconut source)
-def mkPValue(p: float) -> PValue[float]:  #120 (line in Coconut source)
+@_coconut_tco  #119 (line in Coconut source)
+def mkPValue(p: float) -> PValue[float]:  #119 (line in Coconut source)
     """
     mkPValue :: (Ord a, Num a) => a -> PValue a
-    """  #123 (line in Coconut source)
-    return _coconut_tail_call_of(required)("mkPValue: probability is out of [0,1] range", mkPValueE(p))  #124 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    return _coconut_tail_call_of(required)("mkPValue: probability is out of [0,1] range", mkPValueE(p))  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkPValue)  #120 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkPValue)  #119 (line in Coconut source)
 
 
-@_coconut_tco  #127 (line in Coconut source)
-def mkPValueE(p: float) -> Maybe[PValue[float]]:  #127 (line in Coconut source)
+@_coconut_tco  #126 (line in Coconut source)
+def mkPValueE(p: float) -> Maybe[PValue[float]]:  #126 (line in Coconut source)
     """
     mkPValueE :: (Ord a, Num a) => a -> Maybe (PValue a)
-    """  #130 (line in Coconut source)
-    if 0 <= p <= 1:  #131 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(PValue(p))  #131 (line in Coconut source)
-    return nothing  #131 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    if 0 <= p <= 1:  #130 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(PValue(p))  #130 (line in Coconut source)
+    return nothing  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkPValueE)  #127 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkPValueE)  #126 (line in Coconut source)
 
 
-readable_function(mkPValue, 1)  #134 (line in Coconut source)
+readable_function(mkPValue, 1)  #133 (line in Coconut source)
 
 
-@_coconut_tco  #137 (line in Coconut source)
-def nSigma(n: float) -> PValue[float]:  #137 (line in Coconut source)
+@_coconut_tco  #136 (line in Coconut source)
+def nSigma(n: float) -> PValue[float]:  #136 (line in Coconut source)
     """
     nSigma :: Double -> PValue Double
     -- of a normal number that's n standard deviations from the mean, on
     --  either side
-    """  #142 (line in Coconut source)
-    return _coconut_tail_call_of(mkPValue)(2 * cumulative(standard, -n))  #143 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return _coconut_tail_call_of(mkPValue)(2 * cumulative(standard, -n))  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nSigma)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nSigma)  #136 (line in Coconut source)
 
 
-@_coconut_tco  #146 (line in Coconut source)
-def nSigma1(n: float) -> PValue[float]:  #146 (line in Coconut source)
+@_coconut_tco  #145 (line in Coconut source)
+def nSigma1(n: float) -> PValue[float]:  #145 (line in Coconut source)
     """
     nSigma1 :: Double -> PValue Double
     -- on one side
-    """  #150 (line in Coconut source)
-    return _coconut_tail_call_of(mkPValue)(cumulative(standard, -n))  #151 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    return _coconut_tail_call_of(mkPValue)(cumulative(standard, -n))  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nSigma1)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nSigma1)  #145 (line in Coconut source)
 
 
-def getNSigma(p: PValue[float]) -> float:  #154 (line in Coconut source)
+def getNSigma(p: PValue[float]) -> float:  #153 (line in Coconut source)
     """
     getNSigma :: PValue Double -> Double
-    """  #157 (line in Coconut source)
-    return -quantile(standard, pValue(p) / 2)  #158 (line in Coconut source)
+    """  #156 (line in Coconut source)
+    return -quantile(standard, pValue(p) / 2)  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getNSigma)  #154 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getNSigma)  #153 (line in Coconut source)
 
 
-def getNSigma1(p: PValue[float]) -> float:  #161 (line in Coconut source)
+def getNSigma1(p: PValue[float]) -> float:  #160 (line in Coconut source)
     """
     getNSigma1 :: PValue Double -> Double
-    """  #164 (line in Coconut source)
-    return -quantile(standard, pValue(p))  #165 (line in Coconut source)
+    """  #163 (line in Coconut source)
+    return -quantile(standard, pValue(p))  #164 (line in Coconut source)
 
 
 # Estimates:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getNSigma1)  #161 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getNSigma1)  #160 (line in Coconut source)
 
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #171 (line in Coconut source)
@@ -427,6 +427,7 @@ if TYPE_CHECKING:  #171 (line in Coconut source)
 else:  #171 (line in Coconut source)
     class _coconut_data_fields_NormalErr(_coconut.typing.NamedTuple("NormalErr", [("normalError", '_coconut_typevar_A_4')]), _coconut.typing.Generic[_coconut_typevar_A_4]):  #171 (line in Coconut source)
         __slots__ = ()  #171 (line in Coconut source)
+@deriving(Read)  #170 (line in Coconut source)
 class NormalErr(_coconut_data_fields_NormalErr[_coconut_typevar_A_4], _coconut.typing.Generic[_coconut_typevar_A_4]):  #171 (line in Coconut source)
     """
     newtype NormalErr a = NormalErr {normalError :: a}
@@ -453,333 +454,328 @@ class NormalErr(_coconut_data_fields_NormalErr[_coconut_typevar_A_4], _coconut.t
         if _coconut.namedtuple_fields_use_overrides: (normalError,) = _coconut.data_field_getters(1)  #171 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #171 (line in Coconut source)
 
+    @_coconut_tco  #176 (line in Coconut source)
     def __scale__(self, k: T.Any) -> NormalErr[_coconut_typevar_A_4]:  #176 (line in Coconut source)
-        return NormalErr(abs(k) * self.normalError)  #176 (line in Coconut source)
+        return _coconut_tail_call_of(NormalErr)(abs(k) * self.normalError)  #176 (line in Coconut source)
 
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('normalError',))  #176 (line in Coconut source)
 
-deriving("Read")(NormalErr)  #179 (line in Coconut source)
-
-
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #182 (line in Coconut source)
-if TYPE_CHECKING:  #182 (line in Coconut source)
-    class _coconut_data_fields_ConfInt(_coconut.typing.Tuple['_coconut_typevar_A_5', '_coconut_typevar_A_5', 'CL[float]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_5]):  #182 (line in Coconut source)
-        __match_args__ = ('confIntLDX', 'confIntUDX', 'confIntCL')  #182 (line in Coconut source)
-        def __new__(cls, confIntLDX: '_coconut_typevar_A_5', confIntUDX: '_coconut_typevar_A_5', confIntCL: 'CL[float]'):  #182 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #182 (line in Coconut source)
-        @_coconut.property  #182 (line in Coconut source)
-        def confIntLDX(self) -> '_coconut_typevar_A_5':  #182 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #182 (line in Coconut source)
-        @_coconut.property  #182 (line in Coconut source)
-        def confIntUDX(self) -> '_coconut_typevar_A_5':  #182 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #182 (line in Coconut source)
-        @_coconut.property  #182 (line in Coconut source)
-        def confIntCL(self) -> 'CL[float]':  #182 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #182 (line in Coconut source)
-else:  #182 (line in Coconut source)
-    class _coconut_data_fields_ConfInt(_coconut.typing.NamedTuple("ConfInt", [("confIntLDX", '_coconut_typevar_A_5'), ("confIntUDX", '_coconut_typevar_A_5'), ("confIntCL", 'CL[float]')]), _coconut.typing.Generic[_coconut_typevar_A_5]):  #182 (line in Coconut source)
-        __slots__ = ()  #182 (line in Coconut source)
-class ConfInt(_coconut_data_fields_ConfInt[_coconut_typevar_A_5], _coconut.typing.Generic[_coconut_typevar_A_5]):  #182 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #180 (line in Coconut source)
+if TYPE_CHECKING:  #180 (line in Coconut source)
+    class _coconut_data_fields_ConfInt(_coconut.typing.Tuple['_coconut_typevar_A_5', '_coconut_typevar_A_5', 'CL[float]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_5]):  #180 (line in Coconut source)
+        __match_args__ = ('confIntLDX', 'confIntUDX', 'confIntCL')  #180 (line in Coconut source)
+        def __new__(cls, confIntLDX: '_coconut_typevar_A_5', confIntUDX: '_coconut_typevar_A_5', confIntCL: 'CL[float]'):  #180 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #180 (line in Coconut source)
+        @_coconut.property  #180 (line in Coconut source)
+        def confIntLDX(self) -> '_coconut_typevar_A_5':  #180 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #180 (line in Coconut source)
+        @_coconut.property  #180 (line in Coconut source)
+        def confIntUDX(self) -> '_coconut_typevar_A_5':  #180 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #180 (line in Coconut source)
+        @_coconut.property  #180 (line in Coconut source)
+        def confIntCL(self) -> 'CL[float]':  #180 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #180 (line in Coconut source)
+else:  #180 (line in Coconut source)
+    class _coconut_data_fields_ConfInt(_coconut.typing.NamedTuple("ConfInt", [("confIntLDX", '_coconut_typevar_A_5'), ("confIntUDX", '_coconut_typevar_A_5'), ("confIntCL", 'CL[float]')]), _coconut.typing.Generic[_coconut_typevar_A_5]):  #180 (line in Coconut source)
+        __slots__ = ()  #180 (line in Coconut source)
+@deriving(Read)  #179 (line in Coconut source)
+class ConfInt(_coconut_data_fields_ConfInt[_coconut_typevar_A_5], _coconut.typing.Generic[_coconut_typevar_A_5]):  #180 (line in Coconut source)
     """
     data ConfInt a = ConfInt {confIntLDX :: a, confIntUDX :: a, confIntCL :: CL Double}
     -- how far an interval goes below and above an estimate
-    """  #186 (line in Coconut source)
+    """  #184 (line in Coconut source)
 
-    __slots__ = ()  #182 (line in Coconut source)
-    _coconut_is_data = True  #182 (line in Coconut source)
-    __match_args__ = ('confIntLDX', 'confIntUDX', 'confIntCL')  #182 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #182 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #182 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #182 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #182 (line in Coconut source)
-    def __eq__(self, other):  #182 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #182 (line in Coconut source)
-    def __hash__(self):  #182 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #182 (line in Coconut source)
-    if not TYPE_CHECKING:  #182 (line in Coconut source)
-        confIntLDX: _coconut_typevar_A_5  #182 (line in Coconut source)
-        confIntUDX: _coconut_typevar_A_5  #182 (line in Coconut source)
-        confIntCL: CL[float]  #182 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #182 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #182 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #182 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #182 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #182 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (confIntLDX, confIntUDX, confIntCL,) = _coconut.data_field_getters(3)  #182 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #182 (line in Coconut source)
+    __slots__ = ()  #180 (line in Coconut source)
+    _coconut_is_data = True  #180 (line in Coconut source)
+    __match_args__ = ('confIntLDX', 'confIntUDX', 'confIntCL')  #180 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #180 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #180 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #180 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #180 (line in Coconut source)
+    def __eq__(self, other):  #180 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #180 (line in Coconut source)
+    def __hash__(self):  #180 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #180 (line in Coconut source)
+    if not TYPE_CHECKING:  #180 (line in Coconut source)
+        confIntLDX: _coconut_typevar_A_5  #180 (line in Coconut source)
+        confIntUDX: _coconut_typevar_A_5  #180 (line in Coconut source)
+        confIntCL: CL[float]  #180 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #180 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #180 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #180 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #180 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #180 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (confIntLDX, confIntUDX, confIntCL,) = _coconut.data_field_getters(3)  #180 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #180 (line in Coconut source)
 
-    def __scale__(self, k: T.Any) -> ConfInt[_coconut_typevar_A_5]:  #188 (line in Coconut source)
-        _coconut_where_a_0, _coconut_where_b_0 = abs(k) * T.cast(T.Any, self.confIntLDX), abs(k) * T.cast(T.Any, self.confIntUDX)  #190 (line in Coconut source)
-        _coconut_where_low_0, _coconut_where_high_0 = (_coconut_where_a_0, _coconut_where_b_0) if k >= 0 else (_coconut_where_b_0, _coconut_where_a_0)  #191 (line in Coconut source)
-
-
-        return ConfInt(_coconut_where_low_0, _coconut_where_high_0, self.confIntCL)  #189 (line in Coconut source)
+    @_coconut_tco  #186 (line in Coconut source)
+    def __scale__(self, k: T.Any) -> ConfInt[_coconut_typevar_A_5]:  #186 (line in Coconut source)
+        _coconut_where_a_0, _coconut_where_b_0 = abs(k) * T.cast(T.Any, self.confIntLDX), abs(k) * T.cast(T.Any, self.confIntUDX)  #188 (line in Coconut source)
+        _coconut_where_low_0, _coconut_where_high_0 = (_coconut_where_a_0, _coconut_where_b_0) if k >= 0 else (_coconut_where_b_0, _coconut_where_a_0)  #189 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('confIntLDX', 'confIntUDX', 'confIntCL'))  #188 (line in Coconut source)
-
-deriving("Read")(ConfInt)  #194 (line in Coconut source)
+        return _coconut_tail_call_of(ConfInt)(_coconut_where_low_0, _coconut_where_high_0, self.confIntCL)  #187 (line in Coconut source)
 
 
-_coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", infer_variance=True)  #197 (line in Coconut source)
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #197 (line in Coconut source)
-if TYPE_CHECKING:  #197 (line in Coconut source)
-    class _coconut_data_fields_Estimate(_coconut.typing.Tuple['_coconut_typevar_A_6', '_coconut_typevar_E_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_A_6]):  #197 (line in Coconut source)
-        __match_args__ = ('estPoint', 'estError')  #197 (line in Coconut source)
-        def __new__(cls, estPoint: '_coconut_typevar_A_6', estError: '_coconut_typevar_E_0'):  #197 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #197 (line in Coconut source)
-        @_coconut.property  #197 (line in Coconut source)
-        def estPoint(self) -> '_coconut_typevar_A_6':  #197 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #197 (line in Coconut source)
-        @_coconut.property  #197 (line in Coconut source)
-        def estError(self) -> '_coconut_typevar_E_0':  #197 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #197 (line in Coconut source)
-else:  #197 (line in Coconut source)
-    class _coconut_data_fields_Estimate(_coconut.typing.NamedTuple("Estimate", [("estPoint", '_coconut_typevar_A_6'), ("estError", '_coconut_typevar_E_0')]), _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_A_6]):  #197 (line in Coconut source)
-        __slots__ = ()  #197 (line in Coconut source)
-class Estimate(_coconut_data_fields_Estimate[_coconut_typevar_E_0, _coconut_typevar_A_6], _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_A_6]):  #197 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('confIntLDX', 'confIntUDX', 'confIntCL'))  #186 (line in Coconut source)
+
+_coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", infer_variance=True)  #193 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #193 (line in Coconut source)
+if TYPE_CHECKING:  #193 (line in Coconut source)
+    class _coconut_data_fields_Estimate(_coconut.typing.Tuple['_coconut_typevar_A_6', '_coconut_typevar_E_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_A_6]):  #193 (line in Coconut source)
+        __match_args__ = ('estPoint', 'estError')  #193 (line in Coconut source)
+        def __new__(cls, estPoint: '_coconut_typevar_A_6', estError: '_coconut_typevar_E_0'):  #193 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #193 (line in Coconut source)
+        @_coconut.property  #193 (line in Coconut source)
+        def estPoint(self) -> '_coconut_typevar_A_6':  #193 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #193 (line in Coconut source)
+        @_coconut.property  #193 (line in Coconut source)
+        def estError(self) -> '_coconut_typevar_E_0':  #193 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #193 (line in Coconut source)
+else:  #193 (line in Coconut source)
+    class _coconut_data_fields_Estimate(_coconut.typing.NamedTuple("Estimate", [("estPoint", '_coconut_typevar_A_6'), ("estError", '_coconut_typevar_E_0')]), _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_A_6]):  #193 (line in Coconut source)
+        __slots__ = ()  #193 (line in Coconut source)
+@deriving(Read)  #192 (line in Coconut source)
+class Estimate(_coconut_data_fields_Estimate[_coconut_typevar_E_0, _coconut_typevar_A_6], _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_A_6]):  #193 (line in Coconut source)
     """
     data Estimate e a = Estimate {estPoint :: a, estError :: e a}
     -- (E is the whole type of the error here, as in Estimate[NormalErr[float],
     --  float])
-    """  #202 (line in Coconut source)
+    """  #198 (line in Coconut source)
 
-    __slots__ = ()  #197 (line in Coconut source)
-    _coconut_is_data = True  #197 (line in Coconut source)
-    __match_args__ = ('estPoint', 'estError')  #197 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #197 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #197 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #197 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #197 (line in Coconut source)
-    def __eq__(self, other):  #197 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #197 (line in Coconut source)
-    def __hash__(self):  #197 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #197 (line in Coconut source)
-    if not TYPE_CHECKING:  #197 (line in Coconut source)
-        estPoint: _coconut_typevar_A_6  #197 (line in Coconut source)
-        estError: _coconut_typevar_E_0  #197 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #197 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #197 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #197 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #197 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #197 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (estPoint, estError,) = _coconut.data_field_getters(2)  #197 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #197 (line in Coconut source)
+    __slots__ = ()  #193 (line in Coconut source)
+    _coconut_is_data = True  #193 (line in Coconut source)
+    __match_args__ = ('estPoint', 'estError')  #193 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #193 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #193 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #193 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #193 (line in Coconut source)
+    def __eq__(self, other):  #193 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #193 (line in Coconut source)
+    def __hash__(self):  #193 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #193 (line in Coconut source)
+    if not TYPE_CHECKING:  #193 (line in Coconut source)
+        estPoint: _coconut_typevar_A_6  #193 (line in Coconut source)
+        estError: _coconut_typevar_E_0  #193 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #193 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #193 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #193 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #193 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #193 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (estPoint, estError,) = _coconut.data_field_getters(2)  #193 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #193 (line in Coconut source)
 
-    def __scale__(self, k: T.Any) -> Estimate[_coconut_typevar_E_0, _coconut_typevar_A_6]:  #204 (line in Coconut source)
-        return Estimate(k * T.cast(T.Any, self.estPoint), scale(k, self.estError))  #205 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('estPoint', 'estError'))  #205 (line in Coconut source)
-
-deriving("Read")(Estimate)  #208 (line in Coconut source)
+    @_coconut_tco  #200 (line in Coconut source)
+    def __scale__(self, k: T.Any) -> Estimate[_coconut_typevar_E_0, _coconut_typevar_A_6]:  #200 (line in Coconut source)
+        return _coconut_tail_call_of(Estimate)(k * T.cast(T.Any, self.estPoint), scale(k, self.estError))  #201 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #211 (line in Coconut source)
-if TYPE_CHECKING:  #211 (line in Coconut source)
-    class _coconut_data_fields_UpperLimit(_coconut.typing.Tuple['_coconut_typevar_A_7', 'CL[float]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_7]):  #211 (line in Coconut source)
-        __match_args__ = ('upperLimit', 'ulConfidenceLevel')  #211 (line in Coconut source)
-        def __new__(cls, upperLimit: '_coconut_typevar_A_7', ulConfidenceLevel: 'CL[float]'):  #211 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #211 (line in Coconut source)
-        @_coconut.property  #211 (line in Coconut source)
-        def upperLimit(self) -> '_coconut_typevar_A_7':  #211 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #211 (line in Coconut source)
-        @_coconut.property  #211 (line in Coconut source)
-        def ulConfidenceLevel(self) -> 'CL[float]':  #211 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #211 (line in Coconut source)
-else:  #211 (line in Coconut source)
-    class _coconut_data_fields_UpperLimit(_coconut.typing.NamedTuple("UpperLimit", [("upperLimit", '_coconut_typevar_A_7'), ("ulConfidenceLevel", 'CL[float]')]), _coconut.typing.Generic[_coconut_typevar_A_7]):  #211 (line in Coconut source)
-        __slots__ = ()  #211 (line in Coconut source)
-class UpperLimit(_coconut_data_fields_UpperLimit[_coconut_typevar_A_7], _coconut.typing.Generic[_coconut_typevar_A_7]):  #211 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('estPoint', 'estError'))  #201 (line in Coconut source)
+
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #205 (line in Coconut source)
+if TYPE_CHECKING:  #205 (line in Coconut source)
+    class _coconut_data_fields_UpperLimit(_coconut.typing.Tuple['_coconut_typevar_A_7', 'CL[float]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_7]):  #205 (line in Coconut source)
+        __match_args__ = ('upperLimit', 'ulConfidenceLevel')  #205 (line in Coconut source)
+        def __new__(cls, upperLimit: '_coconut_typevar_A_7', ulConfidenceLevel: 'CL[float]'):  #205 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #205 (line in Coconut source)
+        @_coconut.property  #205 (line in Coconut source)
+        def upperLimit(self) -> '_coconut_typevar_A_7':  #205 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #205 (line in Coconut source)
+        @_coconut.property  #205 (line in Coconut source)
+        def ulConfidenceLevel(self) -> 'CL[float]':  #205 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #205 (line in Coconut source)
+else:  #205 (line in Coconut source)
+    class _coconut_data_fields_UpperLimit(_coconut.typing.NamedTuple("UpperLimit", [("upperLimit", '_coconut_typevar_A_7'), ("ulConfidenceLevel", 'CL[float]')]), _coconut.typing.Generic[_coconut_typevar_A_7]):  #205 (line in Coconut source)
+        __slots__ = ()  #205 (line in Coconut source)
+@deriving(Read)  #204 (line in Coconut source)
+class UpperLimit(_coconut_data_fields_UpperLimit[_coconut_typevar_A_7], _coconut.typing.Generic[_coconut_typevar_A_7]):  #205 (line in Coconut source)
     """
     data UpperLimit a = UpperLimit {upperLimit :: a, ulConfidenceLevel :: CL Double}
-    """  #214 (line in Coconut source)
+    """  #208 (line in Coconut source)
 
 
-    __slots__ = ()  #211 (line in Coconut source)
-    _coconut_is_data = True  #211 (line in Coconut source)
-    __match_args__ = ('upperLimit', 'ulConfidenceLevel')  #211 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #211 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #211 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #211 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #211 (line in Coconut source)
-    def __eq__(self, other):  #211 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #211 (line in Coconut source)
-    def __hash__(self):  #211 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #211 (line in Coconut source)
-    if not TYPE_CHECKING:  #211 (line in Coconut source)
-        upperLimit: _coconut_typevar_A_7  #211 (line in Coconut source)
-        ulConfidenceLevel: CL[float]  #211 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #211 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #211 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #211 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #211 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #211 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (upperLimit, ulConfidenceLevel,) = _coconut.data_field_getters(2)  #211 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #211 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('upperLimit', 'ulConfidenceLevel'))  #211 (line in Coconut source)
+    __slots__ = ()  #205 (line in Coconut source)
+    _coconut_is_data = True  #205 (line in Coconut source)
+    __match_args__ = ('upperLimit', 'ulConfidenceLevel')  #205 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #205 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #205 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #205 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #205 (line in Coconut source)
+    def __eq__(self, other):  #205 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #205 (line in Coconut source)
+    def __hash__(self):  #205 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #205 (line in Coconut source)
+    if not TYPE_CHECKING:  #205 (line in Coconut source)
+        upperLimit: _coconut_typevar_A_7  #205 (line in Coconut source)
+        ulConfidenceLevel: CL[float]  #205 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #205 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #205 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #205 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #205 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #205 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (upperLimit, ulConfidenceLevel,) = _coconut.data_field_getters(2)  #205 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #205 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('upperLimit', 'ulConfidenceLevel'))  #205 (line in Coconut source)
 
-deriving("Read")(UpperLimit)  #217 (line in Coconut source)
-
-
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #220 (line in Coconut source)
-if TYPE_CHECKING:  #220 (line in Coconut source)
-    class _coconut_data_fields_LowerLimit(_coconut.typing.Tuple['_coconut_typevar_A_8', 'CL[float]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_8]):  #220 (line in Coconut source)
-        __match_args__ = ('lowerLimit', 'llConfidenceLevel')  #220 (line in Coconut source)
-        def __new__(cls, lowerLimit: '_coconut_typevar_A_8', llConfidenceLevel: 'CL[float]'):  #220 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #220 (line in Coconut source)
-        @_coconut.property  #220 (line in Coconut source)
-        def lowerLimit(self) -> '_coconut_typevar_A_8':  #220 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #220 (line in Coconut source)
-        @_coconut.property  #220 (line in Coconut source)
-        def llConfidenceLevel(self) -> 'CL[float]':  #220 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #220 (line in Coconut source)
-else:  #220 (line in Coconut source)
-    class _coconut_data_fields_LowerLimit(_coconut.typing.NamedTuple("LowerLimit", [("lowerLimit", '_coconut_typevar_A_8'), ("llConfidenceLevel", 'CL[float]')]), _coconut.typing.Generic[_coconut_typevar_A_8]):  #220 (line in Coconut source)
-        __slots__ = ()  #220 (line in Coconut source)
-class LowerLimit(_coconut_data_fields_LowerLimit[_coconut_typevar_A_8], _coconut.typing.Generic[_coconut_typevar_A_8]):  #220 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #212 (line in Coconut source)
+if TYPE_CHECKING:  #212 (line in Coconut source)
+    class _coconut_data_fields_LowerLimit(_coconut.typing.Tuple['_coconut_typevar_A_8', 'CL[float]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_8]):  #212 (line in Coconut source)
+        __match_args__ = ('lowerLimit', 'llConfidenceLevel')  #212 (line in Coconut source)
+        def __new__(cls, lowerLimit: '_coconut_typevar_A_8', llConfidenceLevel: 'CL[float]'):  #212 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #212 (line in Coconut source)
+        @_coconut.property  #212 (line in Coconut source)
+        def lowerLimit(self) -> '_coconut_typevar_A_8':  #212 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #212 (line in Coconut source)
+        @_coconut.property  #212 (line in Coconut source)
+        def llConfidenceLevel(self) -> 'CL[float]':  #212 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #212 (line in Coconut source)
+else:  #212 (line in Coconut source)
+    class _coconut_data_fields_LowerLimit(_coconut.typing.NamedTuple("LowerLimit", [("lowerLimit", '_coconut_typevar_A_8'), ("llConfidenceLevel", 'CL[float]')]), _coconut.typing.Generic[_coconut_typevar_A_8]):  #212 (line in Coconut source)
+        __slots__ = ()  #212 (line in Coconut source)
+@deriving(Read)  #211 (line in Coconut source)
+class LowerLimit(_coconut_data_fields_LowerLimit[_coconut_typevar_A_8], _coconut.typing.Generic[_coconut_typevar_A_8]):  #212 (line in Coconut source)
     """
     data LowerLimit a = LowerLimit {lowerLimit :: a, llConfidenceLevel :: CL Double}
-    """  #223 (line in Coconut source)
+    """  #215 (line in Coconut source)
 
 
-    __slots__ = ()  #220 (line in Coconut source)
-    _coconut_is_data = True  #220 (line in Coconut source)
-    __match_args__ = ('lowerLimit', 'llConfidenceLevel')  #220 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #220 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #220 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #220 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #220 (line in Coconut source)
-    def __eq__(self, other):  #220 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #220 (line in Coconut source)
-    def __hash__(self):  #220 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #220 (line in Coconut source)
-    if not TYPE_CHECKING:  #220 (line in Coconut source)
-        lowerLimit: _coconut_typevar_A_8  #220 (line in Coconut source)
-        llConfidenceLevel: CL[float]  #220 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #220 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #220 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #220 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #220 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #220 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (lowerLimit, llConfidenceLevel,) = _coconut.data_field_getters(2)  #220 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #220 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('lowerLimit', 'llConfidenceLevel'))  #220 (line in Coconut source)
+    __slots__ = ()  #212 (line in Coconut source)
+    _coconut_is_data = True  #212 (line in Coconut source)
+    __match_args__ = ('lowerLimit', 'llConfidenceLevel')  #212 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #212 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #212 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #212 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #212 (line in Coconut source)
+    def __eq__(self, other):  #212 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #212 (line in Coconut source)
+    def __hash__(self):  #212 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #212 (line in Coconut source)
+    if not TYPE_CHECKING:  #212 (line in Coconut source)
+        lowerLimit: _coconut_typevar_A_8  #212 (line in Coconut source)
+        llConfidenceLevel: CL[float]  #212 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #212 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #212 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #212 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #212 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #212 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (lowerLimit, llConfidenceLevel,) = _coconut.data_field_getters(2)  #212 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #212 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('lowerLimit', 'llConfidenceLevel'))  #212 (line in Coconut source)
 
-deriving("Read")(LowerLimit)  #226 (line in Coconut source)
+_coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #218 (line in Coconut source)
 
-
-_coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #229 (line in Coconut source)
-
-@_coconut_tco  #229 (line in Coconut source)
-def scale(k: T.Any, e: _coconut_typevar_E_1) -> _coconut_typevar_E_1:  #229 (line in Coconut source)
+@_coconut_tco  #218 (line in Coconut source)
+def scale(k: T.Any, e: _coconut_typevar_E_1) -> _coconut_typevar_E_1:  #218 (line in Coconut source)
     """
     scale :: (Scale e, Ord a, Num a) => a -> e a -> e a
     -- an estimate or an error of something k times as big, overridden by the
     --  __scale__ method
-    """  #234 (line in Coconut source)
-    return _coconut_tail_call_of(method(e, "__scale__"))(k)  #235 (line in Coconut source)
+    """  #223 (line in Coconut source)
+    return _coconut_tail_call_of(method(e, "__scale__"))(k)  #224 (line in Coconut source)
 
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scale)  #229 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scale)  #218 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #241 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #230 (line in Coconut source)
 
-def estimateNormErr(x: _coconut_typevar_A_9, dx: _coconut_typevar_A_9) -> Estimate[NormalErr[_coconut_typevar_A_9], _coconut_typevar_A_9]:  #241 (line in Coconut source)
+@_coconut_tco  #230 (line in Coconut source)
+def estimateNormErr(x: _coconut_typevar_A_9, dx: _coconut_typevar_A_9) -> Estimate[NormalErr[_coconut_typevar_A_9], _coconut_typevar_A_9]:  #230 (line in Coconut source)
     """
     estimateNormErr, (±) :: a -> a -> Estimate NormalErr a
-    """  #244 (line in Coconut source)
-    return Estimate(x, NormalErr(dx))  #245 (line in Coconut source)
+    """  #233 (line in Coconut source)
+    return _coconut_tail_call_of(Estimate)(x, NormalErr(dx))  #234 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(estimateNormErr)  #241 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(estimateNormErr)  #230 (line in Coconut source)
 
 
-_coconut_op_Ub1 = estimateNormErr  #248 (line in Coconut source)
+_coconut_op_Ub1 = estimateNormErr  #237 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #251 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #240 (line in Coconut source)
 
-def estimateFromErr(x: _coconut_typevar_A_10, errors: (_coconut.typing.Tuple[_coconut_typevar_A_10, _coconut_typevar_A_10]), cl: CL[float]) -> Estimate[ConfInt[_coconut_typevar_A_10], _coconut_typevar_A_10]:  #251 (line in Coconut source)
+@_coconut_tco  #240 (line in Coconut source)
+def estimateFromErr(x: _coconut_typevar_A_10, errors: (_coconut.typing.Tuple[_coconut_typevar_A_10, _coconut_typevar_A_10]), cl: CL[float]) -> Estimate[ConfInt[_coconut_typevar_A_10], _coconut_typevar_A_10]:  #240 (line in Coconut source)
     """
     estimateFromErr :: a -> (a, a) -> CL Double -> Estimate ConfInt a
     -- given how far the interval goes below and above x
-    """  #255 (line in Coconut source)
-    return Estimate(x, ConfInt(errors[0], errors[1], cl))  #256 (line in Coconut source)
+    """  #244 (line in Coconut source)
+    return _coconut_tail_call_of(Estimate)(x, ConfInt(errors[0], errors[1], cl))  #245 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(estimateFromErr)  #251 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(estimateFromErr)  #240 (line in Coconut source)
 
 
-def estimateFromInterval(x: float, interval: (_coconut.typing.Tuple[float, float]), cl: CL[float]) -> Estimate[ConfInt[float], float]:  #259 (line in Coconut source)
+@_coconut_tco  #248 (line in Coconut source)
+def estimateFromInterval(x: float, interval: (_coconut.typing.Tuple[float, float]), cl: CL[float]) -> Estimate[ConfInt[float], float]:  #248 (line in Coconut source)
     """
     estimateFromInterval :: Num a => a -> (a, a) -> CL Double -> Estimate ConfInt a
     -- given the interval
-    """  #263 (line in Coconut source)
-    return Estimate(x, ConfInt(x - interval[0], interval[1] - x, cl))  #264 (line in Coconut source)
+    """  #252 (line in Coconut source)
+    return _coconut_tail_call_of(Estimate)(x, ConfInt(x - interval[0], interval[1] - x, cl))  #253 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(estimateFromInterval)  #259 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(estimateFromInterval)  #248 (line in Coconut source)
 
 
-def confidenceInterval(e: Estimate[ConfInt[float], float]) -> (_coconut.typing.Tuple[float, float]):  #267 (line in Coconut source)
+def confidenceInterval(e: Estimate[ConfInt[float], float]) -> (_coconut.typing.Tuple[float, float]):  #256 (line in Coconut source)
     """
     confidenceInterval :: Num a => Estimate ConfInt a -> (a, a)
-    """  #270 (line in Coconut source)
-    return (e.estPoint - e.estError.confIntLDX, e.estPoint + e.estError.confIntUDX)  #271 (line in Coconut source)
+    """  #259 (line in Coconut source)
+    return (e.estPoint - e.estError.confIntLDX, e.estPoint + e.estError.confIntUDX)  #260 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(confidenceInterval)  #267 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(confidenceInterval)  #256 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #274 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #263 (line in Coconut source)
 
-def asymErrors(e: Estimate[ConfInt[_coconut_typevar_A_11], _coconut_typevar_A_11]) -> (_coconut.typing.Tuple[_coconut_typevar_A_11, _coconut_typevar_A_11]):  #274 (line in Coconut source)
+def asymErrors(e: Estimate[ConfInt[_coconut_typevar_A_11], _coconut_typevar_A_11]) -> (_coconut.typing.Tuple[_coconut_typevar_A_11, _coconut_typevar_A_11]):  #263 (line in Coconut source)
     """
     asymErrors :: Estimate ConfInt a -> (a, a)
-    """  #277 (line in Coconut source)
-    return (e.estError.confIntLDX, e.estError.confIntUDX)  #278 (line in Coconut source)
+    """  #266 (line in Coconut source)
+    return (e.estError.confIntLDX, e.estError.confIntUDX)  #267 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asymErrors)  #274 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asymErrors)  #263 (line in Coconut source)
 
 
-__all__ = [  #281 (line in Coconut source)
-    "CL",  #282 (line in Coconut source)
-    "mkCL",  #283 (line in Coconut source)
-    "mkCLE",  #284 (line in Coconut source)
-    "mkCLFromSignificance",  #285 (line in Coconut source)
-    "mkCLFromSignificanceE",  #286 (line in Coconut source)
-    "confidenceLevel",  #287 (line in Coconut source)
-    "significanceLevel",  #288 (line in Coconut source)
-    "cl90",  #289 (line in Coconut source)
-    "cl95",  #290 (line in Coconut source)
-    "cl99",  #291 (line in Coconut source)
-    "PValue",  #292 (line in Coconut source)
-    "pValue",  #293 (line in Coconut source)
-    "mkPValue",  #294 (line in Coconut source)
-    "mkPValueE",  #295 (line in Coconut source)
-    "nSigma",  #296 (line in Coconut source)
-    "nSigma1",  #297 (line in Coconut source)
-    "getNSigma",  #298 (line in Coconut source)
-    "getNSigma1",  #299 (line in Coconut source)
-    "NormalErr",  #300 (line in Coconut source)
-    "ConfInt",  #301 (line in Coconut source)
-    "Estimate",  #302 (line in Coconut source)
-    "UpperLimit",  #303 (line in Coconut source)
-    "LowerLimit",  #304 (line in Coconut source)
-    "scale",  #305 (line in Coconut source)
-    "estimateNormErr", "_coconut_op_Ub1",  #306 (line in Coconut source)
-    "estimateFromErr",  #308 (line in Coconut source)
-    "estimateFromInterval",  #309 (line in Coconut source)
-    "confidenceInterval",  #310 (line in Coconut source)
-    "asymErrors",  #311 (line in Coconut source)
-    "Sample",  #312 (line in Coconut source)
-    "WeightedSample",  #313 (line in Coconut source)
-    "Weights"]  #314 (line in Coconut source)
+__all__ = [  #270 (line in Coconut source)
+    "CL",  #271 (line in Coconut source)
+    "mkCL",  #272 (line in Coconut source)
+    "mkCLE",  #273 (line in Coconut source)
+    "mkCLFromSignificance",  #274 (line in Coconut source)
+    "mkCLFromSignificanceE",  #275 (line in Coconut source)
+    "confidenceLevel",  #276 (line in Coconut source)
+    "significanceLevel",  #277 (line in Coconut source)
+    "cl90",  #278 (line in Coconut source)
+    "cl95",  #279 (line in Coconut source)
+    "cl99",  #280 (line in Coconut source)
+    "PValue",  #281 (line in Coconut source)
+    "pValue",  #282 (line in Coconut source)
+    "mkPValue",  #283 (line in Coconut source)
+    "mkPValueE",  #284 (line in Coconut source)
+    "nSigma",  #285 (line in Coconut source)
+    "nSigma1",  #286 (line in Coconut source)
+    "getNSigma",  #287 (line in Coconut source)
+    "getNSigma1",  #288 (line in Coconut source)
+    "NormalErr",  #289 (line in Coconut source)
+    "ConfInt",  #290 (line in Coconut source)
+    "Estimate",  #291 (line in Coconut source)
+    "UpperLimit",  #292 (line in Coconut source)
+    "LowerLimit",  #293 (line in Coconut source)
+    "scale",  #294 (line in Coconut source)
+    "estimateNormErr", "_coconut_op_Ub1",  #295 (line in Coconut source)
+    "estimateFromErr",  #297 (line in Coconut source)
+    "estimateFromInterval",  #298 (line in Coconut source)
+    "confidenceInterval",  #299 (line in Coconut source)
+    "asymErrors",  #300 (line in Coconut source)
+    "Sample",  #301 (line in Coconut source)
+    "WeightedSample",  #302 (line in Coconut source)
+    "Weights"]  #303 (line in Coconut source)

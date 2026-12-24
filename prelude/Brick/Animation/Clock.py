@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x74071b2d
+# __coconut_hash__ = 0xd410a379
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Brick/Animation/Clock.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -86,106 +86,105 @@ if not TYPE_CHECKING:
 
 import time as _time  #5 (line in Coconut source)
 
-from prelude.base.io import IO  #7 (line in Coconut source)
-from prelude.util import deriving  #8 (line in Coconut source)
+from prelude.base.deriving import deriving  #7 (line in Coconut source)
+from prelude.base.deriving import Ord  #7 (line in Coconut source)
+from prelude.base.io import IO  #8 (line in Coconut source)
 
 
-class Time(_coconut.typing.NamedTuple("Time", [("nanoseconds", 'int')])):  #11 (line in Coconut source)
-    """newtype Time -- instance Ord Time"""  #12 (line in Coconut source)
+@deriving(Ord)  #11 (line in Coconut source)
+class Time(_coconut.typing.NamedTuple("Time", [("nanoseconds", 'int')])):  #12 (line in Coconut source)
+    """newtype Time -- instance Ord Time"""  #13 (line in Coconut source)
 
 
-    __slots__ = ()  #11 (line in Coconut source)
-    _coconut_is_data = True  #11 (line in Coconut source)
-    __match_args__ = ('nanoseconds',)  #11 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #11 (line in Coconut source)
-    def __eq__(self, other):  #11 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #11 (line in Coconut source)
-    def __hash__(self):  #11 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #11 (line in Coconut source)
-    if not TYPE_CHECKING:  #11 (line in Coconut source)
-        nanoseconds: int  #11 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #11 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #11 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #11 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #11 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #11 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (nanoseconds,) = _coconut.data_field_getters(1)  #11 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #11 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('nanoseconds',))  #11 (line in Coconut source)
+    __slots__ = ()  #12 (line in Coconut source)
+    _coconut_is_data = True  #12 (line in Coconut source)
+    __match_args__ = ('nanoseconds',)  #12 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #12 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #12 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #12 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #12 (line in Coconut source)
+    def __eq__(self, other):  #12 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #12 (line in Coconut source)
+    def __hash__(self):  #12 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #12 (line in Coconut source)
+    if not TYPE_CHECKING:  #12 (line in Coconut source)
+        nanoseconds: int  #12 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #12 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #12 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #12 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #12 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #12 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (nanoseconds,) = _coconut.data_field_getters(1)  #12 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #12 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('nanoseconds',))  #12 (line in Coconut source)
 
-deriving("Ord")(Time)  #15 (line in Coconut source)
-
-
-class Offset(_coconut.typing.NamedTuple("Offset", [("milliseconds", 'int')])):  #18 (line in Coconut source)
-    """newtype Offset -- instance Ord Offset"""  #19 (line in Coconut source)
-
-
-    __slots__ = ()  #18 (line in Coconut source)
-    _coconut_is_data = True  #18 (line in Coconut source)
-    __match_args__ = ('milliseconds',)  #18 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #18 (line in Coconut source)
-    def __eq__(self, other):  #18 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #18 (line in Coconut source)
-    def __hash__(self):  #18 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #18 (line in Coconut source)
-    if not TYPE_CHECKING:  #18 (line in Coconut source)
-        milliseconds: int  #18 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #18 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #18 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #18 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #18 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #18 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (milliseconds,) = _coconut.data_field_getters(1)  #18 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #18 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('milliseconds',))  #18 (line in Coconut source)
-
-deriving("Ord")(Offset)  #22 (line in Coconut source)
+@deriving(Ord)  #16 (line in Coconut source)
+class Offset(_coconut.typing.NamedTuple("Offset", [("milliseconds", 'int')])):  #17 (line in Coconut source)
+    """newtype Offset -- instance Ord Offset"""  #18 (line in Coconut source)
 
 
 #: getTime :: MonadIO m => m Time
-getTime: IO[Time] = IO(lambda: Time(_time.monotonic_ns()))  #26 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #26 (line in Coconut source)
+    __slots__ = ()  #17 (line in Coconut source)
+    _coconut_is_data = True  #17 (line in Coconut source)
+    __match_args__ = ('milliseconds',)  #17 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #17 (line in Coconut source)
+    def __eq__(self, other):  #17 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #17 (line in Coconut source)
+    def __hash__(self):  #17 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #17 (line in Coconut source)
+    if not TYPE_CHECKING:  #17 (line in Coconut source)
+        milliseconds: int  #17 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #17 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #17 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #17 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #17 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #17 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (milliseconds,) = _coconut.data_field_getters(1)  #17 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('milliseconds',))  #17 (line in Coconut source)
+
+getTime: IO[Time] = IO(lambda: Time(_time.monotonic_ns()))  #22 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #22 (line in Coconut source)
 
 
 #: offsetFromMs :: Integer -> Offset
-offsetFromMs = Offset  #30 (line in Coconut source)
+offsetFromMs = Offset  #26 (line in Coconut source)
 
 
-def offsetToMs(offset: Offset) -> int:  #33 (line in Coconut source)
-    """offsetToMs :: Offset -> Integer"""  #34 (line in Coconut source)
-    return offset.milliseconds  #35 (line in Coconut source)
+def offsetToMs(offset: Offset) -> int:  #29 (line in Coconut source)
+    """offsetToMs :: Offset -> Integer"""  #30 (line in Coconut source)
+    return offset.milliseconds  #31 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(offsetToMs)  #33 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(offsetToMs)  #29 (line in Coconut source)
 
 
-def addOffset(offset: Offset, time: Time) -> Time:  #38 (line in Coconut source)
-    """addOffset :: Offset -> Time -> Time"""  #39 (line in Coconut source)
-    return Time(time.nanoseconds + offset.milliseconds * 1000000)  #40 (line in Coconut source)
+@_coconut_tco  #34 (line in Coconut source)
+def addOffset(offset: Offset, time: Time) -> Time:  #34 (line in Coconut source)
+    """addOffset :: Offset -> Time -> Time"""  #35 (line in Coconut source)
+    return _coconut_tail_call_of(Time)(time.nanoseconds + offset.milliseconds * 1000000)  #36 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addOffset)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addOffset)  #34 (line in Coconut source)
 
 
-def subtractTime(later: Time, earlier: Time) -> Offset:  #43 (line in Coconut source)
-    """subtractTime :: Time -> Time -> Offset"""  #44 (line in Coconut source)
-    return Offset((later.nanoseconds - earlier.nanoseconds) // 1000000)  #45 (line in Coconut source)
+@_coconut_tco  #39 (line in Coconut source)
+def subtractTime(later: Time, earlier: Time) -> Offset:  #39 (line in Coconut source)
+    """subtractTime :: Time -> Time -> Offset"""  #40 (line in Coconut source)
+    return _coconut_tail_call_of(Offset)((later.nanoseconds - earlier.nanoseconds) // 1000000)  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(subtractTime)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(subtractTime)  #39 (line in Coconut source)
 
 
-__all__ = [  #48 (line in Coconut source)
-    "Time",  #49 (line in Coconut source)
-    "Offset",  #50 (line in Coconut source)
-    "getTime",  #51 (line in Coconut source)
-    "offsetFromMs",  #52 (line in Coconut source)
-    "offsetToMs",  #53 (line in Coconut source)
-    "addOffset",  #54 (line in Coconut source)
-    "subtractTime"]  #55 (line in Coconut source)
+__all__ = [  #44 (line in Coconut source)
+    "Time",  #45 (line in Coconut source)
+    "Offset",  #46 (line in Coconut source)
+    "getTime",  #47 (line in Coconut source)
+    "offsetFromMs",  #48 (line in Coconut source)
+    "offsetToMs",  #49 (line in Coconut source)
+    "addOffset",  #50 (line in Coconut source)
+    "subtractTime"]  #51 (line in Coconut source)

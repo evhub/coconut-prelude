@@ -1,0 +1,317 @@
+"""
+Reactive.Banana.Combinators: making events and behaviors from others.
+
+In Haskell, events and behaviors that depend on each other are written with
+mdo. Here, laterE and laterB stand for one that's defined further down:
+
+    @do
+    async def vending(eCoin: Event[int]) -> Moment[Event[str]]:
+        bLeft = await accumB(50, unions([
+            fmap(const((.-10)), eCoin),
+            fmap(const(const(50)), laterE(() => eSold)),
+        ]))
+        eSold = whenE(fmap((.<=10), bLeft), eCoin)
+        return pure(fmap(const("juice"), eSold))
+
+An event can only depend on itself by way of a behavior, whose value at the
+moment of an event is still the one from before it.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Data.These import That, These, This
+from prelude.Reactive.Banana.Types import (
+    Behavior, Event, Latch, Moment, Network, Step, asMoment, atStep, liftMoment, never, newLatch, runMoment, _both,
+)  # NOQA (re-exported)
+
+operator <@>
+operator <@
+operator @>
+
+
+# Events and behaviors that are defined further down:
+
+
+def laterE[A](event: () -> Event[A]) -> Event[A] =
+    """An event that's defined further down: laterE(() => e)."""
+    Event(step => event().at(step))
+
+
+def laterB[A](behavior: () -> Behavior[A]) -> Behavior[A] =
+    """A behavior that's defined further down: laterB(() => b)."""
+    Behavior(step => behavior().at(step), laterE(() => behavior().changed))
+
+
+# First-order:
+
+
+def unionWith[A](func: (A, A) -> A, one: Event[A], other: Event[A]) -> Event[A] =
+    """
+    unionWith :: (a -> a -> a) -> Event a -> Event a -> Event a
+    -- both events, with func for the values of what happens at the same time
+    """
+    Event(step => _both(func, one.at(step), other.at(step)))
+
+
+def mergeWith[A, B, C](
+    this: A -> C, that: B -> C, these: (A, B) -> C, one: Event[A], other: Event[B],
+) -> Event[C] =
+    """
+    mergeWith :: (a -> c) -> (b -> c) -> (a -> b -> c) -> Event a -> Event b -> Event c
+    -- both events, with a function for when only the first occurs, only the second, and both
+    """
+    Event(step => _merging(this, that, these, one.at(step), other.at(step)))
+
+
+case def _merging[A, B, C]:
+    type(this: A -> C, that: B -> C, these: (A, B) -> C, x: Maybe[A], y: Maybe[B]) -> Maybe[C]
+    case(_, _, these, Just(x), Just(y)) = Just(these(x, y))
+    case(this, _, _, Just(x), _) = Just(this(x))
+    case(_, that, _, _, Just(y)) = Just(that(y))
+    case(_, _, _, _, _) = nothing
+
+
+def merge[A, B](one: Event[A], other: Event[B]) -> Event[These[A, B]] =
+    """
+    merge :: Event a -> Event b -> Event (These a b)
+    """
+    mergeWith(This, That, These, one, other)  # type: ignore
+
+
+def filterJust[A](event: Event[Maybe[A]]) -> Event[A] =
+    """
+    filterJust :: Event (Maybe a) -> Event a
+    """
+    Event(step => event.at(step).__bind__(ident))
+
+
+def filterE[A](keep: A -> bool, event: Event[A]) -> Event[A] =
+    """
+    filterE :: (a -> Bool) -> Event a -> Event a
+    """
+    filterJust(event.__fmap__(x => Just(x) if keep(x) else nothing))
+
+
+def apply[A, B](behavior: Behavior[A -> B], event: Event[A]) -> Event[B] =
+    """
+    apply :: Behavior (a -> b) -> Event a -> Event b
+    -- the event's values, changed by the function that the behavior is then
+    """
+    Event(step => event.at(step).__fmap__(x => behavior.at(step)(x)))
+
+
+def (behavior: Behavior[T.Any]) <@> (event: Event[T.Any]) -> Event[T.Any] =
+    """
+    (<@>) :: Behavior (a -> b) -> Event a -> Event b
+    """
+    apply(behavior, event)
+
+
+def (behavior: Behavior[T.Any]) <@ (event: Event[T.Any]) -> Event[T.Any] =
+    """
+    (<@) :: Behavior b -> Event a -> Event b
+    -- what the behavior is, whenever the event occurs
+    """
+    Event(step => event.at(step).__fmap__(_ => behavior.at(step)))
+
+
+def (event: Event[T.Any]) @> (behavior: Behavior[T.Any]) -> Event[T.Any] =
+    """
+    (@>) :: Event a -> Behavior b -> Event b
+    """
+    behavior <@ event
+
+
+def filterApply[A](keep: Behavior[A -> bool], event: Event[A]) -> Event[A] =
+    """
+    filterApply :: Behavior (a -> Bool) -> Event a -> Event a
+    """
+    filterJust(apply(keep.__fmap__(ok => x => Just(x) if ok(x) else nothing), event))
+
+
+def whenE[A](on: Behavior[bool], event: Event[A]) -> Event[A] =
+    """
+    whenE :: Behavior Bool -> Event a -> Event a
+    -- the event, but only while the behavior is True
+    """
+    filterApply(on.__fmap__(const), event)
+
+
+def split[A, B](event: Event[Either[A, B]]) -> (Event[A]; Event[B]) =
+    """
+    split :: Event (Either a b) -> (Event a, Event b)
+    """
+    (
+        filterJust(event.__fmap__(x => Just(x.x) if x `isinstance` Left else nothing)),
+        filterJust(event.__fmap__(x => Just(x.x) if x `isinstance` Right else nothing)),
+    )
+
+
+# Accumulation:
+
+
+def stepper[A](initial: A, event: Event[A]) -> Moment[Behavior[A]] =
+    """
+    stepper :: MonadMoment m => a -> Event a -> m (Behavior a)
+    -- the last value of the event; when it occurs, the behavior is still the value from before
+    """
+    newLatch(initial, event.at) |> fmap$(latch => Behavior(_ => latch.value, event))
+
+
+def accumE[A](initial: A, event: Event[A -> A]) -> Moment[Event[A]]:
+    """
+    accumE :: MonadMoment m => a -> Event (a -> a) -> m (Event a)
+    -- the event's functions, applied to the value from the last time
+    """
+
+    def accumulating(step: Step) -> Event[A]:
+        accumulated: Event[A] = Event(now => event.at(now).__fmap__(func => func(latch.value)))
+        latch = Latch(initial, accumulated.at)
+        step.network.remember(latch)
+        return accumulated
+
+    return atStep(accumulating)
+
+
+@do
+async def accumB[A](initial: A, event: Event[A -> A]) -> Moment[Behavior[A]]:
+    """
+    accumB :: MonadMoment m => a -> Event (a -> a) -> m (Behavior a)
+    -- accumB(0, fmap(const((.+1)), e)) is how often e has occurred
+    """
+    accumulated = await accumE(initial, event)
+    return stepper(initial, accumulated)
+
+
+@do
+async def mapAccum[S, A](initial: S, event: Event[S -> (A; S)]) -> Moment[(Event[A]; Behavior[S])]:
+    """
+    mapAccum :: MonadMoment m => acc -> Event (acc -> (x, acc)) -> m (Event x, Behavior acc)
+    """
+    pairs = await accumE((T.cast(T.Any, None), initial), event.__fmap__(func => pair => func(pair[1])))
+    state = await stepper(initial, pairs.__fmap__(pair => pair[1]))
+    return Moment.__pure__((pairs.__fmap__(pair => pair[0]), state))
+
+
+def unions[A](events: Event[A -> A][]) -> Event[A -> A] =
+    """
+    unions :: [Event (a -> a)] -> Event (a -> a)
+    -- for accumE and accumB; of those that occur at once, the last one's function is applied first
+    """
+    reduce(unionWith$((f, g) => f .. g), events) if events else never
+
+
+# Higher-order:
+
+
+def valueB[A](behavior: Behavior[A]) -> Moment[A] =
+    """
+    valueB :: MonadMoment m => Behavior a -> m a
+    -- what the behavior is right now
+    """
+    atStep(behavior.at)
+
+
+def valueBLater[A](behavior: Behavior[A]) -> Moment[() -> A] =
+    """
+    valueBLater :: MonadMoment m => Behavior a -> m a
+    -- what the behavior is right now, but only worked out when it's called,
+    --  for behaviors that aren't defined yet
+    """
+    atStep(step => () => behavior.at(step))
+
+
+def observeE[A](event: Event[Moment[A]]) -> Event[A] =
+    """
+    observeE :: Event (Moment a) -> Event a
+    -- the results of doing the event's values when they occur
+    """
+    Event(step => event.at(step).__fmap__(m => unIO(runMoment(m, step))))
+
+
+def switchE[A](event: Event[A], events: Event[Event[A]]) -> Moment[Event[A]] =
+    """
+    switchE :: MonadMoment m => Event a -> Event (Event a) -> m (Event a)
+    -- event until events first occurs, and from then on the last of its values
+    """
+    newLatch(event, events.at) |> fmap$(latch => Event(step => latch.value.at(step)))
+
+
+def switchB[A](behavior: Behavior[A], event: Event[Behavior[A]]) -> Moment[Behavior[A]] =
+    """
+    switchB :: MonadMoment m => Behavior a -> Event (Behavior a) -> m (Behavior a)
+    -- behavior until event first occurs, and from then on the last of its values
+    """
+    newLatch(behavior, event.at) |> fmap$(latch => Behavior(
+        step => latch.value.at(step), unionWith((new, _) => new, event, Event(step => latch.value.changed.at(step))),
+    ))
+
+
+@do
+async def once[A](event: Event[A]) -> Moment[Event[A]]:
+    """
+    once :: MonadMoment m => Event a -> m (Event a)
+    -- only the next time that the event occurs
+    """
+    waiting = await stepper(True, event.__fmap__(const(False)))
+    return Moment.__pure__(whenE(waiting, event))
+
+
+# Running:
+
+
+def interpret[A, B](func: Event[A] -> Moment[Event[B]], inputs: Maybe[A][]) -> IO[T.List[Maybe[B]]]:
+    """
+    interpret :: (Event a -> Moment (Event b)) -> [Maybe a] -> IO [Maybe b]
+    -- what comes out of an event for each thing that comes in (or doesn't), for testing
+    """
+
+    def interpreting() -> T.List[Maybe[B]]:
+        network = Network()
+        source = object()
+        incoming: Event[A] = Event(step => Just(step.inputs[source]) if source in step.inputs else nothing)
+        result, _ = network.advance({}, step => unIO(runMoment(asMoment(func(incoming)), step)))
+        return [
+            network.advance({source: x.x}, result.at)[0] if x `isinstance` Just else nothing for x in inputs
+        ]
+
+    return IO(interpreting)
+
+
+__all__ = [
+    "Event",
+    "Behavior",
+    "Moment",
+    "liftMoment",
+    "never",
+    (<@>).__name__,
+    (<@).__name__,
+    (@>).__name__,
+    "laterE",
+    "laterB",
+    "unionWith",
+    "mergeWith",
+    "merge",
+    "filterJust",
+    "filterE",
+    "apply",
+    "filterApply",
+    "whenE",
+    "split",
+    "stepper",
+    "accumE",
+    "accumB",
+    "mapAccum",
+    "unions",
+    "valueB",
+    "valueBLater",
+    "observeE",
+    "switchE",
+    "switchB",
+    "once",
+    "interpret",
+]

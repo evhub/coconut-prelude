@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe6cc6e43
+# __coconut_hash__ = 0xd9a56d4
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/RIO/Prelude/Logger.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -216,6 +216,11 @@ class LogColors(_coconut.typing.NamedTuple("LogColors", [("logColorLogLevels", '
 if TYPE_CHECKING:  #73 (line in Coconut source)
     def _level_color(level: LogLevel) -> Utf8Builder:  #73 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #73 (line in Coconut source)
+            if _coconut.isinstance(level, _coconut.unhandled_data_type(LevelDebug, 0)[0] or LevelDebug) or _coconut.isinstance(level, _coconut.unhandled_data_type(LevelInfo, 0)[0] or LevelInfo) or _coconut.isinstance(level, _coconut.unhandled_data_type(LevelWarn, 0)[0] or LevelWarn) or _coconut.isinstance(level, _coconut.unhandled_data_type(LevelError, 0)[0] or LevelError) or _coconut.isinstance(level, _coconut.unhandled_data_type(LevelOther, 1)[0] or LevelOther):  #73 (line in Coconut source)
+                pass  #73 (line in Coconut source)
+            else:  #73 (line in Coconut source)
+                _coconut.match_must_be_total(level)  #73 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, LevelDebug, 'LevelDebug', 0)  # type: _coconut_matched_fields  #75 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, LevelInfo, 'LevelInfo', 0)  # type: _coconut_matched_fields  #76 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, LevelWarn, 'LevelWarn', 0)  # type: _coconut_matched_fields  #77 (line in Coconut source)
@@ -238,12 +243,6 @@ if TYPE_CHECKING:  #73 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #73 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(level: LogLevel) -> None:  #73 (line in Coconut source)
-        if _coconut.isinstance(level, _coconut.unhandled_data_type(LevelDebug, 0)[0] or LevelDebug) or _coconut.isinstance(level, _coconut.unhandled_data_type(LevelInfo, 0)[0] or LevelInfo) or _coconut.isinstance(level, _coconut.unhandled_data_type(LevelWarn, 0)[0] or LevelWarn) or _coconut.isinstance(level, _coconut.unhandled_data_type(LevelError, 0)[0] or LevelError) or _coconut.isinstance(level, _coconut.unhandled_data_type(LevelOther, 1)[0] or LevelOther):  #73 (line in Coconut source)
-            pass  #73 (line in Coconut source)
-        else:  #73 (line in Coconut source)
-            _coconut.match_must_be_total(level)  #73 (line in Coconut source)
-
 else:  #73 (line in Coconut source)
     @_coconut_match_params('1 level', {"level": 'LogLevel', "return": 'Utf8Builder'})  #73 (line in Coconut source)
     def _level_color(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #73 (line in Coconut source)
@@ -786,6 +785,32 @@ if TYPE_CHECKING:  #355 (line in Coconut source)
     def _log_above(options: LogOptions, stack: CallStack, src: LogSource, level: LogLevel, msg: str, stuck: _Sticky) -> IO[_Sticky]:  #355 (line in Coconut source)
         """Logs a message, given what's stuck at the bottom, for what's stuck there then."""  #355 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #355 (line in Coconut source)
+            if _coconut.isinstance(level, _coconut.unhandled_data_type(LevelOther, 1)[0] or LevelOther):  #355 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(LevelOther)(level)[0]  #355 (line in Coconut source)
+                if _coconut_exhaustiveness_field_0 == "sticky-done":  #355 (line in Coconut source)
+                    if _coconut.isinstance(stuck, _coconut.tuple) and _coconut.len(stuck) == 2:  #355 (line in Coconut source)
+                        pass  #355 (line in Coconut source)
+                    else:  #355 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut.tuple_leftover(stuck, stuck if not _coconut.isinstance(stuck, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #355 (line in Coconut source)
+                elif _coconut_exhaustiveness_field_0 == "sticky":  #355 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #355 (line in Coconut source)
+                    if _coconut.isinstance(stuck, _coconut.tuple) and _coconut.len(stuck) == 2:  #355 (line in Coconut source)
+                        pass  #355 (line in Coconut source)
+                    else:  #355 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut.tuple_leftover(stuck, stuck if not _coconut.isinstance(stuck, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #355 (line in Coconut source)
+                else:  #355 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #355 (line in Coconut source)
+                    if _coconut.isinstance(stuck, _coconut.tuple) and _coconut.len(stuck) == 2:  #355 (line in Coconut source)
+                        pass  #355 (line in Coconut source)
+                    else:  #355 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut.tuple_leftover(stuck, stuck if not _coconut.isinstance(stuck, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #355 (line in Coconut source)
+            else:  #355 (line in Coconut source)
+                _coconut.match_unhandled(level)  #355 (line in Coconut source)
+                if _coconut.isinstance(stuck, _coconut.tuple) and _coconut.len(stuck) == 2:  #355 (line in Coconut source)
+                    pass  #355 (line in Coconut source)
+                else:  #355 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(stuck, stuck if not _coconut.isinstance(stuck, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #355 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, LevelOther, 'LevelOther', 1)  # type: _coconut_matched_fields  #360 (line in Coconut source)
         _coconut_case_fields_7 = _coconut_match_fields(None, LevelOther, 'LevelOther', 1)  # type: _coconut_matched_fields  #364 (line in Coconut source)
         _coconut_case_item_0 = stuck  #360 (line in Coconut source)
@@ -823,33 +848,6 @@ if TYPE_CHECKING:  #355 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #355 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(options: LogOptions, stack: CallStack, src: LogSource, level: LogLevel, msg: str, stuck: _Sticky) -> None:  #355 (line in Coconut source)
-        if _coconut.isinstance(level, _coconut.unhandled_data_type(LevelOther, 1)[0] or LevelOther):  #355 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = _coconut.fields_of(LevelOther)(level)[0]  #355 (line in Coconut source)
-            if _coconut_exhaustiveness_field_0 == "sticky-done":  #355 (line in Coconut source)
-                if _coconut.isinstance(stuck, _coconut.tuple) and _coconut.len(stuck) == 2:  #355 (line in Coconut source)
-                    pass  #355 (line in Coconut source)
-                else:  #355 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut.tuple_leftover(stuck, stuck if not _coconut.isinstance(stuck, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #355 (line in Coconut source)
-            elif _coconut_exhaustiveness_field_0 == "sticky":  #355 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #355 (line in Coconut source)
-                if _coconut.isinstance(stuck, _coconut.tuple) and _coconut.len(stuck) == 2:  #355 (line in Coconut source)
-                    pass  #355 (line in Coconut source)
-                else:  #355 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut.tuple_leftover(stuck, stuck if not _coconut.isinstance(stuck, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #355 (line in Coconut source)
-            else:  #355 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #355 (line in Coconut source)
-                if _coconut.isinstance(stuck, _coconut.tuple) and _coconut.len(stuck) == 2:  #355 (line in Coconut source)
-                    pass  #355 (line in Coconut source)
-                else:  #355 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut.tuple_leftover(stuck, stuck if not _coconut.isinstance(stuck, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #355 (line in Coconut source)
-        else:  #355 (line in Coconut source)
-            _coconut.match_unhandled(level)  #355 (line in Coconut source)
-            if _coconut.isinstance(stuck, _coconut.tuple) and _coconut.len(stuck) == 2:  #355 (line in Coconut source)
-                pass  #355 (line in Coconut source)
-            else:  #355 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(stuck, stuck if not _coconut.isinstance(stuck, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #355 (line in Coconut source)
-
 else:  #355 (line in Coconut source)
     @_coconut_tco  #355 (line in Coconut source)
     @_coconut_match_params('0 options, stack, src, level, msg, stuck', {"options": 'LogOptions', "stack": 'CallStack', "src": 'LogSource', "level": 'LogLevel', "msg": 'str', "stuck": '_Sticky', "return": 'IO[_Sticky]'})  #356 (line in Coconut source)

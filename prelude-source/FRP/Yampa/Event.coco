@@ -9,9 +9,10 @@ import typing as T
 
 from prelude import maybe, Maybe
 from prelude.base.classes import Monadic
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Ord, Read
 
 
+@deriving(Ord, Read)
 union MaybeEvent[A] from Monadic[A]:
     """
     data Event a = NoEvent | Event a
@@ -50,8 +51,6 @@ union MaybeEvent[A] from Monadic[A]:
             case(NoEvent(), other) = other
             case(e, _) = e
 
-
-deriving("Ord", "Read")(MaybeEvent)
 
 #: noEvent :: Event a
 noEvent: MaybeEvent[T.Any] = NoEvent()

@@ -13,6 +13,7 @@ import stat as _stat
 import typing as T
 
 from prelude.base.classes import liftIO, pure
+from prelude.base.deriving import deriving, Read
 from prelude.base.do_notation import do
 from prelude.base.foldable import mapM
 from prelude.base.io import IO
@@ -34,9 +35,9 @@ from prelude.Control.Lens.Lens import field
 from prelude.Control.Lens.Zoom import zoom
 from prelude.Graphics.Vty.Input.Events import EvKey, Event, KBS, KChar, KEnter, KEsc, MCtrl
 from prelude.System.Directory import getCurrentDirectory, listDirectory, makeAbsolute
-from prelude.util import deriving
 
 
+@deriving(Read)
 union FileType:
     """
     data FileType = RegularFile | BlockDevice | CharacterDevice | NamedPipe | Directory | SymbolicLink | UnixSocket
@@ -48,9 +49,6 @@ union FileType:
     data Directory()
     data SymbolicLink()
     data UnixSocket()
-
-
-deriving("Read")(FileType)
 
 
 data FileStatus(fileStatusSize: int, fileStatusFileType: Maybe[FileType]):

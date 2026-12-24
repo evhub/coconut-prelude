@@ -839,6 +839,20 @@ def takeWhile1P(name: Maybe[str], pred: T.Any -> bool) -> Parsec[T.Any] =
         hints = _named(name)
 
 
+def scanned[A](name: Maybe[str], func: (T.Any, int) -> (A; int)?) -> Parsec[A] =
+    """
+    scanned :: Maybe String -> (s -> Int -> Maybe (a, Int)) -> Parsec e s a
+    -- (not from megaparsec) what a function finds at an index of the input,
+    --  with the index after it, or None if there isn't anything. It's a quick
+    --  way to parse a token, such as with a Python regular expression.
+    """
+    _Prim((st, idx) => func(st.inp, idx) |> (found => (
+        _Ok(found[0], found[1], st, hints if found[1] == idx else _no_hints, found[1] > idx) if found is not None
+        else _failed(st, idx, Just(_item_at(st, idx)), hints)
+    ))) where:
+        hints = _named(name)
+
+
 def takeP(name: Maybe[str], n: int) -> Parsec[T.Any] =
     """
     takeP :: MonadParsec e s m => Maybe String -> Int -> m (Tokens s)
@@ -1214,6 +1228,7 @@ __all__ = [
     "chunk",
     "takeWhileP",
     "takeWhile1P",
+    "scanned",
     "takeP",
     "takeRest",
     "atEnd",

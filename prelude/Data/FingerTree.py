@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeadd40de
+# __coconut_hash__ = 0x80e004cc
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Data/FingerTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -290,6 +290,11 @@ if TYPE_CHECKING:  #70 (line in Coconut source)
     @_coconut_tco  #70 (line in Coconut source)
     def _measure_tree(tree: _Tree) -> T.Any:  #70 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #70 (line in Coconut source)
+            if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _Single) or _coconut.isinstance(tree, _Deep):  #70 (line in Coconut source)
+                pass  #70 (line in Coconut source)
+            else:  #70 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #70 (line in Coconut source)
         if _coconut.isinstance(tree, _Empty):  #72 (line in Coconut source)
             return mempty  #72 (line in Coconut source)
         if _coconut.isinstance(tree, _Single):  #73 (line in Coconut source)
@@ -301,12 +306,6 @@ if TYPE_CHECKING:  #70 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #70 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(tree: _Tree) -> None:  #70 (line in Coconut source)
-        if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _Single) or _coconut.isinstance(tree, _Deep):  #70 (line in Coconut source)
-            pass  #70 (line in Coconut source)
-        else:  #70 (line in Coconut source)
-            _coconut.match_must_be_total(tree)  #70 (line in Coconut source)
-
 else:  #70 (line in Coconut source)
     @_coconut_tco  #70 (line in Coconut source)
     @_coconut_match_params('1 tree', {"tree": '_Tree', "return": 'T.Any'})  #71 (line in Coconut source)
@@ -466,6 +465,11 @@ if TYPE_CHECKING:  #91 (line in Coconut source)
     def _items(tree: _Tree) -> _coconut.typing.Iterable[T.Any]:  #91 (line in Coconut source)
         """The elements of a tree."""  #91 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #91 (line in Coconut source)
+            if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _Single) or _coconut.isinstance(tree, _Deep):  #91 (line in Coconut source)
+                pass  #91 (line in Coconut source)
+            else:  #91 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #91 (line in Coconut source)
         if _coconut.isinstance(tree, _Empty):  #94 (line in Coconut source)
             return ()  #94 (line in Coconut source)
         if _coconut.isinstance(tree, _Single):  #95 (line in Coconut source)
@@ -479,12 +483,6 @@ if TYPE_CHECKING:  #91 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #91 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(tree: _Tree) -> None:  #91 (line in Coconut source)
-        if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _Single) or _coconut.isinstance(tree, _Deep):  #91 (line in Coconut source)
-            pass  #91 (line in Coconut source)
-        else:  #91 (line in Coconut source)
-            _coconut.match_must_be_total(tree)  #91 (line in Coconut source)
-
 else:  #91 (line in Coconut source)
     @_coconut_match_params('1 tree', {"tree": '_Tree', "return": '_coconut.typing.Iterable[T.Any]'})  #91 (line in Coconut source)
     def _items(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #91 (line in Coconut source)
@@ -550,6 +548,11 @@ if TYPE_CHECKING:  #99 (line in Coconut source)
     @_coconut_tco  #99 (line in Coconut source)
     def _cons(x: T.Any, tree: _Tree) -> _Tree:  #99 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #99 (line in Coconut source)
+            if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _Single) or _coconut.isinstance(tree, _Deep):  #99 (line in Coconut source)
+                pass  #99 (line in Coconut source)
+            else:  #99 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #99 (line in Coconut source)
         if _coconut.isinstance(tree, _Empty):  #101 (line in Coconut source)
             return _Single(x)  #101 (line in Coconut source)
         if _coconut.isinstance(tree, _Single):  #102 (line in Coconut source)
@@ -573,12 +576,6 @@ if TYPE_CHECKING:  #99 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #99 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(x: T.Any, tree: _Tree) -> None:  #99 (line in Coconut source)
-        if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _Single) or _coconut.isinstance(tree, _Deep):  #99 (line in Coconut source)
-            pass  #99 (line in Coconut source)
-        else:  #99 (line in Coconut source)
-            _coconut.match_must_be_total(tree)  #99 (line in Coconut source)
-
 else:  #99 (line in Coconut source)
     @_coconut_tco  #99 (line in Coconut source)
     @_coconut_match_params('2 x, tree', {"x": 'T.Any', "tree": '_Tree', "return": '_Tree'})  #100 (line in Coconut source)
@@ -684,6 +681,11 @@ if TYPE_CHECKING:  #108 (line in Coconut source)
     @_coconut_tco  #108 (line in Coconut source)
     def _snoc(tree: _Tree, x: T.Any) -> _Tree:  #108 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #108 (line in Coconut source)
+            if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _Single) or _coconut.isinstance(tree, _Deep):  #108 (line in Coconut source)
+                pass  #108 (line in Coconut source)
+            else:  #108 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #108 (line in Coconut source)
         if _coconut.isinstance(tree, _Empty):  #110 (line in Coconut source)
             return _Single(x)  #110 (line in Coconut source)
         if _coconut.isinstance(tree, _Single):  #111 (line in Coconut source)
@@ -707,12 +709,6 @@ if TYPE_CHECKING:  #108 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #108 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(tree: _Tree, x: T.Any) -> None:  #108 (line in Coconut source)
-        if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _Single) or _coconut.isinstance(tree, _Deep):  #108 (line in Coconut source)
-            pass  #108 (line in Coconut source)
-        else:  #108 (line in Coconut source)
-            _coconut.match_must_be_total(tree)  #108 (line in Coconut source)
-
 else:  #108 (line in Coconut source)
     @_coconut_tco  #108 (line in Coconut source)
     @_coconut_match_params('1 tree, x', {"tree": '_Tree', "x": 'T.Any', "return": '_Tree'})  #109 (line in Coconut source)
@@ -1011,6 +1007,11 @@ if TYPE_CHECKING:  #135 (line in Coconut source)
     def _uncons(tree: _Tree) -> (_coconut.typing.Tuple[T.Any, _Tree]):  #135 (line in Coconut source)
         """The first element of a tree that has one, and the rest."""  #135 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #135 (line in Coconut source)
+            if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _Single) or _coconut.isinstance(tree, _Deep):  #135 (line in Coconut source)
+                pass  #135 (line in Coconut source)
+            else:  #135 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #135 (line in Coconut source)
         if _coconut.isinstance(tree, _Empty):  #138 (line in Coconut source)
             return error("empty tree")  #138 (line in Coconut source)
         if _coconut.isinstance(tree, _Single):  #139 (line in Coconut source)
@@ -1024,12 +1025,6 @@ if TYPE_CHECKING:  #135 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #135 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_4(tree: _Tree) -> None:  #135 (line in Coconut source)
-        if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _Single) or _coconut.isinstance(tree, _Deep):  #135 (line in Coconut source)
-            pass  #135 (line in Coconut source)
-        else:  #135 (line in Coconut source)
-            _coconut.match_must_be_total(tree)  #135 (line in Coconut source)
-
 else:  #135 (line in Coconut source)
     @_coconut_tco  #135 (line in Coconut source)
     @_coconut_match_params('1 tree', {"tree": '_Tree', "return": '(_coconut.typing.Tuple[T.Any, _Tree])'})  #136 (line in Coconut source)
@@ -1097,6 +1092,11 @@ if TYPE_CHECKING:  #143 (line in Coconut source)
     def _unsnoc(tree: _Tree) -> (_coconut.typing.Tuple[_Tree, T.Any]):  #143 (line in Coconut source)
         """The last element of a tree that has one, after the rest."""  #143 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_5() -> None:  #143 (line in Coconut source)
+            if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _Single) or _coconut.isinstance(tree, _Deep):  #143 (line in Coconut source)
+                pass  #143 (line in Coconut source)
+            else:  #143 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #143 (line in Coconut source)
         if _coconut.isinstance(tree, _Empty):  #146 (line in Coconut source)
             return error("empty tree")  #146 (line in Coconut source)
         if _coconut.isinstance(tree, _Single):  #147 (line in Coconut source)
@@ -1110,12 +1110,6 @@ if TYPE_CHECKING:  #143 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #143 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_5(tree: _Tree) -> None:  #143 (line in Coconut source)
-        if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _Single) or _coconut.isinstance(tree, _Deep):  #143 (line in Coconut source)
-            pass  #143 (line in Coconut source)
-        else:  #143 (line in Coconut source)
-            _coconut.match_must_be_total(tree)  #143 (line in Coconut source)
-
 else:  #143 (line in Coconut source)
     @_coconut_tco  #143 (line in Coconut source)
     @_coconut_match_params('1 tree', {"tree": '_Tree', "return": '(_coconut.typing.Tuple[_Tree, T.Any])'})  #144 (line in Coconut source)
@@ -1183,6 +1177,21 @@ if TYPE_CHECKING:  #151 (line in Coconut source)
     def _join(left: _Tree, between: _Digit, right: _Tree) -> _Tree:  #151 (line in Coconut source)
         """Two trees, with some elements in between."""  #151 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_6() -> None:  #151 (line in Coconut source)
+            if _coconut.isinstance(left, _Empty) or _coconut.isinstance(left, _Single):  #151 (line in Coconut source)
+                pass  #151 (line in Coconut source)
+            elif _coconut.isinstance(left, _Deep):  #151 (line in Coconut source)
+                _coconut.match_unhandled(left)  #151 (line in Coconut source)
+                if _coconut.isinstance(right, _Empty) or _coconut.isinstance(right, _Single) or _coconut.isinstance(right, _Deep):  #151 (line in Coconut source)
+                    pass  #151 (line in Coconut source)
+                else:  #151 (line in Coconut source)
+                    _coconut.match_must_be_total(right)  #151 (line in Coconut source)
+            else:  #151 (line in Coconut source)
+                _coconut.match_unhandled(left)  #151 (line in Coconut source)
+                if _coconut.isinstance(right, _Empty) or _coconut.isinstance(right, _Single):  #151 (line in Coconut source)
+                    pass  #151 (line in Coconut source)
+                else:  #151 (line in Coconut source)
+                    _coconut.match_must_be_total(right)  #151 (line in Coconut source)
         if _coconut.isinstance(left, _Empty):  #154 (line in Coconut source)
             return reduce(flip(_cons), reversed(between), right)  #154 (line in Coconut source)
         if _coconut.isinstance(right, _Empty):  #155 (line in Coconut source)
@@ -1210,22 +1219,6 @@ if TYPE_CHECKING:  #151 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #151 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_6(left: _Tree, between: _Digit, right: _Tree) -> None:  #151 (line in Coconut source)
-        if _coconut.isinstance(left, _Empty) or _coconut.isinstance(left, _Single):  #151 (line in Coconut source)
-            pass  #151 (line in Coconut source)
-        elif _coconut.isinstance(left, _Deep):  #151 (line in Coconut source)
-            _coconut.match_unhandled(left)  #151 (line in Coconut source)
-            if _coconut.isinstance(right, _Empty) or _coconut.isinstance(right, _Single) or _coconut.isinstance(right, _Deep):  #151 (line in Coconut source)
-                pass  #151 (line in Coconut source)
-            else:  #151 (line in Coconut source)
-                _coconut.match_must_be_total(right)  #151 (line in Coconut source)
-        else:  #151 (line in Coconut source)
-            _coconut.match_unhandled(left)  #151 (line in Coconut source)
-            if _coconut.isinstance(right, _Empty) or _coconut.isinstance(right, _Single):  #151 (line in Coconut source)
-                pass  #151 (line in Coconut source)
-            else:  #151 (line in Coconut source)
-                _coconut.match_must_be_total(right)  #151 (line in Coconut source)
-
 else:  #151 (line in Coconut source)
     @_coconut_tco  #151 (line in Coconut source)
     @_coconut_match_params('0 left, between, right', {"left": '_Tree', "between": '_Digit', "right": '_Tree', "return": '_Tree'})  #152 (line in Coconut source)
@@ -1443,6 +1436,11 @@ if TYPE_CHECKING:  #174 (line in Coconut source)
     def _map_tree(func: _coconut.typing.Callable[[T.Any], T.Any], tree: _Tree) -> _Tree:  #174 (line in Coconut source)
         """Changes the elements without measuring the new ones."""  #174 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_7() -> None:  #174 (line in Coconut source)
+            if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _Single) or _coconut.isinstance(tree, _Deep):  #174 (line in Coconut source)
+                pass  #174 (line in Coconut source)
+            else:  #174 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #174 (line in Coconut source)
         if _coconut.isinstance(tree, _Empty):  #177 (line in Coconut source)
             return _empty  #177 (line in Coconut source)
         if _coconut.isinstance(tree, _Single):  #178 (line in Coconut source)
@@ -1464,12 +1462,6 @@ if TYPE_CHECKING:  #174 (line in Coconut source)
             return _Deep(total, _coconut_where_new_front_0, _coconut_where_new_middle_0, tuple(map(func, back)))  #181 (line in Coconut source)
 
         raise _coconut.NotImplementedError  #174 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_7(func: _coconut.typing.Callable[[T.Any], T.Any], tree: _Tree) -> None:  #174 (line in Coconut source)
-        if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _Single) or _coconut.isinstance(tree, _Deep):  #174 (line in Coconut source)
-            pass  #174 (line in Coconut source)
-        else:  #174 (line in Coconut source)
-            _coconut.match_must_be_total(tree)  #174 (line in Coconut source)
-
 else:  #174 (line in Coconut source)
     @_coconut_match_params('2 func, tree', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "tree": '_Tree', "return": '_Tree'})  #174 (line in Coconut source)
     def _map_tree(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #174 (line in Coconut source)
@@ -1567,6 +1559,11 @@ if TYPE_CHECKING:  #200 (line in Coconut source)
     def _search_tree(found: _Found, before: T.Any, tree: _Tree, after: _coconut.typing.Callable[[], T.Any]) -> (_coconut.typing.Tuple[_Tree, T.Any, _Tree]):  #200 (line in Coconut source)
         """What comes before what's being looked for, that element, and what comes after it."""  #200 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_8() -> None:  #200 (line in Coconut source)
+            if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _Single) or _coconut.isinstance(tree, _Deep):  #200 (line in Coconut source)
+                pass  #200 (line in Coconut source)
+            else:  #200 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #200 (line in Coconut source)
         if _coconut.isinstance(tree, _Empty):  #203 (line in Coconut source)
             return error("empty tree")  #203 (line in Coconut source)
         if _coconut.isinstance(tree, _Single):  #204 (line in Coconut source)
@@ -1598,12 +1595,6 @@ if TYPE_CHECKING:  #200 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #200 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_8(found: _Found, before: T.Any, tree: _Tree, after: _coconut.typing.Callable[[], T.Any]) -> None:  #200 (line in Coconut source)
-        if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _Single) or _coconut.isinstance(tree, _Deep):  #200 (line in Coconut source)
-            pass  #200 (line in Coconut source)
-        else:  #200 (line in Coconut source)
-            _coconut.match_must_be_total(tree)  #200 (line in Coconut source)
-
 else:  #200 (line in Coconut source)
     @_coconut_tco  #200 (line in Coconut source)
     @_coconut_match_params('3 found, before, tree, after', {"found": '_Found', "before": 'T.Any', "tree": '_Tree', "after": '_coconut.typing.Callable[[], T.Any]', "return": '(_coconut.typing.Tuple[_Tree, T.Any, _Tree])'})  #201 (line in Coconut source)
@@ -1810,6 +1801,11 @@ class _coconut_union_ViewL(_coconut.union_base, _coconut.typing.Generic[_coconut
     if TYPE_CHECKING:  #276 (line in Coconut source)
         def __fmap__(self: _coconut.typing.Union[EmptyL[_coconut_typevar_S_0, _coconut_typevar_A_1], ConsL[_coconut_typevar_S_0, _coconut_typevar_A_1]], func: _coconut.typing.Callable[[_coconut_typevar_A_1], T.Any]) -> ViewL[T.Any, T.Any]:  # pyright: ignore[reportGeneralTypeIssues]  #276 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_9() -> None:  #276 (line in Coconut source)
+                if _coconut.isinstance(self, EmptyL) or _coconut.isinstance(self, ConsL):  #276 (line in Coconut source)
+                    pass  #276 (line in Coconut source)
+                else:  #276 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #276 (line in Coconut source)
             if _coconut.isinstance(self, EmptyL):  #278 (line in Coconut source)
                 _coconut_case_self_0 = self  #278 (line in Coconut source)
                 return _coconut_case_self_0  #278 (line in Coconut source)
@@ -1820,12 +1816,6 @@ class _coconut_union_ViewL(_coconut.union_base, _coconut.typing.Generic[_coconut
 
 
             raise _coconut.NotImplementedError  #276 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_9(self: _coconut.typing.Union[EmptyL[_coconut_typevar_S_0, _coconut_typevar_A_1], ConsL[_coconut_typevar_S_0, _coconut_typevar_A_1]], func: _coconut.typing.Callable[[_coconut_typevar_A_1], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #276 (line in Coconut source)
-            if _coconut.isinstance(self, EmptyL) or _coconut.isinstance(self, ConsL):  #276 (line in Coconut source)
-                pass  #276 (line in Coconut source)
-            else:  #276 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #276 (line in Coconut source)
-
     else:  #276 (line in Coconut source)
         @_coconut_match_params('0 self, func', {"func": '_coconut.typing.Callable[[_coconut_typevar_A_1], T.Any]', "return": 'ViewL[T.Any, T.Any]'}, classdict=_coconut.locals())  #276 (line in Coconut source)
         def __fmap__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #276 (line in Coconut source)
@@ -1960,6 +1950,11 @@ class _coconut_union_ViewR(_coconut.union_base, _coconut.typing.Generic[_coconut
     if TYPE_CHECKING:  #290 (line in Coconut source)
         def __fmap__(self: _coconut.typing.Union[EmptyR[_coconut_typevar_S_1, _coconut_typevar_A_2], SnocR[_coconut_typevar_S_1, _coconut_typevar_A_2]], func: _coconut.typing.Callable[[_coconut_typevar_A_2], T.Any]) -> ViewR[T.Any, T.Any]:  # pyright: ignore[reportGeneralTypeIssues]  #290 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_10() -> None:  #290 (line in Coconut source)
+                if _coconut.isinstance(self, EmptyR) or _coconut.isinstance(self, SnocR):  #290 (line in Coconut source)
+                    pass  #290 (line in Coconut source)
+                else:  #290 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #290 (line in Coconut source)
             if _coconut.isinstance(self, EmptyR):  #292 (line in Coconut source)
                 _coconut_case_self_1 = self  #292 (line in Coconut source)
                 return _coconut_case_self_1  #292 (line in Coconut source)
@@ -1971,12 +1966,6 @@ class _coconut_union_ViewR(_coconut.union_base, _coconut.typing.Generic[_coconut
 
 #: empty :: Measured v a => FingerTree v a
             raise _coconut.NotImplementedError  #290 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_10(self: _coconut.typing.Union[EmptyR[_coconut_typevar_S_1, _coconut_typevar_A_2], SnocR[_coconut_typevar_S_1, _coconut_typevar_A_2]], func: _coconut.typing.Callable[[_coconut_typevar_A_2], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #290 (line in Coconut source)
-            if _coconut.isinstance(self, EmptyR) or _coconut.isinstance(self, SnocR):  #290 (line in Coconut source)
-                pass  #290 (line in Coconut source)
-            else:  #290 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #290 (line in Coconut source)
-
     else:  #290 (line in Coconut source)
         @_coconut_match_params('0 self, func', {"func": '_coconut.typing.Callable[[_coconut_typevar_A_2], T.Any]', "return": 'ViewR[T.Any, T.Any]'}, classdict=_coconut.locals())  #290 (line in Coconut source)
         def __fmap__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #290 (line in Coconut source)

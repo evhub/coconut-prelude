@@ -6,9 +6,9 @@ The text of a tag is a str, or bytes if the page was.
 
 import typing as T
 
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.types import Just, Maybe, error, nothing
 from prelude.base.show import show
-from prelude.util import deriving
 
 
 type Attribute[S] = (S; S)
@@ -16,6 +16,7 @@ type Row = int
 type Column = int
 
 
+@deriving(Ord, Read)
 union Tag[S]:
     """
     data Tag str = TagOpen str [Attribute str] | TagClose str | TagText str
@@ -40,9 +41,6 @@ union Tag[S]:
             case(TagText(text), func) = TagText(func(text))
             case(TagComment(text), func) = TagComment(func(text))
             case(TagWarning(text), func) = TagWarning(func(text))
-
-
-deriving("Ord", "Read")(Tag)
 
 
 data Position(row: Row, column: Column):

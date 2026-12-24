@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe687a27d
+# __coconut_hash__ = 0x9261988f
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Conduit/Combinators.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1223,6 +1223,18 @@ def mapAccumWhileM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], state:
         @_coconut_tco  #563 (line in Coconut source)
         def _coconut_where_go_on_3(result: Either[T.Any, T.Any]) -> _C:  #563 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #563 (line in Coconut source)
+                if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #563 (line in Coconut source)
+                    pass  #563 (line in Coconut source)
+                elif _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #563 (line in Coconut source)
+                    _coconut.match_unhandled(result)  #563 (line in Coconut source)
+                    _coconut_exhaustiveness_field_0 = _coconut.fields_of(Right)(result)[0]  #563 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #563 (line in Coconut source)
+                        pass  #563 (line in Coconut source)
+                    else:  #563 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #563 (line in Coconut source)
+                else:  #563 (line in Coconut source)
+                    _coconut.match_must_be_total(result)  #563 (line in Coconut source)
             _coconut_case_fields_2 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #565 (line in Coconut source)
             _coconut_case_fields_3 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #566 (line in Coconut source)
             if _coconut.isinstance(result, Right) and _coconut.bool():  #565 (line in Coconut source)
@@ -1238,19 +1250,6 @@ def mapAccumWhileM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], state:
 
 
             raise _coconut.NotImplementedError  #563 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(result: Either[T.Any, T.Any]) -> None:  #563 (line in Coconut source)
-            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #563 (line in Coconut source)
-                pass  #563 (line in Coconut source)
-            elif _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #563 (line in Coconut source)
-                _coconut.match_unhandled(result)  #563 (line in Coconut source)
-                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Right)(result)[0]  #563 (line in Coconut source)
-                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #563 (line in Coconut source)
-                    pass  #563 (line in Coconut source)
-                else:  #563 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #563 (line in Coconut source)
-            else:  #563 (line in Coconut source)
-                _coconut.match_must_be_total(result)  #563 (line in Coconut source)
-
     else:  #563 (line in Coconut source)
         @_coconut_tco  #563 (line in Coconut source)
         @_coconut_match_params('1 result', {"result": 'Either[T.Any, T.Any]', "return": '_C'}, closure={"Either": lambda: Either, "T": lambda: T, "_C": lambda: _C})  #564 (line in Coconut source)

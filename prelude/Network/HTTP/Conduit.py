@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdaa14658
+# __coconut_hash__ = 0x14b15e10
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Network/HTTP/Conduit.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -230,6 +230,11 @@ if TYPE_CHECKING:  #91 (line in Coconut source)
     def _popped(state: InternalState, ref: T.Any, found: (_coconut.typing.Tuple[bytes, T.Any])) -> Popper:  #91 (line in Coconut source)
         """The piece that came next, once what's after it is put back."""  #91 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #91 (line in Coconut source)
+            if _coconut.isinstance(found, _coconut.tuple) and _coconut.len(found) == 2:  #91 (line in Coconut source)
+                pass  #91 (line in Coconut source)
+            else:  #91 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(found, found if not _coconut.isinstance(found, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #91 (line in Coconut source)
         if _coconut.isinstance(found, _coconut.abc.Sequence) and _coconut.len(found) == 2:  #95 (line in Coconut source)
             piece = found[0]  # pyright: ignore[reportGeneralTypeIssues]  #95 (line in Coconut source)
             rest = found[1]  # pyright: ignore[reportGeneralTypeIssues]  #95 (line in Coconut source)
@@ -237,12 +242,6 @@ if TYPE_CHECKING:  #91 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #91 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(state: InternalState, ref: T.Any, found: (_coconut.typing.Tuple[bytes, T.Any])) -> None:  #91 (line in Coconut source)
-        if _coconut.isinstance(found, _coconut.tuple) and _coconut.len(found) == 2:  #91 (line in Coconut source)
-            pass  #91 (line in Coconut source)
-        else:  #91 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(found, found if not _coconut.isinstance(found, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #91 (line in Coconut source)
-
 else:  #91 (line in Coconut source)
     @_coconut_tco  #91 (line in Coconut source)
     @_coconut_match_params('3 state, ref, found', {"state": 'InternalState', "ref": 'T.Any', "found": '(_coconut.typing.Tuple[bytes, T.Any])', "return": 'Popper'})  #92 (line in Coconut source)

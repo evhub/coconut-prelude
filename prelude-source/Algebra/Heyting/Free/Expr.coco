@@ -6,10 +6,11 @@ proved in constructive logic.
 import typing as T
 
 from prelude.base.classes import Monadic
+from prelude.base.deriving import deriving, Foldable, Functor, Ord, Read, Traversable
 from prelude.base.types import Either, Left, Right
-from prelude.util import deriving
 
 
+@deriving(Ord, Read, Functor, Foldable, Traversable)
 union Expr[A] from Monadic[A]:
     """
     data Expr a = Var a | Bottom | Top | Expr a :/\\: Expr a | Expr a :\\/: Expr a | Expr a :=>: Expr a
@@ -33,9 +34,6 @@ union Expr[A] from Monadic[A]:
             case(Or(x, y), func) = Or(x.__bind__(func), y.__bind__(func))
             case(Implies(x, y), func) = Implies(x.__bind__(func), y.__bind__(func))
             case(self, _) = self  # type: ignore
-
-
-deriving("Ord", "Read", "Functor", "Foldable", "Traversable")(Expr)
 
 
 #: a variable of the formula, or a new one

@@ -13,26 +13,8 @@ from collections.abc import (
 
 from prelude.base.instances import defines, method
 from prelude.base.classes import _is_data
+from prelude.base.deriving import Show  # NOQA (re-exported)
 from prelude.base.classes import Polymorphic, Pure, Fail, Mempty, Empty
-
-
-class Show(T.Protocol):
-    """
-    class Show a where
-        showsPrec :: Int -> a -> ShowS
-        show :: a -> String
-        showList :: [a] -> ShowS
-    -- show is overridden by either the __showsPrec__(self, d) method, which
-    --  should return a ShowS, or the __show__(self) method, which should
-    --  return a String; by default, data types are shown as constructor
-    --  applications (e.g. show(Just(-1)) == "Just (-1)"), or in record
-    --  syntax if the class sets __record_syntax__ = True (e.g.
-    --  show(Sum(1)) == "Sum {getSum = 1}"), and Python's
-    --  built-in types are shown in Haskell syntax (e.g. lists as
-    --  "[1,2,3]", strs as Haskell string literals, None as "()", dicts as
-    --  "fromList [(k,v)]", Fractions as "n % d", and complex numbers as
-    --  "re :+ im")
-    """
 
 
 #: type ShowS = String -> String

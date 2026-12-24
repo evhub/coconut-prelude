@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x65907afb
+# __coconut_hash__ = 0x9a67fb1d
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Yaml/Config.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -530,6 +530,11 @@ if TYPE_CHECKING:  #127 (line in Coconut source)
     @_coconut_tco  #127 (line in Coconut source)
     def _with_env(usage: EnvUsage, v: Value) -> IO[Value]:  #127 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #127 (line in Coconut source)
+            if _coconut.isinstance(usage, _IgnoreEnv) or _coconut.isinstance(usage, _UseEnv) or _coconut.isinstance(usage, _RequireEnv) or _coconut.isinstance(usage, _UseCustomEnv) or _coconut.isinstance(usage, _RequireCustomEnv):  #127 (line in Coconut source)
+                pass  #127 (line in Coconut source)
+            else:  #127 (line in Coconut source)
+                _coconut.match_must_be_total(usage)  #127 (line in Coconut source)
         if _coconut.isinstance(usage, _IgnoreEnv):  #129 (line in Coconut source)
             return pure(applyEnvValue(False, {}, v))  #129 (line in Coconut source)
         if _coconut.isinstance(usage, _UseEnv):  #130 (line in Coconut source)
@@ -545,12 +550,6 @@ if TYPE_CHECKING:  #127 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #127 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(usage: EnvUsage, v: Value) -> None:  #127 (line in Coconut source)
-        if _coconut.isinstance(usage, _IgnoreEnv) or _coconut.isinstance(usage, _UseEnv) or _coconut.isinstance(usage, _RequireEnv) or _coconut.isinstance(usage, _UseCustomEnv) or _coconut.isinstance(usage, _RequireCustomEnv):  #127 (line in Coconut source)
-            pass  #127 (line in Coconut source)
-        else:  #127 (line in Coconut source)
-            _coconut.match_must_be_total(usage)  #127 (line in Coconut source)
-
 else:  #127 (line in Coconut source)
     @_coconut_tco  #127 (line in Coconut source)
     @_coconut_match_params('1 usage, v', {"usage": 'EnvUsage', "v": 'Value', "return": 'IO[Value]'})  #128 (line in Coconut source)
@@ -735,6 +734,11 @@ if TYPE_CHECKING:  #161 (line in Coconut source)
     @_coconut_tco  #161 (line in Coconut source)
     def _converted(result: Either[str, T.Any]) -> IO[T.Any]:  #161 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #161 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #161 (line in Coconut source)
+                pass  #161 (line in Coconut source)
+            else:  #161 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #161 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #163 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #164 (line in Coconut source)
         if _coconut.isinstance(result, Left):  #163 (line in Coconut source)
@@ -746,12 +750,6 @@ if TYPE_CHECKING:  #161 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #161 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(result: Either[str, T.Any]) -> None:  #161 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #161 (line in Coconut source)
-            pass  #161 (line in Coconut source)
-        else:  #161 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #161 (line in Coconut source)
-
 else:  #161 (line in Coconut source)
     @_coconut_tco  #161 (line in Coconut source)
     @_coconut_match_params('1 result', {"result": 'Either[str, T.Any]', "return": 'IO[T.Any]'})  #162 (line in Coconut source)

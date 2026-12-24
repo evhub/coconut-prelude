@@ -8,14 +8,14 @@ import builtins as _builtins
 
 from prelude.base.classes import (
     Monadic,
-    bot,
     \fmap,
     pure,
     mappend,
     Polymorphic,
     asTypeOf,
 )
-from prelude.util import deriving, or_builtin
+from prelude.base.deriving import Bounded, deriving, Enum, Eq, Ord, Read  # NOQA (re-exported)
+from prelude.util import or_builtin
 
 
 #: Haskell's (), whose only value is ()
@@ -39,35 +39,10 @@ def not_(x: bool) -> bool =
 otherwise: bool = True
 
 
-# Eq and Ord:
-
-
-class Eq(T.Protocol):
-    """
-    class Eq a where
-        (==), (/=) :: a -> a -> Bool
-    -- Eq is just Python's __eq__ and __ne__
-    """
-    def __eq__(self, other: T.Any, /) -> bool = bot
-
-
-class Ord(Eq, T.Protocol):
-    """
-    class Eq a => Ord a where
-        compare :: a -> a -> Ordering
-        (<), (<=), (>), (>=) :: a -> a -> Bool
-        max, min :: a -> a -> a
-    -- Ord is just Python's __lt__, __le__, __gt__, and __ge__
-    """
-    def __lt__(self, other: T.Any, /) -> bool = bot
-    def __le__(self, other: T.Any, /) -> bool = bot
-    def __gt__(self, other: T.Any, /) -> bool = bot
-    def __ge__(self, other: T.Any, /) -> bool = bot
-
-
 # Ordering:
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union Ordering:
     """
     data Ordering = LT | EQ | GT
@@ -92,8 +67,6 @@ union Ordering:
             case(EQ(), other) = other
             case((LT() | GT()) as o, _) = o
 
-
-deriving(Ord, "Enum", "Bounded", "Read")(Ordering)
 
 lt: Ordering = LT()
 eq: Ordering = EQ()
@@ -133,6 +106,7 @@ def \min[A <: Ord](x: A, y: A) -> A =
 # Maybe:
 
 
+@deriving(Ord, Read)
 union Maybe[A] from Monadic[A]:
     """
     data Maybe a = Nothing | Just a
@@ -187,8 +161,6 @@ union Maybe[A] from Monadic[A]:
             case(Nothing() as m, _) = pure(m)
 
 
-deriving(Ord, "Read")(Maybe)
-
 nothing: Maybe[T.Any] = Nothing()
 
 
@@ -205,6 +177,7 @@ case def maybe[A, B]:
 # Either:
 
 
+@deriving(Ord, Read)
 union Either[L, R] from Monadic[R]:
     """
     data Either a b = Left a | Right b
@@ -246,9 +219,6 @@ union Either[L, R] from Monadic[R]:
             type(self, func: T.Any) -> T.Any
             case(Right(x), func) = fmap(Right, func(x))
             case(Left(_) as e, _) = pure(e)
-
-
-deriving(Ord, "Read")(Either)
 
 
 case def either[A, B, C]:

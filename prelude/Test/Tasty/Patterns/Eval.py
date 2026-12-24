@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x56496a3c
+# __coconut_hash__ = 0x4a53798c
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Patterns/Eval.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -223,6 +223,11 @@ else:  #20 (line in Coconut source)
 if TYPE_CHECKING:  #31 (line in Coconut source)
     def _as_s(x: Value) -> str:  #31 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #31 (line in Coconut source)
+            if _coconut.isinstance(x, VN) or _coconut.isinstance(x, VS) or _coconut.isinstance(x, Uninitialized):  #31 (line in Coconut source)
+                pass  #31 (line in Coconut source)
+            else:  #31 (line in Coconut source)
+                _coconut.match_must_be_total(x)  #31 (line in Coconut source)
         if _coconut.isinstance(x, VN):  #33 (line in Coconut source)
             n = x.number  #33 (line in Coconut source)
             return str(n)  #33 (line in Coconut source)
@@ -234,12 +239,6 @@ if TYPE_CHECKING:  #31 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #31 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(x: Value) -> None:  #31 (line in Coconut source)
-        if _coconut.isinstance(x, VN) or _coconut.isinstance(x, VS) or _coconut.isinstance(x, Uninitialized):  #31 (line in Coconut source)
-            pass  #31 (line in Coconut source)
-        else:  #31 (line in Coconut source)
-            _coconut.match_must_be_total(x)  #31 (line in Coconut source)
-
 else:  #31 (line in Coconut source)
     @_coconut_match_params('1 x', {"x": 'Value', "return": 'str'})  #31 (line in Coconut source)
     def _as_s(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #31 (line in Coconut source)
@@ -307,6 +306,11 @@ if TYPE_CHECKING:  #41 (line in Coconut source)
     @_coconut_tco  #41 (line in Coconut source)
     def _as_n(x: Value) -> int:  #41 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #41 (line in Coconut source)
+            if _coconut.isinstance(x, VN) or _coconut.isinstance(x, Uninitialized) or _coconut.isinstance(x, VS):  #41 (line in Coconut source)
+                pass  #41 (line in Coconut source)
+            else:  #41 (line in Coconut source)
+                _coconut.match_must_be_total(x)  #41 (line in Coconut source)
         if _coconut.isinstance(x, VN):  #43 (line in Coconut source)
             n = x.number  #43 (line in Coconut source)
             return n  #43 (line in Coconut source)
@@ -325,12 +329,6 @@ if TYPE_CHECKING:  #41 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #41 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(x: Value) -> None:  #41 (line in Coconut source)
-        if _coconut.isinstance(x, VN) or _coconut.isinstance(x, Uninitialized) or _coconut.isinstance(x, VS):  #41 (line in Coconut source)
-            pass  #41 (line in Coconut source)
-        else:  #41 (line in Coconut source)
-            _coconut.match_must_be_total(x)  #41 (line in Coconut source)
-
 else:  #41 (line in Coconut source)
     @_coconut_tco  #41 (line in Coconut source)
     @_coconut_match_params('1 x', {"x": 'Value', "return": 'int'})  #42 (line in Coconut source)
@@ -504,6 +502,11 @@ if TYPE_CHECKING:  #69 (line in Coconut source)
     def _eval(fields: Path, e: Expr) -> Value:  #69 (line in Coconut source)
         """The value of an expression, given the fields, of which the first is the whole name."""  #69 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #69 (line in Coconut source)
+            if _coconut.isinstance(e, _coconut.unhandled_data_type(IntLit, 1)[0] or IntLit) or _coconut.isinstance(e, _coconut.unhandled_data_type(StringLit, 1)[0] or StringLit) or _coconut.isinstance(e, _coconut.unhandled_data_type(NF, 0)[0] or NF) or _coconut.isinstance(e, _coconut.unhandled_data_type(Add, 2)[0] or Add) or _coconut.isinstance(e, _coconut.unhandled_data_type(Sub, 2)[0] or Sub) or _coconut.isinstance(e, _coconut.unhandled_data_type(Neg, 1)[0] or Neg) or _coconut.isinstance(e, _coconut.unhandled_data_type(Not, 1)[0] or Not) or _coconut.isinstance(e, _coconut.unhandled_data_type(And, 2)[0] or And) or _coconut.isinstance(e, _coconut.unhandled_data_type(Or, 2)[0] or Or) or _coconut.isinstance(e, _coconut.unhandled_data_type(LT, 2)[0] or LT) or _coconut.isinstance(e, _coconut.unhandled_data_type(LE, 2)[0] or LE) or _coconut.isinstance(e, _coconut.unhandled_data_type(GT, 2)[0] or GT) or _coconut.isinstance(e, _coconut.unhandled_data_type(GE, 2)[0] or GE) or _coconut.isinstance(e, _coconut.unhandled_data_type(EQ, 2)[0] or EQ) or _coconut.isinstance(e, _coconut.unhandled_data_type(NE, 2)[0] or NE) or _coconut.isinstance(e, _coconut.unhandled_data_type(Concat, 2)[0] or Concat) or _coconut.isinstance(e, _coconut.unhandled_data_type(If, 3)[0] or If) or _coconut.isinstance(e, _coconut.unhandled_data_type(Field, 1)[0] or Field) or _coconut.isinstance(e, _coconut.unhandled_data_type(ERE, 1)[0] or ERE) or _coconut.isinstance(e, _coconut.unhandled_data_type(Match, 2)[0] or Match) or _coconut.isinstance(e, _coconut.unhandled_data_type(NoMatch, 2)[0] or NoMatch) or _coconut.isinstance(e, _coconut.unhandled_data_type(ToUpperFn, 1)[0] or ToUpperFn) or _coconut.isinstance(e, _coconut.unhandled_data_type(ToLowerFn, 1)[0] or ToLowerFn) or _coconut.isinstance(e, _coconut.unhandled_data_type(LengthFn, 1)[0] or LengthFn) or _coconut.isinstance(e, _coconut.unhandled_data_type(MatchFn, 2)[0] or MatchFn) or _coconut.isinstance(e, _coconut.unhandled_data_type(SubstrFn, 3)[0] or SubstrFn):  #69 (line in Coconut source)
+                pass  #69 (line in Coconut source)
+            else:  #69 (line in Coconut source)
+                _coconut.match_must_be_total(e)  #69 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, IntLit, 'IntLit', 1)  # type: _coconut_matched_fields  #72 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, StringLit, 'StringLit', 1)  # type: _coconut_matched_fields  #73 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, NF, 'NF', 0)  # type: _coconut_matched_fields  #74 (line in Coconut source)
@@ -635,12 +638,6 @@ if TYPE_CHECKING:  #69 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #69 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(fields: Path, e: Expr) -> None:  #69 (line in Coconut source)
-        if _coconut.isinstance(e, _coconut.unhandled_data_type(IntLit, 1)[0] or IntLit) or _coconut.isinstance(e, _coconut.unhandled_data_type(StringLit, 1)[0] or StringLit) or _coconut.isinstance(e, _coconut.unhandled_data_type(NF, 0)[0] or NF) or _coconut.isinstance(e, _coconut.unhandled_data_type(Add, 2)[0] or Add) or _coconut.isinstance(e, _coconut.unhandled_data_type(Sub, 2)[0] or Sub) or _coconut.isinstance(e, _coconut.unhandled_data_type(Neg, 1)[0] or Neg) or _coconut.isinstance(e, _coconut.unhandled_data_type(Not, 1)[0] or Not) or _coconut.isinstance(e, _coconut.unhandled_data_type(And, 2)[0] or And) or _coconut.isinstance(e, _coconut.unhandled_data_type(Or, 2)[0] or Or) or _coconut.isinstance(e, _coconut.unhandled_data_type(LT, 2)[0] or LT) or _coconut.isinstance(e, _coconut.unhandled_data_type(LE, 2)[0] or LE) or _coconut.isinstance(e, _coconut.unhandled_data_type(GT, 2)[0] or GT) or _coconut.isinstance(e, _coconut.unhandled_data_type(GE, 2)[0] or GE) or _coconut.isinstance(e, _coconut.unhandled_data_type(EQ, 2)[0] or EQ) or _coconut.isinstance(e, _coconut.unhandled_data_type(NE, 2)[0] or NE) or _coconut.isinstance(e, _coconut.unhandled_data_type(Concat, 2)[0] or Concat) or _coconut.isinstance(e, _coconut.unhandled_data_type(If, 3)[0] or If) or _coconut.isinstance(e, _coconut.unhandled_data_type(Field, 1)[0] or Field) or _coconut.isinstance(e, _coconut.unhandled_data_type(ERE, 1)[0] or ERE) or _coconut.isinstance(e, _coconut.unhandled_data_type(Match, 2)[0] or Match) or _coconut.isinstance(e, _coconut.unhandled_data_type(NoMatch, 2)[0] or NoMatch) or _coconut.isinstance(e, _coconut.unhandled_data_type(ToUpperFn, 1)[0] or ToUpperFn) or _coconut.isinstance(e, _coconut.unhandled_data_type(ToLowerFn, 1)[0] or ToLowerFn) or _coconut.isinstance(e, _coconut.unhandled_data_type(LengthFn, 1)[0] or LengthFn) or _coconut.isinstance(e, _coconut.unhandled_data_type(MatchFn, 2)[0] or MatchFn) or _coconut.isinstance(e, _coconut.unhandled_data_type(SubstrFn, 3)[0] or SubstrFn):  #69 (line in Coconut source)
-            pass  #69 (line in Coconut source)
-        else:  #69 (line in Coconut source)
-            _coconut.match_must_be_total(e)  #69 (line in Coconut source)
-
 else:  #69 (line in Coconut source)
     @_coconut_tco  #69 (line in Coconut source)
     @_coconut_match_params('2 fields, e', {"fields": 'Path', "e": 'Expr', "return": 'Value'})  #70 (line in Coconut source)

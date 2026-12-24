@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xab1dcbf0
+# __coconut_hash__ = 0x3c5ec234
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Either/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -110,6 +110,11 @@ if TYPE_CHECKING:  #14 (line in Coconut source)
     fromEither :: Either a a -> a
     """  #14 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #14 (line in Coconut source)
+            if _coconut.isinstance(e, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(e, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #14 (line in Coconut source)
+                pass  #14 (line in Coconut source)
+            else:  #14 (line in Coconut source)
+                _coconut.match_must_be_total(e)  #14 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #19 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #20 (line in Coconut source)
         if _coconut.isinstance(e, Left):  #19 (line in Coconut source)
@@ -121,12 +126,6 @@ if TYPE_CHECKING:  #14 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #14 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(e: Either[_coconut_typevar_A_0, _coconut_typevar_A_0]) -> None:  #14 (line in Coconut source)
-        if _coconut.isinstance(e, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(e, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #14 (line in Coconut source)
-            pass  #14 (line in Coconut source)
-        else:  #14 (line in Coconut source)
-            _coconut.match_must_be_total(e)  #14 (line in Coconut source)
-
 else:  #14 (line in Coconut source)
     @_coconut_match_params('1 e')  #14 (line in Coconut source)
     def fromEither(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #14 (line in Coconut source)
@@ -183,6 +182,11 @@ if TYPE_CHECKING:  #23 (line in Coconut source)
     -- an error if it's a Right
     """  #23 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #23 (line in Coconut source)
+            if _coconut.isinstance(e, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(e, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #23 (line in Coconut source)
+                pass  #23 (line in Coconut source)
+            else:  #23 (line in Coconut source)
+                _coconut.match_must_be_total(e)  #23 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #29 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #30 (line in Coconut source)
         if _coconut.isinstance(e, Left):  #29 (line in Coconut source)
@@ -193,12 +197,6 @@ if TYPE_CHECKING:  #23 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #23 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(e: Either[_coconut_typevar_A_1, T.Any]) -> None:  #23 (line in Coconut source)
-        if _coconut.isinstance(e, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(e, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #23 (line in Coconut source)
-            pass  #23 (line in Coconut source)
-        else:  #23 (line in Coconut source)
-            _coconut.match_must_be_total(e)  #23 (line in Coconut source)
-
 else:  #23 (line in Coconut source)
     @_coconut_tco  #23 (line in Coconut source)
     @_coconut_match_params('1 e')  #27 (line in Coconut source)
@@ -255,6 +253,11 @@ if TYPE_CHECKING:  #33 (line in Coconut source)
     -- an error if it's a Left
     """  #33 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #33 (line in Coconut source)
+            if _coconut.isinstance(e, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(e, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #33 (line in Coconut source)
+                pass  #33 (line in Coconut source)
+            else:  #33 (line in Coconut source)
+                _coconut.match_must_be_total(e)  #33 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #39 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #40 (line in Coconut source)
         if _coconut.isinstance(e, Right):  #39 (line in Coconut source)
@@ -265,12 +268,6 @@ if TYPE_CHECKING:  #33 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #33 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(e: Either[T.Any, _coconut_typevar_B_0]) -> None:  #33 (line in Coconut source)
-        if _coconut.isinstance(e, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(e, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #33 (line in Coconut source)
-            pass  #33 (line in Coconut source)
-        else:  #33 (line in Coconut source)
-            _coconut.match_must_be_total(e)  #33 (line in Coconut source)
-
 else:  #33 (line in Coconut source)
     @_coconut_tco  #33 (line in Coconut source)
     @_coconut_match_params('1 e')  #37 (line in Coconut source)
@@ -326,6 +323,11 @@ if TYPE_CHECKING:  #43 (line in Coconut source)
     eitherToMaybe :: Either a b -> Maybe b
     """  #43 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #43 (line in Coconut source)
+            if _coconut.isinstance(e, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(e, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #43 (line in Coconut source)
+                pass  #43 (line in Coconut source)
+            else:  #43 (line in Coconut source)
+                _coconut.match_must_be_total(e)  #43 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #48 (line in Coconut source)
         _coconut_case_fields_7 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #49 (line in Coconut source)
         if _coconut.isinstance(e, Right):  #48 (line in Coconut source)
@@ -336,12 +338,6 @@ if TYPE_CHECKING:  #43 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #43 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(e: Either[T.Any, _coconut_typevar_B_1]) -> None:  #43 (line in Coconut source)
-        if _coconut.isinstance(e, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(e, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #43 (line in Coconut source)
-            pass  #43 (line in Coconut source)
-        else:  #43 (line in Coconut source)
-            _coconut.match_must_be_total(e)  #43 (line in Coconut source)
-
 else:  #43 (line in Coconut source)
     @_coconut_tco  #43 (line in Coconut source)
     @_coconut_match_params('1 e')  #46 (line in Coconut source)

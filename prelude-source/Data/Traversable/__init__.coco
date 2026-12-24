@@ -10,7 +10,7 @@ etc.); the result is rebuilt with the same type as the input.
 import typing as T
 from collections.abc import Mapping as _Mapping
 
-from prelude.base.classes import \fmap, rebuild
+from prelude.base.classes import asTypeOf, \fmap, mempty, rebuild
 from prelude.base.foldable import (
     Traversable,
     traverse,
@@ -87,7 +87,7 @@ def fmapDefault(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
     -- fmap defined from traverse, in the Identity applicative
     """
     from prelude.Data.Functor.Identity import Identity
-    traverse(func ..> Identity, xs).runIdentity
+    asTypeOf(traverse(func ..> Identity, xs), Identity(None)).runIdentity
 
 
 def foldMapDefault(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
@@ -96,7 +96,7 @@ def foldMapDefault(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
     -- foldMap defined from traverse, in the Const applicative
     """
     from prelude.Data.Functor.Const import Const
-    traverse(func ..> Const, xs).getConst
+    asTypeOf(traverse(func ..> Const, xs), Const(mempty)).getConst
 
 
 __all__ = [

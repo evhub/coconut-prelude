@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa755fb95
+# __coconut_hash__ = 0x2385a697
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Network/WebSockets/Extensions/PermessageDeflate.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -371,6 +371,11 @@ if TYPE_CHECKING:  #89 (line in Coconut source)
     @_coconut_tco  #89 (line in Coconut source)
     def _parse_window(bits: Maybe[bytes]) -> Either[str, int]:  #89 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #89 (line in Coconut source)
+            if _coconut.isinstance(bits, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(bits, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #89 (line in Coconut source)
+                pass  #89 (line in Coconut source)
+            else:  #89 (line in Coconut source)
+                _coconut.match_must_be_total(bits)  #89 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #91 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #92 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #91 (line in Coconut source)
@@ -384,12 +389,6 @@ if TYPE_CHECKING:  #89 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #89 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(bits: Maybe[bytes]) -> None:  #89 (line in Coconut source)
-        if _coconut.isinstance(bits, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(bits, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #89 (line in Coconut source)
-            pass  #89 (line in Coconut source)
-        else:  #89 (line in Coconut source)
-            _coconut.match_must_be_total(bits)  #89 (line in Coconut source)
-
 else:  #89 (line in Coconut source)
     @_coconut_tco  #89 (line in Coconut source)
     @_coconut_match_params('1 bits', {"bits": 'Maybe[bytes]', "return": 'Either[str, int]'})  #90 (line in Coconut source)
@@ -441,6 +440,11 @@ if TYPE_CHECKING:  #98 (line in Coconut source)
     @_coconut_tco  #98 (line in Coconut source)
     def _extension(limit: SizeLimit, chosen: _Chosen) -> Extension:  #98 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #98 (line in Coconut source)
+            if _coconut.isinstance(chosen, _coconut.tuple) and _coconut.len(chosen) == 2:  #98 (line in Coconut source)
+                pass  #98 (line in Coconut source)
+            else:  #98 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(chosen, chosen if not _coconut.isinstance(chosen, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #98 (line in Coconut source)
         if _coconut.isinstance(chosen, _coconut.abc.Sequence) and not _coconut.isinstance(chosen, (_coconut.str, _coconut.bytes)) and _coconut.len(chosen) == 2:  #100 (line in Coconut source)
             headers = chosen[0]  # pyright: ignore[reportGeneralTypeIssues]  #100 (line in Coconut source)
             deflate = chosen[1]  # pyright: ignore[reportGeneralTypeIssues]  #100 (line in Coconut source)
@@ -451,12 +455,6 @@ if TYPE_CHECKING:  #98 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #98 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(limit: SizeLimit, chosen: _Chosen) -> None:  #98 (line in Coconut source)
-        if _coconut.isinstance(chosen, _coconut.tuple) and _coconut.len(chosen) == 2:  #98 (line in Coconut source)
-            pass  #98 (line in Coconut source)
-        else:  #98 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(chosen, chosen if not _coconut.isinstance(chosen, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #98 (line in Coconut source)
-
 else:  #98 (line in Coconut source)
     @_coconut_tco  #98 (line in Coconut source)
     @_coconut_match_params('2 limit, chosen', {"limit": 'SizeLimit', "chosen": '_Chosen', "return": 'Extension'})  #99 (line in Coconut source)
@@ -574,6 +572,11 @@ if TYPE_CHECKING:  #124 (line in Coconut source)
     @_coconut_tco  #124 (line in Coconut source)
     def _with_payload(message: DataMessage, payload: bytes) -> DataMessage:  #124 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #124 (line in Coconut source)
+            if _coconut.isinstance(message, _coconut.unhandled_data_type(Text, 2)[0] or Text) or _coconut.isinstance(message, _coconut.unhandled_data_type(Binary, 1)[0] or Binary):  #124 (line in Coconut source)
+                pass  #124 (line in Coconut source)
+            else:  #124 (line in Coconut source)
+                _coconut.match_must_be_total(message)  #124 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Text, 'Text', 2)  # type: _coconut_matched_fields  #126 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, Binary, 'Binary', 1)  # type: _coconut_matched_fields  #127 (line in Coconut source)
         if _coconut.isinstance(message, Text):  #126 (line in Coconut source)
@@ -583,12 +586,6 @@ if TYPE_CHECKING:  #124 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #124 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(message: DataMessage, payload: bytes) -> None:  #124 (line in Coconut source)
-        if _coconut.isinstance(message, _coconut.unhandled_data_type(Text, 2)[0] or Text) or _coconut.isinstance(message, _coconut.unhandled_data_type(Binary, 1)[0] or Binary):  #124 (line in Coconut source)
-            pass  #124 (line in Coconut source)
-        else:  #124 (line in Coconut source)
-            _coconut.match_must_be_total(message)  #124 (line in Coconut source)
-
 else:  #124 (line in Coconut source)
     @_coconut_tco  #124 (line in Coconut source)
     @_coconut_match_params('1 message, payload', {"message": 'DataMessage', "payload": 'bytes', "return": 'DataMessage'})  #125 (line in Coconut source)
@@ -660,6 +657,11 @@ if TYPE_CHECKING:  #135 (line in Coconut source)
     -- compresses messages, each in terms of the ones before it
     """  #135 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #135 (line in Coconut source)
+            if _coconut.isinstance(deflate, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(deflate, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #135 (line in Coconut source)
+                pass  #135 (line in Coconut source)
+            else:  #135 (line in Coconut source)
+                _coconut.match_must_be_total(deflate)  #135 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #141 (line in Coconut source)
         _coconut_case_fields_7 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #142 (line in Coconut source)
         _coconut_case_instance_1 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #141 (line in Coconut source)
@@ -676,12 +678,6 @@ if TYPE_CHECKING:  #135 (line in Coconut source)
                 _keeping(_coconut_where_start_0, not _coconut_case_deflate_0.serverNoContextTakeover))  #145 (line in Coconut source)
 
         raise _coconut.NotImplementedError  #135 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(deflate: Maybe[PermessageDeflate]) -> None:  #135 (line in Coconut source)
-        if _coconut.isinstance(deflate, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(deflate, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #135 (line in Coconut source)
-            pass  #135 (line in Coconut source)
-        else:  #135 (line in Coconut source)
-            _coconut.match_must_be_total(deflate)  #135 (line in Coconut source)
-
 else:  #135 (line in Coconut source)
     @_coconut_tco  #135 (line in Coconut source)
     @_coconut_match_params('1 deflate', {"deflate": 'Maybe[PermessageDeflate]', "return": 'IO[_coconut.typing.Callable[[Message], IO[Message]]]'})  #139 (line in Coconut source)
@@ -807,6 +803,11 @@ if TYPE_CHECKING:  #160 (line in Coconut source)
     -- the inverse, which stops at a message that's too large when it's decompressed
     """  #160 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #160 (line in Coconut source)
+            if _coconut.isinstance(deflate, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(deflate, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #160 (line in Coconut source)
+                pass  #160 (line in Coconut source)
+            else:  #160 (line in Coconut source)
+                _coconut.match_must_be_total(deflate)  #160 (line in Coconut source)
         _coconut_case_fields_9 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #166 (line in Coconut source)
         _coconut_case_fields_10 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #167 (line in Coconut source)
         _coconut_case_instance_2 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #166 (line in Coconut source)
@@ -821,12 +822,6 @@ if TYPE_CHECKING:  #160 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #160 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_4(limit: SizeLimit, deflate: Maybe[PermessageDeflate]) -> None:  #160 (line in Coconut source)
-        if _coconut.isinstance(deflate, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(deflate, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #160 (line in Coconut source)
-            pass  #160 (line in Coconut source)
-        else:  #160 (line in Coconut source)
-            _coconut.match_must_be_total(deflate)  #160 (line in Coconut source)
-
 else:  #160 (line in Coconut source)
     @_coconut_tco  #160 (line in Coconut source)
     @_coconut_match_params('2 limit, deflate', {"limit": 'SizeLimit', "deflate": 'Maybe[PermessageDeflate]', "return": 'IO[_coconut.typing.Callable[[Message], IO[Message]]]'})  #164 (line in Coconut source)

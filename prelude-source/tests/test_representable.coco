@@ -88,6 +88,7 @@ from prelude.Data.Functor.Kan.Ran import (
 )
 from prelude.Data.Functor.Product import Pair
 from prelude.Data.Functor.Rep import (
+    Representable,
     Co,
     apRep,
     askRep,
@@ -117,10 +118,9 @@ from prelude.Data.Proxy import Proxy
 from .helpers import raised
 
 
+@deriving(Representable)
 data V2[A](x: A, y: A)
 
-
-deriving("Representable")(V2)
 
 v = V2(1, 2)
 

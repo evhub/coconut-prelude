@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x86cab8c8
+# __coconut_hash__ = 0x7303d199
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Cache/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -474,6 +474,11 @@ if TYPE_CHECKING:  #165 (line in Coconut source)
     -- for this long, whatever the default is
     """  #165 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #165 (line in Coconut source)
+            if _coconut.isinstance(duration, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(duration, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #165 (line in Coconut source)
+                pass  #165 (line in Coconut source)
+            else:  #165 (line in Coconut source)
+                _coconut.match_must_be_total(duration)  #165 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #171 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #172 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #171 (line in Coconut source)
@@ -485,12 +490,6 @@ if TYPE_CHECKING:  #165 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #165 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(cache: Cache[_coconut_typevar_K_11, _coconut_typevar_V_10], duration: Maybe[TimeSpec], key: _coconut_typevar_K_11, x: _coconut_typevar_V_10) -> None:  #165 (line in Coconut source)
-        if _coconut.isinstance(duration, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(duration, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #165 (line in Coconut source)
-            pass  #165 (line in Coconut source)
-        else:  #165 (line in Coconut source)
-            _coconut.match_must_be_total(duration)  #165 (line in Coconut source)
-
 else:  #165 (line in Coconut source)
     @_coconut_tco  #165 (line in Coconut source)
     @_coconut_match_params('2 cache, duration, key, x', {"duration": 'Maybe[TimeSpec]', "return": 'IO[Unit]'})  #169 (line in Coconut source)

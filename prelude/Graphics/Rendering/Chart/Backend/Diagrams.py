@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaa55f052
+# __coconut_hash__ = 0xf877dfb8
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../../prelude-source/Graphics/Rendering/Chart/Backend/Diagrams.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -299,6 +299,11 @@ if TYPE_CHECKING:  #112 (line in Coconut source)
     def _done(env: _Env, instr: T.Any) -> (_coconut.typing.Tuple[_coconut.typing.Optional[QDiagram], T.Any]):  #112 (line in Coconut source)
         """What an instruction draws, if anything, and its result."""  #112 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #112 (line in Coconut source)
+            if _coconut.isinstance(instr, _coconut.unhandled_data_type(StrokePath, 1)[0] or StrokePath) or _coconut.isinstance(instr, _coconut.unhandled_data_type(FillPath, 1)[0] or FillPath) or _coconut.isinstance(instr, _coconut.unhandled_data_type(GetTextSize, 1)[0] or GetTextSize) or _coconut.isinstance(instr, _coconut.unhandled_data_type(DrawText, 2)[0] or DrawText) or _coconut.isinstance(instr, _coconut.unhandled_data_type(GetAlignments, 0)[0] or GetAlignments) or _coconut.isinstance(instr, _coconut.unhandled_data_type(WithTransform, 2)[0] or WithTransform) or _coconut.isinstance(instr, _coconut.unhandled_data_type(WithFontStyle, 2)[0] or WithFontStyle) or _coconut.isinstance(instr, _coconut.unhandled_data_type(WithFillStyle, 2)[0] or WithFillStyle) or _coconut.isinstance(instr, _coconut.unhandled_data_type(WithLineStyle, 2)[0] or WithLineStyle) or _coconut.isinstance(instr, _coconut.unhandled_data_type(WithClipRegion, 2)[0] or WithClipRegion):  #112 (line in Coconut source)
+                pass  #112 (line in Coconut source)
+            else:  #112 (line in Coconut source)
+                _coconut.match_must_be_total(instr)  #112 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, StrokePath, 'StrokePath', 1)  # type: _coconut_matched_fields  #115 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, FillPath, 'FillPath', 1)  # type: _coconut_matched_fields  #116 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, GetTextSize, 'GetTextSize', 1)  # type: _coconut_matched_fields  #118 (line in Coconut source)
@@ -350,12 +355,6 @@ if TYPE_CHECKING:  #112 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #112 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(env: _Env, instr: T.Any) -> None:  #112 (line in Coconut source)
-        if _coconut.isinstance(instr, _coconut.unhandled_data_type(StrokePath, 1)[0] or StrokePath) or _coconut.isinstance(instr, _coconut.unhandled_data_type(FillPath, 1)[0] or FillPath) or _coconut.isinstance(instr, _coconut.unhandled_data_type(GetTextSize, 1)[0] or GetTextSize) or _coconut.isinstance(instr, _coconut.unhandled_data_type(DrawText, 2)[0] or DrawText) or _coconut.isinstance(instr, _coconut.unhandled_data_type(GetAlignments, 0)[0] or GetAlignments) or _coconut.isinstance(instr, _coconut.unhandled_data_type(WithTransform, 2)[0] or WithTransform) or _coconut.isinstance(instr, _coconut.unhandled_data_type(WithFontStyle, 2)[0] or WithFontStyle) or _coconut.isinstance(instr, _coconut.unhandled_data_type(WithFillStyle, 2)[0] or WithFillStyle) or _coconut.isinstance(instr, _coconut.unhandled_data_type(WithLineStyle, 2)[0] or WithLineStyle) or _coconut.isinstance(instr, _coconut.unhandled_data_type(WithClipRegion, 2)[0] or WithClipRegion):  #112 (line in Coconut source)
-            pass  #112 (line in Coconut source)
-        else:  #112 (line in Coconut source)
-            _coconut.match_must_be_total(instr)  #112 (line in Coconut source)
-
 else:  #112 (line in Coconut source)
     @_coconut_tco  #112 (line in Coconut source)
     @_coconut_match_params('2 env, instr', {"env": '_Env', "instr": 'T.Any', "return": '(_coconut.typing.Tuple[_coconut.typing.Optional[QDiagram], T.Any])'})  #113 (line in Coconut source)
@@ -570,6 +569,35 @@ if TYPE_CHECKING:  #148 (line in Coconut source)
     def _moved(place: _Place, step: PathStep) -> _Place:  #148 (line in Coconut source)
         """Where a path started and where it is, after a step."""  #148 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #148 (line in Coconut source)
+            if _coconut.isinstance(step, _coconut.unhandled_data_type(MoveTo, 1)[0] or MoveTo) or _coconut.isinstance(step, _coconut.unhandled_data_type(LineTo, 1)[0] or LineTo) and (_coconut.isinstance(step, _coconut.unhandled_data_type(Arc, 4)[0] or Arc) or _coconut.isinstance(step, _coconut.unhandled_data_type(ArcNeg, 4)[0] or ArcNeg) or _coconut.isinstance(step, _coconut.unhandled_data_type(Close, 0)[0] or Close)) or _coconut.isinstance(step, _coconut.unhandled_data_type(Arc, 4)[0] or Arc) and (_coconut.isinstance(step, _coconut.unhandled_data_type(ArcNeg, 4)[0] or ArcNeg) or _coconut.isinstance(step, _coconut.unhandled_data_type(Close, 0)[0] or Close)) or _coconut.isinstance(step, _coconut.unhandled_data_type(ArcNeg, 4)[0] or ArcNeg) and _coconut.isinstance(step, _coconut.unhandled_data_type(Close, 0)[0] or Close):  #148 (line in Coconut source)
+                pass  #148 (line in Coconut source)
+            elif _coconut.isinstance(step, _coconut.unhandled_data_type(LineTo, 1)[0] or LineTo):  #148 (line in Coconut source)
+                _coconut.match_unhandled(step)  #148 (line in Coconut source)
+                if _coconut.isinstance(place, _coconut.tuple) and _coconut.len(place) == 2:  #148 (line in Coconut source)
+                    pass  #148 (line in Coconut source)
+                else:  #148 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(place, place if not _coconut.isinstance(place, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #148 (line in Coconut source)
+            elif _coconut.isinstance(step, _coconut.unhandled_data_type(Arc, 4)[0] or Arc):  #148 (line in Coconut source)
+                _coconut.match_unhandled(step)  #148 (line in Coconut source)
+                if _coconut.isinstance(place, _coconut.tuple) and _coconut.len(place) == 2:  #148 (line in Coconut source)
+                    pass  #148 (line in Coconut source)
+                else:  #148 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(place, place if not _coconut.isinstance(place, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #148 (line in Coconut source)
+            elif _coconut.isinstance(step, _coconut.unhandled_data_type(ArcNeg, 4)[0] or ArcNeg):  #148 (line in Coconut source)
+                _coconut.match_unhandled(step)  #148 (line in Coconut source)
+                if _coconut.isinstance(place, _coconut.tuple) and _coconut.len(place) == 2:  #148 (line in Coconut source)
+                    pass  #148 (line in Coconut source)
+                else:  #148 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(place, place if not _coconut.isinstance(place, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #148 (line in Coconut source)
+            elif _coconut.isinstance(step, _coconut.unhandled_data_type(Close, 0)[0] or Close):  #148 (line in Coconut source)
+                _coconut.match_unhandled(step)  #148 (line in Coconut source)
+                if _coconut.isinstance(place, _coconut.tuple) and _coconut.len(place) == 2:  #148 (line in Coconut source)
+                    pass  #148 (line in Coconut source)
+                else:  #148 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(place, place if not _coconut.isinstance(place, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #148 (line in Coconut source)
+            else:  #148 (line in Coconut source)
+                _coconut.match_must_be_total(step)  #148 (line in Coconut source)
         _coconut_case_fields_10 = _coconut_match_fields(None, MoveTo, 'MoveTo', 1)  # type: _coconut_matched_fields  #151 (line in Coconut source)
         _coconut_case_fields_11 = _coconut_match_fields(None, LineTo, 'LineTo', 1)  # type: _coconut_matched_fields  #152 (line in Coconut source)
         _coconut_case_fields_12 = _coconut_match_fields(None, Arc, 'Arc', 4)  # type: _coconut_matched_fields  #153 (line in Coconut source)
@@ -604,36 +632,6 @@ if TYPE_CHECKING:  #148 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #148 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(place: _Place, step: PathStep) -> None:  #148 (line in Coconut source)
-        if _coconut.isinstance(step, _coconut.unhandled_data_type(MoveTo, 1)[0] or MoveTo) or _coconut.isinstance(step, _coconut.unhandled_data_type(LineTo, 1)[0] or LineTo) and (_coconut.isinstance(step, _coconut.unhandled_data_type(Arc, 4)[0] or Arc) or _coconut.isinstance(step, _coconut.unhandled_data_type(ArcNeg, 4)[0] or ArcNeg) or _coconut.isinstance(step, _coconut.unhandled_data_type(Close, 0)[0] or Close)) or _coconut.isinstance(step, _coconut.unhandled_data_type(Arc, 4)[0] or Arc) and (_coconut.isinstance(step, _coconut.unhandled_data_type(ArcNeg, 4)[0] or ArcNeg) or _coconut.isinstance(step, _coconut.unhandled_data_type(Close, 0)[0] or Close)) or _coconut.isinstance(step, _coconut.unhandled_data_type(ArcNeg, 4)[0] or ArcNeg) and _coconut.isinstance(step, _coconut.unhandled_data_type(Close, 0)[0] or Close):  #148 (line in Coconut source)
-            pass  #148 (line in Coconut source)
-        elif _coconut.isinstance(step, _coconut.unhandled_data_type(LineTo, 1)[0] or LineTo):  #148 (line in Coconut source)
-            _coconut.match_unhandled(step)  #148 (line in Coconut source)
-            if _coconut.isinstance(place, _coconut.tuple) and _coconut.len(place) == 2:  #148 (line in Coconut source)
-                pass  #148 (line in Coconut source)
-            else:  #148 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(place, place if not _coconut.isinstance(place, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #148 (line in Coconut source)
-        elif _coconut.isinstance(step, _coconut.unhandled_data_type(Arc, 4)[0] or Arc):  #148 (line in Coconut source)
-            _coconut.match_unhandled(step)  #148 (line in Coconut source)
-            if _coconut.isinstance(place, _coconut.tuple) and _coconut.len(place) == 2:  #148 (line in Coconut source)
-                pass  #148 (line in Coconut source)
-            else:  #148 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(place, place if not _coconut.isinstance(place, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #148 (line in Coconut source)
-        elif _coconut.isinstance(step, _coconut.unhandled_data_type(ArcNeg, 4)[0] or ArcNeg):  #148 (line in Coconut source)
-            _coconut.match_unhandled(step)  #148 (line in Coconut source)
-            if _coconut.isinstance(place, _coconut.tuple) and _coconut.len(place) == 2:  #148 (line in Coconut source)
-                pass  #148 (line in Coconut source)
-            else:  #148 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(place, place if not _coconut.isinstance(place, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #148 (line in Coconut source)
-        elif _coconut.isinstance(step, _coconut.unhandled_data_type(Close, 0)[0] or Close):  #148 (line in Coconut source)
-            _coconut.match_unhandled(step)  #148 (line in Coconut source)
-            if _coconut.isinstance(place, _coconut.tuple) and _coconut.len(place) == 2:  #148 (line in Coconut source)
-                pass  #148 (line in Coconut source)
-            else:  #148 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(place, place if not _coconut.isinstance(place, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #148 (line in Coconut source)
-        else:  #148 (line in Coconut source)
-            _coconut.match_must_be_total(step)  #148 (line in Coconut source)
-
 else:  #148 (line in Coconut source)
     @_coconut_match_params('2 place, step', {"place": '_Place', "step": 'PathStep', "return": '_Place'})  #148 (line in Coconut source)
     def _moved(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #148 (line in Coconut source)

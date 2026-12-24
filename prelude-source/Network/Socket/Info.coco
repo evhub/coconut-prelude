@@ -6,6 +6,7 @@ the names of addresses.
 import socket as _socket
 import typing as T
 
+from prelude.base.deriving import deriving, Read
 from prelude.base.io import IO
 from prelude.base.types import Just, Maybe, Nothing, nothing
 from prelude.Network.Socket.Types import (
@@ -22,9 +23,9 @@ from prelude.Network.Socket.Types import (
     _to_python,
     defaultProtocol,
 )
-from prelude.util import deriving
 
 
+@deriving(Read)
 union AddrInfoFlag:
     """
     data AddrInfoFlag
@@ -44,9 +45,7 @@ union AddrInfoFlag:
     data AI_V4MAPPED()
 
 
-deriving("Read")(AddrInfoFlag)
-
-
+@deriving(Read)
 union NameInfoFlag:
     """
     data NameInfoFlag
@@ -60,9 +59,6 @@ union NameInfoFlag:
     data NI_NOFQDN()
     data NI_NUMERICHOST()
     data NI_NUMERICSERV()
-
-
-deriving("Read")(NameInfoFlag)
 
 
 def _bit(flag: T.Any) -> int = getattr(_socket, type(flag).__name__, 0)

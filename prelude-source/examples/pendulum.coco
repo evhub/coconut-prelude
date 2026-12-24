@@ -5,7 +5,8 @@ lengths took for ten swings.
     python -m prelude.examples.pendulum "25 cm, 10.1 s" "0.5 m, 14.1 s" "1 m, 20.2 s"
 
 The model says how such measurements come about: a swing takes 2 pi sqrt(l / g),
-and each time is off by about as much as whoever held the watch was slow. A
+and each time is off by about as much as whoever held the watch was slow, which
+nobody is by less than a tenth of a second. A
 random walk through what could explain the measurements says what g could be.
 """
 
@@ -54,7 +55,7 @@ def swing(length: Length[float], g: Acceleration[float]) -> Time[float] = 2 * pi
 async def gravity(measured: Pendulum[]) -> Measure[Acceleration[float]]:
     """How strong gravity could be, which each measurement makes more or less likely."""
     g = await uniform(0, 30) * meter / second**2
-    slow = await gamma(2, 0.1)
+    slow = 0.1 + await gamma(2, 0.1)
     await mapM_(p => factor(normalPdf(SWINGS * swing(p.length, g) /~ second, slow, p.time /~ second)), measured)
     return pure(g)
 

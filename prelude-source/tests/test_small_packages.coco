@@ -44,7 +44,7 @@ from prelude.Data.StateVar import (
 from prelude.Data.StateVar import operator $=, operator $=!, operator $~, operator $~!
 from prelude.Math.NumberTheory.Logarithms import integerLog10, integerLog2, integerLogBase
 from prelude.tests.helpers import raised
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Foldable, Functor, Traversable
 
 
 def test_variables() -> None:
@@ -72,16 +72,16 @@ def test_variables_of_your_own() -> None:
     assert raised(-> get(T.cast(T.Any, 3))) `isinstance` TypeError and raised(-> 3 $= 4) `isinstance` TypeError
 
 
+@deriving(Functor, Foldable, Traversable)
 data Lit[A](n: int)
 
 
+@deriving(Functor, Foldable, Traversable)
 data Add[A](x: A, y: A)
 
 
+@deriving(Functor, Foldable, Traversable)
 data Mul[A](x: A, y: A)
-
-
-deriving("Functor", "Foldable", "Traversable")(Lit, Add, Mul)
 
 
 case def value:

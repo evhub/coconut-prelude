@@ -8,18 +8,16 @@ import typing as T
 
 from prelude.base.instances import defines, method
 from prelude.base.classes import Polymorphic, Deferred, asTypeOf
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Read
 from prelude.Data.Semiring import Ring, _Wrapped, negate, zero, one
 
 
+@deriving(Read)
 data Modular[A](getModular: A) from _Wrapped:
     """
     newtype Modular a = Modular {getModular :: a}
     -- e.g. Modular(Word8(200))
     """
-
-
-deriving("Read")(Modular)
 
 
 class OrderedRing(Ring, T.Protocol):

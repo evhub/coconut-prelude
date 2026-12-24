@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x38a3eb36
+# __coconut_hash__ = 0x8a4946a2
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Algebra/Lattice/Divisibility.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -85,65 +85,69 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.base.newtype import Newtype  #6 (line in Coconut source)
-from prelude.base.num import gcd  #7 (line in Coconut source)
-from prelude.base.num import lcm  #7 (line in Coconut source)
-from prelude.util import deriving  #8 (line in Coconut source)
+from prelude.base.deriving import deriving  #6 (line in Coconut source)
+from prelude.base.deriving import Ord  #6 (line in Coconut source)
+from prelude.base.deriving import Read  #6 (line in Coconut source)
+from prelude.base.newtype import Newtype  #7 (line in Coconut source)
+from prelude.base.num import gcd  #8 (line in Coconut source)
+from prelude.base.num import lcm  #8 (line in Coconut source)
 
 
-class Divisibility(_coconut.typing.NamedTuple("Divisibility", [("getDivisibility", 'int')]), Newtype):  #11 (line in Coconut source)
+@deriving(Ord, Read)  #11 (line in Coconut source)
+class Divisibility(_coconut.typing.NamedTuple("Divisibility", [("getDivisibility", 'int')]), Newtype):  #12 (line in Coconut source)
     """
     newtype Divisibility a = Divisibility {getDivisibility :: a}
-    """  #14 (line in Coconut source)
+    """  #15 (line in Coconut source)
 
-    __slots__ = ()  #11 (line in Coconut source)
-    _coconut_is_data = True  #11 (line in Coconut source)
-    __match_args__ = ('getDivisibility',)  #11 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #11 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #11 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #11 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #11 (line in Coconut source)
-    def __eq__(self, other):  #11 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #11 (line in Coconut source)
-    def __hash__(self):  #11 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #11 (line in Coconut source)
-    if not TYPE_CHECKING:  #11 (line in Coconut source)
-        getDivisibility: int  #11 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #11 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #11 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #11 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #11 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #11 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getDivisibility,) = _coconut.data_field_getters(1)  #11 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #11 (line in Coconut source)
+    __slots__ = ()  #12 (line in Coconut source)
+    _coconut_is_data = True  #12 (line in Coconut source)
+    __match_args__ = ('getDivisibility',)  #12 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #12 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #12 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #12 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #12 (line in Coconut source)
+    def __eq__(self, other):  #12 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #12 (line in Coconut source)
+    def __hash__(self):  #12 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #12 (line in Coconut source)
+    if not TYPE_CHECKING:  #12 (line in Coconut source)
+        getDivisibility: int  #12 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #12 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #12 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #12 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #12 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #12 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getDivisibility,) = _coconut.data_field_getters(1)  #12 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #12 (line in Coconut source)
 
-    def __or__(self, other: Divisibility) -> Divisibility:  #16 (line in Coconut source)
-        return Divisibility(  #16 (line in Coconut source)
-            lcm(self.getDivisibility, other.getDivisibility))  #17 (line in Coconut source)
-
-
-    def __and__(self, other: Divisibility) -> Divisibility:  #20 (line in Coconut source)
-        return Divisibility(  #20 (line in Coconut source)
-            gcd(self.getDivisibility, other.getDivisibility))  #21 (line in Coconut source)
+    @_coconut_tco  #17 (line in Coconut source)
+    def __or__(self, other: Divisibility) -> Divisibility:  #17 (line in Coconut source)
+        return _coconut_tail_call_of(Divisibility)(  #17 (line in Coconut source)
+            lcm(self.getDivisibility, other.getDivisibility))  #18 (line in Coconut source)
 
 
-    @staticmethod  #24 (line in Coconut source)
-    def __bottom__() -> Divisibility:  #25 (line in Coconut source)
-        return Divisibility(1)  #25 (line in Coconut source)
+    @_coconut_tco  #21 (line in Coconut source)
+    def __and__(self, other: Divisibility) -> Divisibility:  #21 (line in Coconut source)
+        return _coconut_tail_call_of(Divisibility)(  #21 (line in Coconut source)
+            gcd(self.getDivisibility, other.getDivisibility))  #22 (line in Coconut source)
 
 
-    def __leq__(self, other: Divisibility) -> bool:  #27 (line in Coconut source)
-        return other.getDivisibility % self.getDivisibility == 0  #27 (line in Coconut source)
+    @staticmethod  #25 (line in Coconut source)
+    @_coconut_tco  #26 (line in Coconut source)
+    def __bottom__() -> Divisibility:  #26 (line in Coconut source)
+        return _coconut_tail_call_of(Divisibility)(1)  #26 (line in Coconut source)
+
+
+    def __leq__(self, other: Divisibility) -> bool:  #28 (line in Coconut source)
+        return other.getDivisibility % self.getDivisibility == 0  #28 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getDivisibility',))  #27 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getDivisibility',))  #28 (line in Coconut source)
 
-deriving("Ord", "Read")(Divisibility)  #30 (line in Coconut source)
-
-getDivisibility = ((lambda _coconut_obj: _coconut_obj.getDivisibility) if TYPE_CHECKING else _coconut.operator.attrgetter("getDivisibility"))  #32 (line in Coconut source)
+getDivisibility = ((lambda _coconut_obj: _coconut_obj.getDivisibility) if TYPE_CHECKING else _coconut.operator.attrgetter("getDivisibility"))  #31 (line in Coconut source)
 
 
-__all__ = [  #35 (line in Coconut source)
-    "Divisibility",  #36 (line in Coconut source)
-    "getDivisibility"]  #37 (line in Coconut source)
+__all__ = [  #34 (line in Coconut source)
+    "Divisibility",  #35 (line in Coconut source)
+    "getDivisibility"]  #36 (line in Coconut source)

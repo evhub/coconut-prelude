@@ -23,7 +23,7 @@ from fractions import Fraction as _Fraction
 from prelude.base.types import Maybe, Just, nothing
 from prelude.base.classes import _is_plain_tuple
 from prelude.typevars import TypeForm
-from prelude.util import _union_of, unalias
+from prelude.util import _union_of, same_type, unalias
 
 
 data TyCon(tyConName: str, tyConModule: str):
@@ -138,7 +138,9 @@ def _arg_from_fields(x: T.Any, param: T.TypeVar) -> TypeRep:
         hints = T.get_type_hints(type(x))
     except Exception:
         return _any
-    return next((typeOf(getattr(x, name)) for name in getattr(x, "_fields", ()) if hints.get(name) is param), _any)
+    return next(
+        (typeOf(getattr(x, name)) for name in getattr(x, "_fields", ()) if same_type(hints.get(name), param)), _any
+    )
 
 
 def _first_rep(xs: T.Any) -> TypeRep = typeOf(next(iter(xs))) if xs else _any

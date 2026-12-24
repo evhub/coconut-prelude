@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x66029947
+# __coconut_hash__ = 0xc3c19a8d
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/System/IO/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -338,6 +338,11 @@ else:  #74 (line in Coconut source)
 if TYPE_CHECKING:  #83 (line in Coconut source)
     def _python_mode(mode: IOMode) -> str:  #83 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #83 (line in Coconut source)
+            if _coconut.isinstance(mode, ReadMode) or _coconut.isinstance(mode, WriteMode) or _coconut.isinstance(mode, AppendMode) or _coconut.isinstance(mode, ReadWriteMode):  #83 (line in Coconut source)
+                pass  #83 (line in Coconut source)
+            else:  #83 (line in Coconut source)
+                _coconut.match_must_be_total(mode)  #83 (line in Coconut source)
         if _coconut.isinstance(mode, ReadMode):  #85 (line in Coconut source)
             return "r"  #85 (line in Coconut source)
         if _coconut.isinstance(mode, WriteMode):  #86 (line in Coconut source)
@@ -352,12 +357,6 @@ if TYPE_CHECKING:  #83 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #83 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(mode: IOMode) -> None:  #83 (line in Coconut source)
-        if _coconut.isinstance(mode, ReadMode) or _coconut.isinstance(mode, WriteMode) or _coconut.isinstance(mode, AppendMode) or _coconut.isinstance(mode, ReadWriteMode):  #83 (line in Coconut source)
-            pass  #83 (line in Coconut source)
-        else:  #83 (line in Coconut source)
-            _coconut.match_must_be_total(mode)  #83 (line in Coconut source)
-
 else:  #83 (line in Coconut source)
     @_coconut_match_params('1 mode', {"mode": 'IOMode', "return": 'str'})  #83 (line in Coconut source)
     def _python_mode(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #83 (line in Coconut source)
@@ -1098,6 +1097,11 @@ if TYPE_CHECKING:  #367 (line in Coconut source)
     def _seek_target(file: T.Any, mode: SeekMode, offset: int) -> int:  #367 (line in Coconut source)
         """The absolute position to seek to (Python only seeks relatively in binary files)."""  #367 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #367 (line in Coconut source)
+            if _coconut.isinstance(mode, AbsoluteSeek) or _coconut.isinstance(mode, RelativeSeek) or _coconut.isinstance(mode, SeekFromEnd):  #367 (line in Coconut source)
+                pass  #367 (line in Coconut source)
+            else:  #367 (line in Coconut source)
+                _coconut.match_must_be_total(mode)  #367 (line in Coconut source)
         if _coconut.isinstance(mode, AbsoluteSeek):  #370 (line in Coconut source)
             return offset  #370 (line in Coconut source)
         if _coconut.isinstance(mode, RelativeSeek):  #371 (line in Coconut source)
@@ -1107,12 +1111,6 @@ if TYPE_CHECKING:  #367 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #367 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(file: T.Any, mode: SeekMode, offset: int) -> None:  #367 (line in Coconut source)
-        if _coconut.isinstance(mode, AbsoluteSeek) or _coconut.isinstance(mode, RelativeSeek) or _coconut.isinstance(mode, SeekFromEnd):  #367 (line in Coconut source)
-            pass  #367 (line in Coconut source)
-        else:  #367 (line in Coconut source)
-            _coconut.match_must_be_total(mode)  #367 (line in Coconut source)
-
 else:  #367 (line in Coconut source)
     @_coconut_match_params('2 file, mode, offset', {"file": 'T.Any', "mode": 'SeekMode', "offset": 'int', "return": 'int'})  #367 (line in Coconut source)
     def _seek_target(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #367 (line in Coconut source)
@@ -1384,6 +1382,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(hIsTerminalDevice)  #481 (line 
 if TYPE_CHECKING:  #488 (line in Coconut source)
     def _show_buffering(mode: BufferMode) -> str:  #488 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #488 (line in Coconut source)
+            if _coconut.isinstance(mode, NoBuffering) or _coconut.isinstance(mode, LineBuffering) or _coconut.isinstance(mode, BlockBuffering):  #488 (line in Coconut source)
+                pass  #488 (line in Coconut source)
+            else:  #488 (line in Coconut source)
+                _coconut.match_must_be_total(mode)  #488 (line in Coconut source)
         if _coconut.isinstance(mode, NoBuffering):  #490 (line in Coconut source)
             return "none"  #490 (line in Coconut source)
         if _coconut.isinstance(mode, LineBuffering):  #491 (line in Coconut source)
@@ -1393,12 +1396,6 @@ if TYPE_CHECKING:  #488 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #488 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(mode: BufferMode) -> None:  #488 (line in Coconut source)
-        if _coconut.isinstance(mode, NoBuffering) or _coconut.isinstance(mode, LineBuffering) or _coconut.isinstance(mode, BlockBuffering):  #488 (line in Coconut source)
-            pass  #488 (line in Coconut source)
-        else:  #488 (line in Coconut source)
-            _coconut.match_must_be_total(mode)  #488 (line in Coconut source)
-
 else:  #488 (line in Coconut source)
     @_coconut_match_params('1 mode', {"mode": 'BufferMode', "return": 'str'})  #488 (line in Coconut source)
     def _show_buffering(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #488 (line in Coconut source)

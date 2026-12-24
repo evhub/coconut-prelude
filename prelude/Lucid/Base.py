@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcef9510f
+# __coconut_hash__ = 0xa43e91a3
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Lucid/Base.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -228,7 +228,8 @@ class _Markup(Rope):  #46 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #50 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #50 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #50 (line in Coconut source)
 
 _no_markup = _Markup(_Raw(""))  #53 (line in Coconut source)
 _escapes = str.maketrans({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"})  #54 (line in Coconut source)
@@ -245,6 +246,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render)  #57 (line in Coconut 
 if TYPE_CHECKING:  #60 (line in Coconut source)
     def _render_piece(piece: _coconut.typing.Union[_Raw, _Tag]) -> _coconut.typing.Iterable[str]:  #60 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #60 (line in Coconut source)
+            if _coconut.isinstance(piece, _Raw) or _coconut.isinstance(piece, _Tag):  #60 (line in Coconut source)
+                pass  #60 (line in Coconut source)
+            else:  #60 (line in Coconut source)
+                _coconut.match_must_be_total(piece)  #60 (line in Coconut source)
         if _coconut.isinstance(piece, _Raw):  #62 (line in Coconut source)
             text = piece.text  #62 (line in Coconut source)
             return [text,]  #62 (line in Coconut source)
@@ -257,12 +263,6 @@ if TYPE_CHECKING:  #60 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #60 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(piece: _coconut.typing.Union[_Raw, _Tag]) -> None:  #60 (line in Coconut source)
-        if _coconut.isinstance(piece, _Raw) or _coconut.isinstance(piece, _Tag):  #60 (line in Coconut source)
-            pass  #60 (line in Coconut source)
-        else:  #60 (line in Coconut source)
-            _coconut.match_must_be_total(piece)  #60 (line in Coconut source)
-
 else:  #60 (line in Coconut source)
     @_coconut_match_params('1 piece', {"piece": '_coconut.typing.Union[_Raw, _Tag]', "return": '_coconut.typing.Iterable[str]'})  #60 (line in Coconut source)
     def _render_piece(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #60 (line in Coconut source)
@@ -316,6 +316,11 @@ else:  #60 (line in Coconut source)
 if TYPE_CHECKING:  #67 (line in Coconut source)
     def _render_attribute(attribute: Attribute) -> str:  #67 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #67 (line in Coconut source)
+            if _coconut.isinstance(attribute, Attribute):  #67 (line in Coconut source)
+                pass  #67 (line in Coconut source)
+            else:  #67 (line in Coconut source)
+                _coconut.match_must_be_total(attribute)  #67 (line in Coconut source)
         if _coconut.isinstance(attribute, Attribute) and attribute.value == "":  #69 (line in Coconut source)
             _coconut_case_name_0 = attribute.name  #69 (line in Coconut source)
             return " " + _coconut_case_name_0  #69 (line in Coconut source)
@@ -326,12 +331,6 @@ if TYPE_CHECKING:  #67 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #67 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(attribute: Attribute) -> None:  #67 (line in Coconut source)
-        if _coconut.isinstance(attribute, Attribute):  #67 (line in Coconut source)
-            pass  #67 (line in Coconut source)
-        else:  #67 (line in Coconut source)
-            _coconut.match_must_be_total(attribute)  #67 (line in Coconut source)
-
 else:  #67 (line in Coconut source)
     @_coconut_match_params('1 attribute', {"attribute": 'Attribute', "return": 'str'})  #67 (line in Coconut source)
     def _render_attribute(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #67 (line in Coconut source)
@@ -710,7 +709,8 @@ class ToHtml(T.Protocol):  #162 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #170 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #170 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #170 (line in Coconut source)
 
 if TYPE_CHECKING:  #173 (line in Coconut source)
     @_coconut_tco  #173 (line in Coconut source)
@@ -1100,6 +1100,11 @@ if TYPE_CHECKING:  #243 (line in Coconut source)
     @_coconut_tco  #243 (line in Coconut source)
     def _over_markup(func: _coconut.typing.Callable[[_Markup], _Markup], m: HtmlT[T.Any, T.Any]) -> HtmlT[T.Any, T.Any]:  #243 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #243 (line in Coconut source)
+            if _coconut.isinstance(m, HtmlT):  #243 (line in Coconut source)
+                pass  #243 (line in Coconut source)
+            else:  #243 (line in Coconut source)
+                _coconut.match_must_be_total(m)  #243 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, WriterT, 'WriterT', 1)  # type: _coconut_matched_fields  #245 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #245 (line in Coconut source)
         if _coconut.isinstance(m, HtmlT) and _coconut.isinstance(m.writer, WriterT) and _coconut.bool():  #245 (line in Coconut source)
@@ -1117,12 +1122,6 @@ if TYPE_CHECKING:  #243 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #243 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(func: _coconut.typing.Callable[[_Markup], _Markup], m: HtmlT[T.Any, T.Any]) -> None:  #243 (line in Coconut source)
-        if _coconut.isinstance(m, HtmlT):  #243 (line in Coconut source)
-            pass  #243 (line in Coconut source)
-        else:  #243 (line in Coconut source)
-            _coconut.match_must_be_total(m)  #243 (line in Coconut source)
-
 else:  #243 (line in Coconut source)
     @_coconut_tco  #243 (line in Coconut source)
     @_coconut_match_params('2 func, m', {"func": '_coconut.typing.Callable[[_Markup], _Markup]', "m": 'HtmlT[T.Any, T.Any]', "return": 'HtmlT[T.Any, T.Any]'})  #244 (line in Coconut source)

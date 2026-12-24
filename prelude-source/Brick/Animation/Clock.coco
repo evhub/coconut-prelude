@@ -4,22 +4,18 @@ Brick.Animation.Clock: when frames of an animation are.
 
 import time as _time
 
+from prelude.base.deriving import deriving, Ord
 from prelude.base.io import IO
-from prelude.util import deriving
 
 
+@deriving(Ord)
 data Time(nanoseconds: int):
     """newtype Time -- instance Ord Time"""
 
 
-deriving("Ord")(Time)
-
-
+@deriving(Ord)
 data Offset(milliseconds: int):
     """newtype Offset -- instance Ord Offset"""
-
-
-deriving("Ord")(Offset)
 
 
 #: getTime :: MonadIO m => m Time

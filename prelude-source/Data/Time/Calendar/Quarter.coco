@@ -4,11 +4,12 @@ Data.Time.Calendar.Quarter: quarters of a particular year, such as 2024-Q1.
 
 import typing as T
 
-from prelude.util import deriving
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 from prelude.Data.Time.Calendar import Day, _show_year
 from prelude.Data.Time.Calendar.Month import Month, fromYearMonth, toMonthDay
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union QuarterOfYear:
     """
     data QuarterOfYear = Q1 | Q2 | Q3 | Q4
@@ -19,7 +20,6 @@ union QuarterOfYear:
     data Q4()
 
 
-deriving("Ord", "Enum", "Bounded", "Read")(QuarterOfYear)
 _quarters: T.Tuple[QuarterOfYear, ...] = (Q1(), Q2(), Q3(), Q4())
 
 

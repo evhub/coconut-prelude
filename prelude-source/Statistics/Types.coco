@@ -12,10 +12,11 @@ those that are used are near 1.
 
 import typing as T
 
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.instances import method
 from prelude.base.show import ShowS
 from prelude.base.types import Just, Maybe, nothing
-from prelude.util import deriving, readable_function
+from prelude.util import readable_function
 from prelude.Statistics.Distribution import cumulative, quantile
 from prelude.Statistics.Distribution.Normal import standard
 from prelude.Statistics.Internal import required, shown
@@ -99,15 +100,13 @@ cl99: CL[float] = CL(0.01)
 # P-values:
 
 
+@deriving(Ord)
 data PValue[A](p: A):
     """
     newtype PValue a = PValue a
     -- how likely something at least this far from what was expected is
     """
     def __showsPrec__(self, d: int) -> ShowS = shown("mkPValue", self.p)(d)
-
-
-deriving("Ord")(PValue)
 
 
 def pValue[A](p: PValue[A]) -> A =
@@ -168,6 +167,7 @@ def getNSigma1(p: PValue[float]) -> float =
 # Estimates:
 
 
+@deriving(Read)
 data NormalErr[A](normalError: A):
     """
     newtype NormalErr a = NormalErr {normalError :: a}
@@ -176,9 +176,7 @@ data NormalErr[A](normalError: A):
     def __scale__(self, k: T.Any) -> NormalErr[A] = NormalErr(abs(k) * self.normalError)
 
 
-deriving("Read")(NormalErr)
-
-
+@deriving(Read)
 data ConfInt[A](confIntLDX: A, confIntUDX: A, confIntCL: CL[float]):
     """
     data ConfInt a = ConfInt {confIntLDX :: a, confIntUDX :: a, confIntCL :: CL Double}
@@ -191,9 +189,7 @@ data ConfInt[A](confIntLDX: A, confIntUDX: A, confIntCL: CL[float]):
             low, high = (a, b) if k >= 0 else (b, a)
 
 
-deriving("Read")(ConfInt)
-
-
+@deriving(Read)
 data Estimate[E, A](estPoint: A, estError: E):
     """
     data Estimate e a = Estimate {estPoint :: a, estError :: e a}
@@ -205,25 +201,18 @@ data Estimate[E, A](estPoint: A, estError: E):
         Estimate(k * T.cast(T.Any, self.estPoint), scale(k, self.estError))
 
 
-deriving("Read")(Estimate)
-
-
+@deriving(Read)
 data UpperLimit[A](upperLimit: A, ulConfidenceLevel: CL[float]):
     """
     data UpperLimit a = UpperLimit {upperLimit :: a, ulConfidenceLevel :: CL Double}
     """
 
 
-deriving("Read")(UpperLimit)
-
-
+@deriving(Read)
 data LowerLimit[A](lowerLimit: A, llConfidenceLevel: CL[float]):
     """
     data LowerLimit a = LowerLimit {lowerLimit :: a, llConfidenceLevel :: CL Double}
     """
-
-
-deriving("Read")(LowerLimit)
 
 
 def scale[E](k: T.Any, e: E) -> E =

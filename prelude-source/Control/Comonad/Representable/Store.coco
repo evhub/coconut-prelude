@@ -3,8 +3,8 @@ Control.Comonad.Representable.Store (the adjunctions package): the store
 comonad on a Representable functor rather than a function, so what extend
 works out at each position is kept.
 
+    @deriving(Representable)
     data Cells[A](a: A, b: A, c: A)
-    deriving("Representable")(Cells)
 
     w = store(Cells, ord, "b")                      # Cells(97, 98, 99), at b
     peek("c", w) == 99

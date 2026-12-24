@@ -37,7 +37,8 @@ data Reverse(getReverse) from Wrapper, Monadic[T.Any]:
     def __toList__(self) -> T.Any$[] = list(toList(self.getReverse))[::-1]
 
     def __traverse__(self, func: T.Any) -> T.Any =
-        fmap(Reverse, forwards(traverse(Backwards .. func, self.getReverse)))
+        # (traversing nothing is a pure that isn't known to be a Backwards yet)
+        fmap(Reverse, forwards(traverse(Backwards .. func, self.getReverse) `asTypeOf` Backwards(pure(()))))
 
 
 getReverse = .getReverse

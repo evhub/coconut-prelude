@@ -1,0 +1,613 @@
+"""
+Dhall.TypeCheck (the dhall package): works out the types of expressions.
+
+    typeOf(exprFromText("(input)", "λ(x : Natural) → x + 1").x)     # Right(∀(x : Natural) → Natural)
+
+It evaluates as it goes (with prelude.Dhall.Eval), since types can be the
+results of functions.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Left, Right
+from prelude.Dhall.Diff import diff
+from prelude.Dhall.Eval import (
+    bind_name,
+    conv,
+    Environment,
+    evaluate,
+    Names,
+    quote,
+    record,
+    Val,
+    vBool,
+    VBuiltin,
+    vBytes,
+    vDate,
+    vDouble,
+    vInteger,
+    vKind,
+    vList,
+    vNatural,
+    vOptional,
+    VPi,
+    vSort,
+    vText,
+    vTime,
+    vTimeZone,
+    vType,
+    VVar,
+    operator ~>,
+)
+from prelude.Dhall.Pretty import \pretty, prettyLabel
+from prelude.Dhall.Syntax import (
+    Annot,
+    App,
+    Assert,
+    BoolIf,
+    BoolLit,
+    Builtin,
+    BytesLit,
+    Const,
+    DateLiteral,
+    DoubleLit,
+    Embed,
+    Expr,
+    Field,
+    IntegerLit,
+    Lam,
+    Let,
+    ListLit,
+    Merge,
+    NaturalLit,
+    Note,
+    Op,
+    Pi,
+    Project,
+    ProjectByType,
+    Record,
+    RecordLit,
+    shallowDenote,
+    ShowConstructor,
+    Some,
+    subExpressions,
+    TextLit,
+    TimeLiteral,
+    TimeZoneLiteral,
+    ToMap,
+    Union,
+    Var,
+    With,
+)
+
+
+data Context(
+    values: Environment = {},  # type: ignore
+    types: T.Mapping[str, T.Tuple[Val, ...]] = {},  # type: ignore
+    names: Names = {},  # type: ignore
+):
+    """What's known about each variable."""
+
+
+class TypeError_(Exception):
+    """
+    data TypeError s a = TypeError { context :: Context (Expr s a), current :: Expr s a, typeMessage :: TypeMessage s a }
+    -- what's wrong with an expression
+    """
+
+    def __init__(self, expression: Expr, message: str):
+        super().__init__(expression, message)
+        self.expression = expression  # NOQA (exceptions have to be mutable)
+        self.message = message  # NOQA (exceptions have to be mutable)
+
+    def __str__(self) -> str:
+        at = f"\n\n{self.expression.source}" if self.expression `isinstance` Note else ""
+        return f"Error: {self.message}{at}"
+
+
+def typeOf(e: Expr) -> Either[TypeError_, Expr] =
+    """
+    typeOf :: Expr s Void -> Either (TypeError s Void) (Expr s Void)
+    -- the type of an expression, or what's wrong with it
+    """
+    typeWith({}, e)
+
+
+def typeWith(context: T.Mapping[str, Expr], e: Expr) -> Either[TypeError_, Expr]:
+    """
+    typeWith :: Context (Expr s Void) -> Expr s Void -> Either (TypeError s Void) (Expr s Void)
+    -- the type of an expression with these variables
+    """
+    ctx = reduce(
+        (ctx, variable) => _with_variable(ctx, variable[0], evaluate(ctx.values, variable[1])),
+        context.items(),
+        Context(),
+    )
+    try:
+        return Right(quote(ctx.names, infer(ctx, e)))
+    except TypeError_ as err:
+        return Left(err)
+
+
+def _with_variable(ctx: Context, name: str, tp: Val) -> Context =
+    _with_value(ctx, name, tp, VVar(name, ctx.names.get(name, 0)))
+
+
+def _with_value(ctx: Context, name: str, tp: Val, value: Val) -> Context = Context(
+    bind_name(ctx.values, name, value),
+    bind_name(ctx.types, name, tp),
+    {**ctx.names, name: ctx.names.get(name, 0) + 1},
+)
+
+
+def _shown(ctx: Context, x: Val) -> str = pretty(quote(ctx.names, x))
+
+
+def _difference(ctx: Context, expected: Val, actual: Val) -> str =
+    f"\n\n{diff(quote(ctx.names, expected), quote(ctx.names, actual))}"
+
+
+def _expect(ctx: Context, e: Expr, expected: Val, actual: Val, message: str) -> None:
+    if not conv(expected, actual):
+        raise TypeError_(e, message + _difference(ctx, expected, actual))
+
+
+# Types:
+
+
+_SORTS = ("Type", "Kind", "Sort")
+
+
+def _sort_of(ctx: Context, e: Expr, message: str) -> str:
+    """The type of a type, of a kind, or of a sort."""
+    match infer(ctx, e):
+        case Const(name):
+            return name
+        case _:
+            raise TypeError_(e, message)
+
+
+def _is_type(ctx: Context, tp: Val) -> bool =
+    """Whether this is a type, and not a kind."""
+    infer(ctx, quote(ctx.names, tp)) == vType
+
+
+def _largest(sorts: str$[]) -> Val = Const(max(["Type", *sorts], key=_SORTS.index))
+
+
+def infer(ctx: Context, e: Expr) -> Val:
+    """The type of an expression, or a TypeError_."""
+    match e:
+        case Builtin(name):
+            return _TYPES[name]
+        case App(f, x):
+            f_type = infer(ctx, f)
+            if not f_type `isinstance` VPi:
+                raise TypeError_(e, f"Not a function\n\n{_shown(ctx, f_type)}")
+            _expect(ctx, e, f_type.type, infer(ctx, x), "Wrong type of function argument")
+            return f_type.func(evaluate(ctx.values, x))
+        case Var(name, index):
+            types = ctx.types.get(name, ())
+            if index >= len(types):
+                raise TypeError_(e, f"Unbound variable: {pretty(e)}")
+            return types[index]
+        case Record(fields):
+            return _largest(
+                _sort_of(ctx, tp, f"Invalid field type: {prettyLabel(name)}") for name, tp in fields.items()
+            )
+        case Note(source, inner):
+            try:
+                return infer(ctx, inner)
+            except TypeError_ as err:
+                if err.expression `isinstance` Note:
+                    raise
+                raise TypeError_(Note(source, err.expression), err.message) from None
+        case Pi(name, tp, body):
+            domain_sort = _sort_of(ctx, tp, "Invalid function input")
+            sort = _sort_of(_with_variable(ctx, name, evaluate(ctx.values, tp)), body, "Invalid function output")
+            return vType if sort == "Type" else _largest([domain_sort, sort])
+        case Lam(name, tp, body):
+            _sort_of(ctx, tp, "Invalid function input")
+            domain = evaluate(ctx.values, tp)
+            inner_ctx = _with_variable(ctx, name, domain)
+            result = quote(inner_ctx.names, infer(inner_ctx, body))
+            _sort_of(inner_ctx, result, "Invalid function output")
+            return VPi(name, domain, x => evaluate(bind_name(ctx.values, name, x), result))
+        case TextLit(chunks, _):
+            consume(
+                _expect(ctx, x, vText, infer(ctx, x), "You can only interpolate ❰Text❱") for _, x in chunks
+            )
+            return vText
+        case Field(x, label):
+            return _field(ctx, e, x, label)
+        case RecordLit(fields):
+            field_types = {name: infer(ctx, fields[name]) for name in sorted(fields)}
+            consume(_sort_of(ctx, quote(ctx.names, tp), "Invalid field type") for tp in field_types.values())
+            return Record(field_types)
+        case ListLit(tp, items):
+            return _list(ctx, e, tp, items)
+        case Op(op, left, right):
+            return _operator(ctx, e, op, left, right)
+        case Let(name, tp, x, body):
+            x_type = infer(ctx, x) if tp is None else _annotated(ctx, x, tp)
+            return infer(_with_value(ctx, name, x_type, evaluate(ctx.values, x)), body)
+        case Annot(x, tp):
+            return _annotated(ctx, x, tp)
+        case Union(alternatives):
+            return _largest(
+                _sort_of(ctx, tp, f"Invalid alternative type: {prettyLabel(name)}")
+                for name, tp in alternatives.items() if tp is not None
+            )
+        case Some(x):
+            inner_type = infer(ctx, x)
+            if not _is_type(ctx, inner_type):
+                raise TypeError_(e, f"❰Some❱ argument has the wrong type\n\n{_shown(ctx, inner_type)}")
+            return vOptional(inner_type)
+        case Const(name):
+            if name == "Sort":
+                raise TypeError_(e, "❰Sort❱ has no type, kind, or sort")
+            return vKind if name == "Type" else vSort
+        case BoolLit(_):
+            return vBool
+        case NaturalLit(_):
+            return vNatural
+        case IntegerLit(_):
+            return vInteger
+        case DoubleLit(_):
+            return vDouble
+        case BytesLit(_):
+            return vBytes
+        case DateLiteral(_, _, _):
+            return vDate
+        case TimeLiteral(_, _, _, _):
+            return vTime
+        case TimeZoneLiteral(_):
+            return vTimeZone
+        case BoolIf(condition, yes, no):
+            _expect(ctx, condition, vBool, infer(ctx, condition), "Invalid predicate for ❰if❱")
+            yes_type, no_type = infer(ctx, yes), infer(ctx, no)
+            infer(ctx, quote(ctx.names, yes_type))
+            _expect(ctx, e, yes_type, no_type, "❰if❱ branches must have matching types")
+            return yes_type
+        case Merge(handlers, x, tp):
+            return _merge(ctx, e, handlers, x, tp)
+        case ToMap(x, tp):
+            return _to_map(ctx, e, x, tp)
+        case ShowConstructor(x):
+            match infer(ctx, x):
+                case Union(_) or VBuiltin("Optional", _):
+                    return vText
+                case _:
+                    raise TypeError_(e, "❰showConstructor❱ expects a union or an ❰Optional❱")
+        case Project(x, labels):
+            twice = [name for i, name in enumerate(labels) if name in labels[:i]]
+            if twice:
+                raise TypeError_(e, f"Duplicate projection label: {prettyLabel(twice[0])}")
+            known = _record_type(ctx, x, "Not a record")
+            return record(Record, {name: _lookup(e, known, name) for name in labels})
+        case ProjectByType(x, tp):
+            return _projected_by_type(ctx, e, _record_type(ctx, x, "Not a record"), tp)
+        case Assert(tp):
+            infer(ctx, tp)
+            match evaluate(ctx.values, tp):
+                case Op("===", one, other) as equivalence:
+                    _expect(ctx, e, one, other, "Assertion failed")
+                    return equivalence
+                case _:
+                    raise TypeError_(e, "Not an equivalence")
+        case With(x, path, value):
+            return _with(ctx, e, infer(ctx, x), path, value)
+        case Embed(x):
+            raise TypeError_(e, f"An import hasn't been resolved: {pretty(e)}")
+
+
+def _annotated(ctx: Context, x: Expr, annotation: Expr) -> Val:
+    if not shallowDenote(annotation) `isinstance` Const:
+        infer(ctx, annotation)
+    tp = evaluate(ctx.values, annotation)
+    _expect(ctx, x, tp, infer(ctx, x), "Expression doesn't match annotation")
+    return tp
+
+
+def _record_type(ctx: Context, x: Expr, message: str) -> T.Mapping[str, Val]:
+    """The types of the fields of a record."""
+    match infer(ctx, x):
+        case Record(fields):
+            return fields
+        case tp:
+            raise TypeError_(x, f"{message}\n\n{_shown(ctx, tp)}")
+
+
+def _lookup(e: Expr, fields: T.Mapping[str, Val], name: str) -> Val:
+    if name not in fields:
+        raise TypeError_(e, f"Missing record field: {prettyLabel(name)}")
+    return fields[name]
+
+
+def _field(ctx: Context, e: Expr, x: Expr, label: str) -> Val:
+    tp = infer(ctx, x)
+    if tp `isinstance` Record:
+        return _lookup(e, tp.fields, label)
+    match evaluate(ctx.values, x):
+        case Union(alternatives) as union_type:
+            if label not in alternatives:
+                raise TypeError_(e, f"Missing constructor: {prettyLabel(label)}")
+            return (
+                VPi(label, alternatives[label], const(union_type)) if alternatives[label] is not None else union_type
+            )
+        case _:
+            raise TypeError_(e, f"Not a record or a union\n\n{_shown(ctx, tp)}")
+
+
+def _projected_by_type(ctx: Context, e: Expr, fields: T.Mapping[str, Val], selector: Expr) -> Val:
+    infer(ctx, selector)
+    match evaluate(ctx.values, selector):
+        case Record(wanted) as result:
+            consume(
+                _expect(ctx, e, tp, _lookup(e, fields, name), f"Projection type mismatch: {prettyLabel(name)}")
+                for name, tp in wanted.items()
+            )
+            return result
+        case _:
+            raise TypeError_(e, "Selector is not a record type")
+
+
+def _list(ctx: Context, e: Expr, annotation: Expr?, items: T.Tuple[Expr, ...]) -> Val:
+    if not items:
+        if annotation is None:
+            raise TypeError_(e, "An empty list requires a type annotation")
+        infer(ctx, annotation)
+        match evaluate(ctx.values, annotation):
+            case VBuiltin("List", (_,)) as list_type:
+                return list_type
+            case _:
+                raise TypeError_(e, "Invalid type for ❰List❱")
+    tp, *others = (infer(ctx, x) for x in items)
+    if not _is_type(ctx, tp):
+        raise TypeError_(e, f"Invalid type for ❰List❱\n\n{_shown(ctx, tp)}")
+    consume(
+        _expect(ctx, x, tp, other, "List elements should all have the same type")
+        for x, other in zip(items[1:], others)
+    )
+    return vList(tp)
+
+
+# Operators:
+
+
+_OPERANDS: T.Dict[str, (Val; str)] = {
+    **{op: (vBool, "❰Bool❱s") for op in ("&&", "||", "==", "!=")},
+    **{op: (vNatural, "❰Natural❱s") for op in ("+", "*")},
+    "++": (vText, "❰Text❱"),
+}
+
+
+case def _operator:  # type: ignore
+    type(ctx: Context, e: Expr, op: str, left: Expr, right: Expr) -> Val
+    case(ctx, _, op, left, right if op in _OPERANDS):
+        operand, name = _OPERANDS[op]
+        consume(_expect(ctx, x, operand, infer(ctx, x), f"❰{op}❱ only works on {name}") for x in (left, right))
+        return operand
+    case(ctx, _, "//", left, right):
+        fields, others = (_record_type(ctx, x, "You can only override records") for x in (left, right))
+        return record(Record, {**fields, **others})
+    case(ctx, e, "/\\", left, right):
+        fields, others = (_record_type(ctx, x, "You can only combine records") for x in (left, right))
+        return _combined(e, fields, others, "Field collision on", ())
+    case(ctx, e, "//\\\\", left, right):
+        sorts = [_sort_of(ctx, x, "❰⩓❱ requires arguments that are record types") for x in (left, right)]
+        fields, others = (_fields_of(ctx, x) for x in (left, right))
+        _combined(e, fields, others, "Field type collision on", ())
+        return _largest(sorts)
+    case(ctx, e, "::", left, right):
+        schema = _record_type(ctx, left, "The completion schema must be a record")
+        missing = [name for name in ("default", "Type") if name not in schema]
+        if missing:
+            raise TypeError_(e, f"Completion schema is missing a field: {missing[0]}")
+        return infer(ctx, Annot(Op("//", Field(left, "default"), right), Field(left, "Type")))
+    case(ctx, e, "#", left, right):
+        xs, ys = (_list_type(ctx, x) for x in (left, right))
+        _expect(ctx, e, xs, ys, "You can only append ❰List❱s with matching element types")
+        return xs
+    case(ctx, e, "===", left, right):
+        x_type, y_type = (_comparable(ctx, x) for x in (left, right))
+        _expect(ctx, e, x_type, y_type, "The two sides of the equivalence have different types")
+        return vType
+    case(ctx, _, "?", left, _) = infer(ctx, left)
+
+
+def _fields_of(ctx: Context, tp: Expr) -> T.Mapping[str, Val]:
+    """The fields of a record's type."""
+    match evaluate(ctx.values, tp):
+        case Record(fields):
+            return fields
+        case other:
+            raise TypeError_(tp, f"❰⩓❱ requires arguments that are record types\n\n{_shown(ctx, other)}")
+
+
+def _comparable(ctx: Context, x: Expr) -> Val:
+    """The type of something that ≡ can be used on."""
+    tp = infer(ctx, x)
+    if not _is_type(ctx, tp):
+        raise TypeError_(x, "Incomparable expression")
+    return tp
+
+
+def _list_type(ctx: Context, x: Expr) -> Val:
+    match infer(ctx, x):
+        case VBuiltin("List", (_,)) as tp:
+            return tp
+        case tp:
+            raise TypeError_(x, f"❰#❱ only works on ❰List❱s\n\n{_shown(ctx, tp)}")
+
+
+def _combined(e: Expr, xs: T.Mapping[str, Val], ys: T.Mapping[str, Val], message: str, path: T.Tuple[str, ...]) -> Val:
+    """The type of two records together, whose fields can be in both only if those are records too."""
+
+    def combine(name: str, x: Val, y: Val) -> Val:
+        if not (x `isinstance` Record and y `isinstance` Record):
+            raise TypeError_(e, f"{message}: {'.'.join(map(prettyLabel, (*path, name)))}")
+        return _combined(e, x.fields, y.fields, message, (*path, name))
+
+    return record(Record, {**xs, **{name: combine(name, xs[name], y) if name in xs else y for name, y in ys.items()}})
+
+
+# The rest of the syntax:
+
+
+def _merge(ctx: Context, e: Expr, handlers: Expr, x: Expr, annotation: Expr?) -> Val:
+    handler_types = _record_type(ctx, handlers, "❰merge❱ expects a record of handlers")
+    alternatives = _alternatives_of(ctx, x)
+    unused, missing = [*handler_types.keys() - alternatives.keys()], [*alternatives.keys() - handler_types.keys()]
+    if unused:
+        raise TypeError_(e, f"Unused handler: {', '.join(map(prettyLabel, sorted(unused)))}")
+    if missing:
+        raise TypeError_(e, f"Missing handler: {', '.join(map(prettyLabel, sorted(missing)))}")
+    results = [
+        (name, _handled(ctx, e, name, tp, alternatives[name])) for name, tp in sorted(handler_types.items(), key=.[0])
+    ]
+    wanted = _type_in(ctx, annotation) if annotation is not None else None
+    if wanted is not None:
+        consume(_expect(ctx, e, wanted, tp, "Expression doesn't match annotation") for _, tp in results[:1])
+    elif not results:
+        raise TypeError_(e, "An empty ❰merge❱ requires a type annotation")
+    result = results[0][1] if results else wanted
+    consume(_expect(ctx, e, result, tp, "Handlers should have the same output type") for _, tp in results[1:])
+    return result
+
+
+def _type_in(ctx: Context, tp: Expr) -> Val:
+    """An annotation, once it's known to be a type."""
+    infer(ctx, tp)
+    return evaluate(ctx.values, tp)
+
+
+def _alternatives_of(ctx: Context, x: Expr) -> T.Mapping[str, Val?]:
+    match infer(ctx, x):
+        case Union(alternatives):
+            return alternatives
+        case VBuiltin("Optional", (inner,)):
+            return {"None": None, "Some": inner}
+        case tp:
+            raise TypeError_(x, f"❰merge❱ expects a union or an ❰Optional❱\n\n{_shown(ctx, tp)}")
+
+
+def _handled(ctx: Context, e: Expr, name: str, handler: Val, alternative: Val?) -> Val:
+    """The type of the result of a handler."""
+    if alternative is None:
+        return handler
+    if not handler `isinstance` VPi:
+        raise TypeError_(e, f"Handler for {prettyLabel(name)} is not a function")
+    _expect(ctx, e, alternative, handler.type, f"Wrong handler input type: {prettyLabel(name)}")
+    result = handler.func(VVar(handler.name, ctx.names.get(handler.name, 0)))
+    if _has_unknown(quote(ctx.names, result)):
+        raise TypeError_(e, f"Disallowed handler type: {prettyLabel(name)}")
+    return result
+
+
+case def _has_unknown:
+    """Whether there's a variable in an expression that's bound inside of something else."""
+    type(e: Expr) -> bool
+    case(Var(_, index)) = index < 0
+    case(e) = any(map(_has_unknown, subExpressions(e)))
+
+
+def _to_map(ctx: Context, e: Expr, x: Expr, annotation: Expr?) -> Val:
+    fields = _record_type(ctx, x, "❰toMap❱ expects a record value")
+    if not _is_type(ctx, Record(fields)):
+        raise TypeError_(e, "❰toMap❱ expects a record of kind ❰Type❱")
+    if annotation is not None:
+        infer(ctx, annotation)
+    wanted = evaluate(ctx.values, annotation) if annotation is not None else None
+    if fields:
+        first, *others = fields.values()
+        consume(_expect(ctx, e, first, other, "❰toMap❱ expects a homogenous record") for other in others)
+        if wanted is not None:
+            _expect(ctx, e, _map_type(first), wanted, "❰toMap❱ result type doesn't match annotation")
+        return _map_type(first)
+    match wanted:
+        case None:
+            raise TypeError_(e, "An empty ❰toMap❱ requires a type annotation")
+        case VBuiltin("List", (Record({"mapValue": tp, **_}),)) if conv(_map_type(tp), wanted):
+            return wanted
+        case _:
+            raise TypeError_(e, f"An empty ❰toMap❱ was annotated with an invalid type\n\n{_shown(ctx, wanted)}")
+
+
+def _map_type(tp: Val) -> Val = vList(Record({"mapKey": vText, "mapValue": tp}))  # type: ignore
+
+
+def _with(ctx: Context, e: Expr, tp: Val, path: T.Tuple[str?, ...], value: Expr) -> Val:
+    """The type of something after what's at a path in it is changed."""
+    if not path:
+        return infer(ctx, value)
+    label, *rest = path
+    match tp:
+        case Record(fields):
+            if label is None:
+                raise TypeError_(e, "Use a label to update a record")
+            return record(Record, {**fields, label: _with(ctx, e, fields.get(label, Record({})), tuple(rest), value)})
+        case VBuiltin("Optional", (inner,)):
+            if label is not None:
+                raise TypeError_(e, "Use ❰?❱ to update an ❰Optional❱ value")
+            after = _with(ctx, e, inner, tuple(rest), value)
+            _expect(ctx, e, inner, after, "❰with❱ cannot change the type of an ❰Optional❱ value")
+            return tp
+        case _:
+            raise TypeError_(e, f"❰with❱ only works on records and ❰Optional❱ values\n\n{_shown(ctx, tp)}")
+
+
+# Builtins:
+
+
+def _for_all(name: str, func: Val -> Val) -> Val = VPi(name, vType, func)
+
+
+def _folded(name: str, step_name: str, end_name: str, step: Val -> Val) -> Val =
+    """The type of a fold, once it's known what of."""
+    _for_all(name, a => VPi(step_name, step(a), _ => VPi(end_name, a, _ => a)))
+
+
+_NATURAL_FOLD = _folded("natural", "succ", "zero", natural => natural ~> natural)
+
+
+def _list_fold(a: Val) -> Val = _folded("list", "cons", "nil", list_ => a ~> (list_ ~> list_))
+
+
+_TYPES: T.Dict[str, Val] = {
+    **{name: vType for name in ("Bool", "Bytes", "Natural", "Integer", "Double", "Text", "Date", "Time", "TimeZone")},
+    "List": vType ~> vType,
+    "Optional": vType ~> vType,
+    "None": _for_all("A", vOptional),
+    "Natural/fold": vNatural ~> _NATURAL_FOLD,
+    "Natural/build": _NATURAL_FOLD ~> vNatural,
+    **{name: vNatural ~> vBool for name in ("Natural/isZero", "Natural/even", "Natural/odd")},
+    "Natural/toInteger": vNatural ~> vInteger,
+    "Natural/show": vNatural ~> vText,
+    "Natural/subtract": vNatural ~> (vNatural ~> vNatural),
+    "Integer/clamp": vInteger ~> vNatural,
+    "Integer/negate": vInteger ~> vInteger,
+    "Integer/show": vInteger ~> vText,
+    "Integer/toDouble": vInteger ~> vDouble,
+    "Double/show": vDouble ~> vText,
+    "Text/show": vText ~> vText,
+    "Text/replace": VPi("needle", vText, _ => VPi("replacement", vText, _ => VPi("haystack", vText, _ => vText))),
+    "Date/show": vDate ~> vText,
+    "Time/show": vTime ~> vText,
+    "TimeZone/show": vTimeZone ~> vText,
+    "List/build": _for_all("a", a => _list_fold(a) ~> vList(a)),
+    "List/fold": _for_all("a", a => vList(a) ~> _list_fold(a)),
+    "List/length": _for_all("a", a => vList(a) ~> vNatural),
+    "List/head": _for_all("a", a => vList(a) ~> vOptional(a)),
+    "List/last": _for_all("a", a => vList(a) ~> vOptional(a)),
+    "List/indexed": _for_all("a", a => vList(a) ~> vList(Record({"index": vNatural, "value": a}))),  # type: ignore
+    "List/reverse": _for_all("a", a => vList(a) ~> vList(a)),
+}
+
+
+__all__ = [
+    "Context",
+    "TypeError_",
+    "typeOf",
+    "typeWith",
+]

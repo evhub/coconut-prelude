@@ -10,9 +10,10 @@ Algebra.Lattice.N5: the least lattice that isn't modular.
        N5o
 """
 
-from prelude.util import deriving
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union N5:
     """
     data N5 = N5o | N5a | N5b | N5c | N5i
@@ -45,9 +46,6 @@ union N5:
 
         @staticmethod
         def __top__() -> N5 = N5i()
-
-
-deriving("Ord", "Enum", "Bounded", "Read")(N5)
 
 
 __all__ = [

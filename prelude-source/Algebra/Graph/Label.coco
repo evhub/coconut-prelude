@@ -22,11 +22,11 @@ These are instances of Data.Semiring's classes, whose plus is <+>.
 import typing as T
 
 from prelude.base.classes import asTypeOf, mappend, mempty
+from prelude.base.deriving import deriving, Ord
 from prelude.base.instances import instance
 from prelude.base.newtype import Newtype
 from prelude.base.show import showParen, showsPrec, showString, show
 from prelude.base.types import Just, Maybe, nothing
-from prelude.util import deriving
 from prelude.Data.Monoid import Any
 from prelude.Data.Semiring import one, plus, times  # NOQA (re-exported)
 from prelude.Data.Sequence import Seq
@@ -395,6 +395,7 @@ def isZero(x: Label[T.Any]) -> bool =
     x `isinstance` Zero
 
 
+@deriving(Ord)
 data Optimum[O, A](getOptimum: O, getArgument: A) from _Semiring:
     """
     data Optimum o a = Optimum {getOptimum :: o, getArgument :: a}
@@ -423,9 +424,6 @@ data Optimum[O, A](getOptimum: O, getArgument: A) from _Semiring:
         if self.getOptimum != nowhere.getOptimum == mappend(nowhere.getOptimum, self.getOptimum):
             return nowhere
         return Optimum(star(self.getOptimum), star(self.getArgument))
-
-
-deriving("Ord")(Optimum)
 
 
 #: type Path a = [(a, a)]

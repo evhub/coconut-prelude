@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4b0b79df
+# __coconut_hash__ = 0x52eefa14
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Servant/Links.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -350,6 +350,11 @@ if TYPE_CHECKING:  #74 (line in Coconut source)
     @_coconut_tco  #74 (line in Coconut source)
     def _shown_param(style: LinkArrayElementStyle, param: Param) -> str:  #74 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #74 (line in Coconut source)
+            if _coconut.isinstance(param, SingleParam) or _coconut.isinstance(param, ArrayElemParam) or _coconut.isinstance(param, FlagParam):  #74 (line in Coconut source)
+                pass  #74 (line in Coconut source)
+            else:  #74 (line in Coconut source)
+                _coconut.match_must_be_total(param)  #74 (line in Coconut source)
         if _coconut.isinstance(param, SingleParam):  #76 (line in Coconut source)
             _coconut_case_name_0 = param.name  #76 (line in Coconut source)
             _coconut_case_value_0 = param.value  #76 (line in Coconut source)
@@ -368,12 +373,6 @@ if TYPE_CHECKING:  #74 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #74 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(style: LinkArrayElementStyle, param: Param) -> None:  #74 (line in Coconut source)
-        if _coconut.isinstance(param, SingleParam) or _coconut.isinstance(param, ArrayElemParam) or _coconut.isinstance(param, FlagParam):  #74 (line in Coconut source)
-            pass  #74 (line in Coconut source)
-        else:  #74 (line in Coconut source)
-            _coconut.match_must_be_total(param)  #74 (line in Coconut source)
-
 else:  #74 (line in Coconut source)
     @_coconut_tco  #74 (line in Coconut source)
     @_coconut_match_params('2 style, param', {"style": 'LinkArrayElementStyle', "param": 'Param', "return": 'str'})  #75 (line in Coconut source)

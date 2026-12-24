@@ -16,19 +16,17 @@ import functools as _functools
 import math as _math
 import typing as T
 
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Read
 
 type _Nodes = (float; float)[]
 
 
+@deriving(Read)
 data Result(\result: float, errorEstimate: float, evaluations: int):
     """
     data Result = Result { result :: Double, errorEstimate :: Double, evaluations :: Int }
     """
     __record_syntax__ = True
-
-
-deriving("Read")(Result)
 
 
 def _nodes(step: float, start: float) -> _Nodes:

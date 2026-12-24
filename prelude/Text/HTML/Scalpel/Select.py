@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9ef97f0b
+# __coconut_hash__ = 0xb31037e5
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Text/HTML/Scalpel/Select.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -265,6 +265,11 @@ class _coconut_union_SelectNode(_coconut.union_base):  #94 (line in Coconut sour
         def constrained(self: SelectNode, predicates: _coconut.typing.Sequence[AttributePredicate]) -> SelectNode:  # pyright: ignore[reportGeneralTypeIssues]  #103 (line in Coconut source)
             """The same, with more predicates."""  #103 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #103 (line in Coconut source)
+                if _coconut.isinstance(self, SelectNamed) or _coconut.isinstance(self, SelectAny) or _coconut.isinstance(self, SelectText):  #103 (line in Coconut source)
+                    pass  #103 (line in Coconut source)
+                else:  #103 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #103 (line in Coconut source)
             if _coconut.isinstance(self, SelectNamed):  #106 (line in Coconut source)
                 name = self.name  #106 (line in Coconut source)
                 _coconut_case_before_0 = self.predicates  #106 (line in Coconut source)
@@ -276,12 +281,6 @@ class _coconut_union_SelectNode(_coconut.union_base):  #94 (line in Coconut sour
                 return error("Scalpel: text doesn't have attributes")  #108 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #103 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self: SelectNode, predicates: _coconut.typing.Sequence[AttributePredicate]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #103 (line in Coconut source)
-            if _coconut.isinstance(self, SelectNamed) or _coconut.isinstance(self, SelectAny) or _coconut.isinstance(self, SelectText):  #103 (line in Coconut source)
-                pass  #103 (line in Coconut source)
-            else:  #103 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #103 (line in Coconut source)
-
     else:  #103 (line in Coconut source)
         @_coconut_tco  #103 (line in Coconut source)
         @_coconut_match_params('1 self, predicates', {"predicates": '_coconut.typing.Sequence[AttributePredicate]', "return": 'SelectNode'}, classdict=_coconut.locals())  #104 (line in Coconut source)
@@ -853,6 +852,24 @@ if TYPE_CHECKING:  #223 (line in Coconut source)
     def _closing(state: (_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[int, int])]), tag: (_coconut.typing.Tuple[int, bool])) -> (_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[int, int])]):  #223 (line in Coconut source)
         """The tags of one name that are open, and the start and end of one that just closed."""  #223 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #223 (line in Coconut source)
+            if _coconut.isinstance(state, _coconut.tuple) and _coconut.len(state) == 2:  #223 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = state[0]  #223 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #223 (line in Coconut source)
+                    if _coconut.isinstance(tag, _coconut.tuple) and _coconut.len(tag) == 2:  #223 (line in Coconut source)
+                        pass  #223 (line in Coconut source)
+                    else:  #223 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut.tuple_leftover(tag, tag if not _coconut.isinstance(tag, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #223 (line in Coconut source)
+                elif _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 0:  #223 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #223 (line in Coconut source)
+                    if _coconut.isinstance(tag, _coconut.tuple) and _coconut.len(tag) == 2:  #223 (line in Coconut source)
+                        pass  #223 (line in Coconut source)
+                    else:  #223 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut.tuple_leftover(tag, tag if not _coconut.isinstance(tag, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #223 (line in Coconut source)
+                else:  #223 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #223 (line in Coconut source)
+            else:  #223 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(state, state if not _coconut.isinstance(state, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #223 (line in Coconut source)
         _coconut_case_item_1 = state  #226 (line in Coconut source)
         _coconut_case_item_2 = tag  #226 (line in Coconut source)
         if _coconut.bool():  #226 (line in Coconut source)
@@ -899,25 +916,6 @@ if TYPE_CHECKING:  #223 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #223 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(state: (_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[int, int])]), tag: (_coconut.typing.Tuple[int, bool])) -> None:  #223 (line in Coconut source)
-        if _coconut.isinstance(state, _coconut.tuple) and _coconut.len(state) == 2:  #223 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = state[0]  #223 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #223 (line in Coconut source)
-                if _coconut.isinstance(tag, _coconut.tuple) and _coconut.len(tag) == 2:  #223 (line in Coconut source)
-                    pass  #223 (line in Coconut source)
-                else:  #223 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut.tuple_leftover(tag, tag if not _coconut.isinstance(tag, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #223 (line in Coconut source)
-            elif _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 0:  #223 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #223 (line in Coconut source)
-                if _coconut.isinstance(tag, _coconut.tuple) and _coconut.len(tag) == 2:  #223 (line in Coconut source)
-                    pass  #223 (line in Coconut source)
-                else:  #223 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut.tuple_leftover(tag, tag if not _coconut.isinstance(tag, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #223 (line in Coconut source)
-            else:  #223 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #223 (line in Coconut source)
-        else:  #223 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(state, state if not _coconut.isinstance(state, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #223 (line in Coconut source)
-
 else:  #223 (line in Coconut source)
     @_coconut_match_params('2 state, tag', {"state": '(_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[int, int])])', "tag": '(_coconut.typing.Tuple[int, bool])', "return": '(_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[int, int])])'})  #223 (line in Coconut source)
     def _closing(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #223 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfc42290c
+# __coconut_hash__ = 0xe75f3c75
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Attoparsec/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1427,6 +1427,11 @@ if TYPE_CHECKING:  #266 (line in Coconut source)
     -- gives a result more input, which is empty at the end of the input
     """  #266 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #266 (line in Coconut source)
+            if _coconut.isinstance(result, Partial) or _coconut.isinstance(result, Done) or _coconut.isinstance(result, Fail):  #266 (line in Coconut source)
+                pass  #266 (line in Coconut source)
+            else:  #266 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #266 (line in Coconut source)
         if _coconut.isinstance(result, Partial):  #272 (line in Coconut source)
             resume = result.resume  #272 (line in Coconut source)
             return resume(s)  #272 (line in Coconut source)
@@ -1442,12 +1447,6 @@ if TYPE_CHECKING:  #266 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #266 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(result: IResult, s: _coconut.typing.Union[str, bytes]) -> None:  #266 (line in Coconut source)
-        if _coconut.isinstance(result, Partial) or _coconut.isinstance(result, Done) or _coconut.isinstance(result, Fail):  #266 (line in Coconut source)
-            pass  #266 (line in Coconut source)
-        else:  #266 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #266 (line in Coconut source)
-
 else:  #266 (line in Coconut source)
     @_coconut_tco  #266 (line in Coconut source)
     @_coconut_match_params('1 result, s', {"result": 'IResult', "s": '_coconut.typing.Union[str, bytes]', "return": 'IResult'})  #270 (line in Coconut source)
@@ -1674,6 +1673,11 @@ if TYPE_CHECKING:  #310 (line in Coconut source)
     -- (a Partial counts as a failure)
     """  #310 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #310 (line in Coconut source)
+            if _coconut.isinstance(result, Done) or _coconut.isinstance(result, Fail) or _coconut.isinstance(result, Partial):  #310 (line in Coconut source)
+                pass  #310 (line in Coconut source)
+            else:  #310 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #310 (line in Coconut source)
         if _coconut.isinstance(result, Done):  #316 (line in Coconut source)
             x = result.x  #316 (line in Coconut source)
             return Right(x)  #316 (line in Coconut source)
@@ -1689,12 +1693,6 @@ if TYPE_CHECKING:  #310 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #310 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(result: IResult) -> None:  #310 (line in Coconut source)
-        if _coconut.isinstance(result, Done) or _coconut.isinstance(result, Fail) or _coconut.isinstance(result, Partial):  #310 (line in Coconut source)
-            pass  #310 (line in Coconut source)
-        else:  #310 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #310 (line in Coconut source)
-
 else:  #310 (line in Coconut source)
     @_coconut_tco  #310 (line in Coconut source)
     @_coconut_match_params('1 result', {"result": 'IResult', "return": 'Either[str, T.Any]'})  #314 (line in Coconut source)

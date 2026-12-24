@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb8125cb0
+# __coconut_hash__ = 0x78149462
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Diagrams/Core/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -462,6 +462,14 @@ class SubMap(_coconut.typing.NamedTuple("SubMap", [("subs", 'T.Mapping[Name, T.L
     if TYPE_CHECKING:  #145 (line in Coconut source)
         def __mappend__(self, other: SubMap) -> SubMap:  #145 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #145 (line in Coconut source)
+                if _coconut.isinstance(self, _coconut.unhandled_data_type(SubMap, 1)[0] or SubMap):  #145 (line in Coconut source)
+                    if _coconut.isinstance(other, _coconut.unhandled_data_type(SubMap, 1)[0] or SubMap):  #145 (line in Coconut source)
+                        pass  #145 (line in Coconut source)
+                    else:  #145 (line in Coconut source)
+                        _coconut.match_must_be_total(other)  #145 (line in Coconut source)
+                else:  #145 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #145 (line in Coconut source)
             _coconut_case_fields_0 = _coconut_match_fields(None, SubMap, 'SubMap', 1)  # type: _coconut_matched_fields  #147 (line in Coconut source)
             _coconut_case_fields_1 = _coconut_match_fields(None, SubMap, 'SubMap', 1)  # type: _coconut_matched_fields  #148 (line in Coconut source)
             _coconut_case_fields_2 = _coconut_match_fields(None, SubMap, 'SubMap', 1)  # type: _coconut_matched_fields  #149 (line in Coconut source)
@@ -478,15 +486,6 @@ class SubMap(_coconut.typing.NamedTuple("SubMap", [("subs", 'T.Mapping[Name, T.L
                 return SubMap(frozendict({**_coconut_case_xs_1, **{name: _coconut_case_xs_1.get(name, []) + subs for name, subs in _coconut_case_ys_1.items()}}))  #150 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #145 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self, other: SubMap) -> None:  #145 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(SubMap, 1)[0] or SubMap):  #145 (line in Coconut source)
-                if _coconut.isinstance(other, _coconut.unhandled_data_type(SubMap, 1)[0] or SubMap):  #145 (line in Coconut source)
-                    pass  #145 (line in Coconut source)
-                else:  #145 (line in Coconut source)
-                    _coconut.match_must_be_total(other)  #145 (line in Coconut source)
-            else:  #145 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #145 (line in Coconut source)
-
     else:  #145 (line in Coconut source)
         @_coconut_match_params('0 self, other', {"other": 'SubMap', "return": 'SubMap'}, classdict=_coconut.locals())  #145 (line in Coconut source)
         def __mappend__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #145 (line in Coconut source)
@@ -1342,7 +1341,8 @@ class NullBackend(Backend):  #500 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #506 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #506 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #506 (line in Coconut source)
 
 __all__ = [  #509 (line in Coconut source)
     "Annotation",  #510 (line in Coconut source)

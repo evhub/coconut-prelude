@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x70a8bf18
+# __coconut_hash__ = 0xf867f7a1
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -98,476 +98,439 @@ else:  #11 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #11 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #11 (line in Coconut source)
 
-from prelude.base.instances import method  #13 (line in Coconut source)
-from prelude.base.types import Maybe  #14 (line in Coconut source)
-from prelude.base.types import Just  #14 (line in Coconut source)
-from prelude.base.types import nothing  #14 (line in Coconut source)
-from prelude.util import deriving  #15 (line in Coconut source)
-from prelude.util import unalias  #15 (line in Coconut source)
+from prelude.base.deriving import deriving  #13 (line in Coconut source)
+from prelude.base.deriving import Ord  #13 (line in Coconut source)
+from prelude.base.deriving import Read  #13 (line in Coconut source)
+from prelude.base.instances import method  #14 (line in Coconut source)
+from prelude.base.types import Maybe  #15 (line in Coconut source)
+from prelude.base.types import Just  #15 (line in Coconut source)
+from prelude.base.types import nothing  #15 (line in Coconut source)
+from prelude.util import unalias  #16 (line in Coconut source)
 
 
-class Day(_coconut.typing.NamedTuple("Day", [("toModifiedJulianDay", 'int')])):  #18 (line in Coconut source)
+class Day(_coconut.typing.NamedTuple("Day", [("toModifiedJulianDay", 'int')])):  #19 (line in Coconut source)
     """
     newtype Day = ModifiedJulianDay {toModifiedJulianDay :: Integer}
     -- shown as YYYY-MM-DD; Days are ordered, and Enum steps by days
-    """  #22 (line in Coconut source)
-    __slots__ = ()  #18 (line in Coconut source)
-    _coconut_is_data = True  #18 (line in Coconut source)
-    __match_args__ = ('toModifiedJulianDay',)  #18 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #18 (line in Coconut source)
-    def __eq__(self, other):  #18 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #18 (line in Coconut source)
-    def __hash__(self):  #18 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #18 (line in Coconut source)
-    if not TYPE_CHECKING:  #18 (line in Coconut source)
-        toModifiedJulianDay: int  #18 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #18 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #18 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #18 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #18 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #18 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (toModifiedJulianDay,) = _coconut.data_field_getters(1)  #18 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #18 (line in Coconut source)
+    """  #23 (line in Coconut source)
+    __slots__ = ()  #19 (line in Coconut source)
+    _coconut_is_data = True  #19 (line in Coconut source)
+    __match_args__ = ('toModifiedJulianDay',)  #19 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #19 (line in Coconut source)
+    def __eq__(self, other):  #19 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #19 (line in Coconut source)
+    def __hash__(self):  #19 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #19 (line in Coconut source)
+    if not TYPE_CHECKING:  #19 (line in Coconut source)
+        toModifiedJulianDay: int  #19 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #19 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #19 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #19 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #19 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #19 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (toModifiedJulianDay,) = _coconut.data_field_getters(1)  #19 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #19 (line in Coconut source)
 
-    @_coconut_tco  #23 (line in Coconut source)
-    def __show__(self) -> str:  #23 (line in Coconut source)
-        return _coconut_tail_call_of(showGregorian)(self)  #23 (line in Coconut source)
-
-
-    def __fromEnum__(self) -> int:  #25 (line in Coconut source)
-        return self.toModifiedJulianDay  #25 (line in Coconut source)
+    @_coconut_tco  #24 (line in Coconut source)
+    def __show__(self) -> str:  #24 (line in Coconut source)
+        return _coconut_tail_call_of(showGregorian)(self)  #24 (line in Coconut source)
 
 
-    @staticmethod  #27 (line in Coconut source)
-    def __toEnum__(n: int) -> Day:  #28 (line in Coconut source)
-        return Day(n)  #28 (line in Coconut source)
+    def __fromEnum__(self) -> int:  #26 (line in Coconut source)
+        return self.toModifiedJulianDay  #26 (line in Coconut source)
+
+
+    @staticmethod  #28 (line in Coconut source)
+    def __toEnum__(n: int) -> Day:  #29 (line in Coconut source)
+        return Day(n)  #29 (line in Coconut source)
 
 
 #: ModifiedJulianDay :: Integer -> Day
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('toModifiedJulianDay',))  #28 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('toModifiedJulianDay',))  #29 (line in Coconut source)
 
-ModifiedJulianDay = Day  #32 (line in Coconut source)
+ModifiedJulianDay = Day  #33 (line in Coconut source)
 
-toModifiedJulianDay = ((lambda _coconut_obj: _coconut_obj.toModifiedJulianDay) if TYPE_CHECKING else _coconut.operator.attrgetter("toModifiedJulianDay"))  #34 (line in Coconut source)
+toModifiedJulianDay = ((lambda _coconut_obj: _coconut_obj.toModifiedJulianDay) if TYPE_CHECKING else _coconut.operator.attrgetter("toModifiedJulianDay"))  #35 (line in Coconut source)
 
 
-def isLeapYear(year: int) -> bool:  #37 (line in Coconut source)
+def isLeapYear(year: int) -> bool:  #38 (line in Coconut source)
     """
     isLeapYear :: Integer -> Bool
-    """  #40 (line in Coconut source)
-    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)  #41 (line in Coconut source)
+    """  #41 (line in Coconut source)
+    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)  #42 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isLeapYear)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isLeapYear)  #38 (line in Coconut source)
 
-
-if TYPE_CHECKING:  #44 (line in Coconut source)
-    Year = _coconut.TypeAliasType("Year", 'int')  # type: _coconut.typing.TypeAlias  #44 (line in Coconut source)
-else:  #44 (line in Coconut source)
-    Year = _coconut_type_alias('Year', 'int', _coconut.globals())  #44 (line in Coconut source)
 
 if TYPE_CHECKING:  #45 (line in Coconut source)
-    MonthOfYear = _coconut.TypeAliasType("MonthOfYear", 'int')  # type: _coconut.typing.TypeAlias  #45 (line in Coconut source)
+    Year = _coconut.TypeAliasType("Year", 'int')  # type: _coconut.typing.TypeAlias  #45 (line in Coconut source)
 else:  #45 (line in Coconut source)
-    MonthOfYear = _coconut_type_alias('MonthOfYear', 'int', _coconut.globals())  #45 (line in Coconut source)
+    Year = _coconut_type_alias('Year', 'int', _coconut.globals())  #45 (line in Coconut source)
 
 if TYPE_CHECKING:  #46 (line in Coconut source)
-    DayOfMonth = _coconut.TypeAliasType("DayOfMonth", 'int')  # type: _coconut.typing.TypeAlias  #46 (line in Coconut source)
+    MonthOfYear = _coconut.TypeAliasType("MonthOfYear", 'int')  # type: _coconut.typing.TypeAlias  #46 (line in Coconut source)
 else:  #46 (line in Coconut source)
-    DayOfMonth = _coconut_type_alias('DayOfMonth', 'int', _coconut.globals())  #46 (line in Coconut source)
+    MonthOfYear = _coconut_type_alias('MonthOfYear', 'int', _coconut.globals())  #46 (line in Coconut source)
 
 if TYPE_CHECKING:  #47 (line in Coconut source)
-    DayOfYear = _coconut.TypeAliasType("DayOfYear", 'int')  # type: _coconut.typing.TypeAlias  #47 (line in Coconut source)
+    DayOfMonth = _coconut.TypeAliasType("DayOfMonth", 'int')  # type: _coconut.typing.TypeAlias  #47 (line in Coconut source)
 else:  #47 (line in Coconut source)
-    DayOfYear = _coconut_type_alias('DayOfYear', 'int', _coconut.globals())  #47 (line in Coconut source)
+    DayOfMonth = _coconut_type_alias('DayOfMonth', 'int', _coconut.globals())  #47 (line in Coconut source)
 
 if TYPE_CHECKING:  #48 (line in Coconut source)
-    WeekOfYear = _coconut.TypeAliasType("WeekOfYear", 'int')  # type: _coconut.typing.TypeAlias  #48 (line in Coconut source)
+    DayOfYear = _coconut.TypeAliasType("DayOfYear", 'int')  # type: _coconut.typing.TypeAlias  #48 (line in Coconut source)
 else:  #48 (line in Coconut source)
-    WeekOfYear = _coconut_type_alias('WeekOfYear', 'int', _coconut.globals())  #48 (line in Coconut source)
+    DayOfYear = _coconut_type_alias('DayOfYear', 'int', _coconut.globals())  #48 (line in Coconut source)
+
+if TYPE_CHECKING:  #49 (line in Coconut source)
+    WeekOfYear = _coconut.TypeAliasType("WeekOfYear", 'int')  # type: _coconut.typing.TypeAlias  #49 (line in Coconut source)
+else:  #49 (line in Coconut source)
+    WeekOfYear = _coconut_type_alias('WeekOfYear', 'int', _coconut.globals())  #49 (line in Coconut source)
 
 
-January, February, March, April, May, June, July, August, September, October, November, December = range(1, 13)  #50 (line in Coconut source)
+January, February, March, April, May, June, July, August, September, October, November, December = range(1, 13)  #51 (line in Coconut source)
 
 
-def _month_lengths(leap: bool) -> T.List[int]:  #53 (line in Coconut source)
-    return [31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]  #53 (line in Coconut source)
+def _month_lengths(leap: bool) -> T.List[int]:  #54 (line in Coconut source)
+    return [31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_month_lengths)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_month_lengths)  #54 (line in Coconut source)
 
 
-def _clip(lo: int, hi: int, x: int) -> int:  #56 (line in Coconut source)
-    return max(lo, min(hi, x))  #56 (line in Coconut source)
+def _clip(lo: int, hi: int, x: int) -> int:  #57 (line in Coconut source)
+    return max(lo, min(hi, x))  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_clip)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_clip)  #57 (line in Coconut source)
 
 
-def _year_length(year: int) -> int:  #59 (line in Coconut source)
-    return 366 if isLeapYear(year) else 365  #59 (line in Coconut source)
+def _year_length(year: int) -> int:  #60 (line in Coconut source)
+    return 366 if isLeapYear(year) else 365  #60 (line in Coconut source)
 
 
 # Ordinal dates (year and day of the year):
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_year_length)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_year_length)  #60 (line in Coconut source)
 
 
-def toOrdinalDate(day: Day) -> (_coconut.typing.Tuple[int, int]):  #65 (line in Coconut source)
+def toOrdinalDate(day: Day) -> (_coconut.typing.Tuple[int, int]):  #66 (line in Coconut source)
     """
     import Data.Time.Calendar.OrdinalDate
     toOrdinalDate :: Day -> (Year, DayOfYear)
-    """  #69 (line in Coconut source)
-    _coconut_where_quadcent_0, _coconut_where_b_0 = divmod(day.toModifiedJulianDay + 678575, 146097)  #71 (line in Coconut source)
-    _coconut_where_cent_0 = min(_coconut_where_b_0 // 36524, 3)  #72 (line in Coconut source)
-    _coconut_where_quad_0, _coconut_where_d_0 = divmod(_coconut_where_b_0 - _coconut_where_cent_0 * 36524, 1461)  #73 (line in Coconut source)
-    _coconut_where_y_0 = min(_coconut_where_d_0 // 365, 3)  #74 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    _coconut_where_quadcent_0, _coconut_where_b_0 = divmod(day.toModifiedJulianDay + 678575, 146097)  #72 (line in Coconut source)
+    _coconut_where_cent_0 = min(_coconut_where_b_0 // 36524, 3)  #73 (line in Coconut source)
+    _coconut_where_quad_0, _coconut_where_d_0 = divmod(_coconut_where_b_0 - _coconut_where_cent_0 * 36524, 1461)  #74 (line in Coconut source)
+    _coconut_where_y_0 = min(_coconut_where_d_0 // 365, 3)  #75 (line in Coconut source)
 
 
-    return (_coconut_where_quadcent_0 * 400 + _coconut_where_cent_0 * 100 + _coconut_where_quad_0 * 4 + _coconut_where_y_0 + 1, _coconut_where_d_0 - _coconut_where_y_0 * 365 + 1)  #70 (line in Coconut source)
+    return (_coconut_where_quadcent_0 * 400 + _coconut_where_cent_0 * 100 + _coconut_where_quad_0 * 4 + _coconut_where_y_0 + 1, _coconut_where_d_0 - _coconut_where_y_0 * 365 + 1)  #71 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toOrdinalDate)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toOrdinalDate)  #66 (line in Coconut source)
 
 
-def fromOrdinalDate(year: int, day_of_year: int) -> Day:  #77 (line in Coconut source)
+def fromOrdinalDate(year: int, day_of_year: int) -> Day:  #78 (line in Coconut source)
     """
     import Data.Time.Calendar.OrdinalDate
     fromOrdinalDate :: Year -> DayOfYear -> Day
     -- clips the day to the year
-    """  #82 (line in Coconut source)
-    _coconut_where_y_1 = year - 1  #84 (line in Coconut source)
+    """  #83 (line in Coconut source)
+    _coconut_where_y_1 = year - 1  #85 (line in Coconut source)
 
 
-    return Day(_clip(1, _year_length(year), day_of_year) + 365 * _coconut_where_y_1 + _coconut_where_y_1 // 4 - _coconut_where_y_1 // 100 + _coconut_where_y_1 // 400 - 678576)  #83 (line in Coconut source)
+    return Day(_clip(1, _year_length(year), day_of_year) + 365 * _coconut_where_y_1 + _coconut_where_y_1 // 4 - _coconut_where_y_1 // 100 + _coconut_where_y_1 // 400 - 678576)  #84 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromOrdinalDate)  #77 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromOrdinalDate)  #78 (line in Coconut source)
 
 
-@_coconut_tco  #87 (line in Coconut source)
-def fromOrdinalDateValid(year: int, day_of_year: int) -> Maybe:  #87 (line in Coconut source)
+@_coconut_tco  #88 (line in Coconut source)
+def fromOrdinalDateValid(year: int, day_of_year: int) -> Maybe:  #88 (line in Coconut source)
     """
     import Data.Time.Calendar.OrdinalDate
     fromOrdinalDateValid :: Year -> DayOfYear -> Maybe Day
-    """  #91 (line in Coconut source)
-    if 1 <= day_of_year <= _year_length(year):  #92 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(fromOrdinalDate(year, day_of_year))  #92 (line in Coconut source)
-    return nothing  #92 (line in Coconut source)
+    """  #92 (line in Coconut source)
+    if 1 <= day_of_year <= _year_length(year):  #93 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(fromOrdinalDate(year, day_of_year))  #93 (line in Coconut source)
+    return nothing  #93 (line in Coconut source)
 
 
 # Gregorian dates:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromOrdinalDateValid)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromOrdinalDateValid)  #88 (line in Coconut source)
 
 
-def gregorianMonthLength(year: int, month: int) -> int:  #98 (line in Coconut source)
+def gregorianMonthLength(year: int, month: int) -> int:  #99 (line in Coconut source)
     """
     gregorianMonthLength :: Year -> MonthOfYear -> DayOfMonth
-    """  #101 (line in Coconut source)
-    return _month_lengths(isLeapYear(year))[_clip(1, 12, month) - 1]  #102 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    return _month_lengths(isLeapYear(year))[_clip(1, 12, month) - 1]  #103 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gregorianMonthLength)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gregorianMonthLength)  #99 (line in Coconut source)
 
 
-@_coconut_tco  #105 (line in Coconut source)
-def fromGregorian(year: int, month: int, day: int) -> Day:  #105 (line in Coconut source)
+@_coconut_tco  #106 (line in Coconut source)
+def fromGregorian(year: int, month: int, day: int) -> Day:  #106 (line in Coconut source)
     """
     fromGregorian :: Year -> MonthOfYear -> DayOfMonth -> Day
     -- clips the month and day to valid values
-    """  #109 (line in Coconut source)
-    _coconut_where_m_0 = _clip(1, 12, month)  #111 (line in Coconut source)
-    _coconut_where_k_0 = 0 if _coconut_where_m_0 <= 2 else -1 if isLeapYear(year) else -2  #112 (line in Coconut source)
+    """  #110 (line in Coconut source)
+    _coconut_where_m_0 = _clip(1, 12, month)  #112 (line in Coconut source)
+    _coconut_where_k_0 = 0 if _coconut_where_m_0 <= 2 else -1 if isLeapYear(year) else -2  #113 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(fromOrdinalDate)(year, (367 * _coconut_where_m_0 - 362) // 12 + _coconut_where_k_0 + _clip(1, gregorianMonthLength(year, _coconut_where_m_0), day))  #110 (line in Coconut source)
+    return _coconut_tail_call_of(fromOrdinalDate)(year, (367 * _coconut_where_m_0 - 362) // 12 + _coconut_where_k_0 + _clip(1, gregorianMonthLength(year, _coconut_where_m_0), day))  #111 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromGregorian)  #105 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromGregorian)  #106 (line in Coconut source)
 
 
-@_coconut_tco  #115 (line in Coconut source)
-def fromGregorianValid(year: int, month: int, day: int) -> Maybe:  #115 (line in Coconut source)
+@_coconut_tco  #116 (line in Coconut source)
+def fromGregorianValid(year: int, month: int, day: int) -> Maybe:  #116 (line in Coconut source)
     """
     fromGregorianValid :: Year -> MonthOfYear -> DayOfMonth -> Maybe Day
-    """  #118 (line in Coconut source)
-    if 1 <= month <= 12 and 1 <= day <= gregorianMonthLength(  #119 (line in Coconut source)
-        year, month):  #120 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(fromGregorian(year, month, day))  #119 (line in Coconut source)
-    return nothing  #121 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    if 1 <= month <= 12 and 1 <= day <= gregorianMonthLength(  #120 (line in Coconut source)
+        year, month):  #121 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(fromGregorian(year, month, day))  #120 (line in Coconut source)
+    return nothing  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromGregorianValid)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromGregorianValid)  #116 (line in Coconut source)
 
 
-def toGregorian(day: Day) -> (_coconut.typing.Tuple[int, int, int]):  #124 (line in Coconut source)
+def toGregorian(day: Day) -> (_coconut.typing.Tuple[int, int, int]):  #125 (line in Coconut source)
     """
     toGregorian :: Day -> (Year, MonthOfYear, DayOfMonth)
-    """  #127 (line in Coconut source)
-    _coconut_where_year_0, _coconut_where_day_of_year_0 = toOrdinalDate(day)  #129 (line in Coconut source)
-    _coconut_where_starts_0 = (list)(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (0,), lambda: scan((_coconut.operator.add), _month_lengths(isLeapYear(_coconut_where_year_0)))))))  #130 (line in Coconut source)
-    _coconut_where_month_0 = (  #131 (line in Coconut source)
-        (_coconut_forward_compose(list, len))(  #134 (line in Coconut source)
-        (takewhile)(_coconut_complex_partial(_coconut.operator.lt, {1: _coconut_where_day_of_year_0}, 2, ()), _coconut_where_starts_0)))  #133 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    _coconut_where_year_0, _coconut_where_day_of_year_0 = toOrdinalDate(day)  #130 (line in Coconut source)
+    _coconut_where_starts_0 = (list)(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (0,), lambda: scan((_coconut.operator.add), _month_lengths(isLeapYear(_coconut_where_year_0)))))))  #131 (line in Coconut source)
+    _coconut_where_month_0 = (  #132 (line in Coconut source)
+        (_coconut_forward_compose(list, len))(  #135 (line in Coconut source)
+        (takewhile)(_coconut_complex_partial(_coconut.operator.lt, {1: _coconut_where_day_of_year_0}, 2, ()), _coconut_where_starts_0)))  #134 (line in Coconut source)
 
 
-    return (_coconut_where_year_0, _coconut_where_month_0, _coconut_where_day_of_year_0 - _coconut_where_starts_0[_coconut_where_month_0 - 1])  #128 (line in Coconut source)
+    return (_coconut_where_year_0, _coconut_where_month_0, _coconut_where_day_of_year_0 - _coconut_where_starts_0[_coconut_where_month_0 - 1])  #129 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toGregorian)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toGregorian)  #125 (line in Coconut source)
 
 
-def showGregorian(day: Day) -> str:  #138 (line in Coconut source)
+def showGregorian(day: Day) -> str:  #139 (line in Coconut source)
     """
     showGregorian :: Day -> String
     -- YYYY-MM-DD
-    """  #142 (line in Coconut source)
-    _coconut_where_y_2, _coconut_where_m_1, _coconut_where_d_1 = toGregorian(day)  #144 (line in Coconut source)
+    """  #143 (line in Coconut source)
+    _coconut_where_y_2, _coconut_where_m_1, _coconut_where_d_1 = toGregorian(day)  #145 (line in Coconut source)
 
 
-    return f"{_show_year(_coconut_where_y_2)}-{_coconut_where_m_1:02d}-{_coconut_where_d_1:02d}"  #143 (line in Coconut source)
+    return f"{_show_year(_coconut_where_y_2)}-{_coconut_where_m_1:02d}-{_coconut_where_d_1:02d}"  #144 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(showGregorian)  #138 (line in Coconut source)
-
-
-def _show_year(year: int) -> str:  #147 (line in Coconut source)
-    return ("-" if year < 0 else "") + str(abs(year)).zfill(4)  #147 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(showGregorian)  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_year)  #147 (line in Coconut source)
+def _show_year(year: int) -> str:  #148 (line in Coconut source)
+    return ("-" if year < 0 else "") + str(abs(year)).zfill(4)  #148 (line in Coconut source)
 
 
-def addDays(n: int, day: Day) -> Day:  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_year)  #148 (line in Coconut source)
+
+
+def addDays(n: int, day: Day) -> Day:  #151 (line in Coconut source)
     """
     addDays :: Integer -> Day -> Day
-    """  #153 (line in Coconut source)
-    return Day(day.toModifiedJulianDay + n)  #154 (line in Coconut source)
+    """  #154 (line in Coconut source)
+    return Day(day.toModifiedJulianDay + n)  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addDays)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addDays)  #151 (line in Coconut source)
 
 
-def diffDays(a: Day, b: Day) -> int:  #157 (line in Coconut source)
+def diffDays(a: Day, b: Day) -> int:  #158 (line in Coconut source)
     """
     diffDays :: Day -> Day -> Integer
     -- a - b, in days
-    """  #161 (line in Coconut source)
-    return a.toModifiedJulianDay - b.toModifiedJulianDay  #162 (line in Coconut source)
+    """  #162 (line in Coconut source)
+    return a.toModifiedJulianDay - b.toModifiedJulianDay  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(diffDays)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(diffDays)  #158 (line in Coconut source)
 
 
-def _add_months(n: int, day: Day) -> (_coconut.typing.Tuple[int, int, int]):  #165 (line in Coconut source)
-    """The year and month n months after day's, and day's day of the month."""  #166 (line in Coconut source)
-    _coconut_where_y_3, _coconut_where_m_2, _coconut_where_d_2 = toGregorian(day)  #168 (line in Coconut source)
-    _coconut_where_months_0 = _coconut_where_m_2 - 1 + n  #169 (line in Coconut source)
+def _add_months(n: int, day: Day) -> (_coconut.typing.Tuple[int, int, int]):  #166 (line in Coconut source)
+    """The year and month n months after day's, and day's day of the month."""  #167 (line in Coconut source)
+    _coconut_where_y_3, _coconut_where_m_2, _coconut_where_d_2 = toGregorian(day)  #169 (line in Coconut source)
+    _coconut_where_months_0 = _coconut_where_m_2 - 1 + n  #170 (line in Coconut source)
 
 
-    return (_coconut_where_y_3 + _coconut_where_months_0 // 12, _coconut_where_months_0 % 12 + 1, _coconut_where_d_2)  #167 (line in Coconut source)
+    return (_coconut_where_y_3 + _coconut_where_months_0 // 12, _coconut_where_months_0 % 12 + 1, _coconut_where_d_2)  #168 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_months)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_months)  #166 (line in Coconut source)
 
 
-@_coconut_tco  #172 (line in Coconut source)
-def addGregorianMonthsClip(n: int, day: Day) -> Day:  #172 (line in Coconut source)
+@_coconut_tco  #173 (line in Coconut source)
+def addGregorianMonthsClip(n: int, day: Day) -> Day:  #173 (line in Coconut source)
     """
     addGregorianMonthsClip :: Integer -> Day -> Day
     -- n months later, clipping the day to the end of the month
-    """  #176 (line in Coconut source)
-    return _coconut_tail_call_of(fromGregorian)(*_add_months(n, day))  #177 (line in Coconut source)
+    """  #177 (line in Coconut source)
+    return _coconut_tail_call_of(fromGregorian)(*_add_months(n, day))  #178 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addGregorianMonthsClip)  #172 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addGregorianMonthsClip)  #173 (line in Coconut source)
 
 
-@_coconut_tco  #180 (line in Coconut source)
-def addGregorianMonthsRollOver(n: int, day: Day) -> Day:  #180 (line in Coconut source)
+@_coconut_tco  #181 (line in Coconut source)
+def addGregorianMonthsRollOver(n: int, day: Day) -> Day:  #181 (line in Coconut source)
     """
     addGregorianMonthsRollOver :: Integer -> Day -> Day
     -- n months later, rolling a day past the end of the month into the next
-    """  #184 (line in Coconut source)
-    _coconut_where_y_4, _coconut_where_m_3, _coconut_where_d_3 = _add_months(n, day)  #186 (line in Coconut source)
+    """  #185 (line in Coconut source)
+    _coconut_where_y_4, _coconut_where_m_3, _coconut_where_d_3 = _add_months(n, day)  #187 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(addDays)(_coconut_where_d_3 - 1, fromGregorian(_coconut_where_y_4, _coconut_where_m_3, 1))  #185 (line in Coconut source)
+    return _coconut_tail_call_of(addDays)(_coconut_where_d_3 - 1, fromGregorian(_coconut_where_y_4, _coconut_where_m_3, 1))  #186 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addGregorianMonthsRollOver)  #180 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addGregorianMonthsRollOver)  #181 (line in Coconut source)
 
 
-@_coconut_tco  #189 (line in Coconut source)
-def addGregorianYearsClip(n: int, day: Day) -> Day:  #189 (line in Coconut source)
+@_coconut_tco  #190 (line in Coconut source)
+def addGregorianYearsClip(n: int, day: Day) -> Day:  #190 (line in Coconut source)
     """
     addGregorianYearsClip :: Integer -> Day -> Day
-    """  #192 (line in Coconut source)
-    return _coconut_tail_call_of(addGregorianMonthsClip)(n * 12, day)  #193 (line in Coconut source)
+    """  #193 (line in Coconut source)
+    return _coconut_tail_call_of(addGregorianMonthsClip)(n * 12, day)  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addGregorianYearsClip)  #189 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addGregorianYearsClip)  #190 (line in Coconut source)
 
 
-@_coconut_tco  #196 (line in Coconut source)
-def addGregorianYearsRollOver(n: int, day: Day) -> Day:  #196 (line in Coconut source)
+@_coconut_tco  #197 (line in Coconut source)
+def addGregorianYearsRollOver(n: int, day: Day) -> Day:  #197 (line in Coconut source)
     """
     addGregorianYearsRollOver :: Integer -> Day -> Day
-    """  #199 (line in Coconut source)
-    return _coconut_tail_call_of(addGregorianMonthsRollOver)(n * 12, day)  #200 (line in Coconut source)
+    """  #200 (line in Coconut source)
+    return _coconut_tail_call_of(addGregorianMonthsRollOver)(n * 12, day)  #201 (line in Coconut source)
 
 
 # Week dates:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(addGregorianYearsRollOver)  #196 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(addGregorianYearsRollOver)  #197 (line in Coconut source)
 
 
-def _iso_week_of(d: int, k: int) -> int:  #206 (line in Coconut source)
-    return d // 7 - k // 7  #206 (line in Coconut source)
+def _iso_week_of(d: int, k: int) -> int:  #207 (line in Coconut source)
+    return d // 7 - k // 7  #207 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_iso_week_of)  #206 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_iso_week_of)  #207 (line in Coconut source)
 
 
-def toWeekDate(day: Day) -> (_coconut.typing.Tuple[int, int, int]):  #209 (line in Coconut source)
+def toWeekDate(day: Day) -> (_coconut.typing.Tuple[int, int, int]):  #210 (line in Coconut source)
     """
     import Data.Time.Calendar.WeekDate
     toWeekDate :: Day -> (Year, WeekOfYear, DayOfWeek)
     -- the ISO 8601 week date: the week-numbering year, the week (1 to 53),
     --  and the day of the week (1 for Monday to 7 for Sunday)
-    """  #215 (line in Coconut source)
-    _coconut_where_y0_0, _coconut_where_yd_0 = toOrdinalDate(day)  #217 (line in Coconut source)
-    _coconut_where_d_4 = day.toModifiedJulianDay + 2  #218 (line in Coconut source)
-    _coconut_where_first_week_0 = lambda y: _iso_week_of(_coconut_where_d_4, fromOrdinalDate(y, 6).toModifiedJulianDay)  #219 (line in Coconut source)
-    _coconut_where_w0_0 = _iso_week_of(_coconut_where_d_4, _coconut_where_d_4 - _coconut_where_yd_0 + 4)  #220 (line in Coconut source)
-    _coconut_where_y1_0, _coconut_where_w1_0 = ((_coconut_where_y0_0 - 1,  #221 (line in Coconut source)
-        _coconut_where_first_week_0(_coconut_where_y0_0 - 1)) if _coconut_where_w0_0 == -1 else  #222 (line in Coconut source)
-        (_coconut_where_y0_0 + 1, 0) if _coconut_where_w0_0 == 52 and _coconut_where_first_week_0(_coconut_where_y0_0 + 1) == 0  #223 (line in Coconut source)
-        else (_coconut_where_y0_0, _coconut_where_w0_0))  #224 (line in Coconut source)
+    """  #216 (line in Coconut source)
+    _coconut_where_y0_0, _coconut_where_yd_0 = toOrdinalDate(day)  #218 (line in Coconut source)
+    _coconut_where_d_4 = day.toModifiedJulianDay + 2  #219 (line in Coconut source)
+    _coconut_where_first_week_0 = lambda y: _iso_week_of(_coconut_where_d_4, fromOrdinalDate(y, 6).toModifiedJulianDay)  #220 (line in Coconut source)
+    _coconut_where_w0_0 = _iso_week_of(_coconut_where_d_4, _coconut_where_d_4 - _coconut_where_yd_0 + 4)  #221 (line in Coconut source)
+    _coconut_where_y1_0, _coconut_where_w1_0 = ((_coconut_where_y0_0 - 1,  #222 (line in Coconut source)
+        _coconut_where_first_week_0(_coconut_where_y0_0 - 1)) if _coconut_where_w0_0 == -1 else  #223 (line in Coconut source)
+        (_coconut_where_y0_0 + 1, 0) if _coconut_where_w0_0 == 52 and _coconut_where_first_week_0(_coconut_where_y0_0 + 1) == 0  #224 (line in Coconut source)
+        else (_coconut_where_y0_0, _coconut_where_w0_0))  #225 (line in Coconut source)
 
 
-    return (_coconut_where_y1_0, _coconut_where_w1_0 + 1, _coconut_where_d_4 % 7 + 1)  #216 (line in Coconut source)
+    return (_coconut_where_y1_0, _coconut_where_w1_0 + 1, _coconut_where_d_4 % 7 + 1)  #217 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toWeekDate)  #209 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toWeekDate)  #210 (line in Coconut source)
 
 
-def fromWeekDate(year: int, week: int, day_of_week: int) -> Day:  #228 (line in Coconut source)
+def fromWeekDate(year: int, week: int, day_of_week: int) -> Day:  #229 (line in Coconut source)
     """
     import Data.Time.Calendar.WeekDate
     fromWeekDate :: Year -> WeekOfYear -> Int -> Day
     -- clips the week and day to valid values
-    """  #233 (line in Coconut source)
-    _coconut_where_k_1 = fromOrdinalDate(year, 6).toModifiedJulianDay  #235 (line in Coconut source)
-    _coconut_where_long_year_0 = toWeekDate(fromOrdinalDate(year, 365))[1] == 53  #236 (line in Coconut source)
+    """  #234 (line in Coconut source)
+    _coconut_where_k_1 = fromOrdinalDate(year, 6).toModifiedJulianDay  #236 (line in Coconut source)
+    _coconut_where_long_year_0 = toWeekDate(fromOrdinalDate(year, 365))[1] == 53  #237 (line in Coconut source)
 
 
-    return Day(_coconut_where_k_1 - _coconut_where_k_1 % 7 + _clip(1, 53 if _coconut_where_long_year_0 else 52, week) * 7 + _clip(1, 7, day_of_week) - 10)  #234 (line in Coconut source)
+    return Day(_coconut_where_k_1 - _coconut_where_k_1 % 7 + _clip(1, 53 if _coconut_where_long_year_0 else 52, week) * 7 + _clip(1, 7, day_of_week) - 10)  #235 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromWeekDate)  #228 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromWeekDate)  #229 (line in Coconut source)
 
 
-def sundayStartWeek(day: Day) -> (_coconut.typing.Tuple[int, int]):  #239 (line in Coconut source)
+def sundayStartWeek(day: Day) -> (_coconut.typing.Tuple[int, int]):  #240 (line in Coconut source)
     """
     import Data.Time.Calendar.OrdinalDate
     sundayStartWeek :: Day -> (WeekOfYear, Int)
     -- the week of the year (weeks start on Sunday; days before the first
     --  Sunday are in week 0) and the day of the week (0 for Sunday)
-    """  #245 (line in Coconut source)
-    _coconut_where_yd_1 = toOrdinalDate(day)[1]  #247 (line in Coconut source)
-    _coconut_where_d_5 = day.toModifiedJulianDay + 3  #248 (line in Coconut source)
+    """  #246 (line in Coconut source)
+    _coconut_where_yd_1 = toOrdinalDate(day)[1]  #248 (line in Coconut source)
+    _coconut_where_d_5 = day.toModifiedJulianDay + 3  #249 (line in Coconut source)
 
 
-    return (_coconut_where_d_5 // 7 - (_coconut_where_d_5 - _coconut_where_yd_1) // 7, _coconut_where_d_5 % 7)  #246 (line in Coconut source)
+    return (_coconut_where_d_5 // 7 - (_coconut_where_d_5 - _coconut_where_yd_1) // 7, _coconut_where_d_5 % 7)  #247 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(sundayStartWeek)  #239 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sundayStartWeek)  #240 (line in Coconut source)
 
 
-def mondayStartWeek(day: Day) -> (_coconut.typing.Tuple[int, int]):  #251 (line in Coconut source)
+def mondayStartWeek(day: Day) -> (_coconut.typing.Tuple[int, int]):  #252 (line in Coconut source)
     """
     import Data.Time.Calendar.OrdinalDate
     mondayStartWeek :: Day -> (WeekOfYear, Int)
     -- the week of the year (weeks start on Monday; days before the first
     --  Monday are in week 0) and the day of the week (1 for Monday)
-    """  #257 (line in Coconut source)
-    _coconut_where_yd_2 = toOrdinalDate(day)[1]  #259 (line in Coconut source)
-    _coconut_where_d_6 = day.toModifiedJulianDay + 2  #260 (line in Coconut source)
+    """  #258 (line in Coconut source)
+    _coconut_where_yd_2 = toOrdinalDate(day)[1]  #260 (line in Coconut source)
+    _coconut_where_d_6 = day.toModifiedJulianDay + 2  #261 (line in Coconut source)
 
 
 # Days of the week:
 
 
-    return (_coconut_where_d_6 // 7 - (_coconut_where_d_6 - _coconut_where_yd_2) // 7, _coconut_where_d_6 % 7 + 1)  #258 (line in Coconut source)
+    return (_coconut_where_d_6 // 7 - (_coconut_where_d_6 - _coconut_where_yd_2) // 7, _coconut_where_d_6 % 7 + 1)  #259 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mondayStartWeek)  #251 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mondayStartWeek)  #252 (line in Coconut source)
 
 
-class _coconut_union_DayOfWeek(_coconut.union_base):  #266 (line in Coconut source)
+@deriving(Ord, Read)  #267 (line in Coconut source)
+@_coconut.class_named(_coconut_py_str('DayOfWeek'))  #268 (line in Coconut source)
+class _coconut_union_DayOfWeek(_coconut.union_base):  #268 (line in Coconut source)
     """
     data DayOfWeek = Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
     -- fromEnum gives 1 for Monday through 7 for Sunday, and toEnum takes
     --  any Int (mod 7, with 0 for Sunday), so succ(Sunday()) is Monday()
-    """  #271 (line in Coconut source)
-    __slots__ = ()  #266 (line in Coconut source)
-    if TYPE_CHECKING:  #266 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Monday], _coconut.typing.Type[Tuesday], _coconut.typing.Type[Wednesday], _coconut.typing.Type[Thursday], _coconut.typing.Type[Friday], _coconut.typing.Type[Saturday], _coconut.typing.Type[Sunday]], ...]]'  #266 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_DayOfWeek]]'  #266 (line in Coconut source)
-    else:  #266 (line in Coconut source)
-        _coconut_union_variants = ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')  #266 (line in Coconut source)
+    """  #273 (line in Coconut source)
+    __slots__ = ()  #268 (line in Coconut source)
+    if TYPE_CHECKING:  #268 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Monday], _coconut.typing.Type[Tuesday], _coconut.typing.Type[Wednesday], _coconut.typing.Type[Thursday], _coconut.typing.Type[Friday], _coconut.typing.Type[Saturday], _coconut.typing.Type[Sunday]], ...]]'  #268 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_DayOfWeek]]'  #268 (line in Coconut source)
+    else:  #268 (line in Coconut source)
+        _coconut_union_variants = ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday')  #268 (line in Coconut source)
 
-    def __fromEnum__(self: DayOfWeek) -> int:  # pyright: ignore[reportGeneralTypeIssues]  #281 (line in Coconut source)
-        return _days_of_week.index(self) + 1  #281 (line in Coconut source)
-
-
-    @staticmethod  #283 (line in Coconut source)
-    def __toEnum__(n: int) -> DayOfWeek:  #284 (line in Coconut source)
-        return _days_of_week[(n - 1) % 7]  #284 (line in Coconut source)
+    def __fromEnum__(self: DayOfWeek) -> int:  # pyright: ignore[reportGeneralTypeIssues]  #283 (line in Coconut source)
+        return _days_of_week.index(self) + 1  #283 (line in Coconut source)
 
 
+    @staticmethod  #285 (line in Coconut source)
+    def __toEnum__(n: int) -> DayOfWeek:  #286 (line in Coconut source)
+        return _days_of_week[(n - 1) % 7]  #286 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #266 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('DayOfWeek'))(_coconut_union_DayOfWeek)  #266 (line in Coconut source)
-class Monday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Monday", ()), _coconut.union_variant):  #272 (line in Coconut source)
-    __slots__ = ()  #272 (line in Coconut source)
-    _coconut_is_data = True  #272 (line in Coconut source)
-    __match_args__ = ()  #272 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #272 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #272 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #272 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #272 (line in Coconut source)
-    def __eq__(self, other):  #272 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #272 (line in Coconut source)
-    def __hash__(self):  #272 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #272 (line in Coconut source)
-    if not TYPE_CHECKING:  #272 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #272 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #272 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #272 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #272 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #272 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #272 (line in Coconut source)
 
-class Tuesday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Tuesday", ()), _coconut.union_variant):  #273 (line in Coconut source)
-    __slots__ = ()  #273 (line in Coconut source)
-    _coconut_is_data = True  #273 (line in Coconut source)
-    __match_args__ = ()  #273 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #273 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #273 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #273 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #273 (line in Coconut source)
-    def __eq__(self, other):  #273 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #273 (line in Coconut source)
-    def __hash__(self):  #273 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #273 (line in Coconut source)
-    if not TYPE_CHECKING:  #273 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #273 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #273 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #273 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #273 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #273 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #273 (line in Coconut source)
 
-class Wednesday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Wednesday", ()), _coconut.union_variant):  #274 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #268 (line in Coconut source)
+class Monday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Monday", ()), _coconut.union_variant):  #274 (line in Coconut source)
     __slots__ = ()  #274 (line in Coconut source)
     _coconut_is_data = True  #274 (line in Coconut source)
     __match_args__ = ()  #274 (line in Coconut source)
@@ -587,7 +550,7 @@ class Wednesday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Wedne
         __replace__ = _coconut.data_copy_replace  #274 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #274 (line in Coconut source)
 
-class Thursday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Thursday", ()), _coconut.union_variant):  #275 (line in Coconut source)
+class Tuesday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Tuesday", ()), _coconut.union_variant):  #275 (line in Coconut source)
     __slots__ = ()  #275 (line in Coconut source)
     _coconut_is_data = True  #275 (line in Coconut source)
     __match_args__ = ()  #275 (line in Coconut source)
@@ -607,7 +570,7 @@ class Thursday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Thursd
         __replace__ = _coconut.data_copy_replace  #275 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #275 (line in Coconut source)
 
-class Friday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Friday", ()), _coconut.union_variant):  #276 (line in Coconut source)
+class Wednesday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Wednesday", ()), _coconut.union_variant):  #276 (line in Coconut source)
     __slots__ = ()  #276 (line in Coconut source)
     _coconut_is_data = True  #276 (line in Coconut source)
     __match_args__ = ()  #276 (line in Coconut source)
@@ -627,7 +590,7 @@ class Friday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Friday",
         __replace__ = _coconut.data_copy_replace  #276 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #276 (line in Coconut source)
 
-class Saturday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Saturday", ()), _coconut.union_variant):  #277 (line in Coconut source)
+class Thursday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Thursday", ()), _coconut.union_variant):  #277 (line in Coconut source)
     __slots__ = ()  #277 (line in Coconut source)
     _coconut_is_data = True  #277 (line in Coconut source)
     __match_args__ = ()  #277 (line in Coconut source)
@@ -647,7 +610,7 @@ class Saturday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Saturd
         __replace__ = _coconut.data_copy_replace  #277 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #277 (line in Coconut source)
 
-class Sunday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Sunday", ()), _coconut.union_variant):  #278 (line in Coconut source)
+class Friday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Friday", ()), _coconut.union_variant):  #278 (line in Coconut source)
     __slots__ = ()  #278 (line in Coconut source)
     _coconut_is_data = True  #278 (line in Coconut source)
     __match_args__ = ()  #278 (line in Coconut source)
@@ -667,18 +630,56 @@ class Sunday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Sunday",
         __replace__ = _coconut.data_copy_replace  #278 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #278 (line in Coconut source)
 
+class Saturday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Saturday", ()), _coconut.union_variant):  #279 (line in Coconut source)
+    __slots__ = ()  #279 (line in Coconut source)
+    _coconut_is_data = True  #279 (line in Coconut source)
+    __match_args__ = ()  #279 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #279 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #279 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #279 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #279 (line in Coconut source)
+    def __eq__(self, other):  #279 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #279 (line in Coconut source)
+    def __hash__(self):  #279 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #279 (line in Coconut source)
+    if not TYPE_CHECKING:  #279 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #279 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #279 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #279 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #279 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #279 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #279 (line in Coconut source)
 
-if TYPE_CHECKING:  #266 (line in Coconut source)
-    DayOfWeek = Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday  #266 (line in Coconut source)
-else:  #266 (line in Coconut source)
-    _coconut_union_DayOfWeek.__union_variants__ = (Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday)  #266 (line in Coconut source)
-    _coconut_union_DayOfWeek.__union__ = _coconut_union_DayOfWeek  #266 (line in Coconut source)
-    DayOfWeek = _coconut_union_DayOfWeek  #266 (line in Coconut source)
+class Sunday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Sunday", ()), _coconut.union_variant):  #280 (line in Coconut source)
+    __slots__ = ()  #280 (line in Coconut source)
+    _coconut_is_data = True  #280 (line in Coconut source)
+    __match_args__ = ()  #280 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #280 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #280 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #280 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #280 (line in Coconut source)
+    def __eq__(self, other):  #280 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #280 (line in Coconut source)
+    def __hash__(self):  #280 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #280 (line in Coconut source)
+    if not TYPE_CHECKING:  #280 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #280 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #280 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #280 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #280 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #280 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #280 (line in Coconut source)
 
-_days_of_week: T.Tuple[DayOfWeek, ...] = (Monday(), Tuesday(), Wednesday(), Thursday(), Friday(), Saturday(), Sunday())  #287 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #287 (line in Coconut source)
 
-deriving("Ord", "Read")(DayOfWeek)  #289 (line in Coconut source)
+if TYPE_CHECKING:  #268 (line in Coconut source)
+    DayOfWeek = Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday  #268 (line in Coconut source)
+else:  #268 (line in Coconut source)
+    _coconut_union_DayOfWeek.__union_variants__ = (Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday)  #268 (line in Coconut source)
+    _coconut_union_DayOfWeek.__union__ = _coconut_union_DayOfWeek  #268 (line in Coconut source)
+    DayOfWeek = _coconut_union_DayOfWeek  #268 (line in Coconut source)
+
+_days_of_week: T.Tuple[DayOfWeek, ...] = (Monday(), Tuesday(), Wednesday(), Thursday(), Friday(), Saturday(), Sunday())  #289 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #289 (line in Coconut source)
 
 
 def dayOfWeek(day: Day) -> DayOfWeek:  #292 (line in Coconut source)
@@ -940,7 +941,8 @@ class DayPeriod(T.Protocol):  #443 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #456 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #456 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #456 (line in Coconut source)
 
 if TYPE_CHECKING:  #459 (line in Coconut source)
     @_coconut_tco  #459 (line in Coconut source)

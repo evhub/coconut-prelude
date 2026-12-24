@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9f102a9e
+# __coconut_hash__ = 0xff222b79
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Numeric/Integration/TanhSinh.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -104,7 +104,8 @@ else:  #17 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #17 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #17 (line in Coconut source)
 
-from prelude.util import deriving  #19 (line in Coconut source)
+from prelude.base.deriving import deriving  #19 (line in Coconut source)
+from prelude.base.deriving import Read  #19 (line in Coconut source)
 
 if TYPE_CHECKING:  #21 (line in Coconut source)
     _Nodes = _coconut.TypeAliasType("_Nodes", '_coconut.typing.Sequence[(_coconut.typing.Tuple[float, float])]')  # type: _coconut.typing.TypeAlias  #21 (line in Coconut source)
@@ -113,330 +114,328 @@ else:  #21 (line in Coconut source)
 
 
 
-class Result(_coconut.typing.NamedTuple("Result", [("result", 'float'), ("errorEstimate", 'float'), ("evaluations", 'int')])):  #24 (line in Coconut source)
+@deriving(Read)  #24 (line in Coconut source)
+class Result(_coconut.typing.NamedTuple("Result", [("result", 'float'), ("errorEstimate", 'float'), ("evaluations", 'int')])):  #25 (line in Coconut source)
     """
     data Result = Result { result :: Double, errorEstimate :: Double, evaluations :: Int }
-    """  #27 (line in Coconut source)
-    __slots__ = ()  #24 (line in Coconut source)
-    _coconut_is_data = True  #24 (line in Coconut source)
-    __match_args__ = ('result', 'errorEstimate', 'evaluations')  #24 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #24 (line in Coconut source)
-    def __eq__(self, other):  #24 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #24 (line in Coconut source)
-    def __hash__(self):  #24 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #24 (line in Coconut source)
-    if not TYPE_CHECKING:  #24 (line in Coconut source)
-        result: float  #24 (line in Coconut source)
-        errorEstimate: float  #24 (line in Coconut source)
-        evaluations: int  #24 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #24 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #24 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #24 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #24 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #24 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (result, errorEstimate, evaluations,) = _coconut.data_field_getters(3)  #24 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #24 (line in Coconut source)
-    __record_syntax__ = True  #28 (line in Coconut source)
+    """  #28 (line in Coconut source)
+    __slots__ = ()  #25 (line in Coconut source)
+    _coconut_is_data = True  #25 (line in Coconut source)
+    __match_args__ = ('result', 'errorEstimate', 'evaluations')  #25 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #25 (line in Coconut source)
+    def __eq__(self, other):  #25 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #25 (line in Coconut source)
+    def __hash__(self):  #25 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #25 (line in Coconut source)
+    if not TYPE_CHECKING:  #25 (line in Coconut source)
+        result: float  #25 (line in Coconut source)
+        errorEstimate: float  #25 (line in Coconut source)
+        evaluations: int  #25 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #25 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #25 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #25 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (result, errorEstimate, evaluations,) = _coconut.data_field_getters(3)  #25 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
+    __record_syntax__ = True  #29 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('result', 'errorEstimate', 'evaluations'))  #28 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('result', 'errorEstimate', 'evaluations'))  #29 (line in Coconut source)
 
-deriving("Read")(Result)  #31 (line in Coconut source)
-
-
-def _nodes(step: float, start: float) -> _Nodes:  #34 (line in Coconut source)
+def _nodes(step: float, start: float) -> _Nodes:  #32 (line in Coconut source)
     """
     Where the function's needed, between -1 and 1, and how much each value
     counts for, for every step from start to about 3
     (after which there's nothing left to see).
-    """  #39 (line in Coconut source)
-    times_ = [start + step * i for i in range(round(3 / step))]  #40 (line in Coconut source)
-    return [  #41 (line in Coconut source)
-        (_math.tanh(u), _math.pi / 4 * _math.cosh(t) / _math.cosh(u)**2)  #42 (line in Coconut source)
-        for t in times_  #43 (line in Coconut source)
-        for u in (_math.pi / 2 * _math.sinh(t),)]  #44 (line in Coconut source)
+    """  #37 (line in Coconut source)
+    times_ = [start + step * i for i in range(round(3 / step))]  #38 (line in Coconut source)
+    return [  #39 (line in Coconut source)
+        (_math.tanh(u), _math.pi / 4 * _math.cosh(t) / _math.cosh(u)**2)  #40 (line in Coconut source)
+        for t in times_  #41 (line in Coconut source)
+        for u in (_math.pi / 2 * _math.sinh(t),)]  #42 (line in Coconut source)
 
 
 #: the middle's weight, and the two halves of the first estimate
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nodes)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nodes)  #32 (line in Coconut source)
 
 
-_middle: float = _math.pi / 4  #49 (line in Coconut source)
+_middle: float = _math.pi / 4  #47 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #47 (line in Coconut source)
+_first: _Nodes = _nodes(1, 1)  #48 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #48 (line in Coconut source)
+_second: _Nodes = _nodes(1, 0.5)  #49 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #49 (line in Coconut source)
-_first: _Nodes = _nodes(1, 1)  #50 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #50 (line in Coconut source)
-_second: _Nodes = _nodes(1, 0.5)  #51 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #51 (line in Coconut source)
 
 
-@_functools.lru_cache(None)  #54 (line in Coconut source)
-def _refined(level: int) -> _Nodes:  #55 (line in Coconut source)
-    """The values that are halfway between all of the ones before."""  #56 (line in Coconut source)
-    _coconut_where_step_0 = 0.5**(level + 1)  #58 (line in Coconut source)
+@_functools.lru_cache(None)  #52 (line in Coconut source)
+def _refined(level: int) -> _Nodes:  #53 (line in Coconut source)
+    """The values that are halfway between all of the ones before."""  #54 (line in Coconut source)
+    _coconut_where_step_0 = 0.5**(level + 1)  #56 (line in Coconut source)
 
 
-    return [(x, w * _coconut_where_step_0) for x, w in _nodes(_coconut_where_step_0, _coconut_where_step_0 / 2)]  #57 (line in Coconut source)
+    return [(x, w * _coconut_where_step_0) for x, w in _nodes(_coconut_where_step_0, _coconut_where_step_0 / 2)]  #55 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_refined)  #54 (line in Coconut source)
-
-
-_levels = 6  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_refined)  #52 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #64 (line in Coconut source)
-    def _error(before: float, change: float, err: float) -> float:  #64 (line in Coconut source)
-        """How far off an estimate might be, from how much the last one and this one changed."""  #64 (line in Coconut source)
+_levels = 6  #59 (line in Coconut source)
 
-        if not before or not change:  #67 (line in Coconut source)
-            return err  #67 (line in Coconut source)
+
+if TYPE_CHECKING:  #62 (line in Coconut source)
+    def _error(before: float, change: float, err: float) -> float:  #62 (line in Coconut source)
+        """How far off an estimate might be, from how much the last one and this one changed."""  #62 (line in Coconut source)
+
+        if not before or not change:  #65 (line in Coconut source)
+            return err  #65 (line in Coconut source)
 # (once each step has twice as many digits as the last)
-        if before < 1 and 1.99 < _math.log(change, before) < 2.01:  #69 (line in Coconut source)
-            return change**2  #69 (line in Coconut source)
-        return change  #70 (line in Coconut source)
+        if before < 1 and 1.99 < _math.log(change, before) < 2.01:  #67 (line in Coconut source)
+            return change**2  #67 (line in Coconut source)
+        return change  #68 (line in Coconut source)
 
 
-else:  #64 (line in Coconut source)
-    @_coconut_match_params('0 before, change, err', {"before": 'float', "change": 'float', "err": 'float', "return": 'float'})  #64 (line in Coconut source)
-    def _error(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #64 (line in Coconut source)
-        """How far off an estimate might be, from how much the last one and this one changed."""  #64 (line in Coconut source)
+else:  #62 (line in Coconut source)
+    @_coconut_match_params('0 before, change, err', {"before": 'float', "change": 'float', "err": 'float', "return": 'float'})  #62 (line in Coconut source)
+    def _error(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #62 (line in Coconut source)
+        """How far off an estimate might be, from how much the last one and this one changed."""  #62 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #64 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #64 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #62 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #62 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #64 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #64 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #62 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #62 (line in Coconut source)
+        if not _coconut_match_check_0:  #65 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #65 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("before" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("change" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("err" in _coconut_match_kwargs)):  #65 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("before")  #65 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("change")  #65 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("err")  #65 (line in Coconut source)
+                _coconut_match_set_name_before = _coconut_match_temp_0  #65 (line in Coconut source)
+                _coconut_match_set_name_change = _coconut_match_temp_1  #65 (line in Coconut source)
+                _coconut_match_set_name_err = _coconut_match_temp_2  #65 (line in Coconut source)
+                if not _coconut_match_kwargs:  #65 (line in Coconut source)
+                    _coconut_match_check_0 = True  #65 (line in Coconut source)
+            if _coconut_match_check_0:  #65 (line in Coconut source)
+                before = _coconut_match_set_name_before  #65 (line in Coconut source)
+                change = _coconut_match_set_name_change  #65 (line in Coconut source)
+                err = _coconut_match_set_name_err  #65 (line in Coconut source)
+                if not before or not change:  #65 (line in Coconut source)
+
+                    return err  #65 (line in Coconut source)
+
+                else:  #65 (line in Coconut source)
+                    _coconut_match_check_0 = False  #65 (line in Coconut source)
+
         if not _coconut_match_check_0:  #67 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #67 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("before" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("change" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("err" in _coconut_match_kwargs)):  #67 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("before")  #67 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("change")  #67 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("err")  #67 (line in Coconut source)
-                _coconut_match_set_name_before = _coconut_match_temp_0  #67 (line in Coconut source)
-                _coconut_match_set_name_change = _coconut_match_temp_1  #67 (line in Coconut source)
-                _coconut_match_set_name_err = _coconut_match_temp_2  #67 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #67 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("before" not in _coconut_match_kwargs) and ("change" not in _coconut_match_kwargs):  #67 (line in Coconut source)
+                _coconut_match_set_name_before = _coconut_match_args[0]  #67 (line in Coconut source)
+                _coconut_match_set_name_change = _coconut_match_args[1]  #67 (line in Coconut source)
                 if not _coconut_match_kwargs:  #67 (line in Coconut source)
                     _coconut_match_check_0 = True  #67 (line in Coconut source)
             if _coconut_match_check_0:  #67 (line in Coconut source)
                 before = _coconut_match_set_name_before  #67 (line in Coconut source)
                 change = _coconut_match_set_name_change  #67 (line in Coconut source)
-                err = _coconut_match_set_name_err  #67 (line in Coconut source)
-                if not before or not change:  #67 (line in Coconut source)
+                if before < 1 and 1.99 < _math.log(change, before) < 2.01:  #67 (line in Coconut source)
 
-                    return err  #67 (line in Coconut source)
-
+                    return change**2  #67 (line in Coconut source)
                 else:  #67 (line in Coconut source)
                     _coconut_match_check_0 = False  #67 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #69 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #69 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("before" not in _coconut_match_kwargs) and ("change" not in _coconut_match_kwargs):  #69 (line in Coconut source)
-                _coconut_match_set_name_before = _coconut_match_args[0]  #69 (line in Coconut source)
-                _coconut_match_set_name_change = _coconut_match_args[1]  #69 (line in Coconut source)
-                if not _coconut_match_kwargs:  #69 (line in Coconut source)
-                    _coconut_match_check_0 = True  #69 (line in Coconut source)
-            if _coconut_match_check_0:  #69 (line in Coconut source)
-                before = _coconut_match_set_name_before  #69 (line in Coconut source)
-                change = _coconut_match_set_name_change  #69 (line in Coconut source)
-                if before < 1 and 1.99 < _math.log(change, before) < 2.01:  #69 (line in Coconut source)
+        if not _coconut_match_check_0:  #68 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #68 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("change" not in _coconut_match_kwargs):  #68 (line in Coconut source)
+                _coconut_match_set_name_change = _coconut_match_args[1]  #68 (line in Coconut source)
+                if not _coconut_match_kwargs:  #68 (line in Coconut source)
+                    _coconut_match_check_0 = True  #68 (line in Coconut source)
+            if _coconut_match_check_0:  #68 (line in Coconut source)
+                change = _coconut_match_set_name_change  #68 (line in Coconut source)
 
-                    return change**2  #69 (line in Coconut source)
-                else:  #69 (line in Coconut source)
-                    _coconut_match_check_0 = False  #69 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #70 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #70 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("change" not in _coconut_match_kwargs):  #70 (line in Coconut source)
-                _coconut_match_set_name_change = _coconut_match_args[1]  #70 (line in Coconut source)
-                if not _coconut_match_kwargs:  #70 (line in Coconut source)
-                    _coconut_match_check_0 = True  #70 (line in Coconut source)
-            if _coconut_match_check_0:  #70 (line in Coconut source)
-                change = _coconut_match_set_name_change  #70 (line in Coconut source)
-
-                return change  #70 (line in Coconut source)
+                return change  #68 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #64 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _error:', _coconut_match_args, _coconut_match_kwargs)  #64 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #62 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _error:', _coconut_match_args, _coconut_match_kwargs)  #62 (line in Coconut source)
 
 
 
 
-def _integrated(simpsons: bool, func: _coconut.typing.Callable[[float], float], a: float, b: float) -> _coconut.typing.Iterable[Result]:  #73 (line in Coconut source)
-    scale, middle = (b - a) / 2, (a + b) / 2  #74 (line in Coconut source)
+def _integrated(simpsons: bool, func: _coconut.typing.Callable[[float], float], a: float, b: float) -> _coconut.typing.Iterable[Result]:  #71 (line in Coconut source)
+    scale, middle = (b - a) / 2, (a + b) / 2  #72 (line in Coconut source)
 
-    @_coconut_tco  #76 (line in Coconut source)
-    def weighed(nodes: _Nodes) -> float:  #76 (line in Coconut source)
-        return _coconut_tail_call_of(_math.fsum)((w * (func(middle + scale * x) + func(middle - scale * x)) for x, w in nodes))  #77 (line in Coconut source)
+    @_coconut_tco  #74 (line in Coconut source)
+    def weighed(nodes: _Nodes) -> float:  #74 (line in Coconut source)
+        return _coconut_tail_call_of(_math.fsum)((w * (func(middle + scale * x) + func(middle - scale * x)) for x, w in nodes))  #75 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(weighed, None, lambda: {"_Nodes": lambda: _Nodes, "float": lambda: float})  #76 (line in Coconut source)
-
-
-    first = _middle * func(middle) + weighed(_first)  #79 (line in Coconut source)
-    second = weighed(_second)  #80 (line in Coconut source)
-
-    def refine(state: T.Any, level: int) -> (_coconut.typing.Tuple[float, float, float, float]):  #82 (line in Coconut source)
-        total, estimate, delta, err = state  #83 (line in Coconut source)
-        half = weighed(_refined(level))  #84 (line in Coconut source)
-        both = half + total / 2  #85 (line in Coconut source)
-        better = (4 * both - total) / 3 if simpsons else both  #86 (line in Coconut source)
-        change = abs(better - estimate) if simpsons else abs(half - total / 2)  #87 (line in Coconut source)
-        return (both, better, change, _error(delta, change, err))  #88 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(refine, None, lambda: {"T": lambda: T, "int": lambda: int, "_coconut": lambda: _coconut, "float": lambda: float})  #82 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(weighed, None, lambda: {"_Nodes": lambda: _Nodes, "float": lambda: float})  #74 (line in Coconut source)
 
 
-    whole = first + second  #90 (line in Coconut source)
-    begin = (whole, whole * 4 / 3 if simpsons else whole, abs(second - first), _math.inf)  #91 (line in Coconut source)
-    return (  #92 (line in Coconut source)
-        Result(estimate * scale, err * abs(scale), 1 + 12 * 2**level)  #93 (line in Coconut source)
-        for level, (_, estimate, _, err) in enumerate(scan(refine, range(_levels), begin)))  #94 (line in Coconut source)
+    first = _middle * func(middle) + weighed(_first)  #77 (line in Coconut source)
+    second = weighed(_second)  #78 (line in Coconut source)
+
+    def refine(state: T.Any, level: int) -> (_coconut.typing.Tuple[float, float, float, float]):  #80 (line in Coconut source)
+        total, estimate, delta, err = state  #81 (line in Coconut source)
+        half = weighed(_refined(level))  #82 (line in Coconut source)
+        both = half + total / 2  #83 (line in Coconut source)
+        better = (4 * both - total) / 3 if simpsons else both  #84 (line in Coconut source)
+        change = abs(better - estimate) if simpsons else abs(half - total / 2)  #85 (line in Coconut source)
+        return (both, better, change, _error(delta, change, err))  #86 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(refine, None, lambda: {"T": lambda: T, "int": lambda: int, "_coconut": lambda: _coconut, "float": lambda: float})  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_integrated)  #73 (line in Coconut source)
+    whole = first + second  #88 (line in Coconut source)
+    begin = (whole, whole * 4 / 3 if simpsons else whole, abs(second - first), _math.inf)  #89 (line in Coconut source)
+    return (  #90 (line in Coconut source)
+        Result(estimate * scale, err * abs(scale), 1 + 12 * 2**level)  #91 (line in Coconut source)
+        for level, (_, estimate, _, err) in enumerate(scan(refine, range(_levels), begin)))  #92 (line in Coconut source)
 
 
-@_coconut_tco  #98 (line in Coconut source)
-def trap(func: _coconut.typing.Callable[[float], float], a: float, b: float) -> _coconut.typing.Iterable[Result]:  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_integrated)  #71 (line in Coconut source)
+
+
+@_coconut_tco  #96 (line in Coconut source)
+def trap(func: _coconut.typing.Callable[[float], float], a: float, b: float) -> _coconut.typing.Iterable[Result]:  #96 (line in Coconut source)
     """
     trap :: (Double -> Double) -> Double -> Double -> [Result]
     -- integrates a function from a to b, by the trapezoid rule
-    """  #102 (line in Coconut source)
-    return _coconut_tail_call_of(_integrated)(False, func, a, b)  #103 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    return _coconut_tail_call_of(_integrated)(False, func, a, b)  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(trap)  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(trap)  #96 (line in Coconut source)
 
 
-@_coconut_tco  #106 (line in Coconut source)
-def simpson(func: _coconut.typing.Callable[[float], float], a: float, b: float) -> _coconut.typing.Iterable[Result]:  #106 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def simpson(func: _coconut.typing.Callable[[float], float], a: float, b: float) -> _coconut.typing.Iterable[Result]:  #104 (line in Coconut source)
     """
     simpson :: (Double -> Double) -> Double -> Double -> [Result]
     -- the same by Simpson's rule
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(_integrated)(True, func, a, b)  #111 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return _coconut_tail_call_of(_integrated)(True, func, a, b)  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(simpson)  #106 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(simpson)  #104 (line in Coconut source)
 
 
-@_coconut_tco  #114 (line in Coconut source)
-def absolute(target: float, results: _coconut.typing.Iterable[Result]) -> Result:  #114 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def absolute(target: float, results: _coconut.typing.Iterable[Result]) -> Result:  #112 (line in Coconut source)
     """
     absolute :: Double -> [Result] -> Result
     -- the first result whose error is probably less than this, or else the last
-    """  #118 (line in Coconut source)
-    return _coconut_tail_call_of(_first_that)(lambda r: r.errorEstimate < target * 0.1, results)  #119 (line in Coconut source)
+    """  #116 (line in Coconut source)
+    return _coconut_tail_call_of(_first_that)(lambda r: r.errorEstimate < target * 0.1, results)  #117 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(absolute)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(absolute)  #112 (line in Coconut source)
 
 
-@_coconut_tco  #122 (line in Coconut source)
-def relative(target: float, results: _coconut.typing.Iterable[Result]) -> Result:  #122 (line in Coconut source)
+@_coconut_tco  #120 (line in Coconut source)
+def relative(target: float, results: _coconut.typing.Iterable[Result]) -> Result:  #120 (line in Coconut source)
     """
     relative :: Double -> [Result] -> Result
     -- the same for the error as a part of the result
-    """  #126 (line in Coconut source)
-    return _coconut_tail_call_of(_first_that)(lambda r: r.errorEstimate <= target * abs(r.result), results)  #127 (line in Coconut source)
+    """  #124 (line in Coconut source)
+    return _coconut_tail_call_of(_first_that)(lambda r: r.errorEstimate <= target * abs(r.result), results)  #125 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(relative)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(relative)  #120 (line in Coconut source)
 
 
-@_coconut_tco  #130 (line in Coconut source)
-def _first_that(good: _coconut.typing.Callable[[Result], bool], results: _coconut.typing.Iterable[Result]) -> Result:  #130 (line in Coconut source)
-    rest_ = iter(results)  #131 (line in Coconut source)
-    return _coconut_tail_call_of(_choose)(good, next(rest_), rest_)  #132 (line in Coconut source)
+@_coconut_tco  #128 (line in Coconut source)
+def _first_that(good: _coconut.typing.Callable[[Result], bool], results: _coconut.typing.Iterable[Result]) -> Result:  #128 (line in Coconut source)
+    rest_ = iter(results)  #129 (line in Coconut source)
+    return _coconut_tail_call_of(_choose)(good, next(rest_), rest_)  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first_that)  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first_that)  #128 (line in Coconut source)
 
 
-@_coconut_tco  #135 (line in Coconut source)
-def _choose(good: _coconut.typing.Callable[[Result], bool], last: Result, rest_: T.Iterator[Result]) -> Result:  #135 (line in Coconut source)
-    while True:  #135 (line in Coconut source)
-        if good(last):  #136 (line in Coconut source)
-            return last  #137 (line in Coconut source)
-        _coconut_case_match_to_0 = next(rest_, None)  #138 (line in Coconut source)
-        _coconut_case_match_check_0 = False  # type: _coconut.bool  #139 (line in Coconut source)
-        if TYPE_CHECKING:  #139 (line in Coconut source)
-            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #139 (line in Coconut source)
-        if _coconut_case_match_to_0 is None:  #139 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #139 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #139 (line in Coconut source)
-            return last  #140 (line in Coconut source)
-        if _coconut_case_match_check_0 is False:  #141 (line in Coconut source)
-            if TYPE_CHECKING:  #141 (line in Coconut source)
-                found = _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #141 (line in Coconut source)
-                try: assert _coconut_case_match_to_0 is not None  #141 (line in Coconut source)
-                finally: pass  #141 (line in Coconut source)
-            found = _coconut_case_match_to_0  #141 (line in Coconut source)
-            try:  #142 (line in Coconut source)
-                _coconut_tre_check_0 = _choose is _coconut_recursive_func_0  #142 (line in Coconut source)
-            except _coconut.NameError:  #142 (line in Coconut source)
-                _coconut_tre_check_0 = False  #142 (line in Coconut source)
-            if _coconut_tre_check_0:  #142 (line in Coconut source)
-                (good, last, rest_,) = (good, found, rest_,)  #142 (line in Coconut source)
-                continue  #142 (line in Coconut source)
-            else:  #142 (line in Coconut source)
-                return _coconut_tail_call_of(_choose)(good, found, rest_)  #142 (line in Coconut source)
+@_coconut_tco  #133 (line in Coconut source)
+def _choose(good: _coconut.typing.Callable[[Result], bool], last: Result, rest_: T.Iterator[Result]) -> Result:  #133 (line in Coconut source)
+    while True:  #133 (line in Coconut source)
+        if good(last):  #134 (line in Coconut source)
+            return last  #135 (line in Coconut source)
+        _coconut_case_match_to_0 = next(rest_, None)  #136 (line in Coconut source)
+        _coconut_case_match_check_0 = False  # type: _coconut.bool  #137 (line in Coconut source)
+        if TYPE_CHECKING:  #137 (line in Coconut source)
+            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #137 (line in Coconut source)
+        if _coconut_case_match_to_0 is None:  #137 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #137 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #137 (line in Coconut source)
+            return last  #138 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #139 (line in Coconut source)
+            if TYPE_CHECKING:  #139 (line in Coconut source)
+                found = _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #139 (line in Coconut source)
+                try: assert _coconut_case_match_to_0 is not None  #139 (line in Coconut source)
+                finally: pass  #139 (line in Coconut source)
+            found = _coconut_case_match_to_0  #139 (line in Coconut source)
+            try:  #140 (line in Coconut source)
+                _coconut_tre_check_0 = _choose is _coconut_recursive_func_0  #140 (line in Coconut source)
+            except _coconut.NameError:  #140 (line in Coconut source)
+                _coconut_tre_check_0 = False  #140 (line in Coconut source)
+            if _coconut_tre_check_0:  #140 (line in Coconut source)
+                (good, last, rest_,) = (good, found, rest_,)  #140 (line in Coconut source)
+                continue  #140 (line in Coconut source)
+            else:  #140 (line in Coconut source)
+                return _coconut_tail_call_of(_choose)(good, found, rest_)  #140 (line in Coconut source)
 
-        return None  #135 (line in Coconut source)
+        return None  #133 (line in Coconut source)
 
-_coconut_recursive_func_0 = _choose  #135 (line in Coconut source)
+_coconut_recursive_func_0 = _choose  #133 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_choose)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_choose)  #133 (line in Coconut source)
 
 
-def confidence(r: Result) -> (_coconut.typing.Tuple[float, float]):  #145 (line in Coconut source)
+def confidence(r: Result) -> (_coconut.typing.Tuple[float, float]):  #143 (line in Coconut source)
     """
     confidence :: Result -> (Double, Double)
     -- what the integral is probably between
-    """  #149 (line in Coconut source)
-    return (r.result - r.errorEstimate, r.result + r.errorEstimate)  #150 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    return (r.result - r.errorEstimate, r.result + r.errorEstimate)  #148 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(confidence)  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(confidence)  #143 (line in Coconut source)
 
 
-_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #153 (line in Coconut source)
+_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #151 (line in Coconut source)
 
-@_coconut_tco  #153 (line in Coconut source)
-def nonNegative(method: _coconut.typing.Callable[[_coconut.typing.Callable[[float], float], float, float], _coconut_typevar_R_0], func: _coconut.typing.Callable[[float], float]) -> _coconut_typevar_R_0:  #153 (line in Coconut source)
+@_coconut_tco  #151 (line in Coconut source)
+def nonNegative(method: _coconut.typing.Callable[[_coconut.typing.Callable[[float], float], float, float], _coconut_typevar_R_0], func: _coconut.typing.Callable[[float], float]) -> _coconut_typevar_R_0:  #151 (line in Coconut source)
     """
     nonNegative :: ((Double -> Double) -> Double -> Double -> r) -> (Double -> Double) -> r
     -- integrates a function from 0 to infinity, as in nonNegative(trap, func)
-    """  #157 (line in Coconut source)
-    return _coconut_tail_call_of(method)(lambda t: func(t / (1 - t)) / (1 - t)**2, 0, 1)  #158 (line in Coconut source)
+    """  #155 (line in Coconut source)
+    return _coconut_tail_call_of(method)(lambda t: func(t / (1 - t)) / (1 - t)**2, 0, 1)  #156 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(nonNegative)  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(nonNegative)  #151 (line in Coconut source)
 
 
-_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #161 (line in Coconut source)
+_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #159 (line in Coconut source)
 
-@_coconut_tco  #161 (line in Coconut source)
-def everywhere(method: _coconut.typing.Callable[[_coconut.typing.Callable[[float], float], float, float], _coconut_typevar_R_1], func: _coconut.typing.Callable[[float], float]) -> _coconut_typevar_R_1:  #161 (line in Coconut source)
+@_coconut_tco  #159 (line in Coconut source)
+def everywhere(method: _coconut.typing.Callable[[_coconut.typing.Callable[[float], float], float, float], _coconut_typevar_R_1], func: _coconut.typing.Callable[[float], float]) -> _coconut_typevar_R_1:  #159 (line in Coconut source)
     """
     everywhere :: ((Double -> Double) -> Double -> Double -> r) -> (Double -> Double) -> r
     -- integrates a function from minus infinity to infinity
-    """  #165 (line in Coconut source)
-    return _coconut_tail_call_of(method)(lambda t: func(_math.tan(t)) * (1 + _math.tan(t)**2), -_math.pi / 2, _math.pi / 2)  #166 (line in Coconut source)
+    """  #163 (line in Coconut source)
+    return _coconut_tail_call_of(method)(lambda t: func(_math.tan(t)) * (1 + _math.tan(t)**2), -_math.pi / 2, _math.pi / 2)  #164 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(everywhere)  #161 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(everywhere)  #159 (line in Coconut source)
 
 
-__all__ = [  #169 (line in Coconut source)
-    "Result",  #170 (line in Coconut source)
-    "trap",  #171 (line in Coconut source)
-    "simpson",  #172 (line in Coconut source)
-    "absolute",  #173 (line in Coconut source)
-    "relative",  #174 (line in Coconut source)
-    "confidence",  #175 (line in Coconut source)
-    "nonNegative",  #176 (line in Coconut source)
-    "everywhere"]  #177 (line in Coconut source)
+__all__ = [  #167 (line in Coconut source)
+    "Result",  #168 (line in Coconut source)
+    "trap",  #169 (line in Coconut source)
+    "simpson",  #170 (line in Coconut source)
+    "absolute",  #171 (line in Coconut source)
+    "relative",  #172 (line in Coconut source)
+    "confidence",  #173 (line in Coconut source)
+    "nonNegative",  #174 (line in Coconut source)
+    "everywhere"]  #175 (line in Coconut source)

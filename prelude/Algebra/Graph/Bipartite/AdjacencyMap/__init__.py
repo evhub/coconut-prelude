@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x87fc8fd2
+# __coconut_hash__ = 0xb3ddeff2
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../../prelude-source/Algebra/Graph/Bipartite/AdjacencyMap/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -344,6 +344,11 @@ if TYPE_CHECKING:  #89 (line in Coconut source)
     def vertex(x: Either[T.Any, T.Any]) -> AdjacencyMap[T.Any, T.Any]:  #89 (line in Coconut source)
         """vertex :: Either a b -> AdjacencyMap a b"""  #89 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #89 (line in Coconut source)
+            if _coconut.isinstance(x, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(x, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #89 (line in Coconut source)
+                pass  #89 (line in Coconut source)
+            else:  #89 (line in Coconut source)
+                _coconut.match_must_be_total(x)  #89 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #92 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #93 (line in Coconut source)
         if _coconut.isinstance(x, Left):  #92 (line in Coconut source)
@@ -355,12 +360,6 @@ if TYPE_CHECKING:  #89 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #89 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(x: Either[T.Any, T.Any]) -> None:  #89 (line in Coconut source)
-        if _coconut.isinstance(x, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(x, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #89 (line in Coconut source)
-            pass  #89 (line in Coconut source)
-        else:  #89 (line in Coconut source)
-            _coconut.match_must_be_total(x)  #89 (line in Coconut source)
-
 else:  #89 (line in Coconut source)
     @_coconut_tco  #89 (line in Coconut source)
     @_coconut_match_params('1 x', {"x": 'Either[T.Any, T.Any]', "return": 'AdjacencyMap[T.Any, T.Any]'})  #90 (line in Coconut source)
@@ -606,6 +605,11 @@ if TYPE_CHECKING:  #196 (line in Coconut source)
     def hasVertex(x: Either[T.Any, T.Any], g: AdjacencyMap[T.Any, T.Any]) -> bool:  #196 (line in Coconut source)
         """hasVertex :: (Ord a, Ord b) => Either a b -> AdjacencyMap a b -> Bool"""  #196 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #196 (line in Coconut source)
+            if _coconut.isinstance(x, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(x, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #196 (line in Coconut source)
+                pass  #196 (line in Coconut source)
+            else:  #196 (line in Coconut source)
+                _coconut.match_must_be_total(x)  #196 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #199 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #200 (line in Coconut source)
         if _coconut.isinstance(x, Left):  #199 (line in Coconut source)
@@ -617,12 +621,6 @@ if TYPE_CHECKING:  #196 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #196 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(x: Either[T.Any, T.Any], g: AdjacencyMap[T.Any, T.Any]) -> None:  #196 (line in Coconut source)
-        if _coconut.isinstance(x, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(x, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #196 (line in Coconut source)
-            pass  #196 (line in Coconut source)
-        else:  #196 (line in Coconut source)
-            _coconut.match_must_be_total(x)  #196 (line in Coconut source)
-
 else:  #196 (line in Coconut source)
     @_coconut_tco  #196 (line in Coconut source)
     @_coconut_match_params('1 x, g', {"x": 'Either[T.Any, T.Any]', "g": 'AdjacencyMap[T.Any, T.Any]', "return": 'bool'})  #197 (line in Coconut source)

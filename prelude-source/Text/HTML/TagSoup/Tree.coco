@@ -8,9 +8,10 @@ import typing as T
 from prelude.Text.HTML.TagSoup.Parser import ParseOptions, parseOptions, parseTagsOptions
 from prelude.Text.HTML.TagSoup.Render import RenderOptions, renderOptions, renderTagsOptions
 from prelude.Text.HTML.TagSoup.Type import Attribute, Tag, TagClose, TagOpen
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Ord, Read
 
 
+@deriving(Ord, Read)
 union TagTree[S]:
     """
     data TagTree str = TagBranch str [Attribute str] [TagTree str] | TagLeaf (Tag str)
@@ -29,9 +30,6 @@ union TagTree[S]:
                 [tree.__fmap__(func) for tree in inside],
             )
             case(TagLeaf(tag), func) = TagLeaf(tag.__fmap__(func))
-
-
-deriving("Ord", "Read")(TagTree)
 
 
 def tagTree[S](tags: Tag[S]$[]) -> T.List[TagTree[S]]:

@@ -12,9 +12,10 @@ known here when the program runs, so each has a type of its own.
 
 import typing as T
 
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Foldable, Functor, Ord, Read, Traversable
 
 
+@deriving(Ord, Read, Functor, Foldable, Traversable)
 union PosInf[A]:
     """
     type PosInf = Inf Pos
@@ -38,6 +39,7 @@ union PosInf[A]:
             case(self, _) = self
 
 
+@deriving(Ord, Read, Functor, Foldable, Traversable)
 union NegInf[A]:
     """
     type NegInf = Inf Neg
@@ -60,9 +62,6 @@ union NegInf[A]:
             case(NegFinite(x), func) = func(x)
             case(self, _) = self
 
-
-deriving("Ord", "Read", "Functor", "Foldable", "Traversable")(PosInf)
-deriving("Ord", "Read", "Functor", "Foldable", "Traversable")(NegInf)
 
 #: posInfty :: PosInf a
 posInfty: PosInf[T.Any] = PosInfinity()

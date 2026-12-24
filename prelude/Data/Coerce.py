@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4e37cd06
+# __coconut_hash__ = 0x18cd64be
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Data/Coerce.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -162,13 +162,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_binary)  #45 (line in Coconut 
 
 
 @_coconut_tco  #48 (line in Coconut source)
-def _substitute(hint: T.Any, subst: T.Dict[T.Any, T.Any]) -> T.Any:  #48 (line in Coconut source)
-    """hint with its type variables replaced as subst says."""  #49 (line in Coconut source)
+def _substitute(hint: T.Any, subst: T.Dict[str, T.Any]) -> T.Any:  #48 (line in Coconut source)
+    """hint with its type variables replaced as subst says, by their names."""  #49 (line in Coconut source)
     params = getattr(hint, "__parameters__", ())  #50 (line in Coconut source)
     if (isinstance)(hint, T.TypeVar):  #51 (line in Coconut source)
-        return _coconut_tail_call_of(subst.get)(hint, hint)  #51 (line in Coconut source)
+        return _coconut_tail_call_of(subst.get)(hint.__name__, hint)  #51 (line in Coconut source)
     return hint[  #51 (line in Coconut source)
-        (tuple)((map)(lambda p: subst.get(p, p), params))  #52 (line in Coconut source)
+        (tuple)((map)(lambda p: subst.get(p.__name__, p), params))  #52 (line in Coconut source)
         ] if params else hint  #53 (line in Coconut source)
 
 
@@ -185,7 +185,7 @@ def _field_type(tp: T.Any) -> T.Any:  #56 (line in Coconut source)
         (iter)(  #62 (line in Coconut source)
         safe_call(T.get_type_hints, cls).result_or({}).values())))  #61 (line in Coconut source)
     if params:  #66 (line in Coconut source)
-        return _coconut_tail_call_of(_substitute)(hint, (dict)(zip(params, T.get_args(tp))))  #66 (line in Coconut source)
+        return _coconut_tail_call_of(_substitute)(hint, {param.__name__: arg for param, arg in zip(params, T.get_args(tp))})  #66 (line in Coconut source)
     return T.get_args(tp)[0] if len(T.get_args(tp)) == 1 and _unknown(hint) else hint  #68 (line in Coconut source)
 
 

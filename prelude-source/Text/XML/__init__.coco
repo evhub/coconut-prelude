@@ -45,7 +45,7 @@ from prelude.Text.XML.Stream.Internal import ParseSettings, RenderSettings  # NO
 from prelude.Text.XML.Stream.Parse import decodeHtmlEntities, decodeXmlEntities  # NOQA (re-exported)
 from prelude.Text.XML.Stream.Render import orderAttrs  # NOQA (re-exported)
 from prelude.Text.XML.Unresolved import _trying
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Ord, Read
 
 
 class Attributes(dict[Name, str]):
@@ -78,6 +78,7 @@ data Element(elementName: Name, elementAttributes: Attributes, elementNodes: Nod
         )
 
 
+@deriving(Ord, Read)
 union Node:
     """
     data Node = NodeElement Element | NodeInstruction Instruction | NodeContent Text | NodeComment Text
@@ -103,9 +104,6 @@ data Document(documentPrologue: Prologue, documentRoot: Element, documentEpilogu
     """
     data Document = Document {documentPrologue :: Prologue, documentRoot :: Element, documentEpilogue :: [Miscellaneous]}
     """
-
-
-deriving("Ord", "Read")(NodeElement, NodeInstruction, NodeContent, NodeComment)
 
 
 class UnresolvedEntityException(Exception):

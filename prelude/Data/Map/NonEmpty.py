@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeaf67afe
+# __coconut_hash__ = 0x4ced189f
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Map/NonEmpty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -216,7 +216,8 @@ class NEMap(frozendict[_coconut_typevar_K_0, _coconut_typevar_V_0], _coconut.typ
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #109 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #109 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #109 (line in Coconut source)
 
 @_coconut_tco  #115 (line in Coconut source)
 def nonEmptyMap(m: T.Mapping[T.Any, V]) -> Maybe[NEMap[T.Any, V]]:  #115 (line in Coconut source)
@@ -761,6 +762,11 @@ if TYPE_CHECKING:  #491 (line in Coconut source)
     def _these(parts: (_coconut.typing.Tuple[T.Mapping[T.Any, V], T.Mapping[T.Any, W]])) -> These_[NEMap[T.Any, V], NEMap[T.Any, W]]:  #491 (line in Coconut source)
         """The parts that aren't empty, of which there has to be one."""  #491 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #491 (line in Coconut source)
+            if _coconut.isinstance(parts, _coconut.tuple) and _coconut.len(parts) == 2:  #491 (line in Coconut source)
+                pass  #491 (line in Coconut source)
+            else:  #491 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(parts, parts if not _coconut.isinstance(parts, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #491 (line in Coconut source)
         _coconut_case_item_0 = parts  #494 (line in Coconut source)
         if _coconut.bool():  #494 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence)  #494 (line in Coconut source)
@@ -783,12 +789,6 @@ if TYPE_CHECKING:  #491 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #491 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(parts: (_coconut.typing.Tuple[T.Mapping[T.Any, V], T.Mapping[T.Any, W]])) -> None:  #491 (line in Coconut source)
-        if _coconut.isinstance(parts, _coconut.tuple) and _coconut.len(parts) == 2:  #491 (line in Coconut source)
-            pass  #491 (line in Coconut source)
-        else:  #491 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(parts, parts if not _coconut.isinstance(parts, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #491 (line in Coconut source)
-
 else:  #491 (line in Coconut source)
     @_coconut_tco  #491 (line in Coconut source)
     @_coconut_match_params('1 parts', {"parts": '(_coconut.typing.Tuple[T.Mapping[T.Any, V], T.Mapping[T.Any, W]])', "return": 'These_[NEMap[T.Any, V], NEMap[T.Any, W]]'})  #492 (line in Coconut source)

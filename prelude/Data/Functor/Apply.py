@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdcb33653
+# __coconut_hash__ = 0xead8fa89
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Functor/Apply.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -347,6 +347,17 @@ if TYPE_CHECKING:  #97 (line in Coconut source)
     @_coconut_tco  #97 (line in Coconut source)
     def _maybe_ap(fs: Either[T.Any, T.Any], xs: Either[T.Any, T.Any]) -> MaybeApply[T.Any]:  #97 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #97 (line in Coconut source)
+            if _coconut.isinstance(fs, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #97 (line in Coconut source)
+                pass  #97 (line in Coconut source)
+            elif _coconut.isinstance(fs, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #97 (line in Coconut source)
+                _coconut.match_unhandled(fs)  #97 (line in Coconut source)
+                if _coconut.isinstance(xs, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(xs, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #97 (line in Coconut source)
+                    pass  #97 (line in Coconut source)
+                else:  #97 (line in Coconut source)
+                    _coconut.match_must_be_total(xs)  #97 (line in Coconut source)
+            else:  #97 (line in Coconut source)
+                _coconut.match_must_be_total(fs)  #97 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #99 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #100 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #100 (line in Coconut source)
@@ -373,18 +384,6 @@ if TYPE_CHECKING:  #97 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #97 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(fs: Either[T.Any, T.Any], xs: Either[T.Any, T.Any]) -> None:  #97 (line in Coconut source)
-        if _coconut.isinstance(fs, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #97 (line in Coconut source)
-            pass  #97 (line in Coconut source)
-        elif _coconut.isinstance(fs, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #97 (line in Coconut source)
-            _coconut.match_unhandled(fs)  #97 (line in Coconut source)
-            if _coconut.isinstance(xs, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(xs, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #97 (line in Coconut source)
-                pass  #97 (line in Coconut source)
-            else:  #97 (line in Coconut source)
-                _coconut.match_must_be_total(xs)  #97 (line in Coconut source)
-        else:  #97 (line in Coconut source)
-            _coconut.match_must_be_total(fs)  #97 (line in Coconut source)
-
 else:  #97 (line in Coconut source)
     @_coconut_tco  #97 (line in Coconut source)
     @_coconut_match_params('1 fs, xs', {"fs": 'Either[T.Any, T.Any]', "xs": 'Either[T.Any, T.Any]', "return": 'MaybeApply[T.Any]'})  #98 (line in Coconut source)
@@ -466,6 +465,15 @@ if TYPE_CHECKING:  #104 (line in Coconut source)
     (<.*>) :: Apply f => f (a -> b) -> MaybeApply f a -> f b
     """  #104 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #104 (line in Coconut source)
+            if _coconut.isinstance(xs, MaybeApply):  #104 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = xs[0]  #104 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #104 (line in Coconut source)
+                    pass  #104 (line in Coconut source)
+                else:  #104 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #104 (line in Coconut source)
+            else:  #104 (line in Coconut source)
+                _coconut.match_must_be_total(xs)  #104 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #109 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #110 (line in Coconut source)
         if _coconut.isinstance(xs, MaybeApply) and _coconut.isinstance(xs.runMaybeApply, Left) and _coconut.bool():  #109 (line in Coconut source)
@@ -477,16 +485,6 @@ if TYPE_CHECKING:  #104 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #104 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(fs: T.Any, xs: MaybeApply[T.Any]) -> None:  #104 (line in Coconut source)
-        if _coconut.isinstance(xs, MaybeApply):  #104 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = xs[0]  #104 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #104 (line in Coconut source)
-                pass  #104 (line in Coconut source)
-            else:  #104 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #104 (line in Coconut source)
-        else:  #104 (line in Coconut source)
-            _coconut.match_must_be_total(xs)  #104 (line in Coconut source)
-
 else:  #104 (line in Coconut source)
     @_coconut_tco  #104 (line in Coconut source)
     @_coconut_match_params('2 fs, xs', {"fs": 'T.Any', "xs": 'MaybeApply[T.Any]', "return": 'T.Any'})  #107 (line in Coconut source)
@@ -554,6 +552,15 @@ if TYPE_CHECKING:  #113 (line in Coconut source)
     (<*.>) :: Apply f => MaybeApply f (a -> b) -> f a -> f b
     """  #113 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #113 (line in Coconut source)
+            if _coconut.isinstance(fs, MaybeApply):  #113 (line in Coconut source)
+                _coconut_exhaustiveness_field_1 = fs[0]  #113 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #113 (line in Coconut source)
+                    pass  #113 (line in Coconut source)
+                else:  #113 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #113 (line in Coconut source)
+            else:  #113 (line in Coconut source)
+                _coconut.match_must_be_total(fs)  #113 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #118 (line in Coconut source)
         _coconut_case_fields_7 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #119 (line in Coconut source)
         if _coconut.isinstance(fs, MaybeApply) and _coconut.isinstance(fs.runMaybeApply, Left) and _coconut.bool():  #118 (line in Coconut source)
@@ -565,16 +572,6 @@ if TYPE_CHECKING:  #113 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #113 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(fs: MaybeApply[T.Any], xs: T.Any) -> None:  #113 (line in Coconut source)
-        if _coconut.isinstance(fs, MaybeApply):  #113 (line in Coconut source)
-            _coconut_exhaustiveness_field_1 = fs[0]  #113 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #113 (line in Coconut source)
-                pass  #113 (line in Coconut source)
-            else:  #113 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #113 (line in Coconut source)
-        else:  #113 (line in Coconut source)
-            _coconut.match_must_be_total(fs)  #113 (line in Coconut source)
-
 else:  #113 (line in Coconut source)
     @_coconut_tco  #113 (line in Coconut source)
     @_coconut_match_params('1 fs, xs', {"fs": 'MaybeApply[T.Any]', "xs": 'T.Any', "return": 'T.Any'})  #116 (line in Coconut source)

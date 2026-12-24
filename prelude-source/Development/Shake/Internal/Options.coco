@@ -7,12 +7,13 @@ import re as _re
 import typing as T
 
 from prelude.base.classes import alt, pure
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 from prelude.base.io import IO, putStrLn
 from prelude.base.types import Unit, Maybe, nothing
-from prelude.util import deriving
 from prelude.Development.Shake.Internal.FilePattern import operator ?==
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union Verbosity:
     """
     data Verbosity = Silent | Error | Warn | Info | Verbose | Diagnostic
@@ -31,9 +32,7 @@ union Verbosity:
     data Diagnostic()
 
 
-deriving("Ord", "Enum", "Bounded", "Read")(Verbosity)
-
-
+@deriving(Ord, Enum, Bounded, Read)
 union Rebuild:
     """
     data Rebuild = RebuildNow | RebuildNormal | RebuildLater
@@ -44,9 +43,7 @@ union Rebuild:
     data RebuildLater()
 
 
-deriving("Ord", "Enum", "Bounded", "Read")(Rebuild)
-
-
+@deriving(Ord, Enum, Bounded, Read)
 union Lint:
     """
     data Lint = LintBasic
@@ -57,9 +54,7 @@ union Lint:
     data LintBasic()
 
 
-deriving("Ord", "Enum", "Bounded", "Read")(Lint)
-
-
+@deriving(Ord, Enum, Bounded, Read)
 union Change:
     """
     data Change
@@ -74,9 +69,6 @@ union Change:
     data ChangeModtimeAndDigestInput()
     # if either has changed
     data ChangeModtimeOrDigest()
-
-
-deriving("Ord", "Enum", "Bounded", "Read")(Change)
 
 
 data Progress(

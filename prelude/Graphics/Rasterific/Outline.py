@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x53932cc8
+# __coconut_hash__ = 0x1e9d13bf
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Graphics/Rasterific/Outline.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -416,6 +416,11 @@ if TYPE_CHECKING:  #175 (line in Coconut source)
     def _corner(join: Join, radius: float, tolerance: float, place: complex, before: complex, after: complex) -> T.List[complex]:  #175 (line in Coconut source)
         """What's between the ends of two lines beside a place where the direction changes."""  #175 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #175 (line in Coconut source)
+            if _coconut.isinstance(join, _coconut.unhandled_data_type(JoinRound, 0)[0] or JoinRound) or _coconut.isinstance(join, _coconut.unhandled_data_type(JoinMiter, 1)[0] or JoinMiter):  #175 (line in Coconut source)
+                pass  #175 (line in Coconut source)
+            else:  #175 (line in Coconut source)
+                _coconut.match_must_be_total(join)  #175 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, JoinRound, 'JoinRound', 0)  # type: _coconut_matched_fields  #183 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, JoinMiter, 'JoinMiter', 1)  # type: _coconut_matched_fields  #185 (line in Coconut source)
         if (before.conjugate() * after).real > 0.9999:  #180 (line in Coconut source)
@@ -435,12 +440,6 @@ if TYPE_CHECKING:  #175 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #175 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(join: Join, radius: float, tolerance: float, place: complex, before: complex, after: complex) -> None:  #175 (line in Coconut source)
-        if _coconut.isinstance(join, _coconut.unhandled_data_type(JoinRound, 0)[0] or JoinRound) or _coconut.isinstance(join, _coconut.unhandled_data_type(JoinMiter, 1)[0] or JoinMiter):  #175 (line in Coconut source)
-            pass  #175 (line in Coconut source)
-        else:  #175 (line in Coconut source)
-            _coconut.match_must_be_total(join)  #175 (line in Coconut source)
-
 else:  #175 (line in Coconut source)
     @_coconut_tco  #175 (line in Coconut source)
     @_coconut_match_params('1 join, radius, tolerance, place, before, after', {"join": 'Join', "radius": 'float', "tolerance": 'float', "place": 'complex', "before": 'complex', "after": 'complex', "return": 'T.List[complex]'})  #176 (line in Coconut source)
@@ -571,6 +570,11 @@ if TYPE_CHECKING:  #198 (line in Coconut source)
     def _cap(cap: Cap, radius: float, tolerance: float, place: complex, direction: complex) -> T.List[complex]:  #198 (line in Coconut source)
         """What's at the end of a line that goes in a direction, from its left to its right."""  #198 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #198 (line in Coconut source)
+            if _coconut.isinstance(cap, _coconut.unhandled_data_type(CapRound, 0)[0] or CapRound) or _coconut.isinstance(cap, _coconut.unhandled_data_type(CapStraight, 1)[0] or CapStraight):  #198 (line in Coconut source)
+                pass  #198 (line in Coconut source)
+            else:  #198 (line in Coconut source)
+                _coconut.match_must_be_total(cap)  #198 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, CapRound, 'CapRound', 0)  # type: _coconut_matched_fields  #201 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, CapStraight, 'CapStraight', 1)  # type: _coconut_matched_fields  #203 (line in Coconut source)
         _coconut_case_instance_1 = _coconut.instance_of(CapRound, _coconut.typing.cast(CapRound, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #201 (line in Coconut source)
@@ -586,12 +590,6 @@ if TYPE_CHECKING:  #198 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #198 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(cap: Cap, radius: float, tolerance: float, place: complex, direction: complex) -> None:  #198 (line in Coconut source)
-        if _coconut.isinstance(cap, _coconut.unhandled_data_type(CapRound, 0)[0] or CapRound) or _coconut.isinstance(cap, _coconut.unhandled_data_type(CapStraight, 1)[0] or CapStraight):  #198 (line in Coconut source)
-            pass  #198 (line in Coconut source)
-        else:  #198 (line in Coconut source)
-            _coconut.match_must_be_total(cap)  #198 (line in Coconut source)
-
 else:  #198 (line in Coconut source)
     @_coconut_tco  #198 (line in Coconut source)
     @_coconut_match_params('1 cap, radius, tolerance, place, direction', {"cap": 'Cap', "radius": 'float', "tolerance": 'float', "place": 'complex', "direction": 'complex', "return": 'T.List[complex]'})  #199 (line in Coconut source)

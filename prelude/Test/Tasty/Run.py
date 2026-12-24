@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa6cee720
+# __coconut_hash__ = 0x93504542
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Test/Tasty/Run.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -899,6 +899,11 @@ if TYPE_CHECKING:  #175 (line in Coconut source)
     @_coconut_tco  #175 (line in Coconut source)
     def _with_timeout(limit: Timeout, io: IO[Result]) -> IO[Result]:  #175 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #175 (line in Coconut source)
+            if _coconut.isinstance(limit, _coconut.unhandled_data_type(NoTimeout, 0)[0] or NoTimeout) or _coconut.isinstance(limit, _coconut.unhandled_data_type(TimeoutAfter, 2)[0] or TimeoutAfter):  #175 (line in Coconut source)
+                pass  #175 (line in Coconut source)
+            else:  #175 (line in Coconut source)
+                _coconut.match_must_be_total(limit)  #175 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, NoTimeout, 'NoTimeout', 0)  # type: _coconut_matched_fields  #177 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, TimeoutAfter, 'TimeoutAfter', 2)  # type: _coconut_matched_fields  #178 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(NoTimeout, _coconut.typing.cast(NoTimeout, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #177 (line in Coconut source)
@@ -913,12 +918,6 @@ if TYPE_CHECKING:  #175 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #175 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(limit: Timeout, io: IO[Result]) -> None:  #175 (line in Coconut source)
-        if _coconut.isinstance(limit, _coconut.unhandled_data_type(NoTimeout, 0)[0] or NoTimeout) or _coconut.isinstance(limit, _coconut.unhandled_data_type(TimeoutAfter, 2)[0] or TimeoutAfter):  #175 (line in Coconut source)
-            pass  #175 (line in Coconut source)
-        else:  #175 (line in Coconut source)
-            _coconut.match_must_be_total(limit)  #175 (line in Coconut source)
-
 else:  #175 (line in Coconut source)
     @_coconut_tco  #175 (line in Coconut source)
     @_coconut_match_params('1 limit, io', {"limit": 'Timeout', "io": 'IO[Result]', "return": 'IO[Result]'})  #176 (line in Coconut source)
@@ -1143,7 +1142,8 @@ class DependencyLoop(Exception):  #232 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # NOQA (setting an attribute of a new exception)  #241 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  # NOQA (setting an attribute of a new exception)  #241 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # NOQA (setting an attribute of a new exception)  #241 (line in Coconut source)
 
 if TYPE_CHECKING:  #244 (line in Coconut source)
     DependencyException = _coconut.TypeAliasType("DependencyException", 'DependencyLoop')  # type: _coconut.typing.TypeAlias  #244 (line in Coconut source)
@@ -1352,6 +1352,18 @@ if TYPE_CHECKING:  #310 (line in Coconut source)
     @_coconut_tco  #310 (line in Coconut source)
     def _plan_trees(mode: ExecutionMode, trees: _coconut.typing.Sequence[_Planner], path: Path, dependencies: _coconut.typing.Sequence[_Dependency], resources: _coconut.typing.Sequence[_Resource]) -> IO[_Plan]:  #310 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #310 (line in Coconut source)
+            if _coconut.isinstance(mode, _coconut.unhandled_data_type(Dependent, 1)[0] or Dependent):  #310 (line in Coconut source)
+                pass  #310 (line in Coconut source)
+            elif _coconut.isinstance(mode, _coconut.unhandled_data_type(Independent, 1)[0] or Independent):  #310 (line in Coconut source)
+                _coconut.match_unhandled(mode)  #310 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Independent)(mode)[0]  #310 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(InParallel, 0)[0] or InParallel) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(NonParallel, 0)[0] or NonParallel):  #310 (line in Coconut source)
+                    pass  #310 (line in Coconut source)
+                else:  #310 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #310 (line in Coconut source)
+            else:  #310 (line in Coconut source)
+                _coconut.match_must_be_total(mode)  #310 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Independent, 'Independent', 1)  # type: _coconut_matched_fields  #314 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, InParallel, 'InParallel', 0)  # type: _coconut_matched_fields  #314 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, Independent, 'Independent', 1)  # type: _coconut_matched_fields  #316 (line in Coconut source)
@@ -1373,19 +1385,6 @@ if TYPE_CHECKING:  #310 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #310 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(mode: ExecutionMode, trees: _coconut.typing.Sequence[_Planner], path: Path, dependencies: _coconut.typing.Sequence[_Dependency], resources: _coconut.typing.Sequence[_Resource]) -> None:  #310 (line in Coconut source)
-        if _coconut.isinstance(mode, _coconut.unhandled_data_type(Dependent, 1)[0] or Dependent):  #310 (line in Coconut source)
-            pass  #310 (line in Coconut source)
-        elif _coconut.isinstance(mode, _coconut.unhandled_data_type(Independent, 1)[0] or Independent):  #310 (line in Coconut source)
-            _coconut.match_unhandled(mode)  #310 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = _coconut.fields_of(Independent)(mode)[0]  #310 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(InParallel, 0)[0] or InParallel) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(NonParallel, 0)[0] or NonParallel):  #310 (line in Coconut source)
-                pass  #310 (line in Coconut source)
-            else:  #310 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #310 (line in Coconut source)
-        else:  #310 (line in Coconut source)
-            _coconut.match_must_be_total(mode)  #310 (line in Coconut source)
-
 else:  #310 (line in Coconut source)
     @_coconut_tco  #310 (line in Coconut source)
     @_coconut_match_params('1 mode, trees, path, dependencies, resources', {"mode": 'ExecutionMode', "trees": '_coconut.typing.Sequence[_Planner]', "path": 'Path', "dependencies": '_coconut.typing.Sequence[_Dependency]', "resources": '_coconut.typing.Sequence[_Resource]', "return": 'IO[_Plan]'})  #311 (line in Coconut source)
@@ -1534,6 +1533,15 @@ if TYPE_CHECKING:  #348 (line in Coconut source)
     def _resolve(tests: _coconut.typing.Sequence[_Test], dependency: _Dependency) -> T.List[_Resolved]:  #348 (line in Coconut source)
         """The tests that a dependency is on."""  #348 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #348 (line in Coconut source)
+            if _coconut.isinstance(dependency, _coconut.tuple) and _coconut.len(dependency) == 2:  #348 (line in Coconut source)
+                _coconut_exhaustiveness_field_1 = dependency[1]  #348 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_1, _Exactly) or _coconut.isinstance(_coconut_exhaustiveness_field_1, _Matching):  #348 (line in Coconut source)
+                    pass  #348 (line in Coconut source)
+                else:  #348 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #348 (line in Coconut source)
+            else:  #348 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(dependency, dependency if not _coconut.isinstance(dependency, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #348 (line in Coconut source)
         if _coconut.isinstance(dependency, _coconut.abc.Sequence) and not _coconut.isinstance(dependency, (_coconut.str, _coconut.bytes)) and _coconut.len(dependency) == 2 and _coconut.bool():  #351 (line in Coconut source)
             _coconut_case_item_4 = dependency[1]  # pyright: ignore[reportGeneralTypeIssues]  #351 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_4, _Exactly)  #351 (line in Coconut source)
@@ -1550,16 +1558,6 @@ if TYPE_CHECKING:  #348 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #348 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(tests: _coconut.typing.Sequence[_Test], dependency: _Dependency) -> None:  #348 (line in Coconut source)
-        if _coconut.isinstance(dependency, _coconut.tuple) and _coconut.len(dependency) == 2:  #348 (line in Coconut source)
-            _coconut_exhaustiveness_field_1 = dependency[1]  #348 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_1, _Exactly) or _coconut.isinstance(_coconut_exhaustiveness_field_1, _Matching):  #348 (line in Coconut source)
-                pass  #348 (line in Coconut source)
-            else:  #348 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #348 (line in Coconut source)
-        else:  #348 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(dependency, dependency if not _coconut.isinstance(dependency, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #348 (line in Coconut source)
-
 else:  #348 (line in Coconut source)
     @_coconut_match_params('2 tests, dependency', {"tests": '_coconut.typing.Sequence[_Test]', "dependency": '_Dependency', "return": 'T.List[_Resolved]'})  #348 (line in Coconut source)
     def _resolve(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #348 (line in Coconut source)
@@ -1966,6 +1964,11 @@ if TYPE_CHECKING:  #422 (line in Coconut source)
     def _take(waiting: TVar[_coconut.typing.Sequence[_Action]], passed: _coconut.typing.Sequence[_Action], action: _Action, rest: _coconut.typing.Sequence[_Action], state: _Readiness) -> STM[T.Any]:  #422 (line in Coconut source)
         """What to do with a test, or else those after it."""  #422 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #422 (line in Coconut source)
+            if _coconut.isinstance(state, _Ready) or _coconut.isinstance(state, _Skip) or _coconut.isinstance(state, _Wait):  #422 (line in Coconut source)
+                pass  #422 (line in Coconut source)
+            else:  #422 (line in Coconut source)
+                _coconut.match_must_be_total(state)  #422 (line in Coconut source)
         if _coconut.isinstance(state, _Ready):  #427 (line in Coconut source)
             return (seqM)(writeTVar(waiting, (*passed, *rest)), pure(Just(action)))  #428 (line in Coconut source)
         if _coconut.isinstance(state, _Skip):  #429 (line in Coconut source)
@@ -1975,12 +1978,6 @@ if TYPE_CHECKING:  #422 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #422 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(waiting: TVar[_coconut.typing.Sequence[_Action]], passed: _coconut.typing.Sequence[_Action], action: _Action, rest: _coconut.typing.Sequence[_Action], state: _Readiness) -> None:  #422 (line in Coconut source)
-        if _coconut.isinstance(state, _Ready) or _coconut.isinstance(state, _Skip) or _coconut.isinstance(state, _Wait):  #422 (line in Coconut source)
-            pass  #422 (line in Coconut source)
-        else:  #422 (line in Coconut source)
-            _coconut.match_must_be_total(state)  #422 (line in Coconut source)
-
 else:  #422 (line in Coconut source)
     @_coconut_tco  #422 (line in Coconut source)
     @_coconut_match_params('5 waiting, passed, action, rest, state', {"waiting": 'TVar[_coconut.typing.Sequence[_Action]]', "passed": '_coconut.typing.Sequence[_Action]', "action": '_Action', "rest": '_coconut.typing.Sequence[_Action]', "state": '_Readiness', "return": 'STM[T.Any]'})  #423 (line in Coconut source)

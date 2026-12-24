@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8b04d4ba
+# __coconut_hash__ = 0x2d4a9bd0
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Yaml/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -182,7 +182,8 @@ class ParseException(Exception):  #66 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #81 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #81 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #81 (line in Coconut source)
 
 class NonScalarKey(ParseException):  #84 (line in Coconut source)
     def __str__(self) -> str:  #85 (line in Coconut source)
@@ -190,7 +191,8 @@ class NonScalarKey(ParseException):  #84 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #85 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #85 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #85 (line in Coconut source)
 
 class UnknownAlias(ParseException):  #88 (line in Coconut source)
     """An alias to something that has no anchor before it."""  #89 (line in Coconut source)
@@ -206,7 +208,8 @@ class UnknownAlias(ParseException):  #88 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #96 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #96 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #96 (line in Coconut source)
 
 class UnexpectedEvent(ParseException):  #99 (line in Coconut source)
     """An event that can't come where it is, and the one that should have."""  #100 (line in Coconut source)
@@ -223,7 +226,8 @@ class UnexpectedEvent(ParseException):  #99 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #109 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #109 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #109 (line in Coconut source)
 
 class InvalidYaml(ParseException):  #112 (line in Coconut source)
     """Something that isn't YAML."""  #113 (line in Coconut source)
@@ -286,7 +290,8 @@ class InvalidYaml(ParseException):  #112 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #127 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #127 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #127 (line in Coconut source)
 
 class MultipleDocuments(ParseException):  #130 (line in Coconut source)
     def __str__(self) -> str:  #131 (line in Coconut source)
@@ -294,7 +299,8 @@ class MultipleDocuments(ParseException):  #130 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #131 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #131 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #131 (line in Coconut source)
 
 class AesonException(ParseException):  #134 (line in Coconut source)
     """A document that's YAML, but not what was asked for."""  #135 (line in Coconut source)
@@ -310,7 +316,8 @@ class AesonException(ParseException):  #134 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #142 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #142 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #142 (line in Coconut source)
 
 class OtherParseException(ParseException):  #145 (line in Coconut source)
     __match_args__ = ("reason",)  #146 (line in Coconut source)
@@ -325,7 +332,8 @@ class OtherParseException(ParseException):  #145 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #152 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #152 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #152 (line in Coconut source)
 
 class NonStringKey(ParseException):  #155 (line in Coconut source)
     """A mapping whose key is a sequence or a mapping, which JSON can't have."""  #156 (line in Coconut source)
@@ -342,7 +350,8 @@ class NonStringKey(ParseException):  #155 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #163 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #163 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #163 (line in Coconut source)
 
 class NonStringKeyAlias(ParseException):  #166 (line in Coconut source)
     __match_args__ = ("name", "value")  #167 (line in Coconut source)
@@ -358,7 +367,8 @@ class NonStringKeyAlias(ParseException):  #166 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #174 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #174 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #174 (line in Coconut source)
 
 class CyclicIncludes(ParseException):  #177 (line in Coconut source)
     def __str__(self) -> str:  #178 (line in Coconut source)
@@ -366,7 +376,8 @@ class CyclicIncludes(ParseException):  #177 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #178 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #178 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #178 (line in Coconut source)
 
 class LoadSettingsException(ParseException):  #181 (line in Coconut source)
     __match_args__ = ("path", "reason")  #182 (line in Coconut source)
@@ -382,7 +393,8 @@ class LoadSettingsException(ParseException):  #181 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #189 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #189 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #189 (line in Coconut source)
 
 def prettyPrintParseException(exc: ParseException) -> str:  #192 (line in Coconut source)
     """
@@ -1164,6 +1176,14 @@ if TYPE_CHECKING:  #315 (line in Coconut source)
     aren't here already, and that can be replaced later.
     """  #315 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #315 (line in Coconut source)
+            if _coconut.isinstance(state, _coconut.tuple) and _coconut.len(state) == 3:  #315 (line in Coconut source)
+                if _coconut.isinstance(pair, _coconut.tuple) and _coconut.len(pair) == 2:  #315 (line in Coconut source)
+                    pass  #315 (line in Coconut source)
+                else:  #315 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(pair, pair if not _coconut.isinstance(pair, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #315 (line in Coconut source)
+            else:  #315 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(state, state if not _coconut.isinstance(state, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #315 (line in Coconut source)
         _coconut_case_fields_13 = _coconut_match_fields(None, Object, 'Object', 1)  # type: _coconut_matched_fields  #323 (line in Coconut source)
         _coconut_case_fields_14 = _coconut_match_fields(None, Array, 'Array', 1)  # type: _coconut_matched_fields  #324 (line in Coconut source)
         _coconut_case_item_12 = state  #323 (line in Coconut source)
@@ -1215,15 +1235,6 @@ if TYPE_CHECKING:  #315 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #315 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(state: (_coconut.typing.Tuple[frozendict[str, Value], frozenset[str], T.List[str]]), pair: (_coconut.typing.Tuple[str, Value])) -> None:  #315 (line in Coconut source)
-        if _coconut.isinstance(state, _coconut.tuple) and _coconut.len(state) == 3:  #315 (line in Coconut source)
-            if _coconut.isinstance(pair, _coconut.tuple) and _coconut.len(pair) == 2:  #315 (line in Coconut source)
-                pass  #315 (line in Coconut source)
-            else:  #315 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(pair, pair if not _coconut.isinstance(pair, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #315 (line in Coconut source)
-        else:  #315 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(state, state if not _coconut.isinstance(state, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #315 (line in Coconut source)
-
 else:  #315 (line in Coconut source)
     @_coconut_tco  #315 (line in Coconut source)
     @_coconut_match_params('2 state, pair', {"state": '(_coconut.typing.Tuple[frozendict[str, Value], frozenset[str], T.List[str]])', "pair": '(_coconut.typing.Tuple[str, Value])', "return": '(_coconut.typing.Tuple[frozendict[str, Value], frozenset[str], T.List[str]])'})  #319 (line in Coconut source)
@@ -2160,6 +2171,11 @@ else:  #564 (line in Coconut source)
 if TYPE_CHECKING:  #567 (line in Coconut source)
     def _next_event(style: StringStyle, todo: _Todo) -> _coconut.typing.Optional[(_coconut.typing.Tuple[Event, _Todo])]:  #567 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #567 (line in Coconut source)
+            if todo is None or _coconut.isinstance(todo, _coconut.tuple) and _coconut.len(todo) == 2:  #567 (line in Coconut source)
+                pass  #567 (line in Coconut source)
+            else:  #567 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(todo, todo if not _coconut.isinstance(todo, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #567 (line in Coconut source)
         _coconut_case_fields_21 = _coconut_match_fields(None, String, 'String', 1)  # type: _coconut_matched_fields  #570 (line in Coconut source)
         _coconut_case_fields_22 = _coconut_match_fields(None, Array, 'Array', 1)  # type: _coconut_matched_fields  #571 (line in Coconut source)
         _coconut_case_fields_23 = _coconut_match_fields(None, Object, 'Object', 1)  # type: _coconut_matched_fields  #573 (line in Coconut source)
@@ -2213,12 +2229,6 @@ if TYPE_CHECKING:  #567 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #567 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(style: StringStyle, todo: _Todo) -> None:  #567 (line in Coconut source)
-        if todo is None or _coconut.isinstance(todo, _coconut.tuple) and _coconut.len(todo) == 2:  #567 (line in Coconut source)
-            pass  #567 (line in Coconut source)
-        else:  #567 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(todo, todo if not _coconut.isinstance(todo, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #567 (line in Coconut source)
-
 else:  #567 (line in Coconut source)
     @_coconut_match_params('2 style, todo', {"style": 'StringStyle', "todo": '_Todo', "return": '_coconut.typing.Optional[(_coconut.typing.Tuple[Event, _Todo])]'})  #567 (line in Coconut source)
     def _next_event(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #567 (line in Coconut source)

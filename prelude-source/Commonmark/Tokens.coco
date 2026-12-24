@@ -7,11 +7,12 @@ import typing as T
 import re as _re
 import unicodedata as _unicodedata
 
-from prelude.base.types import Ord, Ordering, compare
+from prelude.base.deriving import deriving, Ord
+from prelude.base.types import Ordering, compare
 from prelude.Text.Parsec import SourcePos, newPos
-from prelude.util import deriving
 
 
+@deriving(Ord)
 union TokType:
     """
     data TokType = Spaces | UnicodeSpace | LineEnd | WordChars | Symbol Char
@@ -21,9 +22,6 @@ union TokType:
     data LineEnd()
     data WordChars()
     data Symbol(char: str)
-
-
-deriving(Ord)(TokType)
 
 
 data Tok(tokType: TokType, tokPos: SourcePos, tokContents: str):

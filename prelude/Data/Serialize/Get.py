@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x89393e75
+# __coconut_hash__ = 0x96ea224a
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Serialize/Get.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -182,6 +182,11 @@ class _coconut_union_Result(_coconut.union_base, _coconut.typing.Generic[_coconu
     if TYPE_CHECKING:  #84 (line in Coconut source)
         def __fmap__(self: _coconut.typing.Union[Fail[_coconut_typevar_A_0], Partial[_coconut_typevar_A_0], Done[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Result[_coconut_typevar_B_0]:  # pyright: ignore[reportGeneralTypeIssues]  #84 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #84 (line in Coconut source)
+                if _coconut.isinstance(self, Fail) or _coconut.isinstance(self, Partial) or _coconut.isinstance(self, Done):  #84 (line in Coconut source)
+                    pass  #84 (line in Coconut source)
+                else:  #84 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #84 (line in Coconut source)
             if _coconut.isinstance(self, Fail):  #86 (line in Coconut source)
                 msg = self.msg  #86 (line in Coconut source)
                 _coconut_case_rest_0 = self.rest  #86 (line in Coconut source)
@@ -196,12 +201,6 @@ class _coconut_union_Result(_coconut.union_base, _coconut.typing.Generic[_coconu
 
 
             raise _coconut.NotImplementedError  #84 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[Fail[_coconut_typevar_A_0], Partial[_coconut_typevar_A_0], Done[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #84 (line in Coconut source)
-            if _coconut.isinstance(self, Fail) or _coconut.isinstance(self, Partial) or _coconut.isinstance(self, Done):  #84 (line in Coconut source)
-                pass  #84 (line in Coconut source)
-            else:  #84 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #84 (line in Coconut source)
-
     else:  #84 (line in Coconut source)
         @_coconut_match_params('1 self, func')  #84 (line in Coconut source)
         def __fmap__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #84 (line in Coconut source)
@@ -407,6 +406,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_message)  #91 (line in Coconut
 if TYPE_CHECKING:  #101 (line in Coconut source)
     def _result(decoder: Decoder) -> Result[T.Any]:  #101 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #101 (line in Coconut source)
+            if _coconut.isinstance(decoder, _coconut.unhandled_data_type(_Decoded, 3)[0] or _Decoded) or _coconut.isinstance(decoder, _coconut.unhandled_data_type(_Failed, 3)[0] or _Failed) or _coconut.isinstance(decoder, _coconut.unhandled_data_type(_Waiting, 1)[0] or _Waiting):  #101 (line in Coconut source)
+                pass  #101 (line in Coconut source)
+            else:  #101 (line in Coconut source)
+                _coconut.match_must_be_total(decoder)  #101 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, _Decoded, '_Decoded', 3)  # type: _coconut_matched_fields  #103 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, _Failed, '_Failed', 3)  # type: _coconut_matched_fields  #104 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, _Waiting, '_Waiting', 1)  # type: _coconut_matched_fields  #105 (line in Coconut source)
@@ -424,12 +428,6 @@ if TYPE_CHECKING:  #101 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #101 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(decoder: Decoder) -> None:  #101 (line in Coconut source)
-        if _coconut.isinstance(decoder, _coconut.unhandled_data_type(_Decoded, 3)[0] or _Decoded) or _coconut.isinstance(decoder, _coconut.unhandled_data_type(_Failed, 3)[0] or _Failed) or _coconut.isinstance(decoder, _coconut.unhandled_data_type(_Waiting, 1)[0] or _Waiting):  #101 (line in Coconut source)
-            pass  #101 (line in Coconut source)
-        else:  #101 (line in Coconut source)
-            _coconut.match_must_be_total(decoder)  #101 (line in Coconut source)
-
 else:  #101 (line in Coconut source)
     @_coconut_match_params('1 decoder', {"decoder": 'Decoder', "return": 'Result[T.Any]'})  #101 (line in Coconut source)
     def _result(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #101 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd3f9c5ca
+# __coconut_hash__ = 0x7ce8661d
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/System/Cron/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -304,6 +304,11 @@ if TYPE_CHECKING:  #60 (line in Coconut source)
     def _parts(field: CronField) -> _coconut.typing.Union[(_coconut.typing.Tuple[T.List[BaseField], int]), T.Tuple[T.Any, ...]]:  #60 (line in Coconut source)
         """What makes a field equal to another."""  #60 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #60 (line in Coconut source)
+            if _coconut.isinstance(field, Field) or _coconut.isinstance(field, ListField) or _coconut.isinstance(field, StepField):  #60 (line in Coconut source)
+                pass  #60 (line in Coconut source)
+            else:  #60 (line in Coconut source)
+                _coconut.match_must_be_total(field)  #60 (line in Coconut source)
         if _coconut.isinstance(field, Field):  #63 (line in Coconut source)
             _coconut_case_f_0 = field.field  #63 (line in Coconut source)
             return (1, _coconut_case_f_0)  #63 (line in Coconut source)
@@ -317,12 +322,6 @@ if TYPE_CHECKING:  #60 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #60 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(field: CronField) -> None:  #60 (line in Coconut source)
-        if _coconut.isinstance(field, Field) or _coconut.isinstance(field, ListField) or _coconut.isinstance(field, StepField):  #60 (line in Coconut source)
-            pass  #60 (line in Coconut source)
-        else:  #60 (line in Coconut source)
-            _coconut.match_must_be_total(field)  #60 (line in Coconut source)
-
 else:  #60 (line in Coconut source)
     @_coconut_match_params('1 field', {"field": 'CronField', "return": '_coconut.typing.Union[(_coconut.typing.Tuple[T.List[BaseField], int]), T.Tuple[T.Any, ...]]'})  #60 (line in Coconut source)
     def _parts(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #60 (line in Coconut source)
@@ -619,6 +618,11 @@ if TYPE_CHECKING:  #130 (line in Coconut source)
     def _within(least: int, most: int, field: _coconut.typing.Union[BaseField, CronField]) -> bool:  #130 (line in Coconut source)
         """Whether all of a field's numbers are between least and most."""  #130 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #130 (line in Coconut source)
+            if _coconut.isinstance(field, Star) or _coconut.isinstance(field, SpecificField) or _coconut.isinstance(field, RangeField) or _coconut.isinstance(field, Field) or _coconut.isinstance(field, ListField) or _coconut.isinstance(field, StepField):  #130 (line in Coconut source)
+                pass  #130 (line in Coconut source)
+            else:  #130 (line in Coconut source)
+                _coconut.match_must_be_total(field)  #130 (line in Coconut source)
         if _coconut.isinstance(field, Star):  #133 (line in Coconut source)
             return True  #133 (line in Coconut source)
         if _coconut.isinstance(field, SpecificField):  #134 (line in Coconut source)
@@ -641,12 +645,6 @@ if TYPE_CHECKING:  #130 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #130 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(least: int, most: int, field: _coconut.typing.Union[BaseField, CronField]) -> None:  #130 (line in Coconut source)
-        if _coconut.isinstance(field, Star) or _coconut.isinstance(field, SpecificField) or _coconut.isinstance(field, RangeField) or _coconut.isinstance(field, Field) or _coconut.isinstance(field, ListField) or _coconut.isinstance(field, StepField):  #130 (line in Coconut source)
-            pass  #130 (line in Coconut source)
-        else:  #130 (line in Coconut source)
-            _coconut.match_must_be_total(field)  #130 (line in Coconut source)
-
 else:  #130 (line in Coconut source)
     @_coconut_tco  #130 (line in Coconut source)
     @_coconut_match_params('3 least, most, field', {"least": 'int', "most": 'int', "field": '_coconut.typing.Union[BaseField, CronField]', "return": 'bool'})  #131 (line in Coconut source)

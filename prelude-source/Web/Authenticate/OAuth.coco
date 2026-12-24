@@ -27,6 +27,7 @@ signOAuth are all that's needed. RSA signatures aren't supported.
 import typing as T
 
 from prelude.base.classes import bind, \fmap
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 from prelude.base.do_notation import do
 from prelude.base.io import IO, asIO
 from prelude.base.types import Either, Left, Maybe, Right, Unit, maybe, nothing
@@ -56,12 +57,12 @@ from prelude.Network.HTTP.Client.Types import RequestBodyBS, _simplify
 from prelude.Network.HTTP.Types.Header import Header, hAuthorization, hContentType
 from prelude.Network.HTTP.Types.Status import status200
 from prelude.Network.HTTP.Types.URI import SimpleQuery, parseSimpleQuery, renderSimpleQuery, urlEncode
-from prelude.util import deriving
 
 
 # Applications:
 
 
+@deriving(Read)
 union SignMethod:
     """
     data SignMethod = PLAINTEXT | HMACSHA1 | HMACSHA256 | HMACSHA512
@@ -73,9 +74,7 @@ union SignMethod:
     data HMACSHA512()
 
 
-deriving("Read")(SignMethod)
-
-
+@deriving(Ord, Enum, Bounded, Read)
 union OAuthVersion:
     """
     data OAuthVersion = OAuth10 | OAuth10a
@@ -83,9 +82,6 @@ union OAuthVersion:
     """
     data OAuth10()
     data OAuth10a()
-
-
-deriving("Ord", "Enum", "Bounded", "Read")(OAuthVersion)
 
 
 data OAuth(

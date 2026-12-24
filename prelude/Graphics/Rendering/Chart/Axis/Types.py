@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd5b5978
+# __coconut_hash__ = 0x43289f5e
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../../prelude-source/Graphics/Rendering/Chart/Axis/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -1119,6 +1119,11 @@ if TYPE_CHECKING:  #316 (line in Coconut source)
     def _label_side(edge: RectEdge) -> (_coconut.typing.Tuple[HTextAnchor, VTextAnchor, Vector]):  #316 (line in Coconut source)
         """How labels are anchored, and which way they are from the axis."""  #316 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #316 (line in Coconut source)
+            if _coconut.isinstance(edge, _coconut.unhandled_data_type(E_Top, 0)[0] or E_Top) or _coconut.isinstance(edge, _coconut.unhandled_data_type(E_Bottom, 0)[0] or E_Bottom) or _coconut.isinstance(edge, _coconut.unhandled_data_type(E_Left, 0)[0] or E_Left) or _coconut.isinstance(edge, _coconut.unhandled_data_type(E_Right, 0)[0] or E_Right):  #316 (line in Coconut source)
+                pass  #316 (line in Coconut source)
+            else:  #316 (line in Coconut source)
+                _coconut.match_must_be_total(edge)  #316 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, E_Top, 'E_Top', 0)  # type: _coconut_matched_fields  #319 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, E_Bottom, 'E_Bottom', 0)  # type: _coconut_matched_fields  #320 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, E_Left, 'E_Left', 0)  # type: _coconut_matched_fields  #321 (line in Coconut source)
@@ -1138,12 +1143,6 @@ if TYPE_CHECKING:  #316 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #316 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(edge: RectEdge) -> None:  #316 (line in Coconut source)
-        if _coconut.isinstance(edge, _coconut.unhandled_data_type(E_Top, 0)[0] or E_Top) or _coconut.isinstance(edge, _coconut.unhandled_data_type(E_Bottom, 0)[0] or E_Bottom) or _coconut.isinstance(edge, _coconut.unhandled_data_type(E_Left, 0)[0] or E_Left) or _coconut.isinstance(edge, _coconut.unhandled_data_type(E_Right, 0)[0] or E_Right):  #316 (line in Coconut source)
-            pass  #316 (line in Coconut source)
-        else:  #316 (line in Coconut source)
-            _coconut.match_must_be_total(edge)  #316 (line in Coconut source)
-
 else:  #316 (line in Coconut source)
     @_coconut_match_params('1 edge', {"edge": 'RectEdge', "return": '(_coconut.typing.Tuple[HTextAnchor, VTextAnchor, Vector])'})  #316 (line in Coconut source)
     def _label_side(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #316 (line in Coconut source)

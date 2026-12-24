@@ -1,0 +1,1033 @@
+"""
+Dhall.Marshal.Internal (the dhall package): what turns expressions into values
+(a Decoder), and values into expressions (an Encoder).
+
+    data Server(host: str, port: int, tags: list[str])
+
+    auto(Server).expected       # { host : Text, port : Natural ? Integer, tags : List Text }
+    inject(Server).embed(Server("example.com", 80, []))
+
+Both are made from a type. A data type is a record, and a union is a union,
+whose alternatives have records of their constructors' fields (or nothing, if
+they don't have any); a type that's inside of itself is a function that takes
+the type and how to make it, which is how Dhall does recursion. Since Dhall has
+both Natural and Integer, an int can come from either, and is written as an
+Integer (use Numeric.Natural's Natural for a Natural).
+
+For another way, define __fromDhall__ and __toDhall__ (static methods, that give
+a Decoder and an Encoder).
+"""
+
+import collections.abc as _abc
+import datetime as _datetime
+import enum as _enum
+from fractions import Fraction as _Fraction
+import typing as T
+
+from prelude.base.classes import noInstance
+from prelude.base.instances import defines, method
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Either, Just, Maybe, Nothing, Right, either, maybe, nothing
+from prelude.Data.Either.Validation import Failure, Success, Validation
+from prelude.Data.Functor.Contravariant.Divisible import divided
+from prelude.Data.Int import FixedInt
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Scientific import fromFloatDigits, Scientific
+from prelude.Data.Sequence import Seq
+from prelude.Data.Time import (
+    Day, fromGregorian, LocalTime, TimeOfDay, TimeZone, toGregorian, utc, UTCTime, utcToZonedTime, ZonedTime,
+    zonedTimeToUTC,
+)
+from prelude.Dhall.Eval import alphaNormalize, normalize
+from prelude.Dhall.Pretty import \pretty
+from prelude.Dhall.Syntax import (
+    App, BoolLit, Builtin, BytesLit, Const, DateLiteral, DoubleLit, Expr, Field, freeIn, IntegerLit, Lam, ListLit,
+    NaturalLit, Op, overSubExpressions, Pi, Record, RecordLit, Some, subExpressions, TextLit, TimeLiteral,
+    TimeZoneLiteral, Union, Var,
+)
+import prelude.Dhall.Syntax as D
+from prelude.Dhall.TypeCheck import typeOf
+from prelude.Numeric.Natural import Natural
+from prelude.typevars import TypeForm
+from prelude.util import field_types, type_parts
+
+
+operator >*<
+operator >|<
+
+
+# What can go wrong:
+
+
+data InvalidDecoder(invalidDecoderExpected: Expr, invalidDecoderExpression: Expr):
+    """
+    data InvalidDecoder s a = InvalidDecoder { invalidDecoderExpected :: Expr s a, invalidDecoderExpression :: Expr s a }
+    -- an expression that isn't what a decoder expects
+    """
+    def __str__(self) -> str = (
+        "Error: Invalid Dhall.Decoder\n\nThe Decoder provided has the expected dhall type:\n\n"
+        + f"↳ {\pretty(self.invalidDecoderExpected)}\n\n"
+        + "and it couldn't extract a value from the expression:\n\n"
+        + f"↳ {\pretty(self.invalidDecoderExpression)}"
+    )
+
+
+union ExtractError:
+    """
+    data ExtractError s a = TypeMismatch (InvalidDecoder s a) | ExtractError Text
+    """
+    data TypeMismatch(mismatch: InvalidDecoder)
+    data ExtractionError(message: str)
+
+    with:
+        def __str__(self) -> str =
+            match self:
+                case TypeMismatch(mismatch) = str(mismatch)
+                case ExtractionError(message) = message
+
+
+class ExtractErrors(Exception):
+    """
+    type ExtractErrors s a = DhallErrors (ExtractError s a)
+    -- everything that's wrong with an expression
+    """
+
+    def __init__(self, errors: ExtractError[]):
+        super().__init__(errors)
+        self.errors = errors  # NOQA (exceptions have to be mutable)
+
+    def __str__(self) -> str = "\n\n".join(map(str, self.errors))
+
+
+type Extractor[A] = Validation[ExtractError[], A]
+
+
+def extractError(message: str) -> Extractor[T.Any] =
+    """
+    extractError :: Text -> Extractor s a b
+    """
+    Failure([ExtractionError(message)])
+
+
+def typeError(expected: Expr, actual: Expr) -> Extractor[T.Any] =
+    """
+    typeError :: Expector (Expr s a) -> Expr s a -> Extractor s a b
+    -- what a decoder gives for an expression that it doesn't expect
+    """
+    Failure([TypeMismatch(InvalidDecoder(expected, actual))])
+
+
+def _collected(results: Extractor[T.Any]$[]) -> Extractor[T.List[T.Any]]:
+    """Every result, or every error."""
+    found = [*results]
+    errors = [err for result in found if result `isinstance` Failure for err in result.e]
+    return Failure(errors) if errors else Success([result.a for result in found])  # type: ignore
+
+
+# Decoders and encoders:
+
+
+data Decoder[A](extract: Expr -> Extractor[A], expected: Expr):
+    """
+    data Decoder a = Decoder { extract :: Expr Src Void -> Extractor Src Void a, expected :: Expector (Expr Src Void) }
+    -- how to get a value from an expression's normal form, and the type that
+    --  the expression should have (where a ? between types is for either)
+    """
+    def __fmap__[B](self, func: A -> B) -> Decoder[B] = Decoder(self.extract ..> .__fmap__(func), self.expected)
+
+
+data Encoder[A](embed: A -> Expr, declared: Expr):
+    """
+    data Encoder a = Encoder { embed :: a -> Expr Src Void, declared :: Expr Src Void }
+    -- how to write a value, and the type of the expression
+    """
+    def __contramap__(self, func: T.Any -> T.Any) -> Encoder[T.Any] = Encoder(func ..> self.embed, self.declared)
+
+
+def accepts(expected: Expr, actual: Expr) -> bool =
+    """Whether a type is one that a decoder expects."""
+    _accepts(alphaNormalize(expected), alphaNormalize(normalize(actual)))
+
+
+case def _accepts:
+    type(expected: Expr, actual: Expr) -> bool
+    case(Builtin("_"), _) = True
+    case(Op("?", left, right), actual) = _accepts(left, actual) or _accepts(right, actual)
+    case(expected, actual) =
+        type(expected) is type(actual) and _outline(expected) == _outline(actual) and all(
+            map(_accepts, _parts(expected), _parts(actual))
+        )
+
+
+def _outline(e: Expr) -> Expr = overSubExpressions(const(Const("Type")), e)
+
+
+case def _parts:
+    """What's in a type, in the order of its fields' names."""
+    type(e: Expr) -> Expr[]
+    case(Record(fields)) = [fields[name] for name in sorted(fields)]
+    case(Union(fields)) = [tp for _, tp in sorted(fields.items(), key=.[0]) if tp is not None]
+    case(e) = subExpressions(e)
+
+
+# Decoders of Dhall's own types:
+
+
+def _decoder_of(expected: Expr, func: Expr -> Maybe[T.Any]) -> Decoder[T.Any] =
+    """A decoder from a function that gives Nothing for what isn't expected."""
+    Decoder(e => maybe(typeError(expected, e), Success, func(e)), expected)
+
+
+#: bool :: Decoder Bool
+bool_: Decoder[bool] = _decoder_of(D.Bool, e => Just(e.value) if e `isinstance` BoolLit else nothing)
+
+#: natural :: Decoder Natural
+natural: Decoder[Natural] = _decoder_of(
+    D.Natural, e => Just(Natural(e.value)) if e `isinstance` NaturalLit else nothing
+)
+
+#: integer :: Decoder Integer
+integer: Decoder[int] = _decoder_of(D.Integer, e => Just(e.value) if e `isinstance` IntegerLit else nothing)
+
+#: either of them, which isn't from dhall
+int_: Decoder[int] = _decoder_of(
+    Op("?", D.Natural, D.Integer), e => Just(e.value) if e `isinstance` (NaturalLit, IntegerLit) else nothing
+)
+
+#: double :: Decoder Double
+double: Decoder[float] = _decoder_of(D.Double, e => Just(e.value) if e `isinstance` DoubleLit else nothing)
+
+#: scientific :: Decoder Scientific
+scientific: Decoder[Scientific] = double.__fmap__(fromFloatDigits)
+
+#: strictText :: Decoder Text
+strictText: Decoder[str] = _decoder_of(
+    D.Text, e => Just(e.end) if e `isinstance` TextLit and not e.chunks else nothing
+)
+
+#: strictBytes :: Decoder ByteString
+strictBytes: Decoder[bytes] = _decoder_of(
+    D.Bytes, e => Just(e.value) if e `isinstance` BytesLit else nothing
+)
+
+#: day :: Decoder Day
+day: Decoder[Day] = _decoder_of(
+    D.Date, e => Just(fromGregorian(e.year, e.month, e.day)) if e `isinstance` DateLiteral else nothing
+)
+
+#: timeOfDay :: Decoder TimeOfDay
+timeOfDay: Decoder[TimeOfDay] = _decoder_of(D.Time, e => (
+    Just(TimeOfDay(e.hour, e.minute, _seconds(e.second, e.fraction))) if e `isinstance` TimeLiteral else nothing
+))
+
+#: timeZone :: Decoder TimeZone
+timeZone: Decoder[TimeZone] = _decoder_of(
+    D.TimeZone, e => Just(TimeZone(e.minutes)) if e `isinstance` TimeZoneLiteral else nothing
+)
+
+
+def _seconds(whole: int, fraction: str) -> T.Any =
+    whole + _Fraction(f"0.{fraction}") if fraction.strip("0") else whole
+
+
+def bounded(tp: T.Any) -> Decoder[T.Any] =
+    """
+    wordHelper :: (Bounded a, Integral a) => Text -> Decoder a
+    -- a type of integers from Data.Int or Data.Word
+    """
+    Decoder(int_.extract ..> either_error, int_.expected) where:
+        low, high = tp.__minBound__(), tp.__maxBound__()
+        either_error = result => andThen(result, n => (
+            Success(tp(n)) if low <= n <= high
+            else extractError(f"Error: {n} doesn't fit in {tp.__name__}, whose values are from {low} to {high}")
+        ))
+
+
+def andThen[A](result: Extractor[A], func: A -> Extractor[T.Any]) -> Extractor[T.Any] =
+    """What a function gives for a result, or the errors."""
+    match result:
+        case Success(x) = func(x)
+        case Failure(errors) = Failure(errors)
+
+
+# Decoders of what's made from other types:
+
+
+def maybe_[A](decoder: Decoder[A]) -> Decoder[Maybe[A]]:
+    """
+    maybe :: Decoder a -> Decoder (Maybe a)
+    """
+    expected = App(D.Optional, decoder.expected)
+
+    case def extract:
+        type(e: Expr) -> Extractor[Maybe[A]]
+        case(Some(x)) = decoder.extract(x).__fmap__(Just)
+        case(App(Builtin("None"), _)) = Success(nothing)
+        case(e) = typeError(expected, e)
+
+    return Decoder(extract, expected)
+
+
+def list_[A](decoder: Decoder[A]) -> Decoder[T.List[A]]:
+    """
+    list :: Decoder a -> Decoder [a]
+    """
+    expected = App(D.List, decoder.expected)
+    return Decoder(
+        e => _collected(map(decoder.extract, e.items)) if e `isinstance` ListLit else typeError(expected, e), expected
+    )
+
+
+def sequence[A](decoder: Decoder[A]) -> Decoder[Seq[A]] =
+    """
+    sequence :: Decoder a -> Decoder (Seq a)
+    """
+    list_(decoder).__fmap__(xs => Seq(*xs))
+
+
+def nonEmpty[A](decoder: Decoder[A]) -> Decoder[NonEmpty[A]] =
+    """
+    nonEmpty :: Decoder a -> Decoder (NonEmpty a)
+    """
+    Decoder(
+        whole.extract ..> andThen$(?, xs => (
+            Success(NonEmpty(xs[0], xs[1:])) if xs else extractError("Error: a NonEmpty can't be an empty list")
+        )),
+        whole.expected,
+    ) where:
+        whole = list_(decoder)
+
+
+def setIgnoringDuplicates[A](decoder: Decoder[A]) -> Decoder[T.FrozenSet[A]] =
+    """
+    setIgnoringDuplicates :: Ord a => Decoder a -> Decoder (Set a)
+    """
+    list_(decoder).__fmap__(frozenset)
+
+
+def setFromDistinctList[A](decoder: Decoder[A]) -> Decoder[T.FrozenSet[A]] =
+    """
+    setFromDistinctList :: (Ord a, Show a) => Decoder a -> Decoder (Set a)
+    -- with an error if there's something in the list twice
+    """
+    Decoder(
+        whole.extract ..> andThen$(?, xs => (
+            Success(frozenset(xs)) if len(frozenset(xs)) == len(xs)
+            else extractError(f"Error: duplicate elements in a set: {', '.join(sorted({repr(x) for x in xs if xs.count(x) > 1}))}")
+        )),
+        whole.expected,
+    ) where:
+        whole = list_(decoder)
+
+
+def map_[K, V](keys: Decoder[K], values: Decoder[V]) -> Decoder[T.Mapping[K, V]] =
+    """
+    map :: Ord k => Decoder k -> Decoder v -> Decoder (Map k v)
+    -- from a list of records of a mapKey and a mapValue, as toMap gives
+    """
+    list_(pairFromMapEntry(keys, values)).__fmap__(entries => frozendict(entries))
+
+
+def pairFromMapEntry[K, V](key: Decoder[K], value: Decoder[V]) -> Decoder[(K; V)] =
+    """
+    pairFromMapEntry :: Decoder k -> Decoder v -> Decoder (k, v)
+    """
+    fields({"mapKey": key, "mapValue": value}, tuple)
+
+
+def pair[A, B](first: Decoder[A], second: Decoder[B]) -> Decoder[(A; B)] =
+    """
+    pair :: Decoder a -> Decoder b -> Decoder (a, b)
+    """
+    fields({"_1": first, "_2": second}, tuple)
+
+
+def fields(decoders: T.Mapping[str, Decoder[T.Any]], make: T.List[T.Any] -> T.Any) -> Decoder[T.Any]:
+    """A decoder of a record, from a decoder for each field, and a function of all of the values."""
+    expected = Record({name: decoders[name].expected for name in sorted(decoders)})
+    return Decoder(
+        e => (
+            _collected(decoder.extract(e.fields[name]) for name, decoder in decoders.items()).__fmap__(make)
+            if e `isinstance` RecordLit and e.fields.keys() == decoders.keys() else typeError(expected, e)
+        ),
+        expected,
+    )
+
+
+#: unit :: Decoder ()
+unit: Decoder[(;)] = fields({}, tuple)
+
+#: localTime :: Decoder LocalTime
+localTime: Decoder[LocalTime] = fields({"date": day, "time": timeOfDay}, xs => LocalTime(*xs))
+
+#: zonedTime :: Decoder ZonedTime
+zonedTime: Decoder[ZonedTime] = fields(
+    {"date": day, "time": timeOfDay, "timeZone": timeZone}, (def ([date, time, zone]) => ZonedTime(LocalTime(date, time), zone))
+)
+
+#: utcTime :: Decoder UTCTime
+utcTime: Decoder[UTCTime] = zonedTime.__fmap__(zonedTimeToUTC)
+
+
+def alternatives(decoders: T.Mapping[str, Decoder[T.Any]?]) -> Decoder[T.Any]:
+    """A decoder of a union: each alternative's value, or its name if it doesn't have one."""
+    expected = Union({name: decoder.expected if decoder is not None else None for name, decoder in sorted(
+        decoders.items(), key=.[0]
+    )})
+
+    case def extract:
+        type(e: Expr) -> Extractor[T.Any]
+        case(Field(Union(_), name) if decoders.get(name, 0) is None) = Success(name)
+        case(
+            App(Field(Union(_), name), x) if decoders.get(name) is not None
+        ) = T.cast(Decoder, decoders[name]).extract(x)
+        case(e) = typeError(expected, e)
+
+    return Decoder(extract, expected)
+
+
+def function[A, B](encoder: Encoder[A], argument: Expr, decoder: Decoder[B]) -> Decoder[A -> B] =
+    """
+    function :: Encoder a -> Decoder b -> Decoder (a -> b)
+    -- argument is the type that the function can take, which for an int isn't
+    --  only the one that it's written as
+    """
+    Decoder(e => Success(x => _applied(decoder, e, encoder.embed(x))), Pi("_", argument, decoder.expected))
+
+
+def _applied(decoder: Decoder[T.Any], func: Expr, x: Expr) -> T.Any =
+    match typeOf(func):
+        case Right(Pi(_, tp, _)) = extracted(decoder, normalize(App(func, _fitted(tp, x))))
+        case _ = extracted(decoder, normalize(App(func, x)))
+
+
+def extracted[A](decoder: Decoder[A], e: Expr) -> A:
+    """What a decoder gets from an expression, or an ExtractErrors."""
+    match decoder.extract(e):
+        case Success(x):
+            return x
+        case Failure(errors):
+            raise ExtractErrors(errors)
+
+
+case def _fitted:
+    """An expression with Naturals for its Integers, where its type has them."""
+    type(tp: Expr, e: Expr) -> Expr
+    case(Builtin("Natural"), IntegerLit(n)):
+        if n < 0:
+            raise ExtractErrors([ExtractionError(f"Error: {n} isn't a Natural")])
+        return NaturalLit(n)
+    case(App(Builtin("List"), tp), ListLit(None, items)) = ListLit(None, tuple(_fitted(tp, x) for x in items))
+    case(App(Builtin("List"), _) as tp, ListLit(_, _)) = ListLit(tp, ())
+    case(App(Builtin("Optional"), tp), Some(x)) = Some(_fitted(tp, x))
+    case(App(Builtin("Optional"), tp), _) = App(Builtin("None"), tp)
+    case(Record(types), RecordLit(xs)) = RecordLit({name: _fitted(types[name], x) for name, x in xs.items()})
+    case(Union(types) as tp, App(Field(_, name), x)) = App(Field(tp, name), _fitted(T.cast(Expr, types[name]), x))
+    case(Union(_) as tp, Field(_, name)) = Field(tp, name)
+    case(_, e) = e
+
+
+# Records and unions, a field at a time:
+
+
+data RecordDecoder[A](decoders: T.Mapping[str, Decoder[T.Any]], make: T.Mapping[str, T.Any] -> A):
+    """
+    newtype RecordDecoder a
+    -- an Applicative of fields, which record makes a Decoder from:
+
+        record(liftA2(Server, field("host", strictText), field("port", natural)))
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> RecordDecoder[B] = RecordDecoder({}, const(x))
+
+    def __fmap__[B](self, func: A -> B) -> RecordDecoder[B] = RecordDecoder(self.decoders, self.make ..> func)
+
+    def __ap__(self, other: RecordDecoder[T.Any]) -> RecordDecoder[T.Any] = RecordDecoder(
+        {**self.decoders, **other.decoders}, xs => T.cast(T.Any, self.make(xs))(other.make(xs))
+    )
+
+
+def field[A](name: str, decoder: Decoder[A]) -> RecordDecoder[A] =
+    """
+    field :: Text -> Decoder a -> RecordDecoder a
+    """
+    RecordDecoder({name: decoder}, .[name])
+
+
+def record[A](decoder: RecordDecoder[A]) -> Decoder[A] =
+    """
+    record :: RecordDecoder a -> Decoder a
+    """
+    fields(decoder.decoders, xs => decoder.make(dict(zip(decoder.decoders, xs))))
+
+
+data UnionDecoder[A](decoders: T.Mapping[str, Decoder[A]]):
+    """
+    newtype UnionDecoder a
+    -- a Monoid of alternatives, which union makes a Decoder from:
+
+        union_(constructor("Left", strictText.__fmap__(Left)) <> constructor("Right", natural.__fmap__(Right)))
+    """
+    @staticmethod
+    def __mempty__() -> UnionDecoder[T.Any] = UnionDecoder({})
+
+    def __mappend__[B](self, other: UnionDecoder[B]) -> UnionDecoder[A | B] = UnionDecoder({**other.decoders, **self.decoders})  # type: ignore
+
+    def __fmap__[B](self, func: A -> B) -> UnionDecoder[B] =
+        UnionDecoder({name: decoder.__fmap__(func) for name, decoder in self.decoders.items()})
+
+
+def constructor[A](name: str, decoder: Decoder[A]) -> UnionDecoder[A] =
+    """
+    constructor :: Text -> Decoder a -> UnionDecoder a
+    -- an alternative (which doesn't have a value if it's a unit)
+    """
+    UnionDecoder({name: decoder})
+
+
+def union_[A](decoder: UnionDecoder[A]) -> Decoder[A]:
+    """
+    union :: UnionDecoder a -> Decoder a
+    """
+    empties = [name for name, inner in decoder.decoders.items() if inner.expected == Record({})]
+    whole = alternatives({name: None if name in empties else inner for name, inner in decoder.decoders.items()})
+
+    case def extract:
+        type(e: Expr) -> Extractor[A]
+        case(Field(Union(_), name) if name in empties) = decoder.decoders[name].extract(RecordLit({}))
+        case(e) = whole.extract(e)
+
+    return Decoder(extract, whole.expected)
+
+
+# Encoders:
+
+
+def _encoder(embed: T.Any -> Expr, declared: Expr) -> Encoder[T.Any] = Encoder(embed, declared)
+
+
+def _written_time(t: TimeOfDay) -> Expr = TimeLiteral(t.todHour, t.todMin, int(t.todSec // 1), digits.rstrip("0")) where:
+    digits = f"{int(_Fraction(t.todSec) % 1 * 10 ** 12):012}"
+
+
+def _encoded_list(inner: Encoder[T.Any]) -> Encoder[T.Any]:
+    declared = App(D.List, inner.declared)
+    return Encoder(xs => (found => ListLit(None if found else declared, found))(tuple(map(inner.embed, xs))), declared)
+
+
+def _encoded_maybe(inner: Encoder[T.Any]) -> Encoder[T.Any] = Encoder(
+    maybe$(App(Builtin("None"), inner.declared), inner.embed ..> Some), App(D.Optional, inner.declared)
+)
+
+
+def _encoded_fields(encoders: T.Mapping[str, Encoder[T.Any]], split: T.Any -> T.Any$[]) -> Encoder[T.Any] =
+    """An encoder of a record, from an encoder for each field, and what gives all of the values."""
+    Encoder(
+        x => RecordLit({name: encoder.embed(y) for (name, encoder), y in zip(encoders.items(), split(x))}),
+        Record({name: encoder.declared for name, encoder in encoders.items()}),
+    )
+
+
+def _encoded_alternatives(encoders: T.Mapping[str, Encoder[T.Any]?], split: T.Any -> (str; T.Any)) -> Encoder[T.Any]:
+    """An encoder of a union, from an encoder for each alternative, and what gives a value's name, and what's in it."""
+    declared = Union({name: encoder.declared if encoder is not None else None for name, encoder in encoders.items()})
+
+    def embed(x: T.Any) -> Expr:
+        name, value = split(x)
+        encoder = encoders[name]
+        return Field(declared, name) if encoder is None else App(Field(declared, name), encoder.embed(value))
+
+    return Encoder(embed, declared)
+
+
+data RecordEncoder[A](encoders: T.Mapping[str, Encoder[T.Any]], split: A -> T.Any[]):
+    """
+    newtype RecordEncoder a
+    -- a Divisible of fields, which recordEncoder makes an Encoder from:
+
+        recordEncoder(encodeField(str, "host") >*< encodeField(int, "port"))     # an encoder of pairs
+    """
+    def __contramap__(self, func: T.Any -> T.Any) -> RecordEncoder[T.Any] = RecordEncoder(
+        self.encoders, func ..> self.split
+    )
+
+    def __divide__(self, func: T.Any -> (T.Any; T.Any), other: RecordEncoder[T.Any]) -> RecordEncoder[T.Any] =
+        RecordEncoder(
+            {**self.encoders, **other.encoders},
+            func ..> (def ((x, y)) => [*self.split(x), *other.split(y)]),
+        )
+
+    @staticmethod
+    def __conquer__() -> RecordEncoder[T.Any] = RecordEncoder({}, const([]))
+
+
+def encodeField[A](tp: TypeForm[A], name: str) -> RecordEncoder[A] =
+    """
+    encodeField :: ToDhall a => Text -> RecordEncoder a
+    """
+    encodeFieldWith(name, inject(tp))
+
+
+def encodeFieldWith[A](name: str, encoder: Encoder[A]) -> RecordEncoder[A] =
+    """
+    encodeFieldWith :: Text -> Encoder a -> RecordEncoder a
+    """
+    RecordEncoder({name: encoder}, x => [x])
+
+
+def recordEncoder[A](encoder: RecordEncoder[A]) -> Encoder[A] =
+    """
+    recordEncoder :: RecordEncoder a -> Encoder a
+    """
+    _encoded_fields(encoder.encoders, encoder.split)
+
+
+def (x: RecordEncoder[T.Any]) >*< (y: RecordEncoder[T.Any]) -> RecordEncoder[T.Any] =
+    """
+    (>*<) :: Divisible f => f a -> f b -> f (a, b)
+    """
+    divided(x, y)
+
+
+data UnionEncoder[A](encoders: T.Mapping[str, Encoder[T.Any]?], split: A -> (str; T.Any)):
+    """
+    newtype UnionEncoder a
+    -- alternatives, which >|< joins, and unionEncoder makes an Encoder from:
+
+        unionEncoder(encodeConstructor(str, "Name") >|< encodeConstructor(int, "Number"))    # an encoder of Eithers
+    """
+    def __contramap__(self, func: T.Any -> T.Any) -> UnionEncoder[T.Any] = UnionEncoder(
+        self.encoders, func ..> self.split
+    )
+
+
+def encodeConstructor[A](tp: TypeForm[A], name: str) -> UnionEncoder[A] =
+    """
+    encodeConstructor :: ToDhall a => Text -> UnionEncoder a
+    """
+    encodeConstructorWith(name, inject(tp))
+
+
+def encodeConstructorWith[A](name: str, encoder: Encoder[A]) -> UnionEncoder[A] =
+    """
+    encodeConstructorWith :: Text -> Encoder a -> UnionEncoder a
+    -- an alternative (which doesn't have a value if it's a unit)
+    """
+    UnionEncoder({name: None if encoder.declared == Record({}) else encoder}, x => (name, x))
+
+
+def (x: UnionEncoder[T.Any]) >|< (y: UnionEncoder[T.Any]) -> UnionEncoder[Either[T.Any, T.Any]] =
+    """
+    (>|<) :: UnionEncoder a -> UnionEncoder b -> UnionEncoder (Either a b)
+    """
+    UnionEncoder({**x.encoders, **y.encoders}, either$(x.split, y.split))
+
+
+def unionEncoder[A](encoder: UnionEncoder[A]) -> Encoder[A] =
+    """
+    unionEncoder :: UnionEncoder a -> Encoder a
+    """
+    _encoded_alternatives(encoder.encoders, encoder.split)
+
+
+# By type:
+
+
+union SingletonConstructors:
+    """
+    data SingletonConstructors = Bare | Wrapped
+    -- whether a union's constructor with one field has its value by itself, or
+    --  in a record (Haskell's Smart, which wraps it only if the field has a
+    --  name, is Wrapped here, since every field does)
+    """
+    data Bare()
+    data Wrapped()
+
+
+data InterpretOptions(
+    fieldModifier: str -> str = ident,
+    constructorModifier: str -> str = ident,
+    singletonConstructors: SingletonConstructors = Wrapped(),
+):
+    """
+    data InterpretOptions = InterpretOptions
+        { fieldModifier :: Text -> Text, constructorModifier :: Text -> Text, singletonConstructors :: SingletonConstructors }
+    -- the names in Dhall for the names of a type's fields and constructors
+    """
+
+
+#: defaultInterpretOptions :: InterpretOptions
+defaultInterpretOptions = InterpretOptions()
+
+type _Both = (Decoder[T.Any]; Encoder[T.Any])  # to and from the same type
+type _Above = T.Mapping[T.Any, (str; () -> _Both)]  # the types that this one is inside of, with their variables' names
+
+
+def auto[A](tp: TypeForm[A]) -> Decoder[A] =
+    """
+    auto :: FromDhall a => Decoder a
+    """
+    _both({}, tp)[0]
+
+
+def inject[A](tp: TypeForm[A]) -> Encoder[A] =
+    """
+    inject :: ToDhall a => Encoder a
+    """
+    _both({}, tp)[1]
+
+
+def genericAuto[A](tp: TypeForm[A]) -> Decoder[A] =
+    """
+    genericAuto :: (Generic a, GenericFromDhall a (Rep a)) => Decoder a
+    -- from a type's fields, even if it defines __fromDhall__
+    """
+    genericAutoWith(defaultInterpretOptions, tp)
+
+
+def genericAutoWith[A](options: InterpretOptions, tp: TypeForm[A]) -> Decoder[A] =
+    """
+    genericAutoWith :: (Generic a, GenericFromDhall a (Rep a)) => InterpretOptions -> Decoder a
+    """
+    _knotted(options, {}, *type_parts(tp))[0]
+
+
+def genericToDhall[A](tp: TypeForm[A]) -> Encoder[A] =
+    """
+    genericToDhall :: (Generic a, GenericToDhall (Rep a)) => Encoder a
+    """
+    genericToDhallWith(defaultInterpretOptions, tp)
+
+
+def genericToDhallWith[A](options: InterpretOptions, tp: TypeForm[A]) -> Encoder[A] =
+    """
+    genericToDhallWith :: (Generic a, GenericToDhall (Rep a)) => InterpretOptions -> Encoder a
+    """
+    _knotted(options, {}, *type_parts(tp))[1]
+
+
+def _both(above: _Above, tp: T.Any) -> _Both = _by_type(above, *type_parts(tp))
+
+
+_simple: T.Dict[T.Any, _Both] = {
+    bool: (bool_, _encoder(BoolLit, D.Bool)),
+    Natural: (natural, _encoder(int ..> NaturalLit, D.Natural)),
+    int: (int_, _encoder(IntegerLit, D.Integer)),
+    float: (double, _encoder(float ..> DoubleLit, D.Double)),
+    Scientific: (scientific, _encoder(float ..> DoubleLit, D.Double)),
+    str: (strictText, _encoder(TextLit$((), ?), D.Text)),
+    bytes: (strictBytes, _encoder(BytesLit, D.Bytes)),
+    Day: (day, _encoder(toGregorian ..*> DateLiteral, D.Date)),
+    TimeOfDay: (timeOfDay, _encoder(_written_time, D.Time)),
+    TimeZone: (timeZone, _encoder(.timeZoneMinutes ..> TimeZoneLiteral, D.TimeZone)),
+}
+
+_local_encoder = _encoded_fields({"date": _simple[Day][1], "time": _simple[TimeOfDay][1]}, ident)
+_zoned_encoder = _encoded_fields(
+    {"date": _simple[Day][1], "time": _simple[TimeOfDay][1], "timeZone": _simple[TimeZone][1]},
+    t => [*t.zonedTimeToLocalTime, t.zonedTimeZone],
+)
+
+_times: T.Dict[T.Any, _Both] = {
+    LocalTime: (localTime, _local_encoder),
+    ZonedTime: (zonedTime, _zoned_encoder),
+    UTCTime: (utcTime, _zoned_encoder.__contramap__(utcToZonedTime$(utc))),
+}
+
+_python_types: T.Dict[T.Any, (T.Any; T.Any -> T.Any; T.Any -> T.Any)] = {
+    _datetime.date: (Day, toGregorian ..*> _datetime.date, d => fromGregorian(d.year, d.month, d.day)),
+    _datetime.time: (TimeOfDay, _to_python_time, _from_python_time),
+    _datetime.timezone: (
+        TimeZone,
+        zone => _datetime.timezone(_datetime.timedelta(minutes=zone.timeZoneMinutes)),
+        zone => TimeZone(zone.utcoffset(None) // _datetime.timedelta(minutes=1)),
+    ),
+} where:
+    def _to_python_time(t: TimeOfDay) -> _datetime.time =
+        _datetime.time(t.todHour, t.todMin, int(t.todSec // 1), int(t.todSec % 1 * 10**6))
+
+    def _from_python_time(t: _datetime.time) -> TimeOfDay =
+        TimeOfDay(t.hour, t.minute, _seconds(t.second, f"{t.microsecond:06}"))
+
+
+def _python_datetime() -> _Both:
+    """A datetime, which has a time zone if the record does."""
+    (date, date_), (time, time_), (zone, zone_) = [
+        _both({}, tp) for tp in (_datetime.date, _datetime.time, _datetime.timezone)
+    ]
+    local = fields({"date": date, "time": time}, xs => _datetime.datetime.combine(*xs))
+    zoned = fields({"date": date, "time": time, "timeZone": zone}, xs => _datetime.datetime.combine(*xs))
+    local_ = _encoded_fields({"date": date_, "time": time_}, t => [t.date(), t.time()])
+    zoned_ = _encoded_fields({"date": date_, "time": time_, "timeZone": zone_}, t => [t.date(), t.time(), t.tzinfo])
+    return (
+        Decoder(
+            e => (zoned if e `isinstance` RecordLit and "timeZone" in e.fields else local).extract(e),
+            Op("?", local.expected, zoned.expected),
+        ),
+        Encoder(t => (local_ if t.tzinfo is None else zoned_).embed(t), local_.declared),
+    )
+
+
+#: Collections, with the function that makes one from a decoder of what's in it.
+_collections: T.Dict[T.Any, Decoder[T.Any] -> Decoder[T.Any]] = {
+    list: list_,
+    T.Sequence: list_,
+    T.Iterable: list_,
+    Seq: sequence,
+    NonEmpty: nonEmpty,
+    set: list_ ..> .__fmap__(set),
+    frozenset: setIgnoringDuplicates,
+    T.AbstractSet: setIgnoringDuplicates,
+}
+_abstract = {T.get_origin(tp) ?? tp: con for tp, con in _collections.items()}
+
+
+def _key(origin: T.Any, args: T.Tuple[T.Any, ...]) -> T.Any =
+    """What a type is known by (a function's arguments are in a list, which doesn't have a hash)."""
+    (origin, tuple(tuple(arg) if arg `isinstance` list else arg for arg in args))
+
+
+case def _by_type:
+    type(above: _Above, origin: T.Any, args: T.Tuple[T.Any, ...]) -> _Both
+    case(above, origin, args if _key(origin, args) in above) = _inside(*above[_key(origin, args)])
+    case(_, origin, _ if origin in _simple) = _simple[origin]
+    case(_, origin, _ if origin in _times) = _times[origin]
+    case(_, origin, _ if origin in _python_types) =
+        (decoder.__fmap__(from_), encoder.__contramap__(to)) where:
+            tp, from_, to = _python_types[origin]
+            decoder, encoder = _both({}, tp)
+    case(_, ==_datetime.datetime, _) = _python_datetime()
+    case(_, ==T.Any, _) = (dynamic, _unwritable(T.Any))
+    case(above, origin, args if origin `defines` "__fromDhall__" or origin `defines` "__toDhall__") =
+        _defined(above, origin, args)
+    case(_, origin, _ if origin `isinstance` type and origin `issubclass` FixedInt) = (
+        bounded(origin),
+        _encoder(int ..> (IntegerLit if origin._signed else NaturalLit), D.Integer if origin._signed else D.Natural)
+    )
+    case(above, origin, args if origin in (Maybe, Just, Nothing)) =
+        (maybe_(decoder), _encoded_maybe(encoder)) where:
+            decoder, encoder = _both(above, args[0] if args else T.Any)
+    case(above, ==T.Union, args if type(None) in args) =
+        (maybe_(decoder).__fmap__(maybe$(None, ident)), _encoded_maybe(encoder).__contramap__(x => nothing if x is None else Just(x))) where:
+            decoder, encoder = _both(above, T.Union[tuple(arg for arg in args if arg is not type(None))])
+    case(above, origin, args if origin in _abstract) =
+        (_abstract[origin](decoder), _encoded_list(encoder)) where:
+            decoder, encoder = _both(above, args[0] if args else T.Any)
+    case(above, ==tuple, (tp, ==...)) = (list_(decoder).__fmap__(tuple), _encoded_list(encoder)) where:
+        decoder, encoder = _both(above, tp)
+    case(above, ==tuple, args) = _record_of(above, {f"_{i}": arg for i, arg in enumerate(args, 1)}, tuple)
+    case(above, origin, args if origin `isinstance` type and origin `issubclass` T.Mapping) =
+        (
+            map_(key, value).__fmap__(ident if origin is _abc.Mapping else origin),
+            _encoded_list(_encoded_fields({"mapKey": key_, "mapValue": value_}, ident)).__contramap__(.items()),
+        ) where:
+            (key, key_), (value, value_) = [_both(above, arg) for arg in args or (str, T.Any)]
+    case(above, ==_abc.Callable, args) = _function(above, args)
+    case(above, ==Either, args) = _generic(InterpretOptions(singletonConstructors=Bare()), above, Either, args)
+    case(above, origin, args if origin `isinstance` type and origin `issubclass` Wrapper) =
+        (decoder.__fmap__(origin), encoder.__contramap__(.unwrap())) where:
+            decoder, encoder = _both(above, next(iter(field_types(origin, args).values())))
+    case(_, origin, _ if origin `isinstance` type and origin `issubclass` _enum.Enum) = (
+        alternatives(dict.fromkeys(origin.__members__)).__fmap__(name => origin[name]),
+        _encoded_alternatives(dict.fromkeys(origin.__members__), x => (x.name, None)),
+    )
+    case(above, origin, args) = _knotted(defaultInterpretOptions, above, origin, args)
+
+
+def _unwritable(tp: T.Any) -> Encoder[T.Any] =
+    """An encoder for a type that doesn't have one, which is an error only once it's used."""
+    Encoder(_ => noInstance("ToDhall", tp), Builtin("_"))
+
+
+def _defined(above: _Above, origin: T.Any, args: T.Tuple[T.Any, ...]) -> _Both =
+    """What a type defines, and the rest from its fields."""
+    (
+        method(origin, "__fromDhall__")() if origin `defines` "__fromDhall__" else others()[0],
+        method(origin, "__toDhall__")() if origin `defines` "__toDhall__" else others()[1],
+    ) where:
+        others = () => _knotted(defaultInterpretOptions, above, origin, args)
+
+
+def _record_of(above: _Above, types: T.Mapping[str, T.Any], make: T.Any -> T.Any) -> _Both =
+    """A record, and a function from a list of its values."""
+    (fields({name: x for name, (x, _) in both.items()}, make), _encoded_fields({name: x for name, (_, x) in both.items()}, ident)) where:
+        both = {name: _both(above, tp) for name, tp in types.items()}
+
+
+def _function(above: _Above, args: T.Tuple[T.Any, ...]) -> _Both:
+    """A function, which takes each of its arguments in turn in Dhall."""
+    if len(args) != 2 or args[0] is ...:
+        raise TypeError("a function in Dhall needs the types of its arguments and its result")
+    arguments = [_both(above, arg) for arg in args[0]]
+    curried_ = reduce(
+        (decoder, both) => function(both[1], both[0].expected, decoder), reversed(arguments), _both(above, args[1])[0]
+    )
+    return (
+        curried_ if len(arguments) == 1 else curried_.__fmap__(func => (*xs) => reduce(call, xs, func)),
+        _unwritable("a function"),
+    )
+
+
+# Data types and unions:
+
+
+def _constructor(
+    options: InterpretOptions, above: _Above, con: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any
+) -> _Both:
+    """What's in a constructor."""
+    types = field_types(con, args, owner)
+    if owner is not None and len(types) == 1 and options.singletonConstructors == Bare():
+        decoder, encoder = _both(above, next(iter(types.values())))
+        return (decoder.__fmap__(con), encoder.__contramap__(.[0]))
+    names = {options.fieldModifier(name): tp for name, tp in types.items()}
+    return _record_of(above, names, xs => con(*xs))
+
+
+def _generic(options: InterpretOptions, above: _Above, origin: T.Any, args: T.Tuple[T.Any, ...]) -> _Both:
+    """A data type from its fields."""
+    variants = getattr(origin, "__union_variants__", None)
+    if variants is None:
+        if not origin `hasattr` "_fields":
+            return noInstance("FromDhall", origin)
+        return _constructor(options, above, origin, args, None)
+    constructors = {options.constructorModifier(con.__name__): con for con in variants}
+    both = {
+        name: _constructor(options, above, con, args, origin) if con._fields else None
+        for name, con in constructors.items()
+    }
+    names = {con: name for name, con in constructors.items()}
+    return (
+        alternatives({
+            name: x[0] if x is not None else None for name, x in both.items()
+        }).__fmap__(x => constructors[x]() if x `isinstance` str and x in constructors else x),
+        _encoded_alternatives(
+            {name: x[1] if x is not None else None for name, x in both.items()}, x => (names[type(x)], x)
+        ),
+    )
+
+
+def _inside(name: str, whole: () -> _Both) -> _Both =
+    """A type inside of itself: a variable, whose values are made by another one."""
+    (Decoder(extract, Var(name)), Encoder(x => App(Var(f"make {name}"), whole()[1].embed(x)), Var(name))) where:
+        case def extract:
+            type(e: Expr) -> Extractor[T.Any]
+            case(App(Var(_, 0), x)) = whole()[0].extract(x)
+            case(e) = typeError(Var(name), e)
+
+
+def _knotted(options: InterpretOptions, above: _Above, origin: T.Any, args: T.Tuple[T.Any, ...]) -> _Both:
+    """
+    A data type from its fields. If it's inside of itself, it's a function of a
+    type for its values, and of what makes one from a layer:
+
+        ∀(Tree : Type) → ∀(make : < Leaf | Node : { left : Tree, right : Tree } > → Tree) → Tree
+    """
+    name = f"{getattr(origin, '__name__', 'result')}{len(above) or ''}"
+    make = f"make {name}"
+    whole = _generic(options, {**above, _key(origin, args): (name, () => whole)}, origin, args)
+    decoder, encoder = whole
+    if not freeIn(name, 0, decoder.expected):
+        return whole
+    def extract(e: Expr) -> Extractor[T.Any] = _inside(name, () => whole)[0].extract(
+        normalize(App(App(e, Var(name)), Var(make)))
+    )
+    def typed(layer: Expr) -> Expr = Pi(name, Const("Type"), Pi(make, Pi("_", layer, Var(name)), Var(name)))
+    return (
+        Decoder(extract, typed(decoder.expected)),
+        Encoder(
+            x => Lam(
+                name, Const("Type"), Lam(make, Pi("_", encoder.declared, Var(name)), App(Var(make), encoder.embed(x)))
+            ),
+            typed(encoder.declared),
+        ),
+    )
+
+
+# Any type:
+
+
+case def _dynamic:
+    type(e: Expr) -> Extractor[T.Any]
+    case(BoolLit(x) or NaturalLit(x) or IntegerLit(x) or DoubleLit(x) or BytesLit(x) or TextLit((), x)) = Success(x)
+    case(ListLit(_, items)) = _collected(map(_dynamic, items))
+    case(RecordLit(xs)) = _collected(map(_dynamic, xs.values())).__fmap__(values => dict(zip(xs, values)))
+    case(Some(x)) = _dynamic(x)
+    case(App(Builtin("None"), _)) = Success(None)
+    case(Field(Union(_), name)) = Success(name)
+    case(App(Field(Union(_), _), x)) = _dynamic(x)
+    case(DateLiteral(_, _, _) as e) = day.extract(e)
+    case(TimeLiteral(_, _, _, _) as e) = timeOfDay.extract(e)
+    case(TimeZoneLiteral(_) as e) = timeZone.extract(e)
+    case(e) = typeError(Builtin("_"), e)
+
+
+#: what a T.Any is: a value of Python's own types for any expression that isn't a function or a type
+dynamic: Decoder[T.Any] = Decoder(_dynamic, Builtin("_"))
+
+
+__all__ = [
+    "InvalidDecoder",
+    "ExtractError",
+    "TypeMismatch",
+    "ExtractionError",
+    "ExtractErrors",
+    "Extractor",
+    "extractError",
+    "typeError",
+    "Decoder",
+    "Encoder",
+    "accepts",
+    "bool_",
+    "natural",
+    "integer",
+    "int_",
+    "double",
+    "scientific",
+    "strictText",
+    "strictBytes",
+    "day",
+    "timeOfDay",
+    "timeZone",
+    "bounded",
+    "maybe_",
+    "list_",
+    "sequence",
+    "nonEmpty",
+    "setIgnoringDuplicates",
+    "setFromDistinctList",
+    "map_",
+    "pairFromMapEntry",
+    "pair",
+    "unit",
+    "localTime",
+    "zonedTime",
+    "utcTime",
+    "function",
+    "extracted",
+    "RecordDecoder",
+    "field",
+    "record",
+    "UnionDecoder",
+    "constructor",
+    "union_",
+    "RecordEncoder",
+    "encodeField",
+    "encodeFieldWith",
+    "recordEncoder",
+    "UnionEncoder",
+    "encodeConstructor",
+    "encodeConstructorWith",
+    "unionEncoder",
+    "SingletonConstructors",
+    "Bare",
+    "Wrapped",
+    "InterpretOptions",
+    "defaultInterpretOptions",
+    "auto",
+    "inject",
+    "genericAuto",
+    "genericAutoWith",
+    "genericToDhall",
+    "genericToDhallWith",
+    "dynamic",
+]

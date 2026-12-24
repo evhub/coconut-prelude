@@ -17,12 +17,13 @@ import os as _os
 import typing as T
 
 from prelude.base.classes import \fmap, bind, liftIO, pure
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.io import IO
 from prelude.base.types import Maybe, Just, Nothing
 from prelude.System.FilePath import addTrailingPathSeparator, isPathSeparator, replaceFileName, splitFileName
-from prelude.util import deriving
 
 
+@deriving(Ord, Read)
 data Completion(replacement: str, display: str, isFinished: bool = True):
     """
     data Completion = Completion {replacement, display :: String, isFinished :: Bool} deriving (Eq, Ord, Show)
@@ -30,8 +31,6 @@ data Completion(replacement: str, display: str, isFinished: bool = True):
     --  whether to put a space after it (or a quote, if there's one before it)
     """
 
-
-deriving("Ord", "Read")(Completion)
 
 # (T.Any is M Completion[] or M (str; Completion[]), for a monad M)
 type CompletionFunc = (str; str) -> T.Any

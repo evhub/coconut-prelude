@@ -8,9 +8,10 @@ Algebra.Lattice.M3: the least lattice that's modular but isn't distributive.
          M3o
 """
 
-from prelude.util import deriving
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union M3:
     """
     data M3 = M3o | M3a | M3b | M3c | M3i
@@ -39,9 +40,6 @@ union M3:
 
         @staticmethod
         def __top__() -> M3 = M3i()
-
-
-deriving("Ord", "Enum", "Bounded", "Read")(M3)
 
 
 __all__ = [

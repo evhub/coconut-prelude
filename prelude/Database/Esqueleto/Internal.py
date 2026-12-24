@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xad644f8d
+# __coconut_hash__ = 0x452f8017
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Database/Esqueleto/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -3209,6 +3209,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_sql)  #1288 (line in Cocon
 if TYPE_CHECKING:  #1302 (line in Coconut source)
     def _operator_before(op: PersistUpdate, column: str) -> str:  #1302 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #1302 (line in Coconut source)
+            if _coconut.isinstance(op, _coconut.unhandled_data_type(Assign, 0)[0] or Assign) or _coconut.isinstance(op, _coconut.unhandled_data_type(Add, 0)[0] or Add) or _coconut.isinstance(op, _coconut.unhandled_data_type(Subtract, 0)[0] or Subtract) or _coconut.isinstance(op, _coconut.unhandled_data_type(Multiply, 0)[0] or Multiply) or _coconut.isinstance(op, _coconut.unhandled_data_type(Divide, 0)[0] or Divide):  #1302 (line in Coconut source)
+                pass  #1302 (line in Coconut source)
+            else:  #1302 (line in Coconut source)
+                _coconut.match_must_be_total(op)  #1302 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Assign, 'Assign', 0)  # type: _coconut_matched_fields  #1304 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Add, 'Add', 0)  # type: _coconut_matched_fields  #1305 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, Subtract, 'Subtract', 0)  # type: _coconut_matched_fields  #1306 (line in Coconut source)
@@ -3232,12 +3237,6 @@ if TYPE_CHECKING:  #1302 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #1302 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(op: PersistUpdate, column: str) -> None:  #1302 (line in Coconut source)
-        if _coconut.isinstance(op, _coconut.unhandled_data_type(Assign, 0)[0] or Assign) or _coconut.isinstance(op, _coconut.unhandled_data_type(Add, 0)[0] or Add) or _coconut.isinstance(op, _coconut.unhandled_data_type(Subtract, 0)[0] or Subtract) or _coconut.isinstance(op, _coconut.unhandled_data_type(Multiply, 0)[0] or Multiply) or _coconut.isinstance(op, _coconut.unhandled_data_type(Divide, 0)[0] or Divide):  #1302 (line in Coconut source)
-            pass  #1302 (line in Coconut source)
-        else:  #1302 (line in Coconut source)
-            _coconut.match_must_be_total(op)  #1302 (line in Coconut source)
-
 else:  #1302 (line in Coconut source)
     @_coconut_match_params('1 op, column', {"op": 'PersistUpdate', "column": 'str', "return": 'str'})  #1302 (line in Coconut source)
     def _operator_before(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1302 (line in Coconut source)

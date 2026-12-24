@@ -10,9 +10,10 @@ is 1858-11-17), so it has no year limits, unlike Python's date.
 
 import typing as T
 
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.instances import method
 from prelude.base.types import Maybe, Just, nothing
-from prelude.util import deriving, unalias
+from prelude.util import unalias
 
 
 data Day(toModifiedJulianDay: int):
@@ -263,6 +264,7 @@ def mondayStartWeek(day: Day) -> (int; int) =
 # Days of the week:
 
 
+@deriving(Ord, Read)
 union DayOfWeek:
     """
     data DayOfWeek = Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
@@ -285,8 +287,6 @@ union DayOfWeek:
 
 
 _days_of_week: T.Tuple[DayOfWeek, ...] = (Monday(), Tuesday(), Wednesday(), Thursday(), Friday(), Saturday(), Sunday())
-
-deriving("Ord", "Read")(DayOfWeek)
 
 
 def dayOfWeek(day: Day) -> DayOfWeek =

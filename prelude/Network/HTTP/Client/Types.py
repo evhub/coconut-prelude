@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xff7d1201
+# __coconut_hash__ = 0x557e4a03
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Client/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -393,6 +393,11 @@ if TYPE_CHECKING:  #69 (line in Coconut source)
     def _simplify(body: RequestBody) -> Either[bytes, _Stream]:  #69 (line in Coconut source)
         """A body as its bytes, or as how long it is, if that's known, and its stream."""  #69 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #69 (line in Coconut source)
+            if _coconut.isinstance(body, RequestBodyLBS) or _coconut.isinstance(body, RequestBodyBS) or _coconut.isinstance(body, RequestBodyBuilder) or _coconut.isinstance(body, RequestBodyStream) or _coconut.isinstance(body, RequestBodyStreamChunked) or _coconut.isinstance(body, RequestBodyIO):  #69 (line in Coconut source)
+                pass  #69 (line in Coconut source)
+            else:  #69 (line in Coconut source)
+                _coconut.match_must_be_total(body)  #69 (line in Coconut source)
         if _coconut.isinstance(body, RequestBodyLBS):  #72 (line in Coconut source)
             _coconut_case_contents_0 = body.contents  #72 (line in Coconut source)
             return Left(_coconut_case_contents_0)  #72 (line in Coconut source)
@@ -417,12 +422,6 @@ if TYPE_CHECKING:  #69 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #69 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(body: RequestBody) -> None:  #69 (line in Coconut source)
-        if _coconut.isinstance(body, RequestBodyLBS) or _coconut.isinstance(body, RequestBodyBS) or _coconut.isinstance(body, RequestBodyBuilder) or _coconut.isinstance(body, RequestBodyStream) or _coconut.isinstance(body, RequestBodyStreamChunked) or _coconut.isinstance(body, RequestBodyIO):  #69 (line in Coconut source)
-            pass  #69 (line in Coconut source)
-        else:  #69 (line in Coconut source)
-            _coconut.match_must_be_total(body)  #69 (line in Coconut source)
-
 else:  #69 (line in Coconut source)
     @_coconut_tco  #69 (line in Coconut source)
     @_coconut_match_params('1 body', {"body": 'RequestBody', "return": 'Either[bytes, _Stream]'})  #70 (line in Coconut source)
@@ -540,6 +539,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_one_piece)  #86 (line in Cocon
 if TYPE_CHECKING:  #92 (line in Coconut source)
     def _as_stream(body: Either[bytes, _Stream]) -> _Stream:  #92 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #92 (line in Coconut source)
+            if _coconut.isinstance(body, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(body, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #92 (line in Coconut source)
+                pass  #92 (line in Coconut source)
+            else:  #92 (line in Coconut source)
+                _coconut.match_must_be_total(body)  #92 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #94 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #95 (line in Coconut source)
         if _coconut.isinstance(body, Left):  #94 (line in Coconut source)
@@ -551,12 +555,6 @@ if TYPE_CHECKING:  #92 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #92 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(body: Either[bytes, _Stream]) -> None:  #92 (line in Coconut source)
-        if _coconut.isinstance(body, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(body, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #92 (line in Coconut source)
-            pass  #92 (line in Coconut source)
-        else:  #92 (line in Coconut source)
-            _coconut.match_must_be_total(body)  #92 (line in Coconut source)
-
 else:  #92 (line in Coconut source)
     @_coconut_match_params('1 body', {"body": 'Either[bytes, _Stream]', "return": '_Stream'})  #92 (line in Coconut source)
     def _as_stream(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #92 (line in Coconut source)
@@ -605,6 +603,22 @@ if TYPE_CHECKING:  #98 (line in Coconut source)
     def _in_order(first: _Stream, second: _Stream) -> RequestBody:  #98 (line in Coconut source)
         """The body made of one stream, and then another."""  #98 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #98 (line in Coconut source)
+            if _coconut.isinstance(first, _coconut.tuple) and _coconut.len(first) == 2:  #98 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = first[0]  #98 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #98 (line in Coconut source)
+                    if _coconut.isinstance(second, _coconut.tuple) and _coconut.len(second) == 2:  #98 (line in Coconut source)
+                        pass  #98 (line in Coconut source)
+                    else:  #98 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut.tuple_leftover(second, second if not _coconut.isinstance(second, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #98 (line in Coconut source)
+                else:  #98 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #98 (line in Coconut source)
+                    if _coconut.isinstance(second, _coconut.tuple) and _coconut.len(second) == 2:  #98 (line in Coconut source)
+                        pass  #98 (line in Coconut source)
+                    else:  #98 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut.tuple_leftover(second, second if not _coconut.isinstance(second, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #98 (line in Coconut source)
+            else:  #98 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(first, first if not _coconut.isinstance(first, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #98 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #101 (line in Coconut source)
         _coconut_case_item_0 = first  #101 (line in Coconut source)
         _coconut_case_item_1 = second  #101 (line in Coconut source)
@@ -635,23 +649,6 @@ if TYPE_CHECKING:  #98 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #98 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(first: _Stream, second: _Stream) -> None:  #98 (line in Coconut source)
-        if _coconut.isinstance(first, _coconut.tuple) and _coconut.len(first) == 2:  #98 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = first[0]  #98 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #98 (line in Coconut source)
-                if _coconut.isinstance(second, _coconut.tuple) and _coconut.len(second) == 2:  #98 (line in Coconut source)
-                    pass  #98 (line in Coconut source)
-                else:  #98 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut.tuple_leftover(second, second if not _coconut.isinstance(second, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #98 (line in Coconut source)
-            else:  #98 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #98 (line in Coconut source)
-                if _coconut.isinstance(second, _coconut.tuple) and _coconut.len(second) == 2:  #98 (line in Coconut source)
-                    pass  #98 (line in Coconut source)
-                else:  #98 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut.tuple_leftover(second, second if not _coconut.isinstance(second, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #98 (line in Coconut source)
-        else:  #98 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(first, first if not _coconut.isinstance(first, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #98 (line in Coconut source)
-
 else:  #98 (line in Coconut source)
     @_coconut_match_params('2 first, second', {"first": '_Stream', "second": '_Stream', "return": 'RequestBody'})  #98 (line in Coconut source)
     def _in_order(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #98 (line in Coconut source)
@@ -1740,7 +1737,8 @@ class HttpExceptionRequest(HttpException):  #367 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #378 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #378 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #378 (line in Coconut source)
 
 class InvalidUrlException(HttpException):  #381 (line in Coconut source)
     """
@@ -1759,7 +1757,8 @@ class InvalidUrlException(HttpException):  #381 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #392 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #392 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #392 (line in Coconut source)
 
 __all__ = [  #395 (line in Coconut source)
     "BodyReader",  #396 (line in Coconut source)

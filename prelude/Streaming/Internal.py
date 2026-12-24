@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb8d433fc
+# __coconut_hash__ = 0x8dd06728
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Streaming/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -835,6 +835,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfold)  #167 (line in Coconut 
 if TYPE_CHECKING:  #174 (line in Coconut source)
     def _unfolded(func: _coconut.typing.Callable[[T.Any], T.Any], result: Either[T.Any, T.Any]) -> _Any:  #174 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #174 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #174 (line in Coconut source)
+                pass  #174 (line in Coconut source)
+            else:  #174 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #174 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #176 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #177 (line in Coconut source)
         if _coconut.isinstance(result, Left):  #176 (line in Coconut source)
@@ -846,12 +851,6 @@ if TYPE_CHECKING:  #174 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #174 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(func: _coconut.typing.Callable[[T.Any], T.Any], result: Either[T.Any, T.Any]) -> None:  #174 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #174 (line in Coconut source)
-            pass  #174 (line in Coconut source)
-        else:  #174 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #174 (line in Coconut source)
-
 else:  #174 (line in Coconut source)
     @_coconut_match_params('2 func, result', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "result": 'Either[T.Any, T.Any]', "return": '_Any'})  #174 (line in Coconut source)
     def _unfolded(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #174 (line in Coconut source)
@@ -2305,6 +2304,11 @@ if TYPE_CHECKING:  #553 (line in Coconut source)
     switch :: Sum f g r -> Sum g f r
     """  #553 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #553 (line in Coconut source)
+            if _coconut.isinstance(side, _coconut.unhandled_data_type(InL, 1)[0] or InL) or _coconut.isinstance(side, _coconut.unhandled_data_type(InR, 1)[0] or InR):  #553 (line in Coconut source)
+                pass  #553 (line in Coconut source)
+            else:  #553 (line in Coconut source)
+                _coconut.match_must_be_total(side)  #553 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, InL, 'InL', 1)  # type: _coconut_matched_fields  #558 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, InR, 'InR', 1)  # type: _coconut_matched_fields  #559 (line in Coconut source)
         if _coconut.isinstance(side, InL):  #558 (line in Coconut source)
@@ -2318,12 +2322,6 @@ if TYPE_CHECKING:  #553 (line in Coconut source)
 # (a stream over another stream gives the outer one's steps as steps, and
 # the inner one's as actions, which is what lift makes them)
         raise _coconut.NotImplementedError  #553 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(side: Sum) -> None:  #553 (line in Coconut source)
-        if _coconut.isinstance(side, _coconut.unhandled_data_type(InL, 1)[0] or InL) or _coconut.isinstance(side, _coconut.unhandled_data_type(InR, 1)[0] or InR):  #553 (line in Coconut source)
-            pass  #553 (line in Coconut source)
-        else:  #553 (line in Coconut source)
-            _coconut.match_must_be_total(side)  #553 (line in Coconut source)
-
 else:  #553 (line in Coconut source)
     @_coconut_tco  #553 (line in Coconut source)
     @_coconut_match_params('1 side', {"side": 'Sum', "return": 'Sum'})  #556 (line in Coconut source)

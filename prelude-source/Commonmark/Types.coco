@@ -28,6 +28,7 @@ a value of the type of blocks, which can be another type.
 
 import typing as T
 
+from prelude.base.deriving import deriving, Ord
 from prelude.base.instances import defines, method, noInstance
 from prelude.Text.Parsec import (
     SourcePos,
@@ -44,8 +45,6 @@ from prelude.Text.Parsec import (
     updatePosChar,
     updatePosString,
 )  # NOQA (re-exported)
-from prelude.base.types import Ord
-from prelude.util import deriving
 
 
 type Attribute = (str; str)
@@ -67,6 +66,7 @@ data Format(name: str):
     def __hash__(self) -> int = hash(self.name.casefold())
 
 
+@deriving(Ord)
 union ListSpacing:
     """
     data ListSpacing = TightList | LooseList
@@ -75,6 +75,7 @@ union ListSpacing:
     data LooseList()
 
 
+@deriving(Ord)
 union EnumeratorType:
     """
     data EnumeratorType = Decimal | UpperAlpha | LowerAlpha | UpperRoman | LowerRoman
@@ -86,6 +87,7 @@ union EnumeratorType:
     data LowerRoman()
 
 
+@deriving(Ord)
 union DelimiterType:
     """
     data DelimiterType = Period | OneParen | TwoParens
@@ -95,6 +97,7 @@ union DelimiterType:
     data TwoParens()
 
 
+@deriving(Ord)
 union ListType:
     """
     data ListType = BulletList Char | OrderedList Int EnumeratorType DelimiterType
@@ -331,12 +334,6 @@ def toPlainText(x: T.Any) -> str =
     toPlainText :: ToPlainText a => a -> Text
     """
     _of_type("ToPlainText", "__toPlainText__", x)()
-
-
-deriving(Ord)(ListSpacing)
-deriving(Ord)(EnumeratorType)
-deriving(Ord)(DelimiterType)
-deriving(Ord)(ListType)
 
 
 __all__ = [

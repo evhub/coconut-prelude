@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6fb1e5e6
+# __coconut_hash__ = 0x495c61e7
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Servant/API/ResponseHeaders.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -359,6 +359,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(noHeader)  #74 (line in Coconut
 if TYPE_CHECKING:  #82 (line in Coconut source)
     def _render_header(name: str, header: ResponseHeader) -> T.List[_Header.Header]:  #82 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #82 (line in Coconut source)
+            if _coconut.isinstance(header, HeaderValue) or _coconut.isinstance(header, UndecodableHeader) or _coconut.isinstance(header, MissingHeader):  #82 (line in Coconut source)
+                pass  #82 (line in Coconut source)
+            else:  #82 (line in Coconut source)
+                _coconut.match_must_be_total(header)  #82 (line in Coconut source)
         if _coconut.isinstance(header, HeaderValue):  #84 (line in Coconut source)
             _coconut_case_x_0 = header.value  #84 (line in Coconut source)
             return [(_header_name(name), toHeader(_coconut_case_x_0)),]  #84 (line in Coconut source)
@@ -370,12 +375,6 @@ if TYPE_CHECKING:  #82 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #82 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(name: str, header: ResponseHeader) -> None:  #82 (line in Coconut source)
-        if _coconut.isinstance(header, HeaderValue) or _coconut.isinstance(header, UndecodableHeader) or _coconut.isinstance(header, MissingHeader):  #82 (line in Coconut source)
-            pass  #82 (line in Coconut source)
-        else:  #82 (line in Coconut source)
-            _coconut.match_must_be_total(header)  #82 (line in Coconut source)
-
 else:  #82 (line in Coconut source)
     @_coconut_match_params('2 name, header', {"name": 'str', "header": 'ResponseHeader', "return": 'T.List[_Header.Header]'})  #82 (line in Coconut source)
     def _render_header(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #82 (line in Coconut source)

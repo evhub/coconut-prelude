@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1b31e7a7
+# __coconut_hash__ = 0xe6b6566f
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/FilePattern.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -519,6 +519,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pattern)  #60 (line in Coconut
 if TYPE_CHECKING:  #68 (line in Coconut source)
     def _part_regex(pat: _Pat) -> str:  #68 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #68 (line in Coconut source)
+            if _coconut.isinstance(pat, Lit) or _coconut.isinstance(pat, Star) or _coconut.isinstance(pat, Skip) or _coconut.isinstance(pat, Skip1) or _coconut.isinstance(pat, Stars):  #68 (line in Coconut source)
+                pass  #68 (line in Coconut source)
+            else:  #68 (line in Coconut source)
+                _coconut.match_must_be_total(pat)  #68 (line in Coconut source)
         if _coconut.isinstance(pat, Lit) and pat.name == ".":  #70 (line in Coconut source)
             return "(?:\\./)?"  #70 (line in Coconut source)
         if _coconut.isinstance(pat, Lit):  #71 (line in Coconut source)
@@ -538,12 +543,6 @@ if TYPE_CHECKING:  #68 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #68 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(pat: _Pat) -> None:  #68 (line in Coconut source)
-        if _coconut.isinstance(pat, Lit) or _coconut.isinstance(pat, Star) or _coconut.isinstance(pat, Skip) or _coconut.isinstance(pat, Skip1) or _coconut.isinstance(pat, Stars):  #68 (line in Coconut source)
-            pass  #68 (line in Coconut source)
-        else:  #68 (line in Coconut source)
-            _coconut.match_must_be_total(pat)  #68 (line in Coconut source)
-
 else:  #68 (line in Coconut source)
     @_coconut_match_params('1 pat', {"pat": '_Pat', "return": 'str'})  #68 (line in Coconut source)
     def _part_regex(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #68 (line in Coconut source)

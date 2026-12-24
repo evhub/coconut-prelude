@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa49c37fb
+# __coconut_hash__ = 0xa15bbe39
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Graphics/Vty/DisplayAttributes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -124,6 +124,11 @@ if TYPE_CHECKING:  #24 (line in Coconut source)
     _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #24 (line in Coconut source)
     def _fixed(default: _coconut_typevar_A_0, before: _coconut_typevar_A_0, now: MaybeDefault[_coconut_typevar_A_0]) -> _coconut_typevar_A_0:  #24 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #24 (line in Coconut source)
+            if _coconut.isinstance(now, _coconut.unhandled_data_type(Default, 0)[0] or Default) or _coconut.isinstance(now, _coconut.unhandled_data_type(KeepCurrent, 0)[0] or KeepCurrent) or _coconut.isinstance(now, _coconut.unhandled_data_type(SetTo, 1)[0] or SetTo):  #24 (line in Coconut source)
+                pass  #24 (line in Coconut source)
+            else:  #24 (line in Coconut source)
+                _coconut.match_must_be_total(now)  #24 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Default, 'Default', 0)  # type: _coconut_matched_fields  #26 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, KeepCurrent, 'KeepCurrent', 0)  # type: _coconut_matched_fields  #27 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, SetTo, 'SetTo', 1)  # type: _coconut_matched_fields  #28 (line in Coconut source)
@@ -139,12 +144,6 @@ if TYPE_CHECKING:  #24 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #24 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(default: _coconut_typevar_A_0, before: _coconut_typevar_A_0, now: MaybeDefault[_coconut_typevar_A_0]) -> None:  #24 (line in Coconut source)
-        if _coconut.isinstance(now, _coconut.unhandled_data_type(Default, 0)[0] or Default) or _coconut.isinstance(now, _coconut.unhandled_data_type(KeepCurrent, 0)[0] or KeepCurrent) or _coconut.isinstance(now, _coconut.unhandled_data_type(SetTo, 1)[0] or SetTo):  #24 (line in Coconut source)
-            pass  #24 (line in Coconut source)
-        else:  #24 (line in Coconut source)
-            _coconut.match_must_be_total(now)  #24 (line in Coconut source)
-
 else:  #24 (line in Coconut source)
     @_coconut_match_params('3 default, before, now')  #24 (line in Coconut source)
     def _fixed(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #24 (line in Coconut source)
@@ -208,6 +207,11 @@ if TYPE_CHECKING:  #31 (line in Coconut source)
     @_coconut_tco  #31 (line in Coconut source)
     def _fixed_maybe(before: Maybe[_coconut_typevar_A_1], now: MaybeDefault[_coconut_typevar_A_1]) -> Maybe[_coconut_typevar_A_1]:  #31 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #31 (line in Coconut source)
+            if _coconut.isinstance(now, _coconut.unhandled_data_type(Default, 0)[0] or Default) or _coconut.isinstance(now, _coconut.unhandled_data_type(KeepCurrent, 0)[0] or KeepCurrent) or _coconut.isinstance(now, _coconut.unhandled_data_type(SetTo, 1)[0] or SetTo):  #31 (line in Coconut source)
+                pass  #31 (line in Coconut source)
+            else:  #31 (line in Coconut source)
+                _coconut.match_must_be_total(now)  #31 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, Default, 'Default', 0)  # type: _coconut_matched_fields  #33 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, KeepCurrent, 'KeepCurrent', 0)  # type: _coconut_matched_fields  #34 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, SetTo, 'SetTo', 1)  # type: _coconut_matched_fields  #35 (line in Coconut source)
@@ -223,12 +227,6 @@ if TYPE_CHECKING:  #31 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #31 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(before: Maybe[_coconut_typevar_A_1], now: MaybeDefault[_coconut_typevar_A_1]) -> None:  #31 (line in Coconut source)
-        if _coconut.isinstance(now, _coconut.unhandled_data_type(Default, 0)[0] or Default) or _coconut.isinstance(now, _coconut.unhandled_data_type(KeepCurrent, 0)[0] or KeepCurrent) or _coconut.isinstance(now, _coconut.unhandled_data_type(SetTo, 1)[0] or SetTo):  #31 (line in Coconut source)
-            pass  #31 (line in Coconut source)
-        else:  #31 (line in Coconut source)
-            _coconut.match_must_be_total(now)  #31 (line in Coconut source)
-
 else:  #31 (line in Coconut source)
     @_coconut_tco  #31 (line in Coconut source)
     @_coconut_match_params('2 before, now')  #32 (line in Coconut source)
@@ -924,6 +922,18 @@ else:  #109 (line in Coconut source)
 if TYPE_CHECKING:  #116 (line in Coconut source)
     def _url_change(before: Maybe[str], after: Maybe[str]) -> URLDiff:  #116 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #116 (line in Coconut source)
+            if _coconut.isinstance(before, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #116 (line in Coconut source)
+                if _coconut.isinstance(after, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(after, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #116 (line in Coconut source)
+                    pass  #116 (line in Coconut source)
+                else:  #116 (line in Coconut source)
+                    _coconut.match_must_be_total(after)  #116 (line in Coconut source)
+            else:  #116 (line in Coconut source)
+                _coconut.match_unhandled(before)  #116 (line in Coconut source)
+                if _coconut.isinstance(after, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(after, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #116 (line in Coconut source)
+                    pass  #116 (line in Coconut source)
+                else:  #116 (line in Coconut source)
+                    _coconut.match_must_be_total(after)  #116 (line in Coconut source)
         _coconut_case_fields_8 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #118 (line in Coconut source)
         _coconut_case_fields_9 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #119 (line in Coconut source)
         _coconut_case_fields_10 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #120 (line in Coconut source)
@@ -940,19 +950,6 @@ if TYPE_CHECKING:  #116 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #116 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(before: Maybe[str], after: Maybe[str]) -> None:  #116 (line in Coconut source)
-        if _coconut.isinstance(before, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #116 (line in Coconut source)
-            if _coconut.isinstance(after, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(after, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #116 (line in Coconut source)
-                pass  #116 (line in Coconut source)
-            else:  #116 (line in Coconut source)
-                _coconut.match_must_be_total(after)  #116 (line in Coconut source)
-        else:  #116 (line in Coconut source)
-            _coconut.match_unhandled(before)  #116 (line in Coconut source)
-            if _coconut.isinstance(after, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(after, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #116 (line in Coconut source)
-                pass  #116 (line in Coconut source)
-            else:  #116 (line in Coconut source)
-                _coconut.match_must_be_total(after)  #116 (line in Coconut source)
-
 else:  #116 (line in Coconut source)
     @_coconut_match_params('2 before, after', {"before": 'Maybe[str]', "after": 'Maybe[str]', "return": 'URLDiff'})  #116 (line in Coconut source)
     def _url_change(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #116 (line in Coconut source)

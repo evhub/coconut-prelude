@@ -4,6 +4,7 @@ Data.Ord: orderings, comparing, Down, and clamp.
 
 import typing as T
 
+from prelude.base.deriving import deriving, Read
 from prelude.base.types import (
     Ord,
     Ordering,
@@ -17,7 +18,6 @@ from prelude.base.types import (
     \max,
     \min,
 )  # NOQA (re-exported)
-from prelude.util import deriving
 from prelude.base.newtype import Wrapper
 
 
@@ -32,6 +32,7 @@ case def comparing[A, B <: Ord]:
     case(func, x, y) = compare(func(x), func(y))
 
 
+@deriving(Read)
 @derive_data_methods
 data Down[A](getDown: A) from Wrapper:
     """
@@ -53,9 +54,6 @@ data Down[A](getDown: A) from Wrapper:
     def __mappend__(self, other: Down[A]) -> Down[A] =
         from prelude.base.classes import mappend
         Down(mappend(self.getDown, other.getDown))
-
-
-deriving("Read")(Down)
 
 
 def clamp[A <: Ord](bounds: (A; A), x: A) -> A =

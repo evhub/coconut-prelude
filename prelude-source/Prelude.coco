@@ -12,11 +12,23 @@ from prelude.util import (
     of,
     curried,
     uncurried,
-    deriving,
-    derivingOrd,
-    derivingBoundedEnum,
     definesBind,
     definesReturn,
+)  # NOQA (re-exported)
+from prelude.base.deriving import (
+    Eq,
+    Ord,
+    Show,
+    Read,
+    Enum,
+    Bounded,
+    Functor,
+    Foldable,
+    Traversable,
+    deriving,
+    derivable,
+    derivingOrd,
+    derivingBoundedEnum,
 )  # NOQA (re-exported)
 from prelude.base.instances import instance, overloaded, noInstance  # NOQA (re-exported)
 from prelude.base.classes import (
@@ -49,8 +61,6 @@ from prelude.base.types import (
     Bool,
     not_,
     otherwise,
-    Eq,
-    Ord,
     Ordering,
     LT,
     EQ,
@@ -88,8 +98,6 @@ from prelude.base.types import (
     cbv,
 )  # NOQA (re-exported)
 from prelude.base.enum import (
-    Enum,
-    Bounded,
     minBound,
     maxBound,
     fromEnum,
@@ -177,7 +185,6 @@ from prelude.base.num import (
     atan2,
 )  # NOQA (re-exported)
 from prelude.base.foldable import (
-    Foldable,
     toList,
     foldr,
     foldl,
@@ -200,7 +207,6 @@ from prelude.base.foldable import (
     concatMap,
     mapM_,
     sequence_,
-    Traversable,
     traverse,
     sequenceA,
     mapM,
@@ -245,7 +251,6 @@ from prelude.Data.List import (
     unwords,
 )  # NOQA (re-exported)
 from prelude.base.show import (
-    Show,
     ShowS,
     showsPrec,
     show,
@@ -256,7 +261,6 @@ from prelude.base.show import (
     showParen,
 )  # NOQA (re-exported)
 from prelude.base.read import (
-    Read,
     ReadS,
     readsPrec,
     readList,
@@ -455,6 +459,7 @@ __all__ = [
     "mempty",
     "mconcat",
     # Functor, Applicative, and Monad
+    "Functor",
     "fmap",
     "fmapConst",
     "pure",
@@ -604,6 +609,7 @@ __all__ = [
     "instance",
     "overloaded",
     "noInstance",
+    "derivable",
     "derivingOrd",
     "derivingBoundedEnum",
     "definesBind",

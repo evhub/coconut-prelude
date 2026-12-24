@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf7472673
+# __coconut_hash__ = 0x1e3c5307
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Ingredients/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -195,6 +195,11 @@ if TYPE_CHECKING:  #34 (line in Coconut source)
     @_coconut_tco  #34 (line in Coconut source)
     def _try_ingredient(options: OptionSet, tree: TestTree, ingredient: Ingredient) -> Maybe[IO[bool]]:  #34 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #34 (line in Coconut source)
+            if _coconut.isinstance(ingredient, TestReporter) or _coconut.isinstance(ingredient, TestManager):  #34 (line in Coconut source)
+                pass  #34 (line in Coconut source)
+            else:  #34 (line in Coconut source)
+                _coconut.match_must_be_total(ingredient)  #34 (line in Coconut source)
         if _coconut.isinstance(ingredient, TestReporter):  #36 (line in Coconut source)
             report = ingredient.report  #36 (line in Coconut source)
             return (fmap)(_coconut_partial(launchTestTree, options, tree), report(options, tree))  #36 (line in Coconut source)
@@ -204,12 +209,6 @@ if TYPE_CHECKING:  #34 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #34 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(options: OptionSet, tree: TestTree, ingredient: Ingredient) -> None:  #34 (line in Coconut source)
-        if _coconut.isinstance(ingredient, TestReporter) or _coconut.isinstance(ingredient, TestManager):  #34 (line in Coconut source)
-            pass  #34 (line in Coconut source)
-        else:  #34 (line in Coconut source)
-            _coconut.match_must_be_total(ingredient)  #34 (line in Coconut source)
-
 else:  #34 (line in Coconut source)
     @_coconut_tco  #34 (line in Coconut source)
     @_coconut_match_params('3 options, tree, ingredient', {"options": 'OptionSet', "tree": 'TestTree', "ingredient": 'Ingredient', "return": 'Maybe[IO[bool]]'})  #35 (line in Coconut source)
@@ -282,6 +281,11 @@ if TYPE_CHECKING:  #49 (line in Coconut source)
     ingredientOptions :: Ingredient -> [OptionDescription]
     """  #49 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #49 (line in Coconut source)
+            if _coconut.isinstance(ingredient, TestReporter) or _coconut.isinstance(ingredient, TestManager):  #49 (line in Coconut source)
+                pass  #49 (line in Coconut source)
+            else:  #49 (line in Coconut source)
+                _coconut.match_must_be_total(ingredient)  #49 (line in Coconut source)
         if _coconut.isinstance(ingredient, TestReporter):  #54 (line in Coconut source)
             _coconut_case_options_0 = ingredient.options  #54 (line in Coconut source)
             return [Option(NumThreads), *_coconut_case_options_0]  #54 (line in Coconut source)
@@ -291,12 +295,6 @@ if TYPE_CHECKING:  #49 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #49 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(ingredient: Ingredient) -> None:  #49 (line in Coconut source)
-        if _coconut.isinstance(ingredient, TestReporter) or _coconut.isinstance(ingredient, TestManager):  #49 (line in Coconut source)
-            pass  #49 (line in Coconut source)
-        else:  #49 (line in Coconut source)
-            _coconut.match_must_be_total(ingredient)  #49 (line in Coconut source)
-
 else:  #49 (line in Coconut source)
     @_coconut_match_params('1 ingredient', {"ingredient": 'Ingredient', "return": '_coconut.typing.Sequence[Option]'})  #49 (line in Coconut source)
     def ingredientOptions(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #49 (line in Coconut source)

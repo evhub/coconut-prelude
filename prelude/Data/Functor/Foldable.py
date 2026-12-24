@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3f197482
+# __coconut_hash__ = 0xb57bd94e
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Functor/Foldable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -45,7 +45,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -185,6 +185,11 @@ class _coconut_union_ListF(_coconut.union_base, _coconut.typing.Generic[_coconut
     if TYPE_CHECKING:  #64 (line in Coconut source)
         def __fmap__(self: _coconut.typing.Union[Nil[_coconut_typevar_A_0], Cons[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[T.Any], T.Any]) -> ListF:  # pyright: ignore[reportGeneralTypeIssues]  #64 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #64 (line in Coconut source)
+                if _coconut.isinstance(self, Cons) or _coconut.isinstance(self, Nil):  #64 (line in Coconut source)
+                    pass  #64 (line in Coconut source)
+                else:  #64 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #64 (line in Coconut source)
             if _coconut.isinstance(self, Cons):  #66 (line in Coconut source)
                 h = self.head  #66 (line in Coconut source)
                 t = self.tail  #66 (line in Coconut source)
@@ -194,12 +199,6 @@ class _coconut_union_ListF(_coconut.union_base, _coconut.typing.Generic[_coconut
 
 
             raise _coconut.NotImplementedError  #64 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[Nil[_coconut_typevar_A_0], Cons[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[T.Any], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #64 (line in Coconut source)
-            if _coconut.isinstance(self, Cons) or _coconut.isinstance(self, Nil):  #64 (line in Coconut source)
-                pass  #64 (line in Coconut source)
-            else:  #64 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #64 (line in Coconut source)
-
     else:  #64 (line in Coconut source)
         @_coconut_match_params('1 self, func', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "return": 'ListF'}, classdict=_coconut.locals())  #64 (line in Coconut source)
         def __fmap__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #64 (line in Coconut source)

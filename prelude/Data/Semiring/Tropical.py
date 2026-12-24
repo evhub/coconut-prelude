@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6f1f0f9b
+# __coconut_hash__ = 0x6ff09fa
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Semiring/Tropical.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -182,6 +182,28 @@ class _coconut_union_TropicalOf(_coconut.union_base):  #26 (line in Coconut sour
         @_coconut_tco  #38 (line in Coconut source)
         def __plus__(self: TropicalOf, other: TropicalOf) -> TropicalOf:  # pyright: ignore[reportGeneralTypeIssues]  #38 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #38 (line in Coconut source)
+                if _coconut.isinstance(self, Infinity):  #38 (line in Coconut source)
+                    pass  #38 (line in Coconut source)
+                elif _coconut.isinstance(self, Tropical):  #38 (line in Coconut source)
+                    _coconut.match_unhandled(self)  #38 (line in Coconut source)
+                    _coconut_exhaustiveness_field_0 = self[1]  #38 (line in Coconut source)
+                    if _coconut.isinstance(other, Infinity):  #38 (line in Coconut source)
+                        pass  #38 (line in Coconut source)
+                    elif _coconut.isinstance(other, Tropical):  #38 (line in Coconut source)
+                        _coconut.match_unhandled(other)  #38 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_exhaustiveness_field_0, Minima) or _coconut.isinstance(_coconut_exhaustiveness_field_0, Maxima):  #38 (line in Coconut source)
+                            pass  #38 (line in Coconut source)
+                        else:  #38 (line in Coconut source)
+                            _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #38 (line in Coconut source)
+                    else:  #38 (line in Coconut source)
+                        _coconut.match_must_be_total(other)  #38 (line in Coconut source)
+                else:  #38 (line in Coconut source)
+                    _coconut.match_unhandled(self)  #38 (line in Coconut source)
+                    if _coconut.isinstance(other, Infinity):  #38 (line in Coconut source)
+                        pass  #38 (line in Coconut source)
+                    else:  #38 (line in Coconut source)
+                        _coconut.match_must_be_total(other)  #38 (line in Coconut source)
             if _coconut.isinstance(self, Infinity):  #40 (line in Coconut source)
                 return other  #40 (line in Coconut source)
             if _coconut.isinstance(other, Infinity):  #41 (line in Coconut source)
@@ -196,29 +218,6 @@ class _coconut_union_TropicalOf(_coconut.union_base):  #26 (line in Coconut sour
                 return Tropical(max(_coconut_case_x_1, _coconut_case_y_1), Maxima())  #43 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #38 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self: TropicalOf, other: TropicalOf) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #38 (line in Coconut source)
-            if _coconut.isinstance(self, Infinity):  #38 (line in Coconut source)
-                pass  #38 (line in Coconut source)
-            elif _coconut.isinstance(self, Tropical):  #38 (line in Coconut source)
-                _coconut.match_unhandled(self)  #38 (line in Coconut source)
-                _coconut_exhaustiveness_field_0 = self[1]  #38 (line in Coconut source)
-                if _coconut.isinstance(other, Infinity):  #38 (line in Coconut source)
-                    pass  #38 (line in Coconut source)
-                elif _coconut.isinstance(other, Tropical):  #38 (line in Coconut source)
-                    _coconut.match_unhandled(other)  #38 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_exhaustiveness_field_0, Minima) or _coconut.isinstance(_coconut_exhaustiveness_field_0, Maxima):  #38 (line in Coconut source)
-                        pass  #38 (line in Coconut source)
-                    else:  #38 (line in Coconut source)
-                        _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #38 (line in Coconut source)
-                else:  #38 (line in Coconut source)
-                    _coconut.match_must_be_total(other)  #38 (line in Coconut source)
-            else:  #38 (line in Coconut source)
-                _coconut.match_unhandled(self)  #38 (line in Coconut source)
-                if _coconut.isinstance(other, Infinity):  #38 (line in Coconut source)
-                    pass  #38 (line in Coconut source)
-                else:  #38 (line in Coconut source)
-                    _coconut.match_must_be_total(other)  #38 (line in Coconut source)
-
     else:  #38 (line in Coconut source)
         @_coconut_tco  #38 (line in Coconut source)
         @_coconut_match_params('0 self, other', {"other": 'TropicalOf', "return": 'TropicalOf'}, classdict=_coconut.locals())  #39 (line in Coconut source)

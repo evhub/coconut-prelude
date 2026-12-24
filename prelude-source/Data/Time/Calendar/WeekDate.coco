@@ -3,8 +3,8 @@ Data.Time.Calendar.WeekDate: ISO 8601 week dates, and other calendars
 that count weeks.
 """
 
+from prelude.base.deriving import deriving, Read
 from prelude.base.types import Maybe, Just, nothing
-from prelude.util import deriving
 from prelude.Data.Time.Calendar import (
     Year,
     WeekOfYear,
@@ -44,6 +44,7 @@ def showWeekDate(day: Day) -> str =
         year, week, n = toWeekDate(day)
 
 
+@deriving(Read)
 union FirstWeekType:
     """
     data FirstWeekType = FirstWholeWeek | FirstMostWeek
@@ -52,9 +53,6 @@ union FirstWeekType:
     """
     data FirstWholeWeek()
     data FirstMostWeek()
-
-
-deriving("Read")(FirstWeekType)
 
 
 case def _first_day:

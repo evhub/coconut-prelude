@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x958323cf
+# __coconut_hash__ = 0xa8ac6f50
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Numeric/AD/Newton.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -305,6 +305,11 @@ if TYPE_CHECKING:  #110 (line in Coconut source)
     def _downhill(func: _coconut.typing.Callable[[T.Any], T.Any], at: _Descent) -> _coconut.typing.Optional[(_coconut.typing.Tuple[T.Any, _Descent])]:  #110 (line in Coconut source)
         """The next step of a descent, if there's any further to go."""  #110 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #110 (line in Coconut source)
+            if _coconut.isinstance(at, _Descent):  #110 (line in Coconut source)
+                pass  #110 (line in Coconut source)
+            else:  #110 (line in Coconut source)
+                _coconut.match_must_be_total(at)  #110 (line in Coconut source)
         if _coconut.isinstance(at, _Descent):  #113 (line in Coconut source)
             _coconut_case_slope_0 = at.slope  #113 (line in Coconut source)
             _coconut_case_rate_0 = at.rate  #113 (line in Coconut source)
@@ -326,12 +331,6 @@ if TYPE_CHECKING:  #110 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #110 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(func: _coconut.typing.Callable[[T.Any], T.Any], at: _Descent) -> None:  #110 (line in Coconut source)
-        if _coconut.isinstance(at, _Descent):  #110 (line in Coconut source)
-            pass  #110 (line in Coconut source)
-        else:  #110 (line in Coconut source)
-            _coconut.match_must_be_total(at)  #110 (line in Coconut source)
-
 else:  #110 (line in Coconut source)
     @_coconut_tco  #110 (line in Coconut source)
     @_coconut_match_params('0 func, at', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "at": '_Descent', "return": '_coconut.typing.Optional[(_coconut.typing.Tuple[T.Any, _Descent])]'})  #111 (line in Coconut source)

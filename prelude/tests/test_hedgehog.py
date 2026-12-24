@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x682ef0c
+# __coconut_hash__ = 0x577f0d14
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/tests/test_hedgehog.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -689,6 +689,11 @@ else:  #342 (line in Coconut source)
 if TYPE_CHECKING:  #348 (line in Coconut source)
     def size_of(e: Expr) -> int:  #348 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #348 (line in Coconut source)
+            if _coconut.isinstance(e, Num) or _coconut.isinstance(e, Add) or _coconut.isinstance(e, Neg):  #348 (line in Coconut source)
+                pass  #348 (line in Coconut source)
+            else:  #348 (line in Coconut source)
+                _coconut.match_must_be_total(e)  #348 (line in Coconut source)
         if _coconut.isinstance(e, Num):  #350 (line in Coconut source)
             return 1  #350 (line in Coconut source)
         if _coconut.isinstance(e, Add):  #351 (line in Coconut source)
@@ -701,12 +706,6 @@ if TYPE_CHECKING:  #348 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #348 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(e: Expr) -> None:  #348 (line in Coconut source)
-        if _coconut.isinstance(e, Num) or _coconut.isinstance(e, Add) or _coconut.isinstance(e, Neg):  #348 (line in Coconut source)
-            pass  #348 (line in Coconut source)
-        else:  #348 (line in Coconut source)
-            _coconut.match_must_be_total(e)  #348 (line in Coconut source)
-
 else:  #348 (line in Coconut source)
     @_coconut_match_params('1 e', {"e": 'Expr', "return": 'int'})  #348 (line in Coconut source)
     def size_of(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #348 (line in Coconut source)
@@ -777,6 +776,11 @@ def test_recursive_shrinks_to_subterms():  #362 (line in Coconut source)
         @_coconut_tco  #363 (line in Coconut source)
         def has_big_neg(e: Expr) -> bool:  #363 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #363 (line in Coconut source)
+                if _coconut.isinstance(e, Neg) or _coconut.isinstance(e, Num) or _coconut.isinstance(e, Add):  #363 (line in Coconut source)
+                    pass  #363 (line in Coconut source)
+                else:  #363 (line in Coconut source)
+                    _coconut.match_must_be_total(e)  #363 (line in Coconut source)
             if _coconut.isinstance(e, Neg) and _coconut.isinstance(e.e, Num) and _coconut.bool():  #365 (line in Coconut source)
                 n = e.e.n  #365 (line in Coconut source)
                 return n >= 10  #365 (line in Coconut source)
@@ -791,12 +795,6 @@ def test_recursive_shrinks_to_subterms():  #362 (line in Coconut source)
                 return has_big_neg(a) or has_big_neg(b)  #368 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #363 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_1(e: Expr) -> None:  #363 (line in Coconut source)
-            if _coconut.isinstance(e, Neg) or _coconut.isinstance(e, Num) or _coconut.isinstance(e, Add):  #363 (line in Coconut source)
-                pass  #363 (line in Coconut source)
-            else:  #363 (line in Coconut source)
-                _coconut.match_must_be_total(e)  #363 (line in Coconut source)
-
     else:  #363 (line in Coconut source)
         @_coconut_tco  #363 (line in Coconut source)
         @_coconut_match_params('1 e', {"e": 'Expr', "return": 'bool'}, closure={"Expr": lambda: Expr, "bool": lambda: bool})  #364 (line in Coconut source)

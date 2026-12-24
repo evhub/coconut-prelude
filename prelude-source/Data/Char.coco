@@ -5,12 +5,13 @@ Data.Char: characters (one-character strs) and their properties.
 import typing as T
 import unicodedata as _unicodedata
 
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 from prelude.base.types import Char, String  # NOQA (re-exported)
 from prelude.base.show import showLitChar  # NOQA (re-exported)
 from prelude.base.read import readLitChar, lexLitChar  # NOQA (re-exported)
-from prelude.util import deriving
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union GeneralCategory:
     """
     data GeneralCategory = UppercaseLetter | LowercaseLetter | ...
@@ -48,8 +49,6 @@ union GeneralCategory:
     data PrivateUse()
     data NotAssigned()
 
-
-deriving("Ord", "Enum", "Bounded", "Read")(GeneralCategory)
 
 _categories: T.Dict[str, GeneralCategory] = {
     "Lu": UppercaseLetter(),

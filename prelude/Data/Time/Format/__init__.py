@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x94631014
+# __coconut_hash__ = 0x5c822013
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Data/Time/Format/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -892,6 +892,11 @@ if TYPE_CHECKING:  #292 (line in Coconut source)
     def _render(value: _coconut.typing.Union[_Num, _Text, _Sub], modifier: str, width: str, locale: TimeLocale, parts: T.Any) -> str:  #292 (line in Coconut source)
         """The text of a specifier's value, with the modifier and width applied."""  #292 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #292 (line in Coconut source)
+            if _coconut.isinstance(value, _Sub) or _coconut.isinstance(value, _Text) or _coconut.isinstance(value, _Num):  #292 (line in Coconut source)
+                pass  #292 (line in Coconut source)
+            else:  #292 (line in Coconut source)
+                _coconut.match_must_be_total(value)  #292 (line in Coconut source)
         if _coconut.isinstance(value, _Sub):  #295 (line in Coconut source)
             fmt = value.fmt  #295 (line in Coconut source)
             return _format(locale, fmt, parts)  #295 (line in Coconut source)
@@ -917,12 +922,6 @@ if TYPE_CHECKING:  #292 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #292 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(value: _coconut.typing.Union[_Num, _Text, _Sub], modifier: str, width: str, locale: TimeLocale, parts: T.Any) -> None:  #292 (line in Coconut source)
-        if _coconut.isinstance(value, _Sub) or _coconut.isinstance(value, _Text) or _coconut.isinstance(value, _Num):  #292 (line in Coconut source)
-            pass  #292 (line in Coconut source)
-        else:  #292 (line in Coconut source)
-            _coconut.match_must_be_total(value)  #292 (line in Coconut source)
-
 else:  #292 (line in Coconut source)
     @_coconut_tco  #292 (line in Coconut source)
     @_coconut_match_params('1 value, modifier, width, locale, parts', {"value": '_coconut.typing.Union[_Num, _Text, _Sub]', "modifier": 'str', "width": 'str', "locale": 'TimeLocale', "parts": 'T.Any', "return": 'str'})  #293 (line in Coconut source)

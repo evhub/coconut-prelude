@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x59684cc3
+# __coconut_hash__ = 0x72dd4aeb
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Data/Char.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -93,48 +93,33 @@ else:  #5 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
 import unicodedata as _unicodedata  #6 (line in Coconut source)
 
-from prelude.base.types import Char  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.types import String  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.base.show import showLitChar  # NOQA (re-exported)  #9 (line in Coconut source)
-from prelude.base.read import readLitChar  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.base.read import lexLitChar  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.util import deriving  #11 (line in Coconut source)
+from prelude.base.deriving import Bounded  #8 (line in Coconut source)
+from prelude.base.deriving import deriving  #8 (line in Coconut source)
+from prelude.base.deriving import Enum  #8 (line in Coconut source)
+from prelude.base.deriving import Ord  #8 (line in Coconut source)
+from prelude.base.deriving import Read  #8 (line in Coconut source)
+from prelude.base.types import Char  # NOQA (re-exported)  #9 (line in Coconut source)
+from prelude.base.types import String  # NOQA (re-exported)  #9 (line in Coconut source)
+from prelude.base.show import showLitChar  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.base.read import readLitChar  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.base.read import lexLitChar  # NOQA (re-exported)  #11 (line in Coconut source)
 
 
-class _coconut_union_GeneralCategory(_coconut.union_base):  #14 (line in Coconut source)
+@deriving(Ord, Enum, Bounded, Read)  #14 (line in Coconut source)
+@_coconut.class_named(_coconut_py_str('GeneralCategory'))  #15 (line in Coconut source)
+class _coconut_union_GeneralCategory(_coconut.union_base):  #15 (line in Coconut source)
     """
     data GeneralCategory = UppercaseLetter | LowercaseLetter | ...
         deriving (Show, Eq, Ord, Enum, Bounded, Read)
     -- the Unicode general categories, in Haskell's order
-    """  #19 (line in Coconut source)
-    __slots__ = ()  #14 (line in Coconut source)
-    if TYPE_CHECKING:  #14 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[UppercaseLetter], _coconut.typing.Type[LowercaseLetter], _coconut.typing.Type[TitlecaseLetter], _coconut.typing.Type[ModifierLetter], _coconut.typing.Type[OtherLetter], _coconut.typing.Type[NonSpacingMark], _coconut.typing.Type[SpacingCombiningMark], _coconut.typing.Type[EnclosingMark], _coconut.typing.Type[DecimalNumber], _coconut.typing.Type[LetterNumber], _coconut.typing.Type[OtherNumber], _coconut.typing.Type[ConnectorPunctuation], _coconut.typing.Type[DashPunctuation], _coconut.typing.Type[OpenPunctuation], _coconut.typing.Type[ClosePunctuation], _coconut.typing.Type[InitialQuote], _coconut.typing.Type[FinalQuote], _coconut.typing.Type[OtherPunctuation], _coconut.typing.Type[MathSymbol], _coconut.typing.Type[CurrencySymbol], _coconut.typing.Type[ModifierSymbol], _coconut.typing.Type[OtherSymbol], _coconut.typing.Type[Space], _coconut.typing.Type[LineSeparator], _coconut.typing.Type[ParagraphSeparator], _coconut.typing.Type[Control], _coconut.typing.Type[Format], _coconut.typing.Type[Surrogate], _coconut.typing.Type[PrivateUse], _coconut.typing.Type[NotAssigned]], ...]]'  #14 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_GeneralCategory]]'  #14 (line in Coconut source)
-    else:  #14 (line in Coconut source)
-        _coconut_union_variants = ('UppercaseLetter', 'LowercaseLetter', 'TitlecaseLetter', 'ModifierLetter', 'OtherLetter', 'NonSpacingMark', 'SpacingCombiningMark', 'EnclosingMark', 'DecimalNumber', 'LetterNumber', 'OtherNumber', 'ConnectorPunctuation', 'DashPunctuation', 'OpenPunctuation', 'ClosePunctuation', 'InitialQuote', 'FinalQuote', 'OtherPunctuation', 'MathSymbol', 'CurrencySymbol', 'ModifierSymbol', 'OtherSymbol', 'Space', 'LineSeparator', 'ParagraphSeparator', 'Control', 'Format', 'Surrogate', 'PrivateUse', 'NotAssigned')  #14 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('GeneralCategory'))(_coconut_union_GeneralCategory)  #14 (line in Coconut source)
-class UppercaseLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("UppercaseLetter", ()), _coconut.union_variant):  #20 (line in Coconut source)
-    __slots__ = ()  #20 (line in Coconut source)
-    _coconut_is_data = True  #20 (line in Coconut source)
-    __match_args__ = ()  #20 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #20 (line in Coconut source)
-    def __eq__(self, other):  #20 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #20 (line in Coconut source)
-    def __hash__(self):  #20 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #20 (line in Coconut source)
-    if not TYPE_CHECKING:  #20 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #20 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #20 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #20 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #20 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #20 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
-
-class LowercaseLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("LowercaseLetter", ()), _coconut.union_variant):  #21 (line in Coconut source)
+    """  #20 (line in Coconut source)
+    __slots__ = ()  #15 (line in Coconut source)
+    if TYPE_CHECKING:  #15 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[UppercaseLetter], _coconut.typing.Type[LowercaseLetter], _coconut.typing.Type[TitlecaseLetter], _coconut.typing.Type[ModifierLetter], _coconut.typing.Type[OtherLetter], _coconut.typing.Type[NonSpacingMark], _coconut.typing.Type[SpacingCombiningMark], _coconut.typing.Type[EnclosingMark], _coconut.typing.Type[DecimalNumber], _coconut.typing.Type[LetterNumber], _coconut.typing.Type[OtherNumber], _coconut.typing.Type[ConnectorPunctuation], _coconut.typing.Type[DashPunctuation], _coconut.typing.Type[OpenPunctuation], _coconut.typing.Type[ClosePunctuation], _coconut.typing.Type[InitialQuote], _coconut.typing.Type[FinalQuote], _coconut.typing.Type[OtherPunctuation], _coconut.typing.Type[MathSymbol], _coconut.typing.Type[CurrencySymbol], _coconut.typing.Type[ModifierSymbol], _coconut.typing.Type[OtherSymbol], _coconut.typing.Type[Space], _coconut.typing.Type[LineSeparator], _coconut.typing.Type[ParagraphSeparator], _coconut.typing.Type[Control], _coconut.typing.Type[Format], _coconut.typing.Type[Surrogate], _coconut.typing.Type[PrivateUse], _coconut.typing.Type[NotAssigned]], ...]]'  #15 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_GeneralCategory]]'  #15 (line in Coconut source)
+    else:  #15 (line in Coconut source)
+        _coconut_union_variants = ('UppercaseLetter', 'LowercaseLetter', 'TitlecaseLetter', 'ModifierLetter', 'OtherLetter', 'NonSpacingMark', 'SpacingCombiningMark', 'EnclosingMark', 'DecimalNumber', 'LetterNumber', 'OtherNumber', 'ConnectorPunctuation', 'DashPunctuation', 'OpenPunctuation', 'ClosePunctuation', 'InitialQuote', 'FinalQuote', 'OtherPunctuation', 'MathSymbol', 'CurrencySymbol', 'ModifierSymbol', 'OtherSymbol', 'Space', 'LineSeparator', 'ParagraphSeparator', 'Control', 'Format', 'Surrogate', 'PrivateUse', 'NotAssigned')  #15 (line in Coconut source)
+class UppercaseLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("UppercaseLetter", ()), _coconut.union_variant):  #21 (line in Coconut source)
     __slots__ = ()  #21 (line in Coconut source)
     _coconut_is_data = True  #21 (line in Coconut source)
     __match_args__ = ()  #21 (line in Coconut source)
@@ -154,7 +139,7 @@ class LowercaseLetter(_coconut_union_GeneralCategory, _coconut.collections.named
         __replace__ = _coconut.data_copy_replace  #21 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
 
-class TitlecaseLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("TitlecaseLetter", ()), _coconut.union_variant):  #22 (line in Coconut source)
+class LowercaseLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("LowercaseLetter", ()), _coconut.union_variant):  #22 (line in Coconut source)
     __slots__ = ()  #22 (line in Coconut source)
     _coconut_is_data = True  #22 (line in Coconut source)
     __match_args__ = ()  #22 (line in Coconut source)
@@ -174,7 +159,7 @@ class TitlecaseLetter(_coconut_union_GeneralCategory, _coconut.collections.named
         __replace__ = _coconut.data_copy_replace  #22 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
 
-class ModifierLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ModifierLetter", ()), _coconut.union_variant):  #23 (line in Coconut source)
+class TitlecaseLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("TitlecaseLetter", ()), _coconut.union_variant):  #23 (line in Coconut source)
     __slots__ = ()  #23 (line in Coconut source)
     _coconut_is_data = True  #23 (line in Coconut source)
     __match_args__ = ()  #23 (line in Coconut source)
@@ -194,7 +179,7 @@ class ModifierLetter(_coconut_union_GeneralCategory, _coconut.collections.namedt
         __replace__ = _coconut.data_copy_replace  #23 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
 
-class OtherLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OtherLetter", ()), _coconut.union_variant):  #24 (line in Coconut source)
+class ModifierLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ModifierLetter", ()), _coconut.union_variant):  #24 (line in Coconut source)
     __slots__ = ()  #24 (line in Coconut source)
     _coconut_is_data = True  #24 (line in Coconut source)
     __match_args__ = ()  #24 (line in Coconut source)
@@ -214,7 +199,7 @@ class OtherLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtupl
         __replace__ = _coconut.data_copy_replace  #24 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #24 (line in Coconut source)
 
-class NonSpacingMark(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("NonSpacingMark", ()), _coconut.union_variant):  #25 (line in Coconut source)
+class OtherLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OtherLetter", ()), _coconut.union_variant):  #25 (line in Coconut source)
     __slots__ = ()  #25 (line in Coconut source)
     _coconut_is_data = True  #25 (line in Coconut source)
     __match_args__ = ()  #25 (line in Coconut source)
@@ -234,7 +219,7 @@ class NonSpacingMark(_coconut_union_GeneralCategory, _coconut.collections.namedt
         __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
 
-class SpacingCombiningMark(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("SpacingCombiningMark", ()), _coconut.union_variant):  #26 (line in Coconut source)
+class NonSpacingMark(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("NonSpacingMark", ()), _coconut.union_variant):  #26 (line in Coconut source)
     __slots__ = ()  #26 (line in Coconut source)
     _coconut_is_data = True  #26 (line in Coconut source)
     __match_args__ = ()  #26 (line in Coconut source)
@@ -254,7 +239,7 @@ class SpacingCombiningMark(_coconut_union_GeneralCategory, _coconut.collections.
         __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
 
-class EnclosingMark(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("EnclosingMark", ()), _coconut.union_variant):  #27 (line in Coconut source)
+class SpacingCombiningMark(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("SpacingCombiningMark", ()), _coconut.union_variant):  #27 (line in Coconut source)
     __slots__ = ()  #27 (line in Coconut source)
     _coconut_is_data = True  #27 (line in Coconut source)
     __match_args__ = ()  #27 (line in Coconut source)
@@ -274,7 +259,7 @@ class EnclosingMark(_coconut_union_GeneralCategory, _coconut.collections.namedtu
         __replace__ = _coconut.data_copy_replace  #27 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #27 (line in Coconut source)
 
-class DecimalNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("DecimalNumber", ()), _coconut.union_variant):  #28 (line in Coconut source)
+class EnclosingMark(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("EnclosingMark", ()), _coconut.union_variant):  #28 (line in Coconut source)
     __slots__ = ()  #28 (line in Coconut source)
     _coconut_is_data = True  #28 (line in Coconut source)
     __match_args__ = ()  #28 (line in Coconut source)
@@ -294,7 +279,7 @@ class DecimalNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtu
         __replace__ = _coconut.data_copy_replace  #28 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #28 (line in Coconut source)
 
-class LetterNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("LetterNumber", ()), _coconut.union_variant):  #29 (line in Coconut source)
+class DecimalNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("DecimalNumber", ()), _coconut.union_variant):  #29 (line in Coconut source)
     __slots__ = ()  #29 (line in Coconut source)
     _coconut_is_data = True  #29 (line in Coconut source)
     __match_args__ = ()  #29 (line in Coconut source)
@@ -314,7 +299,7 @@ class LetterNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtup
         __replace__ = _coconut.data_copy_replace  #29 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #29 (line in Coconut source)
 
-class OtherNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OtherNumber", ()), _coconut.union_variant):  #30 (line in Coconut source)
+class LetterNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("LetterNumber", ()), _coconut.union_variant):  #30 (line in Coconut source)
     __slots__ = ()  #30 (line in Coconut source)
     _coconut_is_data = True  #30 (line in Coconut source)
     __match_args__ = ()  #30 (line in Coconut source)
@@ -334,7 +319,7 @@ class OtherNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtupl
         __replace__ = _coconut.data_copy_replace  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
 
-class ConnectorPunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ConnectorPunctuation", ()), _coconut.union_variant):  #31 (line in Coconut source)
+class OtherNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OtherNumber", ()), _coconut.union_variant):  #31 (line in Coconut source)
     __slots__ = ()  #31 (line in Coconut source)
     _coconut_is_data = True  #31 (line in Coconut source)
     __match_args__ = ()  #31 (line in Coconut source)
@@ -354,7 +339,7 @@ class ConnectorPunctuation(_coconut_union_GeneralCategory, _coconut.collections.
         __replace__ = _coconut.data_copy_replace  #31 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
 
-class DashPunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("DashPunctuation", ()), _coconut.union_variant):  #32 (line in Coconut source)
+class ConnectorPunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ConnectorPunctuation", ()), _coconut.union_variant):  #32 (line in Coconut source)
     __slots__ = ()  #32 (line in Coconut source)
     _coconut_is_data = True  #32 (line in Coconut source)
     __match_args__ = ()  #32 (line in Coconut source)
@@ -374,7 +359,7 @@ class DashPunctuation(_coconut_union_GeneralCategory, _coconut.collections.named
         __replace__ = _coconut.data_copy_replace  #32 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #32 (line in Coconut source)
 
-class OpenPunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OpenPunctuation", ()), _coconut.union_variant):  #33 (line in Coconut source)
+class DashPunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("DashPunctuation", ()), _coconut.union_variant):  #33 (line in Coconut source)
     __slots__ = ()  #33 (line in Coconut source)
     _coconut_is_data = True  #33 (line in Coconut source)
     __match_args__ = ()  #33 (line in Coconut source)
@@ -394,7 +379,7 @@ class OpenPunctuation(_coconut_union_GeneralCategory, _coconut.collections.named
         __replace__ = _coconut.data_copy_replace  #33 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #33 (line in Coconut source)
 
-class ClosePunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ClosePunctuation", ()), _coconut.union_variant):  #34 (line in Coconut source)
+class OpenPunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OpenPunctuation", ()), _coconut.union_variant):  #34 (line in Coconut source)
     __slots__ = ()  #34 (line in Coconut source)
     _coconut_is_data = True  #34 (line in Coconut source)
     __match_args__ = ()  #34 (line in Coconut source)
@@ -414,7 +399,7 @@ class ClosePunctuation(_coconut_union_GeneralCategory, _coconut.collections.name
         __replace__ = _coconut.data_copy_replace  #34 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #34 (line in Coconut source)
 
-class InitialQuote(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("InitialQuote", ()), _coconut.union_variant):  #35 (line in Coconut source)
+class ClosePunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ClosePunctuation", ()), _coconut.union_variant):  #35 (line in Coconut source)
     __slots__ = ()  #35 (line in Coconut source)
     _coconut_is_data = True  #35 (line in Coconut source)
     __match_args__ = ()  #35 (line in Coconut source)
@@ -434,7 +419,7 @@ class InitialQuote(_coconut_union_GeneralCategory, _coconut.collections.namedtup
         __replace__ = _coconut.data_copy_replace  #35 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #35 (line in Coconut source)
 
-class FinalQuote(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("FinalQuote", ()), _coconut.union_variant):  #36 (line in Coconut source)
+class InitialQuote(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("InitialQuote", ()), _coconut.union_variant):  #36 (line in Coconut source)
     __slots__ = ()  #36 (line in Coconut source)
     _coconut_is_data = True  #36 (line in Coconut source)
     __match_args__ = ()  #36 (line in Coconut source)
@@ -454,7 +439,7 @@ class FinalQuote(_coconut_union_GeneralCategory, _coconut.collections.namedtuple
         __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
 
-class OtherPunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OtherPunctuation", ()), _coconut.union_variant):  #37 (line in Coconut source)
+class FinalQuote(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("FinalQuote", ()), _coconut.union_variant):  #37 (line in Coconut source)
     __slots__ = ()  #37 (line in Coconut source)
     _coconut_is_data = True  #37 (line in Coconut source)
     __match_args__ = ()  #37 (line in Coconut source)
@@ -474,7 +459,7 @@ class OtherPunctuation(_coconut_union_GeneralCategory, _coconut.collections.name
         __replace__ = _coconut.data_copy_replace  #37 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #37 (line in Coconut source)
 
-class MathSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("MathSymbol", ()), _coconut.union_variant):  #38 (line in Coconut source)
+class OtherPunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OtherPunctuation", ()), _coconut.union_variant):  #38 (line in Coconut source)
     __slots__ = ()  #38 (line in Coconut source)
     _coconut_is_data = True  #38 (line in Coconut source)
     __match_args__ = ()  #38 (line in Coconut source)
@@ -494,7 +479,7 @@ class MathSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple
         __replace__ = _coconut.data_copy_replace  #38 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #38 (line in Coconut source)
 
-class CurrencySymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("CurrencySymbol", ()), _coconut.union_variant):  #39 (line in Coconut source)
+class MathSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("MathSymbol", ()), _coconut.union_variant):  #39 (line in Coconut source)
     __slots__ = ()  #39 (line in Coconut source)
     _coconut_is_data = True  #39 (line in Coconut source)
     __match_args__ = ()  #39 (line in Coconut source)
@@ -514,7 +499,7 @@ class CurrencySymbol(_coconut_union_GeneralCategory, _coconut.collections.namedt
         __replace__ = _coconut.data_copy_replace  #39 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
 
-class ModifierSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ModifierSymbol", ()), _coconut.union_variant):  #40 (line in Coconut source)
+class CurrencySymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("CurrencySymbol", ()), _coconut.union_variant):  #40 (line in Coconut source)
     __slots__ = ()  #40 (line in Coconut source)
     _coconut_is_data = True  #40 (line in Coconut source)
     __match_args__ = ()  #40 (line in Coconut source)
@@ -534,7 +519,7 @@ class ModifierSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedt
         __replace__ = _coconut.data_copy_replace  #40 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #40 (line in Coconut source)
 
-class OtherSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OtherSymbol", ()), _coconut.union_variant):  #41 (line in Coconut source)
+class ModifierSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ModifierSymbol", ()), _coconut.union_variant):  #41 (line in Coconut source)
     __slots__ = ()  #41 (line in Coconut source)
     _coconut_is_data = True  #41 (line in Coconut source)
     __match_args__ = ()  #41 (line in Coconut source)
@@ -554,7 +539,7 @@ class OtherSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtupl
         __replace__ = _coconut.data_copy_replace  #41 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #41 (line in Coconut source)
 
-class Space(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Space", ()), _coconut.union_variant):  #42 (line in Coconut source)
+class OtherSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OtherSymbol", ()), _coconut.union_variant):  #42 (line in Coconut source)
     __slots__ = ()  #42 (line in Coconut source)
     _coconut_is_data = True  #42 (line in Coconut source)
     __match_args__ = ()  #42 (line in Coconut source)
@@ -574,7 +559,7 @@ class Space(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Spa
         __replace__ = _coconut.data_copy_replace  #42 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #42 (line in Coconut source)
 
-class LineSeparator(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("LineSeparator", ()), _coconut.union_variant):  #43 (line in Coconut source)
+class Space(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Space", ()), _coconut.union_variant):  #43 (line in Coconut source)
     __slots__ = ()  #43 (line in Coconut source)
     _coconut_is_data = True  #43 (line in Coconut source)
     __match_args__ = ()  #43 (line in Coconut source)
@@ -594,7 +579,7 @@ class LineSeparator(_coconut_union_GeneralCategory, _coconut.collections.namedtu
         __replace__ = _coconut.data_copy_replace  #43 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #43 (line in Coconut source)
 
-class ParagraphSeparator(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ParagraphSeparator", ()), _coconut.union_variant):  #44 (line in Coconut source)
+class LineSeparator(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("LineSeparator", ()), _coconut.union_variant):  #44 (line in Coconut source)
     __slots__ = ()  #44 (line in Coconut source)
     _coconut_is_data = True  #44 (line in Coconut source)
     __match_args__ = ()  #44 (line in Coconut source)
@@ -614,7 +599,7 @@ class ParagraphSeparator(_coconut_union_GeneralCategory, _coconut.collections.na
         __replace__ = _coconut.data_copy_replace  #44 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #44 (line in Coconut source)
 
-class Control(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Control", ()), _coconut.union_variant):  #45 (line in Coconut source)
+class ParagraphSeparator(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ParagraphSeparator", ()), _coconut.union_variant):  #45 (line in Coconut source)
     __slots__ = ()  #45 (line in Coconut source)
     _coconut_is_data = True  #45 (line in Coconut source)
     __match_args__ = ()  #45 (line in Coconut source)
@@ -634,7 +619,7 @@ class Control(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("C
         __replace__ = _coconut.data_copy_replace  #45 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #45 (line in Coconut source)
 
-class Format(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Format", ()), _coconut.union_variant):  #46 (line in Coconut source)
+class Control(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Control", ()), _coconut.union_variant):  #46 (line in Coconut source)
     __slots__ = ()  #46 (line in Coconut source)
     _coconut_is_data = True  #46 (line in Coconut source)
     __match_args__ = ()  #46 (line in Coconut source)
@@ -654,7 +639,7 @@ class Format(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Fo
         __replace__ = _coconut.data_copy_replace  #46 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #46 (line in Coconut source)
 
-class Surrogate(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Surrogate", ()), _coconut.union_variant):  #47 (line in Coconut source)
+class Format(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Format", ()), _coconut.union_variant):  #47 (line in Coconut source)
     __slots__ = ()  #47 (line in Coconut source)
     _coconut_is_data = True  #47 (line in Coconut source)
     __match_args__ = ()  #47 (line in Coconut source)
@@ -674,7 +659,7 @@ class Surrogate(_coconut_union_GeneralCategory, _coconut.collections.namedtuple(
         __replace__ = _coconut.data_copy_replace  #47 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
 
-class PrivateUse(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("PrivateUse", ()), _coconut.union_variant):  #48 (line in Coconut source)
+class Surrogate(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Surrogate", ()), _coconut.union_variant):  #48 (line in Coconut source)
     __slots__ = ()  #48 (line in Coconut source)
     _coconut_is_data = True  #48 (line in Coconut source)
     __match_args__ = ()  #48 (line in Coconut source)
@@ -694,7 +679,7 @@ class PrivateUse(_coconut_union_GeneralCategory, _coconut.collections.namedtuple
         __replace__ = _coconut.data_copy_replace  #48 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #48 (line in Coconut source)
 
-class NotAssigned(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("NotAssigned", ()), _coconut.union_variant):  #49 (line in Coconut source)
+class PrivateUse(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("PrivateUse", ()), _coconut.union_variant):  #49 (line in Coconut source)
     __slots__ = ()  #49 (line in Coconut source)
     _coconut_is_data = True  #49 (line in Coconut source)
     __match_args__ = ()  #49 (line in Coconut source)
@@ -714,428 +699,446 @@ class NotAssigned(_coconut_union_GeneralCategory, _coconut.collections.namedtupl
         __replace__ = _coconut.data_copy_replace  #49 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #49 (line in Coconut source)
 
+class NotAssigned(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("NotAssigned", ()), _coconut.union_variant):  #50 (line in Coconut source)
+    __slots__ = ()  #50 (line in Coconut source)
+    _coconut_is_data = True  #50 (line in Coconut source)
+    __match_args__ = ()  #50 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #50 (line in Coconut source)
+    def __eq__(self, other):  #50 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #50 (line in Coconut source)
+    def __hash__(self):  #50 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #50 (line in Coconut source)
+    if not TYPE_CHECKING:  #50 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #50 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #50 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #50 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #50 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #50 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #50 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #14 (line in Coconut source)
-    GeneralCategory = UppercaseLetter | LowercaseLetter | TitlecaseLetter | ModifierLetter | OtherLetter | NonSpacingMark | SpacingCombiningMark | EnclosingMark | DecimalNumber | LetterNumber | OtherNumber | ConnectorPunctuation | DashPunctuation | OpenPunctuation | ClosePunctuation | InitialQuote | FinalQuote | OtherPunctuation | MathSymbol | CurrencySymbol | ModifierSymbol | OtherSymbol | Space | LineSeparator | ParagraphSeparator | Control | Format | Surrogate | PrivateUse | NotAssigned  #14 (line in Coconut source)
-else:  #14 (line in Coconut source)
-    _coconut_union_GeneralCategory.__union_variants__ = (UppercaseLetter, LowercaseLetter, TitlecaseLetter, ModifierLetter, OtherLetter, NonSpacingMark, SpacingCombiningMark, EnclosingMark, DecimalNumber, LetterNumber, OtherNumber, ConnectorPunctuation, DashPunctuation, OpenPunctuation, ClosePunctuation, InitialQuote, FinalQuote, OtherPunctuation, MathSymbol, CurrencySymbol, ModifierSymbol, OtherSymbol, Space, LineSeparator, ParagraphSeparator, Control, Format, Surrogate, PrivateUse, NotAssigned)  #14 (line in Coconut source)
-    _coconut_union_GeneralCategory.__union__ = _coconut_union_GeneralCategory  #14 (line in Coconut source)
-    GeneralCategory = _coconut_union_GeneralCategory  #14 (line in Coconut source)
 
-deriving("Ord", "Enum", "Bounded", "Read")(GeneralCategory)  #52 (line in Coconut source)
+if TYPE_CHECKING:  #15 (line in Coconut source)
+    GeneralCategory = UppercaseLetter | LowercaseLetter | TitlecaseLetter | ModifierLetter | OtherLetter | NonSpacingMark | SpacingCombiningMark | EnclosingMark | DecimalNumber | LetterNumber | OtherNumber | ConnectorPunctuation | DashPunctuation | OpenPunctuation | ClosePunctuation | InitialQuote | FinalQuote | OtherPunctuation | MathSymbol | CurrencySymbol | ModifierSymbol | OtherSymbol | Space | LineSeparator | ParagraphSeparator | Control | Format | Surrogate | PrivateUse | NotAssigned  #15 (line in Coconut source)
+else:  #15 (line in Coconut source)
+    _coconut_union_GeneralCategory.__union_variants__ = (UppercaseLetter, LowercaseLetter, TitlecaseLetter, ModifierLetter, OtherLetter, NonSpacingMark, SpacingCombiningMark, EnclosingMark, DecimalNumber, LetterNumber, OtherNumber, ConnectorPunctuation, DashPunctuation, OpenPunctuation, ClosePunctuation, InitialQuote, FinalQuote, OtherPunctuation, MathSymbol, CurrencySymbol, ModifierSymbol, OtherSymbol, Space, LineSeparator, ParagraphSeparator, Control, Format, Surrogate, PrivateUse, NotAssigned)  #15 (line in Coconut source)
+    _coconut_union_GeneralCategory.__union__ = _coconut_union_GeneralCategory  #15 (line in Coconut source)
+    GeneralCategory = _coconut_union_GeneralCategory  #15 (line in Coconut source)
 
-_categories: T.Dict[str, GeneralCategory] = {  #54 (line in Coconut source)
-    "Lu": UppercaseLetter(),  #55 (line in Coconut source)
-    "Ll": LowercaseLetter(),  #56 (line in Coconut source)
-    "Lt": TitlecaseLetter(),  #57 (line in Coconut source)
-    "Lm": ModifierLetter(),  #58 (line in Coconut source)
-    "Lo": OtherLetter(),  #59 (line in Coconut source)
-    "Mn": NonSpacingMark(),  #60 (line in Coconut source)
-    "Mc": SpacingCombiningMark(),  #61 (line in Coconut source)
-    "Me": EnclosingMark(),  #62 (line in Coconut source)
-    "Nd": DecimalNumber(),  #63 (line in Coconut source)
-    "Nl": LetterNumber(),  #64 (line in Coconut source)
-    "No": OtherNumber(),  #65 (line in Coconut source)
-    "Pc": ConnectorPunctuation(),  #66 (line in Coconut source)
-    "Pd": DashPunctuation(),  #67 (line in Coconut source)
-    "Ps": OpenPunctuation(),  #68 (line in Coconut source)
-    "Pe": ClosePunctuation(),  #69 (line in Coconut source)
-    "Pi": InitialQuote(),  #70 (line in Coconut source)
-    "Pf": FinalQuote(),  #71 (line in Coconut source)
-    "Po": OtherPunctuation(),  #72 (line in Coconut source)
-    "Sm": MathSymbol(),  #73 (line in Coconut source)
-    "Sc": CurrencySymbol(),  #74 (line in Coconut source)
-    "Sk": ModifierSymbol(),  #75 (line in Coconut source)
-    "So": OtherSymbol(),  #76 (line in Coconut source)
-    "Zs": Space(),  #77 (line in Coconut source)
-    "Zl": LineSeparator(),  #78 (line in Coconut source)
-    "Zp": ParagraphSeparator(),  #79 (line in Coconut source)
-    "Cc": Control(),  #80 (line in Coconut source)
-    "Cf": Format(),  #81 (line in Coconut source)
-    "Cs": Surrogate(),  #82 (line in Coconut source)
-    "Co": PrivateUse(),  #83 (line in Coconut source)
-    "Cn": NotAssigned()}  #84 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #54 (line in Coconut source)
+_categories: T.Dict[str, GeneralCategory] = {  #53 (line in Coconut source)
+    "Lu": UppercaseLetter(),  #54 (line in Coconut source)
+    "Ll": LowercaseLetter(),  #55 (line in Coconut source)
+    "Lt": TitlecaseLetter(),  #56 (line in Coconut source)
+    "Lm": ModifierLetter(),  #57 (line in Coconut source)
+    "Lo": OtherLetter(),  #58 (line in Coconut source)
+    "Mn": NonSpacingMark(),  #59 (line in Coconut source)
+    "Mc": SpacingCombiningMark(),  #60 (line in Coconut source)
+    "Me": EnclosingMark(),  #61 (line in Coconut source)
+    "Nd": DecimalNumber(),  #62 (line in Coconut source)
+    "Nl": LetterNumber(),  #63 (line in Coconut source)
+    "No": OtherNumber(),  #64 (line in Coconut source)
+    "Pc": ConnectorPunctuation(),  #65 (line in Coconut source)
+    "Pd": DashPunctuation(),  #66 (line in Coconut source)
+    "Ps": OpenPunctuation(),  #67 (line in Coconut source)
+    "Pe": ClosePunctuation(),  #68 (line in Coconut source)
+    "Pi": InitialQuote(),  #69 (line in Coconut source)
+    "Pf": FinalQuote(),  #70 (line in Coconut source)
+    "Po": OtherPunctuation(),  #71 (line in Coconut source)
+    "Sm": MathSymbol(),  #72 (line in Coconut source)
+    "Sc": CurrencySymbol(),  #73 (line in Coconut source)
+    "Sk": ModifierSymbol(),  #74 (line in Coconut source)
+    "So": OtherSymbol(),  #75 (line in Coconut source)
+    "Zs": Space(),  #76 (line in Coconut source)
+    "Zl": LineSeparator(),  #77 (line in Coconut source)
+    "Zp": ParagraphSeparator(),  #78 (line in Coconut source)
+    "Cc": Control(),  #79 (line in Coconut source)
+    "Cf": Format(),  #80 (line in Coconut source)
+    "Cs": Surrogate(),  #81 (line in Coconut source)
+    "Co": PrivateUse(),  #82 (line in Coconut source)
+    "Cn": NotAssigned()}  #83 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #53 (line in Coconut source)
 
 
-def generalCategory(c: str) -> GeneralCategory:  #88 (line in Coconut source)
+def generalCategory(c: str) -> GeneralCategory:  #87 (line in Coconut source)
     """
     generalCategory :: Char -> GeneralCategory
-    """  #91 (line in Coconut source)
-    return _categories[_unicodedata.category(c)]  #92 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return _categories[_unicodedata.category(c)]  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(generalCategory)  #88 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(generalCategory)  #87 (line in Coconut source)
 
 
-@_coconut_tco  #95 (line in Coconut source)
-def _cat(c: str) -> str:  #95 (line in Coconut source)
-    return _coconut_tail_call_of(_unicodedata.category)(c)  #95 (line in Coconut source)
+@_coconut_tco  #94 (line in Coconut source)
+def _cat(c: str) -> str:  #94 (line in Coconut source)
+    return _coconut_tail_call_of(_unicodedata.category)(c)  #94 (line in Coconut source)
 
 
 # Character classification:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cat)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cat)  #94 (line in Coconut source)
 
 
-def isControl(c: str) -> bool:  #101 (line in Coconut source)
+def isControl(c: str) -> bool:  #100 (line in Coconut source)
     """
     isControl :: Char -> Bool
-    """  #104 (line in Coconut source)
-    return _cat(c) == "Cc"  #105 (line in Coconut source)
+    """  #103 (line in Coconut source)
+    return _cat(c) == "Cc"  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isControl)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isControl)  #100 (line in Coconut source)
 
 
-def isSpace(c: str) -> bool:  #108 (line in Coconut source)
+def isSpace(c: str) -> bool:  #107 (line in Coconut source)
     """
     isSpace :: Char -> Bool
     -- True for the Latin-1 whitespace characters and Unicode spaces (Zs)
-    """  #112 (line in Coconut source)
-    return c in " \t\n\r\f\v\xa0" or _cat(c) == "Zs"  #113 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    return c in " \t\n\r\f\v\xa0" or _cat(c) == "Zs"  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSpace)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSpace)  #107 (line in Coconut source)
 
 
-def isLower(c: str) -> bool:  #116 (line in Coconut source)
+def isLower(c: str) -> bool:  #115 (line in Coconut source)
     """
     isLower :: Char -> Bool
-    """  #119 (line in Coconut source)
-    return _cat(c) == "Ll"  #120 (line in Coconut source)
+    """  #118 (line in Coconut source)
+    return _cat(c) == "Ll"  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isLower)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isLower)  #115 (line in Coconut source)
 
 
-def isUpper(c: str) -> bool:  #123 (line in Coconut source)
+def isUpper(c: str) -> bool:  #122 (line in Coconut source)
     """
     isUpper :: Char -> Bool
     -- True for uppercase and titlecase letters
-    """  #127 (line in Coconut source)
-    return _cat(c) in ("Lu", "Lt")  #128 (line in Coconut source)
+    """  #126 (line in Coconut source)
+    return _cat(c) in ("Lu", "Lt")  #127 (line in Coconut source)
 
 
 #: isLowerCase :: Char -> Bool
 #: -- True for lowercase letters (general category Ll)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isUpper)  #123 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isUpper)  #122 (line in Coconut source)
 
 
-isLowerCase = isLower  #133 (line in Coconut source)
+isLowerCase = isLower  #132 (line in Coconut source)
 
 #: isUpperCase :: Char -> Bool
 #: -- True for uppercase and titlecase letters (Lu and Lt)
-isUpperCase = isUpper  #137 (line in Coconut source)
+isUpperCase = isUpper  #136 (line in Coconut source)
 
 
-@_coconut_tco  #140 (line in Coconut source)
-def isAlpha(c: str) -> bool:  #140 (line in Coconut source)
+@_coconut_tco  #139 (line in Coconut source)
+def isAlpha(c: str) -> bool:  #139 (line in Coconut source)
     """
     isAlpha :: Char -> Bool
     -- True for any Unicode letter
-    """  #144 (line in Coconut source)
-    return _coconut_tail_call_of(_cat(c).startswith)("L")  #145 (line in Coconut source)
+    """  #143 (line in Coconut source)
+    return _coconut_tail_call_of(_cat(c).startswith)("L")  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAlpha)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAlpha)  #139 (line in Coconut source)
 
 
-isLetter = isAlpha  #148 (line in Coconut source)
+isLetter = isAlpha  #147 (line in Coconut source)
 
 
-def isDigit(c: str) -> bool:  #151 (line in Coconut source)
+def isDigit(c: str) -> bool:  #150 (line in Coconut source)
     """
     isDigit :: Char -> Bool
     -- True only for the ASCII digits 0-9
-    """  #155 (line in Coconut source)
-    return "0" <= c <= "9"  #156 (line in Coconut source)
+    """  #154 (line in Coconut source)
+    return "0" <= c <= "9"  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isDigit)  #151 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isDigit)  #150 (line in Coconut source)
 
 
-def isOctDigit(c: str) -> bool:  #159 (line in Coconut source)
+def isOctDigit(c: str) -> bool:  #158 (line in Coconut source)
     """
     isOctDigit :: Char -> Bool
-    """  #162 (line in Coconut source)
-    return "0" <= c <= "7"  #163 (line in Coconut source)
+    """  #161 (line in Coconut source)
+    return "0" <= c <= "7"  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isOctDigit)  #159 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isOctDigit)  #158 (line in Coconut source)
 
 
-def isHexDigit(c: str) -> bool:  #166 (line in Coconut source)
+def isHexDigit(c: str) -> bool:  #165 (line in Coconut source)
     """
     isHexDigit :: Char -> Bool
-    """  #169 (line in Coconut source)
-    return isDigit(c) or "a" <= c <= "f" or "A" <= c <= "F"  #170 (line in Coconut source)
+    """  #168 (line in Coconut source)
+    return isDigit(c) or "a" <= c <= "f" or "A" <= c <= "F"  #169 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isHexDigit)  #166 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isHexDigit)  #165 (line in Coconut source)
 
 
-def isAlphaNum(c: str) -> bool:  #173 (line in Coconut source)
+def isAlphaNum(c: str) -> bool:  #172 (line in Coconut source)
     """
     isAlphaNum :: Char -> Bool
     -- True for any Unicode letter or number
-    """  #177 (line in Coconut source)
-    return _cat(c)[0] in "LN"  #178 (line in Coconut source)
+    """  #176 (line in Coconut source)
+    return _cat(c)[0] in "LN"  #177 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAlphaNum)  #173 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAlphaNum)  #172 (line in Coconut source)
 
 
-def isPrint(c: str) -> bool:  #181 (line in Coconut source)
+def isPrint(c: str) -> bool:  #180 (line in Coconut source)
     """
     isPrint :: Char -> Bool
-    """  #184 (line in Coconut source)
-    return _cat(c) not in ("Cc", "Cf", "Cs", "Co", "Cn", "Zl", "Zp")  #185 (line in Coconut source)
+    """  #183 (line in Coconut source)
+    return _cat(c) not in ("Cc", "Cf", "Cs", "Co", "Cn", "Zl", "Zp")  #184 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPrint)  #181 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPrint)  #180 (line in Coconut source)
 
 
-@_coconut_tco  #188 (line in Coconut source)
-def isPunctuation(c: str) -> bool:  #188 (line in Coconut source)
+@_coconut_tco  #187 (line in Coconut source)
+def isPunctuation(c: str) -> bool:  #187 (line in Coconut source)
     """
     isPunctuation :: Char -> Bool
-    """  #191 (line in Coconut source)
-    return _coconut_tail_call_of(_cat(c).startswith)("P")  #192 (line in Coconut source)
+    """  #190 (line in Coconut source)
+    return _coconut_tail_call_of(_cat(c).startswith)("P")  #191 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPunctuation)  #188 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPunctuation)  #187 (line in Coconut source)
 
 
-@_coconut_tco  #195 (line in Coconut source)
-def isSymbol(c: str) -> bool:  #195 (line in Coconut source)
+@_coconut_tco  #194 (line in Coconut source)
+def isSymbol(c: str) -> bool:  #194 (line in Coconut source)
     """
     isSymbol :: Char -> Bool
-    """  #198 (line in Coconut source)
-    return _coconut_tail_call_of(_cat(c).startswith)("S")  #199 (line in Coconut source)
+    """  #197 (line in Coconut source)
+    return _coconut_tail_call_of(_cat(c).startswith)("S")  #198 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSymbol)  #195 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSymbol)  #194 (line in Coconut source)
 
 
-@_coconut_tco  #202 (line in Coconut source)
-def isSeparator(c: str) -> bool:  #202 (line in Coconut source)
+@_coconut_tco  #201 (line in Coconut source)
+def isSeparator(c: str) -> bool:  #201 (line in Coconut source)
     """
     isSeparator :: Char -> Bool
-    """  #205 (line in Coconut source)
-    return _coconut_tail_call_of(_cat(c).startswith)("Z")  #206 (line in Coconut source)
+    """  #204 (line in Coconut source)
+    return _coconut_tail_call_of(_cat(c).startswith)("Z")  #205 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSeparator)  #202 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSeparator)  #201 (line in Coconut source)
 
 
-@_coconut_tco  #209 (line in Coconut source)
-def isMark(c: str) -> bool:  #209 (line in Coconut source)
+@_coconut_tco  #208 (line in Coconut source)
+def isMark(c: str) -> bool:  #208 (line in Coconut source)
     """
     isMark :: Char -> Bool
-    """  #212 (line in Coconut source)
-    return _coconut_tail_call_of(_cat(c).startswith)("M")  #213 (line in Coconut source)
+    """  #211 (line in Coconut source)
+    return _coconut_tail_call_of(_cat(c).startswith)("M")  #212 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isMark)  #209 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isMark)  #208 (line in Coconut source)
 
 
-@_coconut_tco  #216 (line in Coconut source)
-def isNumber(c: str) -> bool:  #216 (line in Coconut source)
+@_coconut_tco  #215 (line in Coconut source)
+def isNumber(c: str) -> bool:  #215 (line in Coconut source)
     """
     isNumber :: Char -> Bool
-    """  #219 (line in Coconut source)
-    return _coconut_tail_call_of(_cat(c).startswith)("N")  #220 (line in Coconut source)
+    """  #218 (line in Coconut source)
+    return _coconut_tail_call_of(_cat(c).startswith)("N")  #219 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isNumber)  #216 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isNumber)  #215 (line in Coconut source)
 
 
-def isAscii(c: str) -> bool:  #223 (line in Coconut source)
+def isAscii(c: str) -> bool:  #222 (line in Coconut source)
     """
     isAscii :: Char -> Bool
-    """  #226 (line in Coconut source)
-    return ord(c) < 128  #227 (line in Coconut source)
+    """  #225 (line in Coconut source)
+    return ord(c) < 128  #226 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAscii)  #223 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAscii)  #222 (line in Coconut source)
 
 
-def isLatin1(c: str) -> bool:  #230 (line in Coconut source)
+def isLatin1(c: str) -> bool:  #229 (line in Coconut source)
     """
     isLatin1 :: Char -> Bool
-    """  #233 (line in Coconut source)
-    return ord(c) < 256  #234 (line in Coconut source)
+    """  #232 (line in Coconut source)
+    return ord(c) < 256  #233 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isLatin1)  #230 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isLatin1)  #229 (line in Coconut source)
 
 
-def isAsciiUpper(c: str) -> bool:  #237 (line in Coconut source)
+def isAsciiUpper(c: str) -> bool:  #236 (line in Coconut source)
     """
     isAsciiUpper :: Char -> Bool
-    """  #240 (line in Coconut source)
-    return "A" <= c <= "Z"  #241 (line in Coconut source)
+    """  #239 (line in Coconut source)
+    return "A" <= c <= "Z"  #240 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAsciiUpper)  #237 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAsciiUpper)  #236 (line in Coconut source)
 
 
-def isAsciiLower(c: str) -> bool:  #244 (line in Coconut source)
+def isAsciiLower(c: str) -> bool:  #243 (line in Coconut source)
     """
     isAsciiLower :: Char -> Bool
-    """  #247 (line in Coconut source)
-    return "a" <= c <= "z"  #248 (line in Coconut source)
+    """  #246 (line in Coconut source)
+    return "a" <= c <= "z"  #247 (line in Coconut source)
 
 
 # Case conversion:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAsciiLower)  #244 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAsciiLower)  #243 (line in Coconut source)
 
 
-def _single(converted: str, c: str) -> str:  #254 (line in Coconut source)
-    return converted if len(converted) == 1 else c  #255 (line in Coconut source)
+def _single(converted: str, c: str) -> str:  #253 (line in Coconut source)
+    return converted if len(converted) == 1 else c  #254 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_single)  #254 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_single)  #253 (line in Coconut source)
 
 
-@_coconut_tco  #258 (line in Coconut source)
-def toUpper(c: str) -> str:  #258 (line in Coconut source)
+@_coconut_tco  #257 (line in Coconut source)
+def toUpper(c: str) -> str:  #257 (line in Coconut source)
     """
     toUpper :: Char -> Char
     -- characters without a single-character uppercase form are unchanged
-    """  #262 (line in Coconut source)
-    return _coconut_tail_call_of(_single)(c.upper(), c)  #263 (line in Coconut source)
+    """  #261 (line in Coconut source)
+    return _coconut_tail_call_of(_single)(c.upper(), c)  #262 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toUpper)  #258 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toUpper)  #257 (line in Coconut source)
 
 
-@_coconut_tco  #266 (line in Coconut source)
-def toLower(c: str) -> str:  #266 (line in Coconut source)
+@_coconut_tco  #265 (line in Coconut source)
+def toLower(c: str) -> str:  #265 (line in Coconut source)
     """
     toLower :: Char -> Char
-    """  #269 (line in Coconut source)
-    return _coconut_tail_call_of(_single)(c.lower(), c)  #270 (line in Coconut source)
+    """  #268 (line in Coconut source)
+    return _coconut_tail_call_of(_single)(c.lower(), c)  #269 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toLower)  #266 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toLower)  #265 (line in Coconut source)
 
 
-@_coconut_tco  #273 (line in Coconut source)
-def toTitle(c: str) -> str:  #273 (line in Coconut source)
+@_coconut_tco  #272 (line in Coconut source)
+def toTitle(c: str) -> str:  #272 (line in Coconut source)
     """
     toTitle :: Char -> Char
-    """  #276 (line in Coconut source)
-    return _coconut_tail_call_of(_single)(c.title(), c)  #277 (line in Coconut source)
+    """  #275 (line in Coconut source)
+    return _coconut_tail_call_of(_single)(c.title(), c)  #276 (line in Coconut source)
 
 
 # Single digit characters:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toTitle)  #273 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toTitle)  #272 (line in Coconut source)
 
 
-def digitToInt(c: str) -> int:  #283 (line in Coconut source)
+def digitToInt(c: str) -> int:  #282 (line in Coconut source)
     """
     digitToInt :: Char -> Int
     -- converts a hexadecimal digit (either case) to its value
-    """  #287 (line in Coconut source)
-    if not isHexDigit(c):  #288 (line in Coconut source)
-        raise ValueError("Char.digitToInt: not a digit " + showLitChar(c))  #289 (line in Coconut source)
-    return int(c, 16)  #290 (line in Coconut source)
+    """  #286 (line in Coconut source)
+    if not isHexDigit(c):  #287 (line in Coconut source)
+        raise ValueError("Char.digitToInt: not a digit " + showLitChar(c))  #288 (line in Coconut source)
+    return int(c, 16)  #289 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(digitToInt)  #283 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(digitToInt)  #282 (line in Coconut source)
 
 
-def intToDigit(n: int) -> str:  #293 (line in Coconut source)
+def intToDigit(n: int) -> str:  #292 (line in Coconut source)
     """
     intToDigit :: Int -> Char
     -- converts 0-15 to a hexadecimal digit (lowercase)
-    """  #297 (line in Coconut source)
-    if not 0 <= n < 16:  #298 (line in Coconut source)
-        raise ValueError("Char.intToDigit: not a digit " + str(n))  #299 (line in Coconut source)
-    return "0123456789abcdef"[n]  #300 (line in Coconut source)
+    """  #296 (line in Coconut source)
+    if not 0 <= n < 16:  #297 (line in Coconut source)
+        raise ValueError("Char.intToDigit: not a digit " + str(n))  #298 (line in Coconut source)
+    return "0123456789abcdef"[n]  #299 (line in Coconut source)
 
 
 # Numeric representations (ord and chr are Python's):
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intToDigit)  #293 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intToDigit)  #292 (line in Coconut source)
 
 
-ord = ord  #305 (line in Coconut source)
-chr = chr  #306 (line in Coconut source)
+ord = ord  #304 (line in Coconut source)
+chr = chr  #305 (line in Coconut source)
 
 
-__all__ = [  #309 (line in Coconut source)
-    "Char",  #310 (line in Coconut source)
-    "String",  #311 (line in Coconut source)
-    "GeneralCategory",  #312 (line in Coconut source)
-    "UppercaseLetter",  #313 (line in Coconut source)
-    "LowercaseLetter",  #314 (line in Coconut source)
-    "TitlecaseLetter",  #315 (line in Coconut source)
-    "ModifierLetter",  #316 (line in Coconut source)
-    "OtherLetter",  #317 (line in Coconut source)
-    "NonSpacingMark",  #318 (line in Coconut source)
-    "SpacingCombiningMark",  #319 (line in Coconut source)
-    "EnclosingMark",  #320 (line in Coconut source)
-    "DecimalNumber",  #321 (line in Coconut source)
-    "LetterNumber",  #322 (line in Coconut source)
-    "OtherNumber",  #323 (line in Coconut source)
-    "ConnectorPunctuation",  #324 (line in Coconut source)
-    "DashPunctuation",  #325 (line in Coconut source)
-    "OpenPunctuation",  #326 (line in Coconut source)
-    "ClosePunctuation",  #327 (line in Coconut source)
-    "InitialQuote",  #328 (line in Coconut source)
-    "FinalQuote",  #329 (line in Coconut source)
-    "OtherPunctuation",  #330 (line in Coconut source)
-    "MathSymbol",  #331 (line in Coconut source)
-    "CurrencySymbol",  #332 (line in Coconut source)
-    "ModifierSymbol",  #333 (line in Coconut source)
-    "OtherSymbol",  #334 (line in Coconut source)
-    "Space",  #335 (line in Coconut source)
-    "LineSeparator",  #336 (line in Coconut source)
-    "ParagraphSeparator",  #337 (line in Coconut source)
-    "Control",  #338 (line in Coconut source)
-    "Format",  #339 (line in Coconut source)
-    "Surrogate",  #340 (line in Coconut source)
-    "PrivateUse",  #341 (line in Coconut source)
-    "NotAssigned",  #342 (line in Coconut source)
-    "generalCategory",  #343 (line in Coconut source)
-    "isControl",  #344 (line in Coconut source)
-    "isSpace",  #345 (line in Coconut source)
-    "isLower",  #346 (line in Coconut source)
-    "isUpper",  #347 (line in Coconut source)
-    "isLowerCase",  #348 (line in Coconut source)
-    "isUpperCase",  #349 (line in Coconut source)
-    "isAlpha",  #350 (line in Coconut source)
-    "isLetter",  #351 (line in Coconut source)
-    "isDigit",  #352 (line in Coconut source)
-    "isOctDigit",  #353 (line in Coconut source)
-    "isHexDigit",  #354 (line in Coconut source)
-    "isAlphaNum",  #355 (line in Coconut source)
-    "isPrint",  #356 (line in Coconut source)
-    "isPunctuation",  #357 (line in Coconut source)
-    "isSymbol",  #358 (line in Coconut source)
-    "isSeparator",  #359 (line in Coconut source)
-    "isMark",  #360 (line in Coconut source)
-    "isNumber",  #361 (line in Coconut source)
-    "isAscii",  #362 (line in Coconut source)
-    "isLatin1",  #363 (line in Coconut source)
-    "isAsciiUpper",  #364 (line in Coconut source)
-    "isAsciiLower",  #365 (line in Coconut source)
-    "toUpper",  #366 (line in Coconut source)
-    "toLower",  #367 (line in Coconut source)
-    "toTitle",  #368 (line in Coconut source)
-    "digitToInt",  #369 (line in Coconut source)
-    "intToDigit",  #370 (line in Coconut source)
-    "ord",  #371 (line in Coconut source)
-    "chr",  #372 (line in Coconut source)
-    "showLitChar",  #373 (line in Coconut source)
-    "readLitChar",  #374 (line in Coconut source)
-    "lexLitChar"]  #375 (line in Coconut source)
+__all__ = [  #308 (line in Coconut source)
+    "Char",  #309 (line in Coconut source)
+    "String",  #310 (line in Coconut source)
+    "GeneralCategory",  #311 (line in Coconut source)
+    "UppercaseLetter",  #312 (line in Coconut source)
+    "LowercaseLetter",  #313 (line in Coconut source)
+    "TitlecaseLetter",  #314 (line in Coconut source)
+    "ModifierLetter",  #315 (line in Coconut source)
+    "OtherLetter",  #316 (line in Coconut source)
+    "NonSpacingMark",  #317 (line in Coconut source)
+    "SpacingCombiningMark",  #318 (line in Coconut source)
+    "EnclosingMark",  #319 (line in Coconut source)
+    "DecimalNumber",  #320 (line in Coconut source)
+    "LetterNumber",  #321 (line in Coconut source)
+    "OtherNumber",  #322 (line in Coconut source)
+    "ConnectorPunctuation",  #323 (line in Coconut source)
+    "DashPunctuation",  #324 (line in Coconut source)
+    "OpenPunctuation",  #325 (line in Coconut source)
+    "ClosePunctuation",  #326 (line in Coconut source)
+    "InitialQuote",  #327 (line in Coconut source)
+    "FinalQuote",  #328 (line in Coconut source)
+    "OtherPunctuation",  #329 (line in Coconut source)
+    "MathSymbol",  #330 (line in Coconut source)
+    "CurrencySymbol",  #331 (line in Coconut source)
+    "ModifierSymbol",  #332 (line in Coconut source)
+    "OtherSymbol",  #333 (line in Coconut source)
+    "Space",  #334 (line in Coconut source)
+    "LineSeparator",  #335 (line in Coconut source)
+    "ParagraphSeparator",  #336 (line in Coconut source)
+    "Control",  #337 (line in Coconut source)
+    "Format",  #338 (line in Coconut source)
+    "Surrogate",  #339 (line in Coconut source)
+    "PrivateUse",  #340 (line in Coconut source)
+    "NotAssigned",  #341 (line in Coconut source)
+    "generalCategory",  #342 (line in Coconut source)
+    "isControl",  #343 (line in Coconut source)
+    "isSpace",  #344 (line in Coconut source)
+    "isLower",  #345 (line in Coconut source)
+    "isUpper",  #346 (line in Coconut source)
+    "isLowerCase",  #347 (line in Coconut source)
+    "isUpperCase",  #348 (line in Coconut source)
+    "isAlpha",  #349 (line in Coconut source)
+    "isLetter",  #350 (line in Coconut source)
+    "isDigit",  #351 (line in Coconut source)
+    "isOctDigit",  #352 (line in Coconut source)
+    "isHexDigit",  #353 (line in Coconut source)
+    "isAlphaNum",  #354 (line in Coconut source)
+    "isPrint",  #355 (line in Coconut source)
+    "isPunctuation",  #356 (line in Coconut source)
+    "isSymbol",  #357 (line in Coconut source)
+    "isSeparator",  #358 (line in Coconut source)
+    "isMark",  #359 (line in Coconut source)
+    "isNumber",  #360 (line in Coconut source)
+    "isAscii",  #361 (line in Coconut source)
+    "isLatin1",  #362 (line in Coconut source)
+    "isAsciiUpper",  #363 (line in Coconut source)
+    "isAsciiLower",  #364 (line in Coconut source)
+    "toUpper",  #365 (line in Coconut source)
+    "toLower",  #366 (line in Coconut source)
+    "toTitle",  #367 (line in Coconut source)
+    "digitToInt",  #368 (line in Coconut source)
+    "intToDigit",  #369 (line in Coconut source)
+    "ord",  #370 (line in Coconut source)
+    "chr",  #371 (line in Coconut source)
+    "showLitChar",  #372 (line in Coconut source)
+    "readLitChar",  #373 (line in Coconut source)
+    "lexLitChar"]  #374 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfc797511
+# __coconut_hash__ = 0xbe2bbca2
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Control/Monad/Free/TH.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -108,15 +108,16 @@ else:  #21 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #21 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #21 (line in Coconut source)
 
-from prelude.base.fields import Constant  #23 (line in Coconut source)
-from prelude.base.fields import Element  #23 (line in Coconut source)
-from prelude.base.fields import Result  #23 (line in Coconut source)
-from prelude.base.fields import Shape  #23 (line in Coconut source)
-from prelude.base.fields import shapes_of  #23 (line in Coconut source)
-from prelude.base.instances import defines  #24 (line in Coconut source)
-from prelude.Control.Monad.Free import liftF  #25 (line in Coconut source)
-from prelude.util import _constructors_of  #26 (line in Coconut source)
-from prelude.util import deriving  #26 (line in Coconut source)
+from prelude.base.deriving import constructors_of  #23 (line in Coconut source)
+from prelude.base.deriving import deriving  #23 (line in Coconut source)
+from prelude.base.deriving import Functor  #23 (line in Coconut source)
+from prelude.base.fields import Constant  #24 (line in Coconut source)
+from prelude.base.fields import Element  #24 (line in Coconut source)
+from prelude.base.fields import Result  #24 (line in Coconut source)
+from prelude.base.fields import Shape  #24 (line in Coconut source)
+from prelude.base.fields import shapes_of  #24 (line in Coconut source)
+from prelude.base.instances import defines  #25 (line in Coconut source)
+from prelude.Control.Monad.Free import liftF  #26 (line in Coconut source)
 
 
 def makeFree(tp: T.Any, lift: _coconut.typing.Callable[[T.Any], T.Any]=liftF) -> T.Any:  #29 (line in Coconut source)
@@ -128,7 +129,7 @@ def makeFree(tp: T.Any, lift: _coconut.typing.Callable[[T.Any], T.Any]=liftF) ->
     --  any arguments is the program itself. If the type isn't a Functor yet,
     --  this also derives it.
     """  #37 (line in Coconut source)
-    _coconut_where_makers_0 = tuple((makeFreeCon(con, lift) for con in _constructors_of((tp,))))  #39 (line in Coconut source)
+    _coconut_where_makers_0 = tuple((makeFreeCon(con, lift) for con in constructors_of(tp)))  #39 (line in Coconut source)
 
 
     return _coconut_where_makers_0[0] if (hasattr)(tp, "_fields") else _coconut_where_makers_0  #38 (line in Coconut source)
@@ -143,7 +144,7 @@ def makeFreeCon(con: T.Any, lift: _coconut.typing.Callable[[T.Any], T.Any]=liftF
     -- makeFree, for one constructor
     """  #46 (line in Coconut source)
     if not (defines)(con, "__fmap__"):  #47 (line in Coconut source)
-        deriving("Functor")(con)  #48 (line in Coconut source)
+        deriving(Functor)(con)  #48 (line in Coconut source)
     shapes = shapes_of(con)  #49 (line in Coconut source)
     rest = [_continuation(con, shape) for shape in shapes if not (isinstance)(shape, Constant)]  #50 (line in Coconut source)
     if len(rest) > 1:  #51 (line in Coconut source)

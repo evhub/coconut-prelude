@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x75cf3548
+# __coconut_hash__ = 0x17def9c8
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TChan.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -287,6 +287,11 @@ if TYPE_CHECKING:  #77 (line in Coconut source)
     def _take(chan: TChan, node: _TList, wrap: _coconut.typing.Callable[[T.Any], T.Any], otherwise: STM) -> STM:  #77 (line in Coconut source)
         """Advances chan past its next item, giving wrap(item), or gives otherwise if chan is empty."""  #77 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #77 (line in Coconut source)
+            if _coconut.isinstance(node, _TCons) or _coconut.isinstance(node, _TNil):  #77 (line in Coconut source)
+                pass  #77 (line in Coconut source)
+            else:  #77 (line in Coconut source)
+                _coconut.match_must_be_total(node)  #77 (line in Coconut source)
         if _coconut.isinstance(node, _TCons):  #80 (line in Coconut source)
             x = node.head  #80 (line in Coconut source)
             rest = node.tail  #80 (line in Coconut source)
@@ -296,12 +301,6 @@ if TYPE_CHECKING:  #77 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #77 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(chan: TChan, node: _TList, wrap: _coconut.typing.Callable[[T.Any], T.Any], otherwise: STM) -> None:  #77 (line in Coconut source)
-        if _coconut.isinstance(node, _TCons) or _coconut.isinstance(node, _TNil):  #77 (line in Coconut source)
-            pass  #77 (line in Coconut source)
-        else:  #77 (line in Coconut source)
-            _coconut.match_must_be_total(node)  #77 (line in Coconut source)
-
 else:  #77 (line in Coconut source)
     @_coconut_tco  #77 (line in Coconut source)
     @_coconut_match_params('2 chan, node, wrap, otherwise', {"chan": 'TChan', "node": '_TList', "wrap": '_coconut.typing.Callable[[T.Any], T.Any]', "otherwise": 'STM', "return": 'STM'})  #78 (line in Coconut source)
@@ -387,6 +386,11 @@ if TYPE_CHECKING:  #99 (line in Coconut source)
     def _peek(node: _TList, wrap: _coconut.typing.Callable[[T.Any], T.Any], otherwise: STM) -> STM:  #99 (line in Coconut source)
         """The next item in a channel whose read end is node, as wrap(item), or otherwise if it's empty."""  #99 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #99 (line in Coconut source)
+            if _coconut.isinstance(node, _TCons) or _coconut.isinstance(node, _TNil):  #99 (line in Coconut source)
+                pass  #99 (line in Coconut source)
+            else:  #99 (line in Coconut source)
+                _coconut.match_must_be_total(node)  #99 (line in Coconut source)
         if _coconut.isinstance(node, _TCons):  #102 (line in Coconut source)
             x = node.head  #102 (line in Coconut source)
             return STM.__pure__(wrap(x))  #102 (line in Coconut source)
@@ -395,12 +399,6 @@ if TYPE_CHECKING:  #99 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #99 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(node: _TList, wrap: _coconut.typing.Callable[[T.Any], T.Any], otherwise: STM) -> None:  #99 (line in Coconut source)
-        if _coconut.isinstance(node, _TCons) or _coconut.isinstance(node, _TNil):  #99 (line in Coconut source)
-            pass  #99 (line in Coconut source)
-        else:  #99 (line in Coconut source)
-            _coconut.match_must_be_total(node)  #99 (line in Coconut source)
-
 else:  #99 (line in Coconut source)
     @_coconut_tco  #99 (line in Coconut source)
     @_coconut_match_params('1 node, wrap, otherwise', {"node": '_TList', "wrap": '_coconut.typing.Callable[[T.Any], T.Any]', "otherwise": 'STM', "return": 'STM'})  #100 (line in Coconut source)

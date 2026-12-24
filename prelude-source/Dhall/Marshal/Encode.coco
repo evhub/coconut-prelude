@@ -1,0 +1,38 @@
+"""
+Dhall.Marshal.Encode (the dhall package): how to write a value as an expression.
+
+    pretty(inject(Server).embed(Server("example.com", 80)))     # { host = "example.com", port = +80 }
+
+    encoder = recordEncoder(
+        contramap(server => (server.host, server.port), encodeField(str, "host") >*< encodeField(Natural, "port"))
+    )
+"""
+
+from prelude.Dhall.Marshal.Internal import (
+    defaultInterpretOptions, encodeConstructor, encodeConstructorWith, encodeField, encodeFieldWith, Encoder,
+    genericToDhall, genericToDhallWith, inject, InterpretOptions, recordEncoder, RecordEncoder, SingletonConstructors,
+    Bare, Wrapped, unionEncoder, UnionEncoder,
+)  # NOQA (re-exported)
+from prelude.Dhall.Marshal.Internal import operator >*<, operator >|<  # NOQA (re-exported)
+
+__all__ = [
+    "defaultInterpretOptions",
+    "encodeConstructor",
+    "encodeConstructorWith",
+    "encodeField",
+    "encodeFieldWith",
+    "Encoder",
+    "genericToDhall",
+    "genericToDhallWith",
+    "inject",
+    "InterpretOptions",
+    "recordEncoder",
+    "RecordEncoder",
+    "SingletonConstructors",
+    "Bare",
+    "Wrapped",
+    "unionEncoder",
+    "UnionEncoder",
+    (>*<).__name__,
+    (>|<).__name__,
+]

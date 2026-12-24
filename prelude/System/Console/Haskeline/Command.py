@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x487b7b60
+# __coconut_hash__ = 0x9a23c21c
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/Command.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -361,6 +361,11 @@ class _coconut_union_CmdM(_coconut.union_base, Monadic[_coconut_typevar_A_1], _c
         @_coconut_tco  #91 (line in Coconut source)
         def __bind__(self: _coconut.typing.Union[Result[_coconut_typevar_A_1], GetKey[_coconut_typevar_A_1], DoEffect[_coconut_typevar_A_1], Edit[_coconut_typevar_A_1], Complete[_coconut_typevar_A_1]], func: _coconut.typing.Callable[[_coconut_typevar_A_1], CmdM[_coconut_typevar_B_3]]) -> CmdM[_coconut_typevar_B_3]:  # pyright: ignore[reportGeneralTypeIssues]  #91 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #91 (line in Coconut source)
+                if _coconut.isinstance(self, Result) or _coconut.isinstance(self, GetKey) or _coconut.isinstance(self, DoEffect) or _coconut.isinstance(self, Edit) or _coconut.isinstance(self, Complete):  #91 (line in Coconut source)
+                    pass  #91 (line in Coconut source)
+                else:  #91 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #91 (line in Coconut source)
             if _coconut.isinstance(self, Result):  #93 (line in Coconut source)
                 x = self.value  #93 (line in Coconut source)
                 return func(x)  #93 (line in Coconut source)
@@ -388,12 +393,6 @@ class _coconut_union_CmdM(_coconut.union_base, Monadic[_coconut_typevar_A_1], _c
 
 
             raise _coconut.NotImplementedError  #91 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[Result[_coconut_typevar_A_1], GetKey[_coconut_typevar_A_1], DoEffect[_coconut_typevar_A_1], Edit[_coconut_typevar_A_1], Complete[_coconut_typevar_A_1]], func: _coconut.typing.Callable[[_coconut_typevar_A_1], CmdM[_coconut_typevar_B_3]]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #91 (line in Coconut source)
-            if _coconut.isinstance(self, Result) or _coconut.isinstance(self, GetKey) or _coconut.isinstance(self, DoEffect) or _coconut.isinstance(self, Edit) or _coconut.isinstance(self, Complete):  #91 (line in Coconut source)
-                pass  #91 (line in Coconut source)
-            else:  #91 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #91 (line in Coconut source)
-
     else:  #91 (line in Coconut source)
         @_coconut_tco  #91 (line in Coconut source)
         @_coconut_match_params('1 self, func')  #92 (line in Coconut source)
@@ -1433,6 +1432,11 @@ if TYPE_CHECKING:  #354 (line in Coconut source)
     applyArgHelper :: KillHelper -> ArgMode InsertMode -> ([Grapheme], InsertMode)
     """  #354 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #354 (line in Coconut source)
+            if _coconut.isinstance(helper, SimpleMove) or _coconut.isinstance(helper, GenericKill):  #354 (line in Coconut source)
+                pass  #354 (line in Coconut source)
+            else:  #354 (line in Coconut source)
+                _coconut.match_must_be_total(helper)  #354 (line in Coconut source)
         if _coconut.isinstance(helper, SimpleMove):  #359 (line in Coconut source)
             move = helper.move  #359 (line in Coconut source)
             return _between(state.argState, applyArg(move, state))  #359 (line in Coconut source)
@@ -1443,12 +1447,6 @@ if TYPE_CHECKING:  #354 (line in Coconut source)
 
 #: killAll :: KillHelper
         raise _coconut.NotImplementedError  #354 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(helper: KillHelper, state: ArgMode[InsertMode]) -> None:  #354 (line in Coconut source)
-        if _coconut.isinstance(helper, SimpleMove) or _coconut.isinstance(helper, GenericKill):  #354 (line in Coconut source)
-            pass  #354 (line in Coconut source)
-        else:  #354 (line in Coconut source)
-            _coconut.match_must_be_total(helper)  #354 (line in Coconut source)
-
 else:  #354 (line in Coconut source)
     @_coconut_tco  #354 (line in Coconut source)
     @_coconut_match_params('1 helper, state', {"helper": 'KillHelper', "state": 'ArgMode[InsertMode]', "return": '(_coconut.typing.Tuple[Graphemes, InsertMode])'})  #357 (line in Coconut source)

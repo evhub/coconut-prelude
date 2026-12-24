@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb180c443
+# __coconut_hash__ = 0x88060a43
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/RequestSizeLimit.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -139,6 +139,11 @@ class RequestSizeLimitSettings(_coconut.typing.NamedTuple("RequestSizeLimitSetti
 if TYPE_CHECKING:  #36 (line in Coconut source)
     def _described(size: RequestBodyLength) -> bytes:  #36 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #36 (line in Coconut source)
+            if _coconut.isinstance(size, _coconut.unhandled_data_type(KnownLength, 1)[0] or KnownLength) or _coconut.isinstance(size, _coconut.unhandled_data_type(ChunkedBody, 0)[0] or ChunkedBody):  #36 (line in Coconut source)
+                pass  #36 (line in Coconut source)
+            else:  #36 (line in Coconut source)
+                _coconut.match_must_be_total(size)  #36 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, KnownLength, 'KnownLength', 1)  # type: _coconut_matched_fields  #38 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, ChunkedBody, 'ChunkedBody', 0)  # type: _coconut_matched_fields  #39 (line in Coconut source)
         if _coconut.isinstance(size, KnownLength):  #38 (line in Coconut source)
@@ -150,12 +155,6 @@ if TYPE_CHECKING:  #36 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #36 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(size: RequestBodyLength) -> None:  #36 (line in Coconut source)
-        if _coconut.isinstance(size, _coconut.unhandled_data_type(KnownLength, 1)[0] or KnownLength) or _coconut.isinstance(size, _coconut.unhandled_data_type(ChunkedBody, 0)[0] or ChunkedBody):  #36 (line in Coconut source)
-            pass  #36 (line in Coconut source)
-        else:  #36 (line in Coconut source)
-            _coconut.match_must_be_total(size)  #36 (line in Coconut source)
-
 else:  #36 (line in Coconut source)
     @_coconut_match_params('1 size', {"size": 'RequestBodyLength', "return": 'bytes'})  #36 (line in Coconut source)
     def _described(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #36 (line in Coconut source)
@@ -255,6 +254,11 @@ if TYPE_CHECKING:  #81 (line in Coconut source)
     @_coconut_tco  #81 (line in Coconut source)
     def _limited(settings: RequestSizeLimitSettings, app: Application, req: Request, respond: _coconut.typing.Callable[[Response], IO[ResponseReceived]], limit: Maybe[int],) -> IO[ResponseReceived]:  #81 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #81 (line in Coconut source)
+            if _coconut.isinstance(limit, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(limit, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #81 (line in Coconut source)
+                pass  #81 (line in Coconut source)
+            else:  #81 (line in Coconut source)
+                _coconut.match_must_be_total(limit)  #81 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #89 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #91 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #93 (line in Coconut source)
@@ -282,12 +286,6 @@ if TYPE_CHECKING:  #81 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #81 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(settings: RequestSizeLimitSettings, app: Application, req: Request, respond: _coconut.typing.Callable[[Response], IO[ResponseReceived]], limit: Maybe[int],) -> None:  #81 (line in Coconut source)
-        if _coconut.isinstance(limit, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(limit, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #81 (line in Coconut source)
-            pass  #81 (line in Coconut source)
-        else:  #81 (line in Coconut source)
-            _coconut.match_must_be_total(limit)  #81 (line in Coconut source)
-
 else:  #81 (line in Coconut source)
     @_coconut_tco  #81 (line in Coconut source)
     @_coconut_match_params('5 settings, app, req, respond, limit', {"settings": 'RequestSizeLimitSettings', "app": 'Application', "req": 'Request', "respond": '_coconut.typing.Callable[[Response], IO[ResponseReceived]]', "limit": 'Maybe[int]', "return": 'IO[ResponseReceived]'})  #82 (line in Coconut source)

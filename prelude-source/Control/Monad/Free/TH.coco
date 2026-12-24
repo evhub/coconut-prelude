@@ -20,10 +20,10 @@ others is what makes an instruction.
 
 import typing as T
 
+from prelude.base.deriving import constructors_of, deriving, Functor
 from prelude.base.fields import Constant, Element, Result, Shape, shapes_of
 from prelude.base.instances import defines
 from prelude.Control.Monad.Free import liftF
-from prelude.util import _constructors_of, deriving
 
 
 def makeFree(tp: T.Any, \lift: T.Any -> T.Any = liftF) -> T.Any =
@@ -36,7 +36,7 @@ def makeFree(tp: T.Any, \lift: T.Any -> T.Any = liftF) -> T.Any =
     --  this also derives it.
     """
     makers[0] if tp `hasattr` "_fields" else makers where:
-        makers = tuple(makeFreeCon(con, lift) for con in _constructors_of((tp,)))
+        makers = tuple(makeFreeCon(con, lift) for con in constructors_of(tp))
 
 
 def makeFreeCon(con: T.Any, \lift: T.Any -> T.Any = liftF) -> T.Any:
@@ -45,7 +45,7 @@ def makeFreeCon(con: T.Any, \lift: T.Any -> T.Any = liftF) -> T.Any:
     -- makeFree, for one constructor
     """
     if not con `defines` "__fmap__":
-        deriving("Functor")(con)
+        deriving(Functor)(con)
     shapes = shapes_of(con)
     rest = [_continuation(con, shape) for shape in shapes if not shape `isinstance` Constant]
     if len(rest) > 1:

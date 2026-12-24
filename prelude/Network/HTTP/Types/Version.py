@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x72293ba3
+# __coconut_hash__ = 0x95aab773
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Types/Version.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -82,66 +82,66 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.util import deriving  #3 (line in Coconut source)
+from prelude.base.deriving import deriving  #3 (line in Coconut source)
+from prelude.base.deriving import Ord  #3 (line in Coconut source)
 
 
-class HttpVersion(_coconut.typing.NamedTuple("HttpVersion", [("httpMajor", 'int'), ("httpMinor", 'int')])):  #6 (line in Coconut source)
+@deriving(Ord)  #6 (line in Coconut source)
+class HttpVersion(_coconut.typing.NamedTuple("HttpVersion", [("httpMajor", 'int'), ("httpMinor", 'int')])):  #7 (line in Coconut source)
     """
     data HttpVersion = HttpVersion {httpMajor :: Int, httpMinor :: Int}
-    """  #9 (line in Coconut source)
+    """  #10 (line in Coconut source)
 
-    __slots__ = ()  #6 (line in Coconut source)
-    _coconut_is_data = True  #6 (line in Coconut source)
-    __match_args__ = ('httpMajor', 'httpMinor')  #6 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #6 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #6 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #6 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #6 (line in Coconut source)
-    def __eq__(self, other):  #6 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #6 (line in Coconut source)
-    def __hash__(self):  #6 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #6 (line in Coconut source)
-    if not TYPE_CHECKING:  #6 (line in Coconut source)
-        httpMajor: int  #6 (line in Coconut source)
-        httpMinor: int  #6 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #6 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #6 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #6 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #6 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #6 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (httpMajor, httpMinor,) = _coconut.data_field_getters(2)  #6 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #6 (line in Coconut source)
+    __slots__ = ()  #7 (line in Coconut source)
+    _coconut_is_data = True  #7 (line in Coconut source)
+    __match_args__ = ('httpMajor', 'httpMinor')  #7 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #7 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #7 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #7 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #7 (line in Coconut source)
+    def __eq__(self, other):  #7 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #7 (line in Coconut source)
+    def __hash__(self):  #7 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #7 (line in Coconut source)
+    if not TYPE_CHECKING:  #7 (line in Coconut source)
+        httpMajor: int  #7 (line in Coconut source)
+        httpMinor: int  #7 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #7 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #7 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #7 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #7 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #7 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (httpMajor, httpMinor,) = _coconut.data_field_getters(2)  #7 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #7 (line in Coconut source)
 
-    def __show__(self) -> str:  #11 (line in Coconut source)
-        return f"HTTP/{self.httpMajor}.{self.httpMinor}"  #11 (line in Coconut source)
-
-
-    @_coconut_tco  #13 (line in Coconut source)
-    def __str__(self) -> str:  #13 (line in Coconut source)
-        return _coconut_tail_call_of(self.__show__)()  #13 (line in Coconut source)
+    def __show__(self) -> str:  #12 (line in Coconut source)
+        return f"HTTP/{self.httpMajor}.{self.httpMinor}"  #12 (line in Coconut source)
 
 
+    @_coconut_tco  #14 (line in Coconut source)
+    def __str__(self) -> str:  #14 (line in Coconut source)
+        return _coconut_tail_call_of(self.__show__)()  #14 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('httpMajor', 'httpMinor'))  #13 (line in Coconut source)
 
-deriving("Ord")(HttpVersion)  #16 (line in Coconut source)
 
-http09: HttpVersion = HttpVersion(0, 9)  #18 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('httpMajor', 'httpMinor'))  #14 (line in Coconut source)
+
+http09: HttpVersion = HttpVersion(0, 9)  #17 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #17 (line in Coconut source)
+http10: HttpVersion = HttpVersion(1, 0)  #18 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #18 (line in Coconut source)
-http10: HttpVersion = HttpVersion(1, 0)  #19 (line in Coconut source)
+http11: HttpVersion = HttpVersion(1, 1)  #19 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #19 (line in Coconut source)
-http11: HttpVersion = HttpVersion(1, 1)  #20 (line in Coconut source)
+http20: HttpVersion = HttpVersion(2, 0)  #20 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #20 (line in Coconut source)
-http20: HttpVersion = HttpVersion(2, 0)  #21 (line in Coconut source)
+http30: HttpVersion = HttpVersion(3, 0)  #21 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #21 (line in Coconut source)
-http30: HttpVersion = HttpVersion(3, 0)  #22 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #22 (line in Coconut source)
 
 
-__all__ = [  #25 (line in Coconut source)
-    "HttpVersion",  #26 (line in Coconut source)
-    "http09",  #27 (line in Coconut source)
-    "http10",  #28 (line in Coconut source)
-    "http11",  #29 (line in Coconut source)
-    "http20",  #30 (line in Coconut source)
-    "http30"]  #31 (line in Coconut source)
+__all__ = [  #24 (line in Coconut source)
+    "HttpVersion",  #25 (line in Coconut source)
+    "http09",  #26 (line in Coconut source)
+    "http10",  #27 (line in Coconut source)
+    "http11",  #28 (line in Coconut source)
+    "http20",  #29 (line in Coconut source)
+    "http30"]  #30 (line in Coconut source)

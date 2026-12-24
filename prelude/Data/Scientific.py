@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3d3da110
+# __coconut_hash__ = 0x766c2a21
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Data/Scientific.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -1043,6 +1043,11 @@ else:  #266 (line in Coconut source)
 if TYPE_CHECKING:  #276 (line in Coconut source)
     def _floor(x: Scientific) -> int:  #276 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #276 (line in Coconut source)
+            if _coconut.isinstance(x, Scientific):  #276 (line in Coconut source)
+                pass  #276 (line in Coconut source)
+            else:  #276 (line in Coconut source)
+                _coconut.match_must_be_total(x)  #276 (line in Coconut source)
         if _coconut.isinstance(x, Scientific):  #278 (line in Coconut source)
             _coconut_case_c_0 = x.coefficient  #278 (line in Coconut source)
             _coconut_case_e_0 = x.base10Exponent  #278 (line in Coconut source)
@@ -1058,12 +1063,6 @@ if TYPE_CHECKING:  #276 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #276 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(x: Scientific) -> None:  #276 (line in Coconut source)
-        if _coconut.isinstance(x, Scientific):  #276 (line in Coconut source)
-            pass  #276 (line in Coconut source)
-        else:  #276 (line in Coconut source)
-            _coconut.match_must_be_total(x)  #276 (line in Coconut source)
-
 else:  #276 (line in Coconut source)
     @_coconut_match_params('0 x', {"x": 'Scientific', "return": 'int'})  #276 (line in Coconut source)
     def _floor(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #276 (line in Coconut source)
@@ -1138,6 +1137,15 @@ if TYPE_CHECKING:  #284 (line in Coconut source)
     def _round_to(x: Scientific, ndigits: _coconut.typing.Optional[int]) -> T.Any:  #284 (line in Coconut source)
         """round(x, ndigits), with halves rounded to even; an int if ndigits is None."""  #284 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #284 (line in Coconut source)
+            if ndigits is None:  #284 (line in Coconut source)
+                pass  #284 (line in Coconut source)
+            else:  #284 (line in Coconut source)
+                _coconut.match_unhandled(ndigits)  #284 (line in Coconut source)
+                if _coconut.isinstance(x, Scientific):  #284 (line in Coconut source)
+                    pass  #284 (line in Coconut source)
+                else:  #284 (line in Coconut source)
+                    _coconut.match_must_be_total(x)  #284 (line in Coconut source)
         if ndigits is None:  #287 (line in Coconut source)
             return int(_round_to(x, 0))  #287 (line in Coconut source)
         if x.base10Exponent >= -ndigits:  #288 (line in Coconut source)
@@ -1154,16 +1162,6 @@ if TYPE_CHECKING:  #284 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #284 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(x: Scientific, ndigits: _coconut.typing.Optional[int]) -> None:  #284 (line in Coconut source)
-        if ndigits is None:  #284 (line in Coconut source)
-            pass  #284 (line in Coconut source)
-        else:  #284 (line in Coconut source)
-            _coconut.match_unhandled(ndigits)  #284 (line in Coconut source)
-            if _coconut.isinstance(x, Scientific):  #284 (line in Coconut source)
-                pass  #284 (line in Coconut source)
-            else:  #284 (line in Coconut source)
-                _coconut.match_must_be_total(x)  #284 (line in Coconut source)
-
 else:  #284 (line in Coconut source)
     @_coconut_tco  #284 (line in Coconut source)
     @_coconut_match_params('0 x, ndigits', {"x": 'Scientific', "ndigits": '_coconut.typing.Optional[int]', "return": 'T.Any'})  #285 (line in Coconut source)
@@ -2086,6 +2084,11 @@ if TYPE_CHECKING:  #515 (line in Coconut source)
     --  after the decimal point, or as many as needed
     """  #515 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #515 (line in Coconut source)
+            if _coconut.isinstance(fmt, _coconut.unhandled_data_type(Exponent, 0)[0] or Exponent) or _coconut.isinstance(fmt, _coconut.unhandled_data_type(Fixed, 0)[0] or Fixed) or _coconut.isinstance(fmt, _coconut.unhandled_data_type(Generic, 0)[0] or Generic):  #515 (line in Coconut source)
+                pass  #515 (line in Coconut source)
+            else:  #515 (line in Coconut source)
+                _coconut.match_must_be_total(fmt)  #515 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Exponent, 'Exponent', 0)  # type: _coconut_matched_fields  #524 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Fixed, 'Fixed', 0)  # type: _coconut_matched_fields  #525 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Generic, 'Generic', 0)  # type: _coconut_matched_fields  #526 (line in Coconut source)
@@ -2104,12 +2107,6 @@ if TYPE_CHECKING:  #515 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #515 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(fmt: FPFormat, decs: Maybe[int], x: Scientific) -> None:  #515 (line in Coconut source)
-        if _coconut.isinstance(fmt, _coconut.unhandled_data_type(Exponent, 0)[0] or Exponent) or _coconut.isinstance(fmt, _coconut.unhandled_data_type(Fixed, 0)[0] or Fixed) or _coconut.isinstance(fmt, _coconut.unhandled_data_type(Generic, 0)[0] or Generic):  #515 (line in Coconut source)
-            pass  #515 (line in Coconut source)
-        else:  #515 (line in Coconut source)
-            _coconut.match_must_be_total(fmt)  #515 (line in Coconut source)
-
 else:  #515 (line in Coconut source)
     @_coconut_tco  #515 (line in Coconut source)
     @_coconut_match_params('0 fmt, decs, x', {"fmt": 'FPFormat', "decs": 'Maybe[int]', "x": 'Scientific', "return": 'str'})  #521 (line in Coconut source)

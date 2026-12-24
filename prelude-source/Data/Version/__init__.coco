@@ -5,10 +5,11 @@ Data.Version: version numbers like 1.2.3-beta, with a ReadP parser.
 import typing as T
 
 from prelude.base.classes import \fmap, pure, bind, seqAr
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Read
 from prelude.Text.ParserCombinators.ReadP import ReadP, char, munch1, many, sepBy1
 
 
+@deriving(Read)
 data Version(versionBranch: T.List[int], versionTags: T.List[str]):
     """
     data Version = Version {versionBranch :: [Int], versionTags :: [String]}
@@ -33,9 +34,6 @@ data Version(versionBranch: T.List[int], versionTags: T.List[str]):
     def __le__(self, other: Version) -> bool = self.versionBranch <= other.versionBranch  # type: ignore
     def __gt__(self, other: Version) -> bool = self.versionBranch > other.versionBranch  # type: ignore
     def __ge__(self, other: Version) -> bool = self.versionBranch >= other.versionBranch  # type: ignore
-
-
-deriving("Read")(Version)
 
 
 def makeVersion(branch: int$[]) -> Version =

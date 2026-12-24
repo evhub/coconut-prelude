@@ -9,7 +9,7 @@ import typing as T
 
 from prelude.base.instances import defines, method, noInstance
 from prelude.base.types import Just, Maybe, nothing
-from prelude.util import deriving
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 
 
 union ControlMessage:
@@ -39,6 +39,7 @@ union Message:
     data Data(message: DataMessage, rsv1: bool = False, rsv2: bool = False, rsv3: bool = False)
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union ConnectionType:
     """
     data ConnectionType = ServerConnection | ClientConnection
@@ -46,9 +47,6 @@ union ConnectionType:
     """
     data ServerConnection()
     data ClientConnection()
-
-
-deriving("Ord", "Enum", "Bounded", "Read")(ServerConnection, ClientConnection)
 
 
 class ConnectionException(Exception):

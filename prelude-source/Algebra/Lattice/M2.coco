@@ -11,9 +11,10 @@ Algebra.Lattice.M2: a lattice with four values, two of which aren't comparable
 
 import typing as T
 
-from prelude.util import deriving
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union M2:
     """
     data M2 = M2o | M2a | M2b | M2i
@@ -48,9 +49,6 @@ union M2:
 
         @staticmethod
         def __top__() -> M2 = M2i()
-
-
-deriving("Ord", "Enum", "Bounded", "Read")(M2)
 
 
 case def toSetBool:

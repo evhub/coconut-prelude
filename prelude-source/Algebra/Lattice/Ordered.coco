@@ -4,11 +4,12 @@ max and meet is min.
 """
 
 
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.enum import maxBound, minBound
 from prelude.base.newtype import Newtype
-from prelude.util import deriving
 
 
+@deriving(Ord, Read)
 data Ordered[A](getOrdered: A) from Newtype:
     """
     newtype Ordered a = Ordered {getOrdered :: a}
@@ -26,8 +27,6 @@ data Ordered[A](getOrdered: A) from Newtype:
 
     def __implies__(self, other: Ordered[A]) -> Ordered[A] = other if self > other else self.__top__()
 
-
-deriving("Ord", "Read")(Ordered)
 
 getOrdered = .getOrdered
 

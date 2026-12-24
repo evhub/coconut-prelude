@@ -1,0 +1,288 @@
+"""
+Reactive.Banana.Frameworks: networks of events that come from somewhere, and
+do something.
+
+    @do
+    async def network(clicks: AddHandler[Unit]) -> MomentIO[Unit]:
+        eClick = await fromAddHandler(clicks)
+        bCount = await accumB(0, fmap(const((.+1)), eClick))
+        eCount = await changes(bCount)
+        return reactimate_(fmap(fmap$(print), eCount))
+
+    running = await compile(network(clicks))
+    await actuate(running)
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap, liftIO, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Control.Event.Handler import (
+    AddHandler, Handler, filterIO, mapIO, newAddHandler, register,
+)  # NOQA (re-exported)
+from prelude.Control.Monad.IO.Class import MonadIO  # NOQA (re-exported)
+from prelude.Data.IORef import newIORef, readIORef, writeIORef
+from prelude.Reactive.Banana.Combinators import stepper
+from prelude.Reactive.Banana.Types import (
+    Behavior, Event, Future, Moment, MomentIO, Network, Step, always, asMoment, atStep, runMoment,
+)  # NOQA (re-exported)
+
+
+# Inputs:
+
+
+def fromAddHandler[A](source: AddHandler[A]) -> MomentIO[Event[A]] =
+    """
+    fromAddHandler :: AddHandler a -> MomentIO (Event a)
+    -- an event for whenever the source's handlers are called
+    """
+
+    def listening(step: Step) -> Event[A]:
+        network = step.network
+        key = object()
+        unIO(source.register(x => IO(() => (network.fire(key, x), ())[1])))
+        return Event(now => Just(now.inputs[key]) if key in now.inputs else nothing)
+
+    atStep(listening)
+
+
+def fromChanges[A](initial: A, source: AddHandler[A]) -> MomentIO[Behavior[A]] =
+    """
+    fromChanges :: a -> AddHandler a -> MomentIO (Behavior a)
+    """
+    fromAddHandler(source) `bind` stepper$(initial)
+
+
+def fromPoll[A](poll: IO[A]) -> MomentIO[Behavior[A]]:
+    """
+    fromPoll :: IO a -> MomentIO (Behavior a)
+    -- what an action gives, which is run at most once for each thing that happens
+    """
+    key = object()
+
+    def polling(step: Step) -> A:
+        if key not in step.polled:
+            step.polled[key] = unIO(poll)  # NOQA (a cache)
+        return step.polled[key]
+
+    return Moment.__pure__(Behavior(polling, always))
+
+
+def newEvent() -> MomentIO[(Event[T.Any]; Handler[T.Any])] =
+    """
+    newEvent :: MomentIO (Event a, Handler a)
+    -- an event, and the function that makes it occur
+    """
+    asMoment(liftIO(newAddHandler())) `bind` (def ((source, fire)) => (
+        fromAddHandler(source) |> \fmap$(event => (event, fire))
+    ))
+
+
+def newBehavior[A](initial: A) -> MomentIO[(Behavior[A]; Handler[A])] =
+    """
+    newBehavior :: a -> MomentIO (Behavior a, Handler a)
+    -- a behavior, and the function that changes it
+    """
+    newEvent() `bind` (def ((event, fire)) => stepper(initial, event) |> \fmap$(behavior => (behavior, fire)))
+
+
+# Outputs:
+
+
+def reactimate(event: Event[IO[T.Any]]) -> MomentIO[Unit] =
+    """
+    reactimate :: Event (IO ()) -> MomentIO ()
+    -- runs the event's actions when they occur
+    """
+    reactimate_(event.__fmap__(Future.__pure__))
+
+
+def reactimate_(event: Event[Future[IO[T.Any]]]) -> MomentIO[Unit] =
+    """
+    reactimate' :: Event (Future (IO ())) -> MomentIO ()
+    -- reactimate, for what's made from changes
+    """
+    atStep(step => (step.network.outputs.append(event), ())[1])  # NOQA (a network is mutable)
+
+
+def changes[A](behavior: Behavior[A]) -> MomentIO[Event[Future[A]]] =
+    """
+    changes :: Behavior a -> MomentIO (Event (Future a))
+    -- when the behavior may have changed, and what to. It hasn't changed yet
+    --  then, so its value is in the Future, which is for reactimate_
+    """
+    Moment.__pure__(behavior.changed.__fmap__(_ => Future(behavior.at)))
+
+
+def imposeChanges[A](behavior: Behavior[A], event: Event[T.Any]) -> Behavior[A] =
+    """
+    imposeChanges :: Behavior a -> Event () -> Behavior a
+    -- the same behavior, but its changes are when event occurs
+    """
+    Behavior(behavior.at, event)
+
+
+def execute[A](event: Event[MomentIO[A]]) -> MomentIO[Event[A]]:
+    """
+    execute :: Event (MomentIO a) -> MomentIO (Event a)
+    -- the results of doing the event's values when they occur, which can add to the network
+    """
+    done: Event[A] = Event(step => event.at(step).__fmap__(m => unIO(runMoment(m, step))))
+    return atStep(step => (step.network.effects.add(done), done)[1])  # NOQA (a network is mutable)
+
+
+def liftIOLater(io: IO[T.Any]) -> MomentIO[Unit] =
+    """
+    liftIOLater :: IO () -> MomentIO ()
+    -- an action for when everything is there, at the end of compile or of the step
+    """
+    atStep(step => (step.network.later.append(io), ())[1])  # NOQA (a network is mutable)
+
+
+def mapEventIO[A, B](func: A -> IO[B], event: Event[A]) -> MomentIO[Event[B]] =
+    """
+    mapEventIO :: (a -> IO b) -> Event a -> MomentIO (Event b)
+    -- an event of func's results, which occurs a little later
+    """
+    newEvent() `bind` (def ((results, fire)) => (
+        reactimate(event.__fmap__(x => func(x) `bind` fire)) `seqM` Moment.__pure__(results)
+    ))
+
+
+# Networks:
+
+
+data EventNetwork(network: Network):
+    """
+    data EventNetwork
+    """
+    def __repr__(self) -> str = "<EventNetwork>"
+
+
+def \compile(description: MomentIO[T.Any]) -> IO[EventNetwork]:
+    """
+    compile :: MomentIO () -> IO EventNetwork
+    -- a network from its description, which does nothing until it's actuated
+    """
+
+    def compiling() -> EventNetwork:
+        network = Network()
+        _, actions = network.advance({}, step => unIO(runMoment(asMoment(description), step)))
+        consume(map(unIO, actions))
+        return EventNetwork(network)
+
+    return IO(compiling)
+
+
+def _running(on: bool, network: EventNetwork) -> IO[Unit]:
+    def switching() -> Unit:
+        network.network.running = on  # NOQA (a network is mutable)
+        return ()
+
+    return IO(switching)
+
+
+def actuate(network: EventNetwork) -> IO[Unit] =
+    """
+    actuate :: EventNetwork -> IO ()
+    -- from now on, the network reacts to its inputs
+    """
+    _running(True, network)
+
+
+def pause(network: EventNetwork) -> IO[Unit] =
+    """
+    pause :: EventNetwork -> IO ()
+    -- until it's actuated again, nothing that comes in changes anything
+    """
+    _running(False, network)
+
+
+def getSize(network: EventNetwork) -> IO[int] =
+    """
+    getSize :: EventNetwork -> IO Int
+    -- how much the network remembers and does
+    """
+    IO(() => sum(map(len, (network.network.latches, network.network.effects, network.network.outputs))))
+
+
+# Simple use:
+
+
+@do
+async def interpretFrameworks[A, B](
+    func: Event[A] -> MomentIO[Event[B]], inputs: Maybe[A][],
+) -> IO[T.List[Maybe[B]]]:
+    """
+    interpretFrameworks :: (Event a -> MomentIO (Event b)) -> [Maybe a] -> IO [Maybe b]
+    -- interpret, for what needs a MomentIO
+    """
+    output = await newIORef(nothing)
+    source, fire = await newAddHandler()
+
+    @do
+    async def describing() -> MomentIO[Unit]:
+        incoming = await fromAddHandler(source)
+        result = await func(incoming)
+        return reactimate(result.__fmap__(x => writeIORef(output, Just(x))))
+
+    network = await \compile(describing())
+    await actuate(network)
+    return IO(() => [unIO(_answer(output, fire, x)) for x in inputs])
+
+
+@do
+async def _answer(output: T.Any, fire: Handler[T.Any], x: Maybe[T.Any]) -> IO[Maybe[T.Any]]:
+    await writeIORef(output, nothing)
+    await (fire(x.x) if x `isinstance` Just else IO.__pure__(()))
+    return readIORef(output)
+
+
+def interpretAsHandler[A, B](func: Event[A] -> Moment[Event[B]], source: AddHandler[A]) -> AddHandler[B]:
+    """
+    interpretAsHandler :: (Event a -> Moment (Event b)) -> AddHandler a -> AddHandler b
+    -- a source of what comes out of the event, from a source of what comes in
+    """
+
+    @do
+    async def registering(handler: Handler[B]) -> IO[IO[Unit]]:
+        describing = fromAddHandler(source) `bind` func `bind` (result => reactimate(result.__fmap__(handler)))
+        network = await \compile(describing)
+        await actuate(network)
+        return pure(pause(network))
+
+    return AddHandler(registering)
+
+
+__all__ = [
+    "MomentIO",
+    "Future",
+    "AddHandler",
+    "Handler",
+    "register",
+    "mapIO",
+    "filterIO",
+    "newAddHandler",
+    "MonadIO",
+    "fromAddHandler",
+    "fromChanges",
+    "fromPoll",
+    "newEvent",
+    "newBehavior",
+    "reactimate",
+    "reactimate_",
+    "changes",
+    "imposeChanges",
+    "execute",
+    "liftIOLater",
+    "mapEventIO",
+    "EventNetwork",
+    "compile",
+    "actuate",
+    "pause",
+    "getSize",
+    "interpretFrameworks",
+    "interpretAsHandler",
+]

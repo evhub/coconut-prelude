@@ -6,7 +6,7 @@ distribution of a multiple of a number plus another.
 import math as _math
 import typing as T
 
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Read
 from prelude.base.types import Maybe
 from prelude.Statistics.Distribution import (
     ContDistr,
@@ -26,6 +26,7 @@ from prelude.Statistics.Distribution import (
 )
 
 
+@deriving(Read)
 data LinearTransform[D](linTransLocation: float, linTransScale: float, linTransDistr: D) from ContDistr:
     """
     data LinearTransform d = LinearTransform {linTransLocation :: Double, linTransScale :: Double, linTransDistr :: d}
@@ -67,9 +68,6 @@ data LinearTransform[D](linTransLocation: float, linTransScale: float, linTransD
         maybeEntropy(self.linTransDistr) |> fmap$((. + _math.log(self.linTransScale)))
 
     def __genContVar__(self, gen: T.Any) -> T.Any = genContVar(self.linTransDistr, gen) |> fmap$(self._transformed)
-
-
-deriving("Read")(LinearTransform)
 
 
 def linTransFixedPoint(d: LinearTransform[T.Any]) -> float =

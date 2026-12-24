@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe1166c49
+# __coconut_hash__ = 0x3153df3d
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Attributes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -401,6 +401,11 @@ class _coconut_union_Texture(_coconut.union_base):  #112 (line in Coconut source
     if TYPE_CHECKING:  #120 (line in Coconut source)
         def __transform__(self: Texture, t: Transformation) -> Texture:  # pyright: ignore[reportGeneralTypeIssues]  #120 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #120 (line in Coconut source)
+                if _coconut.isinstance(self, SC) or _coconut.isinstance(self, LG) or _coconut.isinstance(self, RG):  #120 (line in Coconut source)
+                    pass  #120 (line in Coconut source)
+                else:  #120 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #120 (line in Coconut source)
             if _coconut.isinstance(self, SC):  #122 (line in Coconut source)
                 _coconut_case_self_0 = self  #122 (line in Coconut source)
                 return _coconut_case_self_0  #122 (line in Coconut source)
@@ -416,12 +421,6 @@ class _coconut_union_Texture(_coconut.union_base):  #112 (line in Coconut source
 #: _LG :: Prism' (Texture n) (LGradient n)
 #: _RG :: Prism' (Texture n) (RGradient n)
             raise _coconut.NotImplementedError  #120 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self: Texture, t: Transformation) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #120 (line in Coconut source)
-            if _coconut.isinstance(self, SC) or _coconut.isinstance(self, LG) or _coconut.isinstance(self, RG):  #120 (line in Coconut source)
-                pass  #120 (line in Coconut source)
-            else:  #120 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #120 (line in Coconut source)
-
     else:  #120 (line in Coconut source)
         @_coconut_match_params('0 self, t', {"t": 'Transformation', "return": 'Texture'}, classdict=_coconut.locals())  #120 (line in Coconut source)
         def __transform__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #120 (line in Coconut source)
@@ -743,6 +742,15 @@ class FillTexture(_coconut.typing.NamedTuple("FillTexture", [("texture", 'Recomm
     if TYPE_CHECKING:  #222 (line in Coconut source)
         def __transform__(self, t: Transformation) -> FillTexture:  #222 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #222 (line in Coconut source)
+                if _coconut.isinstance(self, _coconut.unhandled_data_type(FillTexture, 1)[0] or FillTexture):  #222 (line in Coconut source)
+                    _coconut_exhaustiveness_field_0 = _coconut.fields_of(FillTexture)(self)[0]  #222 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Recommend, 1)[0] or Recommend) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Commit, 1)[0] or Commit):  #222 (line in Coconut source)
+                        pass  #222 (line in Coconut source)
+                    else:  #222 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #222 (line in Coconut source)
+                else:  #222 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #222 (line in Coconut source)
             _coconut_case_fields_0 = _coconut_match_fields(None, FillTexture, 'FillTexture', 1)  # type: _coconut_matched_fields  #224 (line in Coconut source)
             _coconut_case_fields_1 = _coconut_match_fields(None, Recommend, 'Recommend', 1)  # type: _coconut_matched_fields  #224 (line in Coconut source)
             _coconut_case_fields_2 = _coconut_match_fields(None, FillTexture, 'FillTexture', 1)  # type: _coconut_matched_fields  #225 (line in Coconut source)
@@ -760,16 +768,6 @@ class FillTexture(_coconut.typing.NamedTuple("FillTexture", [("texture", 'Recomm
 
 
             raise _coconut.NotImplementedError  #222 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_1(self, t: Transformation) -> None:  #222 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(FillTexture, 1)[0] or FillTexture):  #222 (line in Coconut source)
-                _coconut_exhaustiveness_field_0 = _coconut.fields_of(FillTexture)(self)[0]  #222 (line in Coconut source)
-                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Recommend, 1)[0] or Recommend) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Commit, 1)[0] or Commit):  #222 (line in Coconut source)
-                    pass  #222 (line in Coconut source)
-                else:  #222 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #222 (line in Coconut source)
-            else:  #222 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #222 (line in Coconut source)
-
     else:  #222 (line in Coconut source)
         @_coconut_match_params('1 self, t', {"t": 'Transformation', "return": 'FillTexture'}, classdict=_coconut.locals())  #222 (line in Coconut source)
         def __transform__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #222 (line in Coconut source)

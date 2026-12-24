@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x262832a4
+# __coconut_hash__ = 0x5c1849fe
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Control/Lens/At.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -137,7 +137,8 @@ class Ixed(T.Protocol):  #27 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #33 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #33 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #33 (line in Coconut source)
 
 if TYPE_CHECKING:  #36 (line in Coconut source)
     @_coconut_tco  #36 (line in Coconut source)
@@ -406,7 +407,7 @@ if TYPE_CHECKING:  #74 (line in Coconut source)
             _coconut_case_s_7 = _coconut_case_item_1  #76 (line in Coconut source)
             x = _coconut.fields_of(Just)(_coconut_case_item_2)[0]  #76 (line in Coconut source)
             return _with_key(_coconut_case_s_7, key, x)  #76 (line in Coconut source)
-        _coconut_case_instance_3 = _coconut.instance_of(_Mapping, _coconut.typing.cast(_Mapping, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  # type: ignore  #77 (line in Coconut source)
+        _coconut_case_instance_3 = _coconut.instance_of(_Mapping, _coconut.typing.cast(_Mapping, None))  # type: ignore  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #77 (line in Coconut source)
         if _coconut.is_instance(s, _coconut_case_instance_3):  # type: ignore  #77 (line in Coconut source)
             _coconut_case_s_8 = s  # type: ignore  #77 (line in Coconut source)
             return type(_coconut_case_s_8)({k: v for k, v in _coconut_case_s_8.items() if k != key})  # type: ignore  #77 (line in Coconut source)

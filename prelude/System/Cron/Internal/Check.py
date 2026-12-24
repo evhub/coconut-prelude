@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3d6bd412
+# __coconut_hash__ = 0xdbaf3d3f
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/System/Cron/Internal/Check.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -157,6 +157,18 @@ if TYPE_CHECKING:  #27 (line in Coconut source)
     def _expandField(least: int, most: int, field: T.Any) -> _coconut.typing.Iterable[int]:  #27 (line in Coconut source)
         """What a field matches, of the numbers from least to most."""  #27 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #27 (line in Coconut source)
+            if _coconut.isinstance(field, _coconut.unhandled_data_type(Star, 0)[0] or Star) or _coconut.isinstance(field, _coconut.unhandled_data_type(SpecificField, 1)[0] or SpecificField) or _coconut.isinstance(field, _coconut.unhandled_data_type(RangeField, 2)[0] or RangeField) or _coconut.isinstance(field, _coconut.unhandled_data_type(Field, 1)[0] or Field) or _coconut.isinstance(field, _coconut.unhandled_data_type(ListField, 1)[0] or ListField):  #27 (line in Coconut source)
+                pass  #27 (line in Coconut source)
+            elif _coconut.isinstance(field, _coconut.unhandled_data_type(StepField, 2)[0] or StepField):  #27 (line in Coconut source)
+                _coconut.match_unhandled(field)  #27 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(StepField)(field)[0]  #27 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Star, 0)[0] or Star) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(SpecificField, 1)[0] or SpecificField) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(RangeField, 2)[0] or RangeField):  #27 (line in Coconut source)
+                    pass  #27 (line in Coconut source)
+                else:  #27 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #27 (line in Coconut source)
+            else:  #27 (line in Coconut source)
+                _coconut.match_must_be_total(field)  #27 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Star, 'Star', 0)  # type: _coconut_matched_fields  #30 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, SpecificField, 'SpecificField', 1)  # type: _coconut_matched_fields  #31 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, RangeField, 'RangeField', 2)  # type: _coconut_matched_fields  #32 (line in Coconut source)
@@ -208,19 +220,6 @@ if TYPE_CHECKING:  #27 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #27 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(least: int, most: int, field: T.Any) -> None:  #27 (line in Coconut source)
-        if _coconut.isinstance(field, _coconut.unhandled_data_type(Star, 0)[0] or Star) or _coconut.isinstance(field, _coconut.unhandled_data_type(SpecificField, 1)[0] or SpecificField) or _coconut.isinstance(field, _coconut.unhandled_data_type(RangeField, 2)[0] or RangeField) or _coconut.isinstance(field, _coconut.unhandled_data_type(Field, 1)[0] or Field) or _coconut.isinstance(field, _coconut.unhandled_data_type(ListField, 1)[0] or ListField):  #27 (line in Coconut source)
-            pass  #27 (line in Coconut source)
-        elif _coconut.isinstance(field, _coconut.unhandled_data_type(StepField, 2)[0] or StepField):  #27 (line in Coconut source)
-            _coconut.match_unhandled(field)  #27 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = _coconut.fields_of(StepField)(field)[0]  #27 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Star, 0)[0] or Star) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(SpecificField, 1)[0] or SpecificField) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(RangeField, 2)[0] or RangeField):  #27 (line in Coconut source)
-                pass  #27 (line in Coconut source)
-            else:  #27 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #27 (line in Coconut source)
-        else:  #27 (line in Coconut source)
-            _coconut.match_must_be_total(field)  #27 (line in Coconut source)
-
 else:  #27 (line in Coconut source)
     @_coconut_tco  #27 (line in Coconut source)
     @_coconut_match_params('3 least, most, field', {"least": 'int', "most": 'int', "field": 'T.Any', "return": '_coconut.typing.Iterable[int]'})  #28 (line in Coconut source)
@@ -430,6 +429,11 @@ if TYPE_CHECKING:  #54 (line in Coconut source)
     -- whether a field isn't just a star
     """  #54 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #54 (line in Coconut source)
+            if _coconut.isinstance(field, _coconut.unhandled_data_type(Field, 1)[0] or Field) or _coconut.isinstance(field, _coconut.unhandled_data_type(ListField, 1)[0] or ListField) or _coconut.isinstance(field, _coconut.unhandled_data_type(StepField, 2)[0] or StepField):  #54 (line in Coconut source)
+                pass  #54 (line in Coconut source)
+            else:  #54 (line in Coconut source)
+                _coconut.match_must_be_total(field)  #54 (line in Coconut source)
         _coconut_case_fields_11 = _coconut_match_fields(None, Field, 'Field', 1)  # type: _coconut_matched_fields  #60 (line in Coconut source)
         _coconut_case_fields_12 = _coconut_match_fields(None, ListField, 'ListField', 1)  # type: _coconut_matched_fields  #61 (line in Coconut source)
         _coconut_case_fields_13 = _coconut_match_fields(None, StepField, 'StepField', 2)  # type: _coconut_matched_fields  #62 (line in Coconut source)
@@ -446,12 +450,6 @@ if TYPE_CHECKING:  #54 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #54 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(field: CronField) -> None:  #54 (line in Coconut source)
-        if _coconut.isinstance(field, _coconut.unhandled_data_type(Field, 1)[0] or Field) or _coconut.isinstance(field, _coconut.unhandled_data_type(ListField, 1)[0] or ListField) or _coconut.isinstance(field, _coconut.unhandled_data_type(StepField, 2)[0] or StepField):  #54 (line in Coconut source)
-            pass  #54 (line in Coconut source)
-        else:  #54 (line in Coconut source)
-            _coconut.match_must_be_total(field)  #54 (line in Coconut source)
-
 else:  #54 (line in Coconut source)
     @_coconut_match_params('1 field', {"field": 'CronField', "return": 'bool'})  #54 (line in Coconut source)
     def restricted(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #54 (line in Coconut source)

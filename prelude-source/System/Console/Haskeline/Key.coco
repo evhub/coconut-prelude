@@ -5,11 +5,12 @@ names in the preferences file.
 
 import typing as T
 
+from prelude.base.deriving import deriving, Ord
 from prelude.base.types import Maybe, Just, Nothing
 from prelude.Text.Read import readMaybe
-from prelude.util import deriving
 
 
+@deriving(Ord)
 data Modifier(hasControl: bool, hasMeta: bool, hasShift: bool):
     """
     data Modifier = Modifier {hasControl, hasMeta, hasShift :: Bool} deriving (Eq, Ord, Show)
@@ -19,12 +20,11 @@ data Modifier(hasControl: bool, hasMeta: bool, hasShift: bool):
         "-".join(name for name, held in zip(("ctrl", "meta", "shift"), self) if held)
 
 
-deriving("Ord")(Modifier)
-
 #: noModifier :: Modifier
 noModifier = Modifier(False, False, False)
 
 
+@deriving(Ord)
 union BaseKey:
     """
     data BaseKey = KeyChar Char | FunKey Int | LeftKey | RightKey | DownKey | UpKey
@@ -60,9 +60,7 @@ union BaseKey:
             case(key) = type(key).__name__.removesuffix("Key") if key != KillLine() else "KillLine"
 
 
-deriving("Ord")(BaseKey)
-
-
+@deriving(Ord)
 data Key(modifier: Modifier, base: BaseKey):
     """
     data Key = Key Modifier BaseKey deriving (Eq, Ord, Show)
@@ -72,8 +70,6 @@ data Key(modifier: Modifier, base: BaseKey):
         else f"{self.modifier.__show__()}-{self.base.__show__()}"
     )
 
-
-deriving("Ord")(Key)
 
 _CONTROL_BITS = 0b1100000
 

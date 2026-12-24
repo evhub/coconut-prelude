@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcf520c50
+# __coconut_hash__ = 0xe23b2815
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Text/Regex/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -584,6 +584,11 @@ if TYPE_CHECKING:  #100 (line in Coconut source)
     def _names(p: Pattern) -> _coconut.typing.Iterable[int]:  #100 (line in Coconut source)
         """The groups in a pattern."""  #100 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #100 (line in Coconut source)
+            if _coconut.isinstance(p, _Leaf) or _coconut.isinstance(p, _Then) or _coconut.isinstance(p, _Either) or _coconut.isinstance(p, _Maybe) or _coconut.isinstance(p, _Star) or _coconut.isinstance(p, _Group) or _coconut.isinstance(p, _Again):  #100 (line in Coconut source)
+                pass  #100 (line in Coconut source)
+            else:  #100 (line in Coconut source)
+                _coconut.match_must_be_total(p)  #100 (line in Coconut source)
         if _coconut.isinstance(p, _Leaf):  #103 (line in Coconut source)
             return ()  #103 (line in Coconut source)
         if _coconut.isinstance(p, _Then):  #104 (line in Coconut source)
@@ -609,12 +614,6 @@ if TYPE_CHECKING:  #100 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #100 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(p: Pattern) -> None:  #100 (line in Coconut source)
-        if _coconut.isinstance(p, _Leaf) or _coconut.isinstance(p, _Then) or _coconut.isinstance(p, _Either) or _coconut.isinstance(p, _Maybe) or _coconut.isinstance(p, _Star) or _coconut.isinstance(p, _Group) or _coconut.isinstance(p, _Again):  #100 (line in Coconut source)
-            pass  #100 (line in Coconut source)
-        else:  #100 (line in Coconut source)
-            _coconut.match_must_be_total(p)  #100 (line in Coconut source)
-
 else:  #100 (line in Coconut source)
     @_coconut_tco  #100 (line in Coconut source)
     @_coconut_match_params('1 p', {"p": 'Pattern', "return": '_coconut.typing.Iterable[int]'})  #101 (line in Coconut source)
@@ -881,6 +880,11 @@ if TYPE_CHECKING:  #126 (line in Coconut source)
     def _shape(options: Options, p: Pattern) -> Pattern:  #126 (line in Coconut source)
         """A pattern that matches the same strings, without groups, and with fewer ways to match each one."""  #126 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #126 (line in Coconut source)
+            if _coconut.isinstance(p, _Leaf) or _coconut.isinstance(p, _Then) or _coconut.isinstance(p, _Either) or _coconut.isinstance(p, _Maybe) or _coconut.isinstance(p, _Star) or _coconut.isinstance(p, _Group) or _coconut.isinstance(p, _Again):  #126 (line in Coconut source)
+                pass  #126 (line in Coconut source)
+            else:  #126 (line in Coconut source)
+                _coconut.match_must_be_total(p)  #126 (line in Coconut source)
         if _coconut.isinstance(p, _Leaf):  #129 (line in Coconut source)
             _coconut_case_p_9 = p  #129 (line in Coconut source)
             return _coconut_case_p_9  #129 (line in Coconut source)
@@ -907,12 +911,6 @@ if TYPE_CHECKING:  #126 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #126 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(options: Options, p: Pattern) -> None:  #126 (line in Coconut source)
-        if _coconut.isinstance(p, _Leaf) or _coconut.isinstance(p, _Then) or _coconut.isinstance(p, _Either) or _coconut.isinstance(p, _Maybe) or _coconut.isinstance(p, _Star) or _coconut.isinstance(p, _Group) or _coconut.isinstance(p, _Again):  #126 (line in Coconut source)
-            pass  #126 (line in Coconut source)
-        else:  #126 (line in Coconut source)
-            _coconut.match_must_be_total(p)  #126 (line in Coconut source)
-
 else:  #126 (line in Coconut source)
     @_coconut_tco  #126 (line in Coconut source)
     @_coconut_match_params('0 options, p', {"options": 'Options', "p": 'Pattern', "return": 'Pattern'})  #127 (line in Coconut source)
@@ -1241,6 +1239,11 @@ if TYPE_CHECKING:  #159 (line in Coconut source)
     def _is_nullable(p: Pattern) -> bool:  #159 (line in Coconut source)
         """Whether a pattern can match nothing, anywhere."""  #159 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #159 (line in Coconut source)
+            if _coconut.isinstance(p, _Leaf) or _coconut.isinstance(p, _Then) or _coconut.isinstance(p, _Either) or _coconut.isinstance(p, _Maybe) or _coconut.isinstance(p, _Star) or _coconut.isinstance(p, _Group) or _coconut.isinstance(p, _Again):  #159 (line in Coconut source)
+                pass  #159 (line in Coconut source)
+            else:  #159 (line in Coconut source)
+                _coconut.match_must_be_total(p)  #159 (line in Coconut source)
         if _coconut.isinstance(p, _Leaf):  #162 (line in Coconut source)
             s = p.source  #162 (line in Coconut source)
             return not s  #162 (line in Coconut source)
@@ -1266,12 +1269,6 @@ if TYPE_CHECKING:  #159 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #159 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(p: Pattern) -> None:  #159 (line in Coconut source)
-        if _coconut.isinstance(p, _Leaf) or _coconut.isinstance(p, _Then) or _coconut.isinstance(p, _Either) or _coconut.isinstance(p, _Maybe) or _coconut.isinstance(p, _Star) or _coconut.isinstance(p, _Group) or _coconut.isinstance(p, _Again):  #159 (line in Coconut source)
-            pass  #159 (line in Coconut source)
-        else:  #159 (line in Coconut source)
-            _coconut.match_must_be_total(p)  #159 (line in Coconut source)
-
 else:  #159 (line in Coconut source)
     @_coconut_tco  #159 (line in Coconut source)
     @_coconut_match_params('1 p', {"p": 'Pattern', "return": 'bool'})  #160 (line in Coconut source)
@@ -1574,6 +1571,11 @@ if TYPE_CHECKING:  #186 (line in Coconut source)
     def _source(p: Pattern) -> str:  #186 (line in Coconut source)
         """A pattern for Python's re that matches in the same places (but maybe not for as long)."""  #186 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #186 (line in Coconut source)
+            if _coconut.isinstance(p, _Leaf) or _coconut.isinstance(p, _Then) or _coconut.isinstance(p, _Either) or _coconut.isinstance(p, _Maybe) or _coconut.isinstance(p, _Star) or _coconut.isinstance(p, _Group) or _coconut.isinstance(p, _Again):  #186 (line in Coconut source)
+                pass  #186 (line in Coconut source)
+            else:  #186 (line in Coconut source)
+                _coconut.match_must_be_total(p)  #186 (line in Coconut source)
         if _coconut.isinstance(p, _Leaf):  #189 (line in Coconut source)
             s = p.source  #189 (line in Coconut source)
             return s  #189 (line in Coconut source)
@@ -1600,12 +1602,6 @@ if TYPE_CHECKING:  #186 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #186 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(p: Pattern) -> None:  #186 (line in Coconut source)
-        if _coconut.isinstance(p, _Leaf) or _coconut.isinstance(p, _Then) or _coconut.isinstance(p, _Either) or _coconut.isinstance(p, _Maybe) or _coconut.isinstance(p, _Star) or _coconut.isinstance(p, _Group) or _coconut.isinstance(p, _Again):  #186 (line in Coconut source)
-            pass  #186 (line in Coconut source)
-        else:  #186 (line in Coconut source)
-            _coconut.match_must_be_total(p)  #186 (line in Coconut source)
-
 else:  #186 (line in Coconut source)
     @_coconut_tco  #186 (line in Coconut source)
     @_coconut_match_params('1 p', {"p": 'Pattern', "return": 'str'})  #187 (line in Coconut source)
@@ -2204,6 +2200,11 @@ if TYPE_CHECKING:  #399 (line in Coconut source)
     @_coconut_tco  #399 (line in Coconut source)
     def _find_ends(run: _Run, p: Pattern, i: int) -> T.FrozenSet[int]:  #399 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #399 (line in Coconut source)
+            if _coconut.isinstance(p, _Leaf) or _coconut.isinstance(p, _Then) or _coconut.isinstance(p, _Either) or _coconut.isinstance(p, _Maybe) or _coconut.isinstance(p, _Star) or _coconut.isinstance(p, _Group) or _coconut.isinstance(p, _Again):  #399 (line in Coconut source)
+                pass  #399 (line in Coconut source)
+            else:  #399 (line in Coconut source)
+                _coconut.match_must_be_total(p)  #399 (line in Coconut source)
         if _coconut.isinstance(p, _Leaf):  #401 (line in Coconut source)
             regex = p.regex  #401 (line in Coconut source)
             _coconut_case_match_to_1 = regex.match(run.text, i)  #402 (line in Coconut source)
@@ -2251,12 +2252,6 @@ if TYPE_CHECKING:  #399 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #399 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_4(run: _Run, p: Pattern, i: int) -> None:  #399 (line in Coconut source)
-        if _coconut.isinstance(p, _Leaf) or _coconut.isinstance(p, _Then) or _coconut.isinstance(p, _Either) or _coconut.isinstance(p, _Maybe) or _coconut.isinstance(p, _Star) or _coconut.isinstance(p, _Group) or _coconut.isinstance(p, _Again):  #399 (line in Coconut source)
-            pass  #399 (line in Coconut source)
-        else:  #399 (line in Coconut source)
-            _coconut.match_must_be_total(p)  #399 (line in Coconut source)
-
 else:  #399 (line in Coconut source)
     @_coconut_tco  #399 (line in Coconut source)
     @_coconut_match_params('2 run, p, i', {"run": '_Run', "p": 'Pattern', "i": 'int', "return": 'T.FrozenSet[int]'})  #400 (line in Coconut source)
@@ -2530,6 +2525,11 @@ if TYPE_CHECKING:  #437 (line in Coconut source)
     def _groups(run: _Run, p: Pattern, i: int, j: int) -> _Spans:  #437 (line in Coconut source)
         """What each group matched, by its name, when p matches from i to j."""  #437 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_5() -> None:  #437 (line in Coconut source)
+            if _coconut.isinstance(p, _Leaf) or _coconut.isinstance(p, _Then) or _coconut.isinstance(p, _Either) or _coconut.isinstance(p, _Maybe) or _coconut.isinstance(p, _Star) or _coconut.isinstance(p, _Group) or _coconut.isinstance(p, _Again):  #437 (line in Coconut source)
+                pass  #437 (line in Coconut source)
+            else:  #437 (line in Coconut source)
+                _coconut.match_must_be_total(p)  #437 (line in Coconut source)
         if _coconut.isinstance(p, _Leaf):  #440 (line in Coconut source)
             return {}  #440 (line in Coconut source)
         if _coconut.isinstance(p, _Then):  #441 (line in Coconut source)
@@ -2563,12 +2563,6 @@ if TYPE_CHECKING:  #437 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #437 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_5(run: _Run, p: Pattern, i: int, j: int) -> None:  #437 (line in Coconut source)
-        if _coconut.isinstance(p, _Leaf) or _coconut.isinstance(p, _Then) or _coconut.isinstance(p, _Either) or _coconut.isinstance(p, _Maybe) or _coconut.isinstance(p, _Star) or _coconut.isinstance(p, _Group) or _coconut.isinstance(p, _Again):  #437 (line in Coconut source)
-            pass  #437 (line in Coconut source)
-        else:  #437 (line in Coconut source)
-            _coconut.match_must_be_total(p)  #437 (line in Coconut source)
-
 else:  #437 (line in Coconut source)
     @_coconut_tco  #437 (line in Coconut source)
     @_coconut_match_params('2 run, p, i, j', {"run": '_Run', "p": 'Pattern', "i": 'int', "j": 'int', "return": '_Spans'})  #438 (line in Coconut source)

@@ -15,20 +15,18 @@ order of their intervals.
 import typing as T
 
 from prelude.base.classes import \fmap
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.show import showParen, showsPrec, showString
-from prelude.base.types import Ord, Maybe, Just, nothing
+from prelude.base.types import Maybe, Just, nothing
 import prelude.Data.FingerTree as F
-from prelude.util import deriving
 
 
+@deriving(Ord, Read)
 data Interval[V](low: V, high: V):
     """
     data Interval v = Interval v v
     -- from low up to high, including both
     """
-
-
-deriving("Ord", "Read")(Interval)
 
 
 low = .low

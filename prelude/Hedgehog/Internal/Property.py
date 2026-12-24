@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe74e23a4
+# __coconut_hash__ = 0x9c649d8e
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Property.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1385,6 +1385,11 @@ if TYPE_CHECKING:  #581 (line in Coconut source)
     skipCompress :: Skip -> String
     """  #581 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #581 (line in Coconut source)
+            if _coconut.isinstance(skip, SkipNothing) or _coconut.isinstance(skip, SkipToTest) or _coconut.isinstance(skip, SkipToShrink):  #581 (line in Coconut source)
+                pass  #581 (line in Coconut source)
+            else:  #581 (line in Coconut source)
+                _coconut.match_must_be_total(skip)  #581 (line in Coconut source)
         if _coconut.isinstance(skip, SkipNothing):  #586 (line in Coconut source)
             return ""  #586 (line in Coconut source)
         if _coconut.isinstance(skip, SkipToTest) and skip.discards == 0:  #587 (line in Coconut source)
@@ -1402,12 +1407,6 @@ if TYPE_CHECKING:  #581 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #581 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(skip: Skip) -> None:  #581 (line in Coconut source)
-        if _coconut.isinstance(skip, SkipNothing) or _coconut.isinstance(skip, SkipToTest) or _coconut.isinstance(skip, SkipToShrink):  #581 (line in Coconut source)
-            pass  #581 (line in Coconut source)
-        else:  #581 (line in Coconut source)
-            _coconut.match_must_be_total(skip)  #581 (line in Coconut source)
-
 else:  #581 (line in Coconut source)
     @_coconut_match_params('1 skip', {"skip": 'Skip', "return": 'str'})  #581 (line in Coconut source)
     def skipCompress(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #581 (line in Coconut source)

@@ -8,11 +8,11 @@ show them.
 
 import typing as T
 
+from prelude.base.deriving import Bounded, deriving, Enum
 from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
 from prelude.Crypto.Hash.Algorithms import HashAlgorithm, SHA1
 from prelude.Crypto.MAC.HMAC import hmac
 from prelude.Data.ByteArray import ByteArrayAccess, convert
-from prelude.util import deriving
 
 #: type OTP = Word32
 type OTP = int
@@ -35,6 +35,7 @@ union OTPDigits:
     data OTP9()
 
 
+@deriving(Enum, Bounded)
 union ClockSkew:
     """
     data ClockSkew = NoSkew | OneStep | TwoSteps | ThreeSteps | FourSteps
@@ -46,8 +47,6 @@ union ClockSkew:
     data ThreeSteps()
     data FourSteps()
 
-
-deriving("Enum", "Bounded")(ClockSkew)
 
 _digits: T.Dict[T.Any, int] = {OTP4: 4, OTP5: 5, OTP6: 6, OTP7: 7, OTP8: 8, OTP9: 9}
 _steps: T.Dict[T.Any, int] = {NoSkew: 0, OneStep: 1, TwoSteps: 2, ThreeSteps: 3, FourSteps: 4}

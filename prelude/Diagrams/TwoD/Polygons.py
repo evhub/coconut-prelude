@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbb29c452
+# __coconut_hash__ = 0xd233a400
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Polygons.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -373,6 +373,11 @@ if TYPE_CHECKING:  #80 (line in Coconut source)
     @_coconut_tco  #80 (line in Coconut source)
     def _poly_trail(kind: PolyType) -> Located[Trail]:  #80 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #80 (line in Coconut source)
+            if _coconut.isinstance(kind, PolyPolar) or _coconut.isinstance(kind, PolySides) or _coconut.isinstance(kind, PolyRegular):  #80 (line in Coconut source)
+                pass  #80 (line in Coconut source)
+            else:  #80 (line in Coconut source)
+                _coconut.match_must_be_total(kind)  #80 (line in Coconut source)
         if _coconut.isinstance(kind, PolyPolar):  #82 (line in Coconut source)
             _coconut_case_angles_0 = kind.angles  #82 (line in Coconut source)
             radii = kind.radii  #82 (line in Coconut source)
@@ -394,12 +399,6 @@ if TYPE_CHECKING:  #80 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #80 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(kind: PolyType) -> None:  #80 (line in Coconut source)
-        if _coconut.isinstance(kind, PolyPolar) or _coconut.isinstance(kind, PolySides) or _coconut.isinstance(kind, PolyRegular):  #80 (line in Coconut source)
-            pass  #80 (line in Coconut source)
-        else:  #80 (line in Coconut source)
-            _coconut.match_must_be_total(kind)  #80 (line in Coconut source)
-
 else:  #80 (line in Coconut source)
     @_coconut_tco  #80 (line in Coconut source)
     @_coconut_match_params('1 kind', {"kind": 'PolyType', "return": 'Located[Trail]'})  #81 (line in Coconut source)
@@ -476,6 +475,11 @@ else:  #80 (line in Coconut source)
 if TYPE_CHECKING:  #95 (line in Coconut source)
     def _toward(orientation: PolyOrientation) -> _coconut.typing.Optional[((_coconut.typing.Tuple[float, float]))]:  #95 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #95 (line in Coconut source)
+            if _coconut.isinstance(orientation, NoOrient) or _coconut.isinstance(orientation, OrientH) or _coconut.isinstance(orientation, OrientV) or _coconut.isinstance(orientation, OrientTo):  #95 (line in Coconut source)
+                pass  #95 (line in Coconut source)
+            else:  #95 (line in Coconut source)
+                _coconut.match_must_be_total(orientation)  #95 (line in Coconut source)
         if _coconut.isinstance(orientation, NoOrient):  #97 (line in Coconut source)
             return None  #97 (line in Coconut source)
         if _coconut.isinstance(orientation, OrientH):  #98 (line in Coconut source)
@@ -488,12 +492,6 @@ if TYPE_CHECKING:  #95 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #95 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(orientation: PolyOrientation) -> None:  #95 (line in Coconut source)
-        if _coconut.isinstance(orientation, NoOrient) or _coconut.isinstance(orientation, OrientH) or _coconut.isinstance(orientation, OrientV) or _coconut.isinstance(orientation, OrientTo):  #95 (line in Coconut source)
-            pass  #95 (line in Coconut source)
-        else:  #95 (line in Coconut source)
-            _coconut.match_must_be_total(orientation)  #95 (line in Coconut source)
-
 else:  #95 (line in Coconut source)
     @_coconut_match_params('1 orientation', {"orientation": 'PolyOrientation', "return": '_coconut.typing.Optional[((_coconut.typing.Tuple[float, float]))]'})  #95 (line in Coconut source)
     def _toward(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #95 (line in Coconut source)
@@ -637,6 +635,11 @@ class _coconut_union_GraphPart(_coconut.union_base, _coconut.typing.Generic[_coc
     if TYPE_CHECKING:  #153 (line in Coconut source)
         def __fmap__(self: _coconut.typing.Union[Cycle[_coconut_typevar_A_0], Hair[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> GraphPart[_coconut_typevar_B_0]:  # pyright: ignore[reportGeneralTypeIssues]  #153 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #153 (line in Coconut source)
+                if _coconut.isinstance(self, Cycle) or _coconut.isinstance(self, Hair):  #153 (line in Coconut source)
+                    pass  #153 (line in Coconut source)
+                else:  #153 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #153 (line in Coconut source)
             if _coconut.isinstance(self, Cycle):  #155 (line in Coconut source)
                 _coconut_case_xs_0 = self.items  #155 (line in Coconut source)
                 return Cycle(list(map(func, _coconut_case_xs_0)))  #155 (line in Coconut source)
@@ -646,12 +649,6 @@ class _coconut_union_GraphPart(_coconut.union_base, _coconut.typing.Generic[_coc
 
 
             raise _coconut.NotImplementedError  #153 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_2(self: _coconut.typing.Union[Cycle[_coconut_typevar_A_0], Hair[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #153 (line in Coconut source)
-            if _coconut.isinstance(self, Cycle) or _coconut.isinstance(self, Hair):  #153 (line in Coconut source)
-                pass  #153 (line in Coconut source)
-            else:  #153 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #153 (line in Coconut source)
-
     else:  #153 (line in Coconut source)
         @_coconut_match_params('1 self, func')  #153 (line in Coconut source)
         def __fmap__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #153 (line in Coconut source)

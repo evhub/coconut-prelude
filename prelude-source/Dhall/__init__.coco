@@ -1,0 +1,373 @@
+"""
+Dhall (the dhall package): values from Dhall, a language for configuration that
+has types, functions, and imports, but where every program ends.
+
+    data Server(host: str, port: int, tags: list[str])
+
+    @do
+    async def main():
+        server = await inputFile(Server, "./server.dhall")
+        greet = await input_(type str -> str, r'\\(name : Text) -> "Hello, ${name}!"')
+        await putStrLn(greet(server.host))
+
+The first argument says what the expression should be: a type, from whose
+fields and constructors Dhall.Marshal finds how to decode it, or a Decoder. An
+expression is parsed, its imports are loaded, its type is checked, and then its
+normal form is decoded; whatever goes wrong first is raised (a ParseError, a
+MissingImports, a TypeError_, or ExtractErrors).
+
+Each of those steps has a module: Dhall.Parser, Dhall.Import, Dhall.TypeCheck,
+Dhall.Eval, and Dhall.Marshal; and Dhall.Pretty, Dhall.Binary, Dhall.JSON, and
+Dhall.Yaml write expressions in other ways.
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.Dhall.Core import throws
+from prelude.Dhall.Diff import diff
+from prelude.Dhall.Eval import normalize
+from prelude.Dhall.Import import assertNoImports, loadWith, statusAt
+from prelude.Dhall.Parser import exprFromText
+from prelude.Dhall.Syntax import Expr, Let, Remote
+from prelude.Dhall.TypeCheck import typeOf, TypeError_
+from prelude.typevars import TypeForm
+from prelude.Dhall.Marshal.Decode import (
+    accepts,
+    auto,
+    bool_,
+    bounded,
+    constructor,
+    day,
+    Decoder,
+    defaultInterpretOptions,
+    double,
+    dynamic,
+    extracted,
+    extractError,
+    ExtractError,
+    ExtractErrors,
+    ExtractionError,
+    Extractor,
+    field,
+    function,
+    genericAuto,
+    genericAutoWith,
+    int_,
+    integer,
+    InterpretOptions,
+    InvalidDecoder,
+    list_,
+    localTime,
+    map_,
+    maybe_,
+    natural,
+    nonEmpty,
+    pair,
+    pairFromMapEntry,
+    record,
+    RecordDecoder,
+    scientific,
+    sequence,
+    setFromDistinctList,
+    setIgnoringDuplicates,
+    SingletonConstructors,
+    Bare,
+    Wrapped,
+    strictBytes,
+    strictText,
+    timeOfDay,
+    timeZone,
+    typeError,
+    TypeMismatch,
+    union_,
+    UnionDecoder,
+    unit,
+    utcTime,
+    zonedTime,
+)  # NOQA (re-exported)
+from prelude.Dhall.Marshal.Encode import (
+    encodeConstructor,
+    encodeConstructorWith,
+    encodeField,
+    encodeFieldWith,
+    Encoder,
+    genericToDhall,
+    genericToDhallWith,
+    inject,
+    recordEncoder,
+    RecordEncoder,
+    unionEncoder,
+    UnionEncoder,
+)  # NOQA (re-exported)
+from prelude.Dhall.Marshal.Encode import operator >*<, operator >|<  # NOQA (re-exported)
+
+
+data InputSettings(
+    rootDirectory: str = ".",
+    sourceName: str = "(input)",
+    substitutions: T.Mapping[str, Expr] = {},  # type: ignore
+    useCache: bool = True,
+    imports: bool = True,
+    readRemote: ((Remote, ((str; str))[]) -> (bytes; str[]))? = None,
+):
+    """
+    data InputSettings
+    -- what imports are relative to, what the input is called in messages,
+    --  variables that it can use, whether ~/.cache/dhall is used, whether it
+    --  can import things, and how to get what's on the web (instead of with
+    --  Network.HTTP.Client)
+    """
+
+
+#: defaultInputSettings :: InputSettings
+defaultInputSettings = InputSettings()
+
+
+def parseWithSettings(settings: InputSettings, text: str) -> IO[Expr] =
+    """
+    parseWithSettings :: MonadThrow m => InputSettings -> Text -> m (Expr Src Import)
+    """
+    IO(() => throws(exprFromText(settings.sourceName, text)))
+
+
+def resolveWithSettings(settings: InputSettings, e: Expr) -> IO[Expr] =
+    """
+    resolveWithSettings :: InputSettings -> Expr Src Import -> IO (Expr Src Void)
+    -- loads its imports, and gives it the variables that the settings have
+    """
+    loaded.__fmap__(e => reduce(
+        (body, variable) => Let(variable[0], None, variable[1], body), reversed([*settings.substitutions.items()]), e
+    )) where:
+        loaded = (
+            loadWith(statusAt(settings.rootDirectory, settings.useCache, settings.readRemote), e)
+            if settings.imports
+            else assertNoImports(e)
+        )
+
+
+def typecheckWithSettings(settings: InputSettings, e: Expr) -> IO[Expr] =
+    """
+    typecheckWithSettings :: MonadThrow m => InputSettings -> Expr Src Void -> m ()
+    -- gives its type
+    """
+    IO(() => throws(typeOf(e)))
+
+
+def normalizeWithSettings(settings: InputSettings, e: Expr) -> Expr =
+    """
+    normalizeWithSettings :: InputSettings -> Expr Src Void -> Expr Src Void
+    """
+    normalize(e)
+
+
+def input_[A](tp: TypeForm[A] | Decoder[A], text: str) -> IO[A] =
+    """
+    input :: Decoder a -> Text -> IO a
+    -- a value from an expression, which can import things
+
+        >>> unIO(input_(int, "2 + 2"))
+        4
+    """
+    inputWithSettings(defaultInputSettings, tp, text)
+
+
+def inputWithSettings[A](settings: InputSettings, tp: TypeForm[A] | Decoder[A], text: str) -> IO[A] =
+    """
+    inputWithSettings :: InputSettings -> Decoder a -> Text -> IO a
+    """
+    IO(() => _interpreted(settings, tp, throws(exprFromText(settings.sourceName, text))))
+
+
+def inputFile[A](tp: TypeForm[A] | Decoder[A], path: str) -> IO[A] =
+    """
+    inputFile :: Decoder a -> FilePath -> IO a
+    -- whose imports are relative to where it is
+    """
+    inputFileWithSettings(defaultInputSettings, tp, path)
+
+
+def inputFileWithSettings[A](settings: InputSettings, tp: TypeForm[A] | Decoder[A], path: str) -> IO[A] =
+    """
+    inputFileWithSettings :: EvaluateSettings -> Decoder a -> FilePath -> IO a
+    """
+    IO(() => _interpreted(
+        settings._replace(rootDirectory=_os.path.dirname(path) or ".", sourceName=path),
+        tp,
+        throws(exprFromText(path, _read(path)))
+    ))
+
+
+def _read(path: str) -> str:
+    with open(path, encoding="utf-8", newline="") as file:
+        return file.read()
+
+
+def inputExpr(text: str) -> IO[Expr] =
+    """
+    inputExpr :: Text -> IO (Expr Src Void)
+    -- the normal form of an expression, whatever its type is
+    """
+    inputExprWithSettings(defaultInputSettings, text)
+
+
+def inputExprWithSettings(settings: InputSettings, text: str) -> IO[Expr] =
+    """
+    inputExprWithSettings :: InputSettings -> Text -> IO (Expr Src Void)
+    """
+    IO(() => normalize(_checked(settings, throws(exprFromText(settings.sourceName, text)))[0]))
+
+
+def interpretExpr(e: Expr) -> IO[Expr] =
+    """
+    interpretExpr :: Expr Src Import -> IO (Expr Src Void)
+    -- inputExpr, for an expression that's been parsed
+    """
+    interpretExprWithSettings(defaultInputSettings, e)
+
+
+def interpretExprWithSettings(settings: InputSettings, e: Expr) -> IO[Expr] =
+    """
+    interpretExprWithSettings :: InputSettings -> Expr Src Import -> IO (Expr Src Void)
+    """
+    IO(() => normalize(_checked(settings, e)[0]))
+
+
+def fromExpr[A](tp: TypeForm[A] | Decoder[A], e: Expr) -> IO[A] =
+    """
+    fromExpr :: Decoder a -> Expr Src Import -> IO a
+    -- input, for an expression that's been parsed
+    """
+    fromExprWithSettings(defaultInputSettings, tp, e)
+
+
+def fromExprWithSettings[A](settings: InputSettings, tp: TypeForm[A] | Decoder[A], e: Expr) -> IO[A] =
+    """
+    fromExprWithSettings :: InputSettings -> Decoder a -> Expr Src Import -> IO a
+    """
+    IO(() => _interpreted(settings, tp, e))
+
+
+def rawInput[A](tp: TypeForm[A] | Decoder[A], e: Expr) -> A =
+    """
+    rawInput :: (Alternative f, FromDhall a) => Expr s Void -> f a
+    -- a value from an expression without imports that's known to have the right
+    --  type (or an ExtractErrors)
+    """
+    extracted(_decoder(tp), normalize(e))
+
+
+def toDhall[A](tp: TypeForm[A], x: A) -> Expr =
+    """
+    an expression for a value, given its type (embed inject, in Haskell), which
+    Dhall.Pretty's pretty writes
+    """
+    inject(tp).embed(x)
+
+
+def _decoder(tp: T.Any) -> Decoder[T.Any] = tp if tp `isinstance` Decoder else auto(tp)
+
+
+def _checked(settings: InputSettings, e: Expr) -> (Expr; Expr):
+    """An expression without its imports, and its type."""
+    resolved = unIO(resolveWithSettings(settings, e))
+    return (resolved, throws(typeOf(resolved)))
+
+
+def _interpreted(settings: InputSettings, tp: T.Any, e: Expr) -> T.Any:
+    decoder = _decoder(tp)
+    resolved, actual = _checked(settings, e)
+    if not accepts(decoder.expected, actual):
+        raise TypeError_(
+            resolved, f"Expression doesn't match annotation\n\n{diff(decoder.expected, normalize(actual))}"
+        )
+    return extracted(decoder, normalize(resolved))
+
+
+__all__ = [
+    "InputSettings",
+    "defaultInputSettings",
+    "parseWithSettings",
+    "resolveWithSettings",
+    "typecheckWithSettings",
+    "normalizeWithSettings",
+    "input_",
+    "inputWithSettings",
+    "inputFile",
+    "inputFileWithSettings",
+    "inputExpr",
+    "inputExprWithSettings",
+    "interpretExpr",
+    "interpretExprWithSettings",
+    "fromExpr",
+    "fromExprWithSettings",
+    "rawInput",
+    "toDhall",
+    "accepts",
+    "auto",
+    "bool_",
+    "bounded",
+    "constructor",
+    "day",
+    "Decoder",
+    "defaultInterpretOptions",
+    "double",
+    "dynamic",
+    "extracted",
+    "extractError",
+    "ExtractError",
+    "ExtractErrors",
+    "ExtractionError",
+    "Extractor",
+    "field",
+    "function",
+    "genericAuto",
+    "genericAutoWith",
+    "int_",
+    "integer",
+    "InterpretOptions",
+    "InvalidDecoder",
+    "list_",
+    "localTime",
+    "map_",
+    "maybe_",
+    "natural",
+    "nonEmpty",
+    "pair",
+    "pairFromMapEntry",
+    "record",
+    "RecordDecoder",
+    "scientific",
+    "sequence",
+    "setFromDistinctList",
+    "setIgnoringDuplicates",
+    "SingletonConstructors",
+    "Bare",
+    "Wrapped",
+    "strictBytes",
+    "strictText",
+    "timeOfDay",
+    "timeZone",
+    "typeError",
+    "TypeMismatch",
+    "union_",
+    "UnionDecoder",
+    "unit",
+    "utcTime",
+    "zonedTime",
+    "encodeConstructor",
+    "encodeConstructorWith",
+    "encodeField",
+    "encodeFieldWith",
+    "Encoder",
+    "genericToDhall",
+    "genericToDhallWith",
+    "inject",
+    "recordEncoder",
+    "RecordEncoder",
+    "unionEncoder",
+    "UnionEncoder",
+    (>*<).__name__,
+    (>|<).__name__,
+]

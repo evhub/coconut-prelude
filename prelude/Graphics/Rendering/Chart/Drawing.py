@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9c1f7972
+# __coconut_hash__ = 0x39b505e4
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Graphics/Rendering/Chart/Drawing.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -243,6 +243,11 @@ def alignPath(func: _coconut.typing.Callable[[Point], Point], path: Path) -> Pat
         @_coconut_tco  #126 (line in Coconut source)
         def aligned(step: PathStep) -> PathStep:  #126 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #126 (line in Coconut source)
+                if _coconut.isinstance(step, _coconut.unhandled_data_type(MoveTo, 1)[0] or MoveTo) or _coconut.isinstance(step, _coconut.unhandled_data_type(LineTo, 1)[0] or LineTo) or _coconut.isinstance(step, _coconut.unhandled_data_type(Arc, 4)[0] or Arc) or _coconut.isinstance(step, _coconut.unhandled_data_type(ArcNeg, 4)[0] or ArcNeg) or _coconut.isinstance(step, _coconut.unhandled_data_type(Close, 0)[0] or Close):  #126 (line in Coconut source)
+                    pass  #126 (line in Coconut source)
+                else:  #126 (line in Coconut source)
+                    _coconut.match_must_be_total(step)  #126 (line in Coconut source)
             _coconut_case_fields_0 = _coconut_match_fields(None, MoveTo, 'MoveTo', 1)  # type: _coconut_matched_fields  #128 (line in Coconut source)
             _coconut_case_fields_1 = _coconut_match_fields(None, LineTo, 'LineTo', 1)  # type: _coconut_matched_fields  #129 (line in Coconut source)
             _coconut_case_fields_2 = _coconut_match_fields(None, Arc, 'Arc', 4)  # type: _coconut_matched_fields  #130 (line in Coconut source)
@@ -271,12 +276,6 @@ def alignPath(func: _coconut.typing.Callable[[Point], Point], path: Path) -> Pat
                 return Close()  #132 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #126 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(step: PathStep) -> None:  #126 (line in Coconut source)
-            if _coconut.isinstance(step, _coconut.unhandled_data_type(MoveTo, 1)[0] or MoveTo) or _coconut.isinstance(step, _coconut.unhandled_data_type(LineTo, 1)[0] or LineTo) or _coconut.isinstance(step, _coconut.unhandled_data_type(Arc, 4)[0] or Arc) or _coconut.isinstance(step, _coconut.unhandled_data_type(ArcNeg, 4)[0] or ArcNeg) or _coconut.isinstance(step, _coconut.unhandled_data_type(Close, 0)[0] or Close):  #126 (line in Coconut source)
-                pass  #126 (line in Coconut source)
-            else:  #126 (line in Coconut source)
-                _coconut.match_must_be_total(step)  #126 (line in Coconut source)
-
     else:  #126 (line in Coconut source)
         @_coconut_tco  #126 (line in Coconut source)
         @_coconut_match_params('1 step', {"step": 'PathStep', "return": 'PathStep'}, closure={"PathStep": lambda: PathStep})  #127 (line in Coconut source)
@@ -569,6 +568,11 @@ if TYPE_CHECKING:  #241 (line in Coconut source)
     def _first_line(vta: VTextAnchor, size: TextSize, height: float) -> float:  #241 (line in Coconut source)
         """Where the baseline of the first of some lines goes, with y going down."""  #241 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #241 (line in Coconut source)
+            if _coconut.isinstance(vta, _coconut.unhandled_data_type(VTA_Top, 0)[0] or VTA_Top) or _coconut.isinstance(vta, _coconut.unhandled_data_type(VTA_Centre, 0)[0] or VTA_Centre) or _coconut.isinstance(vta, _coconut.unhandled_data_type(VTA_Bottom, 0)[0] or VTA_Bottom) or _coconut.isinstance(vta, _coconut.unhandled_data_type(VTA_BaseLine, 0)[0] or VTA_BaseLine):  #241 (line in Coconut source)
+                pass  #241 (line in Coconut source)
+            else:  #241 (line in Coconut source)
+                _coconut.match_must_be_total(vta)  #241 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, VTA_Top, 'VTA_Top', 0)  # type: _coconut_matched_fields  #244 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, VTA_Centre, 'VTA_Centre', 0)  # type: _coconut_matched_fields  #245 (line in Coconut source)
         _coconut_case_fields_7 = _coconut_match_fields(None, VTA_Bottom, 'VTA_Bottom', 0)  # type: _coconut_matched_fields  #246 (line in Coconut source)
@@ -588,12 +592,6 @@ if TYPE_CHECKING:  #241 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #241 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(vta: VTextAnchor, size: TextSize, height: float) -> None:  #241 (line in Coconut source)
-        if _coconut.isinstance(vta, _coconut.unhandled_data_type(VTA_Top, 0)[0] or VTA_Top) or _coconut.isinstance(vta, _coconut.unhandled_data_type(VTA_Centre, 0)[0] or VTA_Centre) or _coconut.isinstance(vta, _coconut.unhandled_data_type(VTA_Bottom, 0)[0] or VTA_Bottom) or _coconut.isinstance(vta, _coconut.unhandled_data_type(VTA_BaseLine, 0)[0] or VTA_BaseLine):  #241 (line in Coconut source)
-            pass  #241 (line in Coconut source)
-        else:  #241 (line in Coconut source)
-            _coconut.match_must_be_total(vta)  #241 (line in Coconut source)
-
 else:  #241 (line in Coconut source)
     @_coconut_match_params('1 vta, size, height', {"vta": 'VTextAnchor', "size": 'TextSize', "height": 'float', "return": 'float'})  #241 (line in Coconut source)
     def _first_line(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #241 (line in Coconut source)
@@ -680,6 +678,11 @@ else:  #241 (line in Coconut source)
 if TYPE_CHECKING:  #250 (line in Coconut source)
     def _adjust_x(hta: HTextAnchor, size: TextSize) -> float:  #250 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #250 (line in Coconut source)
+            if _coconut.isinstance(hta, _coconut.unhandled_data_type(HTA_Left, 0)[0] or HTA_Left) or _coconut.isinstance(hta, _coconut.unhandled_data_type(HTA_Centre, 0)[0] or HTA_Centre) or _coconut.isinstance(hta, _coconut.unhandled_data_type(HTA_Right, 0)[0] or HTA_Right):  #250 (line in Coconut source)
+                pass  #250 (line in Coconut source)
+            else:  #250 (line in Coconut source)
+                _coconut.match_must_be_total(hta)  #250 (line in Coconut source)
         _coconut_case_fields_9 = _coconut_match_fields(None, HTA_Left, 'HTA_Left', 0)  # type: _coconut_matched_fields  #252 (line in Coconut source)
         _coconut_case_fields_10 = _coconut_match_fields(None, HTA_Centre, 'HTA_Centre', 0)  # type: _coconut_matched_fields  #253 (line in Coconut source)
         _coconut_case_fields_11 = _coconut_match_fields(None, HTA_Right, 'HTA_Right', 0)  # type: _coconut_matched_fields  #254 (line in Coconut source)
@@ -695,12 +698,6 @@ if TYPE_CHECKING:  #250 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #250 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(hta: HTextAnchor, size: TextSize) -> None:  #250 (line in Coconut source)
-        if _coconut.isinstance(hta, _coconut.unhandled_data_type(HTA_Left, 0)[0] or HTA_Left) or _coconut.isinstance(hta, _coconut.unhandled_data_type(HTA_Centre, 0)[0] or HTA_Centre) or _coconut.isinstance(hta, _coconut.unhandled_data_type(HTA_Right, 0)[0] or HTA_Right):  #250 (line in Coconut source)
-            pass  #250 (line in Coconut source)
-        else:  #250 (line in Coconut source)
-            _coconut.match_must_be_total(hta)  #250 (line in Coconut source)
-
 else:  #250 (line in Coconut source)
     @_coconut_match_params('1 hta, size', {"hta": 'HTextAnchor', "size": 'TextSize', "return": 'float'})  #250 (line in Coconut source)
     def _adjust_x(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #250 (line in Coconut source)
@@ -765,6 +762,11 @@ else:  #250 (line in Coconut source)
 if TYPE_CHECKING:  #257 (line in Coconut source)
     def _adjust_y(vta: VTextAnchor, size: TextSize) -> float:  #257 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #257 (line in Coconut source)
+            if _coconut.isinstance(vta, _coconut.unhandled_data_type(VTA_Top, 0)[0] or VTA_Top) or _coconut.isinstance(vta, _coconut.unhandled_data_type(VTA_Centre, 0)[0] or VTA_Centre) or _coconut.isinstance(vta, _coconut.unhandled_data_type(VTA_BaseLine, 0)[0] or VTA_BaseLine) or _coconut.isinstance(vta, _coconut.unhandled_data_type(VTA_Bottom, 0)[0] or VTA_Bottom):  #257 (line in Coconut source)
+                pass  #257 (line in Coconut source)
+            else:  #257 (line in Coconut source)
+                _coconut.match_must_be_total(vta)  #257 (line in Coconut source)
         _coconut_case_fields_12 = _coconut_match_fields(None, VTA_Top, 'VTA_Top', 0)  # type: _coconut_matched_fields  #259 (line in Coconut source)
         _coconut_case_fields_13 = _coconut_match_fields(None, VTA_Centre, 'VTA_Centre', 0)  # type: _coconut_matched_fields  #260 (line in Coconut source)
         _coconut_case_fields_14 = _coconut_match_fields(None, VTA_BaseLine, 'VTA_BaseLine', 0)  # type: _coconut_matched_fields  #261 (line in Coconut source)
@@ -784,12 +786,6 @@ if TYPE_CHECKING:  #257 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #257 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(vta: VTextAnchor, size: TextSize) -> None:  #257 (line in Coconut source)
-        if _coconut.isinstance(vta, _coconut.unhandled_data_type(VTA_Top, 0)[0] or VTA_Top) or _coconut.isinstance(vta, _coconut.unhandled_data_type(VTA_Centre, 0)[0] or VTA_Centre) or _coconut.isinstance(vta, _coconut.unhandled_data_type(VTA_BaseLine, 0)[0] or VTA_BaseLine) or _coconut.isinstance(vta, _coconut.unhandled_data_type(VTA_Bottom, 0)[0] or VTA_Bottom):  #257 (line in Coconut source)
-            pass  #257 (line in Coconut source)
-        else:  #257 (line in Coconut source)
-            _coconut.match_must_be_total(vta)  #257 (line in Coconut source)
-
 else:  #257 (line in Coconut source)
     @_coconut_match_params('1 vta, size', {"vta": 'VTextAnchor', "size": 'TextSize', "return": 'float'})  #257 (line in Coconut source)
     def _adjust_y(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #257 (line in Coconut source)
@@ -1198,6 +1194,11 @@ if TYPE_CHECKING:  #373 (line in Coconut source)
     @_coconut_tco  #373 (line in Coconut source)
     def _shape(shape: PointShape, style: PointStyle, p: Point) -> BackendProgram[Unit]:  #373 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #373 (line in Coconut source)
+            if _coconut.isinstance(shape, PointShapeCircle) or _coconut.isinstance(shape, PointShapePolygon) or _coconut.isinstance(shape, PointShapePlus) or _coconut.isinstance(shape, PointShapeCross) or _coconut.isinstance(shape, PointShapeStar) or _coconut.isinstance(shape, PointShapeArrowHead) or _coconut.isinstance(shape, PointShapeEllipse):  #373 (line in Coconut source)
+                pass  #373 (line in Coconut source)
+            else:  #373 (line in Coconut source)
+                _coconut.match_must_be_total(shape)  #373 (line in Coconut source)
         if _coconut.isinstance(shape, PointShapeCircle):  #375 (line in Coconut source)
             return _painted(style, arc(p, style.radius, 0, 2 * math.pi).__mappend__(close))  #376 (line in Coconut source)
         if _coconut.isinstance(shape, PointShapePolygon):  #377 (line in Coconut source)
@@ -1230,12 +1231,6 @@ if TYPE_CHECKING:  #373 (line in Coconut source)
 #: -- the colors of a chart's series, which are chosen to be told apart by
 #: --  anyone who's color-blind as well (Haskell's are blue, red, green, …)
         raise _coconut.NotImplementedError  #373 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_4(shape: PointShape, style: PointStyle, p: Point) -> None:  #373 (line in Coconut source)
-        if _coconut.isinstance(shape, PointShapeCircle) or _coconut.isinstance(shape, PointShapePolygon) or _coconut.isinstance(shape, PointShapePlus) or _coconut.isinstance(shape, PointShapeCross) or _coconut.isinstance(shape, PointShapeStar) or _coconut.isinstance(shape, PointShapeArrowHead) or _coconut.isinstance(shape, PointShapeEllipse):  #373 (line in Coconut source)
-            pass  #373 (line in Coconut source)
-        else:  #373 (line in Coconut source)
-            _coconut.match_must_be_total(shape)  #373 (line in Coconut source)
-
 else:  #373 (line in Coconut source)
     @_coconut_tco  #373 (line in Coconut source)
     @_coconut_match_params('1 shape, style, p', {"shape": 'PointShape', "style": 'PointStyle', "p": 'Point', "return": 'BackendProgram[Unit]'})  #374 (line in Coconut source)

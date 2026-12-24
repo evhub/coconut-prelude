@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf64c4269
+# __coconut_hash__ = 0x50360a92
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Control/Monad/Bayes/Integrator.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -246,6 +246,11 @@ if TYPE_CHECKING:  #62 (line in Coconut source)
     def _over(instruction: T.Any, func: _coconut.typing.Callable[[T.Any], float]) -> float:  #62 (line in Coconut source)
         """The integral of a function of what's drawn."""  #62 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #62 (line in Coconut source)
+            if _coconut.isinstance(instruction, _coconut.unhandled_data_type(Random, 0)[0] or Random) or _coconut.isinstance(instruction, _coconut.unhandled_data_type(Choice, 2)[0] or Choice) or _coconut.isinstance(instruction, _coconut.unhandled_data_type(Count, 1)[0] or Count) or _coconut.isinstance(instruction, _coconut.unhandled_data_type(Draw, 1)[0] or Draw) or _coconut.isinstance(instruction, _coconut.unhandled_data_type(Lift, 1)[0] or Lift):  #62 (line in Coconut source)
+                pass  #62 (line in Coconut source)
+            else:  #62 (line in Coconut source)
+                _coconut.match_must_be_total(instruction)  #62 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Random, 'Random', 0)  # type: _coconut_matched_fields  #65 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Choice, 'Choice', 2)  # type: _coconut_matched_fields  #66 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Count, 'Count', 1)  # type: _coconut_matched_fields  #67 (line in Coconut source)
@@ -276,12 +281,6 @@ if TYPE_CHECKING:  #62 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #62 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(instruction: T.Any, func: _coconut.typing.Callable[[T.Any], float]) -> None:  #62 (line in Coconut source)
-        if _coconut.isinstance(instruction, _coconut.unhandled_data_type(Random, 0)[0] or Random) or _coconut.isinstance(instruction, _coconut.unhandled_data_type(Choice, 2)[0] or Choice) or _coconut.isinstance(instruction, _coconut.unhandled_data_type(Count, 1)[0] or Count) or _coconut.isinstance(instruction, _coconut.unhandled_data_type(Draw, 1)[0] or Draw) or _coconut.isinstance(instruction, _coconut.unhandled_data_type(Lift, 1)[0] or Lift):  #62 (line in Coconut source)
-            pass  #62 (line in Coconut source)
-        else:  #62 (line in Coconut source)
-            _coconut.match_must_be_total(instruction)  #62 (line in Coconut source)
-
 else:  #62 (line in Coconut source)
     @_coconut_tco  #62 (line in Coconut source)
     @_coconut_match_params('1 instruction, func', {"instruction": 'T.Any', "func": '_coconut.typing.Callable[[T.Any], float]', "return": 'float'})  #63 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4564d062
+# __coconut_hash__ = 0x53c3c6c8
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Network/WebSockets/Connection/Options.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -111,6 +111,21 @@ class _coconut_union_SizeLimit(_coconut.union_base):  #10 (line in Coconut sourc
     if TYPE_CHECKING:  #20 (line in Coconut source)
         def __mappend__(self: SizeLimit, other: SizeLimit) -> SizeLimit:  # pyright: ignore[reportGeneralTypeIssues]  #20 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #20 (line in Coconut source)
+                if _coconut.isinstance(self, NoSizeLimit):  #20 (line in Coconut source)
+                    pass  #20 (line in Coconut source)
+                elif _coconut.isinstance(self, AtMost):  #20 (line in Coconut source)
+                    _coconut.match_unhandled(self)  #20 (line in Coconut source)
+                    if _coconut.isinstance(other, NoSizeLimit) or _coconut.isinstance(other, AtMost):  #20 (line in Coconut source)
+                        pass  #20 (line in Coconut source)
+                    else:  #20 (line in Coconut source)
+                        _coconut.match_must_be_total(other)  #20 (line in Coconut source)
+                else:  #20 (line in Coconut source)
+                    _coconut.match_unhandled(self)  #20 (line in Coconut source)
+                    if _coconut.isinstance(other, NoSizeLimit):  #20 (line in Coconut source)
+                        pass  #20 (line in Coconut source)
+                    else:  #20 (line in Coconut source)
+                        _coconut.match_must_be_total(other)  #20 (line in Coconut source)
             if _coconut.isinstance(self, NoSizeLimit):  #22 (line in Coconut source)
                 return other  #22 (line in Coconut source)
             if _coconut.isinstance(other, NoSizeLimit):  #23 (line in Coconut source)
@@ -121,22 +136,6 @@ class _coconut_union_SizeLimit(_coconut.union_base):  #10 (line in Coconut sourc
                 return AtMost(min(size, other_size))  #24 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #20 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self: SizeLimit, other: SizeLimit) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #20 (line in Coconut source)
-            if _coconut.isinstance(self, NoSizeLimit):  #20 (line in Coconut source)
-                pass  #20 (line in Coconut source)
-            elif _coconut.isinstance(self, AtMost):  #20 (line in Coconut source)
-                _coconut.match_unhandled(self)  #20 (line in Coconut source)
-                if _coconut.isinstance(other, NoSizeLimit) or _coconut.isinstance(other, AtMost):  #20 (line in Coconut source)
-                    pass  #20 (line in Coconut source)
-                else:  #20 (line in Coconut source)
-                    _coconut.match_must_be_total(other)  #20 (line in Coconut source)
-            else:  #20 (line in Coconut source)
-                _coconut.match_unhandled(self)  #20 (line in Coconut source)
-                if _coconut.isinstance(other, NoSizeLimit):  #20 (line in Coconut source)
-                    pass  #20 (line in Coconut source)
-                else:  #20 (line in Coconut source)
-                    _coconut.match_must_be_total(other)  #20 (line in Coconut source)
-
     else:  #20 (line in Coconut source)
         @_coconut_match_params('0 self, other', {"other": 'SizeLimit', "return": 'SizeLimit'}, classdict=_coconut.locals())  #20 (line in Coconut source)
         def __mappend__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #20 (line in Coconut source)
@@ -268,6 +267,11 @@ if TYPE_CHECKING:  #30 (line in Coconut source)
     atMostSizeLimit :: Int64 -> SizeLimit -> Bool
     """  #30 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #30 (line in Coconut source)
+            if _coconut.isinstance(limit, NoSizeLimit) or _coconut.isinstance(limit, AtMost):  #30 (line in Coconut source)
+                pass  #30 (line in Coconut source)
+            else:  #30 (line in Coconut source)
+                _coconut.match_must_be_total(limit)  #30 (line in Coconut source)
         if _coconut.isinstance(limit, NoSizeLimit):  #35 (line in Coconut source)
             return True  #35 (line in Coconut source)
         if _coconut.isinstance(limit, AtMost):  #36 (line in Coconut source)
@@ -276,12 +280,6 @@ if TYPE_CHECKING:  #30 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #30 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(size: int, limit: SizeLimit) -> None:  #30 (line in Coconut source)
-        if _coconut.isinstance(limit, NoSizeLimit) or _coconut.isinstance(limit, AtMost):  #30 (line in Coconut source)
-            pass  #30 (line in Coconut source)
-        else:  #30 (line in Coconut source)
-            _coconut.match_must_be_total(limit)  #30 (line in Coconut source)
-
 else:  #30 (line in Coconut source)
     @_coconut_match_params('2 size, limit', {"size": 'int', "limit": 'SizeLimit', "return": 'bool'})  #30 (line in Coconut source)
     def atMostSizeLimit(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #30 (line in Coconut source)

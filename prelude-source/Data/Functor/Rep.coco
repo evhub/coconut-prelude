@@ -2,8 +2,8 @@
 Data.Functor.Rep (the adjunctions package): Functors with a fixed set of
 positions, which are the same as functions from a position (their Rep).
 
+    @deriving(Representable)
     data V2[A](x: A, y: A)
-    deriving("Representable")(V2)
 
     index(V2(1, 2), "y") == 2
     tabulate(V2, len) == V2(1, 1)                           # len("x"), len("y")
@@ -15,8 +15,8 @@ other newtypes like it, such as Sum (whose one position is ()), complex
 (False for the real part, and True for the imaginary one), Compose and
 ReaderT of others (pairs), Product (Either), Cofree (tuples of positions, a
 path from the root), IdentityT, Reverse, Backwards, TracedT, and Proxy; data
-types with deriving("Representable"), by the names of their fields; and any type with the methods
-__indexRep__(self, position) and __tabulate__(self, func).
+types with @deriving(Representable), by the names of their fields; and any type
+with the methods __indexRep__(self, position) and __tabulate__(self, func).
 
 What a function returns can't be seen from its arguments in tabulate,
 pureRep, askRep, and mfixRep, so they take something to be like first: any
@@ -28,6 +28,7 @@ from inspect import getattr_static as _getattr_static
 from types import FunctionType as _FunctionType
 
 from prelude.base.classes import Monadic, asTypeOf, \fmap, mappend, mempty
+from prelude.base.deriving import _set_attr, derivable
 from prelude.base.foldable import foldMap, sequenceA, toList
 from prelude.base.instances import defines, method, noInstance
 from prelude.base.newtype import Newtype, Wrapper
@@ -44,6 +45,24 @@ from prelude.Data.Functor.Reverse import Reverse
 from prelude.Data.Profunctor import dimap
 from prelude.Data.Proxy import Proxy
 from prelude.Data.Void import absurd
+
+
+class Representable(T.Protocol):
+    """
+    class Distributive f => Representable f where
+        type Rep f
+        tabulate :: (Rep f -> a) -> f a
+        index :: f a -> Rep f -> a
+    -- overridden by __tabulate__ and __indexRep__
+    """
+
+
+@derivable(Representable)
+def _(tp: T.Any) -> None:
+    if not tp `hasattr` "_fields":
+        raise TypeError(f"can only derive Representable for a type with one constructor, unlike {tp.__name__}")
+    _set_attr(tp, "__indexRep__", (self, position) => getattr(self, position))
+    _set_attr(tp, "__tabulate__", staticmethod(func => tp(*map(func, tp._fields))))
 
 
 case def index:
@@ -329,6 +348,7 @@ unCo = .unCo
 
 
 __all__ = [
+    "Representable",
     "pureRep",
     "index",
     "tabulate",

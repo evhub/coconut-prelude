@@ -16,6 +16,7 @@ long as catch does.
 import typing as T
 
 from prelude.base.classes import bind, \fmap, liftIO, mappend, pure, seqM
+from prelude.base.deriving import deriving, Read
 from prelude.base.io import IO, putStrLn
 from prelude.base.types import Either, Left, Maybe, Just, Right, Unit, either, maybe, nothing
 from prelude.Control.Concurrent import threadDelay
@@ -26,9 +27,9 @@ from prelude.Control.Monad.Catch import mask, throwM, try_
 from prelude.Control.Monad.Except import catchError, throwError
 from prelude.Data.Maybe import fromMaybe
 from prelude.System.Random import randomRIO
-from prelude.util import deriving
 
 
+@deriving(Read)
 data RetryStatus(rsIterNumber: int, rsCumulativeDelay: int, rsPreviousDelay: Maybe[int]):
     """
     data RetryStatus = RetryStatus
@@ -36,8 +37,6 @@ data RetryStatus(rsIterNumber: int, rsCumulativeDelay: int, rsPreviousDelay: May
     -- how many retries there have been, and how long they waited
     """
 
-
-deriving("Read")(RetryStatus)
 
 #: defaultRetryStatus :: RetryStatus
 #: -- the status of the first try
@@ -210,6 +209,7 @@ def _wait(status: RetryStatus) -> T.Any =
     liftIO(threadDelay(fromMaybe(0, status.rsPreviousDelay))) `seqM` pure(Just(status))
 
 
+@deriving(Read)
 union RetryAction:
     """
     data RetryAction = DontRetry | ConsultPolicy | ConsultPolicyOverrideDelay Int
@@ -219,9 +219,6 @@ union RetryAction:
     data DontRetry()
     data ConsultPolicy()
     data ConsultPolicyOverrideDelay(delay: int)
-
-
-deriving("Read")(RetryAction)
 
 
 def toRetryAction(retry: bool) -> RetryAction =

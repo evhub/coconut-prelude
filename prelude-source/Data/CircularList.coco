@@ -22,6 +22,9 @@ data CList[A](items: T.Tuple[A, ...]):
 
     def __repr__(self) -> str = f"fromList({list(self.items)!r})"
 
+    @staticmethod
+    def __fromList__(xs: T.List[T.Any]) -> CList[T.Any] = fromList(xs)
+
     def __showsPrec__(self, prec: int) -> str -> str =
         (f"({text})" if prec > 10 else text) |> (shown => rest => shown + rest) where:
             text = "fromList " + show(list(self.items))

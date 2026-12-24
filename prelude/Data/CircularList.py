@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1a4219fe
+# __coconut_hash__ = 0x50ec6da1
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Data/CircularList.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -106,7 +106,7 @@ from prelude.base.types import nothing  #15 (line in Coconut source)
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #18 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #35 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #38 (line in Coconut source)
 if TYPE_CHECKING:  #18 (line in Coconut source)
     class _coconut_data_fields_CList(_coconut.typing.Tuple['T.Tuple[_coconut_typevar_A_0, ...]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #18 (line in Coconut source)
         __match_args__ = ('items',)  #18 (line in Coconut source)
@@ -143,381 +143,387 @@ class CList(_coconut_data_fields_CList[_coconut_typevar_A_0], _coconut.typing.Ge
         return f"fromList({list(self.items)!r})"  #23 (line in Coconut source)
 
 
-    @_coconut_tco  #25 (line in Coconut source)
-    def __showsPrec__(self, prec: int) -> _coconut.typing.Callable[[str], str]:  #25 (line in Coconut source)
-        _coconut_where_text_0 = "fromList " + show(list(self.items))  #27 (line in Coconut source)
-
-        return _coconut_tail_call_of(((lambda shown: lambda rest: shown + rest)))((f"({_coconut_where_text_0})" if prec > 10 else _coconut_where_text_0))  #26 (line in Coconut source)
-
-
-    def __eq__(self, other: T.Any) -> bool:  #29 (line in Coconut source)
-        return (isinstance)(other, CList) and (  #29 (line in Coconut source)
-            self.items == other.items or any((self.items == turned for turned in _turned(other.items))))  #30 (line in Coconut source)
+    @staticmethod  #25 (line in Coconut source)
+    @_coconut_tco  #26 (line in Coconut source)
+    def __fromList__(xs: T.List[T.Any]) -> CList[T.Any]:  #26 (line in Coconut source)
+        return _coconut_tail_call_of(fromList)(xs)  #26 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #33 (line in Coconut source)
-        return hash(frozenset(self.items))  #33 (line in Coconut source)
+    @_coconut_tco  #28 (line in Coconut source)
+    def __showsPrec__(self, prec: int) -> _coconut.typing.Callable[[str], str]:  #28 (line in Coconut source)
+        _coconut_where_text_0 = "fromList " + show(list(self.items))  #30 (line in Coconut source)
+
+        return _coconut_tail_call_of(((lambda shown: lambda rest: shown + rest)))((f"({_coconut_where_text_0})" if prec > 10 else _coconut_where_text_0))  #29 (line in Coconut source)
 
 
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> CList[_coconut_typevar_B_0]:  #35 (line in Coconut source)
-        return CList(tuple(map(func, self.items)))  #35 (line in Coconut source)
+    def __eq__(self, other: T.Any) -> bool:  #32 (line in Coconut source)
+        return (isinstance)(other, CList) and (  #32 (line in Coconut source)
+            self.items == other.items or any((self.items == turned for turned in _turned(other.items))))  #33 (line in Coconut source)
 
 
-    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  #37 (line in Coconut source)
-        return self.items  #37 (line in Coconut source)
+    def __hash__(self) -> int:  #36 (line in Coconut source)
+        return hash(frozenset(self.items))  #36 (line in Coconut source)
 
 
-    @_coconut_tco  #39 (line in Coconut source)
-    def __traverse__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], T.Any]) -> T.Any:  #39 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(CList, traverse(func, self.items))  #39 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> CList[_coconut_typevar_B_0]:  #38 (line in Coconut source)
+        return CList(tuple(map(func, self.items)))  #38 (line in Coconut source)
+
+
+    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  #40 (line in Coconut source)
+        return self.items  #40 (line in Coconut source)
+
+
+    @_coconut_tco  #42 (line in Coconut source)
+    def __traverse__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], T.Any]) -> T.Any:  #42 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(CList, traverse(func, self.items))  #42 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('items',))  #39 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('items',))  #42 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #42 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #45 (line in Coconut source)
 
-def _turned(items: T.Tuple[_coconut_typevar_A_1, ...]) -> T.List[T.Tuple[_coconut_typevar_A_1, ...]]:  #42 (line in Coconut source)
-    return [items[n:] + items[:n] for n in range(len(items))]  #43 (line in Coconut source)
+def _turned(items: T.Tuple[_coconut_typevar_A_1, ...]) -> T.List[T.Tuple[_coconut_typevar_A_1, ...]]:  #45 (line in Coconut source)
+    return [items[n:] + items[:n] for n in range(len(items))]  #46 (line in Coconut source)
 
 
 #: empty :: CList a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_turned)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_turned)  #45 (line in Coconut source)
 
 
-empty: CList[T.Any] = CList(())  #47 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #47 (line in Coconut source)
+empty: CList[T.Any] = CList(())  #50 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #50 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #50 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #53 (line in Coconut source)
 
-def fromList(xs: _coconut.typing.Iterable[_coconut_typevar_A_2]) -> CList[_coconut_typevar_A_2]:  #50 (line in Coconut source)
-    """fromList :: [a] -> CList a -- the first is in focus"""  #51 (line in Coconut source)
-    return CList(tuple(xs))  #52 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #50 (line in Coconut source)
+def fromList(xs: _coconut.typing.Iterable[_coconut_typevar_A_2]) -> CList[_coconut_typevar_A_2]:  #53 (line in Coconut source)
+    """fromList :: [a] -> CList a -- the first is in focus"""  #54 (line in Coconut source)
+    return CList(tuple(xs))  #55 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #55 (line in Coconut source)
-
-def singleton(x: _coconut_typevar_A_3) -> CList[_coconut_typevar_A_3]:  #55 (line in Coconut source)
-    """singleton :: a -> CList a"""  #56 (line in Coconut source)
-    return CList((x,))  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #55 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #58 (line in Coconut source)
+
+def singleton(x: _coconut_typevar_A_3) -> CList[_coconut_typevar_A_3]:  #58 (line in Coconut source)
+    """singleton :: a -> CList a"""  #59 (line in Coconut source)
+    return CList((x,))  #60 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #60 (line in Coconut source)
-
-def update(x: _coconut_typevar_A_4, xs: CList[_coconut_typevar_A_4]) -> CList[_coconut_typevar_A_4]:  #60 (line in Coconut source)
-    """update :: a -> CList a -> CList a -- what's in focus"""  #61 (line in Coconut source)
-    return CList((x, *xs.items[1:]))  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(update)  #60 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #63 (line in Coconut source)
+
+def update(x: _coconut_typevar_A_4, xs: CList[_coconut_typevar_A_4]) -> CList[_coconut_typevar_A_4]:  #63 (line in Coconut source)
+    """update :: a -> CList a -> CList a -- what's in focus"""  #64 (line in Coconut source)
+    return CList((x, *xs.items[1:]))  #65 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #65 (line in Coconut source)
-
-def reverseDirection(xs: CList[_coconut_typevar_A_5]) -> CList[_coconut_typevar_A_5]:  #65 (line in Coconut source)
-    """reverseDirection :: CList a -> CList a"""  #66 (line in Coconut source)
-    return CList(tuple(leftElements(xs)))  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(update)  #63 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverseDirection)  #65 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #68 (line in Coconut source)
+
+def reverseDirection(xs: CList[_coconut_typevar_A_5]) -> CList[_coconut_typevar_A_5]:  #68 (line in Coconut source)
+    """reverseDirection :: CList a -> CList a"""  #69 (line in Coconut source)
+    return CList(tuple(leftElements(xs)))  #70 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #70 (line in Coconut source)
-
-def leftElements(xs: CList[_coconut_typevar_A_6]) -> T.List[_coconut_typevar_A_6]:  #70 (line in Coconut source)
-    """leftElements :: CList a -> [a] -- from the one in focus, going left"""  #71 (line in Coconut source)
-    return [*xs.items[:1], *xs.items[:0:-1]]  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverseDirection)  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(leftElements)  #70 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #73 (line in Coconut source)
+
+def leftElements(xs: CList[_coconut_typevar_A_6]) -> T.List[_coconut_typevar_A_6]:  #73 (line in Coconut source)
+    """leftElements :: CList a -> [a] -- from the one in focus, going left"""  #74 (line in Coconut source)
+    return [*xs.items[:1], *xs.items[:0:-1]]  #75 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(leftElements)  #73 (line in Coconut source)
 
-def rightElements(xs: CList[_coconut_typevar_A_7]) -> T.List[_coconut_typevar_A_7]:  #75 (line in Coconut source)
-    """rightElements :: CList a -> [a] -- from the one in focus, going right"""  #76 (line in Coconut source)
-    return list(xs.items)  #77 (line in Coconut source)
+
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #78 (line in Coconut source)
+
+def rightElements(xs: CList[_coconut_typevar_A_7]) -> T.List[_coconut_typevar_A_7]:  #78 (line in Coconut source)
+    """rightElements :: CList a -> [a] -- from the one in focus, going right"""  #79 (line in Coconut source)
+    return list(xs.items)  #80 (line in Coconut source)
 
 
 #: toList :: CList a -> [a]
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rightElements)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rightElements)  #78 (line in Coconut source)
 
 
-toList = rightElements  #81 (line in Coconut source)
+toList = rightElements  #84 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #84 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #87 (line in Coconut source)
 
-def toInfList(xs: CList[_coconut_typevar_A_8]) -> _coconut.typing.Iterable[_coconut_typevar_A_8]:  #84 (line in Coconut source)
-    """toInfList :: CList a -> [a] -- going round and round"""  #85 (line in Coconut source)
-    return cycle(xs.items)  #86 (line in Coconut source)
+def toInfList(xs: CList[_coconut_typevar_A_8]) -> _coconut.typing.Iterable[_coconut_typevar_A_8]:  #87 (line in Coconut source)
+    """toInfList :: CList a -> [a] -- going round and round"""  #88 (line in Coconut source)
+    return cycle(xs.items)  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toInfList)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toInfList)  #87 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #89 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #92 (line in Coconut source)
 
-@_coconut_tco  #89 (line in Coconut source)
-def focus(xs: CList[_coconut_typevar_A_9]) -> Maybe[_coconut_typevar_A_9]:  #89 (line in Coconut source)
-    """focus :: CList a -> Maybe a"""  #90 (line in Coconut source)
-    if xs.items:  #91 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(xs.items[0])  #91 (line in Coconut source)
-    return nothing  #91 (line in Coconut source)
+@_coconut_tco  #92 (line in Coconut source)
+def focus(xs: CList[_coconut_typevar_A_9]) -> Maybe[_coconut_typevar_A_9]:  #92 (line in Coconut source)
+    """focus :: CList a -> Maybe a"""  #93 (line in Coconut source)
+    if xs.items:  #94 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(xs.items[0])  #94 (line in Coconut source)
+    return nothing  #94 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(focus)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(focus)  #92 (line in Coconut source)
 
 
-def isEmpty(xs: CList[T.Any]) -> bool:  #94 (line in Coconut source)
-    """isEmpty :: CList a -> Bool"""  #95 (line in Coconut source)
-    return not xs.items  #96 (line in Coconut source)
+def isEmpty(xs: CList[T.Any]) -> bool:  #97 (line in Coconut source)
+    """isEmpty :: CList a -> Bool"""  #98 (line in Coconut source)
+    return not xs.items  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmpty)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmpty)  #97 (line in Coconut source)
 
 
-def size(xs: CList[T.Any]) -> int:  #99 (line in Coconut source)
-    """size :: CList a -> Int"""  #100 (line in Coconut source)
-    return len(xs.items)  #101 (line in Coconut source)
+def size(xs: CList[T.Any]) -> int:  #102 (line in Coconut source)
+    """size :: CList a -> Int"""  #103 (line in Coconut source)
+    return len(xs.items)  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(size)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(size)  #102 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #104 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #107 (line in Coconut source)
 
-def insertR(x: _coconut_typevar_A_10, xs: CList[_coconut_typevar_A_10]) -> CList[_coconut_typevar_A_10]:  #104 (line in Coconut source)
-    """insertR :: a -> CList a -> CList a -- it's in focus, with what was to its right"""  #105 (line in Coconut source)
-    return CList((x, *xs.items))  #106 (line in Coconut source)
+def insertR(x: _coconut_typevar_A_10, xs: CList[_coconut_typevar_A_10]) -> CList[_coconut_typevar_A_10]:  #107 (line in Coconut source)
+    """insertR :: a -> CList a -> CList a -- it's in focus, with what was to its right"""  #108 (line in Coconut source)
+    return CList((x, *xs.items))  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertR)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertR)  #107 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #109 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #112 (line in Coconut source)
 
-def insertL(x: _coconut_typevar_A_11, xs: CList[_coconut_typevar_A_11]) -> CList[_coconut_typevar_A_11]:  #109 (line in Coconut source)
-    """insertL :: a -> CList a -> CList a -- it's in focus, with what was to its left"""  #110 (line in Coconut source)
-    return CList((x, *xs.items[1:], *xs.items[:1]))  #111 (line in Coconut source)
+def insertL(x: _coconut_typevar_A_11, xs: CList[_coconut_typevar_A_11]) -> CList[_coconut_typevar_A_11]:  #112 (line in Coconut source)
+    """insertL :: a -> CList a -> CList a -- it's in focus, with what was to its left"""  #113 (line in Coconut source)
+    return CList((x, *xs.items[1:], *xs.items[:1]))  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertL)  #109 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertL)  #112 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #114 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #117 (line in Coconut source)
 
-def removeR(xs: CList[_coconut_typevar_A_12]) -> CList[_coconut_typevar_A_12]:  #114 (line in Coconut source)
-    """removeR :: CList a -> CList a -- what's in focus, and then the one to its right is"""  #115 (line in Coconut source)
-    return CList(xs.items[1:])  #116 (line in Coconut source)
+def removeR(xs: CList[_coconut_typevar_A_12]) -> CList[_coconut_typevar_A_12]:  #117 (line in Coconut source)
+    """removeR :: CList a -> CList a -- what's in focus, and then the one to its right is"""  #118 (line in Coconut source)
+    return CList(xs.items[1:])  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeR)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeR)  #117 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #119 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #122 (line in Coconut source)
 
-@_coconut_tco  #119 (line in Coconut source)
-def removeL(xs: CList[_coconut_typevar_A_13]) -> CList[_coconut_typevar_A_13]:  #119 (line in Coconut source)
-    """removeL :: CList a -> CList a -- what's in focus, and then the one to its left is"""  #120 (line in Coconut source)
-    return _coconut_tail_call_of(rotL)(CList(xs.items[1:]))  #121 (line in Coconut source)
+@_coconut_tco  #122 (line in Coconut source)
+def removeL(xs: CList[_coconut_typevar_A_13]) -> CList[_coconut_typevar_A_13]:  #122 (line in Coconut source)
+    """removeL :: CList a -> CList a -- what's in focus, and then the one to its left is"""  #123 (line in Coconut source)
+    return _coconut_tail_call_of(rotL)(CList(xs.items[1:]))  #124 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeL)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeL)  #122 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #124 (line in Coconut source)
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #127 (line in Coconut source)
 
-@_coconut_tco  #124 (line in Coconut source)
-def rotR(xs: CList[_coconut_typevar_A_14]) -> CList[_coconut_typevar_A_14]:  #124 (line in Coconut source)
-    """rotR :: CList a -> CList a -- the one to the right is in focus"""  #125 (line in Coconut source)
-    return _coconut_tail_call_of(rotN)(1, xs)  #126 (line in Coconut source)
+@_coconut_tco  #127 (line in Coconut source)
+def rotR(xs: CList[_coconut_typevar_A_14]) -> CList[_coconut_typevar_A_14]:  #127 (line in Coconut source)
+    """rotR :: CList a -> CList a -- the one to the right is in focus"""  #128 (line in Coconut source)
+    return _coconut_tail_call_of(rotN)(1, xs)  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotR)  #124 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotR)  #127 (line in Coconut source)
 
 
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #129 (line in Coconut source)
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #132 (line in Coconut source)
 
-@_coconut_tco  #129 (line in Coconut source)
-def rotL(xs: CList[_coconut_typevar_A_15]) -> CList[_coconut_typevar_A_15]:  #129 (line in Coconut source)
-    """rotL :: CList a -> CList a -- the one to the left is in focus"""  #130 (line in Coconut source)
-    return _coconut_tail_call_of(rotN)(-1, xs)  #131 (line in Coconut source)
+@_coconut_tco  #132 (line in Coconut source)
+def rotL(xs: CList[_coconut_typevar_A_15]) -> CList[_coconut_typevar_A_15]:  #132 (line in Coconut source)
+    """rotL :: CList a -> CList a -- the one to the left is in focus"""  #133 (line in Coconut source)
+    return _coconut_tail_call_of(rotN)(-1, xs)  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotL)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotL)  #132 (line in Coconut source)
 
 
-_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #134 (line in Coconut source)
+_coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #137 (line in Coconut source)
 
-def rotN(n: int, xs: CList[_coconut_typevar_A_16]) -> CList[_coconut_typevar_A_16]:  #134 (line in Coconut source)
-    """rotN :: Int -> CList a -> CList a -- to the right, or if it's negative, to the left"""  #135 (line in Coconut source)
-    _coconut_where_by_0 = n % max(1, len(xs.items))  #137 (line in Coconut source)
+def rotN(n: int, xs: CList[_coconut_typevar_A_16]) -> CList[_coconut_typevar_A_16]:  #137 (line in Coconut source)
+    """rotN :: Int -> CList a -> CList a -- to the right, or if it's negative, to the left"""  #138 (line in Coconut source)
+    _coconut_where_by_0 = n % max(1, len(xs.items))  #140 (line in Coconut source)
 
 
-    return CList(xs.items[_coconut_where_by_0:] + xs.items[:_coconut_where_by_0])  #136 (line in Coconut source)
+    return CList(xs.items[_coconut_where_by_0:] + xs.items[:_coconut_where_by_0])  #139 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotN)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotN)  #137 (line in Coconut source)
 
 
-_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #140 (line in Coconut source)
+_coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #143 (line in Coconut source)
 
-@_coconut_tco  #140 (line in Coconut source)
-def rotNR(n: int, xs: CList[_coconut_typevar_A_17]) -> CList[_coconut_typevar_A_17]:  #140 (line in Coconut source)
-    """rotNR :: Int -> CList a -> CList a"""  #141 (line in Coconut source)
-    return _coconut_tail_call_of(rotN)(max(0, n), xs)  #142 (line in Coconut source)
+@_coconut_tco  #143 (line in Coconut source)
+def rotNR(n: int, xs: CList[_coconut_typevar_A_17]) -> CList[_coconut_typevar_A_17]:  #143 (line in Coconut source)
+    """rotNR :: Int -> CList a -> CList a"""  #144 (line in Coconut source)
+    return _coconut_tail_call_of(rotN)(max(0, n), xs)  #145 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotNR)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotNR)  #143 (line in Coconut source)
 
 
-_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #145 (line in Coconut source)
+_coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #148 (line in Coconut source)
 
-@_coconut_tco  #145 (line in Coconut source)
-def rotNL(n: int, xs: CList[_coconut_typevar_A_18]) -> CList[_coconut_typevar_A_18]:  #145 (line in Coconut source)
-    """rotNL :: Int -> CList a -> CList a"""  #146 (line in Coconut source)
-    return _coconut_tail_call_of(rotN)(-max(0, n), xs)  #147 (line in Coconut source)
+@_coconut_tco  #148 (line in Coconut source)
+def rotNL(n: int, xs: CList[_coconut_typevar_A_18]) -> CList[_coconut_typevar_A_18]:  #148 (line in Coconut source)
+    """rotNL :: Int -> CList a -> CList a"""  #149 (line in Coconut source)
+    return _coconut_tail_call_of(rotN)(-max(0, n), xs)  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotNL)  #145 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotNL)  #148 (line in Coconut source)
 
 
-_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #150 (line in Coconut source)
+_coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #153 (line in Coconut source)
 
-def allRotations(xs: CList[_coconut_typevar_A_19]) -> CList[CList[_coconut_typevar_A_19]]:  #150 (line in Coconut source)
-    """allRotations :: CList a -> CList (CList a)"""  #151 (line in Coconut source)
-    return CList(tuple(map(CList, _turned(xs.items) or [(),])))  #152 (line in Coconut source)
+def allRotations(xs: CList[_coconut_typevar_A_19]) -> CList[CList[_coconut_typevar_A_19]]:  #153 (line in Coconut source)
+    """allRotations :: CList a -> CList (CList a)"""  #154 (line in Coconut source)
+    return CList(tuple(map(CList, _turned(xs.items) or [(),])))  #155 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(allRotations)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(allRotations)  #153 (line in Coconut source)
 
 
-_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #155 (line in Coconut source)
+_coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #158 (line in Coconut source)
 
-@_coconut_tco  #155 (line in Coconut source)
-def rotateTo(x: _coconut_typevar_A_20, xs: CList[_coconut_typevar_A_20]) -> Maybe[CList[_coconut_typevar_A_20]]:  #155 (line in Coconut source)
-    """rotateTo :: Eq a => a -> CList a -> Maybe (CList a) -- so that it's in focus, if it's there"""  #156 (line in Coconut source)
-    return _coconut_tail_call_of(findRotateTo)((_coconut_complex_partial(_coconut.operator.eq, {1: x}, 2, ())), xs)  #157 (line in Coconut source)
+@_coconut_tco  #158 (line in Coconut source)
+def rotateTo(x: _coconut_typevar_A_20, xs: CList[_coconut_typevar_A_20]) -> Maybe[CList[_coconut_typevar_A_20]]:  #158 (line in Coconut source)
+    """rotateTo :: Eq a => a -> CList a -> Maybe (CList a) -- so that it's in focus, if it's there"""  #159 (line in Coconut source)
+    return _coconut_tail_call_of(findRotateTo)((_coconut_complex_partial(_coconut.operator.eq, {1: x}, 2, ())), xs)  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotateTo)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(rotateTo)  #158 (line in Coconut source)
 
 
-_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #160 (line in Coconut source)
+_coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #163 (line in Coconut source)
 
-def findRotateTo(p: _coconut.typing.Callable[[_coconut_typevar_A_21], bool], xs: CList[_coconut_typevar_A_21]) -> Maybe[CList[_coconut_typevar_A_21]]:  #160 (line in Coconut source)
-    """findRotateTo :: (a -> Bool) -> CList a -> Maybe (CList a)"""  #161 (line in Coconut source)
-    return next((Just(rotN(n, xs)) for n, x in enumerate(xs.items) if p(x)), nothing)  #162 (line in Coconut source)
+def findRotateTo(p: _coconut.typing.Callable[[_coconut_typevar_A_21], bool], xs: CList[_coconut_typevar_A_21]) -> Maybe[CList[_coconut_typevar_A_21]]:  #163 (line in Coconut source)
+    """findRotateTo :: (a -> Bool) -> CList a -> Maybe (CList a)"""  #164 (line in Coconut source)
+    return next((Just(rotN(n, xs)) for n, x in enumerate(xs.items) if p(x)), nothing)  #165 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findRotateTo)  #160 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findRotateTo)  #163 (line in Coconut source)
 
 
-_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #165 (line in Coconut source)
+_coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #168 (line in Coconut source)
 
-def filterR(p: _coconut.typing.Callable[[_coconut_typevar_A_22], bool], xs: CList[_coconut_typevar_A_22]) -> CList[_coconut_typevar_A_22]:  #165 (line in Coconut source)
-    """filterR :: (a -> Bool) -> CList a -> CList a -- the focus moves right if it isn't kept"""  #166 (line in Coconut source)
-    return CList(tuple(filter(p, xs.items)))  #167 (line in Coconut source)
+def filterR(p: _coconut.typing.Callable[[_coconut_typevar_A_22], bool], xs: CList[_coconut_typevar_A_22]) -> CList[_coconut_typevar_A_22]:  #168 (line in Coconut source)
+    """filterR :: (a -> Bool) -> CList a -> CList a -- the focus moves right if it isn't kept"""  #169 (line in Coconut source)
+    return CList(tuple(filter(p, xs.items)))  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterR)  #165 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterR)  #168 (line in Coconut source)
 
 
-_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #170 (line in Coconut source)
+_coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #173 (line in Coconut source)
 
-@_coconut_tco  #170 (line in Coconut source)
-def filterL(p: _coconut.typing.Callable[[_coconut_typevar_A_23], bool], xs: CList[_coconut_typevar_A_23]) -> CList[_coconut_typevar_A_23]:  #170 (line in Coconut source)
-    """filterL :: (a -> Bool) -> CList a -> CList a -- the focus moves left if it isn't kept"""  #171 (line in Coconut source)
-    _coconut_where_kept_0 = filterR(p, xs)  #173 (line in Coconut source)
+@_coconut_tco  #173 (line in Coconut source)
+def filterL(p: _coconut.typing.Callable[[_coconut_typevar_A_23], bool], xs: CList[_coconut_typevar_A_23]) -> CList[_coconut_typevar_A_23]:  #173 (line in Coconut source)
+    """filterL :: (a -> Bool) -> CList a -> CList a -- the focus moves left if it isn't kept"""  #174 (line in Coconut source)
+    _coconut_where_kept_0 = filterR(p, xs)  #176 (line in Coconut source)
 
 
-    if not xs.items or p(xs.items[0]):  #172 (line in Coconut source)
-        return _coconut_where_kept_0  #172 (line in Coconut source)
-    return _coconut_tail_call_of(rotL)(_coconut_where_kept_0)  #172 (line in Coconut source)
+    if not xs.items or p(xs.items[0]):  #175 (line in Coconut source)
+        return _coconut_where_kept_0  #175 (line in Coconut source)
+    return _coconut_tail_call_of(rotL)(_coconut_where_kept_0)  #175 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterL)  #170 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterL)  #173 (line in Coconut source)
 
 
-_coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #176 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #176 (line in Coconut source)
+_coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #179 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #179 (line in Coconut source)
 
-def foldrR(func: _coconut.typing.Callable[[_coconut_typevar_A_24, _coconut_typevar_B_1], _coconut_typevar_B_1], z: _coconut_typevar_B_1, xs: CList[_coconut_typevar_A_24]) -> _coconut_typevar_B_1:  #176 (line in Coconut source)
-    """foldrR :: (a -> b -> b) -> b -> CList a -> b"""  #177 (line in Coconut source)
-    return reduce(lambda acc, x: func(x, acc), reversed(rightElements(xs)), z)  #178 (line in Coconut source)
+def foldrR(func: _coconut.typing.Callable[[_coconut_typevar_A_24, _coconut_typevar_B_1], _coconut_typevar_B_1], z: _coconut_typevar_B_1, xs: CList[_coconut_typevar_A_24]) -> _coconut_typevar_B_1:  #179 (line in Coconut source)
+    """foldrR :: (a -> b -> b) -> b -> CList a -> b"""  #180 (line in Coconut source)
+    return reduce(lambda acc, x: func(x, acc), reversed(rightElements(xs)), z)  #181 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrR)  #176 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrR)  #179 (line in Coconut source)
 
 
-_coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #181 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #181 (line in Coconut source)
+_coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #184 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #184 (line in Coconut source)
 
-def foldrL(func: _coconut.typing.Callable[[_coconut_typevar_A_25, _coconut_typevar_B_2], _coconut_typevar_B_2], z: _coconut_typevar_B_2, xs: CList[_coconut_typevar_A_25]) -> _coconut_typevar_B_2:  #181 (line in Coconut source)
-    """foldrL :: (a -> b -> b) -> b -> CList a -> b"""  #182 (line in Coconut source)
-    return reduce(lambda acc, x: func(x, acc), reversed(leftElements(xs)), z)  #183 (line in Coconut source)
+def foldrL(func: _coconut.typing.Callable[[_coconut_typevar_A_25, _coconut_typevar_B_2], _coconut_typevar_B_2], z: _coconut_typevar_B_2, xs: CList[_coconut_typevar_A_25]) -> _coconut_typevar_B_2:  #184 (line in Coconut source)
+    """foldrL :: (a -> b -> b) -> b -> CList a -> b"""  #185 (line in Coconut source)
+    return reduce(lambda acc, x: func(x, acc), reversed(leftElements(xs)), z)  #186 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrL)  #181 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrL)  #184 (line in Coconut source)
 
 
-_coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #186 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #186 (line in Coconut source)
+_coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #189 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #189 (line in Coconut source)
 
-def foldlR(func: _coconut.typing.Callable[[_coconut_typevar_B_3, _coconut_typevar_A_26], _coconut_typevar_B_3], z: _coconut_typevar_B_3, xs: CList[_coconut_typevar_A_26]) -> _coconut_typevar_B_3:  #186 (line in Coconut source)
-    """foldlR :: (b -> a -> b) -> b -> CList a -> b"""  #187 (line in Coconut source)
-    return reduce(func, rightElements(xs), z)  #188 (line in Coconut source)
+def foldlR(func: _coconut.typing.Callable[[_coconut_typevar_B_3, _coconut_typevar_A_26], _coconut_typevar_B_3], z: _coconut_typevar_B_3, xs: CList[_coconut_typevar_A_26]) -> _coconut_typevar_B_3:  #189 (line in Coconut source)
+    """foldlR :: (b -> a -> b) -> b -> CList a -> b"""  #190 (line in Coconut source)
+    return reduce(func, rightElements(xs), z)  #191 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlR)  #186 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlR)  #189 (line in Coconut source)
 
 
-_coconut_typevar_A_27 = _coconut.typing.TypeVar("_coconut_typevar_A_27", infer_variance=True)  #191 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #191 (line in Coconut source)
+_coconut_typevar_A_27 = _coconut.typing.TypeVar("_coconut_typevar_A_27", infer_variance=True)  #194 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #194 (line in Coconut source)
 
-def foldlL(func: _coconut.typing.Callable[[_coconut_typevar_B_4, _coconut_typevar_A_27], _coconut_typevar_B_4], z: _coconut_typevar_B_4, xs: CList[_coconut_typevar_A_27]) -> _coconut_typevar_B_4:  #191 (line in Coconut source)
-    """foldlL :: (b -> a -> b) -> b -> CList a -> b"""  #192 (line in Coconut source)
-    return reduce(func, leftElements(xs), z)  #193 (line in Coconut source)
+def foldlL(func: _coconut.typing.Callable[[_coconut_typevar_B_4, _coconut_typevar_A_27], _coconut_typevar_B_4], z: _coconut_typevar_B_4, xs: CList[_coconut_typevar_A_27]) -> _coconut_typevar_B_4:  #194 (line in Coconut source)
+    """foldlL :: (b -> a -> b) -> b -> CList a -> b"""  #195 (line in Coconut source)
+    return reduce(func, leftElements(xs), z)  #196 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlL)  #191 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlL)  #194 (line in Coconut source)
 
 
-__all__ = [  #196 (line in Coconut source)
-    "CList",  #197 (line in Coconut source)
-    "empty",  #198 (line in Coconut source)
-    "fromList",  #199 (line in Coconut source)
-    "singleton",  #200 (line in Coconut source)
-    "update",  #201 (line in Coconut source)
-    "reverseDirection",  #202 (line in Coconut source)
-    "leftElements",  #203 (line in Coconut source)
-    "rightElements",  #204 (line in Coconut source)
-    "toList",  #205 (line in Coconut source)
-    "toInfList",  #206 (line in Coconut source)
-    "focus",  #207 (line in Coconut source)
-    "isEmpty",  #208 (line in Coconut source)
-    "size",  #209 (line in Coconut source)
-    "insertR",  #210 (line in Coconut source)
-    "insertL",  #211 (line in Coconut source)
-    "removeR",  #212 (line in Coconut source)
-    "removeL",  #213 (line in Coconut source)
-    "rotR",  #214 (line in Coconut source)
-    "rotL",  #215 (line in Coconut source)
-    "rotN",  #216 (line in Coconut source)
-    "rotNR",  #217 (line in Coconut source)
-    "rotNL",  #218 (line in Coconut source)
-    "allRotations",  #219 (line in Coconut source)
-    "rotateTo",  #220 (line in Coconut source)
-    "findRotateTo",  #221 (line in Coconut source)
-    "filterR",  #222 (line in Coconut source)
-    "filterL",  #223 (line in Coconut source)
-    "foldrR",  #224 (line in Coconut source)
-    "foldrL",  #225 (line in Coconut source)
-    "foldlR",  #226 (line in Coconut source)
-    "foldlL"]  #227 (line in Coconut source)
+__all__ = [  #199 (line in Coconut source)
+    "CList",  #200 (line in Coconut source)
+    "empty",  #201 (line in Coconut source)
+    "fromList",  #202 (line in Coconut source)
+    "singleton",  #203 (line in Coconut source)
+    "update",  #204 (line in Coconut source)
+    "reverseDirection",  #205 (line in Coconut source)
+    "leftElements",  #206 (line in Coconut source)
+    "rightElements",  #207 (line in Coconut source)
+    "toList",  #208 (line in Coconut source)
+    "toInfList",  #209 (line in Coconut source)
+    "focus",  #210 (line in Coconut source)
+    "isEmpty",  #211 (line in Coconut source)
+    "size",  #212 (line in Coconut source)
+    "insertR",  #213 (line in Coconut source)
+    "insertL",  #214 (line in Coconut source)
+    "removeR",  #215 (line in Coconut source)
+    "removeL",  #216 (line in Coconut source)
+    "rotR",  #217 (line in Coconut source)
+    "rotL",  #218 (line in Coconut source)
+    "rotN",  #219 (line in Coconut source)
+    "rotNR",  #220 (line in Coconut source)
+    "rotNL",  #221 (line in Coconut source)
+    "allRotations",  #222 (line in Coconut source)
+    "rotateTo",  #223 (line in Coconut source)
+    "findRotateTo",  #224 (line in Coconut source)
+    "filterR",  #225 (line in Coconut source)
+    "filterL",  #226 (line in Coconut source)
+    "foldrR",  #227 (line in Coconut source)
+    "foldrL",  #228 (line in Coconut source)
+    "foldlR",  #229 (line in Coconut source)
+    "foldlL"]  #230 (line in Coconut source)

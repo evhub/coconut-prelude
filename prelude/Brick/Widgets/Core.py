@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdeb60c9d
+# __coconut_hash__ = 0x8201852a
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Brick/Widgets/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1997,6 +1997,11 @@ if TYPE_CHECKING:  #916 (line in Coconut source)
     def _release(typ: ViewportType, width: int, height: int, p: Widget[T.Any]) -> Maybe[Widget[T.Any]]:  #916 (line in Coconut source)
         """Without a limit, the way that the viewport scrolls."""  #916 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #916 (line in Coconut source)
+            if _coconut.isinstance(typ, _coconut.unhandled_data_type(Vertical, 0)[0] or Vertical) or _coconut.isinstance(typ, _coconut.unhandled_data_type(Horizontal, 0)[0] or Horizontal) or _coconut.isinstance(typ, _coconut.unhandled_data_type(Both, 0)[0] or Both):  #916 (line in Coconut source)
+                pass  #916 (line in Coconut source)
+            else:  #916 (line in Coconut source)
+                _coconut.match_must_be_total(typ)  #916 (line in Coconut source)
         _coconut_case_fields_10 = _coconut_match_fields(None, Vertical, 'Vertical', 0)  # type: _coconut_matched_fields  #919 (line in Coconut source)
         _coconut_case_fields_11 = _coconut_match_fields(None, Horizontal, 'Horizontal', 0)  # type: _coconut_matched_fields  #920 (line in Coconut source)
         _coconut_case_fields_12 = _coconut_match_fields(None, Both, 'Both', 0)  # type: _coconut_matched_fields  #921 (line in Coconut source)
@@ -2012,12 +2017,6 @@ if TYPE_CHECKING:  #916 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #916 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(typ: ViewportType, width: int, height: int, p: Widget[T.Any]) -> None:  #916 (line in Coconut source)
-        if _coconut.isinstance(typ, _coconut.unhandled_data_type(Vertical, 0)[0] or Vertical) or _coconut.isinstance(typ, _coconut.unhandled_data_type(Horizontal, 0)[0] or Horizontal) or _coconut.isinstance(typ, _coconut.unhandled_data_type(Both, 0)[0] or Both):  #916 (line in Coconut source)
-            pass  #916 (line in Coconut source)
-        else:  #916 (line in Coconut source)
-            _coconut.match_must_be_total(typ)  #916 (line in Coconut source)
-
 else:  #916 (line in Coconut source)
     @_coconut_tco  #916 (line in Coconut source)
     @_coconut_match_params('1 typ, width, height, p', {"typ": 'ViewportType', "width": 'int', "height": 'int', "p": 'Widget[T.Any]', "return": 'Maybe[Widget[T.Any]]'})  #917 (line in Coconut source)

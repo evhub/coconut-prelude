@@ -12,10 +12,11 @@ TimeSpec(1, 15). System.Clock.Seconds has times that are numbers of seconds.
 
 import time as _time
 
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 from prelude.base.io import IO
-from prelude.util import deriving
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union Clock:
     """
     data Clock = Monotonic | Realtime | ProcessCPUTime | ThreadCPUTime | MonotonicRaw | Boottime
@@ -30,8 +31,6 @@ union Clock:
     data MonotonicRaw()
     data Boottime()
 
-
-deriving("Ord", "Enum", "Bounded", "Read")(Clock)
 
 #: s2ns :: Num a => a
 #: -- the nanoseconds in a second

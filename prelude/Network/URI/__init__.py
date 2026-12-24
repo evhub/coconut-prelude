@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb24a5b40
+# __coconut_hash__ = 0x8d495d06
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Network/URI/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -476,6 +476,18 @@ if TYPE_CHECKING:  #226 (line in Coconut source)
     uriAuthToString :: (String -> String) -> Maybe URIAuth -> ShowS
     """  #226 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #226 (line in Coconut source)
+            if _coconut.isinstance(auth, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #226 (line in Coconut source)
+                pass  #226 (line in Coconut source)
+            elif _coconut.isinstance(auth, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #226 (line in Coconut source)
+                _coconut.match_unhandled(auth)  #226 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Just)(auth)[0]  #226 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, URIAuth):  #226 (line in Coconut source)
+                    pass  #226 (line in Coconut source)
+                else:  #226 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #226 (line in Coconut source)
+            else:  #226 (line in Coconut source)
+                _coconut.match_must_be_total(auth)  #226 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #231 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #232 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #231 (line in Coconut source)
@@ -491,19 +503,6 @@ if TYPE_CHECKING:  #226 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #226 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(show_info: _coconut.typing.Callable[[str], str], auth: Maybe[URIAuth]) -> None:  #226 (line in Coconut source)
-        if _coconut.isinstance(auth, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #226 (line in Coconut source)
-            pass  #226 (line in Coconut source)
-        elif _coconut.isinstance(auth, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #226 (line in Coconut source)
-            _coconut.match_unhandled(auth)  #226 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = _coconut.fields_of(Just)(auth)[0]  #226 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, URIAuth):  #226 (line in Coconut source)
-                pass  #226 (line in Coconut source)
-            else:  #226 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #226 (line in Coconut source)
-        else:  #226 (line in Coconut source)
-            _coconut.match_must_be_total(auth)  #226 (line in Coconut source)
-
 else:  #226 (line in Coconut source)
     @_coconut_match_params('2 show_info, auth', {"show_info": '_coconut.typing.Callable[[str], str]', "auth": 'Maybe[URIAuth]', "return": '_coconut.typing.Callable[[str], str]'})  #226 (line in Coconut source)
     def uriAuthToString(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #226 (line in Coconut source)

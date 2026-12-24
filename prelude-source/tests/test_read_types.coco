@@ -7,18 +7,17 @@ from fractions import Fraction
 
 from prelude import Either, Just, Left, Maybe, nothing, read, show
 from prelude.Text.Read import readEither, readMaybe
-from prelude.util import deriving, type_parts
+from prelude.base.deriving import deriving, Read
+from prelude.util import type_parts
 
 type Pair[A] = (A; A)
 type Edges = T.FrozenSet[(int; int)]
 
 
+@deriving(Read)
 union Shape[A]:
     data Circle(radius: float)
     data Polygon(points: (float; float)[], label: A)
-
-
-deriving("Read")(Shape)
 
 
 def test_containers() -> None:

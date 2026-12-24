@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x643efb3d
+# __coconut_hash__ = 0x9076b301
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/System/Log/FastLogger/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -33,7 +33,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -378,6 +378,11 @@ if TYPE_CHECKING:  #77 (line in Coconut source)
     -- a logger, and an action that writes what's in its buffer and closes it
     """  #77 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #77 (line in Coconut source)
+            if _coconut.isinstance(kind, LogNone) or _coconut.isinstance(kind, LogStdout) or _coconut.isinstance(kind, LogStderr) or _coconut.isinstance(kind, LogFileNoRotate) or _coconut.isinstance(kind, LogCallback) or _coconut.isinstance(kind, LogFile) or _coconut.isinstance(kind, LogFileTimedRotate):  #77 (line in Coconut source)
+                pass  #77 (line in Coconut source)
+            else:  #77 (line in Coconut source)
+                _coconut.match_must_be_total(kind)  #77 (line in Coconut source)
         if _coconut.isinstance(kind, LogNone):  #83 (line in Coconut source)
             return IO.__pure__((lambda _: IO.__pure__(()), IO.__pure__(())))  #83 (line in Coconut source)
         if _coconut.isinstance(kind, LogStdout):  #84 (line in Coconut source)
@@ -405,12 +410,6 @@ if TYPE_CHECKING:  #77 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #77 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(kind: LogType) -> None:  #77 (line in Coconut source)
-        if _coconut.isinstance(kind, LogNone) or _coconut.isinstance(kind, LogStdout) or _coconut.isinstance(kind, LogStderr) or _coconut.isinstance(kind, LogFileNoRotate) or _coconut.isinstance(kind, LogCallback) or _coconut.isinstance(kind, LogFile) or _coconut.isinstance(kind, LogFileTimedRotate):  #77 (line in Coconut source)
-            pass  #77 (line in Coconut source)
-        else:  #77 (line in Coconut source)
-            _coconut.match_must_be_total(kind)  #77 (line in Coconut source)
-
 else:  #77 (line in Coconut source)
     @_coconut_tco  #77 (line in Coconut source)
     @_coconut_match_params('1 kind', {"kind": 'LogType', "return": 'IO[_Made]'})  #81 (line in Coconut source)

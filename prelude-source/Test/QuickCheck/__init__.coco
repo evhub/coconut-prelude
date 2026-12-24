@@ -235,9 +235,26 @@ def _mentions(tp: T.Any, owner: T.Any) -> bool =
 
 
 def _arbitrary_data(cls: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any) -> Gen =
-    """A cls, which is owner or a variant of it, halving the size for the fields that are (or contain) owners."""
-    Gen((n, r) => cls(*(arbitrary(tp).run(n // 2 if tp `_mentions` owner else n, r) for tp in types))) where:
+    """A cls, which is owner or a variant of it, with smaller sizes for the fields that are (or contain) owners."""
+    Gen((n, r) => cls(*(field(tp).run(n, r) for tp in types))) where:
         types = field_types(cls, args, owner).values() |> tuple
+        field = tp => _arbitrary_inside(*type_parts(tp), tp) if tp `_mentions` owner else arbitrary(tp)
+
+
+case def _arbitrary_inside:
+    """
+    A field with values of the type that it's in. The elements of a collection
+    share its size, so that a tree has about as many nodes as its size.
+    """
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> Gen
+    case(==tuple, (elem_tp, ==Ellipsis), _) = _sharing(elem_tp, tuple)
+    case(origin, (elem_tp, *_), _ if origin in (list, _abc.Sequence, _abc.Iterable)) = _sharing(elem_tp, list)
+    case(origin, args, _ if origin in (dict, _abc.Mapping) and args) = _sharing(tuple[args], dict)  # type: ignore
+    case(_, _, tp) = Gen((n, r) => arbitrary(tp).run(n // 2, r))
+
+
+def _sharing(elem_tp: T.Any, build: T.Any$[] -> T.Any) -> Gen =
+    Gen((n, r) => (k => build([arbitrary(elem_tp).run((n - 1) // k, r) for _ in range(k)]))(r.randint(0, n)))
 
 
 def _arbitrary_union(union: T.Any, args: T.Tuple[T.Any, ...]) -> Gen =
@@ -480,7 +497,7 @@ data NonEmptyList[A](getNonEmpty: T.List[A]):
 
 data _Outcome(
     ok: bool?,
-    args: T.Tuple[str, ...] = (),
+    args: T.Tuple[str | (() -> str), ...] = (),
     labels: T.Tuple[str, ...] = (),
     messages: T.Tuple[str, ...] = (),
     error: BaseException? = None,
@@ -566,8 +583,14 @@ def \property(prop: T.Any) -> Property:
     raise TypeError("not a testable property: " + repr(prop))
 
 
-def _with_arg(shown: str, rose: _Rose) -> _Rose =
-    rose._replace(outcome=rose.outcome._replace(args=(shown,) + rose.outcome.args))
+def _with_arg(show_arg: () -> str, rose: _Rose) -> _Rose =
+    """An argument for a test, which is only shown now if the test failed (most of them don't)."""
+    rose._replace(outcome=rose.outcome._replace(args=(arg,) + rose.outcome.args)) where:
+        arg = show_arg() if rose.outcome.ok is False else show_arg
+
+
+def _shown_args(outcome: _Outcome) -> T.List[str] =
+    [arg if arg `isinstance` str else arg() for arg in outcome.args]
 
 
 def _rose_for(
@@ -582,7 +605,7 @@ def _rose_for(
     tagged._replace(children=() => (_rose_for(shrinker, func, show_arg, n, seed, y) for y in shrinker(x)) :: tagged.children()) where:
         rose = _call_rose(() => func(x), n, _random.Random(seed))
         # (x is shown after it's used, since a Fun shows how it was used)
-        tagged = _map_rose(rose => _with_arg(show_arg(x), rose), rose)
+        tagged = _map_rose(rose => _with_arg(show_arg$(x), rose), rose)
 
 
 def _for_all_rose(
@@ -669,7 +692,7 @@ def (x) === (y) -> Property =
     (===) :: (Eq a, Show a) => a -> a -> Property
     -- x == y, showing both sides when it fails
     """
-    counterexample(show(x) + (" == " if x == y else " /= ") + show(y), x == y)
+    property(True) if x == y else counterexample(show(x) + " /= " + show(y), False)
 
 
 def counterexample(msg: str, prop: T.Any) -> Property =
@@ -862,16 +885,17 @@ def _tally(counts: T.Dict[str, int], names: str$[]) -> T.Dict[str, int] =
 
 def _failure(run: _Run, rose: _Rose, seed: int, size: int) -> Result =
     Failure(
-        tests, shrinks, list(failed.args), reason, failed.error, output, seed, size, run.discarded
+        tests, shrinks, shown, reason, failed.error, output, seed, size, run.discarded
     ) where:
         tests = run.passed + 1
         final, shrinks = _shrink_failure(rose, run.options["maxShrinks"])
         failed = ident(final.outcome, side_effect=o => [unIO(action) for action in o.on_failure])
+        shown = _shown_args(failed)
         reason = failed.reason ?? ("Falsified" if failed.error is None else "Exception thrown: " + repr(failed.error))
         output = (
             "*** Failed! " + reason + " (after " + _plural(tests, "test")
             + (" and " + _plural(shrinks, "shrink") if shrinks else "") + "):"
-            + "".join("\n" + line for line in failed.args + failed.messages)
+            + "".join("\n" + line for line in shown + list(failed.messages))
         )
 
 
@@ -990,7 +1014,7 @@ def _after_test(rose: _Rose, seed: int, size: int, run: _Run) -> _Run:
     outcome = rose.outcome
     if run.options.get("verbose"):
         shown = {None: "Skipped (precondition false)", True: "Passed", False: "Failed"}[outcome.ok]
-        _builtins.print(shown + ":" + "".join("\n" + line for line in outcome.args) + "\n")
+        _builtins.print(shown + ":" + "".join("\n" + line for line in _shown_args(outcome)) + "\n")
     return match outcome.ok:
         case None = run._replace(discarded=run.discarded + 1)
         case True = run._replace(
@@ -1695,7 +1719,7 @@ def notEqual(x: T.Any, y: T.Any) -> Property =
     (=/=) :: (Eq a, Show a) => a -> a -> Property
     -- x != y, showing both sides when it fails
     """
-    counterexample(show(x) + (" /= " if x != y else " == ") + show(y), x != y)
+    property(True) if x != y else counterexample(show(x) + " == " + show(y), False)
 
 
 def bothProperties(p: T.Any, q: T.Any) -> Property =
@@ -1783,7 +1807,7 @@ def labelledExamplesWith(args: Args, prop: T.Any) -> IO[Unit] =
 
 def _labelled_examples(args: Args, prop: Property) -> T.List[str] =
     [
-        f"*** Found example of {name}" + "".join("\n" + line for line in smallest.outcome.args) + "\n"
+        f"*** Found example of {name}" + "".join("\n" + line for line in _shown_args(smallest.outcome)) + "\n"
         for name, rose in examples.items()
         for smallest in [_smallest_with(name, rose, args.maxShrinks)]
     ] where:

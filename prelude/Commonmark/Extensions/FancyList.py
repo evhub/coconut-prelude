@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x410a003b
+# __coconut_hash__ = 0x8bbfe211
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Commonmark/Extensions/FancyList.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -159,6 +159,11 @@ if TYPE_CHECKING:  #56 (line in Coconut source)
     def _number(kind: EnumeratorType) -> BlockParser[int]:  #56 (line in Coconut source)
         """A number of this type."""  #56 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #56 (line in Coconut source)
+            if _coconut.isinstance(kind, _coconut.unhandled_data_type(Decimal, 0)[0] or Decimal) or _coconut.isinstance(kind, _coconut.unhandled_data_type(LowerAlpha, 0)[0] or LowerAlpha) or _coconut.isinstance(kind, _coconut.unhandled_data_type(UpperAlpha, 0)[0] or UpperAlpha) or _coconut.isinstance(kind, _coconut.unhandled_data_type(LowerRoman, 0)[0] or LowerRoman) or _coconut.isinstance(kind, _coconut.unhandled_data_type(UpperRoman, 0)[0] or UpperRoman):  #56 (line in Coconut source)
+                pass  #56 (line in Coconut source)
+            else:  #56 (line in Coconut source)
+                _coconut.match_must_be_total(kind)  #56 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Decimal, 'Decimal', 0)  # type: _coconut_matched_fields  #59 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, LowerAlpha, 'LowerAlpha', 0)  # type: _coconut_matched_fields  #61 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, UpperAlpha, 'UpperAlpha', 0)  # type: _coconut_matched_fields  #62 (line in Coconut source)
@@ -182,12 +187,6 @@ if TYPE_CHECKING:  #56 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #56 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(kind: EnumeratorType) -> None:  #56 (line in Coconut source)
-        if _coconut.isinstance(kind, _coconut.unhandled_data_type(Decimal, 0)[0] or Decimal) or _coconut.isinstance(kind, _coconut.unhandled_data_type(LowerAlpha, 0)[0] or LowerAlpha) or _coconut.isinstance(kind, _coconut.unhandled_data_type(UpperAlpha, 0)[0] or UpperAlpha) or _coconut.isinstance(kind, _coconut.unhandled_data_type(LowerRoman, 0)[0] or LowerRoman) or _coconut.isinstance(kind, _coconut.unhandled_data_type(UpperRoman, 0)[0] or UpperRoman):  #56 (line in Coconut source)
-            pass  #56 (line in Coconut source)
-        else:  #56 (line in Coconut source)
-            _coconut.match_must_be_total(kind)  #56 (line in Coconut source)
-
 else:  #56 (line in Coconut source)
     @_coconut_tco  #56 (line in Coconut source)
     @_coconut_match_params('1 kind', {"kind": 'EnumeratorType', "return": 'BlockParser[int]'})  #57 (line in Coconut source)

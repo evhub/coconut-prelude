@@ -7,6 +7,18 @@ import typing as T
 import functools as _functools
 import inspect as _inspect
 
+from prelude.base.deriving import (
+    _set_attr,
+    constructors_of,
+    deriving,
+    derivingOrd,
+    derivingBoundedEnum,
+    readable_function,
+    readable_infix_constructors,
+    _union_of,
+    _union_variants,
+)  # NOQA (re-exported)
+
 
 # Haskell-style function application:
 
@@ -119,234 +131,6 @@ def uncurried(func: (...) -> T.Any) -> (...) -> T.Any =
     (*args) => reduce((f, x) => f(x), args, func)
 
 
-# Deriving:
-
-
-def _class_name(cls: T.Any) -> str =
-    cls if cls `isinstance` str else getattr(cls, "__name__", repr(cls))
-
-
-def _set_attr(obj: T.Any, name: str, val: T.Any) -> None =
-    """Set obj.name = val; used only to add instances to classes, as deriving does."""
-    setattr(obj, name, val)
-
-
-def _set_attrs(classes: T.Any$[], **attrs: T.Any) -> None:
-    """Set each of attrs on each of classes."""
-    consume(_set_attr(cls, name, val) for cls in classes for name, val in attrs.items())
-
-
-def _union_of(cls: type) -> type? =
-    """The union that cls is a variant of (or is), if any."""
-    getattr(cls, "__union__", None)
-
-
-def _union_variants(union: type) -> T.Tuple[type, ...] =
-    """The variants of a union, in the order they're defined (none for anything else)."""
-    union.__dict__.get("__union_variants__", ())
-
-
-def _constructors_of(types: T.Tuple[T.Any, ...]) -> T.Tuple[T.Any, ...]:
-    """Expand unions into their variants."""
-    if len(types) == 1 and not types[0] `hasattr` "_fields":
-        return _union_variants(types[0])
-    return types
-
-
-def _derive_ord(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
-    index = constructors.index
-
-    def key(x: T.Any) -> (int; T.Tuple[T.Any, ...]) =
-        (index(type(x)), tuple.__iter__(x) |> tuple)
-
-    def same_family(x: T.Any, y: T.Any) -> bool =
-        type(x) in constructors and type(y) in constructors
-
-    def compare(op: (T.Any, T.Any) -> bool) -> (T.Any, T.Any) -> T.Any =
-        (x, y) => op(key(x), key(y)) if same_family(x, y) else NotImplemented
-
-    _set_attrs(constructors, __lt__=compare((<)), __le__=compare((<=)), __gt__=compare((>)), __ge__=compare((>=)))
-
-
-def _derive_enum(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
-    if any(con._fields for con in constructors):
-        raise TypeError("can only derive Enum for types whose constructors are all nullary")
-
-    def to_enum(n: int) -> T.Any:
-        if not 0 <= n < len(constructors):
-            raise ValueError("toEnum: bad argument " + repr(n) + " for " + repr(constructors))
-        return constructors[n]()
-
-    _set_attrs(
-        (base,) + constructors if base is not None else constructors,
-        __fromEnum__=x => constructors.index(type(x)),
-        __toEnum__=staticmethod(to_enum),
-    )
-
-
-def _derive_bounded(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
-    if any(con._fields for con in constructors):
-        raise TypeError("can only derive Bounded for types whose constructors are all nullary")
-    _set_attrs(
-        (base,) + constructors if base is not None else constructors,
-        __minBound__=staticmethod(() => constructors[0]()),
-        __maxBound__=staticmethod(() => constructors[-1]()),
-    )
-
-
-#: the constructors that read knows about (see deriving(Read)), as {name:
-#:  constructors with that name, most recently registered first}; read tries
-#:  each, since different types can have constructors with the same name, but
-#:  the prelude's own only if none of a program's can be read there
-readable_constructors: T.Dict[str, T.Tuple[T.Any, ...]] = {}
-
-#: infix constructors that read understands, as {operator: (precedence, constructor)}
-readable_infix_constructors: T.Dict[str, (int; T.Any)] = {}
-
-
-def _is_library(module: str) -> bool =
-    """Whether a module is part of the prelude, rather than of a program that uses it."""
-    module.startswith("prelude.") and not module.startswith(("prelude.tests.", "prelude.examples."))
-
-
-def _constructors_named(name: str) -> T.List[T.List[T.Any]] =
-    """The constructors that read takes a name for: a program's own, and then the prelude's."""
-    [[con for con in named if _is_library(con.__module__) is library] for library in (False, True)] where:
-        named = readable_constructors.get(name, ())
-
-
-def _derive_read(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
-    readable_constructors.update(  # NOQA (registering constructors is how deriving Read works)
-        {
-            con.__name__: (con,) + tuple(c for c in readable_constructors.get(con.__name__, ()) if c is not con)
-            for con in constructors
-        }
-    )
-
-
-class _SmartConstructor:
-    """A function that read takes for the constructor of a type that's shown as a call of it."""
-
-    def __init__(self, func: (...) -> T.Any, arity: int) -> None:
-        self.func = func  # NOQA (setting the fields of a new object)
-        self._fields = (None,) * arity  # NOQA (setting the fields of a new object)
-        self.__name__ = func.__name__  # NOQA (setting the fields of a new object)
-
-    def __call__(self, *args: T.Any) -> T.Any = self.func(*args)
-
-
-def readable_function(func: (...) -> T.Any, arity: int) -> None:
-    """
-    Make read understand calls of a function, for types that are shown as one
-    rather than as their constructor (as an fgl graph is, as mkGraph ...).
-    """
-    _derive_read(None, (_SmartConstructor(func, arity),))
-
-
-def _derive_nothing(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
-    pass
-
-
-def _derive_representable(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
-    con, *others = constructors
-    if others:
-        raise TypeError("can only derive Representable for a type with one constructor")
-    _set_attrs(
-        constructors,
-        __indexRep__=(self, position) => getattr(self, position),
-        __tabulate__=staticmethod(func => con(*map(func, con._fields))),
-    )
-
-
-def _derive_for_elements(name: str, method: str, base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
-    """Derives a class whose method works on a type's elements, which are found once they're needed."""
-
-    def derive_one(con: T.Any) -> None:
-        def shapes() -> T.Any:
-            from prelude.base.fields import shapes_of
-            return shapes_of(con)
-
-        shapes_once = memoize(1)(shapes)
-
-        def derived_method(self: T.Any, *args: T.Any) -> T.Any:
-            from prelude.base.fields import derived
-            return derived(name, shapes_once)(self, *args)
-
-        _set_attr(con, method, derived_method)
-
-    consume(map(derive_one, constructors))
-
-
-_derivers: T.Dict[str, (T.Any?, T.Tuple[T.Any, ...]) -> None] = {
-    "Eq": _derive_nothing,  # data types already have structural equality
-    "Show": _derive_nothing,  # show already works on all data types
-    "Ord": _derive_ord,
-    "Enum": _derive_enum,
-    "Bounded": _derive_bounded,
-    "Read": _derive_read,
-    "Representable": _derive_representable,
-    "Functor": _derive_for_elements$("Functor", "__fmap__"),
-    "Foldable": _derive_for_elements$("Foldable", "__toList__"),
-    "Traversable": _derive_for_elements$("Traversable", "__traverse__"),
-}
-
-
-def deriving(*classes: T.Any) -> (...) -> None:
-    """
-    The statement
-        deriving(Ord, Enum, Bounded, Read)(MyType)
-    where MyType is a union, or
-        deriving(Ord, Enum, Bounded, Read)(Constructor1, Constructor2, ...)
-    for some data types Constructor1, Constructor2, ..., is equivalent to
-    the Haskell
-        data MyType = Constructor1 ... | Constructor2 ... | ...
-            deriving (Eq, Show, Ord, Enum, Bounded, Read)
-    (Eq and Show are always derived, since data types already support them).
-    The type classes may be given as the prelude's Eq, Ord, Show, Read, Enum,
-    and Bounded, or as strings of their names. "Representable" is for
-    Data.Functor.Rep: a data type whose fields all hold elements is a table
-    of them, whose positions are the fields' names.
-
-    "Functor", "Foldable", and "Traversable" go by the fields' annotations: a
-    type's elements are what has the type of its last parameter, whether it's
-    a field, in a list (or any other Functor), in a tuple, or (for Functor)
-    what a function gives.
-        union Tree[A]:
-            data Leaf()
-            data Branch(left: Tree[A], value: A, right: Tree[A])
-        deriving("Functor", "Foldable", "Traversable")(Tree)
-    """
-    names = (
-        classes
-        |> map$(_class_name)
-        |> tuple
-    )
-    unknown = (
-        names
-        |> filter$(n => n not in _derivers)
-        |> tuple
-    )
-    if unknown:
-        raise TypeError("cannot derive " + ", ".join(unknown) + " (can derive " + ", ".join(_derivers) + ")")
-
-    def derive(*types: T.Any) -> None:
-        constructors = _constructors_of(types)
-        base = types[0] if len(types) == 1 and not types[0] `hasattr` "_fields" else None
-        consume(_derivers[name](base, constructors) for name in names)
-
-    return derive
-
-
-def derivingOrd(*types: T.Any) -> None =
-    """derivingOrd(MyType) is equivalent to deriving(Ord)(MyType)"""
-    deriving("Ord")(*types)
-
-
-def derivingBoundedEnum(*types: T.Any) -> None =
-    """derivingBoundedEnum(MyType) is equivalent to deriving(Bounded, Enum)(MyType)"""
-    deriving("Bounded", "Enum")(*types)
-
-
 # Instances:
 
 
@@ -404,17 +188,34 @@ def type_parts(tp: T.Any) -> (T.Any; T.Tuple[T.Any, ...]) =
     type_parts(T.List[int]) == (list, (int,)) and type_parts(int) == (int, ()).
     The origin of a union is T.Union, even if it's written as int | str.
     """
-    (T.Union if getattr(origin, "__name__", None) == "UnionType" else origin or u, T.get_args(u)) where:
+    (T.Union if getattr(origin, "__name__", None) == "UnionType" else origin or u, args) where:
         u = unalias(tp)
         origin = T.get_origin(u)
+        args = (
+            T.get_args(u)
+            |> filter$(. != ())
+            |> tuple
+        )  # (before 3.11, those of (;) are ((),))
+
+
+def same_type(x: T.Any, y: T.Any) -> bool =
+    """
+    Whether two types are the same one, or two type variables have the same
+    name: a union's constructors have variables of their own in code that's
+    compiled for Python 3.12 or later.
+    """
+    x is y or x `isinstance` T.TypeVar and y `isinstance` T.TypeVar and x.__name__ == y.__name__
 
 
 case def _substitute:
-    """tp with its type variables replaced (with T.Any for any that aren't known)."""
-    type(tp: T.Any, known: T.Mapping[T.Any, T.Any]) -> T.Any
-    case(tp `isinstance` T.TypeVar, known) = known.get(tp, T.Any)
+    """
+    tp with its type variables replaced (with T.Any for any that aren't known).
+    They're known by their names, for the reason that same_type gives.
+    """
+    type(tp: T.Any, known: T.Mapping[str, T.Any]) -> T.Any
+    case(tp `isinstance` T.TypeVar, known) = known.get(tp.__name__, T.Any)
     case(tp, known if T.get_origin(tp) is not None and getattr(tp, "__parameters__", ())) =
-        tp[tuple(known.get(param, T.Any) for param in tp.__parameters__)]
+        tp[tuple(known.get(param.__name__, T.Any) for param in tp.__parameters__)]
     case(tp, _) = tp
 
 
@@ -428,20 +229,23 @@ def field_types(cls: T.Any, args: T.Tuple[T.Any, ...] = (), owner: T.Any = None)
     """
     {name: _substitute(unalias(hints.get(name, T.Any)), known) for name in cls._fields} where:
         hints = T.get_type_hints(cls) if cls `hasattr` "__annotations__" else {}
-        known = dict(zip(getattr(owner ?? cls, "__parameters__", ()), args))
+        known: T.Dict[str, T.Any] = {
+            param.__name__: arg for param, arg in zip(getattr(owner ?? cls, "__parameters__", ()), args)
+        }
 
 
 __all__ = [
     "field_types",
+    "same_type",
     "is_alias",
     "unalias",
     "type_parts",
     "of",
     "curried",
     "uncurried",
-    "readable_constructors",
     "readable_function",
     "readable_infix_constructors",
+    "constructors_of",
     "deriving",
     "derivingOrd",
     "derivingBoundedEnum",

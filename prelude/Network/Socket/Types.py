@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3da90434
+# __coconut_hash__ = 0xe307f395
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Network/Socket/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -650,6 +650,11 @@ if TYPE_CHECKING:  #250 (line in Coconut source)
     isSupportedSockAddr :: SockAddr -> Bool
     """  #250 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #250 (line in Coconut source)
+            if _coconut.isinstance(address, SockAddrInet) or _coconut.isinstance(address, SockAddrInet6) or _coconut.isinstance(address, SockAddrUnix):  #250 (line in Coconut source)
+                pass  #250 (line in Coconut source)
+            else:  #250 (line in Coconut source)
+                _coconut.match_must_be_total(address)  #250 (line in Coconut source)
         if _coconut.isinstance(address, SockAddrInet):  #255 (line in Coconut source)
             return isSupportedFamily(AF_INET)  #255 (line in Coconut source)
         if _coconut.isinstance(address, SockAddrInet6):  #256 (line in Coconut source)
@@ -659,12 +664,6 @@ if TYPE_CHECKING:  #250 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #250 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(address: SockAddr) -> None:  #250 (line in Coconut source)
-        if _coconut.isinstance(address, SockAddrInet) or _coconut.isinstance(address, SockAddrInet6) or _coconut.isinstance(address, SockAddrUnix):  #250 (line in Coconut source)
-            pass  #250 (line in Coconut source)
-        else:  #250 (line in Coconut source)
-            _coconut.match_must_be_total(address)  #250 (line in Coconut source)
-
 else:  #250 (line in Coconut source)
     @_coconut_tco  #250 (line in Coconut source)
     @_coconut_match_params('1 address', {"address": 'SockAddr', "return": 'bool'})  #253 (line in Coconut source)
@@ -726,6 +725,11 @@ if TYPE_CHECKING:  #260 (line in Coconut source)
     def _to_python(address: SockAddr) -> T.Any:  #260 (line in Coconut source)
         """The address as Python's socket module has it."""  #260 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #260 (line in Coconut source)
+            if _coconut.isinstance(address, SockAddrInet) or _coconut.isinstance(address, SockAddrInet6) or _coconut.isinstance(address, SockAddrUnix):  #260 (line in Coconut source)
+                pass  #260 (line in Coconut source)
+            else:  #260 (line in Coconut source)
+                _coconut.match_must_be_total(address)  #260 (line in Coconut source)
         if _coconut.isinstance(address, SockAddrInet):  #263 (line in Coconut source)
             _coconut_case_port_0 = address.port  #263 (line in Coconut source)
             _coconut_case_host_0 = address.host  #263 (line in Coconut source)
@@ -743,12 +747,6 @@ if TYPE_CHECKING:  #260 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #260 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(address: SockAddr) -> None:  #260 (line in Coconut source)
-        if _coconut.isinstance(address, SockAddrInet) or _coconut.isinstance(address, SockAddrInet6) or _coconut.isinstance(address, SockAddrUnix):  #260 (line in Coconut source)
-            pass  #260 (line in Coconut source)
-        else:  #260 (line in Coconut source)
-            _coconut.match_must_be_total(address)  #260 (line in Coconut source)
-
 else:  #260 (line in Coconut source)
     @_coconut_tco  #260 (line in Coconut source)
     @_coconut_match_params('1 address', {"address": 'SockAddr', "return": 'T.Any'})  #261 (line in Coconut source)

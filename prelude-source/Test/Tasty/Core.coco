@@ -6,6 +6,7 @@ import typing as T
 import traceback as _traceback
 
 from prelude.base.classes import mconcat, mempty, \fmap
+from prelude.base.deriving import deriving, Read
 from prelude.base.io import IO
 from prelude.base.types import Maybe, Just, Nothing, Unit, error, maybe, nothing
 from prelude.Control.Exception import throwIO
@@ -15,7 +16,6 @@ from prelude.Test.Tasty.Options import (
     IsOption, Option, OptionSet, lookupOption, mkOptionCLParser, setOption, uniqueOptionDescriptions,
 )
 from prelude.Test.Tasty.Patterns import Expr, Path, TestPattern, parseExpr, testPatternMatches
-from prelude.util import deriving
 
 
 type TestName = str
@@ -179,6 +179,7 @@ class UseOutsideOfTest(ResourceError):
         )
 
 
+@deriving(Read)
 union DependencyType:
     """
     data DependencyType = AllSucceed | AllFinish
@@ -188,9 +189,7 @@ union DependencyType:
     data AllFinish()
 
 
-deriving("Read")(DependencyType)
-
-
+@deriving(Read)
 union Parallel:
     """
     data Parallel = Parallel | NonParallel
@@ -201,9 +200,7 @@ union Parallel:
     data NonParallel()
 
 
-deriving("Read")(Parallel)
-
-
+@deriving(Read)
 union ExecutionMode from IsOption:
     """
     data ExecutionMode = Dependent DependencyType | Independent Parallel
@@ -223,9 +220,6 @@ union ExecutionMode from IsOption:
 
         @classmethod
         def __optionCLParser__(cls) -> Parser = mkOptionCLParser(ExecutionMode, internal)
-
-
-deriving("Read")(ExecutionMode)
 
 
 union TestTree:

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9c1a768f
+# __coconut_hash__ = 0xdabb949b
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Semiring/Directed.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -85,60 +85,61 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.base.newtype import Wrapper  #6 (line in Coconut source)
-from prelude.base.types import Ordering  #7 (line in Coconut source)
-from prelude.base.types import lt  #7 (line in Coconut source)
-from prelude.base.types import gt  #7 (line in Coconut source)
-from prelude.util import deriving  #8 (line in Coconut source)
+from prelude.base.deriving import deriving  #6 (line in Coconut source)
+from prelude.base.deriving import Read  #6 (line in Coconut source)
+from prelude.base.newtype import Wrapper  #7 (line in Coconut source)
+from prelude.base.types import Ordering  #8 (line in Coconut source)
+from prelude.base.types import lt  #8 (line in Coconut source)
+from prelude.base.types import gt  #8 (line in Coconut source)
 
 
-class Directed(_coconut.typing.NamedTuple("Directed", [("getDirected", 'Ordering')]), Wrapper):  #11 (line in Coconut source)
+@deriving(Read)  #11 (line in Coconut source)
+class Directed(_coconut.typing.NamedTuple("Directed", [("getDirected", 'Ordering')]), Wrapper):  #12 (line in Coconut source)
     """
     newtype Directed = Directed {getDirected :: Ordering}
-    """  #14 (line in Coconut source)
-    __slots__ = ()  #11 (line in Coconut source)
-    _coconut_is_data = True  #11 (line in Coconut source)
-    __match_args__ = ('getDirected',)  #11 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #11 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #11 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #11 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #11 (line in Coconut source)
-    def __eq__(self, other):  #11 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #11 (line in Coconut source)
-    def __hash__(self):  #11 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #11 (line in Coconut source)
-    if not TYPE_CHECKING:  #11 (line in Coconut source)
-        getDirected: Ordering  #11 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #11 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #11 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #11 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #11 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #11 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getDirected,) = _coconut.data_field_getters(1)  #11 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #11 (line in Coconut source)
+    """  #15 (line in Coconut source)
+    __slots__ = ()  #12 (line in Coconut source)
+    _coconut_is_data = True  #12 (line in Coconut source)
+    __match_args__ = ('getDirected',)  #12 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #12 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #12 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #12 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #12 (line in Coconut source)
+    def __eq__(self, other):  #12 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #12 (line in Coconut source)
+    def __hash__(self):  #12 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #12 (line in Coconut source)
+    if not TYPE_CHECKING:  #12 (line in Coconut source)
+        getDirected: Ordering  #12 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #12 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #12 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #12 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #12 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #12 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getDirected,) = _coconut.data_field_getters(1)  #12 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #12 (line in Coconut source)
 
-    def __plus__(self, other: Directed) -> Directed:  #15 (line in Coconut source)
-        return max(self, other)  #15 (line in Coconut source)
-
-
-    def __times__(self, other: Directed) -> Directed:  #17 (line in Coconut source)
-        return min(self, other)  #17 (line in Coconut source)
+    def __plus__(self, other: Directed) -> Directed:  #16 (line in Coconut source)
+        return max(self, other)  #16 (line in Coconut source)
 
 
-    @staticmethod  #19 (line in Coconut source)
-    def __zero__() -> Directed:  #20 (line in Coconut source)
-        return Directed(lt)  #20 (line in Coconut source)
+    def __times__(self, other: Directed) -> Directed:  #18 (line in Coconut source)
+        return min(self, other)  #18 (line in Coconut source)
 
 
-    @staticmethod  #22 (line in Coconut source)
-    def __one__() -> Directed:  #23 (line in Coconut source)
-        return Directed(gt)  #23 (line in Coconut source)
+    @staticmethod  #20 (line in Coconut source)
+    @_coconut_tco  #21 (line in Coconut source)
+    def __zero__() -> Directed:  #21 (line in Coconut source)
+        return _coconut_tail_call_of(Directed)(lt)  #21 (line in Coconut source)
+
+
+    @staticmethod  #23 (line in Coconut source)
+    @_coconut_tco  #24 (line in Coconut source)
+    def __one__() -> Directed:  #24 (line in Coconut source)
+        return _coconut_tail_call_of(Directed)(gt)  #24 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getDirected',))  #23 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getDirected',))  #24 (line in Coconut source)
 
-deriving("Read")(Directed)  #26 (line in Coconut source)
-
-
-__all__ = ["Directed",]  #29 (line in Coconut source)
+__all__ = ["Directed",]  #27 (line in Coconut source)

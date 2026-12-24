@@ -78,6 +78,9 @@ data Heap[A](total: T.Any, tree: T.Any):
         d > 10, showsPrec(11, list(self)) ..> showString("fromList ")
     )
 
+    @staticmethod
+    def __fromList__(xs: T.List[T.Any]) -> Heap[T.Any] = fromList(xs)
+
     def __mempty__(self) -> Heap[A] = empty
 
     def __mappend__(self, other: Heap[A]) -> Heap[A] = union(self, other)

@@ -5,12 +5,13 @@ Data.Functor.Const: the constant functor.
 import typing as T
 
 from prelude.base.classes import mappend, mempty, \fmap
+from prelude.base.deriving import deriving, Read
 from prelude.base.types import Left
 from prelude.base.newtype import Wrapper
-from prelude.util import deriving
 
 
-data Const(getConst) from Wrapper:
+@deriving(Read)
+data Const[A, B](getConst: A) from Wrapper:
     """
     newtype Const a b = Const {getConst :: a}
     -- fmap ignores the function, and ap mappends the wrapped values
@@ -45,7 +46,6 @@ data Const(getConst) from Wrapper:
 
 
 # Const isn't a Monad
-deriving("Read")(Const)
 
 getConst = .getConst
 

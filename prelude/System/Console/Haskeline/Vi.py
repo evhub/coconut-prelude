@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcc3f7c91
+# __coconut_hash__ = 0xe44a61b6
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/Vi.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -457,6 +457,25 @@ if TYPE_CHECKING:  #248 (line in Coconut source)
     def _to_char(search: InlineSearch) -> (_coconut.typing.Callable[[InsertMode], InsertMode]):  #248 (line in Coconut source)
         """The movement to where a search ends."""  #248 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #248 (line in Coconut source)
+            if _coconut.isinstance(search, InlineSearch):  #248 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = search[1]  #248 (line in Coconut source)
+                _coconut_exhaustiveness_field_1 = search[2]  #248 (line in Coconut source)
+                if _coconut_exhaustiveness_field_0 is False:  #248 (line in Coconut source)
+                    if _coconut_exhaustiveness_field_1 is True or _coconut_exhaustiveness_field_1 is False:  #248 (line in Coconut source)
+                        pass  #248 (line in Coconut source)
+                    else:  #248 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #248 (line in Coconut source)
+                elif _coconut_exhaustiveness_field_0 is True:  #248 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #248 (line in Coconut source)
+                    if _coconut_exhaustiveness_field_1 is True or _coconut_exhaustiveness_field_1 is False:  #248 (line in Coconut source)
+                        pass  #248 (line in Coconut source)
+                    else:  #248 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #248 (line in Coconut source)
+                else:  #248 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #248 (line in Coconut source)
+            else:  #248 (line in Coconut source)
+                _coconut.match_must_be_total(search)  #248 (line in Coconut source)
         if _coconut.isinstance(search, InlineSearch) and _coconut.isinstance(search.till, _coconut.bool) and search.till is False and _coconut.isinstance(search.forward, _coconut.bool) and search.forward is True:  #251 (line in Coconut source)
             _coconut_case_c_0 = search.char  #251 (line in Coconut source)
             return _coconut_partial(goRightUntil, _coconut_partial(overChar, _is_char(_coconut_case_c_0)))  #251 (line in Coconut source)
@@ -472,26 +491,6 @@ if TYPE_CHECKING:  #248 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #248 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(search: InlineSearch) -> None:  #248 (line in Coconut source)
-        if _coconut.isinstance(search, InlineSearch):  #248 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = search[1]  #248 (line in Coconut source)
-            _coconut_exhaustiveness_field_1 = search[2]  #248 (line in Coconut source)
-            if _coconut_exhaustiveness_field_0 is False:  #248 (line in Coconut source)
-                if _coconut_exhaustiveness_field_1 is True or _coconut_exhaustiveness_field_1 is False:  #248 (line in Coconut source)
-                    pass  #248 (line in Coconut source)
-                else:  #248 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #248 (line in Coconut source)
-            elif _coconut_exhaustiveness_field_0 is True:  #248 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #248 (line in Coconut source)
-                if _coconut_exhaustiveness_field_1 is True or _coconut_exhaustiveness_field_1 is False:  #248 (line in Coconut source)
-                    pass  #248 (line in Coconut source)
-                else:  #248 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #248 (line in Coconut source)
-            else:  #248 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #248 (line in Coconut source)
-        else:  #248 (line in Coconut source)
-            _coconut.match_must_be_total(search)  #248 (line in Coconut source)
-
 else:  #248 (line in Coconut source)
     @_coconut_match_params('1 search', {"search": 'InlineSearch', "return": '(_coconut.typing.Callable[[InsertMode], InsertMode])'})  #248 (line in Coconut source)
     def _to_char(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #248 (line in Coconut source)

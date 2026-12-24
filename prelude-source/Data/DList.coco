@@ -52,6 +52,9 @@ class DList[A](Rope, Monadic[A]):
         (f"({text})" if prec > 10 else text) |> (shown => rest => shown + rest)
 
     @staticmethod
+    def __fromList__(xs: T.List[T.Any]) -> DList[T.Any] = fromList(xs)
+
+    @staticmethod
     def __pure__[B](x: B) -> DList[B] = singleton(x)
 
     def __fmap__[B](self, func: A -> B) -> DList[B] = fromList(func(x) for x in self)

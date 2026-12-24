@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1014dcf6
+# __coconut_hash__ = 0x30f72dc4
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Binary/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1717,6 +1717,25 @@ if TYPE_CHECKING:  #358 (line in Coconut source)
     @_coconut_tco  #358 (line in Coconut source)
     def _file_result(result: Either[(_coconut.typing.Tuple[bytes, int, str]), (_coconut.typing.Tuple[bytes, int, T.Any])]) -> Either[(_coconut.typing.Tuple[int, str]), T.Any]:  #358 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #358 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) and _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #358 (line in Coconut source)
+                pass  #358 (line in Coconut source)
+            elif _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #358 (line in Coconut source)
+                _coconut.match_unhandled(result)  #358 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Left)(result)[0]  #358 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 3:  #358 (line in Coconut source)
+                    pass  #358 (line in Coconut source)
+                else:  #358 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #358 (line in Coconut source)
+            elif _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #358 (line in Coconut source)
+                _coconut.match_unhandled(result)  #358 (line in Coconut source)
+                _coconut_exhaustiveness_field_1 = _coconut.fields_of(Right)(result)[0]  #358 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_1) == 3:  #358 (line in Coconut source)
+                    pass  #358 (line in Coconut source)
+                else:  #358 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_1, _coconut_exhaustiveness_field_1 if not _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #358 (line in Coconut source)
+            else:  #358 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #358 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #360 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #361 (line in Coconut source)
         if _coconut.isinstance(result, Left) and _coconut.bool():  #360 (line in Coconut source)
@@ -1735,26 +1754,6 @@ if TYPE_CHECKING:  #358 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #358 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(result: Either[(_coconut.typing.Tuple[bytes, int, str]), (_coconut.typing.Tuple[bytes, int, T.Any])]) -> None:  #358 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) and _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #358 (line in Coconut source)
-            pass  #358 (line in Coconut source)
-        elif _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #358 (line in Coconut source)
-            _coconut.match_unhandled(result)  #358 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = _coconut.fields_of(Left)(result)[0]  #358 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 3:  #358 (line in Coconut source)
-                pass  #358 (line in Coconut source)
-            else:  #358 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #358 (line in Coconut source)
-        elif _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #358 (line in Coconut source)
-            _coconut.match_unhandled(result)  #358 (line in Coconut source)
-            _coconut_exhaustiveness_field_1 = _coconut.fields_of(Right)(result)[0]  #358 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_1) == 3:  #358 (line in Coconut source)
-                pass  #358 (line in Coconut source)
-            else:  #358 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_1, _coconut_exhaustiveness_field_1 if not _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #358 (line in Coconut source)
-        else:  #358 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #358 (line in Coconut source)
-
 else:  #358 (line in Coconut source)
     @_coconut_tco  #358 (line in Coconut source)
     @_coconut_match_params('1 result', {"result": 'Either[(_coconut.typing.Tuple[bytes, int, str]), (_coconut.typing.Tuple[bytes, int, T.Any])]', "return": 'Either[(_coconut.typing.Tuple[int, str]), T.Any]'})  #359 (line in Coconut source)
@@ -1826,7 +1825,8 @@ class Binary(T.Protocol):  #364 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #373 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #373 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #373 (line in Coconut source)
 
 __all__ = [  #376 (line in Coconut source)
     "Binary",  #377 (line in Coconut source)

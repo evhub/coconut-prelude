@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xad97094d
+# __coconut_hash__ = 0x610ab5b4
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -476,6 +476,11 @@ def _editing(env: Env, terminal: Terminal, prefix: Graphemes, command: CmdM[T.An
         @_coconut_tco  #219 (line in Coconut source)
         def go_on(result: _coconut.typing.Union[Done, Waiting]) -> T.Any:  #219 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #219 (line in Coconut source)
+                if _coconut.isinstance(result, _coconut.unhandled_data_type(Done, 2)[0] or Done) or _coconut.isinstance(result, _coconut.unhandled_data_type(Waiting, 5)[0] or Waiting):  #219 (line in Coconut source)
+                    pass  #219 (line in Coconut source)
+                else:  #219 (line in Coconut source)
+                    _coconut.match_must_be_total(result)  #219 (line in Coconut source)
             _coconut_case_fields_3 = _coconut_match_fields(None, Done, 'Done', 2)  # type: _coconut_matched_fields  #221 (line in Coconut source)
             _coconut_case_fields_4 = _coconut_match_fields(None, Waiting, 'Waiting', 5)  # type: _coconut_matched_fields  #222 (line in Coconut source)
             if _coconut.isinstance(result, Done):  #221 (line in Coconut source)
@@ -492,12 +497,6 @@ def _editing(env: Env, terminal: Terminal, prefix: Graphemes, command: CmdM[T.An
                     (lambda found: (bind)(liftIO(_IO(lambda: runCommand(terminal, prefix, shown, next_(found), _coconut_case_editor_1, keys))), go_on)))  #223 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #219 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(result: _coconut.typing.Union[Done, Waiting]) -> None:  #219 (line in Coconut source)
-            if _coconut.isinstance(result, _coconut.unhandled_data_type(Done, 2)[0] or Done) or _coconut.isinstance(result, _coconut.unhandled_data_type(Waiting, 5)[0] or Waiting):  #219 (line in Coconut source)
-                pass  #219 (line in Coconut source)
-            else:  #219 (line in Coconut source)
-                _coconut.match_must_be_total(result)  #219 (line in Coconut source)
-
     else:  #219 (line in Coconut source)
         @_coconut_tco  #219 (line in Coconut source)
         @_coconut_match_params('1 result', {"result": '_coconut.typing.Union[Done, Waiting]', "return": 'T.Any'}, closure={"_coconut": lambda: _coconut, "Done": lambda: Done, "Waiting": lambda: Waiting, "T": lambda: T})  #220 (line in Coconut source)

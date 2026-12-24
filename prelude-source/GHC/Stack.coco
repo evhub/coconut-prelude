@@ -18,7 +18,7 @@ import types as _types
 from prelude.base.types import ErrorCall, Just, Maybe, nothing
 from prelude.base.io import IO
 from prelude.base.masking import _unwind
-from prelude.util import _is_library
+from prelude.base.deriving import _is_library
 
 
 data SrcLoc(srcLocModule: str, srcLocFile: str, srcLocStartLine: int):

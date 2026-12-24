@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfc8cdc45
+# __coconut_hash__ = 0x7079ebea
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Statistics/Test/MannWhitneyU.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -193,6 +193,29 @@ if TYPE_CHECKING:  #71 (line in Coconut source)
     def _tails(test: PositionTest, us: (_coconut.typing.Tuple[float, float]), p: float) -> (_coconut.typing.Tuple[float, float]):  #71 (line in Coconut source)
         """What of U for the null hypothesis and the p-value has to be small enough."""  #71 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #71 (line in Coconut source)
+            if _coconut.isinstance(test, _coconut.unhandled_data_type(AGreater, 0)[0] or AGreater) and (_coconut.isinstance(test, _coconut.unhandled_data_type(BGreater, 0)[0] or BGreater) or _coconut.isinstance(test, _coconut.unhandled_data_type(SamplesDiffer, 0)[0] or SamplesDiffer)) or _coconut.isinstance(test, _coconut.unhandled_data_type(BGreater, 0)[0] or BGreater) and _coconut.isinstance(test, _coconut.unhandled_data_type(SamplesDiffer, 0)[0] or SamplesDiffer):  #71 (line in Coconut source)
+                pass  #71 (line in Coconut source)
+            elif _coconut.isinstance(test, _coconut.unhandled_data_type(AGreater, 0)[0] or AGreater):  #71 (line in Coconut source)
+                _coconut.match_unhandled(test)  #71 (line in Coconut source)
+                if _coconut.isinstance(us, _coconut.tuple) and _coconut.len(us) == 2:  #71 (line in Coconut source)
+                    pass  #71 (line in Coconut source)
+                else:  #71 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(us, us if not _coconut.isinstance(us, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #71 (line in Coconut source)
+            elif _coconut.isinstance(test, _coconut.unhandled_data_type(BGreater, 0)[0] or BGreater):  #71 (line in Coconut source)
+                _coconut.match_unhandled(test)  #71 (line in Coconut source)
+                if _coconut.isinstance(us, _coconut.tuple) and _coconut.len(us) == 2:  #71 (line in Coconut source)
+                    pass  #71 (line in Coconut source)
+                else:  #71 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(us, us if not _coconut.isinstance(us, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #71 (line in Coconut source)
+            elif _coconut.isinstance(test, _coconut.unhandled_data_type(SamplesDiffer, 0)[0] or SamplesDiffer):  #71 (line in Coconut source)
+                _coconut.match_unhandled(test)  #71 (line in Coconut source)
+                if _coconut.isinstance(us, _coconut.tuple) and _coconut.len(us) == 2:  #71 (line in Coconut source)
+                    pass  #71 (line in Coconut source)
+                else:  #71 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(us, us if not _coconut.isinstance(us, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #71 (line in Coconut source)
+            else:  #71 (line in Coconut source)
+                _coconut.match_must_be_total(test)  #71 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, AGreater, 'AGreater', 0)  # type: _coconut_matched_fields  #74 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, BGreater, 'BGreater', 0)  # type: _coconut_matched_fields  #75 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, SamplesDiffer, 'SamplesDiffer', 0)  # type: _coconut_matched_fields  #76 (line in Coconut source)
@@ -221,30 +244,6 @@ if TYPE_CHECKING:  #71 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #71 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(test: PositionTest, us: (_coconut.typing.Tuple[float, float]), p: float) -> None:  #71 (line in Coconut source)
-        if _coconut.isinstance(test, _coconut.unhandled_data_type(AGreater, 0)[0] or AGreater) and (_coconut.isinstance(test, _coconut.unhandled_data_type(BGreater, 0)[0] or BGreater) or _coconut.isinstance(test, _coconut.unhandled_data_type(SamplesDiffer, 0)[0] or SamplesDiffer)) or _coconut.isinstance(test, _coconut.unhandled_data_type(BGreater, 0)[0] or BGreater) and _coconut.isinstance(test, _coconut.unhandled_data_type(SamplesDiffer, 0)[0] or SamplesDiffer):  #71 (line in Coconut source)
-            pass  #71 (line in Coconut source)
-        elif _coconut.isinstance(test, _coconut.unhandled_data_type(AGreater, 0)[0] or AGreater):  #71 (line in Coconut source)
-            _coconut.match_unhandled(test)  #71 (line in Coconut source)
-            if _coconut.isinstance(us, _coconut.tuple) and _coconut.len(us) == 2:  #71 (line in Coconut source)
-                pass  #71 (line in Coconut source)
-            else:  #71 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(us, us if not _coconut.isinstance(us, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #71 (line in Coconut source)
-        elif _coconut.isinstance(test, _coconut.unhandled_data_type(BGreater, 0)[0] or BGreater):  #71 (line in Coconut source)
-            _coconut.match_unhandled(test)  #71 (line in Coconut source)
-            if _coconut.isinstance(us, _coconut.tuple) and _coconut.len(us) == 2:  #71 (line in Coconut source)
-                pass  #71 (line in Coconut source)
-            else:  #71 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(us, us if not _coconut.isinstance(us, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #71 (line in Coconut source)
-        elif _coconut.isinstance(test, _coconut.unhandled_data_type(SamplesDiffer, 0)[0] or SamplesDiffer):  #71 (line in Coconut source)
-            _coconut.match_unhandled(test)  #71 (line in Coconut source)
-            if _coconut.isinstance(us, _coconut.tuple) and _coconut.len(us) == 2:  #71 (line in Coconut source)
-                pass  #71 (line in Coconut source)
-            else:  #71 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(us, us if not _coconut.isinstance(us, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #71 (line in Coconut source)
-        else:  #71 (line in Coconut source)
-            _coconut.match_must_be_total(test)  #71 (line in Coconut source)
-
 else:  #71 (line in Coconut source)
     @_coconut_match_params('2 test, us, p', {"test": 'PositionTest', "us": '(_coconut.typing.Tuple[float, float])', "p": 'float', "return": '(_coconut.typing.Tuple[float, float])'})  #71 (line in Coconut source)
     def _tails(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #71 (line in Coconut source)

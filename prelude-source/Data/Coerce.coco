@@ -45,11 +45,11 @@ def _mapping_type(tp: T.Any) -> bool =
 def _binary(tp: T.Any) -> bool = len(T.get_args(tp)) == 2 and T.get_args(tp)[-1] is not ...
 
 
-def _substitute(hint: T.Any, subst: T.Dict[T.Any, T.Any]) -> T.Any =
-    """hint with its type variables replaced as subst says."""
+def _substitute(hint: T.Any, subst: T.Dict[str, T.Any]) -> T.Any =
+    """hint with its type variables replaced as subst says, by their names."""
     params = getattr(hint, "__parameters__", ())
-    subst.get(hint, hint) if hint `isinstance` T.TypeVar else hint[
-        params |> map$(p => subst.get(p, p)) |> tuple
+    subst.get(hint.__name__, hint) if hint `isinstance` T.TypeVar else hint[
+        params |> map$(p => subst.get(p.__name__, p)) |> tuple
     ] if params else hint
 
 
@@ -63,7 +63,7 @@ def _field_type(tp: T.Any) -> T.Any =
         |> next$(?, T.Any)
     )
     (
-        _substitute(hint, zip(params, T.get_args(tp)) |> dict) if params
+        _substitute(hint, {param.__name__: arg for param, arg in zip(params, T.get_args(tp))}) if params
         # a newtype that isn't declared generic (Identity) wraps its one type argument
         else T.get_args(tp)[0] if len(T.get_args(tp)) == 1 and _unknown(hint)
         else hint

@@ -16,11 +16,11 @@ import typing as T
 import types as _types
 import dataclasses as _dataclasses
 
+from prelude.base.deriving import constructors_of
 from prelude.base.types import Just, nothing
 from prelude.Control.Lens.Lens import field
 from prelude.Control.Lens.Prism import prism_
 from prelude.Control.Lens.Type import Prism
-from prelude.util import _constructors_of
 
 
 def _field_names(cls: type) -> T.List[str] =
@@ -67,7 +67,7 @@ def makePrisms(tp: T.Any) -> T.Any =
     -- a namespace with a prism for each constructor of a union, with an
     --  underscore before its name
     """
-    _types.SimpleNamespace(**{"_" + con.__name__: constructorPrism(con) for con in _constructors_of((tp,))})
+    _types.SimpleNamespace(**{"_" + con.__name__: constructorPrism(con) for con in constructors_of(tp)})
 
 
 __all__ = [

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3a283019
+# __coconut_hash__ = 0x14720700
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Graphics/Vty/Span.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -210,6 +210,11 @@ else:  #29 (line in Coconut source)
 if TYPE_CHECKING:  #32 (line in Coconut source)
     def _width(op: SpanOp) -> int:  #32 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #32 (line in Coconut source)
+            if _coconut.isinstance(op, TextSpan) or _coconut.isinstance(op, Skip) or _coconut.isinstance(op, RowEnd):  #32 (line in Coconut source)
+                pass  #32 (line in Coconut source)
+            else:  #32 (line in Coconut source)
+                _coconut.match_must_be_total(op)  #32 (line in Coconut source)
         if _coconut.isinstance(op, TextSpan):  #34 (line in Coconut source)
             _coconut_case_width_0 = op.textSpanOutputWidth  #34 (line in Coconut source)
             return _coconut_case_width_0  #34 (line in Coconut source)
@@ -222,12 +227,6 @@ if TYPE_CHECKING:  #32 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #32 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(op: SpanOp) -> None:  #32 (line in Coconut source)
-        if _coconut.isinstance(op, TextSpan) or _coconut.isinstance(op, Skip) or _coconut.isinstance(op, RowEnd):  #32 (line in Coconut source)
-            pass  #32 (line in Coconut source)
-        else:  #32 (line in Coconut source)
-            _coconut.match_must_be_total(op)  #32 (line in Coconut source)
-
 else:  #32 (line in Coconut source)
     @_coconut_match_params('1 op', {"op": 'SpanOp', "return": 'int'})  #32 (line in Coconut source)
     def _width(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #32 (line in Coconut source)

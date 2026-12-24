@@ -4,9 +4,10 @@ Linear.V1: vectors with one element.
 
 
 from prelude.Linear.Internal import E, Vector, component
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Ord, Read
 
 
+@deriving(Ord, Read)
 data V1[A](x: A) from Vector[A]:
     """
     data V1 a = V1 !a
@@ -15,9 +16,6 @@ data V1[A](x: A) from Vector[A]:
     def __fmap__[B](self, func: A -> B) -> V1[B] = V1(func(self.x))
 
     def __bind__[B](self, func: A -> V1[B]) -> V1[B] = V1(func(self.x).x)
-
-
-deriving("Ord", "Read")(V1)
 
 
 _x = component("x")

@@ -11,11 +11,12 @@ import typing as T
 
 from prelude.base.types import Just, Maybe, nothing
 from prelude.base.classes import Monadic
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Read
 from prelude.Numeric.MathFunctions.Comparison import eqRelErr, within
 from prelude.Numeric.MathFunctions.Constants import m_epsilon
 
 
+@deriving(Read)
 union Root[A] from Monadic[A]:
     """
     data Root a = NotBracketed | SearchFailed | Root a
@@ -51,9 +52,6 @@ union Root[A] from Monadic[A]:
             case(r, _) = r
 
         def __toList__(self) -> A[] = [self.x] if self `isinstance` Found else []
-
-
-deriving("Read")(Root)
 
 
 def fromRoot[A](default: A, r: Root[A]) -> A =

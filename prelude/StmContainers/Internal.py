@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbd8a5f38
+# __coconut_hash__ = 0x69c0ebae
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/StmContainers/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -308,6 +308,11 @@ if TYPE_CHECKING:  #64 (line in Coconut source)
     def _with_leaf(node: T.Any, leaf: _Leaf, depth: int) -> T.Any:  #64 (line in Coconut source)
         """A node with a leaf added to it."""  #64 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #64 (line in Coconut source)
+            if node is None or _coconut.isinstance(node, _Leaf) or _coconut.isinstance(node, _Branch):  #64 (line in Coconut source)
+                pass  #64 (line in Coconut source)
+            else:  #64 (line in Coconut source)
+                _coconut.match_must_be_total(node)  #64 (line in Coconut source)
         if node is None:  #67 (line in Coconut source)
             return leaf  #67 (line in Coconut source)
         _coconut_case_item_1 = node  #68 (line in Coconut source)
@@ -335,12 +340,6 @@ if TYPE_CHECKING:  #64 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #64 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(node: T.Any, leaf: _Leaf, depth: int) -> None:  #64 (line in Coconut source)
-        if node is None or _coconut.isinstance(node, _Leaf) or _coconut.isinstance(node, _Branch):  #64 (line in Coconut source)
-            pass  #64 (line in Coconut source)
-        else:  #64 (line in Coconut source)
-            _coconut.match_must_be_total(node)  #64 (line in Coconut source)
-
 else:  #64 (line in Coconut source)
     @_coconut_match_params('1 node, leaf, depth', {"node": 'T.Any', "leaf": '_Leaf', "depth": 'int', "return": 'T.Any'})  #64 (line in Coconut source)
     def _with_leaf(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #64 (line in Coconut source)
@@ -487,6 +486,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(remove)  #87 (line in Coconut s
 if TYPE_CHECKING:  #95 (line in Coconut source)
     def _elements(read: _coconut.typing.Callable[[TVar[T.Any]], T.Any], node: T.Any) -> _coconut.typing.Iterable[T.Any]:  #95 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #95 (line in Coconut source)
+            if node is None or _coconut.isinstance(node, _Leaf) or _coconut.isinstance(node, _Branch):  #95 (line in Coconut source)
+                pass  #95 (line in Coconut source)
+            else:  #95 (line in Coconut source)
+                _coconut.match_must_be_total(node)  #95 (line in Coconut source)
         if node is None:  #97 (line in Coconut source)
             return ()  #97 (line in Coconut source)
         if _coconut.isinstance(node, _Leaf):  #98 (line in Coconut source)
@@ -498,12 +502,6 @@ if TYPE_CHECKING:  #95 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #95 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(read: _coconut.typing.Callable[[TVar[T.Any]], T.Any], node: T.Any) -> None:  #95 (line in Coconut source)
-        if node is None or _coconut.isinstance(node, _Leaf) or _coconut.isinstance(node, _Branch):  #95 (line in Coconut source)
-            pass  #95 (line in Coconut source)
-        else:  #95 (line in Coconut source)
-            _coconut.match_must_be_total(node)  #95 (line in Coconut source)
-
 else:  #95 (line in Coconut source)
     @_coconut_match_params('2 read, node', {"read": '_coconut.typing.Callable[[TVar[T.Any]], T.Any]', "node": 'T.Any', "return": '_coconut.typing.Iterable[T.Any]'})  #95 (line in Coconut source)
     def _elements(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #95 (line in Coconut source)
@@ -635,6 +633,11 @@ if TYPE_CHECKING:  #135 (line in Coconut source)
     @_coconut_tco  #135 (line in Coconut source)
     def _changeTable(key_of: _coconut.typing.Callable[[T.Any], T.Any], key: T.Any, root: TVar[T.Any], change: Change[T.Any]) -> STM[T.Any]:  #135 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #135 (line in Coconut source)
+            if _coconut.isinstance(change, _coconut.unhandled_data_type(Leave, 0)[0] or Leave) or _coconut.isinstance(change, _coconut.unhandled_data_type(Remove, 0)[0] or Remove) or _coconut.isinstance(change, _coconut.unhandled_data_type(Set, 1)[0] or Set):  #135 (line in Coconut source)
+                pass  #135 (line in Coconut source)
+            else:  #135 (line in Coconut source)
+                _coconut.match_must_be_total(change)  #135 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Leave, 'Leave', 0)  # type: _coconut_matched_fields  #137 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Remove, 'Remove', 0)  # type: _coconut_matched_fields  #138 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Set, 'Set', 1)  # type: _coconut_matched_fields  #139 (line in Coconut source)
@@ -650,12 +653,6 @@ if TYPE_CHECKING:  #135 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #135 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(key_of: _coconut.typing.Callable[[T.Any], T.Any], key: T.Any, root: TVar[T.Any], change: Change[T.Any]) -> None:  #135 (line in Coconut source)
-        if _coconut.isinstance(change, _coconut.unhandled_data_type(Leave, 0)[0] or Leave) or _coconut.isinstance(change, _coconut.unhandled_data_type(Remove, 0)[0] or Remove) or _coconut.isinstance(change, _coconut.unhandled_data_type(Set, 1)[0] or Set):  #135 (line in Coconut source)
-            pass  #135 (line in Coconut source)
-        else:  #135 (line in Coconut source)
-            _coconut.match_must_be_total(change)  #135 (line in Coconut source)
-
 else:  #135 (line in Coconut source)
     @_coconut_tco  #135 (line in Coconut source)
     @_coconut_match_params('4 key_of, key, root, change', {"key_of": '_coconut.typing.Callable[[T.Any], T.Any]', "key": 'T.Any', "root": 'TVar[T.Any]', "change": 'Change[T.Any]', "return": 'STM[T.Any]'})  #136 (line in Coconut source)

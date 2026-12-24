@@ -1,0 +1,495 @@
+"""
+Dhall.Import (the dhall package): replaces the imports in an expression with
+what they import.
+
+    load(exprFromText("(input)", "./config.dhall").x)       # an IO of the whole expression
+    loadRelativeTo("some/directory", expr)
+
+An import can be a file, a URL (whose headers can come from ~/.config/dhall or
+DHALL_HEADERS), an environment variable, or missing. Its normal form is kept in
+~/.cache/dhall if it has a hash, and an import from the web can't have one that
+isn't from the web. If something can't be imported, a MissingImports is raised.
+"""
+
+from hashlib import sha256 as _sha256
+import os as _os
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import Left, Right
+from prelude.Dhall.Binary import decodeExpression, encodeExpression, hashExpression
+from prelude.Dhall.Eval import alphaNormalize, normalize
+from prelude.Dhall.Parser import exprFromText, ParseError
+from prelude.Dhall.Pretty import prettyImport
+from prelude.Dhall.Syntax import (
+    Annot,
+    App,
+    BytesLit,
+    chain,
+    canonicalized,
+    denote,
+    Embed,
+    embeds,
+    Env,
+    Expr,
+    Field,
+    Import,
+    ImportType,
+    List,
+    ListLit,
+    Local,
+    Missing,
+    Note,
+    Op,
+    overSubExpressions,
+    Record,
+    Remote,
+    shallowDenote,
+    Text,
+    TextLit,
+    Union,
+)
+from prelude.Dhall.TypeCheck import typeOf, TypeError_
+
+type Headers = ((str; str))[]
+
+
+# What can go wrong:
+
+
+union ImportFailure:
+    """Why something couldn't be imported (which can also be a TypeError_, or a ParseError)."""
+    data Cycle(cyclicImport: Import)
+    data ReferentiallyOpaque(opaqueImport: Import)
+    data MissingFile(path: str)
+    data MissingEnvironmentVariable(name: str)
+    data HashMismatch(expectedHash: bytes, actualHash: bytes)
+    data NotCORSCompliant(expectedOrigins: str[], actualOrigin: str)
+    data HTTPFailure(url: str, reason: str)
+    data NotDhall(reason: str)
+
+    with:
+        def __str__(self) -> str =
+            match self:
+                case Cycle(import_) = f"Cyclic import: {prettyImport(import_)}"
+                case ReferentiallyOpaque(import_) = f"Referentially opaque import: {prettyImport(import_)}"
+                case MissingFile(path) = f"Missing file {path}"
+                case MissingEnvironmentVariable(name) = f"Missing environment variable: {name}"
+                case HashMismatch(expected, actual) =
+                    f"Import integrity check failed\n\nExpected hash:\n\n↳ {expected.hex()}\n\nActual hash:\n\n↳ {actual.hex()}"
+                case NotCORSCompliant(_, _) = "Not CORS compliant"
+                case HTTPFailure(url, reason) = f"{reason}\n\nURL: {url}"
+                case NotDhall(reason) = reason
+
+
+data Imported(importStack: Import[], nested: T.Any):
+    """
+    data Imported e = Imported { importStack :: NonEmpty Chained, nested :: e }
+    -- something that went wrong, with the imports that it was in, from the outside in
+    """
+
+    def __str__(self) -> str:
+        chain_ = "\n".join(f"{'  ' * i}↳ {prettyImport(import_)}" for i, import_ in enumerate(self.importStack))
+        return f"\n{chain_}\n\n{self.nested}" if chain_ else str(self.nested)
+
+
+class MissingImports(Exception):
+    """
+    newtype MissingImports = MissingImports [SomeException]
+    -- every way that something could have been imported, and why it wasn't
+    """
+
+    def __init__(self, *errors: Imported):
+        super().__init__(*errors)
+        self.errors = errors  # NOQA (exceptions have to be mutable)
+
+    def __str__(self) -> str =
+        match self.errors:
+            case () = "Error: No valid imports"
+            case (error,) = str(error)
+            case errors = "Error: Failed to resolve imports. Error list:\n\n" + "\n\n".join(map(str, errors))
+
+
+def _is_final(err: MissingImports) -> bool =
+    """Whether this is something that ? doesn't go on from, since something was there, but it was wrong."""
+    any(error.nested `isinstance` (TypeError_, ParseError, Cycle, HashMismatch) for error in err.errors)
+
+
+# Statuses:
+
+
+class Status(T.NamedTuple):
+    """
+    data Status
+    -- how imports are done: where from, whether ~/.cache/dhall is used, how to
+    --  get something from the web (to change that, give readRemote), and the
+    --  imports that are being done, from the inside out
+    """
+    stack: T.Tuple[Import, ...]
+    useCache: bool = True
+    readRemote: ((Remote, Headers) -> (bytes; str[]))? = None
+    cache: T.Dict[bytes, Expr] = {}  # (statusAt makes a new one)
+    originHeaders: T.Dict[str, T.Mapping[str, Headers]] = {}
+
+
+def statusAt(directory: str, useCache: bool = True, readRemote: ((Remote, Headers) -> (bytes; str[]))? = None) -> Status:
+    """
+    emptyStatus :: FilePath -> Status
+    -- for importing from a directory. readRemote takes a URL and headers, and
+    --  gives what's there, and any Access-Control-Allow-Origin headers
+    """
+    parts = [part for part in directory.split(_os.sep) if part not in ("", ".")]
+    root = Import(Local("" if _os.path.isabs(directory) else ".", (*parts, ".")))
+    return Status((root,), useCache, readRemote, {}, {})
+
+
+# Loading:
+
+
+def load(e: Expr) -> IO[Expr] =
+    """
+    load :: Expr Src Import -> IO (Expr Src Void)
+    -- an expression without imports, which are from the current directory
+    """
+    loadWith(statusAt("."), e)
+
+
+def loadRelativeTo(directory: str, e: Expr, useCache: bool = True) -> IO[Expr] =
+    """
+    loadRelativeTo :: FilePath -> SemanticCacheMode -> Expr Src Import -> IO (Expr Src Void)
+    """
+    loadWith(statusAt(directory, useCache), e)
+
+
+def loadWith(status: Status, e: Expr) -> IO[Expr] =
+    """
+    loadWith :: Expr Src Import -> StateT Status IO (Expr Src Void)
+    """
+    IO(() => _loaded(status, e))
+
+
+def assertNoImports(e: Expr) -> IO[Expr] =
+    """
+    assertNoImports :: MonadIO io => Expr Src Import -> io (Expr Src Void)
+    """
+    IO(() => _without_imports(e))
+
+
+def _without_imports(e: Expr) -> Expr:
+    if embeds(e):
+        raise MissingImports(Imported((), NotDhall("Import resolution is disabled")))
+    return e
+
+
+case def _loaded:
+    type(status: Status, e: Expr) -> Expr
+    case(status, Embed(Import(_, _, _) as import_)) = _imported(status, import_)
+    case(status, Op("?", left, right)):
+        try:
+            return _loaded(status, left)
+        except MissingImports as err:
+            if _is_final(err):
+                raise
+            return _alternative(status, right, err)
+    case(status, Note(source, e)) = Note(source, _loaded(status, e))
+    case(status, e) = overSubExpressions(_loaded$(status), e)
+
+
+def _alternative(status: Status, e: Expr, first: MissingImports) -> Expr:
+    """What's after a ?, if what was before it couldn't be imported."""
+    try:
+        return _loaded(status, e)
+    except MissingImports as err:
+        raise (err if _is_final(err) else MissingImports(*first.errors, *err.errors)) from None
+
+
+def _failed_import(status: Status, failure: T.Any) -> MissingImports =
+    MissingImports(Imported(status.stack[-2::-1], failure))
+
+
+def _is_local(import_: Import) -> bool = import_.type `isinstance` (Local, Env)
+
+
+def _imported(status: Status, import_: Import) -> Expr:
+    parent = status.stack[0]
+    child = chain(parent, _with_headers(status, import_))
+    if import_.mode != "Location" and _is_local(child) and not _is_local(parent):
+        raise _failed_import(status, ReferentiallyOpaque(import_))
+    if child in status.stack:
+        raise _failed_import(status, Cycle(import_))
+    key = encodeExpression(Embed(child))
+    if key not in status.cache:
+        inner = status._replace(stack=(child, *status.stack))
+        status.cache[key] = _from_cache(inner, child) if child.hash is not None and child.mode != "Location" else _fetched(inner, child)  # NOQA (a cache)
+    return status.cache[key]
+
+
+# The cache of what has a hash:
+
+
+def _cache_file(hash_: bytes) -> str =
+    _os.path.join(_os.environ.get("XDG_CACHE_HOME") or _os.path.expanduser("~/.cache"), "dhall", f"1220{hash_.hex()}")
+
+
+def _from_cache(status: Status, child: Import) -> Expr:
+    """What an import with a hash is, from the cache if it's there."""
+    expected = T.cast(bytes, child.hash)
+    cached = _read_cache(status, expected)
+    if cached is not None:
+        return cached
+    e = alphaNormalize(_fetched(status, child))
+    actual = hashExpression(e)
+    if actual != expected:
+        raise _failed_import(status, HashMismatch(expected, actual))
+    if status.useCache:
+        _write_cache(_cache_file(expected), encodeExpression(e))
+    return e
+
+
+def _read_cache(status: Status, hash_: bytes) -> Expr?:
+    path = _cache_file(hash_)
+    if not status.useCache or not _os.path.isfile(path):
+        return None
+    with open(path, "rb") as file:
+        encoded = file.read()
+    if _sha256(encoded).digest() != hash_:
+        return None
+    match decodeExpression(encoded):
+        case Right(e):
+            return e
+        case Left(err):
+            raise _failed_import(status, NotDhall(err))
+
+
+def cacheExpression(e: Expr) -> bytes:
+    """
+    writeExpressionToSemanticCache :: Expr Void Void -> IO ()
+    -- puts an expression that's in alpha-normal form in ~/.cache/dhall, and
+    --  gives its hash
+    """
+    encoded = encodeExpression(e)
+    hash_ = _sha256(encoded).digest()
+    _write_cache(_cache_file(hash_), encoded)
+    return hash_
+
+
+def _write_cache(path: str, encoded: bytes) -> None:
+    """Writes to the cache, if that's possible."""
+    temporary = f"{path}.{_os.getpid()}"
+    try:
+        _os.makedirs(_os.path.dirname(path), exist_ok=True)
+        with open(temporary, "wb") as file:
+            file.write(encoded)
+        _os.replace(temporary, path)
+    except OSError:
+        return None
+
+
+# What an import is:
+
+
+_LOCATION = Union({"Environment": Text, "Local": Text, "Missing": None, "Remote": Text})
+
+
+def _fetched(status: Status, child: Import) -> Expr:
+    match child.mode:
+        case "Text":
+            return TextLit((), _text_of(status, child.type))
+        case "Bytes":
+            return BytesLit(_bytes_of(status, child.type))
+        case "Location":
+            return _location(child.type)
+        case _:
+            return _evaluated(status, child.type)
+
+
+def _evaluated(status: Status, tp: ImportType) -> Expr:
+    """The normal form of the code that's somewhere, once it has a type."""
+    match exprFromText(_name_of(tp), _text_of(status, tp)):
+        case Left(err):
+            raise _failed_import(status, err)
+        case Right(parsed):
+            e = _loaded(status, parsed)
+            if shallowDenote(parsed) `isinstance` Embed:
+                return denote(e)
+            match typeOf(e):
+                case Left(type_error):
+                    raise _failed_import(status, type_error)
+                case Right(_):
+                    return normalize(e)
+
+
+case def _name_of:
+    """What an import is called in a message."""
+    type(tp: ImportType) -> str
+    case(Env(name)) = name
+    case(Local(_, _) as tp) = _os.path.abspath(_path_of(tp))
+    case(tp) = prettyImport(Import(_without_headers(tp)))
+
+
+case def _without_headers:
+    type(tp: ImportType) -> ImportType
+    case(Remote(_, _, _, _, _) as url) = url._replace(headers=None)
+    case(tp) = tp
+
+
+case def _location:
+    type(tp: ImportType) -> Expr
+    case(Missing()) = Field(_LOCATION, "Missing")
+    case(Env(name)) = App(Field(_LOCATION, "Environment"), TextLit((), name))
+    case(tp) = App(
+        Field(_LOCATION, "Local" if tp `isinstance` Local else "Remote"), TextLit((), prettyImport(Import(tp)))
+    )
+
+
+def _path_of(tp: Local) -> str =
+    """The path of a file."""
+    _os.path.join(_os.path.expanduser("~") if tp.prefix == "~" else tp.prefix or _os.sep, *tp.path)
+
+
+def _text_of(status: Status, tp: ImportType) -> str:
+    try:
+        return _bytes_of(status, tp).decode("utf-8")
+    except UnicodeDecodeError as err:
+        raise _failed_import(status, NotDhall(str(err))) from None
+
+
+case def _bytes_of:
+    type(status: Status, tp: ImportType) -> bytes
+    case(status, Local(_, _) as tp):
+        path = _path_of(tp)
+        if not _os.path.isfile(path):
+            raise _failed_import(status, MissingFile(path))
+        with open(path, "rb") as file:
+            return file.read()
+    case(status, Env(name)):
+        if name not in _os.environ:
+            raise _failed_import(status, MissingEnvironmentVariable(name))
+        return _os.environb[name.encode("utf-8")] if _os.supports_bytes_environ else _os.environ[name].encode("utf-8")
+    case(status, Remote(_, _, _, _, _) as url) = _remote(status, url)
+    case(_, Missing()):
+        raise MissingImports()
+
+
+# The web:
+
+
+def _remote(status: Status, url: Remote) -> bytes:
+    headers = dict((_header_list(url.headers) :: _origin_headers(status).get(_host(url), ())))
+    fetch = status.readRemote if status.readRemote is not None else _read_http$(status)
+    body, allowed = fetch(url, [*headers.items()])
+    parent = status.stack[1].type
+    if parent `isinstance` Remote and not _may_import(allowed, _origin(parent), _origin(url)):
+        raise _failed_import(status, NotCORSCompliant(allowed, _origin(parent)))
+    return body
+
+
+def _may_import(allowed: str[], parent: str, child: str) -> bool = parent == child or [*allowed] in (["*"], [parent])
+
+
+def _origin(url: Remote) -> str = f"{url.scheme}://{url.authority}"
+
+
+def _host(url: Remote) -> str:
+    """The host and port that headers are for."""
+    host = url.authority.rpartition("@")[2]
+    return host if host.rpartition("]")[2].count(":") else f"{host}:{443 if url.scheme == 'https' else 80}"
+
+
+def _read_http(status: Status, url: Remote, headers: Headers) -> (bytes; str[]):
+    from prelude.Network.HTTP.Client import HttpException, parseRequest
+    from prelude.Network.HTTP.Simple import addRequestHeader, httpBS
+
+    where = prettyImport(Import(_without_headers(url)))
+    try:
+        req = reduce((req, header) => addRequestHeader(*header, req), headers, unIO(parseRequest(where)))
+        res = unIO(httpBS(req))
+    except (HttpException, OSError) as err:
+        raise _failed_import(status, HTTPFailure(where, str(err))) from None
+    if res.responseStatus.statusCode >= 300:
+        raise _failed_import(status, HTTPFailure(where, f"HTTP status {res.responseStatus.statusCode}"))
+    return (res.responseBody, [x.decode() for name, x in res.responseHeaders if name == "Access-Control-Allow-Origin"])
+
+
+# Headers:
+
+
+def _entries_type(key: str, value: str) -> Expr = App(List, Record({key: Text, value: Text}))
+
+
+_HEADERS_TYPE = _entries_type("mapKey", "mapValue")
+_LEGACY_HEADERS_TYPE = _entries_type("header", "value")
+_ORIGIN_HEADERS_TYPE = App(List, Record({"mapKey": Text, "mapValue": _HEADERS_TYPE}))
+
+
+def _with_headers(status: Status, import_: Import) -> Import:
+    """An import whose headers are known."""
+    url = import_.type
+    if not url `isinstance` Remote or url.headers is None:
+        return import_
+    headers = _loaded(status, url.headers)
+    match typeOf(Annot(headers, _HEADERS_TYPE)):
+        case Left(err) if typeOf(Annot(headers, _LEGACY_HEADERS_TYPE)) `isinstance` Left:
+            raise _failed_import(status, err)
+        case _:
+            return import_._replace(type=url._replace(headers=normalize(headers)))
+
+
+def _entries(e: T.Any) -> ((str; Expr))[]:
+    """The entries of a list of records, in its normal form."""
+    fields = [[*x.fields.values()] for x in T.cast(T.Any, e).items] if e `isinstance` ListLit else []
+    return [(key.end, value) for key, value in fields if key `isinstance` TextLit]
+
+
+def _header_list(e: Expr?) -> Headers = [
+    (name, value.end) for name, value in _entries(e) if value `isinstance` TextLit
+]
+
+
+def _origin_headers(status: Status) -> T.Mapping[str, Headers]:
+    """The headers for each host, from DHALL_HEADERS or from ~/.config/dhall/headers.dhall."""
+    if "headers" not in status.originHeaders:
+        outside = status._replace(stack=status.stack[1:])
+        config = _os.environ.get("XDG_CONFIG_HOME") or _os.path.expanduser("~/.config")
+        file = canonicalized(Local("", (*config.strip("/").split("/"), "dhall", "headers.dhall")))
+        e = _loaded(outside, reduce(Op$("?"), [
+            Embed(Import(Env("DHALL_HEADERS"))), Embed(Import(file)), ListLit(_ORIGIN_HEADERS_TYPE, ()),
+        ]))
+        match typeOf(Annot(e, _ORIGIN_HEADERS_TYPE)):
+            case Left(err):
+                raise _failed_import(status, err)
+            case Right(_):
+                status.originHeaders["headers"] = {host: _header_list(x) for host, x in _entries(normalize(e))}  # NOQA (a cache)
+    return status.originHeaders["headers"]
+
+
+def hashExpressionToCode(e: Expr) -> str =
+    """
+    hashExpressionToCode :: Expr Void Void -> Text
+    -- the hash of an expression that's in alpha-normal form, as it is in an import
+    """
+    f"sha256:{hashExpression(e).hex()}"
+
+
+__all__ = [
+    "Headers",
+    "ImportFailure",
+    "Cycle",
+    "ReferentiallyOpaque",
+    "MissingFile",
+    "MissingEnvironmentVariable",
+    "HashMismatch",
+    "NotCORSCompliant",
+    "HTTPFailure",
+    "NotDhall",
+    "Imported",
+    "MissingImports",
+    "Status",
+    "statusAt",
+    "load",
+    "loadRelativeTo",
+    "loadWith",
+    "assertNoImports",
+    "cacheExpression",
+    "hashExpressionToCode",
+]

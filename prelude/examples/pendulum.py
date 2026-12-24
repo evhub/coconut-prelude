@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7e7d5051
+# __coconut_hash__ = 0x3c0275dd
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/examples/pendulum.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,8 @@ lengths took for ten swings.
     python -m prelude.examples.pendulum "25 cm, 10.1 s" "0.5 m, 14.1 s" "1 m, 20.2 s"
 
 The model says how such measurements come about: a swing takes 2 pi sqrt(l / g),
-and each time is off by about as much as whoever held the watch was slow. A
+and each time is off by about as much as whoever held the watch was slow, which
+nobody is by less than a tenth of a second. A
 random walk through what could explain the measurements says what g could be.
 """
 
@@ -24,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -91,183 +92,183 @@ if not TYPE_CHECKING:
 
 
 
-if TYPE_CHECKING:  #12 (line in Coconut source)
-    import typing as T  #12 (line in Coconut source)
-else:  #12 (line in Coconut source)
-    try:  #12 (line in Coconut source)
-        T = _coconut.typing  #12 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #12 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #12 (line in Coconut source)
+if TYPE_CHECKING:  #13 (line in Coconut source)
+    import typing as T  #13 (line in Coconut source)
+else:  #13 (line in Coconut source)
+    try:  #13 (line in Coconut source)
+        T = _coconut.typing  #13 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #13 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #13 (line in Coconut source)
 
-from prelude import *  # NOQA (everything in the Prelude)  #14 (line in Coconut source)
-from prelude import _coconut_op_U3c_U2a  #15 (line in Coconut source)
-from prelude.base.io import unsafePerformIO  #16 (line in Coconut source)
-from prelude.Control.Monad.Bayes import factor  #17 (line in Coconut source)
-from prelude.Control.Monad.Bayes import gamma  #17 (line in Coconut source)
-from prelude.Control.Monad.Bayes import mcmc  #17 (line in Coconut source)
-from prelude.Control.Monad.Bayes import MCMCConfig  #17 (line in Coconut source)
-from prelude.Control.Monad.Bayes import Measure  #17 (line in Coconut source)
-from prelude.Control.Monad.Bayes import normalPdf  #17 (line in Coconut source)
-from prelude.Control.Monad.Bayes import sampler  #17 (line in Coconut source)
-from prelude.Control.Monad.Bayes import uniform  #17 (line in Coconut source)
-from prelude.Numeric.Units.Dimensional import _coconut_op_U2f_U7e  #18 (line in Coconut source)
-from prelude.Numeric.Units.Dimensional import Unit as UnitOf  #19 (line in Coconut source)
-from prelude.Numeric.Units.Dimensional.Prelude import Acceleration  #20 (line in Coconut source)
-from prelude.Numeric.Units.Dimensional.Prelude import centi  #20 (line in Coconut source)
-from prelude.Numeric.Units.Dimensional.Prelude import Length  #20 (line in Coconut source)
-from prelude.Numeric.Units.Dimensional.Prelude import meter  #20 (line in Coconut source)
-from prelude.Numeric.Units.Dimensional.Prelude import milli  #20 (line in Coconut source)
-from prelude.Numeric.Units.Dimensional.Prelude import minute  #20 (line in Coconut source)
-from prelude.Numeric.Units.Dimensional.Prelude import second  #20 (line in Coconut source)
-from prelude.Numeric.Units.Dimensional.Prelude import Time  #20 (line in Coconut source)
-from prelude.Statistics.Sample import meanVarianceUnb  #21 (line in Coconut source)
-from prelude.System.Environment import getArgs  #22 (line in Coconut source)
-from prelude.System.Exit import die  #23 (line in Coconut source)
-from prelude.Text.Megaparsec import choice  #24 (line in Coconut source)
-from prelude.Text.Megaparsec import eof  #24 (line in Coconut source)
-from prelude.Text.Megaparsec import errorBundlePretty  #24 (line in Coconut source)
-from prelude.Text.Megaparsec import Parsec  #24 (line in Coconut source)
-from prelude.Text.Megaparsec import runParser  #24 (line in Coconut source)
-from prelude.Text.Megaparsec.Char import space  #25 (line in Coconut source)
-from prelude.Text.Megaparsec.Char.Lexer import lexeme  #26 (line in Coconut source)
-from prelude.Text.Megaparsec.Char.Lexer import scientific  #26 (line in Coconut source)
-from prelude.Text.Megaparsec.Char.Lexer import symbol  #26 (line in Coconut source)
+from prelude import *  # NOQA (everything in the Prelude)  #15 (line in Coconut source)
+from prelude import _coconut_op_U3c_U2a  #16 (line in Coconut source)
+from prelude.base.io import unsafePerformIO  #17 (line in Coconut source)
+from prelude.Control.Monad.Bayes import factor  #18 (line in Coconut source)
+from prelude.Control.Monad.Bayes import gamma  #18 (line in Coconut source)
+from prelude.Control.Monad.Bayes import mcmc  #18 (line in Coconut source)
+from prelude.Control.Monad.Bayes import MCMCConfig  #18 (line in Coconut source)
+from prelude.Control.Monad.Bayes import Measure  #18 (line in Coconut source)
+from prelude.Control.Monad.Bayes import normalPdf  #18 (line in Coconut source)
+from prelude.Control.Monad.Bayes import sampler  #18 (line in Coconut source)
+from prelude.Control.Monad.Bayes import uniform  #18 (line in Coconut source)
+from prelude.Numeric.Units.Dimensional import _coconut_op_U2f_U7e  #19 (line in Coconut source)
+from prelude.Numeric.Units.Dimensional import Unit as UnitOf  #20 (line in Coconut source)
+from prelude.Numeric.Units.Dimensional.Prelude import Acceleration  #21 (line in Coconut source)
+from prelude.Numeric.Units.Dimensional.Prelude import centi  #21 (line in Coconut source)
+from prelude.Numeric.Units.Dimensional.Prelude import Length  #21 (line in Coconut source)
+from prelude.Numeric.Units.Dimensional.Prelude import meter  #21 (line in Coconut source)
+from prelude.Numeric.Units.Dimensional.Prelude import milli  #21 (line in Coconut source)
+from prelude.Numeric.Units.Dimensional.Prelude import minute  #21 (line in Coconut source)
+from prelude.Numeric.Units.Dimensional.Prelude import second  #21 (line in Coconut source)
+from prelude.Numeric.Units.Dimensional.Prelude import Time  #21 (line in Coconut source)
+from prelude.Statistics.Sample import meanVarianceUnb  #22 (line in Coconut source)
+from prelude.System.Environment import getArgs  #23 (line in Coconut source)
+from prelude.System.Exit import die  #24 (line in Coconut source)
+from prelude.Text.Megaparsec import choice  #25 (line in Coconut source)
+from prelude.Text.Megaparsec import eof  #25 (line in Coconut source)
+from prelude.Text.Megaparsec import errorBundlePretty  #25 (line in Coconut source)
+from prelude.Text.Megaparsec import Parsec  #25 (line in Coconut source)
+from prelude.Text.Megaparsec import runParser  #25 (line in Coconut source)
+from prelude.Text.Megaparsec.Char import space  #26 (line in Coconut source)
+from prelude.Text.Megaparsec.Char.Lexer import lexeme  #27 (line in Coconut source)
+from prelude.Text.Megaparsec.Char.Lexer import scientific  #27 (line in Coconut source)
+from prelude.Text.Megaparsec.Char.Lexer import symbol  #27 (line in Coconut source)
 
-SWINGS = 10  #28 (line in Coconut source)
+SWINGS = 10  #29 (line in Coconut source)
 
-class Pendulum(_coconut.typing.NamedTuple("Pendulum", [("length", 'Length[float]'), ("time", 'Time[float]')])):  #30 (line in Coconut source)
-    __slots__ = ()  #30 (line in Coconut source)
-    _coconut_is_data = True  #30 (line in Coconut source)
-    __match_args__ = ('length', 'time')  #30 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #30 (line in Coconut source)
-    def __eq__(self, other):  #30 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #30 (line in Coconut source)
-    def __hash__(self):  #30 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #30 (line in Coconut source)
-    if not TYPE_CHECKING:  #30 (line in Coconut source)
-        length: Length[float]  #30 (line in Coconut source)
-        time: Time[float]  #30 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #30 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #30 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #30 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #30 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #30 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (length, time,) = _coconut.data_field_getters(2)  #30 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('length', 'time'))  #30 (line in Coconut source)
-
-
-@do  #33 (line in Coconut source)
-async def quantity(units: T.Dict[str, UnitOf[T.Any]]) -> Parsec[T.Any]:  #34 (line in Coconut source)
-    """A number and one of these units."""  #35 (line in Coconut source)
-    number = await lexeme(space, scientific)  #36 (line in Coconut source)
-    unit = await choice([fmap(const(unit), symbol(space, name)) for name, unit in units.items()])  #37 (line in Coconut source)
-    return pure(float(number) * unit)  #38 (line in Coconut source)
+class Pendulum(_coconut.typing.NamedTuple("Pendulum", [("length", 'Length[float]'), ("time", 'Time[float]')])):  #31 (line in Coconut source)
+    __slots__ = ()  #31 (line in Coconut source)
+    _coconut_is_data = True  #31 (line in Coconut source)
+    __match_args__ = ('length', 'time')  #31 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #31 (line in Coconut source)
+    def __eq__(self, other):  #31 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #31 (line in Coconut source)
+    def __hash__(self):  #31 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #31 (line in Coconut source)
+    if not TYPE_CHECKING:  #31 (line in Coconut source)
+        length: Length[float]  #31 (line in Coconut source)
+        time: Time[float]  #31 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #31 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #31 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #31 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #31 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #31 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (length, time,) = _coconut.data_field_getters(2)  #31 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('length', 'time'))  #31 (line in Coconut source)
 
 
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(quantity)  #33 (line in Coconut source)
-
-
-@do  #41 (line in Coconut source)
-async def pendulum() -> Parsec[Pendulum]:  #42 (line in Coconut source)
-    await space  #43 (line in Coconut source)
-    length = await quantity({"mm": milli(meter), "cm": centi(meter), "m": meter})  #44 (line in Coconut source)
-    await symbol(space, ",")  #45 (line in Coconut source)
-    time = await quantity({"min": minute, "s": second})  #46 (line in Coconut source)
-    return (_coconut_op_U3c_U2a)(pure(Pendulum(length, time)), eof)  #47 (line in Coconut source)
+@do  #34 (line in Coconut source)
+async def quantity(units: T.Dict[str, UnitOf[T.Any]]) -> Parsec[T.Any]:  #35 (line in Coconut source)
+    """A number and one of these units."""  #36 (line in Coconut source)
+    number = await lexeme(space, scientific)  #37 (line in Coconut source)
+    unit = await choice([fmap(const(unit), symbol(space, name)) for name, unit in units.items()])  #38 (line in Coconut source)
+    return pure(float(number) * unit)  #39 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pendulum)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(quantity)  #34 (line in Coconut source)
 
 
-def swing(length: Length[float], g: Acceleration[float]) -> Time[float]:  #50 (line in Coconut source)
-    return 2 * pi * sqrt(length / g)  #50 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(swing)  #50 (line in Coconut source)
-
-
-@do  #53 (line in Coconut source)
-async def gravity(measured: _coconut.typing.Sequence[Pendulum]) -> Measure[Acceleration[float]]:  #54 (line in Coconut source)
-    """How strong gravity could be, which each measurement makes more or less likely."""  #55 (line in Coconut source)
-    g = await uniform(0, 30) * meter / second**2  #56 (line in Coconut source)
-    slow = await gamma(2, 0.1)  #57 (line in Coconut source)
-    await mapM_(lambda p: factor(normalPdf((_coconut_op_U2f_U7e)(SWINGS * swing(p.length, g), second), slow, (_coconut_op_U2f_U7e)(p.time, second))), measured)  #58 (line in Coconut source)
-    return pure(g)  #59 (line in Coconut source)
+@do  #42 (line in Coconut source)
+async def pendulum() -> Parsec[Pendulum]:  #43 (line in Coconut source)
+    await space  #44 (line in Coconut source)
+    length = await quantity({"mm": milli(meter), "cm": centi(meter), "m": meter})  #45 (line in Coconut source)
+    await symbol(space, ",")  #46 (line in Coconut source)
+    time = await quantity({"min": minute, "s": second})  #47 (line in Coconut source)
+    return (_coconut_op_U3c_U2a)(pure(Pendulum(length, time)), eof)  #48 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(gravity)  #53 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pendulum)  #42 (line in Coconut source)
 
 
-@do  #62 (line in Coconut source)
-async def report(measured: _coconut.typing.Sequence[Pendulum]) -> IO[Unit]:  #63 (line in Coconut source)
-    found = await sampler(mcmc(MCMCConfig(numMCMCSteps=6000, numBurnIn=1000), gravity(measured)))  #64 (line in Coconut source)
-    unit = meter / second**2  #65 (line in Coconut source)
-    mean, variance = meanVarianceUnb([(_coconut_op_U2f_U7e)(g, unit) for g in found])  #66 (line in Coconut source)
-    return putStrLn(f"g is {mean:.2f} m/s^2, give or take {sqrt(variance):.2f}")  #67 (line in Coconut source)
+def swing(length: Length[float], g: Acceleration[float]) -> Time[float]:  #51 (line in Coconut source)
+    return 2 * pi * sqrt(length / g)  #51 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(swing)  #51 (line in Coconut source)
+
+
+@do  #54 (line in Coconut source)
+async def gravity(measured: _coconut.typing.Sequence[Pendulum]) -> Measure[Acceleration[float]]:  #55 (line in Coconut source)
+    """How strong gravity could be, which each measurement makes more or less likely."""  #56 (line in Coconut source)
+    g = await uniform(0, 30) * meter / second**2  #57 (line in Coconut source)
+    slow = 0.1 + await gamma(2, 0.1)  #58 (line in Coconut source)
+    await mapM_(lambda p: factor(normalPdf((_coconut_op_U2f_U7e)(SWINGS * swing(p.length, g), second), slow, (_coconut_op_U2f_U7e)(p.time, second))), measured)  #59 (line in Coconut source)
+    return pure(g)  #60 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(report)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(gravity)  #54 (line in Coconut source)
 
 
-@do  #70 (line in Coconut source)
-async def main() -> IO[Unit]:  #71 (line in Coconut source)
-    args = await getArgs  #72 (line in Coconut source)
-    if not args:  #73 (line in Coconut source)
-        return die('usage: pendulum "LENGTH, TIME FOR TEN SWINGS"...')  #74 (line in Coconut source)
-    measured: Either[T.Any, _coconut.typing.Sequence[Pendulum]] = traverse(_coconut_partial(runParser, pendulum(), "measurement"), args)  #75 (line in Coconut source)
-    _coconut_case_match_to_0 = measured  #76 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #77 (line in Coconut source)
-    if TYPE_CHECKING:  #77 (line in Coconut source)
-        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #77 (line in Coconut source)
-        _coconut_match_set_name_err = _coconut_sentinel  #77 (line in Coconut source)
-        err = _coconut_sentinel  #77 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Left):  #77 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #77 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #77 (line in Coconut source)
-            _coconut_match_set_name_err = _coconut_match_temp_0[0]  #77 (line in Coconut source)
-            _coconut_case_match_check_0 = True  #77 (line in Coconut source)
-    if _coconut_case_match_check_0:  #77 (line in Coconut source)
-        err = _coconut_match_set_name_err  #77 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #77 (line in Coconut source)
-        return die(errorBundlePretty(err))  #78 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #79 (line in Coconut source)
-        if TYPE_CHECKING:  #79 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #79 (line in Coconut source)
-            _coconut_match_set_name_pendulums = _coconut_sentinel  #79 (line in Coconut source)
-            pendulums = _coconut_sentinel  #79 (line in Coconut source)
-        if _coconut.isinstance(_coconut_case_match_to_0, Right):  #79 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #79 (line in Coconut source)
-            if _coconut_match_temp_1 is not None:  #79 (line in Coconut source)
-                _coconut_match_set_name_pendulums = _coconut_match_temp_1[0]  #79 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #79 (line in Coconut source)
-        if _coconut_case_match_check_0:  #79 (line in Coconut source)
-            pendulums = _coconut_match_set_name_pendulums  #79 (line in Coconut source)
-        if _coconut_case_match_check_0 is True:  #79 (line in Coconut source)
-            return report(pendulums)  #80 (line in Coconut source)
+@do  #63 (line in Coconut source)
+async def report(measured: _coconut.typing.Sequence[Pendulum]) -> IO[Unit]:  #64 (line in Coconut source)
+    found = await sampler(mcmc(MCMCConfig(numMCMCSteps=6000, numBurnIn=1000), gravity(measured)))  #65 (line in Coconut source)
+    unit = meter / second**2  #66 (line in Coconut source)
+    mean, variance = meanVarianceUnb([(_coconut_op_U2f_U7e)(g, unit) for g in found])  #67 (line in Coconut source)
+    return putStrLn(f"g is {mean:.2f} m/s^2, give or take {sqrt(variance):.2f}")  #68 (line in Coconut source)
 
 
-    if _coconut_case_match_check_0 is False:  #76 (line in Coconut source)
-        if TYPE_CHECKING:  #76 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #76 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #76 (line in Coconut source)
-                _coconut.match_already_handled()  #76 (line in Coconut source)
-            else:  #76 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_case_match_to_0)  #76 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_case_match_to_0)  #76 (line in Coconut source)
-            try: assert not _coconut.isinstance(measured, (_coconut.unhandled_data_type(Left, 1)[0] or Left, _coconut.unhandled_data_type(Right, 1)[0] or Right))  #76 (line in Coconut source)
-            finally: pass  #76 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(report)  #63 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(main)  #70 (line in Coconut source)
+@do  #71 (line in Coconut source)
+async def main() -> IO[Unit]:  #72 (line in Coconut source)
+    args = await getArgs  #73 (line in Coconut source)
+    if not args:  #74 (line in Coconut source)
+        return die('usage: pendulum "LENGTH, TIME FOR TEN SWINGS"...')  #75 (line in Coconut source)
+    measured: Either[T.Any, _coconut.typing.Sequence[Pendulum]] = traverse(_coconut_partial(runParser, pendulum(), "measurement"), args)  #76 (line in Coconut source)
+    _coconut_case_match_to_0 = measured  #77 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #78 (line in Coconut source)
+    if TYPE_CHECKING:  #78 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #78 (line in Coconut source)
+        _coconut_match_set_name_err = _coconut_sentinel  #78 (line in Coconut source)
+        err = _coconut_sentinel  #78 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Left):  #78 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut_matched_fields  #78 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #78 (line in Coconut source)
+            _coconut_match_set_name_err = _coconut_match_temp_0[0]  #78 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #78 (line in Coconut source)
+    if _coconut_case_match_check_0:  #78 (line in Coconut source)
+        err = _coconut_match_set_name_err  #78 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #78 (line in Coconut source)
+        return die(errorBundlePretty(err))  #79 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #80 (line in Coconut source)
+        if TYPE_CHECKING:  #80 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #80 (line in Coconut source)
+            _coconut_match_set_name_pendulums = _coconut_sentinel  #80 (line in Coconut source)
+            pendulums = _coconut_sentinel  #80 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Right):  #80 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut_matched_fields  #80 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #80 (line in Coconut source)
+                _coconut_match_set_name_pendulums = _coconut_match_temp_1[0]  #80 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #80 (line in Coconut source)
+        if _coconut_case_match_check_0:  #80 (line in Coconut source)
+            pendulums = _coconut_match_set_name_pendulums  #80 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #80 (line in Coconut source)
+            return report(pendulums)  #81 (line in Coconut source)
 
 
-if __name__ == "__main__":  #83 (line in Coconut source)
-    unsafePerformIO(main())  #84 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #77 (line in Coconut source)
+        if TYPE_CHECKING:  #77 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #77 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #77 (line in Coconut source)
+                _coconut.match_already_handled()  #77 (line in Coconut source)
+            else:  #77 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #77 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #77 (line in Coconut source)
+            try: assert not _coconut.isinstance(measured, (_coconut.unhandled_data_type(Left, 1)[0] or Left, _coconut.unhandled_data_type(Right, 1)[0] or Right))  #77 (line in Coconut source)
+            finally: pass  #77 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(main)  #71 (line in Coconut source)
+
+
+if __name__ == "__main__":  #84 (line in Coconut source)
+    unsafePerformIO(main())  #85 (line in Coconut source)

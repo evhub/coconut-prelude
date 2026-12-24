@@ -6,14 +6,15 @@ units, which are abbreviated to print them, and have a name for other programs
 
 import typing as T
 
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.num import Rational
 from prelude.base.types import Just, Maybe, nothing
 from prelude.Data.ExactPi import asExactPi, toExactRational
 from prelude.Data.Maybe import fromJust
 from prelude.Numeric.Units.Dimensional.Dimensions import Dim
-from prelude.util import deriving
 
 
+@deriving(Ord, Read)
 union InterchangeNameAuthority:
     """
     data InterchangeNameAuthority = UCUM | DimensionalLibrary | Custom
@@ -22,9 +23,6 @@ union InterchangeNameAuthority:
     data UCUM()
     data DimensionalLibrary()
     data Custom()
-
-
-deriving("Ord", "Read")(InterchangeNameAuthority)
 
 
 data InterchangeName(name: str, authority: InterchangeNameAuthority, isAtomic: bool):

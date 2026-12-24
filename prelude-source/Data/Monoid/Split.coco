@@ -9,10 +9,11 @@ splits it, and stays where it is as more is joined to either side.
 import typing as T
 
 from prelude.base.classes import mappend, mempty
+from prelude.base.deriving import deriving, Foldable, Functor, Read, Traversable
 from prelude.Data.Monoid.Action import act
-from prelude.util import deriving
 
 
+@deriving(Read, Functor, Foldable, Traversable)
 union Split[A]:
     """
     data Split m = M m | m :| m
@@ -33,8 +34,6 @@ union Split[A]:
 
         def __act__(self, x: T.Any) -> T.Any = act(unsplit(self), x)
 
-
-deriving("Read", "Functor", "Foldable", "Traversable")(Split)
 
 #: split :: Monoid m => Split m
 split = Splits(mempty, mempty)

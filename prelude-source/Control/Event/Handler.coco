@@ -1,0 +1,80 @@
+"""
+Control.Event.Handler: registering functions that are called when something
+happens (from the reactive-banana package).
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap, pure
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, readIORef
+
+
+#: type Handler a = a -> IO ()
+type Handler[A] = A -> IO[Unit]
+
+
+data AddHandler[A](register: Handler[A] -> IO[IO[Unit]]):
+    """
+    newtype AddHandler a = AddHandler {register :: Handler a -> IO (IO ())}
+    -- somewhere to register a handler; registering one gives an action that unregisters it
+    """
+
+    def __fmap__[B](self, func: A -> B) -> AddHandler[B] = mapIO(func ..> pure, self)
+
+    def __repr__(self) -> str = "<AddHandler>"
+
+
+def register[A](source: AddHandler[A], handler: Handler[A]) -> IO[IO[Unit]] =
+    """
+    register :: AddHandler a -> Handler a -> IO (IO ())
+    """
+    source.register(handler)
+
+
+def mapIO[A, B](func: A -> IO[B], source: AddHandler[A]) -> AddHandler[B] =
+    """
+    mapIO :: (a -> IO b) -> AddHandler a -> AddHandler b
+    """
+    AddHandler(handler => source.register(x => IO.__pure__(x) `bind` func `bind` handler))
+
+
+def filterIO[A](func: A -> IO[bool], source: AddHandler[A]) -> AddHandler[A] =
+    """
+    filterIO :: (a -> IO Bool) -> AddHandler a -> AddHandler a
+    """
+    AddHandler(handler => source.register(x => (
+        IO.__pure__(x) `bind` func `bind` (ok => handler(x) if ok else IO.__pure__(()))
+    )))
+
+
+def newAddHandler() -> IO[(AddHandler[T.Any]; Handler[T.Any])]:
+    """
+    newAddHandler :: IO (AddHandler a, Handler a)
+    -- somewhere to register handlers, and the function that calls all of them
+    """
+
+    def handling(handlers: IORef[T.Dict[T.Any, Handler[T.Any]]]) -> (AddHandler[T.Any]; Handler[T.Any]):
+        def add(handler: Handler[T.Any]) -> IO[IO[Unit]]:
+            key = object()
+            removing = atomicModifyIORef(handlers, (known => ({k: h for k, h in known.items() if k is not key}, ())))
+            return atomicModifyIORef(handlers, (known => ({**known, key: handler}, ()))) |> \fmap$(const(removing))
+
+        return (
+            AddHandler(add),
+            x => readIORef(handlers) `bind` (known => mapM_(handler => handler(x), list(known.values()))),
+        )
+
+    return newIORef({}) |> \fmap$(handling)
+
+
+__all__ = [
+    "Handler",
+    "AddHandler",
+    "register",
+    "mapIO",
+    "filterIO",
+    "newAddHandler",
+]

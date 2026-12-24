@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6afbbbbc
+# __coconut_hash__ = 0x5e290137
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/LineState.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -265,7 +265,8 @@ class LineState(T.Protocol):  #83 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #91 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #91 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #91 (line in Coconut source)
 
 def lineChars(prefix: Prefix, state: LineState) -> LineChars:  #94 (line in Coconut source)
     """
@@ -535,6 +536,11 @@ if TYPE_CHECKING:  #217 (line in Coconut source)
     -- (a combining character goes on the grapheme before it)
     """  #217 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #217 (line in Coconut source)
+            if _coconut.isinstance(im, InsertMode):  #217 (line in Coconut source)
+                pass  #217 (line in Coconut source)
+            else:  #217 (line in Coconut source)
+                _coconut.match_must_be_total(im)  #217 (line in Coconut source)
         if _coconut.isinstance(im, InsertMode) and _coconut.isinstance(im.before, _coconut.abc.Sequence) and not _coconut.isinstance(im.before, (_coconut.str, _coconut.bytes)) and _coconut.len(im.before) >= 1 and _coconut.bool():  #223 (line in Coconut source)
             x = im.before[-1]  # pyright: ignore[reportGeneralTypeIssues]  #223 (line in Coconut source)
             _coconut_case_xs_0 = _coconut.list(im.before)[0:-1]  #223 (line in Coconut source)
@@ -550,12 +556,6 @@ if TYPE_CHECKING:  #217 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #217 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(c: str, im: InsertMode) -> None:  #217 (line in Coconut source)
-        if _coconut.isinstance(im, InsertMode):  #217 (line in Coconut source)
-            pass  #217 (line in Coconut source)
-        else:  #217 (line in Coconut source)
-            _coconut.match_must_be_total(im)  #217 (line in Coconut source)
-
 else:  #217 (line in Coconut source)
     @_coconut_match_params('0 c, im', {"c": 'str', "im": 'InsertMode', "return": 'InsertMode'})  #217 (line in Coconut source)
     def insertChar(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #217 (line in Coconut source)
@@ -649,6 +649,11 @@ if TYPE_CHECKING:  #228 (line in Coconut source)
     replaceCharIM :: Char -> InsertMode -> InsertMode
     """  #228 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #228 (line in Coconut source)
+            if _coconut.isinstance(im, InsertMode):  #228 (line in Coconut source)
+                pass  #228 (line in Coconut source)
+            else:  #228 (line in Coconut source)
+                _coconut.match_must_be_total(im)  #228 (line in Coconut source)
         if _coconut.isinstance(im, InsertMode) and _coconut.isinstance(im.before, _coconut.abc.Sequence) and not _coconut.isinstance(im.before, (_coconut.str, _coconut.bytes)) and _coconut.len(im.before) == 0 and _coconut.isinstance(im.after, _coconut.abc.Sequence) and not _coconut.isinstance(im.after, (_coconut.str, _coconut.bytes)) and _coconut.len(im.after) >= 1 and _coconut.bool():  #233 (line in Coconut source)
             y = im.after[0]  # pyright: ignore[reportGeneralTypeIssues]  #233 (line in Coconut source)
             _coconut_case_ys_2 = _coconut.list(im.after)[1:]  #233 (line in Coconut source)
@@ -663,12 +668,6 @@ if TYPE_CHECKING:  #228 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #228 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(c: str, im: InsertMode) -> None:  #228 (line in Coconut source)
-        if _coconut.isinstance(im, InsertMode):  #228 (line in Coconut source)
-            pass  #228 (line in Coconut source)
-        else:  #228 (line in Coconut source)
-            _coconut.match_must_be_total(im)  #228 (line in Coconut source)
-
 else:  #228 (line in Coconut source)
     @_coconut_tco  #228 (line in Coconut source)
     @_coconut_match_params('0 c, im', {"c": 'str', "im": 'InsertMode', "return": 'InsertMode'})  #231 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc11aa3ce
+# __coconut_hash__ = 0xc43eaae4
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Codec/Picture/Gif.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -899,6 +899,11 @@ if TYPE_CHECKING:  #281 (line in Coconut source)
     def _checked(spec: GifEncode) -> _coconut.typing.Optional[str]:  #281 (line in Coconut source)
         """What's wrong with what's to be written, if anything is."""  #281 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #281 (line in Coconut source)
+            if _coconut.isinstance(spec, GifEncode):  #281 (line in Coconut source)
+                pass  #281 (line in Coconut source)
+            else:  #281 (line in Coconut source)
+                _coconut.match_must_be_total(spec)  #281 (line in Coconut source)
         if _coconut.isinstance(spec, GifEncode):  #284 (line in Coconut source)
             width = spec.geWidth  #284 (line in Coconut source)
             height = spec.geHeight  #284 (line in Coconut source)
@@ -934,12 +939,6 @@ if TYPE_CHECKING:  #281 (line in Coconut source)
             return next(_coconut_where_problems_0, None)  #284 (line in Coconut source)
 
         raise _coconut.NotImplementedError  #281 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(spec: GifEncode) -> None:  #281 (line in Coconut source)
-        if _coconut.isinstance(spec, GifEncode):  #281 (line in Coconut source)
-            pass  #281 (line in Coconut source)
-        else:  #281 (line in Coconut source)
-            _coconut.match_must_be_total(spec)  #281 (line in Coconut source)
-
 else:  #281 (line in Coconut source)
     @_coconut_match_params('1 spec', {"spec": 'GifEncode', "return": '_coconut.typing.Optional[str]'})  #281 (line in Coconut source)
     def _checked(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #281 (line in Coconut source)
@@ -1022,6 +1021,11 @@ if TYPE_CHECKING:  #330 (line in Coconut source)
     @_coconut_tco  #330 (line in Coconut source)
     def _looping(looping: GifLooping) -> bytes:  #330 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #330 (line in Coconut source)
+            if _coconut.isinstance(looping, LoopingNever) or _coconut.isinstance(looping, LoopingForever) or _coconut.isinstance(looping, LoopingRepeat):  #330 (line in Coconut source)
+                pass  #330 (line in Coconut source)
+            else:  #330 (line in Coconut source)
+                _coconut.match_must_be_total(looping)  #330 (line in Coconut source)
         if _coconut.isinstance(looping, LoopingNever):  #332 (line in Coconut source)
             return b""  #332 (line in Coconut source)
         if _coconut.isinstance(looping, LoopingForever):  #333 (line in Coconut source)
@@ -1032,12 +1036,6 @@ if TYPE_CHECKING:  #330 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #330 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(looping: GifLooping) -> None:  #330 (line in Coconut source)
-        if _coconut.isinstance(looping, LoopingNever) or _coconut.isinstance(looping, LoopingForever) or _coconut.isinstance(looping, LoopingRepeat):  #330 (line in Coconut source)
-            pass  #330 (line in Coconut source)
-        else:  #330 (line in Coconut source)
-            _coconut.match_must_be_total(looping)  #330 (line in Coconut source)
-
 else:  #330 (line in Coconut source)
     @_coconut_tco  #330 (line in Coconut source)
     @_coconut_match_params('1 looping', {"looping": 'GifLooping', "return": 'bytes'})  #331 (line in Coconut source)
@@ -1110,6 +1108,11 @@ else:  #330 (line in Coconut source)
 if TYPE_CHECKING:  #337 (line in Coconut source)
     def _disposal_code(method: GifDisposalMethod) -> int:  #337 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #337 (line in Coconut source)
+            if _coconut.isinstance(method, DisposalAny) or _coconut.isinstance(method, DisposalDoNot) or _coconut.isinstance(method, DisposalRestoreBackground) or _coconut.isinstance(method, DisposalRestorePrevious) or _coconut.isinstance(method, DisposalUnknown):  #337 (line in Coconut source)
+                pass  #337 (line in Coconut source)
+            else:  #337 (line in Coconut source)
+                _coconut.match_must_be_total(method)  #337 (line in Coconut source)
         if _coconut.isinstance(method, DisposalAny):  #339 (line in Coconut source)
             return 0  #339 (line in Coconut source)
         if _coconut.isinstance(method, DisposalDoNot):  #340 (line in Coconut source)
@@ -1124,12 +1127,6 @@ if TYPE_CHECKING:  #337 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #337 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(method: GifDisposalMethod) -> None:  #337 (line in Coconut source)
-        if _coconut.isinstance(method, DisposalAny) or _coconut.isinstance(method, DisposalDoNot) or _coconut.isinstance(method, DisposalRestoreBackground) or _coconut.isinstance(method, DisposalRestorePrevious) or _coconut.isinstance(method, DisposalUnknown):  #337 (line in Coconut source)
-            pass  #337 (line in Coconut source)
-        else:  #337 (line in Coconut source)
-            _coconut.match_must_be_total(method)  #337 (line in Coconut source)
-
 else:  #337 (line in Coconut source)
     @_coconut_match_params('1 method', {"method": 'GifDisposalMethod', "return": 'int'})  #337 (line in Coconut source)
     def _disposal_code(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #337 (line in Coconut source)

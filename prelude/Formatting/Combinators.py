@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5b2b48e9
+# __coconut_hash__ = 0xdb2f3806
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Formatting/Combinators.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -137,6 +137,11 @@ def maybed(default: str, fmt: Format) -> Format:  #26 (line in Coconut source)
         @_coconut_tco  #31 (line in Coconut source)
         def written(x: Maybe[T.Any]) -> str:  #31 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #31 (line in Coconut source)
+                if _coconut.isinstance(x, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(x, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #31 (line in Coconut source)
+                    pass  #31 (line in Coconut source)
+                else:  #31 (line in Coconut source)
+                    _coconut.match_must_be_total(x)  #31 (line in Coconut source)
             _coconut_case_fields_0 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #33 (line in Coconut source)
             _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #34 (line in Coconut source)
             _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #33 (line in Coconut source)
@@ -147,12 +152,6 @@ def maybed(default: str, fmt: Format) -> Format:  #26 (line in Coconut source)
                 return format(fmt, _coconut_case_x_0)  #34 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #31 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(x: Maybe[T.Any]) -> None:  #31 (line in Coconut source)
-            if _coconut.isinstance(x, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(x, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #31 (line in Coconut source)
-                pass  #31 (line in Coconut source)
-            else:  #31 (line in Coconut source)
-                _coconut.match_must_be_total(x)  #31 (line in Coconut source)
-
     else:  #31 (line in Coconut source)
         @_coconut_tco  #31 (line in Coconut source)
         @_coconut_match_params('1 x', {"x": 'Maybe[T.Any]', "return": 'str'}, closure={"Maybe": lambda: Maybe, "T": lambda: T, "str": lambda: str})  #32 (line in Coconut source)
@@ -223,6 +222,11 @@ def eithered(left: Format, right: Format) -> Format:  #47 (line in Coconut sourc
         @_coconut_tco  #52 (line in Coconut source)
         def written(x: Either[T.Any, T.Any]) -> str:  #52 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #52 (line in Coconut source)
+                if _coconut.isinstance(x, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(x, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #52 (line in Coconut source)
+                    pass  #52 (line in Coconut source)
+                else:  #52 (line in Coconut source)
+                    _coconut.match_must_be_total(x)  #52 (line in Coconut source)
             _coconut_case_fields_2 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #54 (line in Coconut source)
             _coconut_case_fields_3 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #55 (line in Coconut source)
             if _coconut.isinstance(x, Left):  #54 (line in Coconut source)
@@ -233,12 +237,6 @@ def eithered(left: Format, right: Format) -> Format:  #47 (line in Coconut sourc
                 return format(right, _coconut_case_x_2)  #55 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #52 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_1(x: Either[T.Any, T.Any]) -> None:  #52 (line in Coconut source)
-            if _coconut.isinstance(x, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(x, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #52 (line in Coconut source)
-                pass  #52 (line in Coconut source)
-            else:  #52 (line in Coconut source)
-                _coconut.match_must_be_total(x)  #52 (line in Coconut source)
-
     else:  #52 (line in Coconut source)
         @_coconut_tco  #52 (line in Coconut source)
         @_coconut_match_params('1 x', {"x": 'Either[T.Any, T.Any]', "return": 'str'}, closure={"Either": lambda: Either, "T": lambda: T, "str": lambda: str})  #53 (line in Coconut source)

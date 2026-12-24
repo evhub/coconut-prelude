@@ -8,9 +8,10 @@ default, which any that aren't take the place of.
 import typing as T
 
 from prelude.base.classes import mappend, mempty
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Foldable, Functor, Ord, Read, Traversable
 
 
+@deriving(Ord, Read, Functor, Foldable, Traversable)
 union Recommend_[A]:
     """
     data Recommend a = Recommend a | Commit a
@@ -27,9 +28,6 @@ union Recommend_[A]:
 
         @staticmethod
         def __mempty__() -> Recommend_[T.Any] = Recommend(mempty)
-
-
-deriving("Ord", "Read", "Functor", "Foldable", "Traversable")(Recommend_)
 
 
 def getRecommend[A](x: Recommend_[A]) -> A =

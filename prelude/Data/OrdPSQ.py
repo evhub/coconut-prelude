@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4489c85
+# __coconut_hash__ = 0x776c10b3
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Data/OrdPSQ.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -409,6 +409,11 @@ if TYPE_CHECKING:  #176 (line in Coconut source)
     -- the priority and the value of a key
     """  #176 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #176 (line in Coconut source)
+            if _coconut.isinstance(queue, OrdPSQ):  #176 (line in Coconut source)
+                pass  #176 (line in Coconut source)
+            else:  #176 (line in Coconut source)
+                _coconut.match_must_be_total(queue)  #176 (line in Coconut source)
         if _coconut.isinstance(queue, OrdPSQ):  #182 (line in Coconut source)
             root = queue.tree  #182 (line in Coconut source)
             _coconut_where_node_0 = _find(key, root)  #183 (line in Coconut source)
@@ -417,12 +422,6 @@ if TYPE_CHECKING:  #176 (line in Coconut source)
             return nothing if _coconut_where_node_0 is None else Just((_coconut_where_node_0[2], _coconut_where_node_0[3]))  #182 (line in Coconut source)
 
         raise _coconut.NotImplementedError  #176 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(key: T.Any, queue: OrdPSQ[T.Any, _coconut_typevar_P_1, _coconut_typevar_V_1]) -> None:  #176 (line in Coconut source)
-        if _coconut.isinstance(queue, OrdPSQ):  #176 (line in Coconut source)
-            pass  #176 (line in Coconut source)
-        else:  #176 (line in Coconut source)
-            _coconut.match_must_be_total(queue)  #176 (line in Coconut source)
-
 else:  #176 (line in Coconut source)
     @_coconut_tco  #176 (line in Coconut source)
     @_coconut_match_params('2 key, queue', {"key": 'T.Any'})  #180 (line in Coconut source)
@@ -475,6 +474,11 @@ if TYPE_CHECKING:  #186 (line in Coconut source)
     -- the element with the smallest priority (and, of those, the smallest key)
     """  #186 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #186 (line in Coconut source)
+            if _coconut.isinstance(queue, OrdPSQ):  #186 (line in Coconut source)
+                pass  #186 (line in Coconut source)
+            else:  #186 (line in Coconut source)
+                _coconut.match_must_be_total(queue)  #186 (line in Coconut source)
         if _coconut.isinstance(queue, OrdPSQ) and queue.tree is None and _coconut.bool():  #192 (line in Coconut source)
             return nothing  #192 (line in Coconut source)
         if _coconut.isinstance(queue, OrdPSQ):  #193 (line in Coconut source)
@@ -485,12 +489,6 @@ if TYPE_CHECKING:  #186 (line in Coconut source)
             return Just(_coconut_where_node_1[1:4])  #193 (line in Coconut source)
 
         raise _coconut.NotImplementedError  #186 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(queue: OrdPSQ[_coconut_typevar_K_1, _coconut_typevar_P_2, _coconut_typevar_V_2]) -> None:  #186 (line in Coconut source)
-        if _coconut.isinstance(queue, OrdPSQ):  #186 (line in Coconut source)
-            pass  #186 (line in Coconut source)
-        else:  #186 (line in Coconut source)
-            _coconut.match_must_be_total(queue)  #186 (line in Coconut source)
-
 else:  #186 (line in Coconut source)
     @_coconut_tco  #186 (line in Coconut source)
     @_coconut_match_params('1 queue')  #190 (line in Coconut source)
@@ -614,6 +612,11 @@ if TYPE_CHECKING:  #228 (line in Coconut source)
     @_coconut_tco  #228 (line in Coconut source)
     def _changed(item: Maybe[T.Any], rest: OrdPSQ) -> T.Any:  #228 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #228 (line in Coconut source)
+            if _coconut.isinstance(item, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(item, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #228 (line in Coconut source)
+                pass  #228 (line in Coconut source)
+            else:  #228 (line in Coconut source)
+                _coconut.match_must_be_total(item)  #228 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #231 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #232 (line in Coconut source)
         _coconut_case_instance_0 = _coconut.instance_of(Nothing, _coconut.typing.cast(Nothing, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #231 (line in Coconut source)
@@ -625,12 +628,6 @@ if TYPE_CHECKING:  #228 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #228 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(item: Maybe[T.Any], rest: OrdPSQ) -> None:  #228 (line in Coconut source)
-        if _coconut.isinstance(item, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(item, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #228 (line in Coconut source)
-            pass  #228 (line in Coconut source)
-        else:  #228 (line in Coconut source)
-            _coconut.match_must_be_total(item)  #228 (line in Coconut source)
-
 else:  #228 (line in Coconut source)
     @_coconut_tco  #228 (line in Coconut source)
     @_coconut_match_params('1 item, rest', {"item": 'Maybe[T.Any]', "rest": 'OrdPSQ', "return": 'T.Any'})  # (the rest of a queue, with an element if there is one)  #229 (line in Coconut source)

@@ -8,23 +8,8 @@ import prelude.Control.Monad.Free.Ap as FreeAp
 import prelude.Control.Monad.Free.Church as Church
 import prelude.Control.Monad.Trans.Free as FreeT
 from prelude import (
-    Just,
-    Left,
-    Right,
-    \fmap,
-    alt,
-    ap,
-    asTypeOf,
-    bind,
-    deriving,
-    empty,
-    liftA2,
-    nothing,
-    pure,
-    sequenceA,
-    show,
-    toList,
-    traverse,
+    alt, ap, asTypeOf, bind, deriving, empty, \fmap, Foldable, Functor, Just, Left, liftA2, nothing, pure, Right,
+    sequenceA, show, toList, Traversable, traverse,
 )
 from prelude.Control.Applicative.Free import runAp_
 from prelude.Control.Comonad import cfix, extend, extract, kfix
@@ -65,17 +50,16 @@ from prelude.tests.helpers import raised
 # deriving:
 
 
+@deriving(Functor, Foldable, Traversable)
 union Search[A]:
     data Leaf()
     data Branch(left: Search[A], value: A, right: Search[A])
 
 
-deriving("Functor", "Foldable", "Traversable")(Search)
-
-
 type Pairs[A] = (A; str)[]
 
 
+@deriving(Functor, Foldable)
 data Many[E, A](
     label: str,
     one: A,
@@ -88,12 +72,11 @@ data Many[E, A](
 )
 
 
-deriving("Functor", "Foldable")(Many)
-
-
+@deriving(Functor)
 data Loose(x)
 
 
+@deriving(Functor)
 data Backwards[A](takes: A -> int)
 
 
@@ -115,8 +98,6 @@ def test_deriving_functor() -> None:
 
 
 def test_deriving_errors() -> None:
-    deriving("Functor")(Loose)
-    deriving("Functor")(Backwards)
     assert "needs a type parameter" in str(raised(() => \fmap(str, Loose(1))))
     assert "can't derive" in str(raised(() => \fmap(str, Backwards(x => x))))
 

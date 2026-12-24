@@ -30,7 +30,8 @@ from prelude.Data.Time import Day, TimeOfDay, UTCTime, defaultTimeLocale, format
 from prelude.Database.SQLite.Simple.Time import parseDay, parseUTCTime
 from prelude.Numeric.Natural import Natural
 from prelude.typevars import TypeForm
-from prelude.util import deriving, _union_variants, field_types, type_parts
+from prelude.base.deriving import deriving, Read
+from prelude.util import _union_variants, field_types, type_parts
 
 
 union PersistValue:
@@ -390,7 +391,7 @@ def derivePersistField[A](tp: A) -> A:
     --  @derivePersistField
     --  data Point(x: int, y: int)
     """
-    deriving("Read")(tp)
+    deriving(Read)(tp)
     cls: T.Any = tp
     cls.__toPersistValue__ = (self => PersistText(show(self)))  # NOQA (defining a class's methods)
     cls.__fromPersistValue__ = staticmethod((value, *_) => (  # NOQA (defining a class's methods)

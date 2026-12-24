@@ -3,9 +3,10 @@ Graphics.Vty.Attributes.Color: colors of text and backgrounds.
 """
 
 from prelude.Graphics.Vty.Attributes.Color240 import rgbColorToColor240
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Ord, Read
 
 
+@deriving(Ord, Read)
 union Color:
     """
     data Color = ISOColor Word8 | Color240 Word8 | RGBColor Word8 Word8 Word8
@@ -17,9 +18,7 @@ union Color:
     data RGBColor(red: int, green: int, blue: int)
 
 
-deriving("Ord", "Read")(Color)
-
-
+@deriving(Read)
 union ColorMode:
     """
     data ColorMode = NoColor | ColorMode8 | ColorMode16 | ColorMode240 Word8 | FullColor
@@ -30,9 +29,6 @@ union ColorMode:
     data ColorMode16()
     data ColorMode240(count: int)
     data FullColor()
-
-
-deriving("Read")(ColorMode)
 
 
 #: black, red, green, yellow, blue, magenta, cyan, white :: Color

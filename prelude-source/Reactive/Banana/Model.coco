@@ -1,0 +1,179 @@
+"""
+Reactive.Banana.Model: what events and behaviors mean, as sequences with an
+entry for each moment. It's for understanding (and testing) the real ones.
+
+An Event is a function from a time (0, 1, ...) to Maybe a value, a Behavior
+one from a time to a value, and a Moment one from the time that it's done at.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf
+from prelude.base.types import Just, Maybe, nothing
+
+
+#: type Time = Int
+type Time = int
+
+
+data Event[A](unE: Time -> Maybe[A]):
+    """
+    newtype Event a = E {unE :: [Maybe a]}
+    """
+    def __fmap__[B](self, func: A -> B) -> Event[B] = Event(time => self.unE(time).__fmap__(func))
+
+
+data Behavior[A](unB: Time -> A):
+    """
+    newtype Behavior a = B {unB :: [a]}
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> Behavior[B] = Behavior(const(x))
+
+    def __fmap__[B](self, func: A -> B) -> Behavior[B] = Behavior(self.unB ..> func)
+
+    def __ap__(self, other: Behavior[T.Any]) -> Behavior[T.Any] = Behavior(
+        time => T.cast(T.Any, self.unB(time))(other.unB(time))
+    )
+
+
+data Moment[A](unM: Time -> A) from Monadic[A]:
+    """
+    newtype Moment a = M {unM :: Time -> a}
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> Moment[B] = Moment(const(x))
+
+    def __fmap__[B](self, func: A -> B) -> Moment[B] = Moment(self.unM ..> func)
+
+    def __bind__[B](self, func: A -> Moment[B]) -> Moment[B] = Moment(
+        time => (func(self.unM(time)) `asTypeOf` _nullMoment).unM(time)
+    )
+
+
+_nullMoment: Moment[T.Any] = Moment(const(None))
+
+
+def interpret[A, B](func: Event[A] -> Moment[Event[B]], inputs: Maybe[A][]) -> T.List[Maybe[B]] =
+    """
+    interpret :: (Event a -> Moment (Event b)) -> [Maybe a] -> [Maybe b]
+    """
+    list(map((func(incoming) `asTypeOf` _nullMoment).unM(0).unE, range(len(inputs)))) where:
+        incoming = Event(time => inputs[time] if time < len(inputs) else nothing)
+
+
+#: never :: Event a
+never: Event[T.Any] = Event(const(nothing))
+
+
+def unionWith[A](func: (A, A) -> A, one: Event[A], other: Event[A]) -> Event[A] =
+    """
+    unionWith :: (a -> a -> a) -> Event a -> Event a -> Event a
+    """
+    mergeWith(ident, ident, func, one, other)
+
+
+def mergeWith[A, B, C](
+    this: A -> C, that: B -> C, these: (A, B) -> C, one: Event[A], other: Event[B],
+) -> Event[C] =
+    """
+    mergeWith :: (a -> c) -> (b -> c) -> (a -> b -> c) -> Event a -> Event b -> Event c
+    """
+    Event(time => _merging(this, that, these, one.unE(time), other.unE(time)))
+
+
+case def _merging[A, B, C]:
+    type(this: A -> C, that: B -> C, these: (A, B) -> C, x: Maybe[A], y: Maybe[B]) -> Maybe[C]
+    case(_, _, these, Just(x), Just(y)) = Just(these(x, y))
+    case(this, _, _, Just(x), _) = Just(this(x))
+    case(_, that, _, _, Just(y)) = Just(that(y))
+    case(_, _, _, _, _) = nothing
+
+
+def filterJust[A](event: Event[Maybe[A]]) -> Event[A] =
+    """
+    filterJust :: Event (Maybe a) -> Event a
+    """
+    Event(time => event.unE(time).__bind__(ident))
+
+
+def apply[A, B](behavior: Behavior[A -> B], event: Event[A]) -> Event[B] =
+    """
+    apply :: Behavior (a -> b) -> Event a -> Event b
+    """
+    Event(time => event.unE(time).__fmap__(behavior.unB(time)))
+
+
+def stepper[A](initial: A, event: Event[A]) -> Moment[Behavior[A]] =
+    """
+    stepper :: a -> Event a -> Moment (Behavior a)
+    -- the last value from before a time, but not from before the stepper was made
+    """
+    Moment(start => Behavior(time => next(
+        (x.x for x in map(event.unE, reversed(range(start, time))) if x `isinstance` Just), initial
+    )))
+
+
+def accumE[A](initial: A, event: Event[A -> A]) -> Moment[Event[A]] =
+    """
+    accumE :: a -> Event (a -> a) -> Moment (Event a)
+    """
+    Moment(start => Event(time => (
+        event.unE(time).__fmap__(func => func(
+            reduce((x, now) => _applied(event.unE(now), x), range(start, time), initial)
+        )) if time >= start else nothing
+    )))
+
+
+case def _applied:
+    type(change: Maybe[T.Any -> T.Any], x: T.Any) -> T.Any
+    case(Just(func), x) = func(x)
+    case(_, x) = x
+
+
+def valueB[A](behavior: Behavior[A]) -> Moment[A] =
+    """
+    valueB :: Behavior a -> Moment a
+    """
+    Moment(behavior.unB)
+
+
+def observeE[A](event: Event[Moment[A]]) -> Event[A] =
+    """
+    observeE :: Event (Moment a) -> Event a
+    """
+    Event(time => event.unE(time).__fmap__(m => m.unM(time)))
+
+
+def switchE[A](event: Event[A], events: Event[Event[A]]) -> Moment[Event[A]] =
+    """
+    switchE :: Event a -> Event (Event a) -> Moment (Event a)
+    """
+    stepper(event, events).__fmap__(current => Event(time => current.unB(time).unE(time)))
+
+
+def switchB[A](behavior: Behavior[A], event: Event[Behavior[A]]) -> Moment[Behavior[A]] =
+    """
+    switchB :: Behavior a -> Event (Behavior a) -> Moment (Behavior a)
+    """
+    stepper(behavior, event).__fmap__(current => Behavior(time => current.unB(time).unB(time)))
+
+
+__all__ = [
+    "Time",
+    "Event",
+    "Behavior",
+    "Moment",
+    "interpret",
+    "never",
+    "unionWith",
+    "mergeWith",
+    "filterJust",
+    "apply",
+    "stepper",
+    "accumE",
+    "valueB",
+    "observeE",
+    "switchE",
+    "switchB",
+]

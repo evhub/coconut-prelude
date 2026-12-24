@@ -1,0 +1,107 @@
+"""
+Turns a description of some services, written in Dhall, into a compose file:
+
+    python -m prelude.examples.fleet type                       # the type that a description has to have
+    python -m prelude.examples.fleet Production fleet.dhall     # YAML for docker compose
+
+A description is a function, from which environment it's for to a list of
+Services, and Dhall checks it against their types before anything is run:
+
+    let Image = < Built : { directory : Text } | Tagged : { name : Text, tag : Text } >
+
+    in  \\(env : < Production | Staging >) ->
+          [ { name = "web"
+            , image = Image.Tagged { name = "nginx", tag = "1.27" }
+            , replicas = merge { Production = 3, Staging = 1 } env
+            , port = Some 80
+            , variables = toMap { MODE = showConstructor env }
+            , needs = [] : List Text
+            }
+          ]
+"""
+
+import sys
+import typing as T
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude import operator >>>=
+from prelude.Control.Exception import catch
+from prelude.Data.List import nub
+import prelude.Data.Yaml as Yaml
+from prelude.Dhall import auto, inputFile
+from prelude.Dhall.Pretty import \pretty
+from prelude.Numeric.Natural import Natural
+from prelude.System.Exit import die
+from prelude.Text.Read import readMaybe
+from prelude.util import deriving
+
+
+@deriving(Read)
+union Environment:
+    data Production()
+    data Staging()
+
+
+union Image:
+    data Built(directory: str)
+    data Tagged(name: str, tag: str)
+
+
+data Service(
+    name: str, image: Image, replicas: Natural, port: int?, variables: dict[str, str], needs: list[str],
+)
+
+
+type Fleet = Environment -> list[Service]
+
+
+def problems(services: Service[]) -> T.List[str] =
+    """What's wrong with some services that their types don't rule out."""
+    [
+        *(f"there's more than one {name}" for name in nub(names) if names.count(name) > 1),
+        *(f"{s.name} needs {need}, which isn't there" for s in services for need in s.needs if need not in names),
+    ] where:
+        names = [s.name for s in services]
+
+
+case def source:
+    type(image: Image) -> dict[str, str]
+    case(Built(directory)) = {"build": directory}
+    case(Tagged(name, tag)) = {"image": f"{name}:{tag}"}
+
+
+def described(s: Service) -> dict[str, T.Any] =
+    """A service as compose has it, without what's empty."""
+    {key: x for key, x in {
+        **source(s.image),
+        "deploy": {"replicas": int(s.replicas)},
+        "expose": [s.port] if s.port is not None else [],
+        "environment": s.variables,
+        "depends_on": s.needs,
+    }.items() if x}
+
+
+def compose(services: Service[]) -> str =
+    Yaml.encode({"services": {s.name: described(s) for s in services}}).decode()
+
+
+case def main:
+    type(args: str[]) -> IO[Unit]
+    case(["type"]) = putStrLn(\pretty(auto(type Fleet).expected))
+    case([name, path]) =
+        match readMaybe(name, Environment):
+            case Just(env) = catch(inputFile(type Fleet, path) >>>= (fleet => report(fleet(env))), str ..> die)
+            case Nothing() = usage
+    case(_) = usage
+
+
+usage: IO[Unit] = die("usage: fleet type | fleet Production FILE | fleet Staging FILE")
+
+
+def report(services: Service[]) -> IO[Unit] =
+    die("\n".join(wrong)) if wrong else putStr(compose(services)) where:
+        wrong = problems(services)
+
+
+if __name__ == "__main__":
+    unIO(main(sys.argv[1:]))

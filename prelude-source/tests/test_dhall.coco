@@ -1,0 +1,324 @@
+"""Tests for Dhall: parsing, printing, evaluating, checking, encoding, and importing expressions."""
+
+import typing as T
+
+import pytest
+
+from prelude import Just, Left, Right, unIO
+from prelude.Codec.CBOR import decodeTerm, encodeTerm, TSimple, TTagged
+from prelude.Dhall.Binary import decodeExpression, encodeExpression, hashExpression
+from prelude.Dhall.Core import alphaNormalize, denote, isNormalized, judgmentallyEqual, normalize, \pretty, throws
+from prelude.Dhall.Diff import diff
+from prelude.Dhall.Format import formatText, overExpression
+from prelude.Dhall.Freeze import AllImports, Cache, freezeExpression, OnlyRemoteImports, Secure
+from prelude.Dhall.Import import HashMismatch, load, loadWith, MissingImports, Status, statusAt
+from prelude.Dhall.Lint import lint, useToMap
+from prelude.Dhall.Parser import exprFromText
+from prelude.Dhall.Syntax import Embed, Expr, Import, Lam, NaturalLit, Op, Remote, Var
+import prelude.Dhall.Syntax as D
+from prelude.Dhall.TypeCheck import typeOf
+from prelude.tests.helpers import raised
+
+
+@pytest.fixture(autouse=True)
+def no_cache(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.delenv("DHALL_HEADERS", raising=False)
+
+
+def parsed(text: str) -> Expr = denote(throws(exprFromText("(input)", text)))
+
+
+def evaluated(text: str) -> str = \pretty(normalize(parsed(text)))
+
+
+def type_of(text: str) -> str = \pretty(throws(typeOf(parsed(text))))
+
+
+# Parsing and printing:
+
+
+def test_parse() -> None:
+    assert parsed(r"\(x : Natural) -> x + 1") == Lam("x", D.Natural, Op("+", Var("x"), NaturalLit(1)))
+    assert parsed("λ(x : Natural) → x + 1 -- a comment") == parsed(r"\(x : Natural) -> {- another {- one -} -} x + 1")
+    assert parsed("1 + 2 * 3") == Op("+", NaturalLit(1), Op("*", NaturalLit(2), NaturalLit(3)))
+    assert parsed('"a${"b"}\\u0063"') == D.TextLit((("a", D.TextLit((), "b")),), "c")
+    assert parsed("''\n  one\n    two ''${x}\n  ''") == D.TextLit((), "one\n  two ${x}\n")
+    assert parsed("{ a.b = 1, a.c = 2 }") == parsed("{ a = { b = 1 } /\\ { c = 2 } }")
+    assert parsed("x@1.y.{ z }") == D.Project(D.Field(Var("x", 1), "y"), ("z",))
+    assert parsed("0x0F") == NaturalLit(15) and parsed("-0x10") == D.IntegerLit(-16)
+    assert T.cast(D.RecordLit, parsed("2020-02-29T01:02:03.5+01:00")).fields.keys() == {"date", "time", "timeZone"}
+
+
+@pytest.mark.parametrize("text", [
+    "",
+    "1 +",
+    "let x = 1",
+    "{ a = 1",
+    "\\(x) -> x",
+    "if True then 1",
+    "2021-02-29",
+    "[ 1, 2",
+    "'' no newline ''",
+    "in",
+    "x : ",
+])
+def test_parse_failure(text: str) -> None:
+    assert exprFromText("(input)", text) `isinstance` Left
+
+
+def test_parse_error() -> None:
+    err = exprFromText("point.dhall", "{ x = 1\n, y 2 }").x
+    assert "point.dhall:2:4" in str(err)
+
+
+def test_pretty() -> None:
+    assert \pretty(parsed("\\(x : Natural)->x")) == "λ(x : Natural) → x"
+    assert \pretty(parsed("{a=1,b=[True,False]}")) == "{ a = 1, b = [ True, False ] }"
+    assert \pretty(parsed("(1 + 2) * 3")) == "(1 + 2) * 3"
+    assert \pretty(parsed("let x = 1 let y = 2 in x")) == "let x = 1 let y = 2 in x"
+    assert \pretty(D.RecordLit({"if": NaturalLit(1), "a b": NaturalLit(2)})) == "{ `if` = 1, `a b` = 2 }"
+    long = \pretty(parsed("[ " + ", ".join(f"{{ name = \"person{i}\", age = {i} }}" for i in range(4)) + " ]"))
+    assert long.split("\n")[:2] == ['[ { name = "person0", age = 0 }', ', { name = "person1", age = 1 }']
+
+
+def test_format() -> None:
+    assert formatText("-- a point\n{x=1,y=2}") == Right("-- a point\n{ x = 1, y = 2 }\n")
+    assert formatText("\\(a : Type) -> a") == Right("\\(a : Type) -> a\n")
+    assert formatText("λ(a : Type) -> a") == Right("λ(a : Type) → a\n")
+    assert formatText("{") `isinstance` Left
+
+
+# Evaluating:
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("1 + 2 * 3", "7"),
+    ("Natural/fold 3 Text (\\(t : Text) -> t ++ \"a\") \"\"", '"aaa"'),
+    ("Natural/subtract 3 5", "2"),
+    ("[ 1 ] # [ 2, 3 ]", "[ 1, 2, 3 ]"),
+    ("List/indexed Bool [ True ]", "[ { index = 0, value = True } ]"),
+    ("List/fold Natural [ 1, 2, 3 ] Natural (\\(x : Natural) -> \\(y : Natural) -> x + y) 0", "6"),
+    ("if True then 1 else 2", "1"),
+    ("{ a = 1, b = 2 }.{ a }", "{ a = 1 }"),
+    ("{ a = 1 } // { a = 2, b = 3 }", "{ a = 2, b = 3 }"),
+    ("{ a = { b = 1 } } with a.c = 2", "{ a = { b = 1, c = 2 } }"),
+    ("(Some 1) with ? = 2", "Some 2"),
+    ("merge { A = \\(n : Natural) -> n + 1, B = 0 } (< A : Natural | B >.A 4)", "5"),
+    ("toMap { a = 1, b = 2 }", '[ { mapKey = "a", mapValue = 1 }, { mapKey = "b", mapValue = 2 } ]'),
+    ("showConstructor < A | B >.B", '"B"'),
+    ("let T = { Type = { a : Natural, b : Bool }, default.b = False } in T::{ a = 1 }", "{ a = 1, b = False }"),
+    ('Text/replace "a" "b" "banana"', '"bbnbnb"'),
+    ('Text/show "a\\n$"', '"\\"a\\\\n\\\\u0024\\""'),
+    ("\\(x : Bool) -> x && True", "λ(x : Bool) → x"),
+    ("\\(x : Natural) -> \\(x : Natural) -> x@1 + 0", "λ(x : Natural) → λ(x : Natural) → x@1"),
+    ("Integer/toDouble -3", "-3.0"),
+    ("Date/show 2020-01-02", '"2020-01-02"'),
+])
+def test_normalize(text: str, expected: str) -> None:
+    assert evaluated(text) == expected
+    assert isNormalized(normalize(parsed(text)))
+
+
+def test_judgmentally_equal() -> None:
+    assert judgmentallyEqual(parsed("\\(a : Bool) -> a || False"), parsed("\\(b : Bool) -> b"))
+    assert not judgmentallyEqual(parsed("\\(a : Bool) -> a"), parsed("\\(b : Bool) -> True"))
+    assert \pretty(alphaNormalize(parsed("\\(a : Type) -> \\(x : a) -> x"))) == "λ(_ : Type) → λ(_ : _) → _"
+
+
+# Checking:
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("\\(a : Type) -> \\(x : a) -> [ x ]", "∀(a : Type) → ∀(x : a) → List a"),
+    ("{ a = 1, b = Some \"x\" }", "{ a : Natural, b : Optional Text }"),
+    ("< A : Natural | B >.A", "∀(A : Natural) → < A : Natural | B >"),
+    ("Natural/fold", "Natural → ∀(natural : Type) → ∀(succ : natural → natural) → ∀(zero : natural) → natural"),
+    ("assert : 1 + 1 === 2", "1 + 1 ≡ 2"),
+    ("Type", "Kind"),
+])
+def test_type_of(text: str, expected: str) -> None:
+    assert type_of(text) == \pretty(parsed(expected)) or judgmentallyEqual(
+        throws(typeOf(parsed(text))), parsed(expected)
+    )
+
+
+@pytest.mark.parametrize("text", [
+    "1 + True",
+    "[ 1, True ]",
+    "x",
+    "if 1 then 2 else 3",
+    "{ a = 1 }.b",
+    "assert : 1 === 2",
+    "\\(x : 1) -> x",
+    "Natural/even 1 2",
+    "merge { A = 1 } < A | B >.A",
+    "{ a = 1 } /\\ { a = 2 }",
+    "[] : Natural",
+    "Sort",
+    "Some Type",
+    "1 : Text",
+    "if True then 1 else \"\"",
+])
+def test_type_error(text: str) -> None:
+    result = typeOf(parsed(text))
+    assert result `isinstance` Left and str(result.x)
+
+
+# Encoding:
+
+
+def test_cbor() -> None:
+    assert encodeTerm({"a": [1, 2.5, None]}) == b"\xa1aa\x83\x01\xf9A\x00\xf6"
+    terms = [
+        0,
+        23,
+        24,
+        1 << 40,
+        1 << 70,
+        -1,
+        -(1 << 70),
+        1.1,
+        "é" * 30,
+        b"ab",
+        [[]],
+        {"x": True},
+        TTagged(4, [1]),
+        TSimple(23),
+    ]
+    assert [decodeTerm(encodeTerm(x)) for x in terms] == [Right(x) for x in terms]
+    assert decodeTerm(b"\x9f\x01\xff") == Right([1]) and decodeTerm(b"\x82\x01") `isinstance` Left
+
+
+@pytest.mark.parametrize("text", [
+    "\\(x : Natural) -> x@0 + 1",
+    "{ a = [ 1 ], b = None Bool }",
+    "< A : Natural | B >.B",
+    '"a${"b"}c"',
+    "[] : List Natural",
+    "let x : Bool = True in x && x",
+    "merge { A = 1 } < A >.A",
+    "1.5",
+    "NaN",
+    "Some +3",
+    "./a/b.dhall sha256:" + "ab" * 32 + " as Text",
+    "https://example.com/x?y using [ { mapKey = \"a\", mapValue = \"b\" } ]",
+    "env:HOME ? missing",
+    "x.(Natural)",
+    "2020-01-02T03:04:05Z",
+    "toMap { a = 1 }", "assert : 1 === 1", "{ a = 1 } with a.b.? = 2", "0x\"0AFF\"",
+])
+def test_binary(text: str) -> None:
+    decoded = throws(decodeExpression(encodeExpression(parsed(text))))
+    assert \pretty(decoded) == \pretty(parsed(text)) and encodeExpression(decoded) == encodeExpression(parsed(text))
+
+
+def test_hash() -> None:
+    assert hashExpression(parsed("True")).hex() == "27abdeddfe8503496adeb623466caa47da5f63abd2bc6fa19f6cfcb73ecfed70"
+    assert decodeExpression(b"\x82") `isinstance` Left and decodeExpression(b"\x99\xff") `isinstance` Left
+
+
+# Importing:
+
+
+FILES: T.Mapping[str, str] = {
+    "/id.dhall": "\\(a : Type) -> \\(x : a) -> x",
+    "/lib/package.dhall": "{ id = ../id.dhall, two = ./two.dhall }",
+    "/lib/two.dhall": "1 + 1",
+    "/env.dhall": "env:HOME as Text",
+}
+
+
+def fake_web(url: Remote, _headers) -> (bytes; str[]):
+    path = "/" + "/".join(url.path)
+    if path not in FILES:
+        raise OSError(f"{path} isn't there")
+    return (FILES[path].encode(), [])
+
+
+def web() -> Status = statusAt(".", True, fake_web)
+
+
+def test_import_files(tmp_path, monkeypatch) -> None:
+    (tmp_path / "lib").mkdir()
+    (tmp_path / "lib" / "a.dhall").write_text("./b.dhall + 1")
+    (tmp_path / "lib" / "b.dhall").write_text("env:DHALL_TEST_N")
+    (tmp_path / "loop.dhall").write_text("./loop.dhall")
+    monkeypatch.setenv("DHALL_TEST_N", "41")
+    status = statusAt(str(tmp_path))
+    assert unIO(loadWith(status, parsed("./lib/a.dhall"))) == NaturalLit(42)
+    assert unIO(loadWith(status, parsed("./nothing.dhall ? 5"))) == NaturalLit(5)
+    assert unIO(loadWith(status, parsed("./lib/b.dhall as Text"))) == D.TextLit((), "env:DHALL_TEST_N")
+    assert \pretty(unIO(loadWith(status, parsed("./lib/a.dhall as Location")))).endswith('a.dhall"')
+    assert raised(() => unIO(loadWith(status, parsed("./loop.dhall")))) `isinstance` MissingImports
+    assert raised(() => unIO(loadWith(status, parsed("./nothing.dhall")))) `isinstance` MissingImports
+
+
+def test_import_web() -> None:
+    e = unIO(loadWith(web(), parsed("https://example.com/lib/package.dhall")))
+    assert \pretty(normalize(e)) == "{ id = λ(a : Type) → λ(x : a) → x, two = 2 }"
+    assert raised(() => unIO(loadWith(web(), parsed("https://example.com/env.dhall")))) `isinstance` MissingImports
+
+
+def test_import_hash() -> None:
+    two = hashExpression(NaturalLit(2)).hex()
+    url = "https://example.com/lib/two.dhall"
+    assert unIO(loadWith(web(), parsed(f"{url} sha256:{two}"))) == NaturalLit(2)
+    assert unIO(load(parsed(f"missing sha256:{two}"))) == NaturalLit(2)  # from the cache
+    wrong = raised(() => unIO(loadWith(web(), parsed(f"{url} sha256:{'00' * 32}"))))
+    assert wrong `isinstance` MissingImports and wrong.errors[0].nested `isinstance` HashMismatch
+
+
+def test_freeze() -> None:
+    two = hashExpression(NaturalLit(2)).hex()
+    url = "https://example.com/lib/two.dhall"
+
+    def frozen(text: str, scope: T.Any, intent: T.Any) -> str =
+        \pretty(unIO(freezeExpression(parsed(text), scope, intent, web()))).split() |> " ".join
+
+    secure = f"{url} sha256:{two}"
+    cached = f"missing sha256:{two} ? {url}"
+    assert frozen(url, OnlyRemoteImports(), Secure()) == secure
+    assert (
+        [frozen(text, AllImports(), Secure()) for text in (secure, cached, f"{url} sha256:{'00' * 32}")]
+        == [secure] * 3
+    )
+    assert [frozen(text, AllImports(), Cache()) for text in (url, secure, cached)] == [cached] * 3
+    assert frozen("./x.dhall", OnlyRemoteImports(), Secure()) == "./x.dhall"
+
+
+def test_lint() -> None:
+    def linted(text: str) -> str = throws(overExpression(lint, text))
+    assert linted("let x = 1 let y = 2 in y") == "let y = 2 in y\n"
+    assert linted("let x = 1 let y = x in 3") == "3\n"
+    assert linted("let test = 1 ≡ 1 in 2") == "let test = assert : 1 ≡ 1 in 2\n"
+    assert linted("./../x.dhall") == "../x.dhall\n"
+    assert (
+        linted("https://prelude.dhall-lang.org/v23.1.0/List/map")
+        == "https://prelude.dhall-lang.org/v23.1.0/List/map.dhall\n"
+    )
+    assert useToMap(parsed('[ { mapKey = "a", mapValue = 1 } ]')) == Just(parsed("toMap { a = 1 }"))
+
+
+def test_embeds() -> None:
+    assert parsed("./a.dhall") == Embed(Import(D.Local(".", ("a.dhall",))))
+
+
+@pytest.mark.parametrize("expected, actual, difference", [
+    ("Natural", "Natural", "…"),
+    ("Natural", "Text", "- Natural\n+ Text"),
+    ("{ a : Bool, b : Text }", "{ a : Bool, b : Natural }", "{ b : - Text\n      + Natural\n, …\n}"),
+    ("{ a : Bool }", "{ b : Bool }", "{ - a : Bool\n, + b : Bool\n}"),
+    ("< A | B : Bool >", "< A | B >", "< - B : Bool\n  + B\n| …\n>"),
+    ("[ 1, 2 ]", "[ 1, 3 ]", "[ …\n, - 2\n  + 3\n]"),
+    ("List (Optional Bool)", "List (Optional Text)", "List Optional - Bool\n              + Text"),
+    ("forall (a : Type) -> a", "forall (b : Type) -> b", "…"),
+    ("Bool -> Text", "Bool -> Bool", "  …\n→ - Text\n  + Bool"),
+])
+def test_diff(expected: str, actual: str, difference: str) -> None:
+    assert diff(normalize(parsed(expected)), normalize(parsed(actual))) == difference
+
+
+def test_diff_in_error() -> None:
+    err = typeOf(parsed("(\\(x : { a : Bool, b : Text }) -> x.a) { a = True, b = 1 }")).x
+    assert "{ b : - Text\n      + Natural\n, …\n}" in str(err)

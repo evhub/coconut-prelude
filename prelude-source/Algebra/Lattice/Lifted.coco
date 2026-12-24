@@ -7,9 +7,10 @@ import typing as T
 from prelude.Algebra.Lattice import bottom, join, meet, top
 from prelude.Algebra.PartialOrd import leq
 from prelude.base.classes import Monadic, asTypeOf
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Foldable, Functor, Ord, Read, Traversable
 
 
+@deriving(Ord, Read, Functor, Foldable, Traversable)
 union Lifted[A] from Monadic[A]:
     """
     data Lifted a = Bottom | Lift a
@@ -49,9 +50,6 @@ union Lifted[A] from Monadic[A]:
             type(self, other: Lifted[A]) -> bool
             case(Lift(x), Lift(y)) = leq(x, y)
             case(x, _) = x `isinstance` Bottom
-
-
-deriving("Ord", "Read", "Functor", "Foldable", "Traversable")(Lifted)
 
 
 case def foldLifted[A, B]:

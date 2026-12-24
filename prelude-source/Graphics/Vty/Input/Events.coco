@@ -4,10 +4,11 @@ Graphics.Vty.Input.Events: keys, the mouse, and what else can happen.
 
 import typing as T
 
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 from prelude.base.types import Maybe
-from prelude.util import deriving
 
 
+@deriving(Ord, Read)
 union Key:
     """
     data Key = KEsc | KChar Char | KBS | KEnter | KLeft | KRight | KUp | KDown | KUpLeft | KUpRight | KDownLeft
@@ -41,9 +42,7 @@ union Key:
     data KMenu()
 
 
-deriving("Ord", "Read")(Key)
-
-
+@deriving(Ord, Read, Enum, Bounded)
 union Modifier:
     """data Modifier = MShift | MCtrl | MMeta | MAlt deriving (Eq, Show, Read, Ord)"""
     data MShift()
@@ -52,9 +51,7 @@ union Modifier:
     data MAlt()
 
 
-deriving("Ord", "Read", "Enum", "Bounded")(Modifier)
-
-
+@deriving(Ord, Read, Enum, Bounded)
 union Button:
     """
     data Button = BLeft | BMiddle | BRight | BScrollUp | BScrollDown | BScrollLeft | BScrollRight
@@ -69,9 +66,7 @@ union Button:
     data BScrollRight()
 
 
-deriving("Ord", "Read", "Enum", "Bounded")(Button)
-
-
+@deriving(Ord, Read)
 union Event:
     """
     data Event = EvKey Key [Modifier]
@@ -90,9 +85,6 @@ union Event:
     data EvPaste(content: bytes)
     data EvLostFocus()
     data EvGainedFocus()
-
-
-deriving("Ord", "Read")(Event)
 
 
 #: type ClassifyMap = [(String, Event)] -- what the terminal sends for each event

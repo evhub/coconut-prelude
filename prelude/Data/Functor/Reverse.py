@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5adf7c6c
+# __coconut_hash__ = 0xd5d4fe82
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Functor/Reverse.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -167,15 +167,16 @@ class Reverse(_coconut.collections.namedtuple("Reverse", ('getReverse',)), Wrapp
 
     @_coconut_tco  #39 (line in Coconut source)
     def __traverse__(self, func: T.Any) -> T.Any:  #39 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(Reverse, forwards(traverse(_coconut_forward_compose(func, Backwards), self.getReverse)))  #40 (line in Coconut source)
+# (traversing nothing is a pure that isn't known to be a Backwards yet)
+        return _coconut_tail_call_of(fmap)(Reverse, forwards((asTypeOf)(traverse(_coconut_forward_compose(func, Backwards), self.getReverse), Backwards(pure(())))))  #41 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getReverse',))  #40 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getReverse',))  #41 (line in Coconut source)
 
-getReverse = ((lambda _coconut_obj: _coconut_obj.getReverse) if TYPE_CHECKING else _coconut.operator.attrgetter("getReverse"))  #43 (line in Coconut source)
+getReverse = ((lambda _coconut_obj: _coconut_obj.getReverse) if TYPE_CHECKING else _coconut.operator.attrgetter("getReverse"))  #44 (line in Coconut source)
 
 
-__all__ = [  #46 (line in Coconut source)
-    "Reverse",  #47 (line in Coconut source)
-    "getReverse"]  #48 (line in Coconut source)
+__all__ = [  #47 (line in Coconut source)
+    "Reverse",  #48 (line in Coconut source)
+    "getReverse"]  #49 (line in Coconut source)

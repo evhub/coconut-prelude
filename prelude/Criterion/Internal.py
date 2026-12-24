@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x68b7e2d4
+# __coconut_hash__ = 0xf8b83468
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Criterion/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -278,6 +278,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_estimate)  #105 (line in Cocon
 if TYPE_CHECKING:  #113 (line in Coconut source)
     def _inflated(effect: OutlierEffect) -> str:  #113 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #113 (line in Coconut source)
+            if _coconut.isinstance(effect, _coconut.unhandled_data_type(Unaffected, 0)[0] or Unaffected) or _coconut.isinstance(effect, _coconut.unhandled_data_type(Slight, 0)[0] or Slight) or _coconut.isinstance(effect, _coconut.unhandled_data_type(Moderate, 0)[0] or Moderate) or _coconut.isinstance(effect, _coconut.unhandled_data_type(Severe, 0)[0] or Severe):  #113 (line in Coconut source)
+                pass  #113 (line in Coconut source)
+            else:  #113 (line in Coconut source)
+                _coconut.match_must_be_total(effect)  #113 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Unaffected, 'Unaffected', 0)  # type: _coconut_matched_fields  #115 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Slight, 'Slight', 0)  # type: _coconut_matched_fields  #116 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Moderate, 'Moderate', 0)  # type: _coconut_matched_fields  #117 (line in Coconut source)
@@ -297,12 +302,6 @@ if TYPE_CHECKING:  #113 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #113 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(effect: OutlierEffect) -> None:  #113 (line in Coconut source)
-        if _coconut.isinstance(effect, _coconut.unhandled_data_type(Unaffected, 0)[0] or Unaffected) or _coconut.isinstance(effect, _coconut.unhandled_data_type(Slight, 0)[0] or Slight) or _coconut.isinstance(effect, _coconut.unhandled_data_type(Moderate, 0)[0] or Moderate) or _coconut.isinstance(effect, _coconut.unhandled_data_type(Severe, 0)[0] or Severe):  #113 (line in Coconut source)
-            pass  #113 (line in Coconut source)
-        else:  #113 (line in Coconut source)
-            _coconut.match_must_be_total(effect)  #113 (line in Coconut source)
-
 else:  #113 (line in Coconut source)
     @_coconut_match_params('1 effect', {"effect": 'OutlierEffect', "return": 'str'})  #113 (line in Coconut source)
     def _inflated(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #113 (line in Coconut source)
@@ -448,6 +447,11 @@ if TYPE_CHECKING:  #174 (line in Coconut source)
     def _for_each(select: _coconut.typing.Callable[[str], bool], step: _Step, so_far: T.Any, prefix: str, benchmark: Benchmark) -> Criterion[T.Any]:  #174 (line in Coconut source)
         """Folds over the benchmarks that are selected, making the environments of those that need one."""  #174 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #174 (line in Coconut source)
+            if _coconut.isinstance(benchmark, _coconut.unhandled_data_type(Bench, 2)[0] or Bench) or _coconut.isinstance(benchmark, _coconut.unhandled_data_type(BenchGroup, 2)[0] or BenchGroup) or _coconut.isinstance(benchmark, _coconut.unhandled_data_type(Environment, 3)[0] or Environment):  #174 (line in Coconut source)
+                pass  #174 (line in Coconut source)
+            else:  #174 (line in Coconut source)
+                _coconut.match_must_be_total(benchmark)  #174 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Bench, 'Bench', 2)  # type: _coconut_matched_fields  #177 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, BenchGroup, 'BenchGroup', 2)  # type: _coconut_matched_fields  #179 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, Environment, 'Environment', 3)  # type: _coconut_matched_fields  #181 (line in Coconut source)
@@ -469,12 +473,6 @@ if TYPE_CHECKING:  #174 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #174 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(select: _coconut.typing.Callable[[str], bool], step: _Step, so_far: T.Any, prefix: str, benchmark: Benchmark) -> None:  #174 (line in Coconut source)
-        if _coconut.isinstance(benchmark, _coconut.unhandled_data_type(Bench, 2)[0] or Bench) or _coconut.isinstance(benchmark, _coconut.unhandled_data_type(BenchGroup, 2)[0] or BenchGroup) or _coconut.isinstance(benchmark, _coconut.unhandled_data_type(Environment, 3)[0] or Environment):  #174 (line in Coconut source)
-            pass  #174 (line in Coconut source)
-        else:  #174 (line in Coconut source)
-            _coconut.match_must_be_total(benchmark)  #174 (line in Coconut source)
-
 else:  #174 (line in Coconut source)
     @_coconut_tco  #174 (line in Coconut source)
     @_coconut_match_params('5 select, step, so_far, prefix, benchmark', {"select": '_coconut.typing.Callable[[str], bool]', "step": '_Step', "so_far": 'T.Any', "prefix": 'str', "benchmark": 'Benchmark', "return": 'Criterion[T.Any]'})  #175 (line in Coconut source)

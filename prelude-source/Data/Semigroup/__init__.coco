@@ -13,6 +13,7 @@ from prelude.base.classes import (
     stimes,
 )  # NOQA (re-exported)
 from prelude.base.classes import mempty, mempty_as, _is_plain_tuple
+from prelude.base.deriving import deriving, Read
 from prelude.base.types import NonTermination, error
 from prelude.Data.Monoid import (
     Newtype,
@@ -33,9 +34,9 @@ from prelude.Data.Monoid import (
     appEndo,
     getDual,
 )  # NOQA (re-exported)
-from prelude.util import deriving
 
 
+@deriving(Read)
 data First[A](getFirst: A) from Newtype:
     """
     newtype First a = First {getFirst :: a}
@@ -44,6 +45,7 @@ data First[A](getFirst: A) from Newtype:
     def __mappend__(self, other: First[A]) -> First[A] = self
 
 
+@deriving(Read)
 data Last[A](getLast: A) from Newtype:
     """
     newtype Last a = Last {getLast :: a}
@@ -51,8 +53,6 @@ data Last[A](getLast: A) from Newtype:
     """
     def __mappend__(self, other: Last[A]) -> Last[A] = other
 
-
-deriving("Read")(First, Last)
 
 getFirst = .getFirst
 getLast = .getLast
@@ -77,6 +77,7 @@ def mtimesDefault[A](n: int, x: A) -> A:
     return stimes(n, x)
 
 
+@deriving(Read)
 @derive_data_methods
 data Arg[A, B](arg: A, value: B):
     """
@@ -93,8 +94,6 @@ data Arg[A, B](arg: A, value: B):
 
     def __fmap__[C](self, func: B -> C) -> Arg[A, C] = Arg(self.arg, func(self.value))
 
-
-deriving("Read")(Arg)
 
 type ArgMin[A, B] = Min[Arg[A, B]]
 type ArgMax[A, B] = Max[Arg[A, B]]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6812d6c4
+# __coconut_hash__ = 0xae1db6b1
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Text/XML/Stream/Parse.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -207,6 +207,11 @@ def _stepping(step: T.Any, state: T.Any) -> Conduit[T.Any, T.Any]:  #94 (line in
         @_coconut_tco  #97 (line in Coconut source)
         def _coconut_where_on_input_0(x: Maybe[T.Any]) -> Conduit[T.Any, T.Any]:  #97 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #97 (line in Coconut source)
+                if _coconut.isinstance(x, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(x, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #97 (line in Coconut source)
+                    pass  #97 (line in Coconut source)
+                else:  #97 (line in Coconut source)
+                    _coconut.match_must_be_total(x)  #97 (line in Coconut source)
             _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #99 (line in Coconut source)
             _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #102 (line in Coconut source)
             if _coconut.isinstance(x, Just):  #99 (line in Coconut source)
@@ -220,12 +225,6 @@ def _stepping(step: T.Any, state: T.Any) -> Conduit[T.Any, T.Any]:  #94 (line in
 
 
             raise _coconut.NotImplementedError  #97 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(x: Maybe[T.Any]) -> None:  #97 (line in Coconut source)
-            if _coconut.isinstance(x, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(x, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #97 (line in Coconut source)
-                pass  #97 (line in Coconut source)
-            else:  #97 (line in Coconut source)
-                _coconut.match_must_be_total(x)  #97 (line in Coconut source)
-
     else:  #97 (line in Coconut source)
         @_coconut_tco  #97 (line in Coconut source)
         @_coconut_match_params('1 x', {"x": 'Maybe[T.Any]', "return": 'Conduit[T.Any, T.Any]'}, closure={"Maybe": lambda: Maybe, "T": lambda: T, "Conduit": lambda: Conduit})  #98 (line in Coconut source)
@@ -496,7 +495,8 @@ class XmlException(Exception):  #188 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #204 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #204 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #204 (line in Coconut source)
 
 class InvalidEndElement(XmlException):  #211 (line in Coconut source)
     """
@@ -515,7 +515,8 @@ class InvalidEndElement(XmlException):  #211 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #223 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #223 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #223 (line in Coconut source)
 
 class InvalidEntity(XmlException):  #226 (line in Coconut source)
     """
@@ -533,7 +534,8 @@ class MissingAttribute(XmlException):  #232 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #237 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #237 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #237 (line in Coconut source)
 
 class UnparsedAttributes(XmlException):  #240 (line in Coconut source)
     """
@@ -549,7 +551,8 @@ class UnparsedAttributes(XmlException):  #240 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # NOQA (an exception's fields)  #247 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  # NOQA (an exception's fields)  #247 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # NOQA (an exception's fields)  #247 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #253 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #259 (line in Coconut source)

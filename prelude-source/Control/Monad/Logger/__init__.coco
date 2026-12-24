@@ -27,6 +27,7 @@ import typing as T
 from prelude.base.classes import (
     ByType, Monadic, asActionOf, bind, \fmap, liftIO, noInstance, pure, seqM,
 )
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.instances import defines, method
 from prelude.base.io import IO
 from prelude.base.show import show
@@ -47,12 +48,12 @@ from prelude.GHC.Stack import CallStack, SrcLoc, _called_from
 from prelude.System.IO import (
     AppendMode, Handle, LineBuffering, hClose, hPutStr, hSetBuffering, openFile, stderr, stdout,
 )
-from prelude.util import deriving
 
 
 # Messages:
 
 
+@deriving(Ord, Read)
 union LogLevel:
     """
     data LogLevel = LevelDebug | LevelInfo | LevelWarn | LevelError | LevelOther Text
@@ -63,8 +64,6 @@ union LogLevel:
     data LevelError()
     data LevelOther(name: str)
 
-
-deriving("Ord", "Read")(LogLevel)
 
 type LogSource = str
 type LogStr = str

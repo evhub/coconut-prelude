@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x72d88773
+# __coconut_hash__ = 0x7315a5ef
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Data/Tagged.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -96,125 +96,131 @@ else:  #9 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #9 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #9 (line in Coconut source)
 
-from prelude.base.types import Left  #11 (line in Coconut source)
-from prelude.base.types import Right  #11 (line in Coconut source)
-from prelude.base.newtype import Newtype  #12 (line in Coconut source)
-from prelude.util import deriving  #13 (line in Coconut source)
+from prelude.base.deriving import deriving  #11 (line in Coconut source)
+from prelude.base.deriving import Ord  #11 (line in Coconut source)
+from prelude.base.deriving import Read  #11 (line in Coconut source)
+from prelude.base.types import Left  #12 (line in Coconut source)
+from prelude.base.types import Right  #12 (line in Coconut source)
+from prelude.base.newtype import Newtype  #13 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #16 (line in Coconut source)
-if TYPE_CHECKING:  #16 (line in Coconut source)
-    class _coconut_data_fields_Tagged(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #16 (line in Coconut source)
-        __match_args__ = ('unTagged',)  #16 (line in Coconut source)
-        def __new__(cls, unTagged: '_coconut_typevar_A_0'):  #16 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #16 (line in Coconut source)
-        @_coconut.property  #16 (line in Coconut source)
-        def unTagged(self) -> '_coconut_typevar_A_0':  #16 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #16 (line in Coconut source)
-else:  #16 (line in Coconut source)
-    class _coconut_data_fields_Tagged(_coconut.typing.NamedTuple("Tagged", [("unTagged", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #16 (line in Coconut source)
-        __slots__ = ()  #16 (line in Coconut source)
-class Tagged(_coconut_data_fields_Tagged[_coconut_typevar_A_0], Newtype, _coconut.typing.Generic[_coconut_typevar_A_0]):  #16 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #17 (line in Coconut source)
+if TYPE_CHECKING:  #17 (line in Coconut source)
+    class _coconut_data_fields_Tagged(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #17 (line in Coconut source)
+        __match_args__ = ('unTagged',)  #17 (line in Coconut source)
+        def __new__(cls, unTagged: '_coconut_typevar_A_0'):  #17 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #17 (line in Coconut source)
+        @_coconut.property  #17 (line in Coconut source)
+        def unTagged(self) -> '_coconut_typevar_A_0':  #17 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #17 (line in Coconut source)
+else:  #17 (line in Coconut source)
+    class _coconut_data_fields_Tagged(_coconut.typing.NamedTuple("Tagged", [("unTagged", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #17 (line in Coconut source)
+        __slots__ = ()  #17 (line in Coconut source)
+@deriving(Ord, Read)  #16 (line in Coconut source)
+class Tagged(_coconut_data_fields_Tagged[_coconut_typevar_A_0], Newtype, _coconut.typing.Generic[_coconut_typevar_A_0]):  #17 (line in Coconut source)
     """
     newtype Tagged s b = Tagged {unTagged :: b}
-    """  #19 (line in Coconut source)
-    __slots__ = ()  #16 (line in Coconut source)
-    _coconut_is_data = True  #16 (line in Coconut source)
-    __match_args__ = ('unTagged',)  #16 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #16 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #16 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #16 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #16 (line in Coconut source)
-    def __eq__(self, other):  #16 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #16 (line in Coconut source)
-    def __hash__(self):  #16 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #16 (line in Coconut source)
-    if not TYPE_CHECKING:  #16 (line in Coconut source)
-        unTagged: _coconut_typevar_A_0  #16 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #16 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #16 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #16 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #16 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #16 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (unTagged,) = _coconut.data_field_getters(1)  #16 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #16 (line in Coconut source)
-    __record_syntax__ = False  #20 (line in Coconut source)
+    """  #20 (line in Coconut source)
+    __slots__ = ()  #17 (line in Coconut source)
+    _coconut_is_data = True  #17 (line in Coconut source)
+    __match_args__ = ('unTagged',)  #17 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #17 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #17 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #17 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #17 (line in Coconut source)
+    def __eq__(self, other):  #17 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #17 (line in Coconut source)
+    def __hash__(self):  #17 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #17 (line in Coconut source)
+    if not TYPE_CHECKING:  #17 (line in Coconut source)
+        unTagged: _coconut_typevar_A_0  #17 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #17 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #17 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #17 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #17 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #17 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (unTagged,) = _coconut.data_field_getters(1)  #17 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
+    __record_syntax__ = False  #21 (line in Coconut source)
 
-    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Tagged:  #22 (line in Coconut source)
-        return Tagged(g(self.unTagged))  #22 (line in Coconut source)
-
-
-    def __left__(self) -> Tagged:  #24 (line in Coconut source)
-        return Tagged(Left(self.unTagged))  #24 (line in Coconut source)
+    @_coconut_tco  #23 (line in Coconut source)
+    def __dimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Tagged:  #23 (line in Coconut source)
+        return _coconut_tail_call_of(Tagged)(g(self.unTagged))  #23 (line in Coconut source)
 
 
-    def __right__(self) -> Tagged:  #26 (line in Coconut source)
-        return Tagged(Right(self.unTagged))  #26 (line in Coconut source)
+    @_coconut_tco  #25 (line in Coconut source)
+    def __left__(self) -> Tagged:  #25 (line in Coconut source)
+        return _coconut_tail_call_of(Tagged)(Left(self.unTagged))  #25 (line in Coconut source)
 
 
-    def __closed__(self) -> Tagged:  #28 (line in Coconut source)
-        return Tagged(const(self.unTagged))  #28 (line in Coconut source)
+    @_coconut_tco  #27 (line in Coconut source)
+    def __right__(self) -> Tagged:  #27 (line in Coconut source)
+        return _coconut_tail_call_of(Tagged)(Right(self.unTagged))  #27 (line in Coconut source)
 
 
-    def __bimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Tagged:  #30 (line in Coconut source)
-        return Tagged(g(self.unTagged))  #30 (line in Coconut source)
+    @_coconut_tco  #29 (line in Coconut source)
+    def __closed__(self) -> Tagged:  #29 (line in Coconut source)
+        return _coconut_tail_call_of(Tagged)(const(self.unTagged))  #29 (line in Coconut source)
+
+
+    @_coconut_tco  #31 (line in Coconut source)
+    def __bimap__(self, f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> Tagged:  #31 (line in Coconut source)
+        return _coconut_tail_call_of(Tagged)(g(self.unTagged))  #31 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unTagged',))  #30 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unTagged',))  #31 (line in Coconut source)
 
-deriving("Ord", "Read")(Tagged)  #33 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #34 (line in Coconut source)
 
-
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #36 (line in Coconut source)
-
-def unTagged(t: Tagged[_coconut_typevar_A_1]) -> _coconut_typevar_A_1:  #36 (line in Coconut source)
+def unTagged(t: Tagged[_coconut_typevar_A_1]) -> _coconut_typevar_A_1:  #34 (line in Coconut source)
     """
     unTagged :: Tagged s b -> b
-    """  #39 (line in Coconut source)
-    return t.unTagged  #40 (line in Coconut source)
+    """  #37 (line in Coconut source)
+    return t.unTagged  #38 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unTagged)  #36 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unTagged)  #34 (line in Coconut source)
 
 
-def retag(t: Tagged) -> Tagged:  #43 (line in Coconut source)
+def retag(t: Tagged) -> Tagged:  #41 (line in Coconut source)
     """
     retag :: Tagged s b -> Tagged t b
-    """  #46 (line in Coconut source)
-    return t  #47 (line in Coconut source)
+    """  #44 (line in Coconut source)
+    return t  #45 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(retag)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(retag)  #41 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #50 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #48 (line in Coconut source)
 
-def untag(t: Tagged[_coconut_typevar_A_2]) -> _coconut_typevar_A_2:  #50 (line in Coconut source)
+def untag(t: Tagged[_coconut_typevar_A_2]) -> _coconut_typevar_A_2:  #48 (line in Coconut source)
     """
     untag :: Tagged s b -> b
-    """  #53 (line in Coconut source)
-    return t.unTagged  #54 (line in Coconut source)
+    """  #51 (line in Coconut source)
+    return t.unTagged  #52 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(untag)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(untag)  #48 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #57 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #55 (line in Coconut source)
 
-def tagWith(_proxy: T.Any, x: _coconut_typevar_A_3) -> Tagged[_coconut_typevar_A_3]:  #57 (line in Coconut source)
+@_coconut_tco  #55 (line in Coconut source)
+def tagWith(_proxy: T.Any, x: _coconut_typevar_A_3) -> Tagged[_coconut_typevar_A_3]:  #55 (line in Coconut source)
     """
     tagWith :: proxy s -> a -> Tagged s a
-    """  #60 (line in Coconut source)
-    return Tagged(x)  #61 (line in Coconut source)
+    """  #58 (line in Coconut source)
+    return _coconut_tail_call_of(Tagged)(x)  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagWith)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tagWith)  #55 (line in Coconut source)
 
 
-__all__ = [  #64 (line in Coconut source)
-    "Tagged",  #65 (line in Coconut source)
-    "unTagged",  #66 (line in Coconut source)
-    "retag",  #67 (line in Coconut source)
-    "untag",  #68 (line in Coconut source)
-    "tagWith"]  #69 (line in Coconut source)
+__all__ = [  #62 (line in Coconut source)
+    "Tagged",  #63 (line in Coconut source)
+    "unTagged",  #64 (line in Coconut source)
+    "retag",  #65 (line in Coconut source)
+    "untag",  #66 (line in Coconut source)
+    "tagWith"]  #67 (line in Coconut source)

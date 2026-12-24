@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x17304a03
+# __coconut_hash__ = 0x9ba930eb
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/System/Process/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -399,6 +399,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_maybe)  #84 (line in Coco
 if TYPE_CHECKING:  #88 (line in Coconut source)
     def _stream(s: StdStream) -> T.Any:  #88 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #88 (line in Coconut source)
+            if _coconut.isinstance(s, UseHandle) or _coconut.isinstance(s, CreatePipe) or _coconut.isinstance(s, NoStream) or _coconut.isinstance(s, Inherit):  #88 (line in Coconut source)
+                pass  #88 (line in Coconut source)
+            else:  #88 (line in Coconut source)
+                _coconut.match_must_be_total(s)  #88 (line in Coconut source)
         if _coconut.isinstance(s, UseHandle):  #90 (line in Coconut source)
             handle = s.handle  #90 (line in Coconut source)
             return handle  #90 (line in Coconut source)
@@ -411,12 +416,6 @@ if TYPE_CHECKING:  #88 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #88 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(s: StdStream) -> None:  #88 (line in Coconut source)
-        if _coconut.isinstance(s, UseHandle) or _coconut.isinstance(s, CreatePipe) or _coconut.isinstance(s, NoStream) or _coconut.isinstance(s, Inherit):  #88 (line in Coconut source)
-            pass  #88 (line in Coconut source)
-        else:  #88 (line in Coconut source)
-            _coconut.match_must_be_total(s)  #88 (line in Coconut source)
-
 else:  #88 (line in Coconut source)
     @_coconut_match_params('1 s', {"s": 'StdStream', "return": 'T.Any'})  #88 (line in Coconut source)
     def _stream(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #88 (line in Coconut source)
@@ -486,6 +485,11 @@ else:  #88 (line in Coconut source)
 if TYPE_CHECKING:  #96 (line in Coconut source)
     def _command(spec: CmdSpec) -> _coconut.typing.Union[str, T.List[str]]:  #96 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #96 (line in Coconut source)
+            if _coconut.isinstance(spec, ShellCommand) or _coconut.isinstance(spec, RawCommand):  #96 (line in Coconut source)
+                pass  #96 (line in Coconut source)
+            else:  #96 (line in Coconut source)
+                _coconut.match_must_be_total(spec)  #96 (line in Coconut source)
         if _coconut.isinstance(spec, ShellCommand):  #98 (line in Coconut source)
             command = spec.command  #98 (line in Coconut source)
             return command  #98 (line in Coconut source)
@@ -496,12 +500,6 @@ if TYPE_CHECKING:  #96 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #96 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(spec: CmdSpec) -> None:  #96 (line in Coconut source)
-        if _coconut.isinstance(spec, ShellCommand) or _coconut.isinstance(spec, RawCommand):  #96 (line in Coconut source)
-            pass  #96 (line in Coconut source)
-        else:  #96 (line in Coconut source)
-            _coconut.match_must_be_total(spec)  #96 (line in Coconut source)
-
 else:  #96 (line in Coconut source)
     @_coconut_match_params('1 spec', {"spec": 'CmdSpec', "return": '_coconut.typing.Union[str, T.List[str]]'})  #96 (line in Coconut source)
     def _command(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #96 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x42788c5b
+# __coconut_hash__ = 0x9aac8d9a
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Semiring/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -173,7 +173,8 @@ class Semiring(T.Protocol):  #49 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #61 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #61 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #61 (line in Coconut source)
 
 class Ring(Semiring, T.Protocol):  #64 (line in Coconut source)
     """
@@ -185,7 +186,8 @@ class Ring(Semiring, T.Protocol):  #64 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #69 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #69 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #69 (line in Coconut source)
 
 def _is_num(x: T.Any) -> bool:  #72 (line in Coconut source)
     """Whether x has Python's own arithmetic (and isn't a sequence, whose + and * do other things)."""  #73 (line in Coconut source)
@@ -630,7 +632,7 @@ if TYPE_CHECKING:  #130 (line in Coconut source)
         if _coconut.isinstance(x, bool):  #141 (line in Coconut source)
             _coconut_case_x_12 = _coconut_case_y_4 = _coconut_sentinel  #141 (line in Coconut source)
             return _coconut_case_x_12 or _coconut_case_y_4  #141 (line in Coconut source)
-        _coconut_case_instance_11 = _coconut.instance_of(_Number, _coconut.typing.cast(_Number, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  # type: ignore  #142 (line in Coconut source)
+        _coconut_case_instance_11 = _coconut.instance_of(_Number, _coconut.typing.cast(_Number, None))  # type: ignore  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #142 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_11):  # type: ignore  #142 (line in Coconut source)
             _coconut_case_x_13 = _coconut_case_y_5 = _coconut_sentinel  # type: ignore  #142 (line in Coconut source)
             return _coconut_case_x_13 + _coconut_case_y_5  # type: ignore  #142 (line in Coconut source)
@@ -994,7 +996,7 @@ if TYPE_CHECKING:  #155 (line in Coconut source)
         if _coconut.isinstance(x, bool):  #166 (line in Coconut source)
             _coconut_case_x_23 = _coconut_case_y_14 = _coconut_sentinel  #166 (line in Coconut source)
             return _coconut_case_x_23 and _coconut_case_y_14  #166 (line in Coconut source)
-        _coconut_case_instance_21 = _coconut.instance_of(_Number, _coconut.typing.cast(_Number, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  # type: ignore  #167 (line in Coconut source)
+        _coconut_case_instance_21 = _coconut.instance_of(_Number, _coconut.typing.cast(_Number, None))  # type: ignore  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #167 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_21):  # type: ignore  #167 (line in Coconut source)
             _coconut_case_x_24 = _coconut_case_y_15 = _coconut_sentinel  # type: ignore  #167 (line in Coconut source)
             return _coconut_case_x_24 * _coconut_case_y_15  # type: ignore  #167 (line in Coconut source)
@@ -1770,7 +1772,8 @@ class _Wrapped(Wrapper):  #315 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # type: ignore  #323 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore  #323 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # type: ignore  #323 (line in Coconut source)
 
 @instance(Dual)  #326 (line in Coconut source)
 class _Dual(Dual):  #327 (line in Coconut source)
@@ -1796,7 +1799,8 @@ class _Dual(Dual):  #327 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #335 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #335 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #335 (line in Coconut source)
 
 @instance(Ap)  #338 (line in Coconut source)
 class _Ap(Ap):  #339 (line in Coconut source)
@@ -1822,7 +1826,8 @@ class _Ap(Ap):  #339 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #347 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #347 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #347 (line in Coconut source)
 
 __all__ = [  #350 (line in Coconut source)
     "Semiring",  #351 (line in Coconut source)

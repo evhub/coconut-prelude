@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xff03da13
+# __coconut_hash__ = 0xc30384ca
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Options/Applicative/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -401,6 +401,11 @@ if TYPE_CHECKING:  #151 (line in Coconut source)
     @_coconut_tco  #151 (line in Coconut source)
     def _message(prefs: ParserPrefs, err: ParseError) -> Chunk[Doc]:  #151 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #151 (line in Coconut source)
+            if _coconut.isinstance(err, _coconut.unhandled_data_type(ErrorMsg, 1)[0] or ErrorMsg) or _coconut.isinstance(err, _coconut.unhandled_data_type(InfoMsg, 1)[0] or InfoMsg) or _coconut.isinstance(err, _coconut.unhandled_data_type(MissingError, 2)[0] or MissingError) or _coconut.isinstance(err, _coconut.unhandled_data_type(ExpectsArgError, 1)[0] or ExpectsArgError) or _coconut.isinstance(err, _coconut.unhandled_data_type(UnexpectedError, 2)[0] or UnexpectedError) or _coconut.isinstance(err, _coconut.unhandled_data_type(ShowHelpText, 1)[0] or ShowHelpText) or _coconut.isinstance(err, _coconut.unhandled_data_type(UnknownError, 0)[0] or UnknownError):  #151 (line in Coconut source)
+                pass  #151 (line in Coconut source)
+            else:  #151 (line in Coconut source)
+                _coconut.match_must_be_total(err)  #151 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, ErrorMsg, 'ErrorMsg', 1)  # type: _coconut_matched_fields  #153 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, InfoMsg, 'InfoMsg', 1)  # type: _coconut_matched_fields  #153 (line in Coconut source)
         _coconut_case_fields_7 = _coconut_match_fields(None, MissingError, 'MissingError', 2)  # type: _coconut_matched_fields  #154 (line in Coconut source)
@@ -434,12 +439,6 @@ if TYPE_CHECKING:  #151 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #151 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(prefs: ParserPrefs, err: ParseError) -> None:  #151 (line in Coconut source)
-        if _coconut.isinstance(err, _coconut.unhandled_data_type(ErrorMsg, 1)[0] or ErrorMsg) or _coconut.isinstance(err, _coconut.unhandled_data_type(InfoMsg, 1)[0] or InfoMsg) or _coconut.isinstance(err, _coconut.unhandled_data_type(MissingError, 2)[0] or MissingError) or _coconut.isinstance(err, _coconut.unhandled_data_type(ExpectsArgError, 1)[0] or ExpectsArgError) or _coconut.isinstance(err, _coconut.unhandled_data_type(UnexpectedError, 2)[0] or UnexpectedError) or _coconut.isinstance(err, _coconut.unhandled_data_type(ShowHelpText, 1)[0] or ShowHelpText) or _coconut.isinstance(err, _coconut.unhandled_data_type(UnknownError, 0)[0] or UnknownError):  #151 (line in Coconut source)
-            pass  #151 (line in Coconut source)
-        else:  #151 (line in Coconut source)
-            _coconut.match_must_be_total(err)  #151 (line in Coconut source)
-
 else:  #151 (line in Coconut source)
     @_coconut_tco  #151 (line in Coconut source)
     @_coconut_match_params('2 prefs, err', {"prefs": 'ParserPrefs', "err": 'ParseError', "return": 'Chunk[Doc]'})  #152 (line in Coconut source)
@@ -797,6 +796,11 @@ if TYPE_CHECKING:  #251 (line in Coconut source)
     @_coconut_tco  #251 (line in Coconut source)
     def _handle(result: ParserResult) -> T.Any:  #251 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #251 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Success, 1)[0] or Success) or _coconut.isinstance(result, _coconut.unhandled_data_type(Failure, 1)[0] or Failure) or _coconut.isinstance(result, _coconut.unhandled_data_type(CompletionInvoked, 1)[0] or CompletionInvoked):  #251 (line in Coconut source)
+                pass  #251 (line in Coconut source)
+            else:  #251 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #251 (line in Coconut source)
         _coconut_case_fields_15 = _coconut_match_fields(None, Success, 'Success', 1)  # type: _coconut_matched_fields  #253 (line in Coconut source)
         _coconut_case_fields_16 = _coconut_match_fields(None, Failure, 'Failure', 1)  # type: _coconut_matched_fields  #254 (line in Coconut source)
         _coconut_case_fields_17 = _coconut_match_fields(None, CompletionInvoked, 'CompletionInvoked', 1)  # type: _coconut_matched_fields  #258 (line in Coconut source)
@@ -815,12 +819,6 @@ if TYPE_CHECKING:  #251 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #251 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(result: ParserResult) -> None:  #251 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Success, 1)[0] or Success) or _coconut.isinstance(result, _coconut.unhandled_data_type(Failure, 1)[0] or Failure) or _coconut.isinstance(result, _coconut.unhandled_data_type(CompletionInvoked, 1)[0] or CompletionInvoked):  #251 (line in Coconut source)
-            pass  #251 (line in Coconut source)
-        else:  #251 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #251 (line in Coconut source)
-
 else:  #251 (line in Coconut source)
     @_coconut_tco  #251 (line in Coconut source)
     @_coconut_match_params('1 result', {"result": 'ParserResult', "return": 'T.Any'})  #252 (line in Coconut source)

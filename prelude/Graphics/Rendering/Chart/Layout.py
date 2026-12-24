@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa699bd83
+# __coconut_hash__ = 0xb48a5b02
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Graphics/Rendering/Chart/Layout.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -957,6 +957,11 @@ else:  #286 (line in Coconut source)
 if TYPE_CHECKING:  #292 (line in Coconut source)
     def _y_axes(l: AnyLayout) -> (_coconut.typing.Tuple[LayoutAxis, LayoutAxis]):  #292 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #292 (line in Coconut source)
+            if _coconut.isinstance(l, Layout) or _coconut.isinstance(l, LayoutLR):  #292 (line in Coconut source)
+                pass  #292 (line in Coconut source)
+            else:  #292 (line in Coconut source)
+                _coconut.match_must_be_total(l)  #292 (line in Coconut source)
         if _coconut.isinstance(l, Layout):  #294 (line in Coconut source)
             _coconut_case_l_0 = l  #294 (line in Coconut source)
             return (_coconut_case_l_0.y_axis, _coconut_case_l_0.y_axis._replace(title=""))  #294 (line in Coconut source)
@@ -966,12 +971,6 @@ if TYPE_CHECKING:  #292 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #292 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(l: AnyLayout) -> None:  #292 (line in Coconut source)
-        if _coconut.isinstance(l, Layout) or _coconut.isinstance(l, LayoutLR):  #292 (line in Coconut source)
-            pass  #292 (line in Coconut source)
-        else:  #292 (line in Coconut source)
-            _coconut.match_must_be_total(l)  #292 (line in Coconut source)
-
 else:  #292 (line in Coconut source)
     @_coconut_match_params('0 l', {"l": 'AnyLayout', "return": '(_coconut.typing.Tuple[LayoutAxis, LayoutAxis])'})  #292 (line in Coconut source)
     def _y_axes(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #292 (line in Coconut source)
@@ -1019,6 +1018,11 @@ if TYPE_CHECKING:  #298 (line in Coconut source)
     def _sides(l: AnyLayout) -> (_coconut.typing.Tuple[_coconut.typing.Sequence[Plot], _coconut.typing.Sequence[Plot]]):  #298 (line in Coconut source)
         """The plots of the left axis, and those of the right axis."""  #298 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #298 (line in Coconut source)
+            if _coconut.isinstance(l, Layout) or _coconut.isinstance(l, LayoutLR):  #298 (line in Coconut source)
+                pass  #298 (line in Coconut source)
+            else:  #298 (line in Coconut source)
+                _coconut.match_must_be_total(l)  #298 (line in Coconut source)
         if _coconut.isinstance(l, Layout):  #301 (line in Coconut source)
             _coconut_case_l_2 = l  #301 (line in Coconut source)
             return (list(map(toPlot, _coconut_case_l_2.plots)), [])  #301 (line in Coconut source)
@@ -1031,12 +1035,6 @@ if TYPE_CHECKING:  #298 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #298 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(l: AnyLayout) -> None:  #298 (line in Coconut source)
-        if _coconut.isinstance(l, Layout) or _coconut.isinstance(l, LayoutLR):  #298 (line in Coconut source)
-            pass  #298 (line in Coconut source)
-        else:  #298 (line in Coconut source)
-            _coconut.match_must_be_total(l)  #298 (line in Coconut source)
-
 else:  #298 (line in Coconut source)
     @_coconut_match_params('0 l', {"l": 'AnyLayout', "return": '(_coconut.typing.Tuple[_coconut.typing.Sequence[Plot], _coconut.typing.Sequence[Plot]])'})  #298 (line in Coconut source)
     def _sides(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #298 (line in Coconut source)
@@ -1463,6 +1461,18 @@ if TYPE_CHECKING:  #502 (line in Coconut source)
     @_coconut_tco  #502 (line in Coconut source)
     def _place(axis: AxisData[T.Any], ends: Range, x: Limit[T.Any]) -> float:  #502 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #502 (line in Coconut source)
+            if _coconut.isinstance(ends, _coconut.tuple) and _coconut.len(ends) == 2:  #502 (line in Coconut source)
+                if _coconut.isinstance(x, _coconut.unhandled_data_type(LMin, 0)[0] or LMin) or _coconut.isinstance(x, _coconut.unhandled_data_type(LMax, 0)[0] or LMax) or _coconut.isinstance(x, _coconut.unhandled_data_type(LValue, 1)[0] or LValue):  #502 (line in Coconut source)
+                    pass  #502 (line in Coconut source)
+                else:  #502 (line in Coconut source)
+                    _coconut.match_must_be_total(x)  #502 (line in Coconut source)
+            else:  #502 (line in Coconut source)
+                _coconut.match_unhandled(ends)  #502 (line in Coconut source)
+                if _coconut.isinstance(x, _coconut.unhandled_data_type(LValue, 1)[0] or LValue):  #502 (line in Coconut source)
+                    pass  #502 (line in Coconut source)
+                else:  #502 (line in Coconut source)
+                    _coconut.match_must_be_total(x)  #502 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, LMin, 'LMin', 0)  # type: _coconut_matched_fields  #504 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, LMax, 'LMax', 0)  # type: _coconut_matched_fields  #505 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, LValue, 'LValue', 1)  # type: _coconut_matched_fields  #506 (line in Coconut source)
@@ -1493,19 +1503,6 @@ if TYPE_CHECKING:  #502 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #502 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(axis: AxisData[T.Any], ends: Range, x: Limit[T.Any]) -> None:  #502 (line in Coconut source)
-        if _coconut.isinstance(ends, _coconut.tuple) and _coconut.len(ends) == 2:  #502 (line in Coconut source)
-            if _coconut.isinstance(x, _coconut.unhandled_data_type(LMin, 0)[0] or LMin) or _coconut.isinstance(x, _coconut.unhandled_data_type(LMax, 0)[0] or LMax) or _coconut.isinstance(x, _coconut.unhandled_data_type(LValue, 1)[0] or LValue):  #502 (line in Coconut source)
-                pass  #502 (line in Coconut source)
-            else:  #502 (line in Coconut source)
-                _coconut.match_must_be_total(x)  #502 (line in Coconut source)
-        else:  #502 (line in Coconut source)
-            _coconut.match_unhandled(ends)  #502 (line in Coconut source)
-            if _coconut.isinstance(x, _coconut.unhandled_data_type(LValue, 1)[0] or LValue):  #502 (line in Coconut source)
-                pass  #502 (line in Coconut source)
-            else:  #502 (line in Coconut source)
-                _coconut.match_must_be_total(x)  #502 (line in Coconut source)
-
 else:  #502 (line in Coconut source)
     @_coconut_tco  #502 (line in Coconut source)
     @_coconut_match_params('3 axis, ends, x', {"axis": 'AxisData[T.Any]', "ends": 'Range', "x": 'Limit[T.Any]', "return": 'float'})  #503 (line in Coconut source)

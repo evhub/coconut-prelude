@@ -6,34 +6,8 @@ import typing as T
 from fractions import Fraction as _Fraction
 
 from prelude.base.instances import defines, method
+from prelude.base.deriving import Bounded, Enum  # NOQA (re-exported)
 from prelude.typevars import TypeForm
-
-
-class Enum(T.Protocol):
-    """
-    class Enum a where
-        succ, pred :: a -> a
-        toEnum :: Int -> a
-        fromEnum :: a -> Int
-        enumFrom :: a -> [a]                    -- [n..]
-        enumFromThen :: a -> a -> [a]           -- [n,n'..]
-        enumFromTo :: a -> a -> [a]             -- [n..m]
-        enumFromThenTo :: a -> a -> a -> [a]    -- [n,n'..m]
-    -- instances: bool, int, float, Fraction, str (Char), None (()), and
-    --  data types with deriving(Enum) (or that define __fromEnum__ and
-    --  __toEnum__)
-    """
-
-
-class Bounded(T.Protocol):
-    """
-    class Bounded a where
-        minBound, maxBound :: a
-    -- minBound and maxBound take either a type or a value of that type
-    --  (e.g. minBound(Ordering) or minBound(eq)), since Python can't
-    --  infer them from the type of their result; overridden by the
-    --  __minBound__ and __maxBound__ static methods
-    """
 
 
 def _type_of(x: T.Any) -> type =

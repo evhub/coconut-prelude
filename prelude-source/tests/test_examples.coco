@@ -24,6 +24,7 @@ from prelude.examples import (
     chat,
     checks,
     drawing,
+    fleet,
     jobs,
     language,
     library,
@@ -139,6 +140,58 @@ def test_pendulum(capsys: pytest.CaptureFixture[str]) -> None:
     assert float(said[1]) == pytest.approx(9.8, abs=0.3) and 0.01 < float(said[2]) < 0.5
     assert raised(() => unIO(withArgs(["25 s, 10 cm"], pendulum.main()))) `isinstance` SystemExit
     assert "unexpected \"s,\"" in capsys.readouterr().err
+
+
+FLEET = """
+let Image = < Built : { directory : Text } | Tagged : { name : Text, tag : Text } >
+
+in  \\(env : < Production | Staging >) ->
+      [ { name = "db"
+        , image = Image.Tagged { name = "postgres", tag = "17" }
+        , replicas = 1
+        , port = None Natural
+        , variables = [] : List { mapKey : Text, mapValue : Text }
+        , needs = [] : List Text
+        }
+      , { name = "web"
+        , image = Image.Built { directory = "./web" }
+        , replicas = merge { Production = 3, Staging = 1 } env
+        , port = Some 80
+        , variables = toMap { MODE = showConstructor env }
+        , needs = [ "db" ]
+        }
+      ]
+"""
+
+
+def test_fleet(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
+    path = tmp_path / "fleet.dhall"
+    path.write_text(FLEET)
+    unIO(fleet.main(["Production", str(path)]))
+    assert capsys.readouterr().out == """
+services:
+  db:
+    image: postgres:17
+    deploy:
+      replicas: 1
+  web:
+    build: ./web
+    deploy:
+      replicas: 3
+    expose:
+    - 80
+    environment:
+      MODE: Production
+    depends_on:
+    - db
+""".lstrip()
+    path.write_text(FLEET.replace('[ "db" ]', '[ "cache" ]'))
+    assert raised(() => unIO(fleet.main(["Staging", str(path)]))) `isinstance` SystemExit
+    assert capsys.readouterr().err == "web needs cache, which isn't there\n"
+    path.write_text(FLEET.replace("replicas = 1\n", 'replicas = "1"\n'))
+    assert raised(() => unIO(fleet.main(["Staging", str(path)]))) `isinstance` SystemExit
+    assert "List elements should all have the same type\n\n{ replicas : - Text" in capsys.readouterr().err
+    assert raised(() => unIO(fleet.main(["Testing", str(path)]))) `isinstance` SystemExit
 
 
 def test_checks(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:

@@ -4,11 +4,12 @@ Builder.
 """
 
 from prelude.Numeric import showEFloat, showFFloat, showGFloat
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Enum, Read
 from prelude.base.types import Maybe, nothing
 from prelude.Data.Text.Lazy.Builder import Builder
 
 
+@deriving(Enum, Read)
 union FPFormat:
     """
     data FPFormat = Exponent | Fixed | Generic
@@ -18,9 +19,6 @@ union FPFormat:
     data Exponent()
     data Fixed()
     data Generic()
-
-
-deriving("Enum", "Read")(FPFormat)
 
 
 case def formatRealFloat:

@@ -3,16 +3,14 @@ Linear.V0: vectors with no elements.
 """
 
 from prelude.Linear.Internal import Vector
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Ord, Read
 
 
+@deriving(Ord, Read)
 data V0() from Vector[object]:
     """
     data V0 a = V0
     """
-
-
-deriving("Ord", "Read")(V0)
 
 
 __all__ = ["V0"]

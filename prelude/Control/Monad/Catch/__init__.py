@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaa005453
+# __coconut_hash__ = 0x2e0ebc9f
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Control/Monad/Catch/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -171,7 +171,8 @@ class MonadThrow(T.Protocol):  #66 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #72 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #72 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #72 (line in Coconut source)
 
 class MonadCatch(MonadThrow, T.Protocol):  #75 (line in Coconut source)
     """
@@ -183,7 +184,8 @@ class MonadCatch(MonadThrow, T.Protocol):  #75 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #80 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #80 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #80 (line in Coconut source)
 
 class MonadMask(MonadCatch, T.Protocol):  #83 (line in Coconut source)
     """
@@ -210,7 +212,8 @@ class MonadMask(MonadCatch, T.Protocol):  #83 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #96 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #96 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #96 (line in Coconut source)
 
 if TYPE_CHECKING:  #102 (line in Coconut source)
     @_coconut_tco  #102 (line in Coconut source)
@@ -773,6 +776,11 @@ if TYPE_CHECKING:  #208 (line in Coconut source)
     @_coconut_tco  #208 (line in Coconut source)
     def _handle_just(selected: Maybe[T.Any], handler: _coconut.typing.Callable[[T.Any], T.Any], exc: BaseException) -> T.Any:  #208 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #208 (line in Coconut source)
+            if _coconut.isinstance(selected, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(selected, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #208 (line in Coconut source)
+                pass  #208 (line in Coconut source)
+            else:  #208 (line in Coconut source)
+                _coconut.match_must_be_total(selected)  #208 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #210 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #211 (line in Coconut source)
         if _coconut.isinstance(selected, Just):  #210 (line in Coconut source)
@@ -784,12 +792,6 @@ if TYPE_CHECKING:  #208 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #208 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(selected: Maybe[T.Any], handler: _coconut.typing.Callable[[T.Any], T.Any], exc: BaseException) -> None:  #208 (line in Coconut source)
-        if _coconut.isinstance(selected, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(selected, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #208 (line in Coconut source)
-            pass  #208 (line in Coconut source)
-        else:  #208 (line in Coconut source)
-            _coconut.match_must_be_total(selected)  #208 (line in Coconut source)
-
 else:  #208 (line in Coconut source)
     @_coconut_tco  #208 (line in Coconut source)
     @_coconut_match_params('1 selected, handler, exc', {"selected": 'Maybe[T.Any]', "handler": '_coconut.typing.Callable[[T.Any], T.Any]', "exc": 'BaseException', "return": 'T.Any'})  #209 (line in Coconut source)
@@ -1506,6 +1508,11 @@ if TYPE_CHECKING:  #361 (line in Coconut source)
     @_coconut_tco  #361 (line in Coconut source)
     def _finish(exited: ExitCase, released: T.Any) -> T.Any:  #361 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #361 (line in Coconut source)
+            if _coconut.isinstance(exited, ExitCaseSuccess) or _coconut.isinstance(exited, ExitCaseException) or _coconut.isinstance(exited, ExitCaseAbort):  #361 (line in Coconut source)
+                pass  #361 (line in Coconut source)
+            else:  #361 (line in Coconut source)
+                _coconut.match_must_be_total(exited)  #361 (line in Coconut source)
         if _coconut.isinstance(exited, ExitCaseSuccess):  #363 (line in Coconut source)
             x = exited.x  #363 (line in Coconut source)
             return pure((x, released))  #363 (line in Coconut source)
@@ -1522,12 +1529,6 @@ if TYPE_CHECKING:  #361 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #361 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(exited: ExitCase, released: T.Any) -> None:  #361 (line in Coconut source)
-        if _coconut.isinstance(exited, ExitCaseSuccess) or _coconut.isinstance(exited, ExitCaseException) or _coconut.isinstance(exited, ExitCaseAbort):  #361 (line in Coconut source)
-            pass  #361 (line in Coconut source)
-        else:  #361 (line in Coconut source)
-            _coconut.match_must_be_total(exited)  #361 (line in Coconut source)
-
 else:  #361 (line in Coconut source)
     @_coconut_tco  #361 (line in Coconut source)
     @_coconut_match_params('1 exited, released', {"exited": 'ExitCase', "released": 'T.Any', "return": 'T.Any'})  #362 (line in Coconut source)
@@ -1733,6 +1734,11 @@ if TYPE_CHECKING:  #386 (line in Coconut source)
     @_coconut_tco  #386 (line in Coconut source)
     def _finish_layer(t: T.Any, result: Maybe[T.Any], used: T.Any, released: T.Any) -> T.Any:  #386 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #386 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(result, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #386 (line in Coconut source)
+                pass  #386 (line in Coconut source)
+            else:  #386 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #386 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #388 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #389 (line in Coconut source)
         if _coconut.isinstance(result, Just):  #388 (line in Coconut source)
@@ -1744,12 +1750,6 @@ if TYPE_CHECKING:  #386 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #386 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(t: T.Any, result: Maybe[T.Any], used: T.Any, released: T.Any) -> None:  #386 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(result, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #386 (line in Coconut source)
-            pass  #386 (line in Coconut source)
-        else:  #386 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #386 (line in Coconut source)
-
 else:  #386 (line in Coconut source)
     @_coconut_tco  #386 (line in Coconut source)
     @_coconut_match_params('2 t, result, used, released', {"t": 'T.Any', "result": 'Maybe[T.Any]', "used": 'T.Any', "released": 'T.Any', "return": 'T.Any'})  #387 (line in Coconut source)

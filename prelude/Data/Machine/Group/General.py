@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x725177f7
+# __coconut_hash__ = 0xa93f2fce
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Data/Machine/Group/General.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -249,6 +249,11 @@ def taggedAt(n: int, state: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any
     if TYPE_CHECKING:  #97 (line in Coconut source)
         def _coconut_where_step_0(x: T.Any, state: (_coconut.typing.Tuple[int, T.Any])) -> (_coconut.typing.Tuple[Maybe[T.Any], (_coconut.typing.Tuple[int, T.Any])]):  #97 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #97 (line in Coconut source)
+                if _coconut.isinstance(state, _coconut.tuple) and _coconut.len(state) == 2:  #97 (line in Coconut source)
+                    pass  #97 (line in Coconut source)
+                else:  #97 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(state, state if not _coconut.isinstance(state, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #97 (line in Coconut source)
             _coconut_case_item_0 = state  #99 (line in Coconut source)
             if _coconut.bool():  #99 (line in Coconut source)
                 assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence)  #99 (line in Coconut source)
@@ -264,12 +269,6 @@ def taggedAt(n: int, state: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any
 
 
             raise _coconut.NotImplementedError  #97 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(x: T.Any, state: (_coconut.typing.Tuple[int, T.Any])) -> None:  #97 (line in Coconut source)
-            if _coconut.isinstance(state, _coconut.tuple) and _coconut.len(state) == 2:  #97 (line in Coconut source)
-                pass  #97 (line in Coconut source)
-            else:  #97 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(state, state if not _coconut.isinstance(state, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #97 (line in Coconut source)
-
     else:  #97 (line in Coconut source)
         @_coconut_match_params('2 x, state', {"x": 'T.Any', "state": '(_coconut.typing.Tuple[int, T.Any])', "return": '(_coconut.typing.Tuple[Maybe[T.Any], (_coconut.typing.Tuple[int, T.Any])])'}, closure={"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int, "Maybe": lambda: Maybe})  #97 (line in Coconut source)
         def _coconut_where_step_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #97 (line in Coconut source)

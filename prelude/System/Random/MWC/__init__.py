@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe797bdc4
+# __coconut_hash__ = 0xddab70db
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/System/Random/MWC/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -370,6 +370,11 @@ if TYPE_CHECKING:  #210 (line in Coconut source)
     @_coconut_tco  #210 (line in Coconut source)
     def _variate(gen: Gen, parts: (_coconut.typing.Tuple[T.Any, T.Tuple[T.Any, ...]])) -> T.Any:  #210 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #210 (line in Coconut source)
+            if _coconut.isinstance(parts, _coconut.tuple) and _coconut.len(parts) == 2:  #210 (line in Coconut source)
+                pass  #210 (line in Coconut source)
+            else:  #210 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(parts, parts if not _coconut.isinstance(parts, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #210 (line in Coconut source)
         _coconut_case_item_0 = parts  #212 (line in Coconut source)
         if _coconut.bool():  #212 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_0, _coconut.abc.Sequence)  #212 (line in Coconut source)
@@ -412,12 +417,6 @@ if TYPE_CHECKING:  #210 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #210 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(gen: Gen, parts: (_coconut.typing.Tuple[T.Any, T.Tuple[T.Any, ...]])) -> None:  #210 (line in Coconut source)
-        if _coconut.isinstance(parts, _coconut.tuple) and _coconut.len(parts) == 2:  #210 (line in Coconut source)
-            pass  #210 (line in Coconut source)
-        else:  #210 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(parts, parts if not _coconut.isinstance(parts, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #210 (line in Coconut source)
-
 else:  #210 (line in Coconut source)
     @_coconut_tco  #210 (line in Coconut source)
     @_coconut_match_params('2 gen, parts', {"gen": 'Gen', "parts": '(_coconut.typing.Tuple[T.Any, T.Tuple[T.Any, ...]])', "return": 'T.Any'})  #211 (line in Coconut source)

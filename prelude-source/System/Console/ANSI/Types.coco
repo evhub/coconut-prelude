@@ -3,11 +3,12 @@ System.Console.ANSI.Types: what terminals can do to text.
 """
 
 from prelude.Data.Colour import Colour
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 from prelude.base.types import error
 from prelude.base.enum import fromEnum
-from prelude.util import deriving
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union Color:
     """
     data Color = Black | Red | Green | Yellow | Blue | Magenta | Cyan | White
@@ -22,6 +23,7 @@ union Color:
     data White()
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union ColorIntensity:
     """
     data ColorIntensity = Dull | Vivid
@@ -30,6 +32,7 @@ union ColorIntensity:
     data Vivid()
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union ConsoleLayer:
     """
     data ConsoleLayer = Foreground | Background | Underlining
@@ -40,6 +43,7 @@ union ConsoleLayer:
     data Underlining()
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union BlinkSpeed:
     """
     data BlinkSpeed = SlowBlink | RapidBlink | NoBlink
@@ -49,6 +53,7 @@ union BlinkSpeed:
     data NoBlink()
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union Underline:
     """
     data Underlining = SingleUnderline | DoubleUnderline | CurlyUnderline | DottedUnderline | DashedUnderline | NoUnderline
@@ -62,6 +67,7 @@ union Underline:
     data NoUnderline()
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union ConsoleIntensity:
     """
     data ConsoleIntensity = BoldIntensity | FaintIntensity | NormalIntensity
@@ -69,14 +75,6 @@ union ConsoleIntensity:
     data BoldIntensity()
     data FaintIntensity()
     data NormalIntensity()
-
-
-deriving("Ord", "Enum", "Bounded", "Read")(Color)
-deriving("Ord", "Enum", "Bounded", "Read")(ColorIntensity)
-deriving("Ord", "Enum", "Bounded", "Read")(ConsoleLayer)
-deriving("Ord", "Enum", "Bounded", "Read")(BlinkSpeed)
-deriving("Ord", "Enum", "Bounded", "Read")(Underline)
-deriving("Ord", "Enum", "Bounded", "Read")(ConsoleIntensity)
 
 
 union SGR:

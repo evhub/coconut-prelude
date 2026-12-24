@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2152814b
+# __coconut_hash__ = 0x6e31ed31
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Text/HTML/TagSoup/Render.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -177,6 +177,11 @@ renderOptions = RenderOptions()  #43 (line in Coconut source)
 if TYPE_CHECKING:  #46 (line in Coconut source)
     def _attribute(escape: _coconut.typing.Callable[[str], str], attribute: Attribute[str]) -> str:  #46 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #46 (line in Coconut source)
+            if _coconut.isinstance(attribute, _coconut.tuple) and _coconut.len(attribute) == 2:  #46 (line in Coconut source)
+                pass  #46 (line in Coconut source)
+            else:  #46 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(attribute, attribute if not _coconut.isinstance(attribute, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #46 (line in Coconut source)
         if _coconut.isinstance(attribute, _coconut.abc.Sequence) and not _coconut.isinstance(attribute, (_coconut.str, _coconut.bytes)) and _coconut.len(attribute) == 2 and _coconut.bool():  #48 (line in Coconut source)
             _coconut_case_item_0 = attribute[0]  # pyright: ignore[reportGeneralTypeIssues]  #48 (line in Coconut source)
             assert _coconut_case_item_0 == ""  #48 (line in Coconut source)
@@ -200,12 +205,6 @@ if TYPE_CHECKING:  #46 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #46 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(escape: _coconut.typing.Callable[[str], str], attribute: Attribute[str]) -> None:  #46 (line in Coconut source)
-        if _coconut.isinstance(attribute, _coconut.tuple) and _coconut.len(attribute) == 2:  #46 (line in Coconut source)
-            pass  #46 (line in Coconut source)
-        else:  #46 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(attribute, attribute if not _coconut.isinstance(attribute, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #46 (line in Coconut source)
-
 else:  #46 (line in Coconut source)
     @_coconut_match_params('2 escape, attribute', {"escape": '_coconut.typing.Callable[[str], str]', "attribute": 'Attribute[str]', "return": 'str'})  #46 (line in Coconut source)
     def _attribute(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #46 (line in Coconut source)

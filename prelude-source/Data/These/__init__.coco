@@ -20,12 +20,13 @@ Data.Semialign aligns two structures into one of Theses.
 import typing as T
 
 from prelude.base.classes import \fmap, Monadic, pure, mappend, liftA2, alt
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.types import Maybe, Just, Nothing, Left, Right
-from prelude.util import deriving
 from prelude.Data.Either import partitionEithers
 from prelude.Data.List.NonEmpty import nonEmpty
 
 
+@deriving(Ord, Read)
 union These_[A, B] from Monadic[B]:
     """
     data These a b = This a | That b | These a b
@@ -87,9 +88,6 @@ union These_[A, B] from Monadic[B]:
             case(This(x), f, _) = fmap(This, f(x))
             case(That(y), _, g) = fmap(That, g(y))
             case(These(x, y), f, g) = liftA2(These, f(x), g(y))
-
-
-deriving("Ord", "Read")(These_)
 
 
 case def justHere[A]:

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x344ca237
+# __coconut_hash__ = 0x6b30eeb4
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Test/Hspec/Megaparsec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -143,6 +143,11 @@ if TYPE_CHECKING:  #34 (line in Coconut source)
     shouldParse :: (HasCallStack, ShowErrorComponent e, Show a, Eq a, ...) => Either (ParseErrorBundle s e) a -> a -> Expectation
     """  #34 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #34 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #34 (line in Coconut source)
+                pass  #34 (line in Coconut source)
+            else:  #34 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #34 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #39 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #41 (line in Coconut source)
         if _coconut.isinstance(result, Left):  #39 (line in Coconut source)
@@ -154,12 +159,6 @@ if TYPE_CHECKING:  #34 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #34 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(result: _Parsed, expected: T.Any) -> None:  #34 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #34 (line in Coconut source)
-            pass  #34 (line in Coconut source)
-        else:  #34 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #34 (line in Coconut source)
-
 else:  #34 (line in Coconut source)
     @_coconut_tco  #34 (line in Coconut source)
     @_coconut_match_params('1 result, expected', {"result": '_Parsed', "expected": 'T.Any', "return": 'Expectation'})  #37 (line in Coconut source)
@@ -224,6 +223,11 @@ if TYPE_CHECKING:  #44 (line in Coconut source)
     parseSatisfies :: (...) => Either (ParseErrorBundle s e) a -> (a -> Bool) -> Expectation
     """  #44 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #44 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #44 (line in Coconut source)
+                pass  #44 (line in Coconut source)
+            else:  #44 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #44 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #49 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #53 (line in Coconut source)
         if _coconut.isinstance(result, Left):  #49 (line in Coconut source)
@@ -238,12 +242,6 @@ if TYPE_CHECKING:  #44 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #44 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(result: _Parsed, pred: _coconut.typing.Callable[[T.Any], bool]) -> None:  #44 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #44 (line in Coconut source)
-            pass  #44 (line in Coconut source)
-        else:  #44 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #44 (line in Coconut source)
-
 else:  #44 (line in Coconut source)
     @_coconut_tco  #44 (line in Coconut source)
     @_coconut_match_params('1 result, pred', {"result": '_Parsed', "pred": '_coconut.typing.Callable[[T.Any], bool]', "return": 'Expectation'})  #47 (line in Coconut source)
@@ -304,6 +302,11 @@ if TYPE_CHECKING:  #58 (line in Coconut source)
     @_coconut_tco  #58 (line in Coconut source)
     def _should_fail(result: _Parsed) -> Expectation:  #58 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #58 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #58 (line in Coconut source)
+                pass  #58 (line in Coconut source)
+            else:  #58 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #58 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #60 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #61 (line in Coconut source)
         if _coconut.isinstance(result, Left):  #60 (line in Coconut source)
@@ -314,12 +317,6 @@ if TYPE_CHECKING:  #58 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #58 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(result: _Parsed) -> None:  #58 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #58 (line in Coconut source)
-            pass  #58 (line in Coconut source)
-        else:  #58 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #58 (line in Coconut source)
-
 else:  #58 (line in Coconut source)
     @_coconut_tco  #58 (line in Coconut source)
     @_coconut_match_params('1 result', {"result": '_Parsed', "return": 'Expectation'})  #59 (line in Coconut source)
@@ -367,6 +364,11 @@ if TYPE_CHECKING:  #64 (line in Coconut source)
     @_coconut_tco  #64 (line in Coconut source)
     def _should_succeed(result: _Parsed) -> Expectation:  #64 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #64 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #64 (line in Coconut source)
+                pass  #64 (line in Coconut source)
+            else:  #64 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #64 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #66 (line in Coconut source)
         _coconut_case_fields_7 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #69 (line in Coconut source)
         if _coconut.isinstance(result, Left):  #66 (line in Coconut source)
@@ -378,12 +380,6 @@ if TYPE_CHECKING:  #64 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #64 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(result: _Parsed) -> None:  #64 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #64 (line in Coconut source)
-            pass  #64 (line in Coconut source)
-        else:  #64 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #64 (line in Coconut source)
-
 else:  #64 (line in Coconut source)
     @_coconut_tco  #64 (line in Coconut source)
     @_coconut_match_params('1 result', {"result": '_Parsed', "return": 'Expectation'})  #65 (line in Coconut source)
@@ -471,6 +467,11 @@ if TYPE_CHECKING:  #95 (line in Coconut source)
     -- shouldFailWith, but for a parser with withRecovery that fails several times
     """  #95 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #95 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #95 (line in Coconut source)
+                pass  #95 (line in Coconut source)
+            else:  #95 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #95 (line in Coconut source)
         _coconut_case_fields_8 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #101 (line in Coconut source)
         _coconut_case_fields_9 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #102 (line in Coconut source)
         if _coconut.isinstance(result, Left):  #101 (line in Coconut source)
@@ -482,12 +483,6 @@ if TYPE_CHECKING:  #95 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #95 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_4(result: _Parsed, errors: _coconut.typing.Iterable[ParseError]) -> None:  #95 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #95 (line in Coconut source)
-            pass  #95 (line in Coconut source)
-        else:  #95 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #95 (line in Coconut source)
-
 else:  #95 (line in Coconut source)
     @_coconut_tco  #95 (line in Coconut source)
     @_coconut_match_params('1 result, errors', {"result": '_Parsed', "errors": '_coconut.typing.Iterable[ParseError]', "return": 'Expectation'})  #99 (line in Coconut source)

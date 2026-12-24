@@ -15,9 +15,9 @@ what the Maybe is for. In a SimpleQuery, they're the same.
 import re
 
 from prelude.base.classes import mappend, \fmap
+from prelude.base.deriving import deriving, Ord
 from prelude.base.types import Just, Maybe, maybe, nothing
 from prelude.Data.ByteString.Builder import Builder, byteString
-from prelude.util import deriving
 
 
 #: type QueryItem = (ByteString, Maybe ByteString)
@@ -32,6 +32,7 @@ type SimpleQueryItem = (bytes; bytes)
 type SimpleQuery = SimpleQueryItem[]
 
 
+@deriving(Ord)
 union EscapeItem:
     """
     data EscapeItem = QE ByteString | QN ByteString
@@ -40,8 +41,6 @@ union EscapeItem:
     data QE(contents: bytes)
     data QN(contents: bytes)
 
-
-deriving("Ord")(EscapeItem)
 
 #: type PartialEscapeQueryItem = (ByteString, [EscapeItem])
 type PartialEscapeQueryItem = (bytes; EscapeItem[])

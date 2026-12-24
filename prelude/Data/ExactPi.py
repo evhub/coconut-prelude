@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x15d469b2
+# __coconut_hash__ = 0xb005b1c7
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Data/ExactPi.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -379,6 +379,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_approximately)  #131 (line in 
 if TYPE_CHECKING:  #134 (line in Coconut source)
     def _shown(x: ExactPi) -> str:  #134 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #134 (line in Coconut source)
+            if _coconut.isinstance(x, Exact) or _coconut.isinstance(x, Approximate):  #134 (line in Coconut source)
+                pass  #134 (line in Coconut source)
+            else:  #134 (line in Coconut source)
+                _coconut.match_must_be_total(x)  #134 (line in Coconut source)
         if _coconut.isinstance(x, Exact) and x.power == 0:  #136 (line in Coconut source)
             _coconut_case_q_0 = x.coefficient  #136 (line in Coconut source)
             return str(_coconut_case_q_0)  #136 (line in Coconut source)
@@ -395,12 +400,6 @@ if TYPE_CHECKING:  #134 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #134 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(x: ExactPi) -> None:  #134 (line in Coconut source)
-        if _coconut.isinstance(x, Exact) or _coconut.isinstance(x, Approximate):  #134 (line in Coconut source)
-            pass  #134 (line in Coconut source)
-        else:  #134 (line in Coconut source)
-            _coconut.match_must_be_total(x)  #134 (line in Coconut source)
-
 else:  #134 (line in Coconut source)
     @_coconut_match_params('1 x', {"x": 'ExactPi', "return": 'str'})  #134 (line in Coconut source)
     def _shown(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #134 (line in Coconut source)
@@ -792,6 +791,11 @@ else:  #165 (line in Coconut source)
 if TYPE_CHECKING:  #173 (line in Coconut source)
     def _inverse(x: ExactPi) -> ExactPi:  #173 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #173 (line in Coconut source)
+            if _coconut.isinstance(x, Exact) or _coconut.isinstance(x, Approximate):  #173 (line in Coconut source)
+                pass  #173 (line in Coconut source)
+            else:  #173 (line in Coconut source)
+                _coconut.match_must_be_total(x)  #173 (line in Coconut source)
         if _coconut.isinstance(x, Exact):  #175 (line in Coconut source)
             z = x.power  #175 (line in Coconut source)
             q = x.coefficient  #175 (line in Coconut source)
@@ -802,12 +806,6 @@ if TYPE_CHECKING:  #173 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #173 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(x: ExactPi) -> None:  #173 (line in Coconut source)
-        if _coconut.isinstance(x, Exact) or _coconut.isinstance(x, Approximate):  #173 (line in Coconut source)
-            pass  #173 (line in Coconut source)
-        else:  #173 (line in Coconut source)
-            _coconut.match_must_be_total(x)  #173 (line in Coconut source)
-
 else:  #173 (line in Coconut source)
     @_coconut_match_params('1 x', {"x": 'ExactPi', "return": 'ExactPi'})  #173 (line in Coconut source)
     def _inverse(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #173 (line in Coconut source)
@@ -926,6 +924,11 @@ if TYPE_CHECKING:  #185 (line in Coconut source)
     approximateValue :: Floating a => ExactPi -> a
     """  #185 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #185 (line in Coconut source)
+            if _coconut.isinstance(x, Exact) or _coconut.isinstance(x, Approximate):  #185 (line in Coconut source)
+                pass  #185 (line in Coconut source)
+            else:  #185 (line in Coconut source)
+                _coconut.match_must_be_total(x)  #185 (line in Coconut source)
         if _coconut.isinstance(x, Exact) and x.power == 0:  #190 (line in Coconut source)
             _coconut_case_q_5 = x.coefficient  #190 (line in Coconut source)
             return float(_coconut_case_q_5)  #190 (line in Coconut source)
@@ -939,12 +942,6 @@ if TYPE_CHECKING:  #185 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #185 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(x: ExactPi) -> None:  #185 (line in Coconut source)
-        if _coconut.isinstance(x, Exact) or _coconut.isinstance(x, Approximate):  #185 (line in Coconut source)
-            pass  #185 (line in Coconut source)
-        else:  #185 (line in Coconut source)
-            _coconut.match_must_be_total(x)  #185 (line in Coconut source)
-
 else:  #185 (line in Coconut source)
     @_coconut_match_params('1 x', {"x": 'ExactPi', "return": 'float'})  #185 (line in Coconut source)
     def approximateValue(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #185 (line in Coconut source)
@@ -1015,6 +1012,11 @@ if TYPE_CHECKING:  #195 (line in Coconut source)
     -- also if it's only approximately 0
     """  #195 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #195 (line in Coconut source)
+            if _coconut.isinstance(x, Exact) or _coconut.isinstance(x, Approximate):  #195 (line in Coconut source)
+                pass  #195 (line in Coconut source)
+            else:  #195 (line in Coconut source)
+                _coconut.match_must_be_total(x)  #195 (line in Coconut source)
         if _coconut.isinstance(x, Exact):  #201 (line in Coconut source)
             q = x.coefficient  #201 (line in Coconut source)
             return q == 0  #201 (line in Coconut source)
@@ -1024,12 +1026,6 @@ if TYPE_CHECKING:  #195 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #195 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(x: ExactPi) -> None:  #195 (line in Coconut source)
-        if _coconut.isinstance(x, Exact) or _coconut.isinstance(x, Approximate):  #195 (line in Coconut source)
-            pass  #195 (line in Coconut source)
-        else:  #195 (line in Coconut source)
-            _coconut.match_must_be_total(x)  #195 (line in Coconut source)
-
 else:  #195 (line in Coconut source)
     @_coconut_match_params('1 x', {"x": 'ExactPi', "return": 'bool'})  #195 (line in Coconut source)
     def isZero(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #195 (line in Coconut source)
@@ -1228,6 +1224,11 @@ if TYPE_CHECKING:  #264 (line in Coconut source)
     --  infinite iterator (if it's exactly a rational, that's the only one)
     """  #264 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #264 (line in Coconut source)
+            if _coconut.isinstance(x, Approximate) or _coconut.isinstance(x, Exact):  #264 (line in Coconut source)
+                pass  #264 (line in Coconut source)
+            else:  #264 (line in Coconut source)
+                _coconut.match_must_be_total(x)  #264 (line in Coconut source)
         if _coconut.isinstance(x, Approximate):  #271 (line in Coconut source)
             _coconut_case_x_10 = x.value  #271 (line in Coconut source)
             return [_Fraction(_coconut_case_x_10),]  #271 (line in Coconut source)
@@ -1250,12 +1251,6 @@ if TYPE_CHECKING:  #264 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #264 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_4(x: ExactPi) -> None:  #264 (line in Coconut source)
-        if _coconut.isinstance(x, Approximate) or _coconut.isinstance(x, Exact):  #264 (line in Coconut source)
-            pass  #264 (line in Coconut source)
-        else:  #264 (line in Coconut source)
-            _coconut.match_must_be_total(x)  #264 (line in Coconut source)
-
 else:  #264 (line in Coconut source)
     @_coconut_match_params('1 x', {"x": 'ExactPi', "return": '_coconut.typing.Iterable[Rational]'})  #264 (line in Coconut source)
     def rationalApproximations(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #264 (line in Coconut source)

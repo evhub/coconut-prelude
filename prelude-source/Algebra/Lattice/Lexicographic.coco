@@ -8,9 +8,10 @@ import typing as T
 from prelude.Algebra.Lattice import bottom, join, meet, top
 from prelude.Algebra.PartialOrd import leq
 from prelude.base.classes import Monadic, asTypeOf
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Ord, Read
 
 
+@deriving(Ord, Read)
 data Lexicographic[K, V](key: K, value: V) from Monadic[V]:
     """
     data Lexicographic k v = Lexicographic k v
@@ -57,9 +58,6 @@ def _along(
         if_greater if leq(y.key, x.key) else
         Lexicographic(op(x.key, y.key), beyond `asTypeOf` x.value)
     )
-
-
-deriving("Ord", "Read")(Lexicographic)
 
 
 __all__ = [

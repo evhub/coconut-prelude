@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf715c64b
+# __coconut_hash__ = 0x4bb001f1
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Graphics/Vty/Image/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -881,6 +881,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_structure)  #127 (line in Coco
 if TYPE_CHECKING:  #131 (line in Coconut source)
     def _parts(image: Image) -> (_coconut.typing.Tuple[str, _coconut.typing.Sequence[Image]]):  #131 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #131 (line in Coconut source)
+            if _coconut.isinstance(image, HorizText) or _coconut.isinstance(image, BGFill) or _coconut.isinstance(image, HorizJoin) or _coconut.isinstance(image, VertJoin) or _coconut.isinstance(image, Crop) or _coconut.isinstance(image, EmptyImage):  #131 (line in Coconut source)
+                pass  #131 (line in Coconut source)
+            else:  #131 (line in Coconut source)
+                _coconut.match_must_be_total(image)  #131 (line in Coconut source)
         if _coconut.isinstance(image, HorizText):  #133 (line in Coconut source)
             _coconut_case_w_4 = image.outputWidth  #133 (line in Coconut source)
             return (f"HorizText({_coconut_case_w_4})", ())  #133 (line in Coconut source)
@@ -911,12 +916,6 @@ if TYPE_CHECKING:  #131 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #131 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(image: Image) -> None:  #131 (line in Coconut source)
-        if _coconut.isinstance(image, HorizText) or _coconut.isinstance(image, BGFill) or _coconut.isinstance(image, HorizJoin) or _coconut.isinstance(image, VertJoin) or _coconut.isinstance(image, Crop) or _coconut.isinstance(image, EmptyImage):  #131 (line in Coconut source)
-            pass  #131 (line in Coconut source)
-        else:  #131 (line in Coconut source)
-            _coconut.match_must_be_total(image)  #131 (line in Coconut source)
-
 else:  #131 (line in Coconut source)
     @_coconut_match_params('1 image', {"image": 'Image', "return": '(_coconut.typing.Tuple[str, _coconut.typing.Sequence[Image]])'})  #131 (line in Coconut source)
     def _parts(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #131 (line in Coconut source)

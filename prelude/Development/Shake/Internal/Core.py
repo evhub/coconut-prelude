@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x229825e9
+# __coconut_hash__ = 0x84d679c
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -1204,6 +1204,11 @@ if TYPE_CHECKING:  #362 (line in Coconut source)
     @_coconut_tco  #362 (line in Coconut source)
     def _matches(test: _coconut.typing.Callable[[T.Any], Maybe[T.Any]], version: int, level: Maybe[float], rule: UserRule) -> T.List[T.Any]:  #362 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #362 (line in Coconut source)
+            if _coconut.isinstance(rule, One) or _coconut.isinstance(rule, Unordered) or _coconut.isinstance(rule, Priority) or _coconut.isinstance(rule, Alternative) or _coconut.isinstance(rule, Versioned):  #362 (line in Coconut source)
+                pass  #362 (line in Coconut source)
+            else:  #362 (line in Coconut source)
+                _coconut.match_must_be_total(rule)  #362 (line in Coconut source)
         if _coconut.isinstance(rule, One):  #365 (line in Coconut source)
             _coconut_case_rule_0 = rule.rule  #365 (line in Coconut source)
             return [(fromMaybe(1.0, level), version, _coconut_case_rule_0, x) for x in maybeToList(test(_coconut_case_rule_0))]  #366 (line in Coconut source)
@@ -1224,12 +1229,6 @@ if TYPE_CHECKING:  #362 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #362 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(test: _coconut.typing.Callable[[T.Any], Maybe[T.Any]], version: int, level: Maybe[float], rule: UserRule) -> None:  #362 (line in Coconut source)
-        if _coconut.isinstance(rule, One) or _coconut.isinstance(rule, Unordered) or _coconut.isinstance(rule, Priority) or _coconut.isinstance(rule, Alternative) or _coconut.isinstance(rule, Versioned):  #362 (line in Coconut source)
-            pass  #362 (line in Coconut source)
-        else:  #362 (line in Coconut source)
-            _coconut.match_must_be_total(rule)  #362 (line in Coconut source)
-
 else:  #362 (line in Coconut source)
     @_coconut_tco  #362 (line in Coconut source)
     @_coconut_match_params('4 test, version, level, rule', {"test": '_coconut.typing.Callable[[T.Any], Maybe[T.Any]]', "version": 'int', "level": 'Maybe[float]', "rule": 'UserRule', "return": 'T.List[T.Any]'})  # (each match with its priority and its version, and the rule itself)  #363 (line in Coconut source)
@@ -1376,6 +1375,11 @@ if TYPE_CHECKING:  #374 (line in Coconut source)
     @_coconut_tco  #374 (line in Coconut source)
     def _is_versioned(rule: UserRule) -> bool:  #374 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #374 (line in Coconut source)
+            if _coconut.isinstance(rule, Versioned) or _coconut.isinstance(rule, Unordered) or _coconut.isinstance(rule, Priority) or _coconut.isinstance(rule, Alternative) or _coconut.isinstance(rule, One):  #374 (line in Coconut source)
+                pass  #374 (line in Coconut source)
+            else:  #374 (line in Coconut source)
+                _coconut.match_must_be_total(rule)  #374 (line in Coconut source)
         if _coconut.isinstance(rule, Versioned):  #376 (line in Coconut source)
             version = rule.version  #376 (line in Coconut source)
             _coconut_case_inside_3 = rule.inside  #376 (line in Coconut source)
@@ -1391,12 +1395,6 @@ if TYPE_CHECKING:  #374 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #374 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(rule: UserRule) -> None:  #374 (line in Coconut source)
-        if _coconut.isinstance(rule, Versioned) or _coconut.isinstance(rule, Unordered) or _coconut.isinstance(rule, Priority) or _coconut.isinstance(rule, Alternative) or _coconut.isinstance(rule, One):  #374 (line in Coconut source)
-            pass  #374 (line in Coconut source)
-        else:  #374 (line in Coconut source)
-            _coconut.match_must_be_total(rule)  #374 (line in Coconut source)
-
 else:  #374 (line in Coconut source)
     @_coconut_tco  #374 (line in Coconut source)
     @_coconut_match_params('1 rule', {"rule": 'UserRule', "return": 'bool'})  #375 (line in Coconut source)
@@ -2132,6 +2130,11 @@ if TYPE_CHECKING:  #615 (line in Coconut source)
     @_coconut_tco  #615 (line in Coconut source)
     def _claimed(entry: Entry, before: Status) -> Action[Either[BaseException, Result]]:  #615 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #615 (line in Coconut source)
+            if _coconut.isinstance(before, Ready) or _coconut.isinstance(before, Failed) or _coconut.isinstance(before, Loaded) or _coconut.isinstance(before, Missing) or _coconut.isinstance(before, Running):  #615 (line in Coconut source)
+                pass  #615 (line in Coconut source)
+            else:  #615 (line in Coconut source)
+                _coconut.match_must_be_total(before)  #615 (line in Coconut source)
         if _coconut.isinstance(before, Ready):  #617 (line in Coconut source)
             result = before.result  #617 (line in Coconut source)
             return pure(Right(result))  #617 (line in Coconut source)
@@ -2150,12 +2153,6 @@ if TYPE_CHECKING:  #615 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #615 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(entry: Entry, before: Status) -> None:  #615 (line in Coconut source)
-        if _coconut.isinstance(before, Ready) or _coconut.isinstance(before, Failed) or _coconut.isinstance(before, Loaded) or _coconut.isinstance(before, Missing) or _coconut.isinstance(before, Running):  #615 (line in Coconut source)
-            pass  #615 (line in Coconut source)
-        else:  #615 (line in Coconut source)
-            _coconut.match_must_be_total(before)  #615 (line in Coconut source)
-
 else:  #615 (line in Coconut source)
     @_coconut_tco  #615 (line in Coconut source)
     @_coconut_match_params('2 entry, before', {"entry": 'Entry', "before": 'Status', "return": 'Action[Either[BaseException, Result]]'})  #616 (line in Coconut source)
@@ -2426,6 +2423,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_settle)  #675 (line in Coconut
 if TYPE_CHECKING:  #681 (line in Coconut source)
     def _described_result(shared: Global, entry: Entry, result: Either[BaseException, Result]) -> str:  #681 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #681 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #681 (line in Coconut source)
+                pass  #681 (line in Coconut source)
+            else:  #681 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #681 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #683 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #684 (line in Coconut source)
         if _coconut.isinstance(result, Left):  #683 (line in Coconut source)
@@ -2440,12 +2442,6 @@ if TYPE_CHECKING:  #681 (line in Coconut source)
             return f"Running -> Ready, {showKey(entry.key)}\n    = {show(_coconut_case_result_0.value)} {_coconut_where_how_0}"  #684 (line in Coconut source)
 
         raise _coconut.NotImplementedError  #681 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(shared: Global, entry: Entry, result: Either[BaseException, Result]) -> None:  #681 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #681 (line in Coconut source)
-            pass  #681 (line in Coconut source)
-        else:  #681 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #681 (line in Coconut source)
-
 else:  #681 (line in Coconut source)
     @_coconut_match_params('3 shared, entry, result', {"shared": 'Global', "entry": 'Entry', "result": 'Either[BaseException, Result]', "return": 'str'})  #681 (line in Coconut source)
     def _described_result(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #681 (line in Coconut source)
@@ -2524,6 +2520,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_any_changed)  #701 (line in Co
 if TYPE_CHECKING:  #711 (line in Coconut source)
     def _is_newer(since: int, result: Either[BaseException, Result]) -> bool:  #711 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #711 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #711 (line in Coconut source)
+                pass  #711 (line in Coconut source)
+            else:  #711 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #711 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #713 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #714 (line in Coconut source)
         if _coconut.isinstance(result, Right):  #713 (line in Coconut source)
@@ -2534,12 +2535,6 @@ if TYPE_CHECKING:  #711 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #711 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_4(since: int, result: Either[BaseException, Result]) -> None:  #711 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #711 (line in Coconut source)
-            pass  #711 (line in Coconut source)
-        else:  #711 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #711 (line in Coconut source)
-
 else:  #711 (line in Coconut source)
     @_coconut_match_params('2 since, result', {"since": 'int', "result": 'Either[BaseException, Result]', "return": 'bool'})  #711 (line in Coconut source)
     def _is_newer(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #711 (line in Coconut source)

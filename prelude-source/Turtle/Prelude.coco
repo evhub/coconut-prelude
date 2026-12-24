@@ -37,6 +37,7 @@ from collections import deque as _deque
 from fractions import Fraction as _Fraction
 
 from prelude.base.classes import liftIO, pure
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.io import IO, asIO, unIO
 from prelude.base.show import show
 from prelude.base.types import Either, Just, Left, Maybe, Ordering, Right, Unit, nothing
@@ -63,7 +64,6 @@ from prelude.Turtle.Line import Line, linesToText, textToLines
 from prelude.Turtle.Pattern import Pattern, _results, asPattern, chars
 from prelude.Turtle.Pattern import matches as _matches
 from prelude.Turtle.Shell import Shell, asShell, fold, scanning, select, sh
-from prelude.util import deriving
 import prelude.Control.Foldl as _F
 import prelude.System.Directory as _D
 import prelude.System.Environment as _E
@@ -422,14 +422,12 @@ def mktempfile(directory: str, prefix: str) -> Managed[str] =
 # Permissions:
 
 
+@deriving(Ord, Read)
 data Permissions(can_read: bool = False, can_write: bool = False, can_execute: bool = False):
     """
     data Permissions = Permissions {_readable, _writable, _executable :: Bool}
     -- the owner's permissions, where a directory that's executable can be entered
     """
-
-
-deriving("Ord", "Read")(Permissions)
 
 
 def _from_system(p: _D.Permissions) -> Permissions = Permissions(
@@ -620,6 +618,7 @@ def cmax(t: _datetime.datetime, path: str) -> IO[bool] =
     _io(() => _changed_at(path) < t)
 
 
+@deriving(Ord)
 data Size(count: int):
     """
     newtype Size = Size {_bytes :: Integer}
@@ -634,9 +633,6 @@ data Size(count: int):
     def __mul__(self, n: int) -> Size = Size(self.count * n)  # type: ignore[override]
 
     __rmul__ = __mul__  # type: ignore
-
-
-deriving("Ord")(Size)
 
 
 def B(n: int) -> Size = Size(n)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf048fe75
+# __coconut_hash__ = 0x6510802e
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Network/Run/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -564,6 +564,11 @@ if TYPE_CHECKING:  #232 (line in Coconut source)
     def _after(restore: _coconut.typing.Callable[[IO], IO], conns: Connections, waiting: IO[T.Any], result: Either[BaseException, _coconut_typevar_A_1]) -> IO[_coconut_typevar_A_1]:  #232 (line in Coconut source)
         """Wait for connections if nothing interrupted the server, and stop those that are left."""  #232 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #232 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #232 (line in Coconut source)
+                pass  #232 (line in Coconut source)
+            else:  #232 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #232 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #235 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #236 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #237 (line in Coconut source)
@@ -580,12 +585,6 @@ if TYPE_CHECKING:  #232 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #232 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(restore: _coconut.typing.Callable[[IO], IO], conns: Connections, waiting: IO[T.Any], result: Either[BaseException, _coconut_typevar_A_1]) -> None:  #232 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #232 (line in Coconut source)
-            pass  #232 (line in Coconut source)
-        else:  #232 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #232 (line in Coconut source)
-
 else:  #232 (line in Coconut source)
     @_coconut_tco  #232 (line in Coconut source)
     @_coconut_match_params('4 restore, conns, waiting, result', {"restore": '_coconut.typing.Callable[[IO], IO]', "conns": 'Connections', "waiting": 'IO[T.Any]'})  #233 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x76038b91
+# __coconut_hash__ = 0x7ef046e3
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Codec/Archive/Tar/LongNames.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -138,7 +138,8 @@ class DecodeLongNamesError(Exception):  #34 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #41 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #41 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #41 (line in Coconut source)
 
 class TwoTypeKEntries(DecodeLongNamesError):  #44 (line in Coconut source)
     """TwoTypeKEntries :: DecodeLongNamesError -- two long links, for one entry"""  #45 (line in Coconut source)
@@ -148,7 +149,8 @@ class TwoTypeKEntries(DecodeLongNamesError):  #44 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #47 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #47 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #47 (line in Coconut source)
 
 class TwoTypeLEntries(DecodeLongNamesError):  #50 (line in Coconut source)
     """TwoTypeLEntries :: DecodeLongNamesError -- two long names, for one entry"""  #51 (line in Coconut source)
@@ -158,7 +160,8 @@ class TwoTypeLEntries(DecodeLongNamesError):  #50 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #53 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #53 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #53 (line in Coconut source)
 
 class NoLinkEntryAfterTypeKEntry(DecodeLongNamesError):  #56 (line in Coconut source)
     """NoLinkEntryAfterTypeKEntry :: DecodeLongNamesError"""  #57 (line in Coconut source)
@@ -171,7 +174,8 @@ class NoLinkEntryAfterTypeKEntry(DecodeLongNamesError):  #56 (line in Coconut so
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #59 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #59 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #59 (line in Coconut source)
 
 def _encoded_path(path: str) -> (_coconut.typing.Tuple[Maybe[GenEntry[T.Any, TarPath, T.Any]], TarPath]):  #65 (line in Coconut source)
     _coconut_case_match_to_0 = toTarPath_(path)  #66 (line in Coconut source)

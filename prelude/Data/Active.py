@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5e895d68
+# __coconut_hash__ = 0x3952143c
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Data/Active.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -310,6 +310,11 @@ class _coconut_union_Active(_coconut.union_base, _coconut.typing.Generic[_coconu
     if TYPE_CHECKING:  #108 (line in Coconut source)
         def __fmap__(self: _coconut.typing.Union[_Constant[_coconut_typevar_A_4], _Changing[_coconut_typevar_A_4]], func: _coconut.typing.Callable[[_coconut_typevar_A_4], _coconut_typevar_B_2]) -> Active[_coconut_typevar_B_2]:  # pyright: ignore[reportGeneralTypeIssues]  #108 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #108 (line in Coconut source)
+                if _coconut.isinstance(self, _Constant) or _coconut.isinstance(self, _Changing):  #108 (line in Coconut source)
+                    pass  #108 (line in Coconut source)
+                else:  #108 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #108 (line in Coconut source)
             if _coconut.isinstance(self, _Constant):  #110 (line in Coconut source)
                 x = self.value  #110 (line in Coconut source)
                 return _Constant(func(x))  #110 (line in Coconut source)
@@ -318,12 +323,6 @@ class _coconut_union_Active(_coconut.union_base, _coconut.typing.Generic[_coconu
                 return _Changing(d.__fmap__(func))  #111 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #108 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[_Constant[_coconut_typevar_A_4], _Changing[_coconut_typevar_A_4]], func: _coconut.typing.Callable[[_coconut_typevar_A_4], _coconut_typevar_B_2]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #108 (line in Coconut source)
-            if _coconut.isinstance(self, _Constant) or _coconut.isinstance(self, _Changing):  #108 (line in Coconut source)
-                pass  #108 (line in Coconut source)
-            else:  #108 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #108 (line in Coconut source)
-
     else:  #108 (line in Coconut source)
         @_coconut_match_params('1 self, func')  #108 (line in Coconut source)
         def __fmap__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #108 (line in Coconut source)
@@ -472,6 +471,21 @@ if TYPE_CHECKING:  #121 (line in Coconut source)
     @_coconut_tco  #121 (line in Coconut source)
     def _together(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], x: Active[T.Any], y: Active[T.Any]) -> Active[T.Any]:  #121 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #121 (line in Coconut source)
+            if _coconut.isinstance(x, _Constant):  #121 (line in Coconut source)
+                pass  #121 (line in Coconut source)
+            elif _coconut.isinstance(x, _Changing):  #121 (line in Coconut source)
+                _coconut.match_unhandled(x)  #121 (line in Coconut source)
+                if _coconut.isinstance(y, _Constant) or _coconut.isinstance(y, _Changing):  #121 (line in Coconut source)
+                    pass  #121 (line in Coconut source)
+                else:  #121 (line in Coconut source)
+                    _coconut.match_must_be_total(y)  #121 (line in Coconut source)
+            else:  #121 (line in Coconut source)
+                _coconut.match_unhandled(x)  #121 (line in Coconut source)
+                if _coconut.isinstance(y, _Constant):  #121 (line in Coconut source)
+                    pass  #121 (line in Coconut source)
+                else:  #121 (line in Coconut source)
+                    _coconut.match_must_be_total(y)  #121 (line in Coconut source)
         if _coconut.isinstance(x, _Constant):  #123 (line in Coconut source)
             _coconut_case_x_0 = x.value  #123 (line in Coconut source)
             return y.__fmap__(_coconut_partial(func, _coconut_case_x_0))  #123 (line in Coconut source)
@@ -489,22 +503,6 @@ if TYPE_CHECKING:  #121 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #121 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], x: Active[T.Any], y: Active[T.Any]) -> None:  #121 (line in Coconut source)
-        if _coconut.isinstance(x, _Constant):  #121 (line in Coconut source)
-            pass  #121 (line in Coconut source)
-        elif _coconut.isinstance(x, _Changing):  #121 (line in Coconut source)
-            _coconut.match_unhandled(x)  #121 (line in Coconut source)
-            if _coconut.isinstance(y, _Constant) or _coconut.isinstance(y, _Changing):  #121 (line in Coconut source)
-                pass  #121 (line in Coconut source)
-            else:  #121 (line in Coconut source)
-                _coconut.match_must_be_total(y)  #121 (line in Coconut source)
-        else:  #121 (line in Coconut source)
-            _coconut.match_unhandled(x)  #121 (line in Coconut source)
-            if _coconut.isinstance(y, _Constant):  #121 (line in Coconut source)
-                pass  #121 (line in Coconut source)
-            else:  #121 (line in Coconut source)
-                _coconut.match_must_be_total(y)  #121 (line in Coconut source)
-
 else:  #121 (line in Coconut source)
     @_coconut_tco  #121 (line in Coconut source)
     @_coconut_match_params('0 func, x, y', {"func": '_coconut.typing.Callable[[T.Any, T.Any], T.Any]', "x": 'Active[T.Any]', "y": 'Active[T.Any]', "return": 'Active[T.Any]'})  #122 (line in Coconut source)
@@ -616,6 +614,11 @@ if TYPE_CHECKING:  #143 (line in Coconut source)
     onActive :: (a -> b) -> (Dynamic a -> b) -> Active a -> b
     """  #143 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #143 (line in Coconut source)
+            if _coconut.isinstance(a, _Constant) or _coconut.isinstance(a, _Changing):  #143 (line in Coconut source)
+                pass  #143 (line in Coconut source)
+            else:  #143 (line in Coconut source)
+                _coconut.match_must_be_total(a)  #143 (line in Coconut source)
         if _coconut.isinstance(a, _Constant):  #148 (line in Coconut source)
             x = a.value  #148 (line in Coconut source)
             return constant(x)  #148 (line in Coconut source)
@@ -625,12 +628,6 @@ if TYPE_CHECKING:  #143 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #143 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(constant: _coconut.typing.Callable[[_coconut_typevar_A_7], _coconut_typevar_B_4], dynamic: _coconut.typing.Callable[[Dynamic[_coconut_typevar_A_7]], _coconut_typevar_B_4], a: Active[_coconut_typevar_A_7]) -> None:  #143 (line in Coconut source)
-        if _coconut.isinstance(a, _Constant) or _coconut.isinstance(a, _Changing):  #143 (line in Coconut source)
-            pass  #143 (line in Coconut source)
-        else:  #143 (line in Coconut source)
-            _coconut.match_must_be_total(a)  #143 (line in Coconut source)
-
 else:  #143 (line in Coconut source)
     @_coconut_tco  #143 (line in Coconut source)
     @_coconut_match_params('3 constant, dynamic, a')  #146 (line in Coconut source)
@@ -691,6 +688,11 @@ if TYPE_CHECKING:  #152 (line in Coconut source)
     modActive :: (a -> b) -> (Dynamic a -> Dynamic b) -> Active a -> Active b
     """  #152 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #152 (line in Coconut source)
+            if _coconut.isinstance(a, _Constant) or _coconut.isinstance(a, _Changing):  #152 (line in Coconut source)
+                pass  #152 (line in Coconut source)
+            else:  #152 (line in Coconut source)
+                _coconut.match_must_be_total(a)  #152 (line in Coconut source)
         if _coconut.isinstance(a, _Constant):  #157 (line in Coconut source)
             x = a.value  #157 (line in Coconut source)
             return _Constant(constant(x))  #157 (line in Coconut source)
@@ -700,12 +702,6 @@ if TYPE_CHECKING:  #152 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #152 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(constant: _coconut.typing.Callable[[_coconut_typevar_A_8], _coconut_typevar_B_5], dynamic: _coconut.typing.Callable[[Dynamic[_coconut_typevar_A_8]], Dynamic[_coconut_typevar_B_5]], a: Active[_coconut_typevar_A_8]) -> None:  #152 (line in Coconut source)
-        if _coconut.isinstance(a, _Constant) or _coconut.isinstance(a, _Changing):  #152 (line in Coconut source)
-            pass  #152 (line in Coconut source)
-        else:  #152 (line in Coconut source)
-            _coconut.match_must_be_total(a)  #152 (line in Coconut source)
-
 else:  #152 (line in Coconut source)
     @_coconut_match_params('3 constant, dynamic, a')  #152 (line in Coconut source)
     def modActive(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #152 (line in Coconut source)
@@ -1221,6 +1217,17 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2d_U3e_U3e)  #348 
 if TYPE_CHECKING:  #356 (line in Coconut source)
     def _then(a: Active[T.Any], b: Active[T.Any]) -> Active[T.Any]:  #356 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #356 (line in Coconut source)
+            if _coconut.isinstance(a, _Changing):  #356 (line in Coconut source)
+                pass  #356 (line in Coconut source)
+            elif _coconut.isinstance(a, _Constant):  #356 (line in Coconut source)
+                _coconut.match_unhandled(a)  #356 (line in Coconut source)
+                if _coconut.isinstance(b, _Constant) or _coconut.isinstance(b, _Changing):  #356 (line in Coconut source)
+                    pass  #356 (line in Coconut source)
+                else:  #356 (line in Coconut source)
+                    _coconut.match_must_be_total(b)  #356 (line in Coconut source)
+            else:  #356 (line in Coconut source)
+                _coconut.match_must_be_total(a)  #356 (line in Coconut source)
         _coconut_case_item_2 = a  #358 (line in Coconut source)
         _coconut_case_item_3 = b  #358 (line in Coconut source)
         if _coconut.bool():  #358 (line in Coconut source)
@@ -1245,18 +1252,6 @@ if TYPE_CHECKING:  #356 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #356 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_4(a: Active[T.Any], b: Active[T.Any]) -> None:  #356 (line in Coconut source)
-        if _coconut.isinstance(a, _Changing):  #356 (line in Coconut source)
-            pass  #356 (line in Coconut source)
-        elif _coconut.isinstance(a, _Constant):  #356 (line in Coconut source)
-            _coconut.match_unhandled(a)  #356 (line in Coconut source)
-            if _coconut.isinstance(b, _Constant) or _coconut.isinstance(b, _Changing):  #356 (line in Coconut source)
-                pass  #356 (line in Coconut source)
-            else:  #356 (line in Coconut source)
-                _coconut.match_must_be_total(b)  #356 (line in Coconut source)
-        else:  #356 (line in Coconut source)
-            _coconut.match_must_be_total(a)  #356 (line in Coconut source)
-
 else:  #356 (line in Coconut source)
     @_coconut_match_params('0 a, b', {"a": 'Active[T.Any]', "b": 'Active[T.Any]', "return": 'Active[T.Any]'})  #356 (line in Coconut source)
     def _then(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #356 (line in Coconut source)

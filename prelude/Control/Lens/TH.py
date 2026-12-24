@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa3ea2854
+# __coconut_hash__ = 0x9c53fe72
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Control/Lens/TH.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -104,12 +104,12 @@ else:  #15 (line in Coconut source)
 import types as _types  #16 (line in Coconut source)
 import dataclasses as _dataclasses  #17 (line in Coconut source)
 
-from prelude.base.types import Just  #19 (line in Coconut source)
-from prelude.base.types import nothing  #19 (line in Coconut source)
-from prelude.Control.Lens.Lens import field  #20 (line in Coconut source)
-from prelude.Control.Lens.Prism import prism_  #21 (line in Coconut source)
-from prelude.Control.Lens.Type import Prism  #22 (line in Coconut source)
-from prelude.util import _constructors_of  #23 (line in Coconut source)
+from prelude.base.deriving import constructors_of  #19 (line in Coconut source)
+from prelude.base.types import Just  #20 (line in Coconut source)
+from prelude.base.types import nothing  #20 (line in Coconut source)
+from prelude.Control.Lens.Lens import field  #21 (line in Coconut source)
+from prelude.Control.Lens.Prism import prism_  #22 (line in Coconut source)
+from prelude.Control.Lens.Type import Prism  #23 (line in Coconut source)
 
 
 def _field_names(cls: type) -> T.List[str]:  #26 (line in Coconut source)
@@ -175,7 +175,7 @@ def makePrisms(tp: T.Any) -> T.Any:  #64 (line in Coconut source)
     -- a namespace with a prism for each constructor of a union, with an
     --  underscore before its name
     """  #69 (line in Coconut source)
-    return _coconut_tail_call_of(_types.SimpleNamespace)(**{"_" + con.__name__: constructorPrism(con) for con in _constructors_of((tp,))})  #70 (line in Coconut source)
+    return _coconut_tail_call_of(_types.SimpleNamespace)(**{"_" + con.__name__: constructorPrism(con) for con in constructors_of(tp)})  #70 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(makePrisms)  #64 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd41f1839
+# __coconut_hash__ = 0xa27d9c7c
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Euterpea/Music.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -2046,6 +2046,11 @@ class _coconut_union_Primitive(_coconut.union_base, _coconut.typing.Generic[_coc
     if TYPE_CHECKING:  #442 (line in Coconut source)
         def __fmap__(self: _coconut.typing.Union[Note[_coconut_typevar_A_0], Rest[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Primitive[_coconut_typevar_B_0]:  # pyright: ignore[reportGeneralTypeIssues]  #442 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #442 (line in Coconut source)
+                if _coconut.isinstance(self, Note) or _coconut.isinstance(self, Rest):  #442 (line in Coconut source)
+                    pass  #442 (line in Coconut source)
+                else:  #442 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #442 (line in Coconut source)
             if _coconut.isinstance(self, Note):  #444 (line in Coconut source)
                 _coconut_case_d_0 = self.dur  #444 (line in Coconut source)
                 x = self.pitch  #444 (line in Coconut source)
@@ -2056,12 +2061,6 @@ class _coconut_union_Primitive(_coconut.union_base, _coconut.typing.Generic[_coc
 
 
             raise _coconut.NotImplementedError  #442 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[Note[_coconut_typevar_A_0], Rest[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #442 (line in Coconut source)
-            if _coconut.isinstance(self, Note) or _coconut.isinstance(self, Rest):  #442 (line in Coconut source)
-                pass  #442 (line in Coconut source)
-            else:  #442 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #442 (line in Coconut source)
-
     else:  #442 (line in Coconut source)
         @_coconut_match_params('1 self, func')  #442 (line in Coconut source)
         def __fmap__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #442 (line in Coconut source)
@@ -3620,6 +3619,18 @@ if TYPE_CHECKING:  #1009 (line in Coconut source)
     -- its beginning
     """  #1009 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #1009 (line in Coconut source)
+            if _coconut.isinstance(music, Par) or _coconut.isinstance(music, Seq) or _coconut.isinstance(music, Modify) or _coconut.isinstance(music, Forever):  #1009 (line in Coconut source)
+                pass  #1009 (line in Coconut source)
+            elif _coconut.isinstance(music, Prim):  #1009 (line in Coconut source)
+                _coconut.match_unhandled(music)  #1009 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = music[0]  #1009 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, Note) or _coconut.isinstance(_coconut_exhaustiveness_field_0, Rest):  #1009 (line in Coconut source)
+                    pass  #1009 (line in Coconut source)
+                else:  #1009 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #1009 (line in Coconut source)
+            else:  #1009 (line in Coconut source)
+                _coconut.match_must_be_total(music)  #1009 (line in Coconut source)
         if d <= 0:  #1015 (line in Coconut source)
             return rest(0)  #1015 (line in Coconut source)
         if _coconut.isinstance(music, Prim) and _coconut.isinstance(music.primitive, Note) and _coconut.bool():  #1016 (line in Coconut source)
@@ -3654,19 +3665,6 @@ if TYPE_CHECKING:  #1009 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #1009 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(d: Dur, music: Music[_coconut_typevar_A_29]) -> None:  #1009 (line in Coconut source)
-        if _coconut.isinstance(music, Par) or _coconut.isinstance(music, Seq) or _coconut.isinstance(music, Modify) or _coconut.isinstance(music, Forever):  #1009 (line in Coconut source)
-            pass  #1009 (line in Coconut source)
-        elif _coconut.isinstance(music, Prim):  #1009 (line in Coconut source)
-            _coconut.match_unhandled(music)  #1009 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = music[0]  #1009 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, Note) or _coconut.isinstance(_coconut_exhaustiveness_field_0, Rest):  #1009 (line in Coconut source)
-                pass  #1009 (line in Coconut source)
-            else:  #1009 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #1009 (line in Coconut source)
-        else:  #1009 (line in Coconut source)
-            _coconut.match_must_be_total(music)  #1009 (line in Coconut source)
-
 else:  #1009 (line in Coconut source)
     @_coconut_tco  #1009 (line in Coconut source)
     @_coconut_match_params('0 d, music', {"d": 'Dur'})  #1013 (line in Coconut source)
@@ -3880,6 +3878,18 @@ if TYPE_CHECKING:  #1036 (line in Coconut source)
     -- what's left without its beginning
     """  #1036 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #1036 (line in Coconut source)
+            if _coconut.isinstance(music, Par) or _coconut.isinstance(music, Seq) or _coconut.isinstance(music, Modify) or _coconut.isinstance(music, Forever):  #1036 (line in Coconut source)
+                pass  #1036 (line in Coconut source)
+            elif _coconut.isinstance(music, Prim):  #1036 (line in Coconut source)
+                _coconut.match_unhandled(music)  #1036 (line in Coconut source)
+                _coconut_exhaustiveness_field_1 = music[0]  #1036 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_1, Note) or _coconut.isinstance(_coconut_exhaustiveness_field_1, Rest):  #1036 (line in Coconut source)
+                    pass  #1036 (line in Coconut source)
+                else:  #1036 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #1036 (line in Coconut source)
+            else:  #1036 (line in Coconut source)
+                _coconut.match_must_be_total(music)  #1036 (line in Coconut source)
         if d <= 0:  #1042 (line in Coconut source)
             return music  #1042 (line in Coconut source)
         if _coconut.isinstance(music, Prim) and _coconut.isinstance(music.primitive, Note) and _coconut.bool():  #1043 (line in Coconut source)
@@ -3913,19 +3923,6 @@ if TYPE_CHECKING:  #1036 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #1036 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(d: Dur, music: Music[_coconut_typevar_A_31]) -> None:  #1036 (line in Coconut source)
-        if _coconut.isinstance(music, Par) or _coconut.isinstance(music, Seq) or _coconut.isinstance(music, Modify) or _coconut.isinstance(music, Forever):  #1036 (line in Coconut source)
-            pass  #1036 (line in Coconut source)
-        elif _coconut.isinstance(music, Prim):  #1036 (line in Coconut source)
-            _coconut.match_unhandled(music)  #1036 (line in Coconut source)
-            _coconut_exhaustiveness_field_1 = music[0]  #1036 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_1, Note) or _coconut.isinstance(_coconut_exhaustiveness_field_1, Rest):  #1036 (line in Coconut source)
-                pass  #1036 (line in Coconut source)
-            else:  #1036 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #1036 (line in Coconut source)
-        else:  #1036 (line in Coconut source)
-            _coconut.match_must_be_total(music)  #1036 (line in Coconut source)
-
 else:  #1036 (line in Coconut source)
     @_coconut_tco  #1036 (line in Coconut source)
     @_coconut_match_params('0 d, music', {"d": 'Dur'})  #1040 (line in Coconut source)
@@ -4146,6 +4143,11 @@ if TYPE_CHECKING:  #1072 (line in Coconut source)
     @_coconut_tco  #1072 (line in Coconut source)
     def _scaled(ratio: Dur, primitive: Primitive[_coconut_typevar_A_34]) -> Music[_coconut_typevar_A_34]:  #1072 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #1072 (line in Coconut source)
+            if _coconut.isinstance(primitive, Note) or _coconut.isinstance(primitive, Rest):  #1072 (line in Coconut source)
+                pass  #1072 (line in Coconut source)
+            else:  #1072 (line in Coconut source)
+                _coconut.match_must_be_total(primitive)  #1072 (line in Coconut source)
         if _coconut.isinstance(primitive, Note):  #1074 (line in Coconut source)
             _coconut_case_d_2 = primitive.dur  #1074 (line in Coconut source)
             x = primitive.pitch  #1074 (line in Coconut source)
@@ -4156,12 +4158,6 @@ if TYPE_CHECKING:  #1072 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #1072 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(ratio: Dur, primitive: Primitive[_coconut_typevar_A_34]) -> None:  #1072 (line in Coconut source)
-        if _coconut.isinstance(primitive, Note) or _coconut.isinstance(primitive, Rest):  #1072 (line in Coconut source)
-            pass  #1072 (line in Coconut source)
-        else:  #1072 (line in Coconut source)
-            _coconut.match_must_be_total(primitive)  #1072 (line in Coconut source)
-
 else:  #1072 (line in Coconut source)
     @_coconut_tco  #1072 (line in Coconut source)
     @_coconut_match_params('2 ratio, primitive', {"ratio": 'Dur'})  #1073 (line in Coconut source)
@@ -4299,7 +4295,7 @@ if TYPE_CHECKING:  #1120 (line in Coconut source)
             _coconut_case_n_0 = x  #1123 (line in Coconut source)
             return (pitch(_coconut_case_n_0), ())  #1123 (line in Coconut source)
         if _coconut.isinstance(x, _coconut.abc.Sequence) and not _coconut.isinstance(x, (_coconut.str, _coconut.bytes)) and _coconut.len(x) == 2 and _coconut.bool():  # type: ignore  #1124 (line in Coconut source)
-            _coconut_case_item_0 = x[0]  # pyright: ignore[reportGeneralTypeIssues]  # type: ignore  #1124 (line in Coconut source)
+            _coconut_case_item_0 = x[0]  # type: ignore  # pyright: ignore[reportGeneralTypeIssues]  #1124 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_0, PitchClass)  # type: ignore  #1124 (line in Coconut source)
             _coconut_case_p_0 = x  # type: ignore  #1124 (line in Coconut source)
             return (_coconut_case_p_0, ())  # type: ignore  #1124 (line in Coconut source)

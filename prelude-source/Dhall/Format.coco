@@ -1,0 +1,43 @@
+"""
+Dhall.Format (the dhall package): the standard layout of Dhall code.
+
+    formatText("-- a point\n{x=1,y=2}")      # Right("-- a point\n{ x = 1, y = 2 }\n")
+
+The comments before the expression are kept, but not any that are inside it.
+"""
+
+from prelude.base.types import Either
+from prelude.Dhall.Parser import exprAndHeaderFromText, ParseError
+from prelude.Dhall.Pretty import ASCII, \pretty, Unicode
+from prelude.Dhall.Syntax import Expr
+
+
+def formatText(text: str, name: str = "(input)") -> Either[ParseError, str] =
+    """
+    format :: Maybe CharacterSet -> Censor -> Transitivity -> OutputMode -> NonEmpty Input -> IO ()
+    -- the text of an expression laid out again, with the kind of symbols it has
+    """
+    overExpression(ident, text, name)
+
+
+def overExpression(func: Expr -> Expr, text: str, name: str = "(input)") -> Either[ParseError, str] =
+    """
+    The text of an expression with a function done to it, such as Dhall.Lint's
+    lint: formatText, but with changes.
+    """
+    exprAndHeaderFromText(name, text).__fmap__(def ((header, e)) => f"{header}{\pretty(func(e), detectCharacterSet(text))}\n")
+
+
+def detectCharacterSet(text: str) =
+    """
+    detectCharacterSet :: Expr Src a -> CharacterSet
+    -- Unicode if any of its symbols are used, and otherwise ASCII
+    """
+    Unicode if any(symbol in text for symbol in Unicode.values()) else ASCII
+
+
+__all__ = [
+    "formatText",
+    "overExpression",
+    "detectCharacterSet",
+]

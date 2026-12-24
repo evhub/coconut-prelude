@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6c28adb9
+# __coconut_hash__ = 0x3ae01119
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Codec/Picture/Jpg/Scan.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -206,6 +206,15 @@ if TYPE_CHECKING:  #55 (line in Coconut source)
     def _in_turn(parts: _coconut.typing.Sequence[Component], groups: (_coconut.typing.Tuple[int, int])) -> T.List[T.List[(_coconut.typing.Tuple[int, Block])]]:  #55 (line in Coconut source)
         """The groups of blocks that a scan has, with which of its components each block is of."""  #55 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #55 (line in Coconut source)
+            if _coconut.isinstance(parts, _coconut.tuple) and _coconut.len(parts) == 1:  #55 (line in Coconut source)
+                pass  #55 (line in Coconut source)
+            else:  #55 (line in Coconut source)
+                _coconut.match_unhandled(parts)  #55 (line in Coconut source)
+                if _coconut.isinstance(groups, _coconut.tuple) and _coconut.len(groups) == 2:  #55 (line in Coconut source)
+                    pass  #55 (line in Coconut source)
+                else:  #55 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(groups, groups if not _coconut.isinstance(groups, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #55 (line in Coconut source)
         if _coconut.isinstance(parts, _coconut.abc.Sequence) and not _coconut.isinstance(parts, (_coconut.str, _coconut.bytes)) and _coconut.len(parts) == 1:  #58 (line in Coconut source)
             _coconut_case_part_0 = parts[0]  # pyright: ignore[reportGeneralTypeIssues]  #58 (line in Coconut source)
             return [[(0, _coconut_case_part_0.blocks[y * _coconut_case_part_0.columns + x]),] for y in range(_coconut_case_part_0.height) for x in range(_coconut_case_part_0.width)]  #59 (line in Coconut source)
@@ -221,16 +230,6 @@ if TYPE_CHECKING:  #55 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #55 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(parts: _coconut.typing.Sequence[Component], groups: (_coconut.typing.Tuple[int, int])) -> None:  #55 (line in Coconut source)
-        if _coconut.isinstance(parts, _coconut.tuple) and _coconut.len(parts) == 1:  #55 (line in Coconut source)
-            pass  #55 (line in Coconut source)
-        else:  #55 (line in Coconut source)
-            _coconut.match_unhandled(parts)  #55 (line in Coconut source)
-            if _coconut.isinstance(groups, _coconut.tuple) and _coconut.len(groups) == 2:  #55 (line in Coconut source)
-                pass  #55 (line in Coconut source)
-            else:  #55 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(groups, groups if not _coconut.isinstance(groups, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #55 (line in Coconut source)
-
 else:  #55 (line in Coconut source)
     @_coconut_match_params('2 parts, groups', {"parts": '_coconut.typing.Sequence[Component]', "groups": '(_coconut.typing.Tuple[int, int])', "return": 'T.List[T.List[(_coconut.typing.Tuple[int, Block])]]'})  #55 (line in Coconut source)
     def _in_turn(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #55 (line in Coconut source)

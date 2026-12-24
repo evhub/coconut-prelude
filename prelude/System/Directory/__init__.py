@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4a08c99c
+# __coconut_hash__ = 0xf77707de
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/System/Directory/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -101,16 +101,20 @@ import datetime as _datetime  #12 (line in Coconut source)
 
 from prelude.base.classes import fmap  #14 (line in Coconut source)
 from prelude.base.classes import seqM  #14 (line in Coconut source)
-from prelude.base.types import Unit  #15 (line in Coconut source)
-from prelude.base.types import Maybe  #15 (line in Coconut source)
-from prelude.base.types import Just  #15 (line in Coconut source)
-from prelude.base.types import nothing  #15 (line in Coconut source)
-from prelude.base.io import IO  #16 (line in Coconut source)
-from prelude.base.io import unIO  #16 (line in Coconut source)
-from prelude.System.FilePath import makeRelative  #17 (line in Coconut source)
-from prelude.System.FilePath import getSearchPath  #17 (line in Coconut source)
-from prelude.System.FilePath import splitSearchPath  #17 (line in Coconut source)
-from prelude.util import deriving  #18 (line in Coconut source)
+from prelude.base.deriving import Bounded  #15 (line in Coconut source)
+from prelude.base.deriving import deriving  #15 (line in Coconut source)
+from prelude.base.deriving import Enum  #15 (line in Coconut source)
+from prelude.base.deriving import Ord  #15 (line in Coconut source)
+from prelude.base.deriving import Read  #15 (line in Coconut source)
+from prelude.base.types import Unit  #16 (line in Coconut source)
+from prelude.base.types import Maybe  #16 (line in Coconut source)
+from prelude.base.types import Just  #16 (line in Coconut source)
+from prelude.base.types import nothing  #16 (line in Coconut source)
+from prelude.base.io import IO  #17 (line in Coconut source)
+from prelude.base.io import unIO  #17 (line in Coconut source)
+from prelude.System.FilePath import makeRelative  #18 (line in Coconut source)
+from prelude.System.FilePath import getSearchPath  #18 (line in Coconut source)
+from prelude.System.FilePath import splitSearchPath  #18 (line in Coconut source)
 from prelude.Control.Exception import bracket  #19 (line in Coconut source)
 
 
@@ -375,40 +379,21 @@ def getAppUserDataDirectory(app: str) -> IO[str]:  #180 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAppUserDataDirectory)  #180 (line in Coconut source)
 
 
-class _coconut_union_XdgDirectory(_coconut.union_base):  #192 (line in Coconut source)
+@deriving(Ord, Enum, Bounded, Read)  #192 (line in Coconut source)
+@_coconut.class_named(_coconut_py_str('XdgDirectory'))  #193 (line in Coconut source)
+class _coconut_union_XdgDirectory(_coconut.union_base):  #193 (line in Coconut source)
     """
     data XdgDirectory = XdgData | XdgConfig | XdgCache | XdgState
     -- directories for an application's files: data (like /usr/share, but for
     --  one user), configuration, a cache, and state (like logs and history)
-    """  #197 (line in Coconut source)
-    __slots__ = ()  #192 (line in Coconut source)
-    if TYPE_CHECKING:  #192 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[XdgData], _coconut.typing.Type[XdgConfig], _coconut.typing.Type[XdgCache], _coconut.typing.Type[XdgState]], ...]]'  #192 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_XdgDirectory]]'  #192 (line in Coconut source)
-    else:  #192 (line in Coconut source)
-        _coconut_union_variants = ('XdgData', 'XdgConfig', 'XdgCache', 'XdgState')  #192 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('XdgDirectory'))(_coconut_union_XdgDirectory)  #192 (line in Coconut source)
-class XdgData(_coconut_union_XdgDirectory, _coconut.collections.namedtuple("XdgData", ()), _coconut.union_variant):  #198 (line in Coconut source)
-    __slots__ = ()  #198 (line in Coconut source)
-    _coconut_is_data = True  #198 (line in Coconut source)
-    __match_args__ = ()  #198 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #198 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #198 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #198 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #198 (line in Coconut source)
-    def __eq__(self, other):  #198 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #198 (line in Coconut source)
-    def __hash__(self):  #198 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #198 (line in Coconut source)
-    if not TYPE_CHECKING:  #198 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #198 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #198 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #198 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #198 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #198 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #198 (line in Coconut source)
-
-class XdgConfig(_coconut_union_XdgDirectory, _coconut.collections.namedtuple("XdgConfig", ()), _coconut.union_variant):  #199 (line in Coconut source)
+    """  #198 (line in Coconut source)
+    __slots__ = ()  #193 (line in Coconut source)
+    if TYPE_CHECKING:  #193 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[XdgData], _coconut.typing.Type[XdgConfig], _coconut.typing.Type[XdgCache], _coconut.typing.Type[XdgState]], ...]]'  #193 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_XdgDirectory]]'  #193 (line in Coconut source)
+    else:  #193 (line in Coconut source)
+        _coconut_union_variants = ('XdgData', 'XdgConfig', 'XdgCache', 'XdgState')  #193 (line in Coconut source)
+class XdgData(_coconut_union_XdgDirectory, _coconut.collections.namedtuple("XdgData", ()), _coconut.union_variant):  #199 (line in Coconut source)
     __slots__ = ()  #199 (line in Coconut source)
     _coconut_is_data = True  #199 (line in Coconut source)
     __match_args__ = ()  #199 (line in Coconut source)
@@ -428,7 +413,7 @@ class XdgConfig(_coconut_union_XdgDirectory, _coconut.collections.namedtuple("Xd
         __replace__ = _coconut.data_copy_replace  #199 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #199 (line in Coconut source)
 
-class XdgCache(_coconut_union_XdgDirectory, _coconut.collections.namedtuple("XdgCache", ()), _coconut.union_variant):  #200 (line in Coconut source)
+class XdgConfig(_coconut_union_XdgDirectory, _coconut.collections.namedtuple("XdgConfig", ()), _coconut.union_variant):  #200 (line in Coconut source)
     __slots__ = ()  #200 (line in Coconut source)
     _coconut_is_data = True  #200 (line in Coconut source)
     __match_args__ = ()  #200 (line in Coconut source)
@@ -448,7 +433,7 @@ class XdgCache(_coconut_union_XdgDirectory, _coconut.collections.namedtuple("Xdg
         __replace__ = _coconut.data_copy_replace  #200 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #200 (line in Coconut source)
 
-class XdgState(_coconut_union_XdgDirectory, _coconut.collections.namedtuple("XdgState", ()), _coconut.union_variant):  #201 (line in Coconut source)
+class XdgCache(_coconut_union_XdgDirectory, _coconut.collections.namedtuple("XdgCache", ()), _coconut.union_variant):  #201 (line in Coconut source)
     __slots__ = ()  #201 (line in Coconut source)
     _coconut_is_data = True  #201 (line in Coconut source)
     __match_args__ = ()  #201 (line in Coconut source)
@@ -468,776 +453,791 @@ class XdgState(_coconut_union_XdgDirectory, _coconut.collections.namedtuple("Xdg
         __replace__ = _coconut.data_copy_replace  #201 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #201 (line in Coconut source)
 
+class XdgState(_coconut_union_XdgDirectory, _coconut.collections.namedtuple("XdgState", ()), _coconut.union_variant):  #202 (line in Coconut source)
+    __slots__ = ()  #202 (line in Coconut source)
+    _coconut_is_data = True  #202 (line in Coconut source)
+    __match_args__ = ()  #202 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #202 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #202 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #202 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #202 (line in Coconut source)
+    def __eq__(self, other):  #202 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #202 (line in Coconut source)
+    def __hash__(self):  #202 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #202 (line in Coconut source)
+    if not TYPE_CHECKING:  #202 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #202 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #202 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #202 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #202 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #202 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #202 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #192 (line in Coconut source)
-    XdgDirectory = XdgData | XdgConfig | XdgCache | XdgState  #192 (line in Coconut source)
-else:  #192 (line in Coconut source)
-    _coconut_union_XdgDirectory.__union_variants__ = (XdgData, XdgConfig, XdgCache, XdgState)  #192 (line in Coconut source)
-    _coconut_union_XdgDirectory.__union__ = _coconut_union_XdgDirectory  #192 (line in Coconut source)
-    XdgDirectory = _coconut_union_XdgDirectory  #192 (line in Coconut source)
 
-class _coconut_union_XdgDirectoryList(_coconut.union_base):  #204 (line in Coconut source)
+if TYPE_CHECKING:  #193 (line in Coconut source)
+    XdgDirectory = XdgData | XdgConfig | XdgCache | XdgState  #193 (line in Coconut source)
+else:  #193 (line in Coconut source)
+    _coconut_union_XdgDirectory.__union_variants__ = (XdgData, XdgConfig, XdgCache, XdgState)  #193 (line in Coconut source)
+    _coconut_union_XdgDirectory.__union__ = _coconut_union_XdgDirectory  #193 (line in Coconut source)
+    XdgDirectory = _coconut_union_XdgDirectory  #193 (line in Coconut source)
+
+@deriving(Ord, Enum, Bounded, Read)  #205 (line in Coconut source)
+@_coconut.class_named(_coconut_py_str('XdgDirectoryList'))  #206 (line in Coconut source)
+class _coconut_union_XdgDirectoryList(_coconut.union_base):  #206 (line in Coconut source)
     """
     data XdgDirectoryList = XdgDataDirs | XdgConfigDirs
     -- the directories to search for data and configuration files, after the
     --  user's own
-    """  #209 (line in Coconut source)
-    __slots__ = ()  #204 (line in Coconut source)
-    if TYPE_CHECKING:  #204 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[XdgDataDirs], _coconut.typing.Type[XdgConfigDirs]], ...]]'  #204 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_XdgDirectoryList]]'  #204 (line in Coconut source)
-    else:  #204 (line in Coconut source)
-        _coconut_union_variants = ('XdgDataDirs', 'XdgConfigDirs')  #204 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('XdgDirectoryList'))(_coconut_union_XdgDirectoryList)  #204 (line in Coconut source)
-class XdgDataDirs(_coconut_union_XdgDirectoryList, _coconut.collections.namedtuple("XdgDataDirs", ()), _coconut.union_variant):  #210 (line in Coconut source)
-    __slots__ = ()  #210 (line in Coconut source)
-    _coconut_is_data = True  #210 (line in Coconut source)
-    __match_args__ = ()  #210 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #210 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #210 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #210 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #210 (line in Coconut source)
-    def __eq__(self, other):  #210 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #210 (line in Coconut source)
-    def __hash__(self):  #210 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #210 (line in Coconut source)
-    if not TYPE_CHECKING:  #210 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #210 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #210 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #210 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #210 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #210 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #210 (line in Coconut source)
+    """  #211 (line in Coconut source)
+    __slots__ = ()  #206 (line in Coconut source)
+    if TYPE_CHECKING:  #206 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[XdgDataDirs], _coconut.typing.Type[XdgConfigDirs]], ...]]'  #206 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_XdgDirectoryList]]'  #206 (line in Coconut source)
+    else:  #206 (line in Coconut source)
+        _coconut_union_variants = ('XdgDataDirs', 'XdgConfigDirs')  #206 (line in Coconut source)
+class XdgDataDirs(_coconut_union_XdgDirectoryList, _coconut.collections.namedtuple("XdgDataDirs", ()), _coconut.union_variant):  #212 (line in Coconut source)
+    __slots__ = ()  #212 (line in Coconut source)
+    _coconut_is_data = True  #212 (line in Coconut source)
+    __match_args__ = ()  #212 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #212 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #212 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #212 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #212 (line in Coconut source)
+    def __eq__(self, other):  #212 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #212 (line in Coconut source)
+    def __hash__(self):  #212 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #212 (line in Coconut source)
+    if not TYPE_CHECKING:  #212 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #212 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #212 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #212 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #212 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #212 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #212 (line in Coconut source)
 
-class XdgConfigDirs(_coconut_union_XdgDirectoryList, _coconut.collections.namedtuple("XdgConfigDirs", ()), _coconut.union_variant):  #211 (line in Coconut source)
-    __slots__ = ()  #211 (line in Coconut source)
-    _coconut_is_data = True  #211 (line in Coconut source)
-    __match_args__ = ()  #211 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #211 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #211 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #211 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #211 (line in Coconut source)
-    def __eq__(self, other):  #211 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #211 (line in Coconut source)
-    def __hash__(self):  #211 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #211 (line in Coconut source)
-    if not TYPE_CHECKING:  #211 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #211 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #211 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #211 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #211 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #211 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #211 (line in Coconut source)
-
+class XdgConfigDirs(_coconut_union_XdgDirectoryList, _coconut.collections.namedtuple("XdgConfigDirs", ()), _coconut.union_variant):  #213 (line in Coconut source)
+    __slots__ = ()  #213 (line in Coconut source)
+    _coconut_is_data = True  #213 (line in Coconut source)
+    __match_args__ = ()  #213 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #213 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #213 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #213 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #213 (line in Coconut source)
+    def __eq__(self, other):  #213 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #213 (line in Coconut source)
+    def __hash__(self):  #213 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #213 (line in Coconut source)
+    if not TYPE_CHECKING:  #213 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #213 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #213 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #213 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #213 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #213 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #213 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #204 (line in Coconut source)
-    XdgDirectoryList = XdgDataDirs | XdgConfigDirs  #204 (line in Coconut source)
-else:  #204 (line in Coconut source)
-    _coconut_union_XdgDirectoryList.__union_variants__ = (XdgDataDirs, XdgConfigDirs)  #204 (line in Coconut source)
-    _coconut_union_XdgDirectoryList.__union__ = _coconut_union_XdgDirectoryList  #204 (line in Coconut source)
-    XdgDirectoryList = _coconut_union_XdgDirectoryList  #204 (line in Coconut source)
 
-deriving("Ord", "Enum", "Bounded", "Read")(XdgDirectory)  #214 (line in Coconut source)
-deriving("Ord", "Enum", "Bounded", "Read")(XdgDirectoryList)  #215 (line in Coconut source)
+if TYPE_CHECKING:  #206 (line in Coconut source)
+    XdgDirectoryList = XdgDataDirs | XdgConfigDirs  #206 (line in Coconut source)
+else:  #206 (line in Coconut source)
+    _coconut_union_XdgDirectoryList.__union_variants__ = (XdgDataDirs, XdgConfigDirs)  #206 (line in Coconut source)
+    _coconut_union_XdgDirectoryList.__union__ = _coconut_union_XdgDirectoryList  #206 (line in Coconut source)
+    XdgDirectoryList = _coconut_union_XdgDirectoryList  #206 (line in Coconut source)
+
+if TYPE_CHECKING:  #216 (line in Coconut source)
+    def _xdg_place(kind: XdgDirectory) -> (_coconut.typing.Tuple[str, str, (_coconut.typing.Tuple[str, str])]):  #216 (line in Coconut source)
+        """The variable that sets a directory, and where it is by default on POSIX and (under which variable) on Windows."""  #216 (line in Coconut source)
+
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #216 (line in Coconut source)
+            if _coconut.isinstance(kind, XdgData) or _coconut.isinstance(kind, XdgConfig) or _coconut.isinstance(kind, XdgCache) or _coconut.isinstance(kind, XdgState):  #216 (line in Coconut source)
+                pass  #216 (line in Coconut source)
+            else:  #216 (line in Coconut source)
+                _coconut.match_must_be_total(kind)  #216 (line in Coconut source)
+        if _coconut.isinstance(kind, XdgData):  #219 (line in Coconut source)
+            return ("XDG_DATA_HOME", ".local/share", ("APPDATA", ""))  #219 (line in Coconut source)
+        if _coconut.isinstance(kind, XdgConfig):  #220 (line in Coconut source)
+            return ("XDG_CONFIG_HOME", ".config", ("APPDATA", ""))  #220 (line in Coconut source)
+        if _coconut.isinstance(kind, XdgCache):  #221 (line in Coconut source)
+            return ("XDG_CACHE_HOME", ".cache", ("LOCALAPPDATA", "cache"))  #221 (line in Coconut source)
+        if _coconut.isinstance(kind, XdgState):  #222 (line in Coconut source)
+            return ("XDG_STATE_HOME", ".local/state", ("LOCALAPPDATA", ""))  #222 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #218 (line in Coconut source)
-    def _xdg_place(kind: XdgDirectory) -> (_coconut.typing.Tuple[str, str, (_coconut.typing.Tuple[str, str])]):  #218 (line in Coconut source)
-        """The variable that sets a directory, and where it is by default on POSIX and (under which variable) on Windows."""  #218 (line in Coconut source)
+        raise _coconut.NotImplementedError  #216 (line in Coconut source)
+else:  #216 (line in Coconut source)
+    @_coconut_match_params('1 kind', {"kind": 'XdgDirectory', "return": '(_coconut.typing.Tuple[str, str, (_coconut.typing.Tuple[str, str])])'})  #216 (line in Coconut source)
+    def _xdg_place(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #216 (line in Coconut source)
+        """The variable that sets a directory, and where it is by default on POSIX and (under which variable) on Windows."""  #216 (line in Coconut source)
 
-        if _coconut.isinstance(kind, XdgData):  #221 (line in Coconut source)
-            return ("XDG_DATA_HOME", ".local/share", ("APPDATA", ""))  #221 (line in Coconut source)
-        if _coconut.isinstance(kind, XdgConfig):  #222 (line in Coconut source)
-            return ("XDG_CONFIG_HOME", ".config", ("APPDATA", ""))  #222 (line in Coconut source)
-        if _coconut.isinstance(kind, XdgCache):  #223 (line in Coconut source)
-            return ("XDG_CACHE_HOME", ".cache", ("LOCALAPPDATA", "cache"))  #223 (line in Coconut source)
-        if _coconut.isinstance(kind, XdgState):  #224 (line in Coconut source)
-            return ("XDG_STATE_HOME", ".local/state", ("LOCALAPPDATA", ""))  #224 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #216 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #216 (line in Coconut source)
 
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #216 (line in Coconut source)
+        if not _coconut_match_check_0:  #219 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #219 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #219 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, XdgData):  #219 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_data_fields(_coconut_match_temp_0, XdgData, 'XdgData', 0)  #219 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #219 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #219 (line in Coconut source)
+                            _coconut_match_check_0 = True  #219 (line in Coconut source)
+            if _coconut_match_check_0:  #219 (line in Coconut source)
 
-        raise _coconut.NotImplementedError  #218 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(kind: XdgDirectory) -> None:  #218 (line in Coconut source)
-        if _coconut.isinstance(kind, XdgData) or _coconut.isinstance(kind, XdgConfig) or _coconut.isinstance(kind, XdgCache) or _coconut.isinstance(kind, XdgState):  #218 (line in Coconut source)
-            pass  #218 (line in Coconut source)
-        else:  #218 (line in Coconut source)
-            _coconut.match_must_be_total(kind)  #218 (line in Coconut source)
+                return ("XDG_DATA_HOME", ".local/share", ("APPDATA", ""))  #219 (line in Coconut source)
 
-else:  #218 (line in Coconut source)
-    @_coconut_match_params('1 kind', {"kind": 'XdgDirectory', "return": '(_coconut.typing.Tuple[str, str, (_coconut.typing.Tuple[str, str])])'})  #218 (line in Coconut source)
-    def _xdg_place(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #218 (line in Coconut source)
-        """The variable that sets a directory, and where it is by default on POSIX and (under which variable) on Windows."""  #218 (line in Coconut source)
+        if not _coconut_match_check_0:  #220 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #220 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #220 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, XdgConfig):  #220 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_data_fields(_coconut_match_temp_2, XdgConfig, 'XdgConfig', 0)  #220 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #220 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #220 (line in Coconut source)
+                            _coconut_match_check_0 = True  #220 (line in Coconut source)
+            if _coconut_match_check_0:  #220 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #218 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #218 (line in Coconut source)
+                return ("XDG_CONFIG_HOME", ".config", ("APPDATA", ""))  #220 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #218 (line in Coconut source)
         if not _coconut_match_check_0:  #221 (line in Coconut source)
             if _coconut_match_args_len == 1:  #221 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #221 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, XdgData):  #221 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is XdgData and _coconut.len(_coconut_match_temp_0) == 0 else _coconut_match_data_fields(_coconut_match_temp_0, XdgData, 'XdgData', 0)  #221 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #221 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0]  #221 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, XdgCache):  #221 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_data_fields(_coconut_match_temp_4, XdgCache, 'XdgCache', 0)  #221 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #221 (line in Coconut source)
                         if not _coconut_match_kwargs:  #221 (line in Coconut source)
                             _coconut_match_check_0 = True  #221 (line in Coconut source)
             if _coconut_match_check_0:  #221 (line in Coconut source)
 
-                return ("XDG_DATA_HOME", ".local/share", ("APPDATA", ""))  #221 (line in Coconut source)
+                return ("XDG_CACHE_HOME", ".cache", ("LOCALAPPDATA", "cache"))  #221 (line in Coconut source)
 
         if not _coconut_match_check_0:  #222 (line in Coconut source)
             if _coconut_match_args_len == 1:  #222 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #222 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, XdgConfig):  #222 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is XdgConfig and _coconut.len(_coconut_match_temp_2) == 0 else _coconut_match_data_fields(_coconut_match_temp_2, XdgConfig, 'XdgConfig', 0)  #222 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #222 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0]  #222 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, XdgState):  #222 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_data_fields(_coconut_match_temp_6, XdgState, 'XdgState', 0)  #222 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #222 (line in Coconut source)
                         if not _coconut_match_kwargs:  #222 (line in Coconut source)
                             _coconut_match_check_0 = True  #222 (line in Coconut source)
             if _coconut_match_check_0:  #222 (line in Coconut source)
 
-                return ("XDG_CONFIG_HOME", ".config", ("APPDATA", ""))  #222 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #223 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #223 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0]  #223 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, XdgCache):  #223 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is XdgCache and _coconut.len(_coconut_match_temp_4) == 0 else _coconut_match_data_fields(_coconut_match_temp_4, XdgCache, 'XdgCache', 0)  #223 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #223 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #223 (line in Coconut source)
-                            _coconut_match_check_0 = True  #223 (line in Coconut source)
-            if _coconut_match_check_0:  #223 (line in Coconut source)
-
-                return ("XDG_CACHE_HOME", ".cache", ("LOCALAPPDATA", "cache"))  #223 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #224 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #224 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0]  #224 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_6, XdgState):  #224 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is XdgState and _coconut.len(_coconut_match_temp_6) == 0 else _coconut_match_data_fields(_coconut_match_temp_6, XdgState, 'XdgState', 0)  #224 (line in Coconut source)
-                    if _coconut_match_temp_7 is not None:  #224 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #224 (line in Coconut source)
-                            _coconut_match_check_0 = True  #224 (line in Coconut source)
-            if _coconut_match_check_0:  #224 (line in Coconut source)
-
-                return ("XDG_STATE_HOME", ".local/state", ("LOCALAPPDATA", ""))  #224 (line in Coconut source)
+                return ("XDG_STATE_HOME", ".local/state", ("LOCALAPPDATA", ""))  #222 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #218 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _xdg_place:', _coconut_match_args, _coconut_match_kwargs)  #218 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #216 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _xdg_place:', _coconut_match_args, _coconut_match_kwargs)  #216 (line in Coconut source)
 
 
 
 
-def _absolute_or(path: str, default: str) -> str:  #227 (line in Coconut source)
+def _absolute_or(path: str, default: str) -> str:  #225 (line in Coconut source)
 # (the specification says to ignore relative paths)
-    return path if _os.path.isabs(path) else default  #229 (line in Coconut source)
+    return path if _os.path.isabs(path) else default  #227 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_absolute_or)  #227 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_absolute_or)  #225 (line in Coconut source)
 
 
-@_coconut_tco  #232 (line in Coconut source)
-def _xdg_directory(kind: XdgDirectory, path: str) -> str:  #232 (line in Coconut source)
-    _coconut_where_var_0, _coconut_where_posix_0, (_coconut_where_windows_var_0, _coconut_where_windows_0) = _xdg_place(kind)  #234 (line in Coconut source)
-    _coconut_where_default_0 = _os.path.join(  #235 (line in Coconut source)
-        _os.path.expanduser("~"),  #236 (line in Coconut source)
-        _coconut_where_posix_0) if _os.name != "nt" else _os.path.join(_os.environ.get(_coconut_where_windows_var_0, _os.path.expanduser("~")), _coconut_where_windows_0)  #237 (line in Coconut source)
-    _coconut_where_base_0 = _absolute_or(_os.environ.get(_coconut_where_var_0, ""), _coconut_where_default_0)  #238 (line in Coconut source)
+@_coconut_tco  #230 (line in Coconut source)
+def _xdg_directory(kind: XdgDirectory, path: str) -> str:  #230 (line in Coconut source)
+    _coconut_where_var_0, _coconut_where_posix_0, (_coconut_where_windows_var_0, _coconut_where_windows_0) = _xdg_place(kind)  #232 (line in Coconut source)
+    _coconut_where_default_0 = _os.path.join(  #233 (line in Coconut source)
+        _os.path.expanduser("~"),  #234 (line in Coconut source)
+        _coconut_where_posix_0) if _os.name != "nt" else _os.path.join(_os.environ.get(_coconut_where_windows_var_0, _os.path.expanduser("~")), _coconut_where_windows_0)  #235 (line in Coconut source)
+    _coconut_where_base_0 = _absolute_or(_os.environ.get(_coconut_where_var_0, ""), _coconut_where_default_0)  #236 (line in Coconut source)
 
 
-    if path:  #233 (line in Coconut source)
-        return _coconut_tail_call_of(_os.path.join)(_coconut_where_base_0, path)  #233 (line in Coconut source)
-    return _coconut_where_base_0  #233 (line in Coconut source)
+    if path:  #231 (line in Coconut source)
+        return _coconut_tail_call_of(_os.path.join)(_coconut_where_base_0, path)  #231 (line in Coconut source)
+    return _coconut_where_base_0  #231 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_xdg_directory)  #232 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_xdg_directory)  #230 (line in Coconut source)
 
 
-@_coconut_tco  #241 (line in Coconut source)
-def getXdgDirectory(kind: XdgDirectory, path: str) -> IO[str]:  #241 (line in Coconut source)
+@_coconut_tco  #239 (line in Coconut source)
+def getXdgDirectory(kind: XdgDirectory, path: str) -> IO[str]:  #239 (line in Coconut source)
     """
     getXdgDirectory :: XdgDirectory -> FilePath -> IO FilePath
     -- path (usually an application's name) in one of the XDG directories,
     --  e.g. unIO(getXdgDirectory(XdgConfig(), "app")) == "/home/me/.config/app"
-    """  #246 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _xdg_directory(kind, path))  #247 (line in Coconut source)
+    """  #244 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _xdg_directory(kind, path))  #245 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getXdgDirectory)  #241 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getXdgDirectory)  #239 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #250 (line in Coconut source)
-    @_coconut_tco  #250 (line in Coconut source)
-    def getXdgDirectoryList(kind: XdgDirectoryList) -> IO[T.List[str]]:  #250 (line in Coconut source)
+if TYPE_CHECKING:  #248 (line in Coconut source)
+    @_coconut_tco  #248 (line in Coconut source)
+    def getXdgDirectoryList(kind: XdgDirectoryList) -> IO[T.List[str]]:  #248 (line in Coconut source)
         """
     getXdgDirectoryList :: XdgDirectoryList -> IO [FilePath]
-    """  #250 (line in Coconut source)
+    """  #248 (line in Coconut source)
 
-        if _coconut.isinstance(kind, XdgDataDirs):  #255 (line in Coconut source)
-            return _xdg_list("XDG_DATA_DIRS", ["/usr/local/share/", "/usr/share/"])  #255 (line in Coconut source)
-        if _coconut.isinstance(kind, XdgConfigDirs):  #256 (line in Coconut source)
-            return _xdg_list("XDG_CONFIG_DIRS", ["/etc/xdg",])  #256 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #248 (line in Coconut source)
+            if _coconut.isinstance(kind, XdgDataDirs) or _coconut.isinstance(kind, XdgConfigDirs):  #248 (line in Coconut source)
+                pass  #248 (line in Coconut source)
+            else:  #248 (line in Coconut source)
+                _coconut.match_must_be_total(kind)  #248 (line in Coconut source)
+        if _coconut.isinstance(kind, XdgDataDirs):  #253 (line in Coconut source)
+            return _xdg_list("XDG_DATA_DIRS", ["/usr/local/share/", "/usr/share/"])  #253 (line in Coconut source)
+        if _coconut.isinstance(kind, XdgConfigDirs):  #254 (line in Coconut source)
+            return _xdg_list("XDG_CONFIG_DIRS", ["/etc/xdg",])  #254 (line in Coconut source)
 
 
-        raise _coconut.NotImplementedError  #250 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(kind: XdgDirectoryList) -> None:  #250 (line in Coconut source)
-        if _coconut.isinstance(kind, XdgDataDirs) or _coconut.isinstance(kind, XdgConfigDirs):  #250 (line in Coconut source)
-            pass  #250 (line in Coconut source)
-        else:  #250 (line in Coconut source)
-            _coconut.match_must_be_total(kind)  #250 (line in Coconut source)
-
-else:  #250 (line in Coconut source)
-    @_coconut_tco  #250 (line in Coconut source)
-    @_coconut_match_params('1 kind', {"kind": 'XdgDirectoryList', "return": 'IO[T.List[str]]'})  #253 (line in Coconut source)
-    def getXdgDirectoryList(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #250 (line in Coconut source)
+        raise _coconut.NotImplementedError  #248 (line in Coconut source)
+else:  #248 (line in Coconut source)
+    @_coconut_tco  #248 (line in Coconut source)
+    @_coconut_match_params('1 kind', {"kind": 'XdgDirectoryList', "return": 'IO[T.List[str]]'})  #251 (line in Coconut source)
+    def getXdgDirectoryList(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #248 (line in Coconut source)
         """
     getXdgDirectoryList :: XdgDirectoryList -> IO [FilePath]
-    """  #250 (line in Coconut source)
+    """  #248 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #250 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #250 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #248 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #248 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #250 (line in Coconut source)
-        if not _coconut_match_check_1:  #255 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #255 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0]  #255 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_8, XdgDataDirs):  #255 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_temp_8 if _coconut_type(_coconut_match_temp_8) is XdgDataDirs and _coconut.len(_coconut_match_temp_8) == 0 else _coconut_match_data_fields(_coconut_match_temp_8, XdgDataDirs, 'XdgDataDirs', 0)  #255 (line in Coconut source)
-                    if _coconut_match_temp_9 is not None:  #255 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #255 (line in Coconut source)
-                            _coconut_match_check_1 = True  #255 (line in Coconut source)
-            if _coconut_match_check_1:  #255 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #248 (line in Coconut source)
+        if not _coconut_match_check_1:  #253 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #253 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0]  #253 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, XdgDataDirs):  #253 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_data_fields(_coconut_match_temp_8, XdgDataDirs, 'XdgDataDirs', 0)  #253 (line in Coconut source)
+                    if _coconut_match_temp_9 is not None:  #253 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #253 (line in Coconut source)
+                            _coconut_match_check_1 = True  #253 (line in Coconut source)
+            if _coconut_match_check_1:  #253 (line in Coconut source)
 
-                return _coconut_tail_call_of(_xdg_list)("XDG_DATA_DIRS", ["/usr/local/share/", "/usr/share/"])  #255 (line in Coconut source)
+                return _coconut_tail_call_of(_xdg_list)("XDG_DATA_DIRS", ["/usr/local/share/", "/usr/share/"])  #253 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #256 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #256 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[0]  #256 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_10, XdgConfigDirs):  #256 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is XdgConfigDirs and _coconut.len(_coconut_match_temp_10) == 0 else _coconut_match_data_fields(_coconut_match_temp_10, XdgConfigDirs, 'XdgConfigDirs', 0)  #256 (line in Coconut source)
-                    if _coconut_match_temp_11 is not None:  #256 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #256 (line in Coconut source)
-                            _coconut_match_check_1 = True  #256 (line in Coconut source)
-            if _coconut_match_check_1:  #256 (line in Coconut source)
+        if not _coconut_match_check_1:  #254 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #254 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[0]  #254 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_10, XdgConfigDirs):  #254 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_data_fields(_coconut_match_temp_10, XdgConfigDirs, 'XdgConfigDirs', 0)  #254 (line in Coconut source)
+                    if _coconut_match_temp_11 is not None:  #254 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #254 (line in Coconut source)
+                            _coconut_match_check_1 = True  #254 (line in Coconut source)
+            if _coconut_match_check_1:  #254 (line in Coconut source)
 
-                return _coconut_tail_call_of(_xdg_list)("XDG_CONFIG_DIRS", ["/etc/xdg",])  #256 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #250 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def getXdgDirectoryList:', _coconut_match_args, _coconut_match_kwargs)  #250 (line in Coconut source)
+                return _coconut_tail_call_of(_xdg_list)("XDG_CONFIG_DIRS", ["/etc/xdg",])  #254 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #248 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def getXdgDirectoryList:', _coconut_match_args, _coconut_match_kwargs)  #248 (line in Coconut source)
 
-@_coconut_tco  #259 (line in Coconut source)
-def _xdg_list(var: str, posix: T.List[str]) -> IO[T.List[str]]:  #259 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: (  #260 (line in Coconut source)
-        splitSearchPath(_os.environ[var]) if _os.environ.get(var)  #261 (line in Coconut source)
-        else posix if _os.name != "nt"  #262 (line in Coconut source)
-        else [_os.environ.get("PROGRAMDATA", "C:\\ProgramData"),]))  #263 (line in Coconut source)
+
+
+
+@_coconut_tco  #257 (line in Coconut source)
+def _xdg_list(var: str, posix: T.List[str]) -> IO[T.List[str]]:  #257 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (  #258 (line in Coconut source)
+        splitSearchPath(_os.environ[var]) if _os.environ.get(var)  #259 (line in Coconut source)
+        else posix if _os.name != "nt"  #260 (line in Coconut source)
+        else [_os.environ.get("PROGRAMDATA", "C:\\ProgramData"),]))  #261 (line in Coconut source)
 
 
 #: getUserDocumentsDirectory :: IO FilePath
 #: -- the home directory, except on Windows
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_xdg_list)  #259 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_xdg_list)  #257 (line in Coconut source)
 
 
-getUserDocumentsDirectory: IO[str] = IO(  #269 (line in Coconut source)
-    lambda: _os.path.join(_os.path.expanduser("~"), "Documents") if _os.name == "nt" else _os.path.expanduser("~"))  #270 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #269 (line in Coconut source)
+getUserDocumentsDirectory: IO[str] = IO(  #267 (line in Coconut source)
+    lambda: _os.path.join(_os.path.expanduser("~"), "Documents") if _os.name == "nt" else _os.path.expanduser("~"))  #268 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #267 (line in Coconut source)
 
 #: getExecSearchPath :: IO [FilePath]
-getExecSearchPath: IO[T.List[str]] = getSearchPath  #274 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #274 (line in Coconut source)
+getExecSearchPath: IO[T.List[str]] = getSearchPath  #272 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #272 (line in Coconut source)
 
 
 # Paths:
 
 
-@_coconut_tco  #280 (line in Coconut source)
-def makeAbsolute(path: str) -> IO[str]:  #280 (line in Coconut source)
+@_coconut_tco  #278 (line in Coconut source)
+def makeAbsolute(path: str) -> IO[str]:  #278 (line in Coconut source)
     """
     makeAbsolute :: FilePath -> IO FilePath
     -- an absolute version of path (without resolving symbolic links)
-    """  #284 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _os.path.abspath(path))  #285 (line in Coconut source)
+    """  #282 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _os.path.abspath(path))  #283 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeAbsolute)  #280 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeAbsolute)  #278 (line in Coconut source)
 
 
-@_coconut_tco  #288 (line in Coconut source)
-def canonicalizePath(path: str) -> IO[str]:  #288 (line in Coconut source)
+@_coconut_tco  #286 (line in Coconut source)
+def canonicalizePath(path: str) -> IO[str]:  #286 (line in Coconut source)
     """
     canonicalizePath :: FilePath -> IO FilePath
     -- an absolute version of path, with symbolic links resolved
-    """  #292 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _os.path.realpath(path))  #293 (line in Coconut source)
+    """  #290 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _os.path.realpath(path))  #291 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(canonicalizePath)  #288 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(canonicalizePath)  #286 (line in Coconut source)
 
 
-@_coconut_tco  #296 (line in Coconut source)
-def makeRelativeToCurrentDirectory(path: str) -> IO[str]:  #296 (line in Coconut source)
+@_coconut_tco  #294 (line in Coconut source)
+def makeRelativeToCurrentDirectory(path: str) -> IO[str]:  #294 (line in Coconut source)
     """
     makeRelativeToCurrentDirectory :: FilePath -> IO FilePath
-    """  #299 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: makeRelative(_os.getcwd(), path))  #300 (line in Coconut source)
+    """  #297 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: makeRelative(_os.getcwd(), path))  #298 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRelativeToCurrentDirectory)  #296 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeRelativeToCurrentDirectory)  #294 (line in Coconut source)
 
 
-@_coconut_tco  #303 (line in Coconut source)
-def doesPathExist(path: str) -> IO[bool]:  #303 (line in Coconut source)
+@_coconut_tco  #301 (line in Coconut source)
+def doesPathExist(path: str) -> IO[bool]:  #301 (line in Coconut source)
     """
     doesPathExist :: FilePath -> IO Bool
-    """  #306 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _os.path.exists(path))  #307 (line in Coconut source)
+    """  #304 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _os.path.exists(path))  #305 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesPathExist)  #303 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesPathExist)  #301 (line in Coconut source)
 
 
-@_coconut_tco  #310 (line in Coconut source)
-def doesFileExist(path: str) -> IO[bool]:  #310 (line in Coconut source)
+@_coconut_tco  #308 (line in Coconut source)
+def doesFileExist(path: str) -> IO[bool]:  #308 (line in Coconut source)
     """
     doesFileExist :: FilePath -> IO Bool
-    """  #313 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _os.path.isfile(path))  #314 (line in Coconut source)
+    """  #311 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _os.path.isfile(path))  #312 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesFileExist)  #310 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesFileExist)  #308 (line in Coconut source)
 
 
-@_coconut_tco  #317 (line in Coconut source)
-def doesDirectoryExist(path: str) -> IO[bool]:  #317 (line in Coconut source)
+@_coconut_tco  #315 (line in Coconut source)
+def doesDirectoryExist(path: str) -> IO[bool]:  #315 (line in Coconut source)
     """
     doesDirectoryExist :: FilePath -> IO Bool
-    """  #320 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _os.path.isdir(path))  #321 (line in Coconut source)
+    """  #318 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _os.path.isdir(path))  #319 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesDirectoryExist)  #317 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(doesDirectoryExist)  #315 (line in Coconut source)
 
 
-@_coconut_tco  #324 (line in Coconut source)
-def pathIsSymbolicLink(path: str) -> IO[bool]:  #324 (line in Coconut source)
+@_coconut_tco  #322 (line in Coconut source)
+def pathIsSymbolicLink(path: str) -> IO[bool]:  #322 (line in Coconut source)
     """
     pathIsSymbolicLink :: FilePath -> IO Bool
-    """  #327 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _os.path.islink(path))  #328 (line in Coconut source)
+    """  #325 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _os.path.islink(path))  #326 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathIsSymbolicLink)  #324 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pathIsSymbolicLink)  #322 (line in Coconut source)
 
 
-@_coconut_tco  #331 (line in Coconut source)
-def getSymbolicLinkTarget(path: str) -> IO[str]:  #331 (line in Coconut source)
+@_coconut_tco  #329 (line in Coconut source)
+def getSymbolicLinkTarget(path: str) -> IO[str]:  #329 (line in Coconut source)
     """
     getSymbolicLinkTarget :: FilePath -> IO FilePath
-    """  #334 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _os.readlink(path))  #335 (line in Coconut source)
+    """  #332 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _os.readlink(path))  #333 (line in Coconut source)
 
 
 #: the file extension of executables on this platform ("" or ".exe")
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getSymbolicLinkTarget)  #331 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getSymbolicLinkTarget)  #329 (line in Coconut source)
 
 
-exeExtension: str = ".exe" if _os.name == "nt" else ""  #339 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #339 (line in Coconut source)
+exeExtension: str = ".exe" if _os.name == "nt" else ""  #337 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #337 (line in Coconut source)
 
 
-@_coconut_tco  #342 (line in Coconut source)
-def findExecutable(name: str) -> IO[Maybe[str]]:  #342 (line in Coconut source)
+@_coconut_tco  #340 (line in Coconut source)
+def findExecutable(name: str) -> IO[Maybe[str]]:  #340 (line in Coconut source)
     """
     findExecutable :: String -> IO (Maybe FilePath)
     -- searches the PATH for an executable
-    """  #346 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _maybe(_shutil.which(name)))  #347 (line in Coconut source)
+    """  #344 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _maybe(_shutil.which(name)))  #345 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findExecutable)  #342 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findExecutable)  #340 (line in Coconut source)
 
 
-@_coconut_tco  #350 (line in Coconut source)
-def findExecutablesInDirectories(dirs: _coconut.typing.Iterable[str], name: str) -> IO[T.List[str]]:  #350 (line in Coconut source)
+@_coconut_tco  #348 (line in Coconut source)
+def findExecutablesInDirectories(dirs: _coconut.typing.Iterable[str], name: str) -> IO[T.List[str]]:  #348 (line in Coconut source)
     """
     findExecutablesInDirectories :: [FilePath] -> String -> IO [FilePath]
-    """  #353 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _find_files(dirs, name + exeExtension, lambda p: _os.access(p, _os.X_OK)))  #354 (line in Coconut source)
+    """  #351 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _find_files(dirs, name + exeExtension, lambda p: _os.access(p, _os.X_OK)))  #352 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findExecutablesInDirectories)  #350 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findExecutablesInDirectories)  #348 (line in Coconut source)
 
 
-@_coconut_tco  #357 (line in Coconut source)
-def findExecutables(name: str) -> IO[T.List[str]]:  #357 (line in Coconut source)
+@_coconut_tco  #355 (line in Coconut source)
+def findExecutables(name: str) -> IO[T.List[str]]:  #355 (line in Coconut source)
     """
     findExecutables :: String -> IO [FilePath]
     -- every executable called name in the PATH
-    """  #361 (line in Coconut source)
-    return _coconut_tail_call_of(getExecSearchPath.__bind__)(_coconut_complex_partial(findExecutablesInDirectories, {1: name}, 2, ()))  #362 (line in Coconut source)
+    """  #359 (line in Coconut source)
+    return _coconut_tail_call_of(getExecSearchPath.__bind__)(_coconut_complex_partial(findExecutablesInDirectories, {1: name}, 2, ()))  #360 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findExecutables)  #357 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findExecutables)  #355 (line in Coconut source)
 
 
-def _find_files(dirs: _coconut.typing.Iterable[str], name: str, cond: _coconut.typing.Callable[[str], bool]) -> T.List[str]:  #365 (line in Coconut source)
-    return [p for p in (_os.path.join(d, name) for d in dirs) if _os.path.isfile(p) and cond(p)]  #366 (line in Coconut source)
+def _find_files(dirs: _coconut.typing.Iterable[str], name: str, cond: _coconut.typing.Callable[[str], bool]) -> T.List[str]:  #363 (line in Coconut source)
+    return [p for p in (_os.path.join(d, name) for d in dirs) if _os.path.isfile(p) and cond(p)]  #364 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_find_files)  #365 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_find_files)  #363 (line in Coconut source)
 
 
-@_coconut_tco  #369 (line in Coconut source)
-def findFiles(dirs: _coconut.typing.Iterable[str], name: str) -> IO[T.List[str]]:  #369 (line in Coconut source)
+@_coconut_tco  #367 (line in Coconut source)
+def findFiles(dirs: _coconut.typing.Iterable[str], name: str) -> IO[T.List[str]]:  #367 (line in Coconut source)
     """
     findFiles :: [FilePath] -> String -> IO [FilePath]
     -- every dir </> name in dirs that's a file
-    """  #373 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _find_files(dirs, name, const(True)))  #374 (line in Coconut source)
+    """  #371 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _find_files(dirs, name, const(True)))  #372 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFiles)  #369 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFiles)  #367 (line in Coconut source)
 
 
-@_coconut_tco  #377 (line in Coconut source)
-def findFilesWith(cond: _coconut.typing.Callable[[str], IO[bool]], dirs: _coconut.typing.Iterable[str], name: str) -> IO[T.List[str]]:  #377 (line in Coconut source)
+@_coconut_tco  #375 (line in Coconut source)
+def findFilesWith(cond: _coconut.typing.Callable[[str], IO[bool]], dirs: _coconut.typing.Iterable[str], name: str) -> IO[T.List[str]]:  #375 (line in Coconut source)
     """
     findFilesWith :: (FilePath -> IO Bool) -> [FilePath] -> String -> IO [FilePath]
-    """  #380 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _find_files(dirs, name, _coconut_base_compose(cond, (unIO, 0, False))))  #381 (line in Coconut source)
+    """  #378 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _find_files(dirs, name, _coconut_base_compose(cond, (unIO, 0, False))))  #379 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFilesWith)  #377 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFilesWith)  #375 (line in Coconut source)
 
 
-@_coconut_tco  #384 (line in Coconut source)
-def findFile(dirs: _coconut.typing.Iterable[str], name: str) -> IO[Maybe[str]]:  #384 (line in Coconut source)
+@_coconut_tco  #382 (line in Coconut source)
+def findFile(dirs: _coconut.typing.Iterable[str], name: str) -> IO[Maybe[str]]:  #382 (line in Coconut source)
     """
     findFile :: [FilePath] -> String -> IO (Maybe FilePath)
     -- the first dir </> name in dirs that's a file
-    """  #388 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda fs: Just(fs[0]) if fs else nothing, findFiles(dirs, name))  #389 (line in Coconut source)
+    """  #386 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda fs: Just(fs[0]) if fs else nothing, findFiles(dirs, name))  #387 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFile)  #384 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFile)  #382 (line in Coconut source)
 
 
-@_coconut_tco  #392 (line in Coconut source)
-def findFileWith(cond: _coconut.typing.Callable[[str], IO[bool]], dirs: _coconut.typing.Iterable[str], name: str) -> IO[Maybe[str]]:  #392 (line in Coconut source)
+@_coconut_tco  #390 (line in Coconut source)
+def findFileWith(cond: _coconut.typing.Callable[[str], IO[bool]], dirs: _coconut.typing.Iterable[str], name: str) -> IO[Maybe[str]]:  #390 (line in Coconut source)
     """
     findFileWith :: (FilePath -> IO Bool) -> [FilePath] -> String -> IO (Maybe FilePath)
-    """  #395 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda fs: Just(fs[0]) if fs else nothing, findFilesWith(cond, dirs, name))  #396 (line in Coconut source)
+    """  #393 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda fs: Just(fs[0]) if fs else nothing, findFilesWith(cond, dirs, name))  #394 (line in Coconut source)
 
 
 # Metadata:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFileWith)  #392 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findFileWith)  #390 (line in Coconut source)
 
 
-@_coconut_tco  #402 (line in Coconut source)
-def getFileSize(path: str) -> IO[int]:  #402 (line in Coconut source)
+@_coconut_tco  #400 (line in Coconut source)
+def getFileSize(path: str) -> IO[int]:  #400 (line in Coconut source)
     """
     getFileSize :: FilePath -> IO Integer
-    """  #405 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _os.path.getsize(path))  #406 (line in Coconut source)
+    """  #403 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _os.path.getsize(path))  #404 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getFileSize)  #402 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getFileSize)  #400 (line in Coconut source)
 
 
-@_coconut_tco  #409 (line in Coconut source)
-def _utc(timestamp: float) -> _datetime.datetime:  #409 (line in Coconut source)
-    return _coconut_tail_call_of(_datetime.datetime.fromtimestamp)(timestamp, _datetime.timezone.utc)  #410 (line in Coconut source)
+@_coconut_tco  #407 (line in Coconut source)
+def _utc(timestamp: float) -> _datetime.datetime:  #407 (line in Coconut source)
+    return _coconut_tail_call_of(_datetime.datetime.fromtimestamp)(timestamp, _datetime.timezone.utc)  #408 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_utc)  #409 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_utc)  #407 (line in Coconut source)
 
 
-@_coconut_tco  #413 (line in Coconut source)
-def getModificationTime(path: str) -> IO[_datetime.datetime]:  #413 (line in Coconut source)
+@_coconut_tco  #411 (line in Coconut source)
+def getModificationTime(path: str) -> IO[_datetime.datetime]:  #411 (line in Coconut source)
     """
     getModificationTime :: FilePath -> IO UTCTime
     -- a timezone-aware datetime in UTC
-    """  #417 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _utc(_os.path.getmtime(path)))  #418 (line in Coconut source)
+    """  #415 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _utc(_os.path.getmtime(path)))  #416 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getModificationTime)  #413 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getModificationTime)  #411 (line in Coconut source)
 
 
-@_coconut_tco  #421 (line in Coconut source)
-def getAccessTime(path: str) -> IO[_datetime.datetime]:  #421 (line in Coconut source)
+@_coconut_tco  #419 (line in Coconut source)
+def getAccessTime(path: str) -> IO[_datetime.datetime]:  #419 (line in Coconut source)
     """
     getAccessTime :: FilePath -> IO UTCTime
-    """  #424 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _utc(_os.path.getatime(path)))  #425 (line in Coconut source)
+    """  #422 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _utc(_os.path.getatime(path)))  #423 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAccessTime)  #421 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAccessTime)  #419 (line in Coconut source)
 
 
-@_coconut_tco  #428 (line in Coconut source)
-def _set_times(path: str, atime: _coconut.typing.Optional[_datetime.datetime], mtime: _coconut.typing.Optional[_datetime.datetime]) -> None:  #428 (line in Coconut source)
-    _coconut_where_now_0 = _os.stat(path)  #430 (line in Coconut source)
+@_coconut_tco  #426 (line in Coconut source)
+def _set_times(path: str, atime: _coconut.typing.Optional[_datetime.datetime], mtime: _coconut.typing.Optional[_datetime.datetime]) -> None:  #426 (line in Coconut source)
+    _coconut_where_now_0 = _os.stat(path)  #428 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_os.utime)(path, ns=((_coconut_where_now_0.st_atime_ns if (__coconut_none_coalesce_0__ := _nanoseconds(atime)) is None else __coconut_none_coalesce_0__), (_coconut_where_now_0.st_mtime_ns if (__coconut_none_coalesce_1__ := _nanoseconds(mtime)) is None else __coconut_none_coalesce_1__)))  #429 (line in Coconut source)
+    return _coconut_tail_call_of(_os.utime)(path, ns=((_coconut_where_now_0.st_atime_ns if (__coconut_none_coalesce_0__ := _nanoseconds(atime)) is None else __coconut_none_coalesce_0__), (_coconut_where_now_0.st_mtime_ns if (__coconut_none_coalesce_1__ := _nanoseconds(mtime)) is None else __coconut_none_coalesce_1__)))  #427 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_times)  #428 (line in Coconut source)
-
-
-def _nanoseconds(t: _coconut.typing.Optional[_datetime.datetime]) -> _coconut.typing.Optional[int]:  #433 (line in Coconut source)
-    return None if t is None else (t - _utc(0)) // _datetime.timedelta(microseconds=1) * 1000  #434 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_times)  #426 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nanoseconds)  #433 (line in Coconut source)
+def _nanoseconds(t: _coconut.typing.Optional[_datetime.datetime]) -> _coconut.typing.Optional[int]:  #431 (line in Coconut source)
+    return None if t is None else (t - _utc(0)) // _datetime.timedelta(microseconds=1) * 1000  #432 (line in Coconut source)
 
 
-@_coconut_tco  #437 (line in Coconut source)
-def setAccessTime(path: str, t: _datetime.datetime) -> IO[Unit]:  #437 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nanoseconds)  #431 (line in Coconut source)
+
+
+@_coconut_tco  #435 (line in Coconut source)
+def setAccessTime(path: str, t: _datetime.datetime) -> IO[Unit]:  #435 (line in Coconut source)
     """
     setAccessTime :: FilePath -> UTCTime -> IO ()
-    """  #440 (line in Coconut source)
-    return _coconut_tail_call_of(_unit_io)(_set_times, path, t, None)  #441 (line in Coconut source)
+    """  #438 (line in Coconut source)
+    return _coconut_tail_call_of(_unit_io)(_set_times, path, t, None)  #439 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setAccessTime)  #437 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setAccessTime)  #435 (line in Coconut source)
 
 
-@_coconut_tco  #444 (line in Coconut source)
-def setModificationTime(path: str, t: _datetime.datetime) -> IO[Unit]:  #444 (line in Coconut source)
+@_coconut_tco  #442 (line in Coconut source)
+def setModificationTime(path: str, t: _datetime.datetime) -> IO[Unit]:  #442 (line in Coconut source)
     """
     setModificationTime :: FilePath -> UTCTime -> IO ()
-    """  #447 (line in Coconut source)
-    return _coconut_tail_call_of(_unit_io)(_set_times, path, None, t)  #448 (line in Coconut source)
+    """  #445 (line in Coconut source)
+    return _coconut_tail_call_of(_unit_io)(_set_times, path, None, t)  #446 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setModificationTime)  #444 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setModificationTime)  #442 (line in Coconut source)
 
 
-class Permissions(_coconut.typing.NamedTuple("Permissions", [("readable", 'bool'), ("writable", 'bool'), ("executable", 'bool'), ("searchable", 'bool')])):  #451 (line in Coconut source)
+class Permissions(_coconut.typing.NamedTuple("Permissions", [("readable", 'bool'), ("writable", 'bool'), ("executable", 'bool'), ("searchable", 'bool')])):  #449 (line in Coconut source)
     """
     data Permissions = Permissions {readable, writable, executable, searchable :: Bool}
     -- a directory is searchable (and never executable); a file is
     --  executable (and never searchable)
-    """  #456 (line in Coconut source)
+    """  #454 (line in Coconut source)
 
 
-    __slots__ = ()  #451 (line in Coconut source)
-    _coconut_is_data = True  #451 (line in Coconut source)
-    __match_args__ = ('readable', 'writable', 'executable', 'searchable')  #451 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #451 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #451 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #451 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #451 (line in Coconut source)
-    def __eq__(self, other):  #451 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #451 (line in Coconut source)
-    def __hash__(self):  #451 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #451 (line in Coconut source)
-    if not TYPE_CHECKING:  #451 (line in Coconut source)
-        readable: bool  #451 (line in Coconut source)
-        writable: bool  #451 (line in Coconut source)
-        executable: bool  #451 (line in Coconut source)
-        searchable: bool  #451 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #451 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #451 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #451 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #451 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #451 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (readable, writable, executable, searchable,) = _coconut.data_field_getters(4)  #451 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #451 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('readable', 'writable', 'executable', 'searchable'))  #451 (line in Coconut source)
+    __slots__ = ()  #449 (line in Coconut source)
+    _coconut_is_data = True  #449 (line in Coconut source)
+    __match_args__ = ('readable', 'writable', 'executable', 'searchable')  #449 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #449 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #449 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #449 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #449 (line in Coconut source)
+    def __eq__(self, other):  #449 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #449 (line in Coconut source)
+    def __hash__(self):  #449 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #449 (line in Coconut source)
+    if not TYPE_CHECKING:  #449 (line in Coconut source)
+        readable: bool  #449 (line in Coconut source)
+        writable: bool  #449 (line in Coconut source)
+        executable: bool  #449 (line in Coconut source)
+        searchable: bool  #449 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #449 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #449 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #449 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #449 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #449 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (readable, writable, executable, searchable,) = _coconut.data_field_getters(4)  #449 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #449 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('readable', 'writable', 'executable', 'searchable'))  #449 (line in Coconut source)
 
-emptyPermissions = Permissions(False, False, False, False)  #459 (line in Coconut source)
+emptyPermissions = Permissions(False, False, False, False)  #457 (line in Coconut source)
 
 
-@_coconut_tco  #462 (line in Coconut source)
-def setOwnerReadable(b: bool, p: Permissions) -> Permissions:  #462 (line in Coconut source)
+@_coconut_tco  #460 (line in Coconut source)
+def setOwnerReadable(b: bool, p: Permissions) -> Permissions:  #460 (line in Coconut source)
     """
     setOwnerReadable :: Bool -> Permissions -> Permissions
-    """  #465 (line in Coconut source)
-    return _coconut_tail_call_of(p._replace)(readable=b)  #466 (line in Coconut source)
+    """  #463 (line in Coconut source)
+    return _coconut_tail_call_of(p._replace)(readable=b)  #464 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOwnerReadable)  #462 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOwnerReadable)  #460 (line in Coconut source)
 
 
-@_coconut_tco  #469 (line in Coconut source)
-def setOwnerWritable(b: bool, p: Permissions) -> Permissions:  #469 (line in Coconut source)
+@_coconut_tco  #467 (line in Coconut source)
+def setOwnerWritable(b: bool, p: Permissions) -> Permissions:  #467 (line in Coconut source)
     """
     setOwnerWritable :: Bool -> Permissions -> Permissions
-    """  #472 (line in Coconut source)
-    return _coconut_tail_call_of(p._replace)(writable=b)  #473 (line in Coconut source)
+    """  #470 (line in Coconut source)
+    return _coconut_tail_call_of(p._replace)(writable=b)  #471 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOwnerWritable)  #469 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOwnerWritable)  #467 (line in Coconut source)
 
 
-@_coconut_tco  #476 (line in Coconut source)
-def setOwnerExecutable(b: bool, p: Permissions) -> Permissions:  #476 (line in Coconut source)
+@_coconut_tco  #474 (line in Coconut source)
+def setOwnerExecutable(b: bool, p: Permissions) -> Permissions:  #474 (line in Coconut source)
     """
     setOwnerExecutable :: Bool -> Permissions -> Permissions
-    """  #479 (line in Coconut source)
-    return _coconut_tail_call_of(p._replace)(executable=b)  #480 (line in Coconut source)
+    """  #477 (line in Coconut source)
+    return _coconut_tail_call_of(p._replace)(executable=b)  #478 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOwnerExecutable)  #476 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOwnerExecutable)  #474 (line in Coconut source)
 
 
-@_coconut_tco  #483 (line in Coconut source)
-def setOwnerSearchable(b: bool, p: Permissions) -> Permissions:  #483 (line in Coconut source)
+@_coconut_tco  #481 (line in Coconut source)
+def setOwnerSearchable(b: bool, p: Permissions) -> Permissions:  #481 (line in Coconut source)
     """
     setOwnerSearchable :: Bool -> Permissions -> Permissions
-    """  #486 (line in Coconut source)
-    return _coconut_tail_call_of(p._replace)(searchable=b)  #487 (line in Coconut source)
+    """  #484 (line in Coconut source)
+    return _coconut_tail_call_of(p._replace)(searchable=b)  #485 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOwnerSearchable)  #483 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOwnerSearchable)  #481 (line in Coconut source)
 
 
-def _get_permissions(path: str) -> Permissions:  #490 (line in Coconut source)
-    if not _os.path.exists(path):  #491 (line in Coconut source)
-        raise FileNotFoundError(path)  #492 (line in Coconut source)
-    is_dir = _os.path.isdir(path)  #493 (line in Coconut source)
-    return Permissions(  #494 (line in Coconut source)
-        readable=_os.access(path, _os.R_OK),  #495 (line in Coconut source)
-        writable=_os.access(path, _os.W_OK),  #496 (line in Coconut source)
-        executable=not is_dir and _os.access(path, _os.X_OK),  #497 (line in Coconut source)
-        searchable=is_dir and _os.access(path, _os.X_OK))  #498 (line in Coconut source)
+def _get_permissions(path: str) -> Permissions:  #488 (line in Coconut source)
+    if not _os.path.exists(path):  #489 (line in Coconut source)
+        raise FileNotFoundError(path)  #490 (line in Coconut source)
+    is_dir = _os.path.isdir(path)  #491 (line in Coconut source)
+    return Permissions(  #492 (line in Coconut source)
+        readable=_os.access(path, _os.R_OK),  #493 (line in Coconut source)
+        writable=_os.access(path, _os.W_OK),  #494 (line in Coconut source)
+        executable=not is_dir and _os.access(path, _os.X_OK),  #495 (line in Coconut source)
+        searchable=is_dir and _os.access(path, _os.X_OK))  #496 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_permissions)  #490 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_permissions)  #488 (line in Coconut source)
 
 
-@_coconut_tco  #502 (line in Coconut source)
-def getPermissions(path: str) -> IO[Permissions]:  #502 (line in Coconut source)
+@_coconut_tco  #500 (line in Coconut source)
+def getPermissions(path: str) -> IO[Permissions]:  #500 (line in Coconut source)
     """
     getPermissions :: FilePath -> IO Permissions
     -- the current user's permissions on path
-    """  #506 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _get_permissions(path))  #507 (line in Coconut source)
+    """  #504 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _get_permissions(path))  #505 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getPermissions)  #502 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getPermissions)  #500 (line in Coconut source)
 
 
-@_coconut_tco  #510 (line in Coconut source)
-def _set_permissions(path: str, p: Permissions) -> None:  #510 (line in Coconut source)
-    _coconut_where_bits_0 = [  #512 (line in Coconut source)
-        (p.readable, _stat.S_IRUSR),  #513 (line in Coconut source)
-        (p.writable, _stat.S_IWUSR),  #514 (line in Coconut source)
-        (p.executable or p.searchable, _stat.S_IXUSR)]  #515 (line in Coconut source)
-    _coconut_where_others_0 = _os.stat(path).st_mode & ~(_stat.S_IRUSR | _stat.S_IWUSR | _stat.S_IXUSR)  #517 (line in Coconut source)
-    _coconut_where_mode_0 = reduce((_coconut.operator.or_), (bit for on, bit in _coconut_where_bits_0 if on), _coconut_where_others_0)  #518 (line in Coconut source)
+@_coconut_tco  #508 (line in Coconut source)
+def _set_permissions(path: str, p: Permissions) -> None:  #508 (line in Coconut source)
+    _coconut_where_bits_0 = [  #510 (line in Coconut source)
+        (p.readable, _stat.S_IRUSR),  #511 (line in Coconut source)
+        (p.writable, _stat.S_IWUSR),  #512 (line in Coconut source)
+        (p.executable or p.searchable, _stat.S_IXUSR)]  #513 (line in Coconut source)
+    _coconut_where_others_0 = _os.stat(path).st_mode & ~(_stat.S_IRUSR | _stat.S_IWUSR | _stat.S_IXUSR)  #515 (line in Coconut source)
+    _coconut_where_mode_0 = reduce((_coconut.operator.or_), (bit for on, bit in _coconut_where_bits_0 if on), _coconut_where_others_0)  #516 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_os.chmod)(path, _coconut_where_mode_0)  #511 (line in Coconut source)
+    return _coconut_tail_call_of(_os.chmod)(path, _coconut_where_mode_0)  #509 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_permissions)  #510 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_permissions)  #508 (line in Coconut source)
 
 
-@_coconut_tco  #521 (line in Coconut source)
-def setPermissions(path: str, p: Permissions) -> IO[Unit]:  #521 (line in Coconut source)
+@_coconut_tco  #519 (line in Coconut source)
+def setPermissions(path: str, p: Permissions) -> IO[Unit]:  #519 (line in Coconut source)
     """
     setPermissions :: FilePath -> Permissions -> IO ()
     -- sets the owner's permission bits (the rest are left alone)
-    """  #525 (line in Coconut source)
-    return _coconut_tail_call_of(_unit_io)(_set_permissions, path, p)  #526 (line in Coconut source)
+    """  #523 (line in Coconut source)
+    return _coconut_tail_call_of(_unit_io)(_set_permissions, path, p)  #524 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setPermissions)  #521 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setPermissions)  #519 (line in Coconut source)
 
 
-readable = ((lambda _coconut_obj: _coconut_obj.readable) if TYPE_CHECKING else _coconut.operator.attrgetter("readable"))  #529 (line in Coconut source)
-writable = ((lambda _coconut_obj: _coconut_obj.writable) if TYPE_CHECKING else _coconut.operator.attrgetter("writable"))  #530 (line in Coconut source)
-executable = ((lambda _coconut_obj: _coconut_obj.executable) if TYPE_CHECKING else _coconut.operator.attrgetter("executable"))  #531 (line in Coconut source)
-searchable = ((lambda _coconut_obj: _coconut_obj.searchable) if TYPE_CHECKING else _coconut.operator.attrgetter("searchable"))  #532 (line in Coconut source)
+readable = ((lambda _coconut_obj: _coconut_obj.readable) if TYPE_CHECKING else _coconut.operator.attrgetter("readable"))  #527 (line in Coconut source)
+writable = ((lambda _coconut_obj: _coconut_obj.writable) if TYPE_CHECKING else _coconut.operator.attrgetter("writable"))  #528 (line in Coconut source)
+executable = ((lambda _coconut_obj: _coconut_obj.executable) if TYPE_CHECKING else _coconut.operator.attrgetter("executable"))  #529 (line in Coconut source)
+searchable = ((lambda _coconut_obj: _coconut_obj.searchable) if TYPE_CHECKING else _coconut.operator.attrgetter("searchable"))  #530 (line in Coconut source)
 
 
-@_coconut_tco  #535 (line in Coconut source)
-def copyPermissions(source: str, target: str) -> IO[Unit]:  #535 (line in Coconut source)
+@_coconut_tco  #533 (line in Coconut source)
+def copyPermissions(source: str, target: str) -> IO[Unit]:  #533 (line in Coconut source)
     """
     copyPermissions :: FilePath -> FilePath -> IO ()
-    """  #538 (line in Coconut source)
-    return _coconut_tail_call_of(_unit_io)(_shutil.copymode, source, target)  #539 (line in Coconut source)
+    """  #536 (line in Coconut source)
+    return _coconut_tail_call_of(_unit_io)(_shutil.copymode, source, target)  #537 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyPermissions)  #535 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(copyPermissions)  #533 (line in Coconut source)
 
 
-__all__ = [  #542 (line in Coconut source)
-    "createDirectory",  #543 (line in Coconut source)
-    "createDirectoryIfMissing",  #544 (line in Coconut source)
-    "removeDirectory",  #545 (line in Coconut source)
-    "removeDirectoryRecursive",  #546 (line in Coconut source)
-    "removePathForcibly",  #547 (line in Coconut source)
-    "removeFile",  #548 (line in Coconut source)
-    "renameFile",  #549 (line in Coconut source)
-    "renameDirectory",  #550 (line in Coconut source)
-    "renamePath",  #551 (line in Coconut source)
-    "copyFile",  #552 (line in Coconut source)
-    "copyFileWithMetadata",  #553 (line in Coconut source)
-    "createFileLink",  #554 (line in Coconut source)
-    "createDirectoryLink",  #555 (line in Coconut source)
-    "listDirectory",  #556 (line in Coconut source)
-    "getDirectoryContents",  #557 (line in Coconut source)
-    "getCurrentDirectory",  #558 (line in Coconut source)
-    "setCurrentDirectory",  #559 (line in Coconut source)
-    "withCurrentDirectory",  #560 (line in Coconut source)
-    "getHomeDirectory",  #561 (line in Coconut source)
-    "getTemporaryDirectory",  #562 (line in Coconut source)
-    "getAppUserDataDirectory",  #563 (line in Coconut source)
-    "makeAbsolute",  #564 (line in Coconut source)
-    "canonicalizePath",  #565 (line in Coconut source)
-    "makeRelativeToCurrentDirectory",  #566 (line in Coconut source)
-    "doesPathExist",  #567 (line in Coconut source)
-    "doesFileExist",  #568 (line in Coconut source)
-    "doesDirectoryExist",  #569 (line in Coconut source)
-    "pathIsSymbolicLink",  #570 (line in Coconut source)
-    "getSymbolicLinkTarget",  #571 (line in Coconut source)
-    "exeExtension",  #572 (line in Coconut source)
-    "findExecutable",  #573 (line in Coconut source)
-    "findFiles",  #574 (line in Coconut source)
-    "findFilesWith",  #575 (line in Coconut source)
-    "findFile",  #576 (line in Coconut source)
-    "getFileSize",  #577 (line in Coconut source)
-    "getModificationTime",  #578 (line in Coconut source)
-    "getAccessTime",  #579 (line in Coconut source)
-    "Permissions",  #580 (line in Coconut source)
-    "emptyPermissions",  #581 (line in Coconut source)
-    "setOwnerReadable",  #582 (line in Coconut source)
-    "setOwnerWritable",  #583 (line in Coconut source)
-    "setOwnerExecutable",  #584 (line in Coconut source)
-    "setOwnerSearchable",  #585 (line in Coconut source)
-    "getPermissions",  #586 (line in Coconut source)
-    "setPermissions",  #587 (line in Coconut source)
-    "XdgDirectory",  #588 (line in Coconut source)
-    "XdgData",  #589 (line in Coconut source)
-    "XdgConfig",  #590 (line in Coconut source)
-    "XdgCache",  #591 (line in Coconut source)
-    "XdgState",  #592 (line in Coconut source)
-    "getXdgDirectory",  #593 (line in Coconut source)
-    "XdgDirectoryList",  #594 (line in Coconut source)
-    "XdgDataDirs",  #595 (line in Coconut source)
-    "XdgConfigDirs",  #596 (line in Coconut source)
-    "getXdgDirectoryList",  #597 (line in Coconut source)
-    "getUserDocumentsDirectory",  #598 (line in Coconut source)
-    "getExecSearchPath",  #599 (line in Coconut source)
-    "findExecutables",  #600 (line in Coconut source)
-    "findExecutablesInDirectories",  #601 (line in Coconut source)
-    "findFileWith",  #602 (line in Coconut source)
-    "removeDirectoryLink",  #603 (line in Coconut source)
-    "readable",  #604 (line in Coconut source)
-    "writable",  #605 (line in Coconut source)
-    "executable",  #606 (line in Coconut source)
-    "searchable",  #607 (line in Coconut source)
-    "copyPermissions",  #608 (line in Coconut source)
-    "setAccessTime",  #609 (line in Coconut source)
-    "setModificationTime"]  #610 (line in Coconut source)
+__all__ = [  #540 (line in Coconut source)
+    "createDirectory",  #541 (line in Coconut source)
+    "createDirectoryIfMissing",  #542 (line in Coconut source)
+    "removeDirectory",  #543 (line in Coconut source)
+    "removeDirectoryRecursive",  #544 (line in Coconut source)
+    "removePathForcibly",  #545 (line in Coconut source)
+    "removeFile",  #546 (line in Coconut source)
+    "renameFile",  #547 (line in Coconut source)
+    "renameDirectory",  #548 (line in Coconut source)
+    "renamePath",  #549 (line in Coconut source)
+    "copyFile",  #550 (line in Coconut source)
+    "copyFileWithMetadata",  #551 (line in Coconut source)
+    "createFileLink",  #552 (line in Coconut source)
+    "createDirectoryLink",  #553 (line in Coconut source)
+    "listDirectory",  #554 (line in Coconut source)
+    "getDirectoryContents",  #555 (line in Coconut source)
+    "getCurrentDirectory",  #556 (line in Coconut source)
+    "setCurrentDirectory",  #557 (line in Coconut source)
+    "withCurrentDirectory",  #558 (line in Coconut source)
+    "getHomeDirectory",  #559 (line in Coconut source)
+    "getTemporaryDirectory",  #560 (line in Coconut source)
+    "getAppUserDataDirectory",  #561 (line in Coconut source)
+    "makeAbsolute",  #562 (line in Coconut source)
+    "canonicalizePath",  #563 (line in Coconut source)
+    "makeRelativeToCurrentDirectory",  #564 (line in Coconut source)
+    "doesPathExist",  #565 (line in Coconut source)
+    "doesFileExist",  #566 (line in Coconut source)
+    "doesDirectoryExist",  #567 (line in Coconut source)
+    "pathIsSymbolicLink",  #568 (line in Coconut source)
+    "getSymbolicLinkTarget",  #569 (line in Coconut source)
+    "exeExtension",  #570 (line in Coconut source)
+    "findExecutable",  #571 (line in Coconut source)
+    "findFiles",  #572 (line in Coconut source)
+    "findFilesWith",  #573 (line in Coconut source)
+    "findFile",  #574 (line in Coconut source)
+    "getFileSize",  #575 (line in Coconut source)
+    "getModificationTime",  #576 (line in Coconut source)
+    "getAccessTime",  #577 (line in Coconut source)
+    "Permissions",  #578 (line in Coconut source)
+    "emptyPermissions",  #579 (line in Coconut source)
+    "setOwnerReadable",  #580 (line in Coconut source)
+    "setOwnerWritable",  #581 (line in Coconut source)
+    "setOwnerExecutable",  #582 (line in Coconut source)
+    "setOwnerSearchable",  #583 (line in Coconut source)
+    "getPermissions",  #584 (line in Coconut source)
+    "setPermissions",  #585 (line in Coconut source)
+    "XdgDirectory",  #586 (line in Coconut source)
+    "XdgData",  #587 (line in Coconut source)
+    "XdgConfig",  #588 (line in Coconut source)
+    "XdgCache",  #589 (line in Coconut source)
+    "XdgState",  #590 (line in Coconut source)
+    "getXdgDirectory",  #591 (line in Coconut source)
+    "XdgDirectoryList",  #592 (line in Coconut source)
+    "XdgDataDirs",  #593 (line in Coconut source)
+    "XdgConfigDirs",  #594 (line in Coconut source)
+    "getXdgDirectoryList",  #595 (line in Coconut source)
+    "getUserDocumentsDirectory",  #596 (line in Coconut source)
+    "getExecSearchPath",  #597 (line in Coconut source)
+    "findExecutables",  #598 (line in Coconut source)
+    "findExecutablesInDirectories",  #599 (line in Coconut source)
+    "findFileWith",  #600 (line in Coconut source)
+    "removeDirectoryLink",  #601 (line in Coconut source)
+    "readable",  #602 (line in Coconut source)
+    "writable",  #603 (line in Coconut source)
+    "executable",  #604 (line in Coconut source)
+    "searchable",  #605 (line in Coconut source)
+    "copyPermissions",  #606 (line in Coconut source)
+    "setAccessTime",  #607 (line in Coconut source)
+    "setModificationTime"]  #608 (line in Coconut source)

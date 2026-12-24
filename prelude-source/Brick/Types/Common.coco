@@ -5,9 +5,10 @@ Brick.Types.Common: places, and the four edges of things.
 import typing as T
 
 from prelude.Control.Lens.Lens import field
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Read
 
 
+@deriving(Read)
 data Location(column: int, row: int):
     """
     newtype Location = Location {loc :: (Int, Int)}; instance Monoid Location
@@ -25,13 +26,11 @@ data Location(column: int, row: int):
     def __add__(self, other: Location) -> Location = self.__mappend__(other)
 
 
-deriving("Read")(Location)
-
-
 #: origin :: Location
 origin = Location(0, 0)
 
 
+@deriving(Read)
 data Edges[A](eTop: A, eBottom: A, eLeft: A, eRight: A):
     """data Edges a = Edges {eTop, eBottom, eLeft, eRight :: a} -- instance Monad Edges"""
 
@@ -47,9 +46,6 @@ data Edges[A](eTop: A, eBottom: A, eLeft: A, eRight: A):
     def __bind__[B](self, func: A -> Edges[B]) -> Edges[B] = Edges(
         func(self.eTop).eTop, func(self.eBottom).eBottom, func(self.eLeft).eLeft, func(self.eRight).eRight
     )
-
-
-deriving("Read")(Edges)
 
 
 def zipEdges[A](func: (...) -> A, *edges: Edges[T.Any]) -> Edges[A] =
@@ -69,6 +65,7 @@ eLeftL = field("eLeft")
 eRightL = field("eRight")
 
 
+@deriving(Read)
 data BorderStyle(
     bsCornerTL: str,
     bsCornerTR: str,
@@ -86,9 +83,6 @@ data BorderStyle(
     data BorderStyle = BorderStyle {bsCornerTL, bsCornerTR, bsCornerBR, bsCornerBL, bsIntersectFull,
         bsIntersectL, bsIntersectR, bsIntersectT, bsIntersectB, bsHorizontal, bsVertical :: Char}
     """
-
-
-deriving("Read")(BorderStyle)
 
 
 #: unicode, defaultBorderStyle :: BorderStyle

@@ -4,6 +4,8 @@ Data.Proxy: a value that carries only a type.
 
 import typing as T
 
+from prelude.base.classes import pure
+
 
 data Proxy(typ: T.Any = None):
     """
@@ -20,6 +22,12 @@ data Proxy(typ: T.Any = None):
 
     def __toList__(self) -> T.Any[] = []
 
+    def __traverse__(self, func: T.Any) -> T.Any = pure(self)
+
+    def __empty__(self) -> Proxy = self
+
+    def __alt__(self, other: Proxy) -> Proxy = self
+
     def __mappend__(self, other: Proxy) -> Proxy = self
 
     @staticmethod
@@ -30,6 +38,8 @@ data Proxy(typ: T.Any = None):
     def __hash__(self) -> int = hash(Proxy)
 
     def __repr__(self) -> str = "Proxy"
+
+    def __show__(self) -> str = "Proxy"
 
 
 def asProxyTypeOf(x: T.Any, proxy: Proxy) -> T.Any =

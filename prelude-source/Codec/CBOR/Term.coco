@@ -1,0 +1,220 @@
+"""
+Codec.CBOR.Term (the cborg package): CBOR (RFC 8949), a binary format like JSON.
+
+    encodeTerm({"a": [1, 2.5, None]})       # b"\\xa1aa\\x83\\x01\\xf9A\\x00\\xf6"
+    decodeTerm(b"\\x82\\x01aa")               # Right([1, "a"])
+
+Terms are Python's own values: ints, floats, bools, None, strs, bytes, lists,
+and dicts (and tuples, which are encoded as lists). TTagged is a term with a
+tag, and TSimple one of the values that don't have a meaning, or undefined (23).
+Numbers and lengths are written in as few bytes as they can be, as are floats
+that lose nothing by it.
+"""
+
+import struct as _struct
+import typing as T
+
+from prelude.base.types import Either, Left, Right
+
+type Term = T.Any
+
+
+data TTagged(tag: int, term: Term)
+data TSimple(value: int)
+
+
+# Encoding:
+
+
+def encodeTerm(term: Term) -> bytes =
+    """
+    encodeTerm :: Term -> Encoding
+    """
+    b"".join(_encoded(term))
+
+
+def _encoded(term: Term) -> bytes$[]:
+    match term:
+        case x `isinstance` str:
+            text = x.encode("utf-8")
+            return (_head(3, len(text)), text)
+        case x `isinstance` bool:
+            return (b"\xf5" if x else b"\xf4",)
+        case None:
+            return (b"\xf6",)
+        case x `isinstance` int:
+            return (
+                (_head(0, x),) if 0 <= x < 1 << 64
+                else (_head(1, -1 - x),) if -1 << 64 <= x < 0
+                else _encoded(TTagged(2 if x > 0 else 3, _big_endian(x if x > 0 else -1 - x)))
+            )
+        case x `isinstance` float:
+            return (_float(x),)
+        case x `isinstance` bytes:
+            return (_head(2, len(x)), x)
+        case x `isinstance` dict:
+            return (_head(5, len(x)), *(part for key, y in x.items() for z in (key, y) for part in _encoded(z)))
+        case TTagged(tag, inner):
+            return (_head(6, tag), *_encoded(inner))
+        case TSimple(n):
+            return (_head(7, n) if n < 24 else bytes((0xF8, n)),)
+        case x `isinstance` (list, tuple):
+            return (_head(4, len(x)), *(part for y in x for part in _encoded(y)))
+        case _:
+            raise TypeError(f"encodeTerm: {type(term).__name__} isn't in CBOR")
+
+
+def _big_endian(n: int) -> bytes = n.to_bytes((n.bit_length() + 7) // 8, "big")
+
+
+def _head(major: int, n: int) -> bytes:
+    """The kind of what follows, with a number (such as its length)."""
+    kind = major << 5
+    if n < 24:
+        return bytes((kind | n,))
+    size, format_ = (
+        (24, "B") if n < 1 << 8 else (25, ">H") if n < 1 << 16 else (26, ">I") if n < 1 << 32 else (27, ">Q")
+    )
+    return bytes((kind | size,)) + _struct.pack(format_, n)
+
+
+_FLOATS: ((bytes; str))[] = [(b"\xf9", ">e"), (b"\xfa", ">f"), (b"\xfb", ">d")]
+
+
+def _float(x: float) -> bytes:
+    if x != x:
+        return b"\xf9\x7e\x00"
+    return next(head + packed for head, format_ in _FLOATS for packed in _packed(format_, x))
+
+
+def _packed(format_: str, x: float) -> bytes[]:
+    """A float in this format, if that's the same number."""
+    try:
+        packed = _struct.pack(format_, x)
+    except OverflowError:
+        return []
+    return [packed] if _struct.unpack(format_, packed)[0] == x else []
+
+
+# Decoding:
+
+
+def decodeTerm(encoded: bytes) -> Either[str, Term]:
+    """
+    decodeTerm :: Decoder s Term
+    -- the only term in some bytes
+    """
+    try:
+        term, end = _decoded(encoded, 0)
+    except (ValueError, IndexError, _struct.error, TypeError, RecursionError) as err:
+        return Left(str(err) if err `isinstance` ValueError else "the end of the input is missing")
+    return Right(term) if end == len(encoded) else Left(f"there are {len(encoded) - end} bytes left after the term")
+
+
+data _Break()
+
+_break = _Break()
+_SIZES: T.Dict[int, (int; str)] = {24: (1, "B"), 25: (2, ">H"), 26: (4, ">I"), 27: (8, ">Q")}
+_FLOAT_SIZES: T.Dict[int, (int; str)] = {25: (2, ">e"), 26: (4, ">f"), 27: (8, ">d")}
+
+
+def _decoded(data_: bytes, start: int) -> (Term; int):
+    """The term at an index, and the index after it."""
+    major, info = data_[start] >> 5, data_[start] & 31
+    after = start + 1
+    if major == 7:
+        return _simple(data_, info, after)
+    if info == 31:
+        return _indefinite(data_, major, after)
+    n, end = _number(data_, info, after)
+    return (
+        (n, end) if major == 0
+        else (-1 - n, end) if major == 1
+        else (_slice(data_, end, n), end + n) if major == 2
+        else (_slice(data_, end, n).decode("utf-8"), end + n) if major == 3
+        else _items(data_, end, n) if major == 4
+        else _mapping(*_items(data_, end, 2 * n)) if major == 5
+        else _tagged(n, *_decoded(data_, end))
+    )
+
+
+def _number(data_: bytes, info: int, start: int) -> (int; int):
+    if info < 24:
+        return (info, start)
+    if info not in _SIZES:
+        raise ValueError(f"unknown length {info} at byte {start - 1}")
+    size, format_ = _SIZES[info]
+    return (_struct.unpack_from(format_, data_, start)[0], start + size)
+
+
+def _slice(data_: bytes, start: int, n: int) -> bytes:
+    if start + n > len(data_):
+        raise ValueError("the end of the input is missing")
+    return data_[start : start + n]
+
+
+def _simple(data_: bytes, info: int, start: int) -> (Term; int):
+    if info in _FLOAT_SIZES:
+        size, format_ = _FLOAT_SIZES[info]
+        return (_struct.unpack_from(format_, data_, start)[0], start + size)
+    known: T.Dict[int, Term] = {20: False, 21: True, 22: None, 31: _break}
+    return (
+        (known[info], start)
+        if info in known
+        else (TSimple(data_[start]), start + 1)
+        if info == 24
+        else (TSimple(info), start)
+    )
+
+
+def _items(data_: bytes, start: int, n: int) -> (T.List[Term]; int):
+    if n > len(data_) - start:
+        raise ValueError("the end of the input is missing")
+    found = scan((def ((_, end), _) => _decoded(data_, end)), range(n), (None, start)) |> list
+    items = [term for term, _ in found[1:]]
+    if _break in items:
+        raise ValueError("a break that doesn't end anything")
+    return (items, found[-1][1])
+
+
+def _indefinite(data_: bytes, major: int, start: int) -> (Term; int):
+    """What goes on until a break."""
+    if major not in (2, 3, 4, 5):
+        raise ValueError(f"unknown length 31 at byte {start - 1}")
+    items, end = _until_break(data_, start, ())
+    return (
+        (items, end) if major == 4
+        else _mapping(items, end) if major == 5
+        else ((b"" if major == 2 else "").join(items), end)
+    )
+
+
+def _until_break(data_: bytes, start: int, done: T.Any) -> (T.List[Term]; int):
+    term, end = _decoded(data_, start)
+    return (
+        ([*unfold(ident, done or None)][::-1], end)
+        if term is _break
+        else _until_break(data_, end, (term, done or None))
+    )
+
+
+def _mapping(items: T.List[Term], end: int) -> (T.Dict[Term, Term]; int):
+    if len(items) % 2:
+        raise ValueError("a map with a key without a value")
+    return (dict(zip(items$[::2], items$[1::2])), end)
+
+
+case def _tagged:
+    type(tag: int, term: Term, end: int) -> (Term; int)
+    case(2, bytes(digits), end) = (int.from_bytes(digits, "big"), end)
+    case(3, bytes(digits), end) = (-1 - int.from_bytes(digits, "big"), end)
+    case(tag, term, end) = (TTagged(tag, term), end)
+
+
+__all__ = [
+    "Term",
+    "TTagged",
+    "TSimple",
+    "encodeTerm",
+    "decodeTerm",
+]

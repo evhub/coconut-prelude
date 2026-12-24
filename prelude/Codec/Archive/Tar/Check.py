@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1e9b1e24
+# __coconut_hash__ = 0xb5156b5a
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Codec/Archive/Tar/Check.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -153,7 +153,8 @@ class _SameArgs(Exception):  #41 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #48 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #48 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #48 (line in Coconut source)
 
 _coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #51 (line in Coconut source)
 _coconut_typevar_F_1 = _coconut.typing.TypeVar("_coconut_typevar_F_1", infer_variance=True)  #51 (line in Coconut source)
@@ -362,7 +363,8 @@ class FileNameError(_SameArgs):  #115 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #125 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #125 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #125 (line in Coconut source)
 
 class InvalidFileName(FileNameError):  #128 (line in Coconut source)
     """InvalidFileName :: FilePath -> FileNameError"""  #129 (line in Coconut source)
@@ -523,7 +525,8 @@ class TarBombError(_SameArgs):  #188 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #195 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #195 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #195 (line in Coconut source)
 
 @_coconut_tco  #198 (line in Coconut source)
 def checkEntryTarbomb(expected: str, entry: GenEntry[bytes, str, T.Any]) -> Maybe[TarBombError]:  #198 (line in Coconut source)
@@ -595,6 +598,11 @@ class PortabilityError(_SameArgs):  #224 (line in Coconut source)
 if TYPE_CHECKING:  #234 (line in Coconut source)
     def _format_name(fmt: Format) -> str:  #234 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #234 (line in Coconut source)
+            if _coconut.isinstance(fmt, _coconut.unhandled_data_type(V7Format, 0)[0] or V7Format) or _coconut.isinstance(fmt, _coconut.unhandled_data_type(UstarFormat, 0)[0] or UstarFormat) or _coconut.isinstance(fmt, _coconut.unhandled_data_type(GnuFormat, 0)[0] or GnuFormat):  #234 (line in Coconut source)
+                pass  #234 (line in Coconut source)
+            else:  #234 (line in Coconut source)
+                _coconut.match_must_be_total(fmt)  #234 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, V7Format, 'V7Format', 0)  # type: _coconut_matched_fields  #236 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, UstarFormat, 'UstarFormat', 0)  # type: _coconut_matched_fields  #237 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, GnuFormat, 'GnuFormat', 0)  # type: _coconut_matched_fields  #238 (line in Coconut source)
@@ -610,12 +618,6 @@ if TYPE_CHECKING:  #234 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #234 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(fmt: Format) -> None:  #234 (line in Coconut source)
-        if _coconut.isinstance(fmt, _coconut.unhandled_data_type(V7Format, 0)[0] or V7Format) or _coconut.isinstance(fmt, _coconut.unhandled_data_type(UstarFormat, 0)[0] or UstarFormat) or _coconut.isinstance(fmt, _coconut.unhandled_data_type(GnuFormat, 0)[0] or GnuFormat):  #234 (line in Coconut source)
-            pass  #234 (line in Coconut source)
-        else:  #234 (line in Coconut source)
-            _coconut.match_must_be_total(fmt)  #234 (line in Coconut source)
-
 else:  #234 (line in Coconut source)
     @_coconut_match_params('1 fmt', {"fmt": 'Format', "return": 'str'})  #234 (line in Coconut source)
     def _format_name(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #234 (line in Coconut source)
@@ -676,7 +678,8 @@ class NonPortableFormat(PortabilityError):  #241 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #244 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #244 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #244 (line in Coconut source)
 
 class NonPortableFileType(PortabilityError):  #247 (line in Coconut source)
     """NonPortableFileType :: PortabilityError"""  #248 (line in Coconut source)
@@ -686,7 +689,8 @@ class NonPortableFileType(PortabilityError):  #247 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #250 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #250 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #250 (line in Coconut source)
 
 class NonPortableEntryNameChar(PortabilityError):  #253 (line in Coconut source)
     """NonPortableEntryNameChar :: FilePath -> PortabilityError"""  #254 (line in Coconut source)
@@ -696,7 +700,8 @@ class NonPortableEntryNameChar(PortabilityError):  #253 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #256 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #256 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #256 (line in Coconut source)
 
 class NonPortableFileName(PortabilityError):  #259 (line in Coconut source)
     """NonPortableFileName :: PortabilityPlatform -> FileNameError -> PortabilityError"""  #260 (line in Coconut source)
@@ -707,7 +712,8 @@ class NonPortableFileName(PortabilityError):  #259 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #262 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #262 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #262 (line in Coconut source)
 
 def _name_problems(path: str) -> _coconut.typing.Iterable[PortabilityError]:  #265 (line in Coconut source)
     """What's wrong with a path, on Unix or on Windows."""  #266 (line in Coconut source)

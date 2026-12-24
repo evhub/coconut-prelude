@@ -22,7 +22,7 @@ program only, e.g.
 import typing as T
 
 from prelude.base.types import Either, Left, Right, Just, nothing, either
-from prelude.base.foldable import traverse
+from prelude.base.foldable import toList, traverse
 from prelude.base.classes import \fmap, Monadic, pure, bind, asTypeOf
 
 
@@ -43,6 +43,19 @@ union FreeMonad[A] from Monadic[A]:
         def __fmap__(self, func: T.Any) -> FreeMonad[T.Any] = FreeBind(self, x => Pure(func(x)))
 
         def __bind__(self, func: T.Any) -> FreeMonad[T.Any] = FreeBind(self, func)
+
+        def __toList__(self) -> T.Any[] =
+            resume(self) |> either$(fx => [x for m in toList(fx) for x in toList(m)], x => [x])
+
+        def __traverse__(self, func: T.Any) -> T.Any =
+            resume(self) |> either$(fx => fmap(Free, traverse(m => traverse(func, m), fx)), x => fmap(Pure, func(x)))
+
+        def __eq__(self, other: T.Any) -> bool =
+            other `isinstance` (Pure, Free, FreeBind) and resume(self) == resume(other)
+
+        def __ne__(self, other: T.Any) -> bool = not self == other
+
+        def __hash__(self) -> int = hash(resume(self))
 
         def __showsPrec__(self, d: int) -> str -> str =
             from prelude.base.show import showsPrec

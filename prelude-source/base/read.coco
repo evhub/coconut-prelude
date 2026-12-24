@@ -7,23 +7,11 @@ from collections.abc import Mapping as _Mapping, Set as _Set
 from fractions import Fraction as _Fraction
 
 from prelude.base.instances import defines, method
+from prelude.base.deriving import (
+    _constructors_named, Read, readable_infix_constructors,
+)  # NOQA (re-exported)
 from prelude.typevars import TypeForm
-from prelude.util import _constructors_named, field_types, readable_infix_constructors, type_parts, unalias
-
-
-class Read(T.Protocol):
-    """
-    class Read a where
-        readsPrec :: Int -> ReadS a
-        readList :: ReadS [a]
-    -- since Python can't dispatch on return types, read parses any Haskell
-    --  syntax it knows: numbers, Chars and Strings (as strs), lists, tuples
-    --  (with () as the empty tuple), Bools, Rationals ("n % d"), complex
-    --  numbers ("re :+ im"), "fromList [...]" (as a dict or set), and the
-    --  constructors of data types with deriving(Read), such as Maybe,
-    --  Either, and Ordering (e.g. read("Just (-1)") == Just(-1)); read
-    --  optionally takes the type to read, as in read("1", float) == 1.0
-    """
+from prelude.util import field_types, type_parts, unalias
 
 
 #: type ReadS a = String -> [(a, String)]
@@ -205,6 +193,37 @@ case def _read_number_token:
     case(token) = int(token)
 
 
+# A "fromList [...]" is read before its type is known, which can be one that
+# keeps the order of the list, or its duplicates.
+
+
+class _ListedDict(dict):
+    listed: T.List[T.Any]
+
+
+class _ListedSet(set):
+    listed: T.List[T.Any]
+
+
+def _from_list(items: T.List[T.Any]) -> T.Any:
+    """The dict or set of what's in a list, which keeps the list."""
+    pairs = all(x `isinstance` tuple and len(x) == 2 for x in items)
+    found = _ListedDict(items) if pairs else _ListedSet(tuple(x) if x `isinstance` list else x for x in items)
+    found.listed = items  # NOQA (setting the field of a new object)
+    return found
+
+
+case def _plain:
+    """What was read, with ordinary dicts and sets."""
+    type(x: T.Any) -> T.Any
+    case(x `isinstance` _ListedDict) = {_plain(k): _plain(v) for k, v in x.items()}
+    case(x `isinstance` _ListedSet) = set(map(_plain, x))
+    case(x `isinstance` list) = [_plain(y) for y in x]
+    case(x if type(x) is tuple) = tuple(map(_plain, x))
+    case(x `isinstance` tuple if x `hasattr` "_fields") = type(x)(*map(_plain, tuple.__iter__(x)))
+    case(x) = x
+
+
 case def _read_items:
     """
     Read the rest of comma-separated sequences up to close: states holds the
@@ -215,21 +234,21 @@ case def _read_items:
     case(_, [], done) = done
     case(close, states, done) = _read_items(
         close,
-        [(acc + (x,), u) for acc, t in states for v in _after([","], t) for x, u in readsPrec(0, v)],
+        [(acc + (x,), u) for acc, t in states for v in _after([","], t) for x, u in _reads_prec(0, v)],
         list(done) + [(list(acc), end) for acc, t in states for end in _after([close], t)],
     )
 
 
 def _read_sequence(close: str, s: str) -> (T.List[T.Any]; str)[] =
     """Read a comma-separated sequence up to close (after the opening bracket)."""
-    [([], end) for end in _after([close], s)] or _read_items(close, [((x,), t) for x, t in readsPrec(0, s)], [])
+    [([], end) for end in _after([close], s)] or _read_items(close, [((x,), t) for x, t in _reads_prec(0, s)], [])
 
 
 case def _read_constructor_args:
     """Read the rest of a constructor's arguments (after the ones in acc)."""
     type(con: T.Any, acc: T.Tuple[T.Any, ...], s: str) -> (T.Any; str)[]
     case(con, acc, s if len(acc) == len(con._fields)) = [(con(*acc), s)]
-    case(con, acc, s) = [r for x, t in readsPrec(11, s) for r in _read_constructor_args(con, acc + (x,), t)]
+    case(con, acc, s) = [r for x, t in _reads_prec(11, s) for r in _read_constructor_args(con, acc + (x,), t)]
 
 
 case def _read_record:
@@ -239,7 +258,7 @@ case def _read_record:
     case(con, acc, s) = [
         r
         for t in _after(["," if acc else "{", con._fields[len(acc)], "="], s)
-        for x, u in readsPrec(0, t)
+        for x, u in _reads_prec(0, t)
         for r in _read_record(con, acc + (x,), u)
     ]
 
@@ -266,8 +285,8 @@ case def _read_token:
     case(_, "'" + body, rest) = [(c, rest) for c, _ in readLitChar(body[:-1])]
     case(_, ("True" | "False") as token, rest) = [(token == "True", rest)]
     case(d, "fromList", rest if d <= 10) = [
-        (dict(items) if all(i `isinstance` tuple and len(i) == 2 for i in items) else set(items), t)
-        for items, t in readsPrec(11, rest)
+        (_from_list(items), t)
+        for items, t in _reads_prec(11, rest)
         if items `isinstance` list
     ]
     case(_, ("NaN" | "Infinity") as token, rest) = [(float(token.lower().replace("infinity", "inf")), rest)]
@@ -287,10 +306,10 @@ case def _read_operators:
         (_Fraction(x, y), v) for u in _after(["%"], t) for y, v in _read_atom(8, u) if y `isinstance` int
     ]
     case(d, x `isinstance` (int, float), t if d <= 6 and _after([":+"], t)) = [
-        (complex(x, y), v) for u in _after([":+"], t) for y, v in readsPrec(7, u) if y `isinstance` (int, float)
+        (complex(x, y), v) for u in _after([":+"], t) for y, v in _reads_prec(7, u) if y `isinstance` (int, float)
     ]
     case(d, x, t) = (
-        [(con(x, y), v) for u in after_op for y, v in readsPrec(prec + 1, u)]
+        [(con(x, y), v) for u in after_op for y, v in _reads_prec(prec + 1, u)]
         for op, (prec, con) in readable_infix_constructors.items()
         if d <= prec
         for after_op in (_after([op], t),)
@@ -298,15 +317,20 @@ case def _read_operators:
     ) |> next$(?, [(x, t)])
 
 
+def _reads_prec(d: int, s: str) -> (T.Any; str)[] =
+    """readsPrec, whose dicts and sets still know the lists that they were read from."""
+    (
+        [r for x, t in _read_atom(d, s) for r in _read_operators(d, x, t)]
+        or [(x, v) for t in _after(["("], s) for x, u in _reads_prec(0, t) for v in _after([")"], u)]
+    )
+
+
 def readsPrec(d: int, s: str) -> (T.Any; str)[] =
     """
     readsPrec :: Read a => Int -> ReadS a
     -- d is the operator precedence of the enclosing context (0-11)
     """
-    (
-        [r for x, t in _read_atom(d, s) for r in _read_operators(d, x, t)]
-        or [(x, v) for t in _after(["("], s) for x, u in readsPrec(0, t) for v in _after([")"], u)]
-    )
+    [(_plain(x), t) for x, t in _reads_prec(d, s)] if "fromList" in s else _reads_prec(d, s)
 
 
 def reads(s: str) -> (T.Any; str)[] =
@@ -346,7 +370,7 @@ def _mismatch(x: T.Any, typ: T.Any) -> T.Never:
 def _convert(x: T.Any, typ: T.Any) -> T.Any:
     """What was read as x, as a typ."""
     if typ is None:
-        return x
+        return _plain(x)
     origin, args = type_parts(typ)
     return _convert_to(x, origin, args, typ)
 
@@ -358,7 +382,10 @@ def _is_kind(origin: T.Any, kinds: T.Any) -> bool =
 case def _convert_to:
     """_convert, for a type with this origin and these arguments."""
     type(x: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...], typ: T.Any) -> T.Any
-    case(x, ==T.Any, _, _) = x
+    case(x, ==T.Any, _, _) = _plain(x)
+    case(x `isinstance` (_ListedDict, _ListedSet), origin, args, _ if origin `defines` "__fromList__") =
+        method(origin, "__fromList__")([_convert(y, elem) for y in x.listed]) where:
+            elem = tuple[args] if len(args) > 1 else args[0] if args else None  # type: ignore
     # (going through repr takes a float as the number that was written)
     case(x `isinstance` (int, float), origin, _, _ if origin `defines` "__fromRational__") =
         method(origin, "__fromRational__")(_Fraction(repr(x)))
@@ -366,16 +393,21 @@ case def _convert_to:
     case(x `isinstance` bool, origin, _, typ if origin in (int, float, complex)) = _mismatch(x, typ)
     case(x `isinstance` int, origin, _, _ if _is_kind(origin, (float, _Fraction))) = origin(x)
     case(x `isinstance` (int, float), origin, _, _ if _is_kind(origin, complex)) = complex(x)
+    case(x `isinstance` int, origin, _, typ if _is_kind(origin, int) and origin not in (int, bool)):
+        try:
+            return origin(x)
+        except (ArithmeticError, ValueError):
+            _mismatch(x, typ)
     # Python has several types for what Haskell would write as a list
     case(x `isinstance` list, ==tuple, (elem, ==...), _) = tuple(_convert(y, elem) for y in x)
     case(x, ==tuple, args, typ if type(x) is tuple and args and args[-1] is not ...) =
         tuple(map(_convert, x, args)) if len(x) == len(args) else _mismatch(x, typ)
     case(x `isinstance` list, origin, (elem,), _ if _is_kind(list, origin)) = [_convert(y, elem) for y in x]
     # (the items of a set of pairs look like those of a dict)
-    case(x `isinstance` dict, origin, args, typ if _is_kind(origin, _Set)) =
-        _convert_to(set(x.items()), origin, args, typ)
-    case(x `isinstance` set, origin, args, _ if _is_kind(origin, _Set)) =
-        {_convert(y, elem) for y in x for elem in args or (None,)} |> (frozenset if origin is frozenset else ident)
+    case(x `isinstance` (_ListedDict, _ListedSet), origin, args, _ if _is_kind(origin, _Set)) =
+        {_convert(y, elem) for y in x.listed for elem in args or (None,)} |> (
+            frozenset if origin is frozenset else ident
+        )
     case(x `isinstance` dict, origin, args, _ if _is_kind(origin, _Mapping)) =
         {_convert(k, key): _convert(v, value) for k, v in x.items()} |> (frozendict if origin is frozendict else ident) where:
             key, value = args or (None, None)
@@ -384,7 +416,7 @@ case def _convert_to:
     case(x, origin `isinstance` type, _, typ if not getattr(origin, "_is_protocol", False)) =
         x if x `isinstance` origin else _mismatch(x, typ)
     # a type variable, or something else that a value can't be checked against
-    case(x, _, _, _) = x
+    case(x, _, _, _) = _plain(x)
 
 
 def _convert_to_any(x: T.Any, types: T.Tuple[T.Any, ...], typ: T.Any) -> T.Any:
@@ -404,9 +436,10 @@ def _types_of_fields(cls: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any) -> T.T
 case def _reads_as:
     """reads, for a type that might have a Read instance: its own __readsPrec__(d, s)."""
     type(typ: T.Any, s: str) -> (T.Any; str)[]
-    case(None, s) = reads(s)
-    case(typ, s if unalias(typ) `defines` "__readsPrec__") = method(unalias(typ), "__readsPrec__")(0, s)
-    case(_, s) = reads(s)
+    case(
+        typ, s if typ is not None and unalias(typ) `defines` "__readsPrec__"
+    ) = method(unalias(typ), "__readsPrec__")(0, s)
+    case(_, s) = _reads_prec(0, s)
 
 
 case def read[A]:

@@ -8,6 +8,7 @@ import typing as T
 
 from prelude.base.do_notation import do
 from prelude.base.classes import bind, pure
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 from prelude.base.io import unIO
 from prelude.base.foldable import foldr
 from prelude.base.types import Either, Left, Right, either
@@ -15,7 +16,6 @@ from prelude.Data.IORef import IORef, readIORef, writeIORef
 from prelude.Effectful.Dispatch.Dynamic import LocalEnv, localSeqUnlift, reinterpret
 from prelude.Effectful.Error.Static import CallStack, runError, throwError, tryError
 from prelude.Effectful.Internal import Action, Eff, Effect, send
-from prelude.util import deriving
 
 
 class NonDet[A](Effect[A]):
@@ -34,6 +34,7 @@ data Plus(first: Action[T.Any], second: Action[T.Any]) from NonDet[T.Any]:
     """(:<|>:) :: m a -> m a -> NonDet m a"""
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union OnEmptyPolicy:
     """
     data OnEmptyPolicy = OnEmptyKeep | OnEmptyRollback
@@ -42,9 +43,6 @@ union OnEmptyPolicy:
     """
     data OnEmptyKeep()
     data OnEmptyRollback()
-
-
-deriving("Ord", "Enum", "Bounded", "Read")(OnEmptyPolicy)
 
 
 data _ErrorEmpty():

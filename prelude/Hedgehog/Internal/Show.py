@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x580e3835
+# __coconut_hash__ = 0x8d9aad7f
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Show.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -711,6 +711,11 @@ if TYPE_CHECKING:  #69 (line in Coconut source)
     def _side(left: bool, diff: ValueDiff) -> Value:  #69 (line in Coconut source)
         """The value on one side of a diff: the left, or the right."""  #69 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #69 (line in Coconut source)
+            if _coconut.isinstance(diff, ValueCon) or _coconut.isinstance(diff, ValueRec) or _coconut.isinstance(diff, ValueTuple) or _coconut.isinstance(diff, ValueList) or _coconut.isinstance(diff, ValueSame) or _coconut.isinstance(diff, ValueChanged):  #69 (line in Coconut source)
+                pass  #69 (line in Coconut source)
+            else:  #69 (line in Coconut source)
+                _coconut.match_must_be_total(diff)  #69 (line in Coconut source)
         if _coconut.isinstance(diff, ValueCon):  #72 (line in Coconut source)
             _coconut_case_c_2 = diff.name  #72 (line in Coconut source)
             _coconut_case_xs_4 = diff.fields  #72 (line in Coconut source)
@@ -735,12 +740,6 @@ if TYPE_CHECKING:  #69 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #69 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(left: bool, diff: ValueDiff) -> None:  #69 (line in Coconut source)
-        if _coconut.isinstance(diff, ValueCon) or _coconut.isinstance(diff, ValueRec) or _coconut.isinstance(diff, ValueTuple) or _coconut.isinstance(diff, ValueList) or _coconut.isinstance(diff, ValueSame) or _coconut.isinstance(diff, ValueChanged):  #69 (line in Coconut source)
-            pass  #69 (line in Coconut source)
-        else:  #69 (line in Coconut source)
-            _coconut.match_must_be_total(diff)  #69 (line in Coconut source)
-
 else:  #69 (line in Coconut source)
     @_coconut_tco  #69 (line in Coconut source)
     @_coconut_match_params('2 left, diff', {"left": 'bool', "diff": 'ValueDiff', "return": 'Value'})  #70 (line in Coconut source)
@@ -914,6 +913,11 @@ if TYPE_CHECKING:  #110 (line in Coconut source)
     @_coconut_tco  #110 (line in Coconut source)
     def _parts(indent: int, diff: ValueDiff) -> T.List[_DocDiff]:  #110 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #110 (line in Coconut source)
+            if _coconut.isinstance(diff, ValueSame) or _coconut.isinstance(diff, ValueCon) or _coconut.isinstance(diff, ValueRec) or _coconut.isinstance(diff, ValueTuple) or _coconut.isinstance(diff, ValueList) or _coconut.isinstance(diff, ValueChanged):  #110 (line in Coconut source)
+                pass  #110 (line in Coconut source)
+            else:  #110 (line in Coconut source)
+                _coconut.match_must_be_total(diff)  #110 (line in Coconut source)
         if _coconut.isinstance(diff, ValueSame):  #112 (line in Coconut source)
             _coconut_case_x_3 = diff.value  #112 (line in Coconut source)
             return _each_line(_Same, indent, _coconut_case_x_3)  #112 (line in Coconut source)
@@ -943,12 +947,6 @@ if TYPE_CHECKING:  #110 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #110 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(indent: int, diff: ValueDiff) -> None:  #110 (line in Coconut source)
-        if _coconut.isinstance(diff, ValueSame) or _coconut.isinstance(diff, ValueCon) or _coconut.isinstance(diff, ValueRec) or _coconut.isinstance(diff, ValueTuple) or _coconut.isinstance(diff, ValueList) or _coconut.isinstance(diff, ValueChanged):  #110 (line in Coconut source)
-            pass  #110 (line in Coconut source)
-        else:  #110 (line in Coconut source)
-            _coconut.match_must_be_total(diff)  #110 (line in Coconut source)
-
 else:  #110 (line in Coconut source)
     @_coconut_tco  #110 (line in Coconut source)
     @_coconut_match_params('0 indent, diff', {"indent": 'int', "diff": 'ValueDiff', "return": 'T.List[_DocDiff]'})  #111 (line in Coconut source)
@@ -1362,6 +1360,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_lines)  #147 (line in Coco
 if TYPE_CHECKING:  #151 (line in Coconut source)
     def _part_lines(outer: int, prefix: str, part: _DocDiff) -> T.List[LineDiff]:  #151 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #151 (line in Coconut source)
+            if _coconut.isinstance(part, _Same) or _coconut.isinstance(part, _Removed) or _coconut.isinstance(part, _Added) or _coconut.isinstance(part, _Open) or _coconut.isinstance(part, _Close) or _coconut.isinstance(part, _Item):  #151 (line in Coconut source)
+                pass  #151 (line in Coconut source)
+            else:  #151 (line in Coconut source)
+                _coconut.match_must_be_total(part)  #151 (line in Coconut source)
         if _coconut.isinstance(part, _Same):  #153 (line in Coconut source)
             _coconut_case_indent_4 = part.indent  #153 (line in Coconut source)
             _coconut_case_line_0 = part.line  #153 (line in Coconut source)
@@ -1394,12 +1397,6 @@ if TYPE_CHECKING:  #151 (line in Coconut source)
                 _coconut_where_start_0 + len(comma), parts[_coconut_where_first_0:])  #161 (line in Coconut source)
 
         raise _coconut.NotImplementedError  #151 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(outer: int, prefix: str, part: _DocDiff) -> None:  #151 (line in Coconut source)
-        if _coconut.isinstance(part, _Same) or _coconut.isinstance(part, _Removed) or _coconut.isinstance(part, _Added) or _coconut.isinstance(part, _Open) or _coconut.isinstance(part, _Close) or _coconut.isinstance(part, _Item):  #151 (line in Coconut source)
-            pass  #151 (line in Coconut source)
-        else:  #151 (line in Coconut source)
-            _coconut.match_must_be_total(part)  #151 (line in Coconut source)
-
 else:  #151 (line in Coconut source)
     @_coconut_match_params('3 outer, prefix, part', {"outer": 'int', "prefix": 'str', "part": '_DocDiff', "return": 'T.List[LineDiff]'})  #151 (line in Coconut source)
     def _part_lines(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #151 (line in Coconut source)

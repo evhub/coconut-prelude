@@ -4,10 +4,11 @@ Data.Functor.Identity: the identity functor and monad.
 
 import typing as T
 
+from prelude.base.deriving import deriving, Read
 from prelude.base.newtype import Newtype
-from prelude.util import deriving
 
 
+@deriving(Read)
 data Identity[A](runIdentity: A) from Newtype:
     """
     newtype Identity a = Identity {runIdentity :: a}
@@ -21,9 +22,6 @@ data Identity[A](runIdentity: A) from Newtype:
     def __extract__(self) -> A = self.runIdentity
 
     def __duplicate__(self) -> Identity[Identity[A]] = Identity(Identity(self.runIdentity))
-
-
-deriving("Read")(Identity)
 
 
 def runIdentity[A](m: Identity[A]) -> A =

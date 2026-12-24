@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x28095f4c
+# __coconut_hash__ = 0x902a9ecf
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Text/Megaparsec/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -71,7 +71,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -3060,6 +3060,11 @@ if TYPE_CHECKING:  #496 (line in Coconut source)
     @_coconut_tco  #496 (line in Coconut source)
     def _result(reply: _Reply, pst: PosState) -> Either[ParseErrorBundle, T.Any]:  #496 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #496 (line in Coconut source)
+            if _coconut.isinstance(reply, _Failed) or _coconut.isinstance(reply, _Ok):  #496 (line in Coconut source)
+                pass  #496 (line in Coconut source)
+            else:  #496 (line in Coconut source)
+                _coconut.match_must_be_total(reply)  #496 (line in Coconut source)
         if _coconut.isinstance(reply, _Failed):  #498 (line in Coconut source)
             err = reply.err  #498 (line in Coconut source)
             _coconut_case_st_0 = reply.state  #498 (line in Coconut source)
@@ -3074,12 +3079,6 @@ if TYPE_CHECKING:  #496 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #496 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(reply: _Reply, pst: PosState) -> None:  #496 (line in Coconut source)
-        if _coconut.isinstance(reply, _Failed) or _coconut.isinstance(reply, _Ok):  #496 (line in Coconut source)
-            pass  #496 (line in Coconut source)
-        else:  #496 (line in Coconut source)
-            _coconut.match_must_be_total(reply)  #496 (line in Coconut source)
-
 else:  #496 (line in Coconut source)
     @_coconut_tco  #496 (line in Coconut source)
     @_coconut_match_params('1 reply, pst', {"reply": '_Reply', "pst": 'PosState', "return": 'Either[ParseErrorBundle, T.Any]'})  #497 (line in Coconut source)
@@ -3389,6 +3388,11 @@ if TYPE_CHECKING:  #583 (line in Coconut source)
     @_coconut_tco  #583 (line in Coconut source)
     def _region_result(func: _coconut.typing.Callable[[ParseError], ParseError], result: Either[ParseError, T.Any]) -> Parsec[T.Any]:  #583 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #583 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #583 (line in Coconut source)
+                pass  #583 (line in Coconut source)
+            else:  #583 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #583 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #585 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #586 (line in Coconut source)
         if _coconut.isinstance(result, Left):  #585 (line in Coconut source)
@@ -3400,12 +3404,6 @@ if TYPE_CHECKING:  #583 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #583 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(func: _coconut.typing.Callable[[ParseError], ParseError], result: Either[ParseError, T.Any]) -> None:  #583 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #583 (line in Coconut source)
-            pass  #583 (line in Coconut source)
-        else:  #583 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #583 (line in Coconut source)
-
 else:  #583 (line in Coconut source)
     @_coconut_tco  #583 (line in Coconut source)
     @_coconut_match_params('2 func, result', {"func": '_coconut.typing.Callable[[ParseError], ParseError]', "result": 'Either[ParseError, T.Any]', "return": 'Parsec[T.Any]'})  #584 (line in Coconut source)
@@ -4270,1903 +4268,1924 @@ def takeWhile1P(name: Maybe[str], pred: _coconut.typing.Callable[[T.Any], bool])
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhile1P)  #830 (line in Coconut source)
 
 
-def takeP(name: Maybe[str], n: int) -> Parsec[T.Any]:  #842 (line in Coconut source)
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #842 (line in Coconut source)
+
+def scanned(name: Maybe[str], func: _coconut.typing.Callable[[T.Any, int], _coconut.typing.Optional[(_coconut.typing.Tuple[_coconut_typevar_A_14, int])]]) -> Parsec[_coconut_typevar_A_14]:  #842 (line in Coconut source)
+    """
+    scanned :: Maybe String -> (s -> Int -> Maybe (a, Int)) -> Parsec e s a
+    -- (not from megaparsec) what a function finds at an index of the input,
+    --  with the index after it, or None if there isn't anything. It's a quick
+    --  way to parse a token, such as with a Python regular expression.
+    """  #848 (line in Coconut source)
+    _coconut_where_hints_2 = _named(name)  #853 (line in Coconut source)
+
+
+    return _Prim(lambda st, idx: ((lambda found: (  #849 (line in Coconut source)
+        _Ok(found[0], found[1], st, _coconut_where_hints_2 if found[1] == idx else _no_hints, found[1] > idx) if found is not None  #850 (line in Coconut source)
+        else _failed(st, idx, Just(_item_at(st, idx)), _coconut_where_hints_2))))(  #851 (line in Coconut source)
+        func(st.inp, idx)))  #849 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanned)  #842 (line in Coconut source)
+
+
+def takeP(name: Maybe[str], n: int) -> Parsec[T.Any]:  #856 (line in Coconut source)
     """
     takeP :: MonadParsec e s m => Maybe String -> Int -> m (Tokens s)
     -- exactly n tokens, whatever they are
-    """  #846 (line in Coconut source)
-    _coconut_where_size_0 = max(n, 0)  #851 (line in Coconut source)
+    """  #860 (line in Coconut source)
+    _coconut_where_size_0 = max(n, 0)  #865 (line in Coconut source)
 
 
-    return _Prim(lambda st, idx: (  #847 (line in Coconut source)
-        _Ok(st.inp[idx:idx + _coconut_where_size_0], idx + _coconut_where_size_0, st, _no_hints, _coconut_where_size_0 > 0) if idx + _coconut_where_size_0 <= len(st.inp)  #848 (line in Coconut source)
-        else _Failed(TrivialError(len(st.inp) + st.shift, Just(EndOfInput()), _named(name)), idx, st, False)))  #849 (line in Coconut source)
+    return _Prim(lambda st, idx: (  #861 (line in Coconut source)
+        _Ok(st.inp[idx:idx + _coconut_where_size_0], idx + _coconut_where_size_0, st, _no_hints, _coconut_where_size_0 > 0) if idx + _coconut_where_size_0 <= len(st.inp)  #862 (line in Coconut source)
+        else _Failed(TrivialError(len(st.inp) + st.shift, Just(EndOfInput()), _named(name)), idx, st, False)))  #863 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeP)  #842 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeP)  #856 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #854 (line in Coconut source)
-    def _named(name: Maybe[str]) -> _Hints:  #854 (line in Coconut source)
+if TYPE_CHECKING:  #868 (line in Coconut source)
+    def _named(name: Maybe[str]) -> _Hints:  #868 (line in Coconut source)
 
-        _coconut_case_fields_2 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #856 (line in Coconut source)
-        if _coconut.isinstance(name, Just):  #856 (line in Coconut source)
-            _coconut_case_name_0 = _coconut.fields_of(Just)(name)[0]  #856 (line in Coconut source)
-            if _coconut_case_name_0:  #856 (line in Coconut source)
-                return _coconut.frozenset([Label(_coconut_case_name_0)])  #856 (line in Coconut source)
-        return _no_hints  #857 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #870 (line in Coconut source)
+        if _coconut.isinstance(name, Just):  #870 (line in Coconut source)
+            _coconut_case_name_0 = _coconut.fields_of(Just)(name)[0]  #870 (line in Coconut source)
+            if _coconut_case_name_0:  #870 (line in Coconut source)
+                return _coconut.frozenset([Label(_coconut_case_name_0)])  #870 (line in Coconut source)
+        return _no_hints  #871 (line in Coconut source)
 
 
 #: takeRest :: MonadParsec e s m => m (Tokens s)
 #: -- the rest of the input
-else:  #854 (line in Coconut source)
-    @_coconut_match_params('1 name', {"name": 'Maybe[str]', "return": '_Hints'})  #854 (line in Coconut source)
-    def _named(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #854 (line in Coconut source)
+else:  #868 (line in Coconut source)
+    @_coconut_match_params('1 name', {"name": 'Maybe[str]', "return": '_Hints'})  #868 (line in Coconut source)
+    def _named(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #868 (line in Coconut source)
 
-        _coconut_match_check_12 = False  # type: _coconut.bool  #854 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #854 (line in Coconut source)
+        _coconut_match_check_12 = False  # type: _coconut.bool  #868 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #868 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #854 (line in Coconut source)
-        if not _coconut_match_check_12:  #856 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #856 (line in Coconut source)
-                _coconut_match_temp_119 = _coconut_match_args[0]  #856 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_119, Just):  #856 (line in Coconut source)
-                    _coconut_match_temp_120 = _coconut_match_fields(_coconut_match_temp_119, Just, 'Just', 1)  # type: _coconut_matched_fields  #856 (line in Coconut source)
-                    if _coconut_match_temp_120 is not None:  #856 (line in Coconut source)
-                        _coconut_match_set_name_name = _coconut_match_temp_120[0]  #856 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #856 (line in Coconut source)
-                            _coconut_match_check_12 = True  #856 (line in Coconut source)
-            if _coconut_match_check_12:  #856 (line in Coconut source)
-                name = _coconut_match_set_name_name  #856 (line in Coconut source)
-                if name:  #856 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #868 (line in Coconut source)
+        if not _coconut_match_check_12:  #870 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #870 (line in Coconut source)
+                _coconut_match_temp_119 = _coconut_match_args[0]  #870 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_119, Just):  #870 (line in Coconut source)
+                    _coconut_match_temp_120 = _coconut_match_fields(_coconut_match_temp_119, Just, 'Just', 1)  # type: _coconut_matched_fields  #870 (line in Coconut source)
+                    if _coconut_match_temp_120 is not None:  #870 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_120[0]  #870 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #870 (line in Coconut source)
+                            _coconut_match_check_12 = True  #870 (line in Coconut source)
+            if _coconut_match_check_12:  #870 (line in Coconut source)
+                name = _coconut_match_set_name_name  #870 (line in Coconut source)
+                if name:  #870 (line in Coconut source)
 
-                    return _coconut.frozenset([Label(name)])  #856 (line in Coconut source)
-                else:  #856 (line in Coconut source)
-                    _coconut_match_check_12 = False  #856 (line in Coconut source)
+                    return _coconut.frozenset([Label(name)])  #870 (line in Coconut source)
+                else:  #870 (line in Coconut source)
+                    _coconut_match_check_12 = False  #870 (line in Coconut source)
 
-        if not _coconut_match_check_12:  #857 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #857 (line in Coconut source)
-                if not _coconut_match_kwargs:  #857 (line in Coconut source)
-                    _coconut_match_check_12 = True  #857 (line in Coconut source)
-            if _coconut_match_check_12:  #857 (line in Coconut source)
+        if not _coconut_match_check_12:  #871 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #871 (line in Coconut source)
+                if not _coconut_match_kwargs:  #871 (line in Coconut source)
+                    _coconut_match_check_12 = True  #871 (line in Coconut source)
+            if _coconut_match_check_12:  #871 (line in Coconut source)
 
-                return _no_hints  #857 (line in Coconut source)
-
-
-
-
-
-        if _coconut_match_check_12 is False:  #854 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _named:', _coconut_match_args, _coconut_match_kwargs)  #854 (line in Coconut source)
+                return _no_hints  #871 (line in Coconut source)
 
 
 
 
-takeRest: Parsec[T.Any] = takeWhileP(nothing, const(True))  #862 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #862 (line in Coconut source)
+
+        if _coconut_match_check_12 is False:  #868 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _named:', _coconut_match_args, _coconut_match_kwargs)  #868 (line in Coconut source)
+
+
+
+
+takeRest: Parsec[T.Any] = takeWhileP(nothing, const(True))  #876 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #876 (line in Coconut source)
 
 #: atEnd :: MonadParsec e s m => m Bool
-atEnd: Parsec[bool] = _Prim(lambda st, idx: _Ok(idx >= len(st.inp), idx, st, _no_hints, False))  #865 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #865 (line in Coconut source)
+atEnd: Parsec[bool] = _Prim(lambda st, idx: _Ok(idx >= len(st.inp), idx, st, _no_hints, False))  #879 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #879 (line in Coconut source)
 
 
 # The parser's state:
 
 
-@_coconut_tco  #871 (line in Coconut source)
-def _state(st: _St, idx: int) -> State:  #871 (line in Coconut source)
-    return _coconut_tail_call_of(State)(st.inp[idx:], idx + st.shift, _pos_state(st.source), st.errors)  #872 (line in Coconut source)
+@_coconut_tco  #885 (line in Coconut source)
+def _state(st: _St, idx: int) -> State:  #885 (line in Coconut source)
+    return _coconut_tail_call_of(State)(st.inp[idx:], idx + st.shift, _pos_state(st.source), st.errors)  #886 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_state)  #871 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_state)  #885 (line in Coconut source)
 
 
-def _from_state(state: State) -> _St:  #875 (line in Coconut source)
-    return _St(state.stateInput, state.stateOffset, _source(state.statePosState), list(state.stateParseErrors))  #876 (line in Coconut source)
+def _from_state(state: State) -> _St:  #889 (line in Coconut source)
+    return _St(state.stateInput, state.stateOffset, _source(state.statePosState), list(state.stateParseErrors))  #890 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_state)  #875 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_state)  #889 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #879 (line in Coconut source)
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #893 (line in Coconut source)
 
-def _query(func: _coconut.typing.Callable[[_St, int], _coconut_typevar_A_14]) -> Parsec[_coconut_typevar_A_14]:  #879 (line in Coconut source)
-    return _Prim(lambda st, idx: _Ok(func(st, idx), idx, st, _no_hints, False))  #880 (line in Coconut source)
+def _query(func: _coconut.typing.Callable[[_St, int], _coconut_typevar_A_15]) -> Parsec[_coconut_typevar_A_15]:  #893 (line in Coconut source)
+    return _Prim(lambda st, idx: _Ok(func(st, idx), idx, st, _no_hints, False))  #894 (line in Coconut source)
 
 
 #: getParserState :: MonadParsec e s m => m (State s e)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_query)  #879 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_query)  #893 (line in Coconut source)
 
 
-getParserState: Parsec[State] = _query(_state)  #884 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #884 (line in Coconut source)
+getParserState: Parsec[State] = _query(_state)  #898 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #898 (line in Coconut source)
 
 #: getInput :: MonadParsec e s m => m s
 #: -- the rest of the input
-getInput: Parsec[T.Any] = _query(lambda st, idx: st.inp[idx:])  #888 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #888 (line in Coconut source)
+getInput: Parsec[T.Any] = _query(lambda st, idx: st.inp[idx:])  #902 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #902 (line in Coconut source)
 
 #: getOffset :: MonadParsec e s m => m Int
 #: -- how many tokens have been parsed (much faster than getSourcePos)
-getOffset: Parsec[int] = _query(lambda st, idx: idx + st.shift)  #892 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #892 (line in Coconut source)
+getOffset: Parsec[int] = _query(lambda st, idx: idx + st.shift)  #906 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #906 (line in Coconut source)
 
-_errors: Parsec[T.List[ParseError]] = _query(lambda st, _: st.errors)  #894 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #894 (line in Coconut source)
+_errors: Parsec[T.List[ParseError]] = _query(lambda st, _: st.errors)  #908 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #908 (line in Coconut source)
 
 
-def _set_errors(errors: T.List[ParseError]) -> Parsec[Unit]:  #897 (line in Coconut source)
-    return _Prim(lambda st, idx: _Ok((), idx, st._replace(errors=errors), _no_hints, False))  #898 (line in Coconut source)
+def _set_errors(errors: T.List[ParseError]) -> Parsec[Unit]:  #911 (line in Coconut source)
+    return _Prim(lambda st, idx: _Ok((), idx, st._replace(errors=errors), _no_hints, False))  #912 (line in Coconut source)
 
 
 #: getSourcePos :: MonadParsec e s m => m SourcePos
 #: -- the current line and column (which takes time to find)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_errors)  #897 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_errors)  #911 (line in Coconut source)
 
 
-getSourcePos: Parsec[SourcePos] = _Prim(lambda st, idx:  #903 (line in Coconut source)
-    ((lambda source: _Ok(source.pos, idx, st._replace(source=source), _no_hints, False)))(  #904 (line in Coconut source)
-    _move_to(idx + st.shift, st.source)))  #903 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #903 (line in Coconut source)
+getSourcePos: Parsec[SourcePos] = _Prim(lambda st, idx:  #917 (line in Coconut source)
+    ((lambda source: _Ok(source.pos, idx, st._replace(source=source), _no_hints, False)))(  #918 (line in Coconut source)
+    _move_to(idx + st.shift, st.source)))  #917 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #917 (line in Coconut source)
 
 
-def updateParserState(func: _coconut.typing.Callable[[State], State]) -> Parsec[Unit]:  #908 (line in Coconut source)
+def updateParserState(func: _coconut.typing.Callable[[State], State]) -> Parsec[Unit]:  #922 (line in Coconut source)
     """
     updateParserState :: MonadParsec e s m => (State s e -> State s e) -> m ()
-    """  #911 (line in Coconut source)
-    return _Prim(lambda st, idx: _Ok((), 0, _from_state(func(_state(st, idx))), _no_hints, False))  #912 (line in Coconut source)
+    """  #925 (line in Coconut source)
+    return _Prim(lambda st, idx: _Ok((), 0, _from_state(func(_state(st, idx))), _no_hints, False))  #926 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateParserState)  #908 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateParserState)  #922 (line in Coconut source)
 
 
-@_coconut_tco  #915 (line in Coconut source)
-def setParserState(state: State) -> Parsec[Unit]:  #915 (line in Coconut source)
+@_coconut_tco  #929 (line in Coconut source)
+def setParserState(state: State) -> Parsec[Unit]:  #929 (line in Coconut source)
     """
     setParserState :: MonadParsec e s m => State s e -> m ()
-    """  #918 (line in Coconut source)
-    return _coconut_tail_call_of(updateParserState)(const(state))  #919 (line in Coconut source)
+    """  #932 (line in Coconut source)
+    return _coconut_tail_call_of(updateParserState)(const(state))  #933 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setParserState)  #915 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setParserState)  #929 (line in Coconut source)
 
 
-def setInput(inp: T.Any) -> Parsec[Unit]:  #922 (line in Coconut source)
+def setInput(inp: T.Any) -> Parsec[Unit]:  #936 (line in Coconut source)
     """
     setInput :: MonadParsec e s m => s -> m ()
     -- goes on with inp in place of the rest of the input
-    """  #926 (line in Coconut source)
-    return _Prim(lambda st, idx: _Ok((), 0, st._replace(inp=inp, shift=idx + st.shift), _no_hints, False))  #927 (line in Coconut source)
+    """  #940 (line in Coconut source)
+    return _Prim(lambda st, idx: _Ok((), 0, st._replace(inp=inp, shift=idx + st.shift), _no_hints, False))  #941 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setInput)  #922 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setInput)  #936 (line in Coconut source)
 
 
-def setOffset(offset: int) -> Parsec[Unit]:  #930 (line in Coconut source)
+def setOffset(offset: int) -> Parsec[Unit]:  #944 (line in Coconut source)
     """
     setOffset :: MonadParsec e s m => Int -> m ()
-    """  #933 (line in Coconut source)
-    return _Prim(lambda st, idx: _Ok((), idx, st._replace(shift=offset - idx), _no_hints, False))  #934 (line in Coconut source)
+    """  #947 (line in Coconut source)
+    return _Prim(lambda st, idx: _Ok((), idx, st._replace(shift=offset - idx), _no_hints, False))  #948 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOffset)  #930 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(setOffset)  #944 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #937 (line in Coconut source)
-    _coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #937 (line in Coconut source)
-    @_coconut.typing.overload  #937 (line in Coconut source)
-    @_coconut_tco  #937 (line in Coconut source)
-    def match_(p: Parsec[_coconut_typevar_A_15]) -> Parsec[(_coconut.typing.Tuple[T.Any, _coconut_typevar_A_15])]:  #937 (line in Coconut source)
+if TYPE_CHECKING:  #951 (line in Coconut source)
+    _coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #951 (line in Coconut source)
+    @_coconut.typing.overload  #951 (line in Coconut source)
+    @_coconut_tco  #951 (line in Coconut source)
+    def match_(p: Parsec[_coconut_typevar_A_16]) -> Parsec[(_coconut.typing.Tuple[T.Any, _coconut_typevar_A_16])]:  #951 (line in Coconut source)
         """
     match :: MonadParsec e s m => m a -> m (Tokens s, a)
     -- p's result, along with the part of the input that it parsed
-    """  #937 (line in Coconut source)
+    """  #951 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #937 (line in Coconut source)
-    @_coconut.typing.overload  #937 (line in Coconut source)
-    @_coconut_tco  #937 (line in Coconut source)
-    def match_(p: T.Any) -> T.Any:  #937 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #951 (line in Coconut source)
+    @_coconut.typing.overload  #951 (line in Coconut source)
+    @_coconut_tco  #951 (line in Coconut source)
+    def match_(p: T.Any) -> T.Any:  #951 (line in Coconut source)
         """
     match :: MonadParsec e s m => m a -> m (Tokens s, a)
     -- p's result, along with the part of the input that it parsed
-    """  #937 (line in Coconut source)
+    """  #951 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #937 (line in Coconut source)
-    @_coconut_tco  #937 (line in Coconut source)
-    def match_(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #937 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #951 (line in Coconut source)
+    @_coconut_tco  #951 (line in Coconut source)
+    def match_(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #951 (line in Coconut source)
         """
     match :: MonadParsec e s m => m a -> m (Tokens s, a)
     -- p's result, along with the part of the input that it parsed
-    """  #937 (line in Coconut source)
+    """  #951 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #937 (line in Coconut source)
-else:  #937 (line in Coconut source)
-    @_coconut_tco  #937 (line in Coconut source)
-    @_coconut_match_params('0 p')  #941 (line in Coconut source)
-    def match_(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #937 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #951 (line in Coconut source)
+else:  #951 (line in Coconut source)
+    @_coconut_tco  #951 (line in Coconut source)
+    @_coconut_match_params('0 p')  #955 (line in Coconut source)
+    def match_(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #951 (line in Coconut source)
         """
     match :: MonadParsec e s m => m a -> m (Tokens s, a)
     -- p's result, along with the part of the input that it parsed
-    """  #937 (line in Coconut source)
+    """  #951 (line in Coconut source)
 
-        _coconut_match_check_13 = False  # type: _coconut.bool  #937 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #937 (line in Coconut source)
+        _coconut_match_check_13 = False  # type: _coconut.bool  #951 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #951 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #937 (line in Coconut source)
-        if not _coconut_match_check_13:  #944 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #944 (line in Coconut source)
-                _coconut_match_temp_121 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #944 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_121  #944 (line in Coconut source)
-                if not _coconut_match_kwargs:  #944 (line in Coconut source)
-                    _coconut_match_check_13 = True  #944 (line in Coconut source)
-            if _coconut_match_check_13:  #944 (line in Coconut source)
-                p = _coconut_match_set_name_p  #944 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #951 (line in Coconut source)
+        if not _coconut_match_check_13:  #958 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #958 (line in Coconut source)
+                _coconut_match_temp_121 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #958 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_121  #958 (line in Coconut source)
+                if not _coconut_match_kwargs:  #958 (line in Coconut source)
+                    _coconut_match_check_13 = True  #958 (line in Coconut source)
+            if _coconut_match_check_13:  #958 (line in Coconut source)
+                p = _coconut_match_set_name_p  #958 (line in Coconut source)
 
-                if TYPE_CHECKING:  #947 (line in Coconut source)
-                    _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(((bind)(p, (lambda x: getOffset.__fmap__(lambda end: (inp[start:start + end - offset], x)))))) for [inp, start, offset] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #947 (line in Coconut source)
-                else:  #947 (line in Coconut source)
-                    @_coconut_tco  #947 (line in Coconut source)
-                    @_coconut_match_params('1 _coconut_match_arg_0')  #947 (line in Coconut source)
-                    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #947 (line in Coconut source)
-                        _coconut_match_check_14 = False  #947 (line in Coconut source)
-                        if TYPE_CHECKING:  #947 (line in Coconut source)
-                            _coconut_match_set_name_inp = _coconut_sentinel  #947 (line in Coconut source)
-                            _coconut_match_set_name_start = _coconut_sentinel  #947 (line in Coconut source)
-                            _coconut_match_set_name_offset = _coconut_sentinel  #947 (line in Coconut source)
-                            inp = _coconut_sentinel  #947 (line in Coconut source)
-                            start = _coconut_sentinel  #947 (line in Coconut source)
-                            offset = _coconut_sentinel  #947 (line in Coconut source)
-                        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #947 (line in Coconut source)
+                if TYPE_CHECKING:  #961 (line in Coconut source)
+                    _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(((bind)(p, (lambda x: getOffset.__fmap__(lambda end: (inp[start:start + end - offset], x)))))) for [inp, start, offset] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #961 (line in Coconut source)
+                else:  #961 (line in Coconut source)
+                    @_coconut_tco  #961 (line in Coconut source)
+                    @_coconut_match_params('1 _coconut_match_arg_0')  #961 (line in Coconut source)
+                    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #961 (line in Coconut source)
+                        _coconut_match_check_14 = False  #961 (line in Coconut source)
+                        if TYPE_CHECKING:  #961 (line in Coconut source)
+                            _coconut_match_set_name_inp = _coconut_sentinel  #961 (line in Coconut source)
+                            _coconut_match_set_name_start = _coconut_sentinel  #961 (line in Coconut source)
+                            _coconut_match_set_name_offset = _coconut_sentinel  #961 (line in Coconut source)
+                            inp = _coconut_sentinel  #961 (line in Coconut source)
+                            start = _coconut_sentinel  #961 (line in Coconut source)
+                            offset = _coconut_sentinel  #961 (line in Coconut source)
+                        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #961 (line in Coconut source)
 
-                        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #947 (line in Coconut source)
-                        if _coconut_match_args_len == 1:  #947 (line in Coconut source)
-                            _coconut_match_temp_122 = _coconut_match_args[0]  #947 (line in Coconut source)
-                            if ((_coconut.isinstance(_coconut_match_temp_122, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_122, _coconut.list) or _coconut.isinstance(_coconut_match_temp_122, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_122) == 3):  #947 (line in Coconut source)
-                                _coconut_match_set_name_inp = _coconut_match_temp_122[0]  #947 (line in Coconut source)
-                                _coconut_match_set_name_start = _coconut_match_temp_122[1]  #947 (line in Coconut source)
-                                _coconut_match_set_name_offset = _coconut_match_temp_122[2]  #947 (line in Coconut source)
-                                if not _coconut_match_kwargs:  #947 (line in Coconut source)
-                                    _coconut_match_check_14 = True  #947 (line in Coconut source)
-                        if _coconut_match_check_14:  #947 (line in Coconut source)
-                            inp = _coconut_match_set_name_inp  #947 (line in Coconut source)
-                            start = _coconut_match_set_name_start  #947 (line in Coconut source)
-                            offset = _coconut_match_set_name_offset  #947 (line in Coconut source)
-                        if _coconut_match_check_14 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_122, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_122, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_122, _coconut.str_like_types)):  #947 (line in Coconut source)
-                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(p) = _query((st, idx) => (st.inp, idx, idx + st.shift)).__bind__(def ((inp, start, offset)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #947 (line in Coconut source)
-                        if _coconut_match_check_14 is False:  #947 (line in Coconut source)
-                            raise _coconut_FunctionMatchError('case(p) = _query((st, idx) => (st.inp, idx, idx + st.shift)).__bind__(def ((inp, start, offset)) => (', _coconut_match_args, _coconut_match_kwargs)  #947 (line in Coconut source)
-                        return _coconut_tail_call_of((bind))(p, (lambda x: getOffset.__fmap__(lambda end: (inp[start:start + end - offset], x))))  #947 (line in Coconut source)
+                        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #961 (line in Coconut source)
+                        if _coconut_match_args_len == 1:  #961 (line in Coconut source)
+                            _coconut_match_temp_122 = _coconut_match_args[0]  #961 (line in Coconut source)
+                            if ((_coconut.isinstance(_coconut_match_temp_122, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_122, _coconut.list) or _coconut.isinstance(_coconut_match_temp_122, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_122) == 3):  #961 (line in Coconut source)
+                                _coconut_match_set_name_inp = _coconut_match_temp_122[0]  #961 (line in Coconut source)
+                                _coconut_match_set_name_start = _coconut_match_temp_122[1]  #961 (line in Coconut source)
+                                _coconut_match_set_name_offset = _coconut_match_temp_122[2]  #961 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #961 (line in Coconut source)
+                                    _coconut_match_check_14 = True  #961 (line in Coconut source)
+                        if _coconut_match_check_14:  #961 (line in Coconut source)
+                            inp = _coconut_match_set_name_inp  #961 (line in Coconut source)
+                            start = _coconut_match_set_name_start  #961 (line in Coconut source)
+                            offset = _coconut_match_set_name_offset  #961 (line in Coconut source)
+                        if _coconut_match_check_14 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_122, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_122, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_122, _coconut.str_like_types)):  #961 (line in Coconut source)
+                            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case(p) = _query((st, idx) => (st.inp, idx, idx + st.shift)).__bind__(def ((inp, start, offset)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #961 (line in Coconut source)
+                        if _coconut_match_check_14 is False:  #961 (line in Coconut source)
+                            raise _coconut_FunctionMatchError('case(p) = _query((st, idx) => (st.inp, idx, idx + st.shift)).__bind__(def ((inp, start, offset)) => (', _coconut_match_args, _coconut_match_kwargs)  #961 (line in Coconut source)
+                        return _coconut_tail_call_of((bind))(p, (lambda x: getOffset.__fmap__(lambda end: (inp[start:start + end - offset], x))))  #961 (line in Coconut source)
 
-                return _coconut_tail_call_of(_query(lambda st, idx: (st.inp, idx, idx + st.shift)).__bind__)(  #944 (line in Coconut source)
-                    ((lambda _coconut_lambda_arg_0: ([(((bind)(p, (lambda x: getOffset.__fmap__(lambda end: (inp[start:start + end - offset], x)))))) for  #945 (line in Coconut source)
-                    [inp, start, offset] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))  #944 (line in Coconut source)
+                return _coconut_tail_call_of(_query(lambda st, idx: (st.inp, idx, idx + st.shift)).__bind__)(  #958 (line in Coconut source)
+                    ((lambda _coconut_lambda_arg_0: ([(((bind)(p, (lambda x: getOffset.__fmap__(lambda end: (inp[start:start + end - offset], x)))))) for  #959 (line in Coconut source)
+                    [inp, start, offset] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))  #958 (line in Coconut source)
 
 
 # Control.Monad.Combinators, with the types that they have for Parsec (and any for a transformer over it):
 
 
 
-        if _coconut_match_check_13 is False:  #937 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def match_[A]:', _coconut_match_args, _coconut_match_kwargs)  #937 (line in Coconut source)
+        if _coconut_match_check_13 is False:  #951 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def match_[A]:', _coconut_match_args, _coconut_match_kwargs)  #951 (line in Coconut source)
 
 
 
 
-if TYPE_CHECKING:  #952 (line in Coconut source)
-    _coconut_typevar_A_16 = _coconut.typing.TypeVar("_coconut_typevar_A_16", infer_variance=True)  #952 (line in Coconut source)
-    @_coconut.typing.overload  #952 (line in Coconut source)
-    @_coconut_tco  #952 (line in Coconut source)
-    def many(p: Parsec[_coconut_typevar_A_16]) -> Parsec[T.List[_coconut_typevar_A_16]]:  #952 (line in Coconut source)
+if TYPE_CHECKING:  #966 (line in Coconut source)
+    _coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #966 (line in Coconut source)
+    @_coconut.typing.overload  #966 (line in Coconut source)
+    @_coconut_tco  #966 (line in Coconut source)
+    def many(p: Parsec[_coconut_typevar_A_17]) -> Parsec[T.List[_coconut_typevar_A_17]]:  #966 (line in Coconut source)
         """
     many :: Parsec e s a -> Parsec e s [a]
     -- p zero or more times (p must consume input when it succeeds)
-    """  #952 (line in Coconut source)
+    """  #966 (line in Coconut source)
 
-        _coconut_where_q_0 = _parser(p)  #960 (line in Coconut source)
+        _coconut_where_q_0 = _parser(p)  #974 (line in Coconut source)
 
 
-        return _Many(_coconut_where_q_0) if (isinstance)(_coconut_where_q_0, Liftable) else _A.many(_coconut_where_q_0)  # type: ignore  #959 (line in Coconut source)
+        return _Many(_coconut_where_q_0) if (isinstance)(_coconut_where_q_0, Liftable) else _A.many(_coconut_where_q_0)  # type: ignore  #973 (line in Coconut source)
 
-    @_coconut.typing.overload  #952 (line in Coconut source)
-    @_coconut_tco  #952 (line in Coconut source)
-    def many(p: T.Any) -> T.Any:  #952 (line in Coconut source)
+    @_coconut.typing.overload  #966 (line in Coconut source)
+    @_coconut_tco  #966 (line in Coconut source)
+    def many(p: T.Any) -> T.Any:  #966 (line in Coconut source)
         """
     many :: Parsec e s a -> Parsec e s [a]
     -- p zero or more times (p must consume input when it succeeds)
-    """  #952 (line in Coconut source)
+    """  #966 (line in Coconut source)
 
-        _coconut_where_q_0 = _parser(p)  #960 (line in Coconut source)
+        _coconut_where_q_0 = _parser(p)  #974 (line in Coconut source)
 
 
-        return _Many(_coconut_where_q_0) if (isinstance)(_coconut_where_q_0, Liftable) else _A.many(_coconut_where_q_0)  # type: ignore  #959 (line in Coconut source)
+        return _Many(_coconut_where_q_0) if (isinstance)(_coconut_where_q_0, Liftable) else _A.many(_coconut_where_q_0)  # type: ignore  #973 (line in Coconut source)
 
-    @_coconut_tco  #952 (line in Coconut source)
-    def many(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #952 (line in Coconut source)
+    @_coconut_tco  #966 (line in Coconut source)
+    def many(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #966 (line in Coconut source)
         """
     many :: Parsec e s a -> Parsec e s [a]
     -- p zero or more times (p must consume input when it succeeds)
-    """  #952 (line in Coconut source)
+    """  #966 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #952 (line in Coconut source)
-else:  #952 (line in Coconut source)
-    @_coconut_tco  #952 (line in Coconut source)
-    @_coconut_match_params('0 p')  #956 (line in Coconut source)
-    def many(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #952 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #966 (line in Coconut source)
+else:  #966 (line in Coconut source)
+    @_coconut_tco  #966 (line in Coconut source)
+    @_coconut_match_params('0 p')  #970 (line in Coconut source)
+    def many(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #966 (line in Coconut source)
         """
     many :: Parsec e s a -> Parsec e s [a]
     -- p zero or more times (p must consume input when it succeeds)
-    """  #952 (line in Coconut source)
+    """  #966 (line in Coconut source)
 
-        _coconut_match_check_15 = False  # type: _coconut.bool  #952 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #952 (line in Coconut source)
+        _coconut_match_check_15 = False  # type: _coconut.bool  #966 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #966 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #952 (line in Coconut source)
-        if not _coconut_match_check_15:  # type: ignore  #959 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  # type: ignore  #959 (line in Coconut source)
-                _coconut_match_temp_123 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  # type: ignore  #959 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_123  # type: ignore  #959 (line in Coconut source)
-                if not _coconut_match_kwargs:  # type: ignore  #959 (line in Coconut source)
-                    _coconut_match_check_15 = True  # type: ignore  #959 (line in Coconut source)
-            if _coconut_match_check_15:  # type: ignore  #959 (line in Coconut source)
-                p = _coconut_match_set_name_p  # type: ignore  #959 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #966 (line in Coconut source)
+        if not _coconut_match_check_15:  # type: ignore  #973 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  # type: ignore  #973 (line in Coconut source)
+                _coconut_match_temp_123 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  # type: ignore  #973 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_123  # type: ignore  #973 (line in Coconut source)
+                if not _coconut_match_kwargs:  # type: ignore  #973 (line in Coconut source)
+                    _coconut_match_check_15 = True  # type: ignore  #973 (line in Coconut source)
+            if _coconut_match_check_15:  # type: ignore  #973 (line in Coconut source)
+                p = _coconut_match_set_name_p  # type: ignore  #973 (line in Coconut source)
 
-                _coconut_where_q_0 = _parser(p)  #960 (line in Coconut source)
-
-
-                if (isinstance)(_coconut_where_q_0, Liftable):  # type: ignore  #959 (line in Coconut source)
-                    return _Many(_coconut_where_q_0)  # type: ignore  #959 (line in Coconut source)
-                return _coconut_tail_call_of(_A.many)(_coconut_where_q_0)  # type: ignore  #959 (line in Coconut source)
+                _coconut_where_q_0 = _parser(p)  #974 (line in Coconut source)
 
 
-        if _coconut_match_check_15 is False:  #952 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def many[A]:', _coconut_match_args, _coconut_match_kwargs)  #952 (line in Coconut source)
+                if (isinstance)(_coconut_where_q_0, Liftable):  # type: ignore  #973 (line in Coconut source)
+                    return _Many(_coconut_where_q_0)  # type: ignore  #973 (line in Coconut source)
+                return _coconut_tail_call_of(_A.many)(_coconut_where_q_0)  # type: ignore  #973 (line in Coconut source)
+
+
+        if _coconut_match_check_15 is False:  #966 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def many[A]:', _coconut_match_args, _coconut_match_kwargs)  #966 (line in Coconut source)
 
 
 
 
-if TYPE_CHECKING:  #963 (line in Coconut source)
-    _coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_variance=True)  #963 (line in Coconut source)
-    @_coconut.typing.overload  #963 (line in Coconut source)
-    @_coconut_tco  #963 (line in Coconut source)
-    def some(p: Parsec[_coconut_typevar_A_17]) -> Parsec[T.List[_coconut_typevar_A_17]]:  #963 (line in Coconut source)
+if TYPE_CHECKING:  #977 (line in Coconut source)
+    _coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #977 (line in Coconut source)
+    @_coconut.typing.overload  #977 (line in Coconut source)
+    @_coconut_tco  #977 (line in Coconut source)
+    def some(p: Parsec[_coconut_typevar_A_18]) -> Parsec[T.List[_coconut_typevar_A_18]]:  #977 (line in Coconut source)
         """
     some :: Parsec e s a -> Parsec e s [a]
     -- p one or more times
-    """  #963 (line in Coconut source)
+    """  #977 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #963 (line in Coconut source)
-    @_coconut.typing.overload  #963 (line in Coconut source)
-    @_coconut_tco  #963 (line in Coconut source)
-    def some(p: T.Any) -> T.Any:  #963 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #977 (line in Coconut source)
+    @_coconut.typing.overload  #977 (line in Coconut source)
+    @_coconut_tco  #977 (line in Coconut source)
+    def some(p: T.Any) -> T.Any:  #977 (line in Coconut source)
         """
     some :: Parsec e s a -> Parsec e s [a]
     -- p one or more times
-    """  #963 (line in Coconut source)
+    """  #977 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #963 (line in Coconut source)
-    @_coconut_tco  #963 (line in Coconut source)
-    def some(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #963 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #977 (line in Coconut source)
+    @_coconut_tco  #977 (line in Coconut source)
+    def some(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #977 (line in Coconut source)
         """
     some :: Parsec e s a -> Parsec e s [a]
     -- p one or more times
-    """  #963 (line in Coconut source)
+    """  #977 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #963 (line in Coconut source)
-else:  #963 (line in Coconut source)
-    @_coconut_tco  #963 (line in Coconut source)
-    @_coconut_match_params('0 p')  #967 (line in Coconut source)
-    def some(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #963 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #977 (line in Coconut source)
+else:  #977 (line in Coconut source)
+    @_coconut_tco  #977 (line in Coconut source)
+    @_coconut_match_params('0 p')  #981 (line in Coconut source)
+    def some(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #977 (line in Coconut source)
         """
     some :: Parsec e s a -> Parsec e s [a]
     -- p one or more times
-    """  #963 (line in Coconut source)
+    """  #977 (line in Coconut source)
 
-        _coconut_match_check_16 = False  # type: _coconut.bool  #963 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #963 (line in Coconut source)
+        _coconut_match_check_16 = False  # type: _coconut.bool  #977 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #977 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #963 (line in Coconut source)
-        if not _coconut_match_check_16:  #970 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #970 (line in Coconut source)
-                _coconut_match_temp_124 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #970 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_124  #970 (line in Coconut source)
-                if not _coconut_match_kwargs:  #970 (line in Coconut source)
-                    _coconut_match_check_16 = True  #970 (line in Coconut source)
-            if _coconut_match_check_16:  #970 (line in Coconut source)
-                p = _coconut_match_set_name_p  #970 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #977 (line in Coconut source)
+        if not _coconut_match_check_16:  #984 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #984 (line in Coconut source)
+                _coconut_match_temp_124 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #984 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_124  #984 (line in Coconut source)
+                if not _coconut_match_kwargs:  #984 (line in Coconut source)
+                    _coconut_match_check_16 = True  #984 (line in Coconut source)
+            if _coconut_match_check_16:  #984 (line in Coconut source)
+                p = _coconut_match_set_name_p  #984 (line in Coconut source)
 
-                _coconut_where_q_1 = _parser(p)  #973 (line in Coconut source)
-
-
-                if (isinstance)(_coconut_where_q_1, Liftable):  #971 (line in Coconut source)
-                    return _Bind(_coconut_where_q_1, lambda x: many(_coconut_where_q_1).__fmap__(lambda xs: [x,] + xs), (_coconut_where_q_1,))  #971 (line in Coconut source)
-                return _coconut_tail_call_of(_A.some)(_coconut_where_q_1)  #971 (line in Coconut source)
+                _coconut_where_q_1 = _parser(p)  #987 (line in Coconut source)
 
 
-        if _coconut_match_check_16 is False:  #963 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def some[A]:', _coconut_match_args, _coconut_match_kwargs)  #963 (line in Coconut source)
+                if (isinstance)(_coconut_where_q_1, Liftable):  #985 (line in Coconut source)
+                    return _Bind(_coconut_where_q_1, lambda x: many(_coconut_where_q_1).__fmap__(lambda xs: [x,] + xs), (_coconut_where_q_1,))  #985 (line in Coconut source)
+                return _coconut_tail_call_of(_A.some)(_coconut_where_q_1)  #985 (line in Coconut source)
+
+
+        if _coconut_match_check_16 is False:  #977 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def some[A]:', _coconut_match_args, _coconut_match_kwargs)  #977 (line in Coconut source)
 
 
 
 
-if TYPE_CHECKING:  #976 (line in Coconut source)
-    _coconut_typevar_A_18 = _coconut.typing.TypeVar("_coconut_typevar_A_18", infer_variance=True)  #976 (line in Coconut source)
-    @_coconut.typing.overload  #976 (line in Coconut source)
-    @_coconut_tco  #976 (line in Coconut source)
-    def optional(p: Parsec[_coconut_typevar_A_18]) -> Parsec[Maybe[_coconut_typevar_A_18]]:  #976 (line in Coconut source)
+if TYPE_CHECKING:  #990 (line in Coconut source)
+    _coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #990 (line in Coconut source)
+    @_coconut.typing.overload  #990 (line in Coconut source)
+    @_coconut_tco  #990 (line in Coconut source)
+    def optional(p: Parsec[_coconut_typevar_A_19]) -> Parsec[Maybe[_coconut_typevar_A_19]]:  #990 (line in Coconut source)
         """
     optional :: Parsec e s a -> Parsec e s (Maybe a)
-    """  #976 (line in Coconut source)
+    """  #990 (line in Coconut source)
 
-        return _made_of((p,), _C.optional(_parser(p)))  #982 (line in Coconut source)
+        return _made_of((p,), _C.optional(_parser(p)))  #996 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #976 (line in Coconut source)
-    @_coconut_tco  #976 (line in Coconut source)
-    def optional(p: T.Any) -> T.Any:  #976 (line in Coconut source)
+    @_coconut.typing.overload  #990 (line in Coconut source)
+    @_coconut_tco  #990 (line in Coconut source)
+    def optional(p: T.Any) -> T.Any:  #990 (line in Coconut source)
         """
     optional :: Parsec e s a -> Parsec e s (Maybe a)
-    """  #976 (line in Coconut source)
+    """  #990 (line in Coconut source)
 
-        return _made_of((p,), _C.optional(_parser(p)))  #982 (line in Coconut source)
+        return _made_of((p,), _C.optional(_parser(p)))  #996 (line in Coconut source)
 
 
-    @_coconut_tco  #976 (line in Coconut source)
-    def optional(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #976 (line in Coconut source)
+    @_coconut_tco  #990 (line in Coconut source)
+    def optional(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #990 (line in Coconut source)
         """
     optional :: Parsec e s a -> Parsec e s (Maybe a)
-    """  #976 (line in Coconut source)
+    """  #990 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #976 (line in Coconut source)
-else:  #976 (line in Coconut source)
-    @_coconut_tco  #976 (line in Coconut source)
-    @_coconut_match_params('0 p')  #979 (line in Coconut source)
-    def optional(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #976 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #990 (line in Coconut source)
+else:  #990 (line in Coconut source)
+    @_coconut_tco  #990 (line in Coconut source)
+    @_coconut_match_params('0 p')  #993 (line in Coconut source)
+    def optional(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #990 (line in Coconut source)
         """
     optional :: Parsec e s a -> Parsec e s (Maybe a)
-    """  #976 (line in Coconut source)
+    """  #990 (line in Coconut source)
 
-        _coconut_match_check_17 = False  # type: _coconut.bool  #976 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #976 (line in Coconut source)
+        _coconut_match_check_17 = False  # type: _coconut.bool  #990 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #990 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #976 (line in Coconut source)
-        if not _coconut_match_check_17:  #982 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #982 (line in Coconut source)
-                _coconut_match_temp_125 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #982 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_125  #982 (line in Coconut source)
-                if not _coconut_match_kwargs:  #982 (line in Coconut source)
-                    _coconut_match_check_17 = True  #982 (line in Coconut source)
-            if _coconut_match_check_17:  #982 (line in Coconut source)
-                p = _coconut_match_set_name_p  #982 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #990 (line in Coconut source)
+        if not _coconut_match_check_17:  #996 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #996 (line in Coconut source)
+                _coconut_match_temp_125 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #996 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_125  #996 (line in Coconut source)
+                if not _coconut_match_kwargs:  #996 (line in Coconut source)
+                    _coconut_match_check_17 = True  #996 (line in Coconut source)
+            if _coconut_match_check_17:  #996 (line in Coconut source)
+                p = _coconut_match_set_name_p  #996 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p,), _C.optional(_parser(p)))  #982 (line in Coconut source)
-
-
-
-        if _coconut_match_check_17 is False:  #976 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def \\optional[A]:', _coconut_match_args, _coconut_match_kwargs)  #976 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p,), _C.optional(_parser(p)))  #996 (line in Coconut source)
 
 
 
+        if _coconut_match_check_17 is False:  #990 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def \\optional[A]:', _coconut_match_args, _coconut_match_kwargs)  #990 (line in Coconut source)
 
-if TYPE_CHECKING:  #985 (line in Coconut source)
-    _coconut_typevar_A_19 = _coconut.typing.TypeVar("_coconut_typevar_A_19", infer_variance=True)  #985 (line in Coconut source)
-    _coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #985 (line in Coconut source)
-    @_coconut.typing.overload  #985 (line in Coconut source)
-    @_coconut_tco  #985 (line in Coconut source)
-    def option(x: _coconut_typevar_A_19, p: Parsec[_coconut_typevar_B_4]) -> Parsec[_coconut.typing.Union[_coconut_typevar_A_19, _coconut_typevar_B_4]]:  #985 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #999 (line in Coconut source)
+    _coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #999 (line in Coconut source)
+    _coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #999 (line in Coconut source)
+    @_coconut.typing.overload  #999 (line in Coconut source)
+    @_coconut_tco  #999 (line in Coconut source)
+    def option(x: _coconut_typevar_A_20, p: Parsec[_coconut_typevar_B_4]) -> Parsec[_coconut.typing.Union[_coconut_typevar_A_20, _coconut_typevar_B_4]]:  #999 (line in Coconut source)
         """
     option :: a -> Parsec e s a -> Parsec e s a
     -- p, or x if it fails without consuming input
-    """  #985 (line in Coconut source)
+    """  #999 (line in Coconut source)
 
-        return _C.option(x, _parser(p))  #992 (line in Coconut source)
+        return _C.option(x, _parser(p))  #1006 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #985 (line in Coconut source)
-    @_coconut_tco  #985 (line in Coconut source)
-    def option(x: _coconut_typevar_A_19, p: T.Any) -> T.Any:  #985 (line in Coconut source)
+    @_coconut.typing.overload  #999 (line in Coconut source)
+    @_coconut_tco  #999 (line in Coconut source)
+    def option(x: _coconut_typevar_A_20, p: T.Any) -> T.Any:  #999 (line in Coconut source)
         """
     option :: a -> Parsec e s a -> Parsec e s a
     -- p, or x if it fails without consuming input
-    """  #985 (line in Coconut source)
+    """  #999 (line in Coconut source)
 
-        return _C.option(x, _parser(p))  #992 (line in Coconut source)
+        return _C.option(x, _parser(p))  #1006 (line in Coconut source)
 
 
-    @_coconut_tco  #985 (line in Coconut source)
-    def option(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #985 (line in Coconut source)
+    @_coconut_tco  #999 (line in Coconut source)
+    def option(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #999 (line in Coconut source)
         """
     option :: a -> Parsec e s a -> Parsec e s a
     -- p, or x if it fails without consuming input
-    """  #985 (line in Coconut source)
+    """  #999 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #985 (line in Coconut source)
-else:  #985 (line in Coconut source)
-    @_coconut_tco  #985 (line in Coconut source)
-    @_coconut_match_params('0 x, p')  #989 (line in Coconut source)
-    def option(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #985 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #999 (line in Coconut source)
+else:  #999 (line in Coconut source)
+    @_coconut_tco  #999 (line in Coconut source)
+    @_coconut_match_params('0 x, p')  #1003 (line in Coconut source)
+    def option(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #999 (line in Coconut source)
         """
     option :: a -> Parsec e s a -> Parsec e s a
     -- p, or x if it fails without consuming input
-    """  #985 (line in Coconut source)
+    """  #999 (line in Coconut source)
 
-        _coconut_match_check_18 = False  # type: _coconut.bool  #985 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #985 (line in Coconut source)
+        _coconut_match_check_18 = False  # type: _coconut.bool  #999 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #999 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #985 (line in Coconut source)
-        if not _coconut_match_check_18:  #992 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("p" in _coconut_match_kwargs)):  #992 (line in Coconut source)
-                _coconut_match_temp_126 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #992 (line in Coconut source)
-                _coconut_match_temp_127 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("p")  #992 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_126  #992 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_127  #992 (line in Coconut source)
-                if not _coconut_match_kwargs:  #992 (line in Coconut source)
-                    _coconut_match_check_18 = True  #992 (line in Coconut source)
-            if _coconut_match_check_18:  #992 (line in Coconut source)
-                x = _coconut_match_set_name_x  #992 (line in Coconut source)
-                p = _coconut_match_set_name_p  #992 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #999 (line in Coconut source)
+        if not _coconut_match_check_18:  #1006 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("p" in _coconut_match_kwargs)):  #1006 (line in Coconut source)
+                _coconut_match_temp_126 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #1006 (line in Coconut source)
+                _coconut_match_temp_127 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("p")  #1006 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_126  #1006 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_127  #1006 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1006 (line in Coconut source)
+                    _coconut_match_check_18 = True  #1006 (line in Coconut source)
+            if _coconut_match_check_18:  #1006 (line in Coconut source)
+                x = _coconut_match_set_name_x  #1006 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1006 (line in Coconut source)
 
-                return _coconut_tail_call_of(_C.option)(x, _parser(p))  #992 (line in Coconut source)
-
-
-
-        if _coconut_match_check_18 is False:  #985 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def option[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #985 (line in Coconut source)
+                return _coconut_tail_call_of(_C.option)(x, _parser(p))  #1006 (line in Coconut source)
 
 
 
+        if _coconut_match_check_18 is False:  #999 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def option[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #999 (line in Coconut source)
 
-if TYPE_CHECKING:  #995 (line in Coconut source)
-    _coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #995 (line in Coconut source)
-    @_coconut.typing.overload  #995 (line in Coconut source)
-    @_coconut_tco  #995 (line in Coconut source)
-    def choice(ps: _coconut.typing.Iterable[Parsec[_coconut_typevar_A_20]]) -> Parsec[_coconut_typevar_A_20]:  #995 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1009 (line in Coconut source)
+    _coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #1009 (line in Coconut source)
+    @_coconut.typing.overload  #1009 (line in Coconut source)
+    @_coconut_tco  #1009 (line in Coconut source)
+    def choice(ps: _coconut.typing.Iterable[Parsec[_coconut_typevar_A_21]]) -> Parsec[_coconut_typevar_A_21]:  #1009 (line in Coconut source)
         """
     choice :: Foldable f => f (Parsec e s a) -> Parsec e s a
-    """  #995 (line in Coconut source)
+    """  #1009 (line in Coconut source)
 
-        return _parser(_C.choice(ps))  #1001 (line in Coconut source)
+        return _parser(_C.choice(ps))  #1015 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #995 (line in Coconut source)
-    @_coconut_tco  #995 (line in Coconut source)
-    def choice(ps: T.Any) -> T.Any:  #995 (line in Coconut source)
+    @_coconut.typing.overload  #1009 (line in Coconut source)
+    @_coconut_tco  #1009 (line in Coconut source)
+    def choice(ps: T.Any) -> T.Any:  #1009 (line in Coconut source)
         """
     choice :: Foldable f => f (Parsec e s a) -> Parsec e s a
-    """  #995 (line in Coconut source)
+    """  #1009 (line in Coconut source)
 
-        return _parser(_C.choice(ps))  #1001 (line in Coconut source)
+        return _parser(_C.choice(ps))  #1015 (line in Coconut source)
 
 
-    @_coconut_tco  #995 (line in Coconut source)
-    def choice(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #995 (line in Coconut source)
+    @_coconut_tco  #1009 (line in Coconut source)
+    def choice(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1009 (line in Coconut source)
         """
     choice :: Foldable f => f (Parsec e s a) -> Parsec e s a
-    """  #995 (line in Coconut source)
+    """  #1009 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #995 (line in Coconut source)
-else:  #995 (line in Coconut source)
-    @_coconut_tco  #995 (line in Coconut source)
-    @_coconut_match_params('0 ps')  #998 (line in Coconut source)
-    def choice(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #995 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1009 (line in Coconut source)
+else:  #1009 (line in Coconut source)
+    @_coconut_tco  #1009 (line in Coconut source)
+    @_coconut_match_params('0 ps')  #1012 (line in Coconut source)
+    def choice(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1009 (line in Coconut source)
         """
     choice :: Foldable f => f (Parsec e s a) -> Parsec e s a
-    """  #995 (line in Coconut source)
+    """  #1009 (line in Coconut source)
 
-        _coconut_match_check_19 = False  # type: _coconut.bool  #995 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #995 (line in Coconut source)
+        _coconut_match_check_19 = False  # type: _coconut.bool  #1009 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1009 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #995 (line in Coconut source)
-        if not _coconut_match_check_19:  #1001 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("ps" in _coconut_match_kwargs)):  #1001 (line in Coconut source)
-                _coconut_match_temp_128 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("ps")  #1001 (line in Coconut source)
-                _coconut_match_set_name_ps = _coconut_match_temp_128  #1001 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1001 (line in Coconut source)
-                    _coconut_match_check_19 = True  #1001 (line in Coconut source)
-            if _coconut_match_check_19:  #1001 (line in Coconut source)
-                ps = _coconut_match_set_name_ps  #1001 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1009 (line in Coconut source)
+        if not _coconut_match_check_19:  #1015 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("ps" in _coconut_match_kwargs)):  #1015 (line in Coconut source)
+                _coconut_match_temp_128 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("ps")  #1015 (line in Coconut source)
+                _coconut_match_set_name_ps = _coconut_match_temp_128  #1015 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1015 (line in Coconut source)
+                    _coconut_match_check_19 = True  #1015 (line in Coconut source)
+            if _coconut_match_check_19:  #1015 (line in Coconut source)
+                ps = _coconut_match_set_name_ps  #1015 (line in Coconut source)
 
-                return _coconut_tail_call_of(_parser)(_C.choice(ps))  #1001 (line in Coconut source)
-
-
-
-        if _coconut_match_check_19 is False:  #995 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def choice[A]:', _coconut_match_args, _coconut_match_kwargs)  #995 (line in Coconut source)
+                return _coconut_tail_call_of(_parser)(_C.choice(ps))  #1015 (line in Coconut source)
 
 
 
+        if _coconut_match_check_19 is False:  #1009 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def choice[A]:', _coconut_match_args, _coconut_match_kwargs)  #1009 (line in Coconut source)
 
-if TYPE_CHECKING:  #1004 (line in Coconut source)
-    _coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #1004 (line in Coconut source)
-    @_coconut.typing.overload  #1004 (line in Coconut source)
-    @_coconut_tco  #1004 (line in Coconut source)
-    def between(open: Parsec[T.Any], close: Parsec[T.Any], p: Parsec[_coconut_typevar_A_21]) -> Parsec[_coconut_typevar_A_21]:  #1004 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1018 (line in Coconut source)
+    _coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #1018 (line in Coconut source)
+    @_coconut.typing.overload  #1018 (line in Coconut source)
+    @_coconut_tco  #1018 (line in Coconut source)
+    def between(open: Parsec[T.Any], close: Parsec[T.Any], p: Parsec[_coconut_typevar_A_22]) -> Parsec[_coconut_typevar_A_22]:  #1018 (line in Coconut source)
         """
     between :: Parsec e s open -> Parsec e s close -> Parsec e s a -> Parsec e s a
-    """  #1004 (line in Coconut source)
+    """  #1018 (line in Coconut source)
 
-        return _C.between(_parser(open), _parser(close), _parser(p))  #1010 (line in Coconut source)
+        return _C.between(_parser(open), _parser(close), _parser(p))  #1024 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1004 (line in Coconut source)
-    @_coconut_tco  #1004 (line in Coconut source)
-    def between(open: T.Any, close: T.Any, p: T.Any) -> T.Any:  #1004 (line in Coconut source)
+    @_coconut.typing.overload  #1018 (line in Coconut source)
+    @_coconut_tco  #1018 (line in Coconut source)
+    def between(open: T.Any, close: T.Any, p: T.Any) -> T.Any:  #1018 (line in Coconut source)
         """
     between :: Parsec e s open -> Parsec e s close -> Parsec e s a -> Parsec e s a
-    """  #1004 (line in Coconut source)
+    """  #1018 (line in Coconut source)
 
-        return _C.between(_parser(open), _parser(close), _parser(p))  #1010 (line in Coconut source)
+        return _C.between(_parser(open), _parser(close), _parser(p))  #1024 (line in Coconut source)
 
 
-    @_coconut_tco  #1004 (line in Coconut source)
-    def between(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1004 (line in Coconut source)
+    @_coconut_tco  #1018 (line in Coconut source)
+    def between(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1018 (line in Coconut source)
         """
     between :: Parsec e s open -> Parsec e s close -> Parsec e s a -> Parsec e s a
-    """  #1004 (line in Coconut source)
+    """  #1018 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1004 (line in Coconut source)
-else:  #1004 (line in Coconut source)
-    @_coconut_tco  #1004 (line in Coconut source)
-    @_coconut_match_params('0 open, close, p')  #1007 (line in Coconut source)
-    def between(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1004 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1018 (line in Coconut source)
+else:  #1018 (line in Coconut source)
+    @_coconut_tco  #1018 (line in Coconut source)
+    @_coconut_match_params('0 open, close, p')  #1021 (line in Coconut source)
+    def between(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1018 (line in Coconut source)
         """
     between :: Parsec e s open -> Parsec e s close -> Parsec e s a -> Parsec e s a
-    """  #1004 (line in Coconut source)
+    """  #1018 (line in Coconut source)
 
-        _coconut_match_check_20 = False  # type: _coconut.bool  #1004 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1004 (line in Coconut source)
+        _coconut_match_check_20 = False  # type: _coconut.bool  #1018 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1018 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1004 (line in Coconut source)
-        if not _coconut_match_check_20:  #1010 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("open" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("close" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("p" in _coconut_match_kwargs)):  #1010 (line in Coconut source)
-                _coconut_match_temp_129 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("open")  #1010 (line in Coconut source)
-                _coconut_match_temp_130 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("close")  #1010 (line in Coconut source)
-                _coconut_match_temp_131 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("p")  #1010 (line in Coconut source)
-                _coconut_match_set_name_open = _coconut_match_temp_129  #1010 (line in Coconut source)
-                _coconut_match_set_name_close = _coconut_match_temp_130  #1010 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_131  #1010 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1010 (line in Coconut source)
-                    _coconut_match_check_20 = True  #1010 (line in Coconut source)
-            if _coconut_match_check_20:  #1010 (line in Coconut source)
-                open = _coconut_match_set_name_open  #1010 (line in Coconut source)
-                close = _coconut_match_set_name_close  #1010 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1010 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1018 (line in Coconut source)
+        if not _coconut_match_check_20:  #1024 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("open" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("close" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("p" in _coconut_match_kwargs)):  #1024 (line in Coconut source)
+                _coconut_match_temp_129 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("open")  #1024 (line in Coconut source)
+                _coconut_match_temp_130 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("close")  #1024 (line in Coconut source)
+                _coconut_match_temp_131 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("p")  #1024 (line in Coconut source)
+                _coconut_match_set_name_open = _coconut_match_temp_129  #1024 (line in Coconut source)
+                _coconut_match_set_name_close = _coconut_match_temp_130  #1024 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_131  #1024 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1024 (line in Coconut source)
+                    _coconut_match_check_20 = True  #1024 (line in Coconut source)
+            if _coconut_match_check_20:  #1024 (line in Coconut source)
+                open = _coconut_match_set_name_open  #1024 (line in Coconut source)
+                close = _coconut_match_set_name_close  #1024 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1024 (line in Coconut source)
 
-                return _coconut_tail_call_of(_C.between)(_parser(open), _parser(close), _parser(p))  #1010 (line in Coconut source)
-
-
-
-        if _coconut_match_check_20 is False:  #1004 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def between[A]:', _coconut_match_args, _coconut_match_kwargs)  #1004 (line in Coconut source)
+                return _coconut_tail_call_of(_C.between)(_parser(open), _parser(close), _parser(p))  #1024 (line in Coconut source)
 
 
 
+        if _coconut_match_check_20 is False:  #1018 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def between[A]:', _coconut_match_args, _coconut_match_kwargs)  #1018 (line in Coconut source)
 
-if TYPE_CHECKING:  #1013 (line in Coconut source)
-    _coconut_typevar_A_22 = _coconut.typing.TypeVar("_coconut_typevar_A_22", infer_variance=True)  #1013 (line in Coconut source)
-    _coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #1013 (line in Coconut source)
-    @_coconut.typing.overload  #1013 (line in Coconut source)
-    @_coconut_tco  #1013 (line in Coconut source)
-    def eitherP(p: Parsec[_coconut_typevar_A_22], q: Parsec[_coconut_typevar_B_5]) -> Parsec[Either[_coconut_typevar_A_22, _coconut_typevar_B_5]]:  #1013 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1027 (line in Coconut source)
+    _coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #1027 (line in Coconut source)
+    _coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #1027 (line in Coconut source)
+    @_coconut.typing.overload  #1027 (line in Coconut source)
+    @_coconut_tco  #1027 (line in Coconut source)
+    def eitherP(p: Parsec[_coconut_typevar_A_23], q: Parsec[_coconut_typevar_B_5]) -> Parsec[Either[_coconut_typevar_A_23, _coconut_typevar_B_5]]:  #1027 (line in Coconut source)
         """
     eitherP :: Parsec e s a -> Parsec e s b -> Parsec e s (Either a b)
-    """  #1013 (line in Coconut source)
+    """  #1027 (line in Coconut source)
 
-        return _made_of((p, q), _C.eitherP(_parser(p), _parser(q)))  #1019 (line in Coconut source)
+        return _made_of((p, q), _C.eitherP(_parser(p), _parser(q)))  #1033 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1013 (line in Coconut source)
-    @_coconut_tco  #1013 (line in Coconut source)
-    def eitherP(p: T.Any, q: T.Any) -> T.Any:  #1013 (line in Coconut source)
+    @_coconut.typing.overload  #1027 (line in Coconut source)
+    @_coconut_tco  #1027 (line in Coconut source)
+    def eitherP(p: T.Any, q: T.Any) -> T.Any:  #1027 (line in Coconut source)
         """
     eitherP :: Parsec e s a -> Parsec e s b -> Parsec e s (Either a b)
-    """  #1013 (line in Coconut source)
+    """  #1027 (line in Coconut source)
 
-        return _made_of((p, q), _C.eitherP(_parser(p), _parser(q)))  #1019 (line in Coconut source)
+        return _made_of((p, q), _C.eitherP(_parser(p), _parser(q)))  #1033 (line in Coconut source)
 
 
-    @_coconut_tco  #1013 (line in Coconut source)
-    def eitherP(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1013 (line in Coconut source)
+    @_coconut_tco  #1027 (line in Coconut source)
+    def eitherP(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1027 (line in Coconut source)
         """
     eitherP :: Parsec e s a -> Parsec e s b -> Parsec e s (Either a b)
-    """  #1013 (line in Coconut source)
+    """  #1027 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1013 (line in Coconut source)
-else:  #1013 (line in Coconut source)
-    @_coconut_tco  #1013 (line in Coconut source)
-    @_coconut_match_params('0 p, q')  #1016 (line in Coconut source)
-    def eitherP(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1013 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1027 (line in Coconut source)
+else:  #1027 (line in Coconut source)
+    @_coconut_tco  #1027 (line in Coconut source)
+    @_coconut_match_params('0 p, q')  #1030 (line in Coconut source)
+    def eitherP(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1027 (line in Coconut source)
         """
     eitherP :: Parsec e s a -> Parsec e s b -> Parsec e s (Either a b)
-    """  #1013 (line in Coconut source)
+    """  #1027 (line in Coconut source)
 
-        _coconut_match_check_21 = False  # type: _coconut.bool  #1013 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1013 (line in Coconut source)
+        _coconut_match_check_21 = False  # type: _coconut.bool  #1027 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1027 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1013 (line in Coconut source)
-        if not _coconut_match_check_21:  #1019 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("q" in _coconut_match_kwargs)):  #1019 (line in Coconut source)
-                _coconut_match_temp_132 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1019 (line in Coconut source)
-                _coconut_match_temp_133 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("q")  #1019 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_132  #1019 (line in Coconut source)
-                _coconut_match_set_name_q = _coconut_match_temp_133  #1019 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1019 (line in Coconut source)
-                    _coconut_match_check_21 = True  #1019 (line in Coconut source)
-            if _coconut_match_check_21:  #1019 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1019 (line in Coconut source)
-                q = _coconut_match_set_name_q  #1019 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1027 (line in Coconut source)
+        if not _coconut_match_check_21:  #1033 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("q" in _coconut_match_kwargs)):  #1033 (line in Coconut source)
+                _coconut_match_temp_132 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1033 (line in Coconut source)
+                _coconut_match_temp_133 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("q")  #1033 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_132  #1033 (line in Coconut source)
+                _coconut_match_set_name_q = _coconut_match_temp_133  #1033 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1033 (line in Coconut source)
+                    _coconut_match_check_21 = True  #1033 (line in Coconut source)
+            if _coconut_match_check_21:  #1033 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1033 (line in Coconut source)
+                q = _coconut_match_set_name_q  #1033 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p, q), _C.eitherP(_parser(p), _parser(q)))  #1019 (line in Coconut source)
-
-
-
-        if _coconut_match_check_21 is False:  #1013 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def eitherP[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #1013 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p, q), _C.eitherP(_parser(p), _parser(q)))  #1033 (line in Coconut source)
 
 
 
+        if _coconut_match_check_21 is False:  #1027 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def eitherP[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #1027 (line in Coconut source)
 
-if TYPE_CHECKING:  #1022 (line in Coconut source)
-    _coconut_typevar_A_23 = _coconut.typing.TypeVar("_coconut_typevar_A_23", infer_variance=True)  #1022 (line in Coconut source)
-    @_coconut.typing.overload  #1022 (line in Coconut source)
-    @_coconut_tco  #1022 (line in Coconut source)
-    def count(n: int, p: Parsec[_coconut_typevar_A_23]) -> Parsec[T.List[_coconut_typevar_A_23]]:  #1022 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1036 (line in Coconut source)
+    _coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #1036 (line in Coconut source)
+    @_coconut.typing.overload  #1036 (line in Coconut source)
+    @_coconut_tco  #1036 (line in Coconut source)
+    def count(n: int, p: Parsec[_coconut_typevar_A_24]) -> Parsec[T.List[_coconut_typevar_A_24]]:  #1036 (line in Coconut source)
         """
     count :: Int -> Parsec e s a -> Parsec e s [a]
     -- p exactly n times
-    """  #1022 (line in Coconut source)
+    """  #1036 (line in Coconut source)
 
-        return _made_of((p,), _C.count(n, _parser(p)))  #1029 (line in Coconut source)
+        return _made_of((p,), _C.count(n, _parser(p)))  #1043 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1022 (line in Coconut source)
-    @_coconut_tco  #1022 (line in Coconut source)
-    def count(n: int, p: T.Any) -> T.Any:  #1022 (line in Coconut source)
+    @_coconut.typing.overload  #1036 (line in Coconut source)
+    @_coconut_tco  #1036 (line in Coconut source)
+    def count(n: int, p: T.Any) -> T.Any:  #1036 (line in Coconut source)
         """
     count :: Int -> Parsec e s a -> Parsec e s [a]
     -- p exactly n times
-    """  #1022 (line in Coconut source)
+    """  #1036 (line in Coconut source)
 
-        return _made_of((p,), _C.count(n, _parser(p)))  #1029 (line in Coconut source)
+        return _made_of((p,), _C.count(n, _parser(p)))  #1043 (line in Coconut source)
 
 
-    @_coconut_tco  #1022 (line in Coconut source)
-    def count(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1022 (line in Coconut source)
+    @_coconut_tco  #1036 (line in Coconut source)
+    def count(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1036 (line in Coconut source)
         """
     count :: Int -> Parsec e s a -> Parsec e s [a]
     -- p exactly n times
-    """  #1022 (line in Coconut source)
+    """  #1036 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1022 (line in Coconut source)
-else:  #1022 (line in Coconut source)
-    @_coconut_tco  #1022 (line in Coconut source)
-    @_coconut_match_params('0 n, p')  #1026 (line in Coconut source)
-    def count(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1022 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1036 (line in Coconut source)
+else:  #1036 (line in Coconut source)
+    @_coconut_tco  #1036 (line in Coconut source)
+    @_coconut_match_params('0 n, p')  #1040 (line in Coconut source)
+    def count(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1036 (line in Coconut source)
         """
     count :: Int -> Parsec e s a -> Parsec e s [a]
     -- p exactly n times
-    """  #1022 (line in Coconut source)
+    """  #1036 (line in Coconut source)
 
-        _coconut_match_check_22 = False  # type: _coconut.bool  #1022 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1022 (line in Coconut source)
+        _coconut_match_check_22 = False  # type: _coconut.bool  #1036 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1036 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1022 (line in Coconut source)
-        if not _coconut_match_check_22:  #1029 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("p" in _coconut_match_kwargs)):  #1029 (line in Coconut source)
-                _coconut_match_temp_134 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #1029 (line in Coconut source)
-                _coconut_match_temp_135 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("p")  #1029 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_match_temp_134  #1029 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_135  #1029 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1029 (line in Coconut source)
-                    _coconut_match_check_22 = True  #1029 (line in Coconut source)
-            if _coconut_match_check_22:  #1029 (line in Coconut source)
-                n = _coconut_match_set_name_n  #1029 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1029 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1036 (line in Coconut source)
+        if not _coconut_match_check_22:  #1043 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("p" in _coconut_match_kwargs)):  #1043 (line in Coconut source)
+                _coconut_match_temp_134 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #1043 (line in Coconut source)
+                _coconut_match_temp_135 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("p")  #1043 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_match_temp_134  #1043 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_135  #1043 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1043 (line in Coconut source)
+                    _coconut_match_check_22 = True  #1043 (line in Coconut source)
+            if _coconut_match_check_22:  #1043 (line in Coconut source)
+                n = _coconut_match_set_name_n  #1043 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1043 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p,), _C.count(n, _parser(p)))  #1029 (line in Coconut source)
-
-
-
-        if _coconut_match_check_22 is False:  #1022 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def \\count[A]:', _coconut_match_args, _coconut_match_kwargs)  #1022 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p,), _C.count(n, _parser(p)))  #1043 (line in Coconut source)
 
 
 
+        if _coconut_match_check_22 is False:  #1036 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def \\count[A]:', _coconut_match_args, _coconut_match_kwargs)  #1036 (line in Coconut source)
 
-if TYPE_CHECKING:  #1032 (line in Coconut source)
-    _coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #1032 (line in Coconut source)
-    @_coconut.typing.overload  #1032 (line in Coconut source)
-    @_coconut_tco  #1032 (line in Coconut source)
-    def count_(least: int, most: int, p: Parsec[_coconut_typevar_A_24]) -> Parsec[T.List[_coconut_typevar_A_24]]:  #1032 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1046 (line in Coconut source)
+    _coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #1046 (line in Coconut source)
+    @_coconut.typing.overload  #1046 (line in Coconut source)
+    @_coconut_tco  #1046 (line in Coconut source)
+    def count_(least: int, most: int, p: Parsec[_coconut_typevar_A_25]) -> Parsec[T.List[_coconut_typevar_A_25]]:  #1046 (line in Coconut source)
         """
     count' :: Int -> Int -> Parsec e s a -> Parsec e s [a]
     -- p from least to most times
-    """  #1032 (line in Coconut source)
+    """  #1046 (line in Coconut source)
 
-        return _made_of((p,), _C.count_(least, most, _parser(p)))  #1039 (line in Coconut source)
+        return _made_of((p,), _C.count_(least, most, _parser(p)))  #1053 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1032 (line in Coconut source)
-    @_coconut_tco  #1032 (line in Coconut source)
-    def count_(least: int, most: int, p: T.Any) -> T.Any:  #1032 (line in Coconut source)
+    @_coconut.typing.overload  #1046 (line in Coconut source)
+    @_coconut_tco  #1046 (line in Coconut source)
+    def count_(least: int, most: int, p: T.Any) -> T.Any:  #1046 (line in Coconut source)
         """
     count' :: Int -> Int -> Parsec e s a -> Parsec e s [a]
     -- p from least to most times
-    """  #1032 (line in Coconut source)
+    """  #1046 (line in Coconut source)
 
-        return _made_of((p,), _C.count_(least, most, _parser(p)))  #1039 (line in Coconut source)
+        return _made_of((p,), _C.count_(least, most, _parser(p)))  #1053 (line in Coconut source)
 
 
-    @_coconut_tco  #1032 (line in Coconut source)
-    def count_(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1032 (line in Coconut source)
+    @_coconut_tco  #1046 (line in Coconut source)
+    def count_(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1046 (line in Coconut source)
         """
     count' :: Int -> Int -> Parsec e s a -> Parsec e s [a]
     -- p from least to most times
-    """  #1032 (line in Coconut source)
+    """  #1046 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1032 (line in Coconut source)
-else:  #1032 (line in Coconut source)
-    @_coconut_tco  #1032 (line in Coconut source)
-    @_coconut_match_params('0 least, most, p')  #1036 (line in Coconut source)
-    def count_(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1032 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1046 (line in Coconut source)
+else:  #1046 (line in Coconut source)
+    @_coconut_tco  #1046 (line in Coconut source)
+    @_coconut_match_params('0 least, most, p')  #1050 (line in Coconut source)
+    def count_(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1046 (line in Coconut source)
         """
     count' :: Int -> Int -> Parsec e s a -> Parsec e s [a]
     -- p from least to most times
-    """  #1032 (line in Coconut source)
+    """  #1046 (line in Coconut source)
 
-        _coconut_match_check_23 = False  # type: _coconut.bool  #1032 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1032 (line in Coconut source)
+        _coconut_match_check_23 = False  # type: _coconut.bool  #1046 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1046 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1032 (line in Coconut source)
-        if not _coconut_match_check_23:  #1039 (line in Coconut source)
-            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("least" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("most" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("p" in _coconut_match_kwargs)):  #1039 (line in Coconut source)
-                _coconut_match_temp_136 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("least")  #1039 (line in Coconut source)
-                _coconut_match_temp_137 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("most")  #1039 (line in Coconut source)
-                _coconut_match_temp_138 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("p")  #1039 (line in Coconut source)
-                _coconut_match_set_name_least = _coconut_match_temp_136  #1039 (line in Coconut source)
-                _coconut_match_set_name_most = _coconut_match_temp_137  #1039 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_138  #1039 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1039 (line in Coconut source)
-                    _coconut_match_check_23 = True  #1039 (line in Coconut source)
-            if _coconut_match_check_23:  #1039 (line in Coconut source)
-                least = _coconut_match_set_name_least  #1039 (line in Coconut source)
-                most = _coconut_match_set_name_most  #1039 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1039 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1046 (line in Coconut source)
+        if not _coconut_match_check_23:  #1053 (line in Coconut source)
+            if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("least" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("most" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("p" in _coconut_match_kwargs)):  #1053 (line in Coconut source)
+                _coconut_match_temp_136 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("least")  #1053 (line in Coconut source)
+                _coconut_match_temp_137 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("most")  #1053 (line in Coconut source)
+                _coconut_match_temp_138 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("p")  #1053 (line in Coconut source)
+                _coconut_match_set_name_least = _coconut_match_temp_136  #1053 (line in Coconut source)
+                _coconut_match_set_name_most = _coconut_match_temp_137  #1053 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_138  #1053 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1053 (line in Coconut source)
+                    _coconut_match_check_23 = True  #1053 (line in Coconut source)
+            if _coconut_match_check_23:  #1053 (line in Coconut source)
+                least = _coconut_match_set_name_least  #1053 (line in Coconut source)
+                most = _coconut_match_set_name_most  #1053 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1053 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p,), _C.count_(least, most, _parser(p)))  #1039 (line in Coconut source)
-
-
-
-        if _coconut_match_check_23 is False:  #1032 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def count_[A]:', _coconut_match_args, _coconut_match_kwargs)  #1032 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p,), _C.count_(least, most, _parser(p)))  #1053 (line in Coconut source)
 
 
 
+        if _coconut_match_check_23 is False:  #1046 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def count_[A]:', _coconut_match_args, _coconut_match_kwargs)  #1046 (line in Coconut source)
 
-if TYPE_CHECKING:  #1042 (line in Coconut source)
-    _coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #1042 (line in Coconut source)
-    @_coconut.typing.overload  #1042 (line in Coconut source)
-    @_coconut_tco  #1042 (line in Coconut source)
-    def sepBy(p: Parsec[_coconut_typevar_A_25], sep: Parsec[T.Any]) -> Parsec[T.List[_coconut_typevar_A_25]]:  #1042 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1056 (line in Coconut source)
+    _coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #1056 (line in Coconut source)
+    @_coconut.typing.overload  #1056 (line in Coconut source)
+    @_coconut_tco  #1056 (line in Coconut source)
+    def sepBy(p: Parsec[_coconut_typevar_A_26], sep: Parsec[T.Any]) -> Parsec[T.List[_coconut_typevar_A_26]]:  #1056 (line in Coconut source)
         """
     sepBy :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1042 (line in Coconut source)
+    """  #1056 (line in Coconut source)
 
-        return _made_of((p, sep), _C.sepBy(_parser(p), _parser(sep)))  #1048 (line in Coconut source)
+        return _made_of((p, sep), _C.sepBy(_parser(p), _parser(sep)))  #1062 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1042 (line in Coconut source)
-    @_coconut_tco  #1042 (line in Coconut source)
-    def sepBy(p: T.Any, sep: T.Any) -> T.Any:  #1042 (line in Coconut source)
+    @_coconut.typing.overload  #1056 (line in Coconut source)
+    @_coconut_tco  #1056 (line in Coconut source)
+    def sepBy(p: T.Any, sep: T.Any) -> T.Any:  #1056 (line in Coconut source)
         """
     sepBy :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1042 (line in Coconut source)
+    """  #1056 (line in Coconut source)
 
-        return _made_of((p, sep), _C.sepBy(_parser(p), _parser(sep)))  #1048 (line in Coconut source)
+        return _made_of((p, sep), _C.sepBy(_parser(p), _parser(sep)))  #1062 (line in Coconut source)
 
 
-    @_coconut_tco  #1042 (line in Coconut source)
-    def sepBy(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1042 (line in Coconut source)
+    @_coconut_tco  #1056 (line in Coconut source)
+    def sepBy(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1056 (line in Coconut source)
         """
     sepBy :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1042 (line in Coconut source)
+    """  #1056 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1042 (line in Coconut source)
-else:  #1042 (line in Coconut source)
-    @_coconut_tco  #1042 (line in Coconut source)
-    @_coconut_match_params('0 p, sep')  #1045 (line in Coconut source)
-    def sepBy(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1042 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1056 (line in Coconut source)
+else:  #1056 (line in Coconut source)
+    @_coconut_tco  #1056 (line in Coconut source)
+    @_coconut_match_params('0 p, sep')  #1059 (line in Coconut source)
+    def sepBy(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1056 (line in Coconut source)
         """
     sepBy :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1042 (line in Coconut source)
+    """  #1056 (line in Coconut source)
 
-        _coconut_match_check_24 = False  # type: _coconut.bool  #1042 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1042 (line in Coconut source)
+        _coconut_match_check_24 = False  # type: _coconut.bool  #1056 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1056 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1042 (line in Coconut source)
-        if not _coconut_match_check_24:  #1048 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("sep" in _coconut_match_kwargs)):  #1048 (line in Coconut source)
-                _coconut_match_temp_139 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1048 (line in Coconut source)
-                _coconut_match_temp_140 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("sep")  #1048 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_139  #1048 (line in Coconut source)
-                _coconut_match_set_name_sep = _coconut_match_temp_140  #1048 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1048 (line in Coconut source)
-                    _coconut_match_check_24 = True  #1048 (line in Coconut source)
-            if _coconut_match_check_24:  #1048 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1048 (line in Coconut source)
-                sep = _coconut_match_set_name_sep  #1048 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1056 (line in Coconut source)
+        if not _coconut_match_check_24:  #1062 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("sep" in _coconut_match_kwargs)):  #1062 (line in Coconut source)
+                _coconut_match_temp_139 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1062 (line in Coconut source)
+                _coconut_match_temp_140 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("sep")  #1062 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_139  #1062 (line in Coconut source)
+                _coconut_match_set_name_sep = _coconut_match_temp_140  #1062 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1062 (line in Coconut source)
+                    _coconut_match_check_24 = True  #1062 (line in Coconut source)
+            if _coconut_match_check_24:  #1062 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1062 (line in Coconut source)
+                sep = _coconut_match_set_name_sep  #1062 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p, sep), _C.sepBy(_parser(p), _parser(sep)))  #1048 (line in Coconut source)
-
-
-
-        if _coconut_match_check_24 is False:  #1042 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def sepBy[A]:', _coconut_match_args, _coconut_match_kwargs)  #1042 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p, sep), _C.sepBy(_parser(p), _parser(sep)))  #1062 (line in Coconut source)
 
 
 
+        if _coconut_match_check_24 is False:  #1056 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def sepBy[A]:', _coconut_match_args, _coconut_match_kwargs)  #1056 (line in Coconut source)
 
-if TYPE_CHECKING:  #1051 (line in Coconut source)
-    _coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #1051 (line in Coconut source)
-    @_coconut.typing.overload  #1051 (line in Coconut source)
-    @_coconut_tco  #1051 (line in Coconut source)
-    def sepBy1(p: Parsec[_coconut_typevar_A_26], sep: Parsec[T.Any]) -> Parsec[T.List[_coconut_typevar_A_26]]:  #1051 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1065 (line in Coconut source)
+    _coconut_typevar_A_27 = _coconut.typing.TypeVar("_coconut_typevar_A_27", infer_variance=True)  #1065 (line in Coconut source)
+    @_coconut.typing.overload  #1065 (line in Coconut source)
+    @_coconut_tco  #1065 (line in Coconut source)
+    def sepBy1(p: Parsec[_coconut_typevar_A_27], sep: Parsec[T.Any]) -> Parsec[T.List[_coconut_typevar_A_27]]:  #1065 (line in Coconut source)
         """
     sepBy1 :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1051 (line in Coconut source)
+    """  #1065 (line in Coconut source)
 
-        return _made_of((p, sep), _C.sepBy1(_parser(p), _parser(sep)))  #1057 (line in Coconut source)
+        return _made_of((p, sep), _C.sepBy1(_parser(p), _parser(sep)))  #1071 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1051 (line in Coconut source)
-    @_coconut_tco  #1051 (line in Coconut source)
-    def sepBy1(p: T.Any, sep: T.Any) -> T.Any:  #1051 (line in Coconut source)
+    @_coconut.typing.overload  #1065 (line in Coconut source)
+    @_coconut_tco  #1065 (line in Coconut source)
+    def sepBy1(p: T.Any, sep: T.Any) -> T.Any:  #1065 (line in Coconut source)
         """
     sepBy1 :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1051 (line in Coconut source)
+    """  #1065 (line in Coconut source)
 
-        return _made_of((p, sep), _C.sepBy1(_parser(p), _parser(sep)))  #1057 (line in Coconut source)
+        return _made_of((p, sep), _C.sepBy1(_parser(p), _parser(sep)))  #1071 (line in Coconut source)
 
 
-    @_coconut_tco  #1051 (line in Coconut source)
-    def sepBy1(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1051 (line in Coconut source)
+    @_coconut_tco  #1065 (line in Coconut source)
+    def sepBy1(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1065 (line in Coconut source)
         """
     sepBy1 :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1051 (line in Coconut source)
+    """  #1065 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1051 (line in Coconut source)
-else:  #1051 (line in Coconut source)
-    @_coconut_tco  #1051 (line in Coconut source)
-    @_coconut_match_params('0 p, sep')  #1054 (line in Coconut source)
-    def sepBy1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1051 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1065 (line in Coconut source)
+else:  #1065 (line in Coconut source)
+    @_coconut_tco  #1065 (line in Coconut source)
+    @_coconut_match_params('0 p, sep')  #1068 (line in Coconut source)
+    def sepBy1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1065 (line in Coconut source)
         """
     sepBy1 :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1051 (line in Coconut source)
+    """  #1065 (line in Coconut source)
 
-        _coconut_match_check_25 = False  # type: _coconut.bool  #1051 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1051 (line in Coconut source)
+        _coconut_match_check_25 = False  # type: _coconut.bool  #1065 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1065 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1051 (line in Coconut source)
-        if not _coconut_match_check_25:  #1057 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("sep" in _coconut_match_kwargs)):  #1057 (line in Coconut source)
-                _coconut_match_temp_141 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1057 (line in Coconut source)
-                _coconut_match_temp_142 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("sep")  #1057 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_141  #1057 (line in Coconut source)
-                _coconut_match_set_name_sep = _coconut_match_temp_142  #1057 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1057 (line in Coconut source)
-                    _coconut_match_check_25 = True  #1057 (line in Coconut source)
-            if _coconut_match_check_25:  #1057 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1057 (line in Coconut source)
-                sep = _coconut_match_set_name_sep  #1057 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1065 (line in Coconut source)
+        if not _coconut_match_check_25:  #1071 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("sep" in _coconut_match_kwargs)):  #1071 (line in Coconut source)
+                _coconut_match_temp_141 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1071 (line in Coconut source)
+                _coconut_match_temp_142 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("sep")  #1071 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_141  #1071 (line in Coconut source)
+                _coconut_match_set_name_sep = _coconut_match_temp_142  #1071 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1071 (line in Coconut source)
+                    _coconut_match_check_25 = True  #1071 (line in Coconut source)
+            if _coconut_match_check_25:  #1071 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1071 (line in Coconut source)
+                sep = _coconut_match_set_name_sep  #1071 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p, sep), _C.sepBy1(_parser(p), _parser(sep)))  #1057 (line in Coconut source)
-
-
-
-        if _coconut_match_check_25 is False:  #1051 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def sepBy1[A]:', _coconut_match_args, _coconut_match_kwargs)  #1051 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p, sep), _C.sepBy1(_parser(p), _parser(sep)))  #1071 (line in Coconut source)
 
 
 
+        if _coconut_match_check_25 is False:  #1065 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def sepBy1[A]:', _coconut_match_args, _coconut_match_kwargs)  #1065 (line in Coconut source)
 
-if TYPE_CHECKING:  #1060 (line in Coconut source)
-    _coconut_typevar_A_27 = _coconut.typing.TypeVar("_coconut_typevar_A_27", infer_variance=True)  #1060 (line in Coconut source)
-    @_coconut.typing.overload  #1060 (line in Coconut source)
-    @_coconut_tco  #1060 (line in Coconut source)
-    def endBy(p: Parsec[_coconut_typevar_A_27], sep: Parsec[T.Any]) -> Parsec[T.List[_coconut_typevar_A_27]]:  #1060 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1074 (line in Coconut source)
+    _coconut_typevar_A_28 = _coconut.typing.TypeVar("_coconut_typevar_A_28", infer_variance=True)  #1074 (line in Coconut source)
+    @_coconut.typing.overload  #1074 (line in Coconut source)
+    @_coconut_tco  #1074 (line in Coconut source)
+    def endBy(p: Parsec[_coconut_typevar_A_28], sep: Parsec[T.Any]) -> Parsec[T.List[_coconut_typevar_A_28]]:  #1074 (line in Coconut source)
         """
     endBy :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1060 (line in Coconut source)
+    """  #1074 (line in Coconut source)
 
-        return _made_of((p, sep), _C.endBy(_parser(p), _parser(sep)))  #1066 (line in Coconut source)
+        return _made_of((p, sep), _C.endBy(_parser(p), _parser(sep)))  #1080 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1060 (line in Coconut source)
-    @_coconut_tco  #1060 (line in Coconut source)
-    def endBy(p: T.Any, sep: T.Any) -> T.Any:  #1060 (line in Coconut source)
+    @_coconut.typing.overload  #1074 (line in Coconut source)
+    @_coconut_tco  #1074 (line in Coconut source)
+    def endBy(p: T.Any, sep: T.Any) -> T.Any:  #1074 (line in Coconut source)
         """
     endBy :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1060 (line in Coconut source)
+    """  #1074 (line in Coconut source)
 
-        return _made_of((p, sep), _C.endBy(_parser(p), _parser(sep)))  #1066 (line in Coconut source)
+        return _made_of((p, sep), _C.endBy(_parser(p), _parser(sep)))  #1080 (line in Coconut source)
 
 
-    @_coconut_tco  #1060 (line in Coconut source)
-    def endBy(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1060 (line in Coconut source)
+    @_coconut_tco  #1074 (line in Coconut source)
+    def endBy(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1074 (line in Coconut source)
         """
     endBy :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1060 (line in Coconut source)
+    """  #1074 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1060 (line in Coconut source)
-else:  #1060 (line in Coconut source)
-    @_coconut_tco  #1060 (line in Coconut source)
-    @_coconut_match_params('0 p, sep')  #1063 (line in Coconut source)
-    def endBy(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1060 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1074 (line in Coconut source)
+else:  #1074 (line in Coconut source)
+    @_coconut_tco  #1074 (line in Coconut source)
+    @_coconut_match_params('0 p, sep')  #1077 (line in Coconut source)
+    def endBy(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1074 (line in Coconut source)
         """
     endBy :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1060 (line in Coconut source)
+    """  #1074 (line in Coconut source)
 
-        _coconut_match_check_26 = False  # type: _coconut.bool  #1060 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1060 (line in Coconut source)
+        _coconut_match_check_26 = False  # type: _coconut.bool  #1074 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1074 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1060 (line in Coconut source)
-        if not _coconut_match_check_26:  #1066 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("sep" in _coconut_match_kwargs)):  #1066 (line in Coconut source)
-                _coconut_match_temp_143 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1066 (line in Coconut source)
-                _coconut_match_temp_144 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("sep")  #1066 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_143  #1066 (line in Coconut source)
-                _coconut_match_set_name_sep = _coconut_match_temp_144  #1066 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1066 (line in Coconut source)
-                    _coconut_match_check_26 = True  #1066 (line in Coconut source)
-            if _coconut_match_check_26:  #1066 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1066 (line in Coconut source)
-                sep = _coconut_match_set_name_sep  #1066 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1074 (line in Coconut source)
+        if not _coconut_match_check_26:  #1080 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("sep" in _coconut_match_kwargs)):  #1080 (line in Coconut source)
+                _coconut_match_temp_143 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1080 (line in Coconut source)
+                _coconut_match_temp_144 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("sep")  #1080 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_143  #1080 (line in Coconut source)
+                _coconut_match_set_name_sep = _coconut_match_temp_144  #1080 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1080 (line in Coconut source)
+                    _coconut_match_check_26 = True  #1080 (line in Coconut source)
+            if _coconut_match_check_26:  #1080 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1080 (line in Coconut source)
+                sep = _coconut_match_set_name_sep  #1080 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p, sep), _C.endBy(_parser(p), _parser(sep)))  #1066 (line in Coconut source)
-
-
-
-        if _coconut_match_check_26 is False:  #1060 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def endBy[A]:', _coconut_match_args, _coconut_match_kwargs)  #1060 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p, sep), _C.endBy(_parser(p), _parser(sep)))  #1080 (line in Coconut source)
 
 
 
+        if _coconut_match_check_26 is False:  #1074 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def endBy[A]:', _coconut_match_args, _coconut_match_kwargs)  #1074 (line in Coconut source)
 
-if TYPE_CHECKING:  #1069 (line in Coconut source)
-    _coconut_typevar_A_28 = _coconut.typing.TypeVar("_coconut_typevar_A_28", infer_variance=True)  #1069 (line in Coconut source)
-    @_coconut.typing.overload  #1069 (line in Coconut source)
-    @_coconut_tco  #1069 (line in Coconut source)
-    def endBy1(p: Parsec[_coconut_typevar_A_28], sep: Parsec[T.Any]) -> Parsec[T.List[_coconut_typevar_A_28]]:  #1069 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1083 (line in Coconut source)
+    _coconut_typevar_A_29 = _coconut.typing.TypeVar("_coconut_typevar_A_29", infer_variance=True)  #1083 (line in Coconut source)
+    @_coconut.typing.overload  #1083 (line in Coconut source)
+    @_coconut_tco  #1083 (line in Coconut source)
+    def endBy1(p: Parsec[_coconut_typevar_A_29], sep: Parsec[T.Any]) -> Parsec[T.List[_coconut_typevar_A_29]]:  #1083 (line in Coconut source)
         """
     endBy1 :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1069 (line in Coconut source)
+    """  #1083 (line in Coconut source)
 
-        return _made_of((p, sep), _C.endBy1(_parser(p), _parser(sep)))  #1075 (line in Coconut source)
+        return _made_of((p, sep), _C.endBy1(_parser(p), _parser(sep)))  #1089 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1069 (line in Coconut source)
-    @_coconut_tco  #1069 (line in Coconut source)
-    def endBy1(p: T.Any, sep: T.Any) -> T.Any:  #1069 (line in Coconut source)
+    @_coconut.typing.overload  #1083 (line in Coconut source)
+    @_coconut_tco  #1083 (line in Coconut source)
+    def endBy1(p: T.Any, sep: T.Any) -> T.Any:  #1083 (line in Coconut source)
         """
     endBy1 :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1069 (line in Coconut source)
+    """  #1083 (line in Coconut source)
 
-        return _made_of((p, sep), _C.endBy1(_parser(p), _parser(sep)))  #1075 (line in Coconut source)
+        return _made_of((p, sep), _C.endBy1(_parser(p), _parser(sep)))  #1089 (line in Coconut source)
 
 
-    @_coconut_tco  #1069 (line in Coconut source)
-    def endBy1(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1069 (line in Coconut source)
+    @_coconut_tco  #1083 (line in Coconut source)
+    def endBy1(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1083 (line in Coconut source)
         """
     endBy1 :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1069 (line in Coconut source)
+    """  #1083 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1069 (line in Coconut source)
-else:  #1069 (line in Coconut source)
-    @_coconut_tco  #1069 (line in Coconut source)
-    @_coconut_match_params('0 p, sep')  #1072 (line in Coconut source)
-    def endBy1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1069 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1083 (line in Coconut source)
+else:  #1083 (line in Coconut source)
+    @_coconut_tco  #1083 (line in Coconut source)
+    @_coconut_match_params('0 p, sep')  #1086 (line in Coconut source)
+    def endBy1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1083 (line in Coconut source)
         """
     endBy1 :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1069 (line in Coconut source)
+    """  #1083 (line in Coconut source)
 
-        _coconut_match_check_27 = False  # type: _coconut.bool  #1069 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1069 (line in Coconut source)
+        _coconut_match_check_27 = False  # type: _coconut.bool  #1083 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1083 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1069 (line in Coconut source)
-        if not _coconut_match_check_27:  #1075 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("sep" in _coconut_match_kwargs)):  #1075 (line in Coconut source)
-                _coconut_match_temp_145 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1075 (line in Coconut source)
-                _coconut_match_temp_146 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("sep")  #1075 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_145  #1075 (line in Coconut source)
-                _coconut_match_set_name_sep = _coconut_match_temp_146  #1075 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1075 (line in Coconut source)
-                    _coconut_match_check_27 = True  #1075 (line in Coconut source)
-            if _coconut_match_check_27:  #1075 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1075 (line in Coconut source)
-                sep = _coconut_match_set_name_sep  #1075 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1083 (line in Coconut source)
+        if not _coconut_match_check_27:  #1089 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("sep" in _coconut_match_kwargs)):  #1089 (line in Coconut source)
+                _coconut_match_temp_145 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1089 (line in Coconut source)
+                _coconut_match_temp_146 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("sep")  #1089 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_145  #1089 (line in Coconut source)
+                _coconut_match_set_name_sep = _coconut_match_temp_146  #1089 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1089 (line in Coconut source)
+                    _coconut_match_check_27 = True  #1089 (line in Coconut source)
+            if _coconut_match_check_27:  #1089 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1089 (line in Coconut source)
+                sep = _coconut_match_set_name_sep  #1089 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p, sep), _C.endBy1(_parser(p), _parser(sep)))  #1075 (line in Coconut source)
-
-
-
-        if _coconut_match_check_27 is False:  #1069 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def endBy1[A]:', _coconut_match_args, _coconut_match_kwargs)  #1069 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p, sep), _C.endBy1(_parser(p), _parser(sep)))  #1089 (line in Coconut source)
 
 
 
+        if _coconut_match_check_27 is False:  #1083 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def endBy1[A]:', _coconut_match_args, _coconut_match_kwargs)  #1083 (line in Coconut source)
 
-if TYPE_CHECKING:  #1078 (line in Coconut source)
-    _coconut_typevar_A_29 = _coconut.typing.TypeVar("_coconut_typevar_A_29", infer_variance=True)  #1078 (line in Coconut source)
-    @_coconut.typing.overload  #1078 (line in Coconut source)
-    @_coconut_tco  #1078 (line in Coconut source)
-    def sepEndBy(p: Parsec[_coconut_typevar_A_29], sep: Parsec[T.Any]) -> Parsec[T.List[_coconut_typevar_A_29]]:  #1078 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1092 (line in Coconut source)
+    _coconut_typevar_A_30 = _coconut.typing.TypeVar("_coconut_typevar_A_30", infer_variance=True)  #1092 (line in Coconut source)
+    @_coconut.typing.overload  #1092 (line in Coconut source)
+    @_coconut_tco  #1092 (line in Coconut source)
+    def sepEndBy(p: Parsec[_coconut_typevar_A_30], sep: Parsec[T.Any]) -> Parsec[T.List[_coconut_typevar_A_30]]:  #1092 (line in Coconut source)
         """
     sepEndBy :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
     -- separated by sep, optionally ending with it
-    """  #1078 (line in Coconut source)
+    """  #1092 (line in Coconut source)
 
-        return _made_of((p, sep), _C.sepEndBy(_parser(p), _parser(sep)))  #1085 (line in Coconut source)
+        return _made_of((p, sep), _C.sepEndBy(_parser(p), _parser(sep)))  #1099 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1078 (line in Coconut source)
-    @_coconut_tco  #1078 (line in Coconut source)
-    def sepEndBy(p: T.Any, sep: T.Any) -> T.Any:  #1078 (line in Coconut source)
+    @_coconut.typing.overload  #1092 (line in Coconut source)
+    @_coconut_tco  #1092 (line in Coconut source)
+    def sepEndBy(p: T.Any, sep: T.Any) -> T.Any:  #1092 (line in Coconut source)
         """
     sepEndBy :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
     -- separated by sep, optionally ending with it
-    """  #1078 (line in Coconut source)
+    """  #1092 (line in Coconut source)
 
-        return _made_of((p, sep), _C.sepEndBy(_parser(p), _parser(sep)))  #1085 (line in Coconut source)
+        return _made_of((p, sep), _C.sepEndBy(_parser(p), _parser(sep)))  #1099 (line in Coconut source)
 
 
-    @_coconut_tco  #1078 (line in Coconut source)
-    def sepEndBy(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1078 (line in Coconut source)
+    @_coconut_tco  #1092 (line in Coconut source)
+    def sepEndBy(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1092 (line in Coconut source)
         """
     sepEndBy :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
     -- separated by sep, optionally ending with it
-    """  #1078 (line in Coconut source)
+    """  #1092 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1078 (line in Coconut source)
-else:  #1078 (line in Coconut source)
-    @_coconut_tco  #1078 (line in Coconut source)
-    @_coconut_match_params('0 p, sep')  #1082 (line in Coconut source)
-    def sepEndBy(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1078 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1092 (line in Coconut source)
+else:  #1092 (line in Coconut source)
+    @_coconut_tco  #1092 (line in Coconut source)
+    @_coconut_match_params('0 p, sep')  #1096 (line in Coconut source)
+    def sepEndBy(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1092 (line in Coconut source)
         """
     sepEndBy :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
     -- separated by sep, optionally ending with it
-    """  #1078 (line in Coconut source)
+    """  #1092 (line in Coconut source)
 
-        _coconut_match_check_28 = False  # type: _coconut.bool  #1078 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1078 (line in Coconut source)
+        _coconut_match_check_28 = False  # type: _coconut.bool  #1092 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1092 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1078 (line in Coconut source)
-        if not _coconut_match_check_28:  #1085 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("sep" in _coconut_match_kwargs)):  #1085 (line in Coconut source)
-                _coconut_match_temp_147 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1085 (line in Coconut source)
-                _coconut_match_temp_148 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("sep")  #1085 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_147  #1085 (line in Coconut source)
-                _coconut_match_set_name_sep = _coconut_match_temp_148  #1085 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1085 (line in Coconut source)
-                    _coconut_match_check_28 = True  #1085 (line in Coconut source)
-            if _coconut_match_check_28:  #1085 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1085 (line in Coconut source)
-                sep = _coconut_match_set_name_sep  #1085 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1092 (line in Coconut source)
+        if not _coconut_match_check_28:  #1099 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("sep" in _coconut_match_kwargs)):  #1099 (line in Coconut source)
+                _coconut_match_temp_147 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1099 (line in Coconut source)
+                _coconut_match_temp_148 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("sep")  #1099 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_147  #1099 (line in Coconut source)
+                _coconut_match_set_name_sep = _coconut_match_temp_148  #1099 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1099 (line in Coconut source)
+                    _coconut_match_check_28 = True  #1099 (line in Coconut source)
+            if _coconut_match_check_28:  #1099 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1099 (line in Coconut source)
+                sep = _coconut_match_set_name_sep  #1099 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p, sep), _C.sepEndBy(_parser(p), _parser(sep)))  #1085 (line in Coconut source)
-
-
-
-        if _coconut_match_check_28 is False:  #1078 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def sepEndBy[A]:', _coconut_match_args, _coconut_match_kwargs)  #1078 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p, sep), _C.sepEndBy(_parser(p), _parser(sep)))  #1099 (line in Coconut source)
 
 
 
+        if _coconut_match_check_28 is False:  #1092 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def sepEndBy[A]:', _coconut_match_args, _coconut_match_kwargs)  #1092 (line in Coconut source)
 
-if TYPE_CHECKING:  #1088 (line in Coconut source)
-    _coconut_typevar_A_30 = _coconut.typing.TypeVar("_coconut_typevar_A_30", infer_variance=True)  #1088 (line in Coconut source)
-    @_coconut.typing.overload  #1088 (line in Coconut source)
-    @_coconut_tco  #1088 (line in Coconut source)
-    def sepEndBy1(p: Parsec[_coconut_typevar_A_30], sep: Parsec[T.Any]) -> Parsec[T.List[_coconut_typevar_A_30]]:  #1088 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1102 (line in Coconut source)
+    _coconut_typevar_A_31 = _coconut.typing.TypeVar("_coconut_typevar_A_31", infer_variance=True)  #1102 (line in Coconut source)
+    @_coconut.typing.overload  #1102 (line in Coconut source)
+    @_coconut_tco  #1102 (line in Coconut source)
+    def sepEndBy1(p: Parsec[_coconut_typevar_A_31], sep: Parsec[T.Any]) -> Parsec[T.List[_coconut_typevar_A_31]]:  #1102 (line in Coconut source)
         """
     sepEndBy1 :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1088 (line in Coconut source)
+    """  #1102 (line in Coconut source)
 
-        return _made_of((p, sep), _C.sepEndBy1(_parser(p), _parser(sep)))  #1094 (line in Coconut source)
+        return _made_of((p, sep), _C.sepEndBy1(_parser(p), _parser(sep)))  #1108 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1088 (line in Coconut source)
-    @_coconut_tco  #1088 (line in Coconut source)
-    def sepEndBy1(p: T.Any, sep: T.Any) -> T.Any:  #1088 (line in Coconut source)
+    @_coconut.typing.overload  #1102 (line in Coconut source)
+    @_coconut_tco  #1102 (line in Coconut source)
+    def sepEndBy1(p: T.Any, sep: T.Any) -> T.Any:  #1102 (line in Coconut source)
         """
     sepEndBy1 :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1088 (line in Coconut source)
+    """  #1102 (line in Coconut source)
 
-        return _made_of((p, sep), _C.sepEndBy1(_parser(p), _parser(sep)))  #1094 (line in Coconut source)
+        return _made_of((p, sep), _C.sepEndBy1(_parser(p), _parser(sep)))  #1108 (line in Coconut source)
 
 
-    @_coconut_tco  #1088 (line in Coconut source)
-    def sepEndBy1(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1088 (line in Coconut source)
+    @_coconut_tco  #1102 (line in Coconut source)
+    def sepEndBy1(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1102 (line in Coconut source)
         """
     sepEndBy1 :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1088 (line in Coconut source)
+    """  #1102 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1088 (line in Coconut source)
-else:  #1088 (line in Coconut source)
-    @_coconut_tco  #1088 (line in Coconut source)
-    @_coconut_match_params('0 p, sep')  #1091 (line in Coconut source)
-    def sepEndBy1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1088 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1102 (line in Coconut source)
+else:  #1102 (line in Coconut source)
+    @_coconut_tco  #1102 (line in Coconut source)
+    @_coconut_match_params('0 p, sep')  #1105 (line in Coconut source)
+    def sepEndBy1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1102 (line in Coconut source)
         """
     sepEndBy1 :: Parsec e s a -> Parsec e s sep -> Parsec e s [a]
-    """  #1088 (line in Coconut source)
+    """  #1102 (line in Coconut source)
 
-        _coconut_match_check_29 = False  # type: _coconut.bool  #1088 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1088 (line in Coconut source)
+        _coconut_match_check_29 = False  # type: _coconut.bool  #1102 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1102 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1088 (line in Coconut source)
-        if not _coconut_match_check_29:  #1094 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("sep" in _coconut_match_kwargs)):  #1094 (line in Coconut source)
-                _coconut_match_temp_149 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1094 (line in Coconut source)
-                _coconut_match_temp_150 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("sep")  #1094 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_149  #1094 (line in Coconut source)
-                _coconut_match_set_name_sep = _coconut_match_temp_150  #1094 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1094 (line in Coconut source)
-                    _coconut_match_check_29 = True  #1094 (line in Coconut source)
-            if _coconut_match_check_29:  #1094 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1094 (line in Coconut source)
-                sep = _coconut_match_set_name_sep  #1094 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1102 (line in Coconut source)
+        if not _coconut_match_check_29:  #1108 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("sep" in _coconut_match_kwargs)):  #1108 (line in Coconut source)
+                _coconut_match_temp_149 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1108 (line in Coconut source)
+                _coconut_match_temp_150 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("sep")  #1108 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_149  #1108 (line in Coconut source)
+                _coconut_match_set_name_sep = _coconut_match_temp_150  #1108 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1108 (line in Coconut source)
+                    _coconut_match_check_29 = True  #1108 (line in Coconut source)
+            if _coconut_match_check_29:  #1108 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1108 (line in Coconut source)
+                sep = _coconut_match_set_name_sep  #1108 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p, sep), _C.sepEndBy1(_parser(p), _parser(sep)))  #1094 (line in Coconut source)
-
-
-
-        if _coconut_match_check_29 is False:  #1088 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def sepEndBy1[A]:', _coconut_match_args, _coconut_match_kwargs)  #1088 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p, sep), _C.sepEndBy1(_parser(p), _parser(sep)))  #1108 (line in Coconut source)
 
 
 
+        if _coconut_match_check_29 is False:  #1102 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def sepEndBy1[A]:', _coconut_match_args, _coconut_match_kwargs)  #1102 (line in Coconut source)
 
-if TYPE_CHECKING:  #1097 (line in Coconut source)
-    _coconut_typevar_A_31 = _coconut.typing.TypeVar("_coconut_typevar_A_31", infer_variance=True)  #1097 (line in Coconut source)
-    @_coconut.typing.overload  #1097 (line in Coconut source)
-    @_coconut_tco  #1097 (line in Coconut source)
-    def manyTill(p: Parsec[_coconut_typevar_A_31], end: Parsec[T.Any]) -> Parsec[T.List[_coconut_typevar_A_31]]:  #1097 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1111 (line in Coconut source)
+    _coconut_typevar_A_32 = _coconut.typing.TypeVar("_coconut_typevar_A_32", infer_variance=True)  #1111 (line in Coconut source)
+    @_coconut.typing.overload  #1111 (line in Coconut source)
+    @_coconut_tco  #1111 (line in Coconut source)
+    def manyTill(p: Parsec[_coconut_typevar_A_32], end: Parsec[T.Any]) -> Parsec[T.List[_coconut_typevar_A_32]]:  #1111 (line in Coconut source)
         """
     manyTill :: Parsec e s a -> Parsec e s end -> Parsec e s [a]
     -- p until end succeeds
-    """  #1097 (line in Coconut source)
+    """  #1111 (line in Coconut source)
 
-        return _made_of((p, end), _C.manyTill(_parser(p), _parser(end)))  #1104 (line in Coconut source)
+        return _made_of((p, end), _C.manyTill(_parser(p), _parser(end)))  #1118 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1097 (line in Coconut source)
-    @_coconut_tco  #1097 (line in Coconut source)
-    def manyTill(p: T.Any, end: T.Any) -> T.Any:  #1097 (line in Coconut source)
+    @_coconut.typing.overload  #1111 (line in Coconut source)
+    @_coconut_tco  #1111 (line in Coconut source)
+    def manyTill(p: T.Any, end: T.Any) -> T.Any:  #1111 (line in Coconut source)
         """
     manyTill :: Parsec e s a -> Parsec e s end -> Parsec e s [a]
     -- p until end succeeds
-    """  #1097 (line in Coconut source)
+    """  #1111 (line in Coconut source)
 
-        return _made_of((p, end), _C.manyTill(_parser(p), _parser(end)))  #1104 (line in Coconut source)
+        return _made_of((p, end), _C.manyTill(_parser(p), _parser(end)))  #1118 (line in Coconut source)
 
 
-    @_coconut_tco  #1097 (line in Coconut source)
-    def manyTill(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1097 (line in Coconut source)
+    @_coconut_tco  #1111 (line in Coconut source)
+    def manyTill(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1111 (line in Coconut source)
         """
     manyTill :: Parsec e s a -> Parsec e s end -> Parsec e s [a]
     -- p until end succeeds
-    """  #1097 (line in Coconut source)
+    """  #1111 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1097 (line in Coconut source)
-else:  #1097 (line in Coconut source)
-    @_coconut_tco  #1097 (line in Coconut source)
-    @_coconut_match_params('0 p, end')  #1101 (line in Coconut source)
-    def manyTill(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1097 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1111 (line in Coconut source)
+else:  #1111 (line in Coconut source)
+    @_coconut_tco  #1111 (line in Coconut source)
+    @_coconut_match_params('0 p, end')  #1115 (line in Coconut source)
+    def manyTill(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1111 (line in Coconut source)
         """
     manyTill :: Parsec e s a -> Parsec e s end -> Parsec e s [a]
     -- p until end succeeds
-    """  #1097 (line in Coconut source)
+    """  #1111 (line in Coconut source)
 
-        _coconut_match_check_30 = False  # type: _coconut.bool  #1097 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1097 (line in Coconut source)
+        _coconut_match_check_30 = False  # type: _coconut.bool  #1111 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1111 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1097 (line in Coconut source)
-        if not _coconut_match_check_30:  #1104 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("end" in _coconut_match_kwargs)):  #1104 (line in Coconut source)
-                _coconut_match_temp_151 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1104 (line in Coconut source)
-                _coconut_match_temp_152 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("end")  #1104 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_151  #1104 (line in Coconut source)
-                _coconut_match_set_name_end = _coconut_match_temp_152  #1104 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1104 (line in Coconut source)
-                    _coconut_match_check_30 = True  #1104 (line in Coconut source)
-            if _coconut_match_check_30:  #1104 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1104 (line in Coconut source)
-                end = _coconut_match_set_name_end  #1104 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1111 (line in Coconut source)
+        if not _coconut_match_check_30:  #1118 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("end" in _coconut_match_kwargs)):  #1118 (line in Coconut source)
+                _coconut_match_temp_151 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1118 (line in Coconut source)
+                _coconut_match_temp_152 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("end")  #1118 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_151  #1118 (line in Coconut source)
+                _coconut_match_set_name_end = _coconut_match_temp_152  #1118 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1118 (line in Coconut source)
+                    _coconut_match_check_30 = True  #1118 (line in Coconut source)
+            if _coconut_match_check_30:  #1118 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1118 (line in Coconut source)
+                end = _coconut_match_set_name_end  #1118 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p, end), _C.manyTill(_parser(p), _parser(end)))  #1104 (line in Coconut source)
-
-
-
-        if _coconut_match_check_30 is False:  #1097 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def manyTill[A]:', _coconut_match_args, _coconut_match_kwargs)  #1097 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p, end), _C.manyTill(_parser(p), _parser(end)))  #1118 (line in Coconut source)
 
 
 
+        if _coconut_match_check_30 is False:  #1111 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def manyTill[A]:', _coconut_match_args, _coconut_match_kwargs)  #1111 (line in Coconut source)
 
-if TYPE_CHECKING:  #1107 (line in Coconut source)
-    _coconut_typevar_A_32 = _coconut.typing.TypeVar("_coconut_typevar_A_32", infer_variance=True)  #1107 (line in Coconut source)
-    _coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #1107 (line in Coconut source)
-    @_coconut.typing.overload  #1107 (line in Coconut source)
-    @_coconut_tco  #1107 (line in Coconut source)
-    def manyTill_(p: Parsec[_coconut_typevar_A_32], end: Parsec[_coconut_typevar_B_6]) -> Parsec[(_coconut.typing.Tuple[T.List[_coconut_typevar_A_32], _coconut_typevar_B_6])]:  #1107 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1121 (line in Coconut source)
+    _coconut_typevar_A_33 = _coconut.typing.TypeVar("_coconut_typevar_A_33", infer_variance=True)  #1121 (line in Coconut source)
+    _coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #1121 (line in Coconut source)
+    @_coconut.typing.overload  #1121 (line in Coconut source)
+    @_coconut_tco  #1121 (line in Coconut source)
+    def manyTill_(p: Parsec[_coconut_typevar_A_33], end: Parsec[_coconut_typevar_B_6]) -> Parsec[(_coconut.typing.Tuple[T.List[_coconut_typevar_A_33], _coconut_typevar_B_6])]:  #1121 (line in Coconut source)
         """
     manyTill_ :: Parsec e s a -> Parsec e s end -> Parsec e s ([a], end)
-    """  #1107 (line in Coconut source)
+    """  #1121 (line in Coconut source)
 
-        return _made_of((p, end), _C.manyTill_(_parser(p), _parser(end)))  #1113 (line in Coconut source)
+        return _made_of((p, end), _C.manyTill_(_parser(p), _parser(end)))  #1127 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1107 (line in Coconut source)
-    @_coconut_tco  #1107 (line in Coconut source)
-    def manyTill_(p: T.Any, end: T.Any) -> T.Any:  #1107 (line in Coconut source)
+    @_coconut.typing.overload  #1121 (line in Coconut source)
+    @_coconut_tco  #1121 (line in Coconut source)
+    def manyTill_(p: T.Any, end: T.Any) -> T.Any:  #1121 (line in Coconut source)
         """
     manyTill_ :: Parsec e s a -> Parsec e s end -> Parsec e s ([a], end)
-    """  #1107 (line in Coconut source)
+    """  #1121 (line in Coconut source)
 
-        return _made_of((p, end), _C.manyTill_(_parser(p), _parser(end)))  #1113 (line in Coconut source)
+        return _made_of((p, end), _C.manyTill_(_parser(p), _parser(end)))  #1127 (line in Coconut source)
 
 
-    @_coconut_tco  #1107 (line in Coconut source)
-    def manyTill_(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1107 (line in Coconut source)
+    @_coconut_tco  #1121 (line in Coconut source)
+    def manyTill_(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1121 (line in Coconut source)
         """
     manyTill_ :: Parsec e s a -> Parsec e s end -> Parsec e s ([a], end)
-    """  #1107 (line in Coconut source)
+    """  #1121 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1107 (line in Coconut source)
-else:  #1107 (line in Coconut source)
-    @_coconut_tco  #1107 (line in Coconut source)
-    @_coconut_match_params('0 p, end')  #1110 (line in Coconut source)
-    def manyTill_(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1107 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1121 (line in Coconut source)
+else:  #1121 (line in Coconut source)
+    @_coconut_tco  #1121 (line in Coconut source)
+    @_coconut_match_params('0 p, end')  #1124 (line in Coconut source)
+    def manyTill_(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1121 (line in Coconut source)
         """
     manyTill_ :: Parsec e s a -> Parsec e s end -> Parsec e s ([a], end)
-    """  #1107 (line in Coconut source)
+    """  #1121 (line in Coconut source)
 
-        _coconut_match_check_31 = False  # type: _coconut.bool  #1107 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1107 (line in Coconut source)
+        _coconut_match_check_31 = False  # type: _coconut.bool  #1121 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1121 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1107 (line in Coconut source)
-        if not _coconut_match_check_31:  #1113 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("end" in _coconut_match_kwargs)):  #1113 (line in Coconut source)
-                _coconut_match_temp_153 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1113 (line in Coconut source)
-                _coconut_match_temp_154 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("end")  #1113 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_153  #1113 (line in Coconut source)
-                _coconut_match_set_name_end = _coconut_match_temp_154  #1113 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1113 (line in Coconut source)
-                    _coconut_match_check_31 = True  #1113 (line in Coconut source)
-            if _coconut_match_check_31:  #1113 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1113 (line in Coconut source)
-                end = _coconut_match_set_name_end  #1113 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1121 (line in Coconut source)
+        if not _coconut_match_check_31:  #1127 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("end" in _coconut_match_kwargs)):  #1127 (line in Coconut source)
+                _coconut_match_temp_153 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1127 (line in Coconut source)
+                _coconut_match_temp_154 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("end")  #1127 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_153  #1127 (line in Coconut source)
+                _coconut_match_set_name_end = _coconut_match_temp_154  #1127 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1127 (line in Coconut source)
+                    _coconut_match_check_31 = True  #1127 (line in Coconut source)
+            if _coconut_match_check_31:  #1127 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1127 (line in Coconut source)
+                end = _coconut_match_set_name_end  #1127 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p, end), _C.manyTill_(_parser(p), _parser(end)))  #1113 (line in Coconut source)
-
-
-
-        if _coconut_match_check_31 is False:  #1107 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def manyTill_[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #1107 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p, end), _C.manyTill_(_parser(p), _parser(end)))  #1127 (line in Coconut source)
 
 
 
+        if _coconut_match_check_31 is False:  #1121 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def manyTill_[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #1121 (line in Coconut source)
 
-if TYPE_CHECKING:  #1116 (line in Coconut source)
-    _coconut_typevar_A_33 = _coconut.typing.TypeVar("_coconut_typevar_A_33", infer_variance=True)  #1116 (line in Coconut source)
-    @_coconut.typing.overload  #1116 (line in Coconut source)
-    @_coconut_tco  #1116 (line in Coconut source)
-    def someTill(p: Parsec[_coconut_typevar_A_33], end: Parsec[T.Any]) -> Parsec[T.List[_coconut_typevar_A_33]]:  #1116 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1130 (line in Coconut source)
+    _coconut_typevar_A_34 = _coconut.typing.TypeVar("_coconut_typevar_A_34", infer_variance=True)  #1130 (line in Coconut source)
+    @_coconut.typing.overload  #1130 (line in Coconut source)
+    @_coconut_tco  #1130 (line in Coconut source)
+    def someTill(p: Parsec[_coconut_typevar_A_34], end: Parsec[T.Any]) -> Parsec[T.List[_coconut_typevar_A_34]]:  #1130 (line in Coconut source)
         """
     someTill :: Parsec e s a -> Parsec e s end -> Parsec e s [a]
-    """  #1116 (line in Coconut source)
+    """  #1130 (line in Coconut source)
 
-        return _made_of((p, end), _C.someTill(_parser(p), _parser(end)))  #1122 (line in Coconut source)
+        return _made_of((p, end), _C.someTill(_parser(p), _parser(end)))  #1136 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1116 (line in Coconut source)
-    @_coconut_tco  #1116 (line in Coconut source)
-    def someTill(p: T.Any, end: T.Any) -> T.Any:  #1116 (line in Coconut source)
+    @_coconut.typing.overload  #1130 (line in Coconut source)
+    @_coconut_tco  #1130 (line in Coconut source)
+    def someTill(p: T.Any, end: T.Any) -> T.Any:  #1130 (line in Coconut source)
         """
     someTill :: Parsec e s a -> Parsec e s end -> Parsec e s [a]
-    """  #1116 (line in Coconut source)
+    """  #1130 (line in Coconut source)
 
-        return _made_of((p, end), _C.someTill(_parser(p), _parser(end)))  #1122 (line in Coconut source)
+        return _made_of((p, end), _C.someTill(_parser(p), _parser(end)))  #1136 (line in Coconut source)
 
 
-    @_coconut_tco  #1116 (line in Coconut source)
-    def someTill(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1116 (line in Coconut source)
+    @_coconut_tco  #1130 (line in Coconut source)
+    def someTill(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1130 (line in Coconut source)
         """
     someTill :: Parsec e s a -> Parsec e s end -> Parsec e s [a]
-    """  #1116 (line in Coconut source)
+    """  #1130 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1116 (line in Coconut source)
-else:  #1116 (line in Coconut source)
-    @_coconut_tco  #1116 (line in Coconut source)
-    @_coconut_match_params('0 p, end')  #1119 (line in Coconut source)
-    def someTill(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1116 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1130 (line in Coconut source)
+else:  #1130 (line in Coconut source)
+    @_coconut_tco  #1130 (line in Coconut source)
+    @_coconut_match_params('0 p, end')  #1133 (line in Coconut source)
+    def someTill(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1130 (line in Coconut source)
         """
     someTill :: Parsec e s a -> Parsec e s end -> Parsec e s [a]
-    """  #1116 (line in Coconut source)
+    """  #1130 (line in Coconut source)
 
-        _coconut_match_check_32 = False  # type: _coconut.bool  #1116 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1116 (line in Coconut source)
+        _coconut_match_check_32 = False  # type: _coconut.bool  #1130 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1130 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1116 (line in Coconut source)
-        if not _coconut_match_check_32:  #1122 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("end" in _coconut_match_kwargs)):  #1122 (line in Coconut source)
-                _coconut_match_temp_155 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1122 (line in Coconut source)
-                _coconut_match_temp_156 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("end")  #1122 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_155  #1122 (line in Coconut source)
-                _coconut_match_set_name_end = _coconut_match_temp_156  #1122 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1122 (line in Coconut source)
-                    _coconut_match_check_32 = True  #1122 (line in Coconut source)
-            if _coconut_match_check_32:  #1122 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1122 (line in Coconut source)
-                end = _coconut_match_set_name_end  #1122 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1130 (line in Coconut source)
+        if not _coconut_match_check_32:  #1136 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("end" in _coconut_match_kwargs)):  #1136 (line in Coconut source)
+                _coconut_match_temp_155 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1136 (line in Coconut source)
+                _coconut_match_temp_156 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("end")  #1136 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_155  #1136 (line in Coconut source)
+                _coconut_match_set_name_end = _coconut_match_temp_156  #1136 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1136 (line in Coconut source)
+                    _coconut_match_check_32 = True  #1136 (line in Coconut source)
+            if _coconut_match_check_32:  #1136 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1136 (line in Coconut source)
+                end = _coconut_match_set_name_end  #1136 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p, end), _C.someTill(_parser(p), _parser(end)))  #1122 (line in Coconut source)
-
-
-
-        if _coconut_match_check_32 is False:  #1116 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def someTill[A]:', _coconut_match_args, _coconut_match_kwargs)  #1116 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p, end), _C.someTill(_parser(p), _parser(end)))  #1136 (line in Coconut source)
 
 
 
+        if _coconut_match_check_32 is False:  #1130 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def someTill[A]:', _coconut_match_args, _coconut_match_kwargs)  #1130 (line in Coconut source)
 
-if TYPE_CHECKING:  #1125 (line in Coconut source)
-    _coconut_typevar_A_34 = _coconut.typing.TypeVar("_coconut_typevar_A_34", infer_variance=True)  #1125 (line in Coconut source)
-    _coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #1125 (line in Coconut source)
-    @_coconut.typing.overload  #1125 (line in Coconut source)
-    @_coconut_tco  #1125 (line in Coconut source)
-    def someTill_(p: Parsec[_coconut_typevar_A_34], end: Parsec[_coconut_typevar_B_7]) -> Parsec[(_coconut.typing.Tuple[T.List[_coconut_typevar_A_34], _coconut_typevar_B_7])]:  #1125 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1139 (line in Coconut source)
+    _coconut_typevar_A_35 = _coconut.typing.TypeVar("_coconut_typevar_A_35", infer_variance=True)  #1139 (line in Coconut source)
+    _coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #1139 (line in Coconut source)
+    @_coconut.typing.overload  #1139 (line in Coconut source)
+    @_coconut_tco  #1139 (line in Coconut source)
+    def someTill_(p: Parsec[_coconut_typevar_A_35], end: Parsec[_coconut_typevar_B_7]) -> Parsec[(_coconut.typing.Tuple[T.List[_coconut_typevar_A_35], _coconut_typevar_B_7])]:  #1139 (line in Coconut source)
         """
     someTill_ :: Parsec e s a -> Parsec e s end -> Parsec e s ([a], end)
-    """  #1125 (line in Coconut source)
+    """  #1139 (line in Coconut source)
 
-        return _made_of((p, end), _C.someTill_(_parser(p), _parser(end)))  #1131 (line in Coconut source)
+        return _made_of((p, end), _C.someTill_(_parser(p), _parser(end)))  #1145 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1125 (line in Coconut source)
-    @_coconut_tco  #1125 (line in Coconut source)
-    def someTill_(p: T.Any, end: T.Any) -> T.Any:  #1125 (line in Coconut source)
+    @_coconut.typing.overload  #1139 (line in Coconut source)
+    @_coconut_tco  #1139 (line in Coconut source)
+    def someTill_(p: T.Any, end: T.Any) -> T.Any:  #1139 (line in Coconut source)
         """
     someTill_ :: Parsec e s a -> Parsec e s end -> Parsec e s ([a], end)
-    """  #1125 (line in Coconut source)
+    """  #1139 (line in Coconut source)
 
-        return _made_of((p, end), _C.someTill_(_parser(p), _parser(end)))  #1131 (line in Coconut source)
+        return _made_of((p, end), _C.someTill_(_parser(p), _parser(end)))  #1145 (line in Coconut source)
 
 
-    @_coconut_tco  #1125 (line in Coconut source)
-    def someTill_(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1125 (line in Coconut source)
+    @_coconut_tco  #1139 (line in Coconut source)
+    def someTill_(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1139 (line in Coconut source)
         """
     someTill_ :: Parsec e s a -> Parsec e s end -> Parsec e s ([a], end)
-    """  #1125 (line in Coconut source)
+    """  #1139 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1125 (line in Coconut source)
-else:  #1125 (line in Coconut source)
-    @_coconut_tco  #1125 (line in Coconut source)
-    @_coconut_match_params('0 p, end')  #1128 (line in Coconut source)
-    def someTill_(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1125 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1139 (line in Coconut source)
+else:  #1139 (line in Coconut source)
+    @_coconut_tco  #1139 (line in Coconut source)
+    @_coconut_match_params('0 p, end')  #1142 (line in Coconut source)
+    def someTill_(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1139 (line in Coconut source)
         """
     someTill_ :: Parsec e s a -> Parsec e s end -> Parsec e s ([a], end)
-    """  #1125 (line in Coconut source)
+    """  #1139 (line in Coconut source)
 
-        _coconut_match_check_33 = False  # type: _coconut.bool  #1125 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1125 (line in Coconut source)
+        _coconut_match_check_33 = False  # type: _coconut.bool  #1139 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1139 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1125 (line in Coconut source)
-        if not _coconut_match_check_33:  #1131 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("end" in _coconut_match_kwargs)):  #1131 (line in Coconut source)
-                _coconut_match_temp_157 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1131 (line in Coconut source)
-                _coconut_match_temp_158 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("end")  #1131 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_157  #1131 (line in Coconut source)
-                _coconut_match_set_name_end = _coconut_match_temp_158  #1131 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1131 (line in Coconut source)
-                    _coconut_match_check_33 = True  #1131 (line in Coconut source)
-            if _coconut_match_check_33:  #1131 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1131 (line in Coconut source)
-                end = _coconut_match_set_name_end  #1131 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1139 (line in Coconut source)
+        if not _coconut_match_check_33:  #1145 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("end" in _coconut_match_kwargs)):  #1145 (line in Coconut source)
+                _coconut_match_temp_157 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1145 (line in Coconut source)
+                _coconut_match_temp_158 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("end")  #1145 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_157  #1145 (line in Coconut source)
+                _coconut_match_set_name_end = _coconut_match_temp_158  #1145 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1145 (line in Coconut source)
+                    _coconut_match_check_33 = True  #1145 (line in Coconut source)
+            if _coconut_match_check_33:  #1145 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1145 (line in Coconut source)
+                end = _coconut_match_set_name_end  #1145 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p, end), _C.someTill_(_parser(p), _parser(end)))  #1131 (line in Coconut source)
-
-
-
-        if _coconut_match_check_33 is False:  #1125 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def someTill_[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #1125 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p, end), _C.someTill_(_parser(p), _parser(end)))  #1145 (line in Coconut source)
 
 
 
+        if _coconut_match_check_33 is False:  #1139 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def someTill_[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #1139 (line in Coconut source)
 
-if TYPE_CHECKING:  #1134 (line in Coconut source)
-    @_coconut.typing.overload  #1134 (line in Coconut source)
-    @_coconut_tco  #1134 (line in Coconut source)
-    def skipMany(p: Parsec[T.Any]) -> Parsec[Unit]:  #1134 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1148 (line in Coconut source)
+    @_coconut.typing.overload  #1148 (line in Coconut source)
+    @_coconut_tco  #1148 (line in Coconut source)
+    def skipMany(p: Parsec[T.Any]) -> Parsec[Unit]:  #1148 (line in Coconut source)
         """
     skipMany :: Parsec e s a -> Parsec e s ()
-    """  #1134 (line in Coconut source)
+    """  #1148 (line in Coconut source)
 
-        return _made_of((p,), _C.skipMany(_parser(p)))  #1140 (line in Coconut source)
+        return _made_of((p,), _C.skipMany(_parser(p)))  #1154 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1134 (line in Coconut source)
-    @_coconut_tco  #1134 (line in Coconut source)
-    def skipMany(p: T.Any) -> T.Any:  #1134 (line in Coconut source)
+    @_coconut.typing.overload  #1148 (line in Coconut source)
+    @_coconut_tco  #1148 (line in Coconut source)
+    def skipMany(p: T.Any) -> T.Any:  #1148 (line in Coconut source)
         """
     skipMany :: Parsec e s a -> Parsec e s ()
-    """  #1134 (line in Coconut source)
+    """  #1148 (line in Coconut source)
 
-        return _made_of((p,), _C.skipMany(_parser(p)))  #1140 (line in Coconut source)
+        return _made_of((p,), _C.skipMany(_parser(p)))  #1154 (line in Coconut source)
 
 
-    @_coconut_tco  #1134 (line in Coconut source)
-    def skipMany(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1134 (line in Coconut source)
+    @_coconut_tco  #1148 (line in Coconut source)
+    def skipMany(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1148 (line in Coconut source)
         """
     skipMany :: Parsec e s a -> Parsec e s ()
-    """  #1134 (line in Coconut source)
+    """  #1148 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1134 (line in Coconut source)
-else:  #1134 (line in Coconut source)
-    @_coconut_tco  #1134 (line in Coconut source)
-    @_coconut_match_params('0 p')  #1137 (line in Coconut source)
-    def skipMany(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1134 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1148 (line in Coconut source)
+else:  #1148 (line in Coconut source)
+    @_coconut_tco  #1148 (line in Coconut source)
+    @_coconut_match_params('0 p')  #1151 (line in Coconut source)
+    def skipMany(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1148 (line in Coconut source)
         """
     skipMany :: Parsec e s a -> Parsec e s ()
-    """  #1134 (line in Coconut source)
+    """  #1148 (line in Coconut source)
 
-        _coconut_match_check_34 = False  # type: _coconut.bool  #1134 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1134 (line in Coconut source)
+        _coconut_match_check_34 = False  # type: _coconut.bool  #1148 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1148 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1134 (line in Coconut source)
-        if not _coconut_match_check_34:  #1140 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #1140 (line in Coconut source)
-                _coconut_match_temp_159 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1140 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_159  #1140 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1140 (line in Coconut source)
-                    _coconut_match_check_34 = True  #1140 (line in Coconut source)
-            if _coconut_match_check_34:  #1140 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1140 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1148 (line in Coconut source)
+        if not _coconut_match_check_34:  #1154 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #1154 (line in Coconut source)
+                _coconut_match_temp_159 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1154 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_159  #1154 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1154 (line in Coconut source)
+                    _coconut_match_check_34 = True  #1154 (line in Coconut source)
+            if _coconut_match_check_34:  #1154 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1154 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p,), _C.skipMany(_parser(p)))  #1140 (line in Coconut source)
-
-
-
-        if _coconut_match_check_34 is False:  #1134 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def skipMany:', _coconut_match_args, _coconut_match_kwargs)  #1134 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p,), _C.skipMany(_parser(p)))  #1154 (line in Coconut source)
 
 
 
+        if _coconut_match_check_34 is False:  #1148 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def skipMany:', _coconut_match_args, _coconut_match_kwargs)  #1148 (line in Coconut source)
 
-if TYPE_CHECKING:  #1143 (line in Coconut source)
-    @_coconut.typing.overload  #1143 (line in Coconut source)
-    @_coconut_tco  #1143 (line in Coconut source)
-    def skipSome(p: Parsec[T.Any]) -> Parsec[Unit]:  #1143 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1157 (line in Coconut source)
+    @_coconut.typing.overload  #1157 (line in Coconut source)
+    @_coconut_tco  #1157 (line in Coconut source)
+    def skipSome(p: Parsec[T.Any]) -> Parsec[Unit]:  #1157 (line in Coconut source)
         """
     skipSome :: Parsec e s a -> Parsec e s ()
-    """  #1143 (line in Coconut source)
+    """  #1157 (line in Coconut source)
 
-        return _made_of((p,), _C.skipSome(_parser(p)))  #1149 (line in Coconut source)
+        return _made_of((p,), _C.skipSome(_parser(p)))  #1163 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1143 (line in Coconut source)
-    @_coconut_tco  #1143 (line in Coconut source)
-    def skipSome(p: T.Any) -> T.Any:  #1143 (line in Coconut source)
+    @_coconut.typing.overload  #1157 (line in Coconut source)
+    @_coconut_tco  #1157 (line in Coconut source)
+    def skipSome(p: T.Any) -> T.Any:  #1157 (line in Coconut source)
         """
     skipSome :: Parsec e s a -> Parsec e s ()
-    """  #1143 (line in Coconut source)
+    """  #1157 (line in Coconut source)
 
-        return _made_of((p,), _C.skipSome(_parser(p)))  #1149 (line in Coconut source)
+        return _made_of((p,), _C.skipSome(_parser(p)))  #1163 (line in Coconut source)
 
 
-    @_coconut_tco  #1143 (line in Coconut source)
-    def skipSome(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1143 (line in Coconut source)
+    @_coconut_tco  #1157 (line in Coconut source)
+    def skipSome(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1157 (line in Coconut source)
         """
     skipSome :: Parsec e s a -> Parsec e s ()
-    """  #1143 (line in Coconut source)
+    """  #1157 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1143 (line in Coconut source)
-else:  #1143 (line in Coconut source)
-    @_coconut_tco  #1143 (line in Coconut source)
-    @_coconut_match_params('0 p')  #1146 (line in Coconut source)
-    def skipSome(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1143 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1157 (line in Coconut source)
+else:  #1157 (line in Coconut source)
+    @_coconut_tco  #1157 (line in Coconut source)
+    @_coconut_match_params('0 p')  #1160 (line in Coconut source)
+    def skipSome(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1157 (line in Coconut source)
         """
     skipSome :: Parsec e s a -> Parsec e s ()
-    """  #1143 (line in Coconut source)
+    """  #1157 (line in Coconut source)
 
-        _coconut_match_check_35 = False  # type: _coconut.bool  #1143 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1143 (line in Coconut source)
+        _coconut_match_check_35 = False  # type: _coconut.bool  #1157 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1157 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1143 (line in Coconut source)
-        if not _coconut_match_check_35:  #1149 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #1149 (line in Coconut source)
-                _coconut_match_temp_160 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1149 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_160  #1149 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1149 (line in Coconut source)
-                    _coconut_match_check_35 = True  #1149 (line in Coconut source)
-            if _coconut_match_check_35:  #1149 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1149 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1157 (line in Coconut source)
+        if not _coconut_match_check_35:  #1163 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #1163 (line in Coconut source)
+                _coconut_match_temp_160 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1163 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_160  #1163 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1163 (line in Coconut source)
+                    _coconut_match_check_35 = True  #1163 (line in Coconut source)
+            if _coconut_match_check_35:  #1163 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1163 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p,), _C.skipSome(_parser(p)))  #1149 (line in Coconut source)
-
-
-
-        if _coconut_match_check_35 is False:  #1143 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def skipSome:', _coconut_match_args, _coconut_match_kwargs)  #1143 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p,), _C.skipSome(_parser(p)))  #1163 (line in Coconut source)
 
 
 
+        if _coconut_match_check_35 is False:  #1157 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def skipSome:', _coconut_match_args, _coconut_match_kwargs)  #1157 (line in Coconut source)
 
-if TYPE_CHECKING:  #1152 (line in Coconut source)
-    @_coconut.typing.overload  #1152 (line in Coconut source)
-    @_coconut_tco  #1152 (line in Coconut source)
-    def skipCount(n: int, p: Parsec[T.Any]) -> Parsec[Unit]:  #1152 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1166 (line in Coconut source)
+    @_coconut.typing.overload  #1166 (line in Coconut source)
+    @_coconut_tco  #1166 (line in Coconut source)
+    def skipCount(n: int, p: Parsec[T.Any]) -> Parsec[Unit]:  #1166 (line in Coconut source)
         """
     skipCount :: Int -> Parsec e s a -> Parsec e s ()
-    """  #1152 (line in Coconut source)
+    """  #1166 (line in Coconut source)
 
-        return _made_of((p,), _C.skipCount(n, _parser(p)))  #1158 (line in Coconut source)
+        return _made_of((p,), _C.skipCount(n, _parser(p)))  #1172 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1152 (line in Coconut source)
-    @_coconut_tco  #1152 (line in Coconut source)
-    def skipCount(n: int, p: T.Any) -> T.Any:  #1152 (line in Coconut source)
+    @_coconut.typing.overload  #1166 (line in Coconut source)
+    @_coconut_tco  #1166 (line in Coconut source)
+    def skipCount(n: int, p: T.Any) -> T.Any:  #1166 (line in Coconut source)
         """
     skipCount :: Int -> Parsec e s a -> Parsec e s ()
-    """  #1152 (line in Coconut source)
+    """  #1166 (line in Coconut source)
 
-        return _made_of((p,), _C.skipCount(n, _parser(p)))  #1158 (line in Coconut source)
+        return _made_of((p,), _C.skipCount(n, _parser(p)))  #1172 (line in Coconut source)
 
 
-    @_coconut_tco  #1152 (line in Coconut source)
-    def skipCount(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1152 (line in Coconut source)
+    @_coconut_tco  #1166 (line in Coconut source)
+    def skipCount(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1166 (line in Coconut source)
         """
     skipCount :: Int -> Parsec e s a -> Parsec e s ()
-    """  #1152 (line in Coconut source)
+    """  #1166 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1152 (line in Coconut source)
-else:  #1152 (line in Coconut source)
-    @_coconut_tco  #1152 (line in Coconut source)
-    @_coconut_match_params('0 n, p')  #1155 (line in Coconut source)
-    def skipCount(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1152 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1166 (line in Coconut source)
+else:  #1166 (line in Coconut source)
+    @_coconut_tco  #1166 (line in Coconut source)
+    @_coconut_match_params('0 n, p')  #1169 (line in Coconut source)
+    def skipCount(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1166 (line in Coconut source)
         """
     skipCount :: Int -> Parsec e s a -> Parsec e s ()
-    """  #1152 (line in Coconut source)
+    """  #1166 (line in Coconut source)
 
-        _coconut_match_check_36 = False  # type: _coconut.bool  #1152 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1152 (line in Coconut source)
+        _coconut_match_check_36 = False  # type: _coconut.bool  #1166 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1166 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1152 (line in Coconut source)
-        if not _coconut_match_check_36:  #1158 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("p" in _coconut_match_kwargs)):  #1158 (line in Coconut source)
-                _coconut_match_temp_161 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #1158 (line in Coconut source)
-                _coconut_match_temp_162 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("p")  #1158 (line in Coconut source)
-                _coconut_match_set_name_n = _coconut_match_temp_161  #1158 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_162  #1158 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1158 (line in Coconut source)
-                    _coconut_match_check_36 = True  #1158 (line in Coconut source)
-            if _coconut_match_check_36:  #1158 (line in Coconut source)
-                n = _coconut_match_set_name_n  #1158 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1158 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1166 (line in Coconut source)
+        if not _coconut_match_check_36:  #1172 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("n" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("p" in _coconut_match_kwargs)):  #1172 (line in Coconut source)
+                _coconut_match_temp_161 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("n")  #1172 (line in Coconut source)
+                _coconut_match_temp_162 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("p")  #1172 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_match_temp_161  #1172 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_162  #1172 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1172 (line in Coconut source)
+                    _coconut_match_check_36 = True  #1172 (line in Coconut source)
+            if _coconut_match_check_36:  #1172 (line in Coconut source)
+                n = _coconut_match_set_name_n  #1172 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1172 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p,), _C.skipCount(n, _parser(p)))  #1158 (line in Coconut source)
-
-
-
-        if _coconut_match_check_36 is False:  #1152 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def skipCount:', _coconut_match_args, _coconut_match_kwargs)  #1152 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p,), _C.skipCount(n, _parser(p)))  #1172 (line in Coconut source)
 
 
 
+        if _coconut_match_check_36 is False:  #1166 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def skipCount:', _coconut_match_args, _coconut_match_kwargs)  #1166 (line in Coconut source)
 
-if TYPE_CHECKING:  #1161 (line in Coconut source)
-    _coconut_typevar_B_8 = _coconut.typing.TypeVar("_coconut_typevar_B_8", infer_variance=True)  #1161 (line in Coconut source)
-    @_coconut.typing.overload  #1161 (line in Coconut source)
-    @_coconut_tco  #1161 (line in Coconut source)
-    def skipManyTill(p: Parsec[T.Any], end: Parsec[_coconut_typevar_B_8]) -> Parsec[_coconut_typevar_B_8]:  #1161 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1175 (line in Coconut source)
+    _coconut_typevar_B_8 = _coconut.typing.TypeVar("_coconut_typevar_B_8", infer_variance=True)  #1175 (line in Coconut source)
+    @_coconut.typing.overload  #1175 (line in Coconut source)
+    @_coconut_tco  #1175 (line in Coconut source)
+    def skipManyTill(p: Parsec[T.Any], end: Parsec[_coconut_typevar_B_8]) -> Parsec[_coconut_typevar_B_8]:  #1175 (line in Coconut source)
         """
     skipManyTill :: Parsec e s a -> Parsec e s end -> Parsec e s end
     -- p until end succeeds, giving end's result
-    """  #1161 (line in Coconut source)
+    """  #1175 (line in Coconut source)
 
-        return _made_of((p, end), _C.skipManyTill(_parser(p), _parser(end)))  #1168 (line in Coconut source)
+        return _made_of((p, end), _C.skipManyTill(_parser(p), _parser(end)))  #1182 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1161 (line in Coconut source)
-    @_coconut_tco  #1161 (line in Coconut source)
-    def skipManyTill(p: T.Any, end: T.Any) -> T.Any:  #1161 (line in Coconut source)
+    @_coconut.typing.overload  #1175 (line in Coconut source)
+    @_coconut_tco  #1175 (line in Coconut source)
+    def skipManyTill(p: T.Any, end: T.Any) -> T.Any:  #1175 (line in Coconut source)
         """
     skipManyTill :: Parsec e s a -> Parsec e s end -> Parsec e s end
     -- p until end succeeds, giving end's result
-    """  #1161 (line in Coconut source)
+    """  #1175 (line in Coconut source)
 
-        return _made_of((p, end), _C.skipManyTill(_parser(p), _parser(end)))  #1168 (line in Coconut source)
+        return _made_of((p, end), _C.skipManyTill(_parser(p), _parser(end)))  #1182 (line in Coconut source)
 
 
-    @_coconut_tco  #1161 (line in Coconut source)
-    def skipManyTill(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1161 (line in Coconut source)
+    @_coconut_tco  #1175 (line in Coconut source)
+    def skipManyTill(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1175 (line in Coconut source)
         """
     skipManyTill :: Parsec e s a -> Parsec e s end -> Parsec e s end
     -- p until end succeeds, giving end's result
-    """  #1161 (line in Coconut source)
+    """  #1175 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1161 (line in Coconut source)
-else:  #1161 (line in Coconut source)
-    @_coconut_tco  #1161 (line in Coconut source)
-    @_coconut_match_params('0 p, end')  #1165 (line in Coconut source)
-    def skipManyTill(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1161 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1175 (line in Coconut source)
+else:  #1175 (line in Coconut source)
+    @_coconut_tco  #1175 (line in Coconut source)
+    @_coconut_match_params('0 p, end')  #1179 (line in Coconut source)
+    def skipManyTill(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1175 (line in Coconut source)
         """
     skipManyTill :: Parsec e s a -> Parsec e s end -> Parsec e s end
     -- p until end succeeds, giving end's result
-    """  #1161 (line in Coconut source)
+    """  #1175 (line in Coconut source)
 
-        _coconut_match_check_37 = False  # type: _coconut.bool  #1161 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1161 (line in Coconut source)
+        _coconut_match_check_37 = False  # type: _coconut.bool  #1175 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1175 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1161 (line in Coconut source)
-        if not _coconut_match_check_37:  #1168 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("end" in _coconut_match_kwargs)):  #1168 (line in Coconut source)
-                _coconut_match_temp_163 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1168 (line in Coconut source)
-                _coconut_match_temp_164 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("end")  #1168 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_163  #1168 (line in Coconut source)
-                _coconut_match_set_name_end = _coconut_match_temp_164  #1168 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1168 (line in Coconut source)
-                    _coconut_match_check_37 = True  #1168 (line in Coconut source)
-            if _coconut_match_check_37:  #1168 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1168 (line in Coconut source)
-                end = _coconut_match_set_name_end  #1168 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1175 (line in Coconut source)
+        if not _coconut_match_check_37:  #1182 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("end" in _coconut_match_kwargs)):  #1182 (line in Coconut source)
+                _coconut_match_temp_163 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1182 (line in Coconut source)
+                _coconut_match_temp_164 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("end")  #1182 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_163  #1182 (line in Coconut source)
+                _coconut_match_set_name_end = _coconut_match_temp_164  #1182 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1182 (line in Coconut source)
+                    _coconut_match_check_37 = True  #1182 (line in Coconut source)
+            if _coconut_match_check_37:  #1182 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1182 (line in Coconut source)
+                end = _coconut_match_set_name_end  #1182 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p, end), _C.skipManyTill(_parser(p), _parser(end)))  #1168 (line in Coconut source)
-
-
-
-        if _coconut_match_check_37 is False:  #1161 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def skipManyTill[B]:', _coconut_match_args, _coconut_match_kwargs)  #1161 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p, end), _C.skipManyTill(_parser(p), _parser(end)))  #1182 (line in Coconut source)
 
 
 
+        if _coconut_match_check_37 is False:  #1175 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def skipManyTill[B]:', _coconut_match_args, _coconut_match_kwargs)  #1175 (line in Coconut source)
 
-if TYPE_CHECKING:  #1171 (line in Coconut source)
-    _coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #1171 (line in Coconut source)
-    @_coconut.typing.overload  #1171 (line in Coconut source)
-    @_coconut_tco  #1171 (line in Coconut source)
-    def skipSomeTill(p: Parsec[T.Any], end: Parsec[_coconut_typevar_B_9]) -> Parsec[_coconut_typevar_B_9]:  #1171 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #1185 (line in Coconut source)
+    _coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #1185 (line in Coconut source)
+    @_coconut.typing.overload  #1185 (line in Coconut source)
+    @_coconut_tco  #1185 (line in Coconut source)
+    def skipSomeTill(p: Parsec[T.Any], end: Parsec[_coconut_typevar_B_9]) -> Parsec[_coconut_typevar_B_9]:  #1185 (line in Coconut source)
         """
     skipSomeTill :: Parsec e s a -> Parsec e s end -> Parsec e s end
-    """  #1171 (line in Coconut source)
+    """  #1185 (line in Coconut source)
 
-        return _made_of((p, end), _C.skipSomeTill(_parser(p), _parser(end)))  #1177 (line in Coconut source)
+        return _made_of((p, end), _C.skipSomeTill(_parser(p), _parser(end)))  #1191 (line in Coconut source)
 
 
-    @_coconut.typing.overload  #1171 (line in Coconut source)
-    @_coconut_tco  #1171 (line in Coconut source)
-    def skipSomeTill(p: T.Any, end: T.Any) -> T.Any:  #1171 (line in Coconut source)
+    @_coconut.typing.overload  #1185 (line in Coconut source)
+    @_coconut_tco  #1185 (line in Coconut source)
+    def skipSomeTill(p: T.Any, end: T.Any) -> T.Any:  #1185 (line in Coconut source)
         """
     skipSomeTill :: Parsec e s a -> Parsec e s end -> Parsec e s end
-    """  #1171 (line in Coconut source)
+    """  #1185 (line in Coconut source)
 
-        return _made_of((p, end), _C.skipSomeTill(_parser(p), _parser(end)))  #1177 (line in Coconut source)
+        return _made_of((p, end), _C.skipSomeTill(_parser(p), _parser(end)))  #1191 (line in Coconut source)
 
 
-    @_coconut_tco  #1171 (line in Coconut source)
-    def skipSomeTill(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1171 (line in Coconut source)
+    @_coconut_tco  #1185 (line in Coconut source)
+    def skipSomeTill(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #1185 (line in Coconut source)
         """
     skipSomeTill :: Parsec e s a -> Parsec e s end -> Parsec e s end
-    """  #1171 (line in Coconut source)
+    """  #1185 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1171 (line in Coconut source)
-else:  #1171 (line in Coconut source)
-    @_coconut_tco  #1171 (line in Coconut source)
-    @_coconut_match_params('0 p, end')  #1174 (line in Coconut source)
-    def skipSomeTill(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1171 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #1185 (line in Coconut source)
+else:  #1185 (line in Coconut source)
+    @_coconut_tco  #1185 (line in Coconut source)
+    @_coconut_match_params('0 p, end')  #1188 (line in Coconut source)
+    def skipSomeTill(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #1185 (line in Coconut source)
         """
     skipSomeTill :: Parsec e s a -> Parsec e s end -> Parsec e s end
-    """  #1171 (line in Coconut source)
+    """  #1185 (line in Coconut source)
 
-        _coconut_match_check_38 = False  # type: _coconut.bool  #1171 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1171 (line in Coconut source)
+        _coconut_match_check_38 = False  # type: _coconut.bool  #1185 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #1185 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1171 (line in Coconut source)
-        if not _coconut_match_check_38:  #1177 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("end" in _coconut_match_kwargs)):  #1177 (line in Coconut source)
-                _coconut_match_temp_165 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1177 (line in Coconut source)
-                _coconut_match_temp_166 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("end")  #1177 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_165  #1177 (line in Coconut source)
-                _coconut_match_set_name_end = _coconut_match_temp_166  #1177 (line in Coconut source)
-                if not _coconut_match_kwargs:  #1177 (line in Coconut source)
-                    _coconut_match_check_38 = True  #1177 (line in Coconut source)
-            if _coconut_match_check_38:  #1177 (line in Coconut source)
-                p = _coconut_match_set_name_p  #1177 (line in Coconut source)
-                end = _coconut_match_set_name_end  #1177 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #1185 (line in Coconut source)
+        if not _coconut_match_check_38:  #1191 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("end" in _coconut_match_kwargs)):  #1191 (line in Coconut source)
+                _coconut_match_temp_165 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #1191 (line in Coconut source)
+                _coconut_match_temp_166 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("end")  #1191 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_165  #1191 (line in Coconut source)
+                _coconut_match_set_name_end = _coconut_match_temp_166  #1191 (line in Coconut source)
+                if not _coconut_match_kwargs:  #1191 (line in Coconut source)
+                    _coconut_match_check_38 = True  #1191 (line in Coconut source)
+            if _coconut_match_check_38:  #1191 (line in Coconut source)
+                p = _coconut_match_set_name_p  #1191 (line in Coconut source)
+                end = _coconut_match_set_name_end  #1191 (line in Coconut source)
 
-                return _coconut_tail_call_of(_made_of)((p, end), _C.skipSomeTill(_parser(p), _parser(end)))  #1177 (line in Coconut source)
-
-
-
-        if _coconut_match_check_38 is False:  #1171 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def skipSomeTill[B]:', _coconut_match_args, _coconut_match_kwargs)  #1171 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((p, end), _C.skipSomeTill(_parser(p), _parser(end)))  #1191 (line in Coconut source)
 
 
 
+        if _coconut_match_check_38 is False:  #1185 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def skipSomeTill[B]:', _coconut_match_args, _coconut_match_kwargs)  #1185 (line in Coconut source)
 
-__all__ = [  #1180 (line in Coconut source)
-    "tokens",  #1181 (line in Coconut source)
-    "Parsec",  #1182 (line in Coconut source)
-    "asParsec",  #1183 (line in Coconut source)
-    "lazy",  #1184 (line in Coconut source)
-    "runParser",  #1185 (line in Coconut source)
-    "parse",  #1186 (line in Coconut source)
-    "runParser_",  #1187 (line in Coconut source)
-    "parseMaybe",  #1188 (line in Coconut source)
-    "parseTest",  #1189 (line in Coconut source)
-    "parseError",  #1190 (line in Coconut source)
-    "failure",  #1191 (line in Coconut source)
-    "fancyFailure",  #1192 (line in Coconut source)
-    "unexpected",  #1193 (line in Coconut source)
-    "customFailure",  #1194 (line in Coconut source)
-    "region",  #1195 (line in Coconut source)
-    "registerParseError",  #1196 (line in Coconut source)
-    "registerFailure",  #1197 (line in Coconut source)
-    "registerFancyFailure",  #1198 (line in Coconut source)
-    "label",  #1199 (line in Coconut source)
-    "hidden",  #1200 (line in Coconut source)
-    "try_",  #1201 (line in Coconut source)
-    "lookAhead",  #1202 (line in Coconut source)
-    "notFollowedBy",  #1203 (line in Coconut source)
-    "withRecovery",  #1204 (line in Coconut source)
-    "observing",  #1205 (line in Coconut source)
-    "eof",  #1206 (line in Coconut source)
-    "token",  #1207 (line in Coconut source)
-    "satisfy",  #1208 (line in Coconut source)
-    "single",  #1209 (line in Coconut source)
-    "anySingle",  #1210 (line in Coconut source)
-    "anySingleBut",  #1211 (line in Coconut source)
-    "oneOf",  #1212 (line in Coconut source)
-    "noneOf",  #1213 (line in Coconut source)
-    "chunk",  #1214 (line in Coconut source)
-    "takeWhileP",  #1215 (line in Coconut source)
-    "takeWhile1P",  #1216 (line in Coconut source)
-    "takeP",  #1217 (line in Coconut source)
-    "takeRest",  #1218 (line in Coconut source)
-    "atEnd",  #1219 (line in Coconut source)
-    "getParserState",  #1220 (line in Coconut source)
-    "getInput",  #1221 (line in Coconut source)
-    "getOffset",  #1222 (line in Coconut source)
-    "getSourcePos",  #1223 (line in Coconut source)
-    "updateParserState",  #1224 (line in Coconut source)
-    "setParserState",  #1225 (line in Coconut source)
-    "setInput",  #1226 (line in Coconut source)
-    "setOffset",  #1227 (line in Coconut source)
-    "match_",  #1228 (line in Coconut source)
-    "many",  #1229 (line in Coconut source)
-    "some",  #1230 (line in Coconut source)
-    "optional",  #1231 (line in Coconut source)
-    "option",  #1232 (line in Coconut source)
-    "choice",  #1233 (line in Coconut source)
-    "between",  #1234 (line in Coconut source)
-    "eitherP",  #1235 (line in Coconut source)
-    "count",  #1236 (line in Coconut source)
-    "count_",  #1237 (line in Coconut source)
-    "sepBy",  #1238 (line in Coconut source)
-    "sepBy1",  #1239 (line in Coconut source)
-    "endBy",  #1240 (line in Coconut source)
-    "endBy1",  #1241 (line in Coconut source)
-    "sepEndBy",  #1242 (line in Coconut source)
-    "sepEndBy1",  #1243 (line in Coconut source)
-    "manyTill",  #1244 (line in Coconut source)
-    "manyTill_",  #1245 (line in Coconut source)
-    "someTill",  #1246 (line in Coconut source)
-    "someTill_",  #1247 (line in Coconut source)
-    "skipMany",  #1248 (line in Coconut source)
-    "skipSome",  #1249 (line in Coconut source)
-    "skipCount",  #1250 (line in Coconut source)
-    "skipManyTill",  #1251 (line in Coconut source)
-    "skipSomeTill", "_coconut_op_U3c_U3f_U3e"]  #1252 (line in Coconut source)
 
-__all__.extend(_Pos.__all__)  # NOQA (re-exported; pyright reads this form)  #1256 (line in Coconut source)
-__all__.extend(_State_.__all__)  # NOQA  #1257 (line in Coconut source)
-__all__.extend(_Stream.__all__)  # NOQA  #1258 (line in Coconut source)
-__all__.extend(_Error_.__all__)  # NOQA  #1259 (line in Coconut source)
+
+
+__all__ = [  #1194 (line in Coconut source)
+    "tokens",  #1195 (line in Coconut source)
+    "Parsec",  #1196 (line in Coconut source)
+    "asParsec",  #1197 (line in Coconut source)
+    "lazy",  #1198 (line in Coconut source)
+    "runParser",  #1199 (line in Coconut source)
+    "parse",  #1200 (line in Coconut source)
+    "runParser_",  #1201 (line in Coconut source)
+    "parseMaybe",  #1202 (line in Coconut source)
+    "parseTest",  #1203 (line in Coconut source)
+    "parseError",  #1204 (line in Coconut source)
+    "failure",  #1205 (line in Coconut source)
+    "fancyFailure",  #1206 (line in Coconut source)
+    "unexpected",  #1207 (line in Coconut source)
+    "customFailure",  #1208 (line in Coconut source)
+    "region",  #1209 (line in Coconut source)
+    "registerParseError",  #1210 (line in Coconut source)
+    "registerFailure",  #1211 (line in Coconut source)
+    "registerFancyFailure",  #1212 (line in Coconut source)
+    "label",  #1213 (line in Coconut source)
+    "hidden",  #1214 (line in Coconut source)
+    "try_",  #1215 (line in Coconut source)
+    "lookAhead",  #1216 (line in Coconut source)
+    "notFollowedBy",  #1217 (line in Coconut source)
+    "withRecovery",  #1218 (line in Coconut source)
+    "observing",  #1219 (line in Coconut source)
+    "eof",  #1220 (line in Coconut source)
+    "token",  #1221 (line in Coconut source)
+    "satisfy",  #1222 (line in Coconut source)
+    "single",  #1223 (line in Coconut source)
+    "anySingle",  #1224 (line in Coconut source)
+    "anySingleBut",  #1225 (line in Coconut source)
+    "oneOf",  #1226 (line in Coconut source)
+    "noneOf",  #1227 (line in Coconut source)
+    "chunk",  #1228 (line in Coconut source)
+    "takeWhileP",  #1229 (line in Coconut source)
+    "takeWhile1P",  #1230 (line in Coconut source)
+    "scanned",  #1231 (line in Coconut source)
+    "takeP",  #1232 (line in Coconut source)
+    "takeRest",  #1233 (line in Coconut source)
+    "atEnd",  #1234 (line in Coconut source)
+    "getParserState",  #1235 (line in Coconut source)
+    "getInput",  #1236 (line in Coconut source)
+    "getOffset",  #1237 (line in Coconut source)
+    "getSourcePos",  #1238 (line in Coconut source)
+    "updateParserState",  #1239 (line in Coconut source)
+    "setParserState",  #1240 (line in Coconut source)
+    "setInput",  #1241 (line in Coconut source)
+    "setOffset",  #1242 (line in Coconut source)
+    "match_",  #1243 (line in Coconut source)
+    "many",  #1244 (line in Coconut source)
+    "some",  #1245 (line in Coconut source)
+    "optional",  #1246 (line in Coconut source)
+    "option",  #1247 (line in Coconut source)
+    "choice",  #1248 (line in Coconut source)
+    "between",  #1249 (line in Coconut source)
+    "eitherP",  #1250 (line in Coconut source)
+    "count",  #1251 (line in Coconut source)
+    "count_",  #1252 (line in Coconut source)
+    "sepBy",  #1253 (line in Coconut source)
+    "sepBy1",  #1254 (line in Coconut source)
+    "endBy",  #1255 (line in Coconut source)
+    "endBy1",  #1256 (line in Coconut source)
+    "sepEndBy",  #1257 (line in Coconut source)
+    "sepEndBy1",  #1258 (line in Coconut source)
+    "manyTill",  #1259 (line in Coconut source)
+    "manyTill_",  #1260 (line in Coconut source)
+    "someTill",  #1261 (line in Coconut source)
+    "someTill_",  #1262 (line in Coconut source)
+    "skipMany",  #1263 (line in Coconut source)
+    "skipSome",  #1264 (line in Coconut source)
+    "skipCount",  #1265 (line in Coconut source)
+    "skipManyTill",  #1266 (line in Coconut source)
+    "skipSomeTill", "_coconut_op_U3c_U3f_U3e"]  #1267 (line in Coconut source)
+
+__all__.extend(_Pos.__all__)  # NOQA (re-exported; pyright reads this form)  #1271 (line in Coconut source)
+__all__.extend(_State_.__all__)  # NOQA  #1272 (line in Coconut source)
+__all__.extend(_Stream.__all__)  # NOQA  #1273 (line in Coconut source)
+__all__.extend(_Error_.__all__)  # NOQA  #1274 (line in Coconut source)

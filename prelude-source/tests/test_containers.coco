@@ -115,6 +115,7 @@ def test_NonEmpty() -> None:
     assert NonEmpty(1) < NonEmpty(1, [0])  # type: ignore
 
 
+@deriving(Ord, Read)
 union Tree[A]:
     data Leaf()
     data Node(left: Tree[A], value: A, right: Tree[A])
@@ -129,9 +130,6 @@ union Tree[A]:
             type(self) -> A$[]
             case(Node(l, x, r)) = toList(l) :: (x,) :: toList(r)  # type: ignore
             case(Leaf()) = ()
-
-
-deriving(Ord, Read)(Tree)
 
 
 def test_README(capsys: T.Any) -> None:

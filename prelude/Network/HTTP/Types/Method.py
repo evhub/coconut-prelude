@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xadeae416
+# __coconut_hash__ = 0x7c5ac11
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Types/Method.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -88,11 +88,15 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.base.types import Either  #9 (line in Coconut source)
-from prelude.base.types import Left  #9 (line in Coconut source)
-from prelude.base.types import Right  #9 (line in Coconut source)
-from prelude.base.types import either  #9 (line in Coconut source)
-from prelude.util import deriving  #10 (line in Coconut source)
+from prelude.base.deriving import Bounded  #9 (line in Coconut source)
+from prelude.base.deriving import deriving  #9 (line in Coconut source)
+from prelude.base.deriving import Enum  #9 (line in Coconut source)
+from prelude.base.deriving import Ord  #9 (line in Coconut source)
+from prelude.base.deriving import Read  #9 (line in Coconut source)
+from prelude.base.types import Either  #10 (line in Coconut source)
+from prelude.base.types import Left  #10 (line in Coconut source)
+from prelude.base.types import Right  #10 (line in Coconut source)
+from prelude.base.types import either  #10 (line in Coconut source)
 
 
 #: type Method = ByteString
@@ -122,39 +126,20 @@ methodPatch: Method = b"PATCH"  #24 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #24 (line in Coconut source)
 
 
-class _coconut_union_StdMethod(_coconut.union_base):  #27 (line in Coconut source)
+@deriving(Ord, Read, Enum, Bounded)  #27 (line in Coconut source)
+@_coconut.class_named(_coconut_py_str('StdMethod'))  #28 (line in Coconut source)
+class _coconut_union_StdMethod(_coconut.union_base):  #28 (line in Coconut source)
     """
     data StdMethod = GET | POST | HEAD | PUT | DELETE | TRACE | CONNECT | OPTIONS | PATCH
         deriving (Eq, Ord, Show, Read, Enum, Bounded)
-    """  #31 (line in Coconut source)
-    __slots__ = ()  #27 (line in Coconut source)
-    if TYPE_CHECKING:  #27 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[GET], _coconut.typing.Type[POST], _coconut.typing.Type[HEAD], _coconut.typing.Type[PUT], _coconut.typing.Type[DELETE], _coconut.typing.Type[TRACE], _coconut.typing.Type[CONNECT], _coconut.typing.Type[OPTIONS], _coconut.typing.Type[PATCH]], ...]]'  #27 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_StdMethod]]'  #27 (line in Coconut source)
-    else:  #27 (line in Coconut source)
-        _coconut_union_variants = ('GET', 'POST', 'HEAD', 'PUT', 'DELETE', 'TRACE', 'CONNECT', 'OPTIONS', 'PATCH')  #27 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('StdMethod'))(_coconut_union_StdMethod)  #27 (line in Coconut source)
-class GET(_coconut_union_StdMethod, _coconut.collections.namedtuple("GET", ()), _coconut.union_variant):  #32 (line in Coconut source)
-    __slots__ = ()  #32 (line in Coconut source)
-    _coconut_is_data = True  #32 (line in Coconut source)
-    __match_args__ = ()  #32 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #32 (line in Coconut source)
-    def __eq__(self, other):  #32 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #32 (line in Coconut source)
-    def __hash__(self):  #32 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #32 (line in Coconut source)
-    if not TYPE_CHECKING:  #32 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #32 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #32 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #32 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #32 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #32 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #32 (line in Coconut source)
-
-class POST(_coconut_union_StdMethod, _coconut.collections.namedtuple("POST", ()), _coconut.union_variant):  #33 (line in Coconut source)
+    """  #32 (line in Coconut source)
+    __slots__ = ()  #28 (line in Coconut source)
+    if TYPE_CHECKING:  #28 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[GET], _coconut.typing.Type[POST], _coconut.typing.Type[HEAD], _coconut.typing.Type[PUT], _coconut.typing.Type[DELETE], _coconut.typing.Type[TRACE], _coconut.typing.Type[CONNECT], _coconut.typing.Type[OPTIONS], _coconut.typing.Type[PATCH]], ...]]'  #28 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_StdMethod]]'  #28 (line in Coconut source)
+    else:  #28 (line in Coconut source)
+        _coconut_union_variants = ('GET', 'POST', 'HEAD', 'PUT', 'DELETE', 'TRACE', 'CONNECT', 'OPTIONS', 'PATCH')  #28 (line in Coconut source)
+class GET(_coconut_union_StdMethod, _coconut.collections.namedtuple("GET", ()), _coconut.union_variant):  #33 (line in Coconut source)
     __slots__ = ()  #33 (line in Coconut source)
     _coconut_is_data = True  #33 (line in Coconut source)
     __match_args__ = ()  #33 (line in Coconut source)
@@ -174,7 +159,7 @@ class POST(_coconut_union_StdMethod, _coconut.collections.namedtuple("POST", ())
         __replace__ = _coconut.data_copy_replace  #33 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #33 (line in Coconut source)
 
-class HEAD(_coconut_union_StdMethod, _coconut.collections.namedtuple("HEAD", ()), _coconut.union_variant):  #34 (line in Coconut source)
+class POST(_coconut_union_StdMethod, _coconut.collections.namedtuple("POST", ()), _coconut.union_variant):  #34 (line in Coconut source)
     __slots__ = ()  #34 (line in Coconut source)
     _coconut_is_data = True  #34 (line in Coconut source)
     __match_args__ = ()  #34 (line in Coconut source)
@@ -194,7 +179,7 @@ class HEAD(_coconut_union_StdMethod, _coconut.collections.namedtuple("HEAD", ())
         __replace__ = _coconut.data_copy_replace  #34 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #34 (line in Coconut source)
 
-class PUT(_coconut_union_StdMethod, _coconut.collections.namedtuple("PUT", ()), _coconut.union_variant):  #35 (line in Coconut source)
+class HEAD(_coconut_union_StdMethod, _coconut.collections.namedtuple("HEAD", ()), _coconut.union_variant):  #35 (line in Coconut source)
     __slots__ = ()  #35 (line in Coconut source)
     _coconut_is_data = True  #35 (line in Coconut source)
     __match_args__ = ()  #35 (line in Coconut source)
@@ -214,7 +199,7 @@ class PUT(_coconut_union_StdMethod, _coconut.collections.namedtuple("PUT", ()), 
         __replace__ = _coconut.data_copy_replace  #35 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #35 (line in Coconut source)
 
-class DELETE(_coconut_union_StdMethod, _coconut.collections.namedtuple("DELETE", ()), _coconut.union_variant):  #36 (line in Coconut source)
+class PUT(_coconut_union_StdMethod, _coconut.collections.namedtuple("PUT", ()), _coconut.union_variant):  #36 (line in Coconut source)
     __slots__ = ()  #36 (line in Coconut source)
     _coconut_is_data = True  #36 (line in Coconut source)
     __match_args__ = ()  #36 (line in Coconut source)
@@ -234,7 +219,7 @@ class DELETE(_coconut_union_StdMethod, _coconut.collections.namedtuple("DELETE",
         __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
 
-class TRACE(_coconut_union_StdMethod, _coconut.collections.namedtuple("TRACE", ()), _coconut.union_variant):  #37 (line in Coconut source)
+class DELETE(_coconut_union_StdMethod, _coconut.collections.namedtuple("DELETE", ()), _coconut.union_variant):  #37 (line in Coconut source)
     __slots__ = ()  #37 (line in Coconut source)
     _coconut_is_data = True  #37 (line in Coconut source)
     __match_args__ = ()  #37 (line in Coconut source)
@@ -254,7 +239,7 @@ class TRACE(_coconut_union_StdMethod, _coconut.collections.namedtuple("TRACE", (
         __replace__ = _coconut.data_copy_replace  #37 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #37 (line in Coconut source)
 
-class CONNECT(_coconut_union_StdMethod, _coconut.collections.namedtuple("CONNECT", ()), _coconut.union_variant):  #38 (line in Coconut source)
+class TRACE(_coconut_union_StdMethod, _coconut.collections.namedtuple("TRACE", ()), _coconut.union_variant):  #38 (line in Coconut source)
     __slots__ = ()  #38 (line in Coconut source)
     _coconut_is_data = True  #38 (line in Coconut source)
     __match_args__ = ()  #38 (line in Coconut source)
@@ -274,7 +259,7 @@ class CONNECT(_coconut_union_StdMethod, _coconut.collections.namedtuple("CONNECT
         __replace__ = _coconut.data_copy_replace  #38 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #38 (line in Coconut source)
 
-class OPTIONS(_coconut_union_StdMethod, _coconut.collections.namedtuple("OPTIONS", ()), _coconut.union_variant):  #39 (line in Coconut source)
+class CONNECT(_coconut_union_StdMethod, _coconut.collections.namedtuple("CONNECT", ()), _coconut.union_variant):  #39 (line in Coconut source)
     __slots__ = ()  #39 (line in Coconut source)
     _coconut_is_data = True  #39 (line in Coconut source)
     __match_args__ = ()  #39 (line in Coconut source)
@@ -294,7 +279,7 @@ class OPTIONS(_coconut_union_StdMethod, _coconut.collections.namedtuple("OPTIONS
         __replace__ = _coconut.data_copy_replace  #39 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
 
-class PATCH(_coconut_union_StdMethod, _coconut.collections.namedtuple("PATCH", ()), _coconut.union_variant):  #40 (line in Coconut source)
+class OPTIONS(_coconut_union_StdMethod, _coconut.collections.namedtuple("OPTIONS", ()), _coconut.union_variant):  #40 (line in Coconut source)
     __slots__ = ()  #40 (line in Coconut source)
     _coconut_is_data = True  #40 (line in Coconut source)
     __match_args__ = ()  #40 (line in Coconut source)
@@ -314,82 +299,99 @@ class PATCH(_coconut_union_StdMethod, _coconut.collections.namedtuple("PATCH", (
         __replace__ = _coconut.data_copy_replace  #40 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #40 (line in Coconut source)
 
+class PATCH(_coconut_union_StdMethod, _coconut.collections.namedtuple("PATCH", ()), _coconut.union_variant):  #41 (line in Coconut source)
+    __slots__ = ()  #41 (line in Coconut source)
+    _coconut_is_data = True  #41 (line in Coconut source)
+    __match_args__ = ()  #41 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #41 (line in Coconut source)
+    def __eq__(self, other):  #41 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #41 (line in Coconut source)
+    def __hash__(self):  #41 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #41 (line in Coconut source)
+    if not TYPE_CHECKING:  #41 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #41 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #41 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #41 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #41 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #41 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #41 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #27 (line in Coconut source)
-    StdMethod = GET | POST | HEAD | PUT | DELETE | TRACE | CONNECT | OPTIONS | PATCH  #27 (line in Coconut source)
-else:  #27 (line in Coconut source)
-    _coconut_union_StdMethod.__union_variants__ = (GET, POST, HEAD, PUT, DELETE, TRACE, CONNECT, OPTIONS, PATCH)  #27 (line in Coconut source)
-    _coconut_union_StdMethod.__union__ = _coconut_union_StdMethod  #27 (line in Coconut source)
-    StdMethod = _coconut_union_StdMethod  #27 (line in Coconut source)
 
-deriving("Ord", "Read", "Enum", "Bounded")(StdMethod)  #43 (line in Coconut source)
+if TYPE_CHECKING:  #28 (line in Coconut source)
+    StdMethod = GET | POST | HEAD | PUT | DELETE | TRACE | CONNECT | OPTIONS | PATCH  #28 (line in Coconut source)
+else:  #28 (line in Coconut source)
+    _coconut_union_StdMethod.__union_variants__ = (GET, POST, HEAD, PUT, DELETE, TRACE, CONNECT, OPTIONS, PATCH)  #28 (line in Coconut source)
+    _coconut_union_StdMethod.__union__ = _coconut_union_StdMethod  #28 (line in Coconut source)
+    StdMethod = _coconut_union_StdMethod  #28 (line in Coconut source)
 
-
-@_coconut_tco  #46 (line in Coconut source)
-def renderStdMethod(method: StdMethod) -> Method:  #46 (line in Coconut source)
+@_coconut_tco  #44 (line in Coconut source)
+def renderStdMethod(method: StdMethod) -> Method:  #44 (line in Coconut source)
     """
     renderStdMethod :: StdMethod -> Method
-    """  #49 (line in Coconut source)
-    return _coconut_tail_call_of(type(method).__name__.encode)()  #50 (line in Coconut source)
+    """  #47 (line in Coconut source)
+    return _coconut_tail_call_of(type(method).__name__.encode)()  #48 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderStdMethod)  #46 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderStdMethod)  #44 (line in Coconut source)
 
 
-_BY_NAME: frozendict[Method, StdMethod] = frozendict({  #53 (line in Coconut source)
-    renderStdMethod(method): method  #54 (line in Coconut source)
-    for method in (GET(), POST(), HEAD(), PUT(), DELETE(), TRACE(), CONNECT(), OPTIONS(), PATCH())})  #55 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #53 (line in Coconut source)
+_BY_NAME: frozendict[Method, StdMethod] = frozendict({  #51 (line in Coconut source)
+    renderStdMethod(method): method  #52 (line in Coconut source)
+    for method in (GET(), POST(), HEAD(), PUT(), DELETE(), TRACE(), CONNECT(), OPTIONS(), PATCH())})  #53 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #51 (line in Coconut source)
 
 
-@_coconut_tco  #59 (line in Coconut source)
-def parseMethod(name: Method) -> Either[bytes, StdMethod]:  #59 (line in Coconut source)
+@_coconut_tco  #57 (line in Coconut source)
+def parseMethod(name: Method) -> Either[bytes, StdMethod]:  #57 (line in Coconut source)
     """
     parseMethod :: Method -> Either ByteString StdMethod
     -- Left if it's not one of the standard ones
-    """  #63 (line in Coconut source)
-    if name in _BY_NAME:  #64 (line in Coconut source)
-        return _coconut_tail_call_of(Right)(_BY_NAME[name])  #64 (line in Coconut source)
-    return _coconut_tail_call_of(Left)(name)  #64 (line in Coconut source)
+    """  #61 (line in Coconut source)
+    if name in _BY_NAME:  #62 (line in Coconut source)
+        return _coconut_tail_call_of(Right)(_BY_NAME[name])  #62 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(name)  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseMethod)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseMethod)  #57 (line in Coconut source)
 
 
-@_coconut_tco  #67 (line in Coconut source)
-def renderMethod(method: Either[bytes, StdMethod]) -> Method:  #67 (line in Coconut source)
+@_coconut_tco  #65 (line in Coconut source)
+def renderMethod(method: Either[bytes, StdMethod]) -> Method:  #65 (line in Coconut source)
     """
     renderMethod :: Either ByteString StdMethod -> Method
     -- the opposite of parseMethod
-    """  #71 (line in Coconut source)
-    return _coconut_tail_call_of(either)(ident, renderStdMethod, method)  #72 (line in Coconut source)
+    """  #69 (line in Coconut source)
+    return _coconut_tail_call_of(either)(ident, renderStdMethod, method)  #70 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderMethod)  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderMethod)  #65 (line in Coconut source)
 
 
-__all__ = [  #75 (line in Coconut source)
-    "Method",  #76 (line in Coconut source)
-    "GET",  #77 (line in Coconut source)
-    "POST",  #78 (line in Coconut source)
-    "HEAD",  #79 (line in Coconut source)
-    "PUT",  #80 (line in Coconut source)
-    "DELETE",  #81 (line in Coconut source)
-    "TRACE",  #82 (line in Coconut source)
-    "CONNECT",  #83 (line in Coconut source)
-    "OPTIONS",  #84 (line in Coconut source)
-    "PATCH",  #85 (line in Coconut source)
-    "methodGet",  #86 (line in Coconut source)
-    "methodPost",  #87 (line in Coconut source)
-    "methodHead",  #88 (line in Coconut source)
-    "methodPut",  #89 (line in Coconut source)
-    "methodDelete",  #90 (line in Coconut source)
-    "methodTrace",  #91 (line in Coconut source)
-    "methodConnect",  #92 (line in Coconut source)
-    "methodOptions",  #93 (line in Coconut source)
-    "methodPatch",  #94 (line in Coconut source)
-    "StdMethod",  #95 (line in Coconut source)
-    "renderStdMethod",  #96 (line in Coconut source)
-    "parseMethod",  #97 (line in Coconut source)
-    "renderMethod"]  #98 (line in Coconut source)
+__all__ = [  #73 (line in Coconut source)
+    "Method",  #74 (line in Coconut source)
+    "GET",  #75 (line in Coconut source)
+    "POST",  #76 (line in Coconut source)
+    "HEAD",  #77 (line in Coconut source)
+    "PUT",  #78 (line in Coconut source)
+    "DELETE",  #79 (line in Coconut source)
+    "TRACE",  #80 (line in Coconut source)
+    "CONNECT",  #81 (line in Coconut source)
+    "OPTIONS",  #82 (line in Coconut source)
+    "PATCH",  #83 (line in Coconut source)
+    "methodGet",  #84 (line in Coconut source)
+    "methodPost",  #85 (line in Coconut source)
+    "methodHead",  #86 (line in Coconut source)
+    "methodPut",  #87 (line in Coconut source)
+    "methodDelete",  #88 (line in Coconut source)
+    "methodTrace",  #89 (line in Coconut source)
+    "methodConnect",  #90 (line in Coconut source)
+    "methodOptions",  #91 (line in Coconut source)
+    "methodPatch",  #92 (line in Coconut source)
+    "StdMethod",  #93 (line in Coconut source)
+    "renderStdMethod",  #94 (line in Coconut source)
+    "parseMethod",  #95 (line in Coconut source)
+    "renderMethod"]  #96 (line in Coconut source)

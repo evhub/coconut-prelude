@@ -6,12 +6,13 @@ that it's in, or free there.
 import typing as T
 
 from prelude.base.classes import \fmap, Monadic, pure
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.types import Either, Just, Left, nothing, Right
 from prelude.Control.Lens.Prism import prism_
 from prelude.Control.Lens.Type import Prism
-from prelude.util import deriving
 
 
+@deriving(Ord, Read)
 union Var[N, A] from Monadic[A]:
     """
     data Var b a = B b | F a
@@ -57,9 +58,6 @@ union Var[N, A] from Monadic[A]:
 
         @staticmethod
         def __pure__(a: T.Any) -> Var[T.Any, T.Any] = F(a)
-
-
-deriving("Ord", "Read")(Var)
 
 
 case def unvar[N, A, R]:

@@ -9,14 +9,15 @@ from prelude.Criterion.Measurement.Types import (
     envWithCleanup, measure, measureAccessors, measureKeys, nf, nfAppIO, nfIO, perBatchEnv, perBatchEnvWithCleanup,
     perRunEnv, perRunEnvWithCleanup, rescale, toBenchmarkable, whnf, whnfAppIO, whnfIO,
 )  # NOQA (re-exported)
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 from prelude.base.types import Maybe, nothing
 from prelude.Statistics.Types import CL, ConfInt, Estimate, cl95
-from prelude.util import deriving
 
 
 type Estimated = Estimate[ConfInt[float], float]
 
 
+@deriving(Ord, Bounded, Enum, Read)
 union Verbosity:
     """
     data Verbosity = Quiet | Normal | Verbose
@@ -24,9 +25,6 @@ union Verbosity:
     data Quiet()
     data Normal()
     data Verbose()
-
-
-deriving("Ord", "Bounded", "Enum", "Read")(Verbosity)
 
 
 data Config(
@@ -54,6 +52,7 @@ data Config(
     """
 
 
+@deriving(Read)
 data Outliers(samplesSeen: int = 0, lowSevere: int = 0, lowMild: int = 0, highMild: int = 0, highSevere: int = 0):
     """
     data Outliers = Outliers {samplesSeen, lowSevere, lowMild, highMild, highSevere :: Int64}
@@ -67,9 +66,7 @@ data Outliers(samplesSeen: int = 0, lowSevere: int = 0, lowMild: int = 0, highMi
     def __mempty__() -> Outliers = Outliers()
 
 
-deriving("Read")(Outliers)
-
-
+@deriving(Ord, Read)
 union OutlierEffect:
     """
     data OutlierEffect = Unaffected | Slight | Moderate | Severe
@@ -82,16 +79,11 @@ union OutlierEffect:
     data Severe()
 
 
-deriving("Ord", "Read")(OutlierEffect)
-
-
+@deriving(Read)
 data OutlierVariance(ovEffect: OutlierEffect, ovDesc: str, ovFraction: float):
     """
     data OutlierVariance = OutlierVariance {ovEffect :: OutlierEffect, ovDesc :: String, ovFraction :: Double}
     """
-
-
-deriving("Read")(OutlierVariance)
 
 
 data Regression(regResponder: str, regCoeffs: T.Mapping[str, Estimated], regRSquare: Estimated):
@@ -113,14 +105,12 @@ data SampleAnalysis(
     """
 
 
+@deriving(Read)
 data KDE(kdeType: str, kdeValues: T.List[float], kdePDF: T.List[float]):
     """
     data KDE = KDE {kdeType :: String, kdeValues, kdePDF :: Vector Double}
     -- points of an estimate of the distribution
     """
-
-
-deriving("Read")(KDE)
 
 
 data Report(

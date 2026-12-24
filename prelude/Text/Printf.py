@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x92f87bad
+# __coconut_hash__ = 0x9ffaad84
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Text/Printf.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -525,7 +525,8 @@ class PrintfArg(T.Protocol):  #151 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #159 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #159 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #159 (line in Coconut source)
 
 if TYPE_CHECKING:  #162 (line in Coconut source)
     @_coconut_tco  #162 (line in Coconut source)
@@ -762,6 +763,11 @@ if TYPE_CHECKING:  #187 (line in Coconut source)
     @_coconut_tco  #187 (line in Coconut source)
     def _format_spec(spec: _Spec, next_arg: _coconut.typing.Callable[[], T.Any]) -> str:  #187 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #187 (line in Coconut source)
+            if _coconut.isinstance(spec, _coconut.tuple) and _coconut.len(spec) == 4:  #187 (line in Coconut source)
+                pass  #187 (line in Coconut source)
+            else:  #187 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(spec, spec if not _coconut.isinstance(spec, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #187 (line in Coconut source)
         if _coconut.isinstance(spec, _coconut.abc.Sequence) and not _coconut.isinstance(spec, (_coconut.str, _coconut.bytes)) and _coconut.len(spec) == 4 and _coconut.bool():  #189 (line in Coconut source)
             _coconut_case_item_3 = spec[3]  # pyright: ignore[reportGeneralTypeIssues]  #189 (line in Coconut source)
             assert _coconut_case_item_3 == "%"  #189 (line in Coconut source)
@@ -783,12 +789,6 @@ if TYPE_CHECKING:  #187 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #187 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(spec: _Spec, next_arg: _coconut.typing.Callable[[], T.Any]) -> None:  #187 (line in Coconut source)
-        if _coconut.isinstance(spec, _coconut.tuple) and _coconut.len(spec) == 4:  #187 (line in Coconut source)
-            pass  #187 (line in Coconut source)
-        else:  #187 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(spec, spec if not _coconut.isinstance(spec, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #187 (line in Coconut source)
-
 else:  #187 (line in Coconut source)
     @_coconut_tco  #187 (line in Coconut source)
     @_coconut_match_params('1 spec, next_arg', {"spec": '_Spec', "next_arg": '_coconut.typing.Callable[[], T.Any]', "return": 'str'})  #188 (line in Coconut source)

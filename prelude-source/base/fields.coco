@@ -13,7 +13,7 @@ import typing as T
 
 from prelude.base.classes import \fmap, pure
 from prelude.base.foldable import sequenceA, toList, traverse
-from prelude.util import type_parts, unalias
+from prelude.util import same_type, type_parts, unalias
 
 
 union Shape:
@@ -30,7 +30,7 @@ case def _mentions:
     """Whether a type (or any in a list of them) has another in it, such as a type parameter."""
     type(tp: T.Any, param: T.Any) -> bool
     case(tps `isinstance` (list, tuple), param) = any(_mentions(tp, param) for tp in tps)
-    case(tp, param) = tp is param or _mentions(T.get_args(unalias(tp)), param)
+    case(tp, param) = same_type(tp, param) or _mentions(T.get_args(unalias(tp)), param)
 
 
 def shape_of(tp: T.Any, param: T.Any) -> Shape =
@@ -40,7 +40,7 @@ def shape_of(tp: T.Any, param: T.Any) -> Shape =
 
 case def _shape_of:
     type(tp: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...], param: T.Any) -> Shape
-    case(tp, _, _, param if tp is param) = Element()
+    case(tp, _, _, param if same_type(tp, param)) = Element()
     case(tp, _, _, param if not _mentions(tp, param)) = Constant()
     case(_, origin, (takes, gives), param if origin is _abc.Callable and not _mentions(takes, param)) =
         Result(len(takes) if takes `isinstance` list else None, shape_of(gives, param))

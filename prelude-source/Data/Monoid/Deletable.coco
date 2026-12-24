@@ -9,9 +9,10 @@ that delete whatever is between them.
 import typing as T
 
 from prelude.base.classes import mappend, mempty
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Foldable, Functor, Read, Traversable
 
 
+@deriving(Read, Functor, Foldable, Traversable)
 data Deletable[M](rights: int, value: M, lefts: int):
     """
     data Deletable m = Deletable Int m Int
@@ -27,9 +28,6 @@ data Deletable[M](rights: int, value: M, lefts: int):
 
     @staticmethod
     def __mempty__() -> Deletable[T.Any] = Deletable(0, mempty, 0)
-
-
-deriving("Read", "Functor", "Foldable", "Traversable")(Deletable)
 
 
 def toDeletable[M](x: M) -> Deletable[M] =

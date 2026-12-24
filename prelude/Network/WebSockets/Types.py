@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6ece93e4
+# __coconut_hash__ = 0x590e60ce
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Network/WebSockets/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -101,7 +101,11 @@ from prelude.base.instances import noInstance  #10 (line in Coconut source)
 from prelude.base.types import Just  #11 (line in Coconut source)
 from prelude.base.types import Maybe  #11 (line in Coconut source)
 from prelude.base.types import nothing  #11 (line in Coconut source)
-from prelude.util import deriving  #12 (line in Coconut source)
+from prelude.base.deriving import Bounded  #12 (line in Coconut source)
+from prelude.base.deriving import deriving  #12 (line in Coconut source)
+from prelude.base.deriving import Enum  #12 (line in Coconut source)
+from prelude.base.deriving import Ord  #12 (line in Coconut source)
+from prelude.base.deriving import Read  #12 (line in Coconut source)
 
 
 class _coconut_union_ControlMessage(_coconut.union_base):  #15 (line in Coconut source)
@@ -335,39 +339,20 @@ else:  #33 (line in Coconut source)
     _coconut_union_Message.__union__ = _coconut_union_Message  #33 (line in Coconut source)
     Message = _coconut_union_Message  #33 (line in Coconut source)
 
-class _coconut_union_ConnectionType(_coconut.union_base):  #42 (line in Coconut source)
+@deriving(Ord, Enum, Bounded, Read)  #42 (line in Coconut source)
+@_coconut.class_named(_coconut_py_str('ConnectionType'))  #43 (line in Coconut source)
+class _coconut_union_ConnectionType(_coconut.union_base):  #43 (line in Coconut source)
     """
     data ConnectionType = ServerConnection | ClientConnection
     -- which side of the connection this program is
-    """  #46 (line in Coconut source)
-    __slots__ = ()  #42 (line in Coconut source)
-    if TYPE_CHECKING:  #42 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[ServerConnection], _coconut.typing.Type[ClientConnection]], ...]]'  #42 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_ConnectionType]]'  #42 (line in Coconut source)
-    else:  #42 (line in Coconut source)
-        _coconut_union_variants = ('ServerConnection', 'ClientConnection')  #42 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('ConnectionType'))(_coconut_union_ConnectionType)  #42 (line in Coconut source)
-class ServerConnection(_coconut_union_ConnectionType, _coconut.collections.namedtuple("ServerConnection", ()), _coconut.union_variant):  #47 (line in Coconut source)
-    __slots__ = ()  #47 (line in Coconut source)
-    _coconut_is_data = True  #47 (line in Coconut source)
-    __match_args__ = ()  #47 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #47 (line in Coconut source)
-    def __eq__(self, other):  #47 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #47 (line in Coconut source)
-    def __hash__(self):  #47 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #47 (line in Coconut source)
-    if not TYPE_CHECKING:  #47 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #47 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #47 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #47 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #47 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #47 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
-
-class ClientConnection(_coconut_union_ConnectionType, _coconut.collections.namedtuple("ClientConnection", ()), _coconut.union_variant):  #48 (line in Coconut source)
+    """  #47 (line in Coconut source)
+    __slots__ = ()  #43 (line in Coconut source)
+    if TYPE_CHECKING:  #43 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[ServerConnection], _coconut.typing.Type[ClientConnection]], ...]]'  #43 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_ConnectionType]]'  #43 (line in Coconut source)
+    else:  #43 (line in Coconut source)
+        _coconut_union_variants = ('ServerConnection', 'ClientConnection')  #43 (line in Coconut source)
+class ServerConnection(_coconut_union_ConnectionType, _coconut.collections.namedtuple("ServerConnection", ()), _coconut.union_variant):  #48 (line in Coconut source)
     __slots__ = ()  #48 (line in Coconut source)
     _coconut_is_data = True  #48 (line in Coconut source)
     __match_args__ = ()  #48 (line in Coconut source)
@@ -387,404 +372,422 @@ class ClientConnection(_coconut_union_ConnectionType, _coconut.collections.named
         __replace__ = _coconut.data_copy_replace  #48 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #48 (line in Coconut source)
 
+class ClientConnection(_coconut_union_ConnectionType, _coconut.collections.namedtuple("ClientConnection", ()), _coconut.union_variant):  #49 (line in Coconut source)
+    __slots__ = ()  #49 (line in Coconut source)
+    _coconut_is_data = True  #49 (line in Coconut source)
+    __match_args__ = ()  #49 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #49 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #49 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #49 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #49 (line in Coconut source)
+    def __eq__(self, other):  #49 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #49 (line in Coconut source)
+    def __hash__(self):  #49 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #49 (line in Coconut source)
+    if not TYPE_CHECKING:  #49 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #49 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #49 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #49 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #49 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #49 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #49 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #42 (line in Coconut source)
-    ConnectionType = ServerConnection | ClientConnection  #42 (line in Coconut source)
-else:  #42 (line in Coconut source)
-    _coconut_union_ConnectionType.__union_variants__ = (ServerConnection, ClientConnection)  #42 (line in Coconut source)
-    _coconut_union_ConnectionType.__union__ = _coconut_union_ConnectionType  #42 (line in Coconut source)
-    ConnectionType = _coconut_union_ConnectionType  #42 (line in Coconut source)
 
-deriving("Ord", "Enum", "Bounded", "Read")(ServerConnection, ClientConnection)  #51 (line in Coconut source)
+if TYPE_CHECKING:  #43 (line in Coconut source)
+    ConnectionType = ServerConnection | ClientConnection  #43 (line in Coconut source)
+else:  #43 (line in Coconut source)
+    _coconut_union_ConnectionType.__union_variants__ = (ServerConnection, ClientConnection)  #43 (line in Coconut source)
+    _coconut_union_ConnectionType.__union__ = _coconut_union_ConnectionType  #43 (line in Coconut source)
+    ConnectionType = _coconut_union_ConnectionType  #43 (line in Coconut source)
 
-
-class ConnectionException(Exception):  #54 (line in Coconut source)
+class ConnectionException(Exception):  #52 (line in Coconut source)
     """
     data ConnectionException = CloseRequest Word16 ByteString | ConnectionClosed | ParseException String | UnicodeException String
     -- catch this for any of them
-    """  #58 (line in Coconut source)
+    """  #56 (line in Coconut source)
 
 
-class CloseRequest(ConnectionException):  #61 (line in Coconut source)
+class CloseRequest(ConnectionException):  #59 (line in Coconut source)
     """
     CloseRequest :: Word16 -> ByteString -> ConnectionException
     -- the other side has asked to close the connection, for the reason with
     --  this code (1000 when nothing's wrong)
-    """  #66 (line in Coconut source)
+    """  #64 (line in Coconut source)
 
-    def __init__(self, code: int, reason: bytes) -> None:  #68 (line in Coconut source)
-        super().__init__(code, reason)  #69 (line in Coconut source)
-        self.code = code  # NOQA (an exception's fields)  #70 (line in Coconut source)
-        self.reason = reason  # NOQA (an exception's fields)  #71 (line in Coconut source)
-
-
-    def __eq__(self, other: object) -> bool:  #73 (line in Coconut source)
-        return (isinstance)(other, CloseRequest) and self.args == other.args  #73 (line in Coconut source)
+    def __init__(self, code: int, reason: bytes) -> None:  #66 (line in Coconut source)
+        super().__init__(code, reason)  #67 (line in Coconut source)
+        self.code = code  # NOQA (an exception's fields)  #68 (line in Coconut source)
+        self.reason = reason  # NOQA (an exception's fields)  #69 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #75 (line in Coconut source)
-        return hash((CloseRequest, self.args))  #75 (line in Coconut source)
+    def __eq__(self, other: object) -> bool:  #71 (line in Coconut source)
+        return (isinstance)(other, CloseRequest) and self.args == other.args  #71 (line in Coconut source)
+
+
+    def __hash__(self) -> int:  #73 (line in Coconut source)
+        return hash((CloseRequest, self.args))  #73 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #75 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #73 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #73 (line in Coconut source)
 
-class ConnectionClosed(ConnectionException):  #78 (line in Coconut source)
+class ConnectionClosed(ConnectionException):  #76 (line in Coconut source)
     """
     ConnectionClosed :: ConnectionException
     -- the connection ended without asking to
-    """  #82 (line in Coconut source)
+    """  #80 (line in Coconut source)
 
 
-class ParseException(ConnectionException):  #85 (line in Coconut source)
+class ParseException(ConnectionException):  #83 (line in Coconut source)
     """
     ParseException :: String -> ConnectionException
     -- what the other side sent isn't what the protocol says, or is too large
-    """  #89 (line in Coconut source)
+    """  #87 (line in Coconut source)
 
 
-class UnicodeException(ConnectionException):  #92 (line in Coconut source)
+class UnicodeException(ConnectionException):  #90 (line in Coconut source)
     """
     UnicodeException :: String -> ConnectionException
     -- text that isn't UTF-8
-    """  #96 (line in Coconut source)
+    """  #94 (line in Coconut source)
 
 
-def decodeUtf8Strict(bs: bytes) -> str:  #99 (line in Coconut source)
+def decodeUtf8Strict(bs: bytes) -> str:  #97 (line in Coconut source)
     """
     decodeUtf8Strict :: ByteString -> Either ConnectionException Text
     -- raises a UnicodeException, instead of returning one
-    """  #103 (line in Coconut source)
-    try:  #104 (line in Coconut source)
-        return bs.decode()  #105 (line in Coconut source)
-    except UnicodeDecodeError as err:  #106 (line in Coconut source)
-        raise UnicodeException(str(err)) from None  #107 (line in Coconut source)
+    """  #101 (line in Coconut source)
+    try:  #102 (line in Coconut source)
+        return bs.decode()  #103 (line in Coconut source)
+    except UnicodeDecodeError as err:  #104 (line in Coconut source)
+        raise UnicodeException(str(err)) from None  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf8Strict)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf8Strict)  #97 (line in Coconut source)
 
 
-@_coconut_tco  #110 (line in Coconut source)
-def decodeUtf8Lenient(bs: bytes) -> str:  #110 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
+def decodeUtf8Lenient(bs: bytes) -> str:  #108 (line in Coconut source)
     """
     decodeUtf8Lenient :: ByteString -> Text
     -- with a U+FFFD for whatever isn't UTF-8
-    """  #114 (line in Coconut source)
-    return _coconut_tail_call_of(bs.decode)(errors="replace")  #115 (line in Coconut source)
+    """  #112 (line in Coconut source)
+    return _coconut_tail_call_of(bs.decode)(errors="replace")  #113 (line in Coconut source)
 
 
 # WebSocketsData:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf8Lenient)  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf8Lenient)  #108 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #121 (line in Coconut source)
-    @_coconut_tco  #121 (line in Coconut source)
-    def toLazyByteString(x: T.Any) -> bytes:  #121 (line in Coconut source)
+if TYPE_CHECKING:  #119 (line in Coconut source)
+    @_coconut_tco  #119 (line in Coconut source)
+    def toLazyByteString(x: T.Any) -> bytes:  #119 (line in Coconut source)
         """
     toLazyByteString :: WebSocketsData a => a -> ByteString
     -- how a str, bytes, or a type of your own with a method named
     --  __toLazyByteString__ is sent
-    """  #121 (line in Coconut source)
+    """  #119 (line in Coconut source)
 
-        if _coconut.isinstance(x, str):  #128 (line in Coconut source)
-            _coconut_case_x_0 = x  #128 (line in Coconut source)
-            return _coconut_case_x_0.encode()  #128 (line in Coconut source)
-        _coconut_case_item_0 = x  #129 (line in Coconut source)
-        if _coconut.bool():  #129 (line in Coconut source)
-            _coconut_case_x_1 = _coconut_sentinel  #129 (line in Coconut source)
-            return bytes(_coconut_case_x_1)  #129 (line in Coconut source)
-        _coconut_case_x_2 = _coconut_sentinel  #130 (line in Coconut source)
-        if (defines)(_coconut_case_x_2, "__toLazyByteString__"):  #130 (line in Coconut source)
-            return method(_coconut_case_x_2, "__toLazyByteString__")()  #130 (line in Coconut source)
-        _coconut_case_x_3 = _coconut_sentinel  #131 (line in Coconut source)
-        return noInstance("WebSocketsData", _coconut_case_x_3)  #131 (line in Coconut source)
+        if _coconut.isinstance(x, str):  #126 (line in Coconut source)
+            _coconut_case_x_0 = x  #126 (line in Coconut source)
+            return _coconut_case_x_0.encode()  #126 (line in Coconut source)
+        _coconut_case_item_0 = x  #127 (line in Coconut source)
+        if _coconut.bool():  #127 (line in Coconut source)
+            _coconut_case_x_1 = _coconut_sentinel  #127 (line in Coconut source)
+            return bytes(_coconut_case_x_1)  #127 (line in Coconut source)
+        _coconut_case_x_2 = _coconut_sentinel  #128 (line in Coconut source)
+        if (defines)(_coconut_case_x_2, "__toLazyByteString__"):  #128 (line in Coconut source)
+            return method(_coconut_case_x_2, "__toLazyByteString__")()  #128 (line in Coconut source)
+        _coconut_case_x_3 = _coconut_sentinel  #129 (line in Coconut source)
+        return noInstance("WebSocketsData", _coconut_case_x_3)  #129 (line in Coconut source)
 
 
-else:  #121 (line in Coconut source)
-    @_coconut_tco  #121 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'bytes'})  #126 (line in Coconut source)
-    def toLazyByteString(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #121 (line in Coconut source)
+else:  #119 (line in Coconut source)
+    @_coconut_tco  #119 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'bytes'})  #124 (line in Coconut source)
+    def toLazyByteString(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #119 (line in Coconut source)
         """
     toLazyByteString :: WebSocketsData a => a -> ByteString
     -- how a str, bytes, or a type of your own with a method named
     --  __toLazyByteString__ is sent
-    """  #121 (line in Coconut source)
+    """  #119 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #121 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #121 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #119 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #119 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #121 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #121 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #119 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #119 (line in Coconut source)
+        if not _coconut_match_check_0:  #126 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #126 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #126 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #126 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_0, str):  #126 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_0  #126 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #126 (line in Coconut source)
+                        _coconut_match_check_0 = True  #126 (line in Coconut source)
+            if _coconut_match_check_0:  #126 (line in Coconut source)
+                x = _coconut_match_set_name_x  #126 (line in Coconut source)
+
+                return _coconut_tail_call_of(x.encode)()  #126 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #127 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #127 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #127 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #127 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_1, (bytes, bytearray, memoryview)):  #127 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_1  #127 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #127 (line in Coconut source)
+                        _coconut_match_check_0 = True  #127 (line in Coconut source)
+            if _coconut_match_check_0:  #127 (line in Coconut source)
+                x = _coconut_match_set_name_x  #127 (line in Coconut source)
+
+                return bytes(x)  #127 (line in Coconut source)
+
         if not _coconut_match_check_0:  #128 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #128 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #128 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #128 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_0, str):  #128 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_0  #128 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #128 (line in Coconut source)
-                        _coconut_match_check_0 = True  #128 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #128 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_2  #128 (line in Coconut source)
+                if not _coconut_match_kwargs:  #128 (line in Coconut source)
+                    _coconut_match_check_0 = True  #128 (line in Coconut source)
             if _coconut_match_check_0:  #128 (line in Coconut source)
                 x = _coconut_match_set_name_x  #128 (line in Coconut source)
+                if (defines)(x, "__toLazyByteString__"):  #128 (line in Coconut source)
 
-                return _coconut_tail_call_of(x.encode)()  #128 (line in Coconut source)
+                    return _coconut_tail_call_of(method(x, "__toLazyByteString__"))()  #128 (line in Coconut source)
+                else:  #128 (line in Coconut source)
+                    _coconut_match_check_0 = False  #128 (line in Coconut source)
 
         if not _coconut_match_check_0:  #129 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #129 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #129 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #129 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #129 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_1, (bytes, bytearray, memoryview)):  #129 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_1  #129 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #129 (line in Coconut source)
-                        _coconut_match_check_0 = True  #129 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #129 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_3  #129 (line in Coconut source)
+                if not _coconut_match_kwargs:  #129 (line in Coconut source)
+                    _coconut_match_check_0 = True  #129 (line in Coconut source)
             if _coconut_match_check_0:  #129 (line in Coconut source)
                 x = _coconut_match_set_name_x  #129 (line in Coconut source)
 
-                return bytes(x)  #129 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #130 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #130 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #130 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #130 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_2  #130 (line in Coconut source)
-                if not _coconut_match_kwargs:  #130 (line in Coconut source)
-                    _coconut_match_check_0 = True  #130 (line in Coconut source)
-            if _coconut_match_check_0:  #130 (line in Coconut source)
-                x = _coconut_match_set_name_x  #130 (line in Coconut source)
-                if (defines)(x, "__toLazyByteString__"):  #130 (line in Coconut source)
-
-                    return _coconut_tail_call_of(method(x, "__toLazyByteString__"))()  #130 (line in Coconut source)
-                else:  #130 (line in Coconut source)
-                    _coconut_match_check_0 = False  #130 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #131 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #131 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #131 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #131 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_3  #131 (line in Coconut source)
-                if not _coconut_match_kwargs:  #131 (line in Coconut source)
-                    _coconut_match_check_0 = True  #131 (line in Coconut source)
-            if _coconut_match_check_0:  #131 (line in Coconut source)
-                x = _coconut_match_set_name_x  #131 (line in Coconut source)
-
-                return _coconut_tail_call_of(noInstance)("WebSocketsData", x)  #131 (line in Coconut source)
+                return _coconut_tail_call_of(noInstance)("WebSocketsData", x)  #129 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #121 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def toLazyByteString:', _coconut_match_args, _coconut_match_kwargs)  #121 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #119 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def toLazyByteString:', _coconut_match_args, _coconut_match_kwargs)  #119 (line in Coconut source)
 
 
 
 
-if TYPE_CHECKING:  #134 (line in Coconut source)
-    _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #134 (line in Coconut source)
-    @_coconut_tco  #134 (line in Coconut source)
-    def fromLazyByteString(tp: type[_coconut_typevar_A_0], bs: bytes) -> _coconut_typevar_A_0:  #134 (line in Coconut source)
+if TYPE_CHECKING:  #132 (line in Coconut source)
+    _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #132 (line in Coconut source)
+    @_coconut_tco  #132 (line in Coconut source)
+    def fromLazyByteString(tp: type[_coconut_typevar_A_0], bs: bytes) -> _coconut_typevar_A_0:  #132 (line in Coconut source)
         """
     fromLazyByteString :: WebSocketsData a => ByteString -> a
     -- given the type to make: str, bytes, or one with a static or a class
     --  method named __fromLazyByteString__
-    """  #134 (line in Coconut source)
+    """  #132 (line in Coconut source)
 
-        if tp is str:  # type: ignore  #141 (line in Coconut source)
-            return decodeUtf8Strict(bs)  # type: ignore  #141 (line in Coconut source)
-        if tp is bytes:  # type: ignore  #142 (line in Coconut source)
-            return bs  # type: ignore  #142 (line in Coconut source)
-        if (hasattr)(tp, "__fromLazyByteString__"):  # type: ignore  #143 (line in Coconut source)
-            return tp.__fromLazyByteString__(bs)  # type: ignore  #143 (line in Coconut source)
-        _coconut_case_tp_0 = _coconut_sentinel  #144 (line in Coconut source)
-        raise TypeError(f"no WebSocketsData instance for {_coconut_case_tp_0!r}")  #145 (line in Coconut source)
+        if tp is str:  # type: ignore  #139 (line in Coconut source)
+            return decodeUtf8Strict(bs)  # type: ignore  #139 (line in Coconut source)
+        if tp is bytes:  # type: ignore  #140 (line in Coconut source)
+            return bs  # type: ignore  #140 (line in Coconut source)
+        if (hasattr)(tp, "__fromLazyByteString__"):  # type: ignore  #141 (line in Coconut source)
+            return tp.__fromLazyByteString__(bs)  # type: ignore  #141 (line in Coconut source)
+        _coconut_case_tp_0 = _coconut_sentinel  #142 (line in Coconut source)
+        raise TypeError(f"no WebSocketsData instance for {_coconut_case_tp_0!r}")  #143 (line in Coconut source)
 
 
-else:  #134 (line in Coconut source)
-    @_coconut_tco  #134 (line in Coconut source)
-    @_coconut_match_params('0 tp, bs', {"bs": 'bytes'})  #139 (line in Coconut source)
-    def fromLazyByteString(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #134 (line in Coconut source)
+else:  #132 (line in Coconut source)
+    @_coconut_tco  #132 (line in Coconut source)
+    @_coconut_match_params('0 tp, bs', {"bs": 'bytes'})  #137 (line in Coconut source)
+    def fromLazyByteString(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #132 (line in Coconut source)
         """
     fromLazyByteString :: WebSocketsData a => ByteString -> a
     -- given the type to make: str, bytes, or one with a static or a class
     --  method named __fromLazyByteString__
-    """  #134 (line in Coconut source)
+    """  #132 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #134 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #134 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #132 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #132 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #134 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #134 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #132 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #132 (line in Coconut source)
+        if not _coconut_match_check_1:  # type: ignore  #139 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  # type: ignore  #139 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("bs" in _coconut_match_kwargs)):  # type: ignore  #139 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  # type: ignore  #139 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("bs")  # type: ignore  #139 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_4  # type: ignore  #139 (line in Coconut source)
+                _coconut_match_set_name_bs = _coconut_match_temp_5  # type: ignore  #139 (line in Coconut source)
+                if not _coconut_match_kwargs:  # type: ignore  #139 (line in Coconut source)
+                    _coconut_match_check_1 = True  # type: ignore  #139 (line in Coconut source)
+            if _coconut_match_check_1:  # type: ignore  #139 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  # type: ignore  #139 (line in Coconut source)
+                bs = _coconut_match_set_name_bs  # type: ignore  #139 (line in Coconut source)
+                if tp is str:  # type: ignore  #139 (line in Coconut source)
+
+                    return _coconut_tail_call_of(decodeUtf8Strict)(bs)  # type: ignore  #139 (line in Coconut source)
+                else:  # type: ignore  #139 (line in Coconut source)
+                    _coconut_match_check_1 = False  # type: ignore  #139 (line in Coconut source)
+
+        if not _coconut_match_check_1:  # type: ignore  #140 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  # type: ignore  #140 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("bs" in _coconut_match_kwargs)):  # type: ignore  #140 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  # type: ignore  #140 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("bs")  # type: ignore  #140 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_6  # type: ignore  #140 (line in Coconut source)
+                _coconut_match_set_name_bs = _coconut_match_temp_7  # type: ignore  #140 (line in Coconut source)
+                if not _coconut_match_kwargs:  # type: ignore  #140 (line in Coconut source)
+                    _coconut_match_check_1 = True  # type: ignore  #140 (line in Coconut source)
+            if _coconut_match_check_1:  # type: ignore  #140 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  # type: ignore  #140 (line in Coconut source)
+                bs = _coconut_match_set_name_bs  # type: ignore  #140 (line in Coconut source)
+                if tp is bytes:  # type: ignore  #140 (line in Coconut source)
+
+                    return bs  # type: ignore  #140 (line in Coconut source)
+                else:  # type: ignore  #140 (line in Coconut source)
+                    _coconut_match_check_1 = False  # type: ignore  #140 (line in Coconut source)
+
         if not _coconut_match_check_1:  # type: ignore  #141 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  # type: ignore  #141 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("bs" in _coconut_match_kwargs)):  # type: ignore  #141 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  # type: ignore  #141 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("bs")  # type: ignore  #141 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_temp_4  # type: ignore  #141 (line in Coconut source)
-                _coconut_match_set_name_bs = _coconut_match_temp_5  # type: ignore  #141 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  # type: ignore  #141 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("bs")  # type: ignore  #141 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_8  # type: ignore  #141 (line in Coconut source)
+                _coconut_match_set_name_bs = _coconut_match_temp_9  # type: ignore  #141 (line in Coconut source)
                 if not _coconut_match_kwargs:  # type: ignore  #141 (line in Coconut source)
                     _coconut_match_check_1 = True  # type: ignore  #141 (line in Coconut source)
             if _coconut_match_check_1:  # type: ignore  #141 (line in Coconut source)
                 tp = _coconut_match_set_name_tp  # type: ignore  #141 (line in Coconut source)
                 bs = _coconut_match_set_name_bs  # type: ignore  #141 (line in Coconut source)
-                if tp is str:  # type: ignore  #141 (line in Coconut source)
+                if (hasattr)(tp, "__fromLazyByteString__"):  # type: ignore  #141 (line in Coconut source)
 
-                    return _coconut_tail_call_of(decodeUtf8Strict)(bs)  # type: ignore  #141 (line in Coconut source)
+                    return _coconut_tail_call_of(tp.__fromLazyByteString__)(bs)  # type: ignore  #141 (line in Coconut source)
                 else:  # type: ignore  #141 (line in Coconut source)
                     _coconut_match_check_1 = False  # type: ignore  #141 (line in Coconut source)
 
-        if not _coconut_match_check_1:  # type: ignore  #142 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  # type: ignore  #142 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("bs" in _coconut_match_kwargs)):  # type: ignore  #142 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  # type: ignore  #142 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("bs")  # type: ignore  #142 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_temp_6  # type: ignore  #142 (line in Coconut source)
-                _coconut_match_set_name_bs = _coconut_match_temp_7  # type: ignore  #142 (line in Coconut source)
-                if not _coconut_match_kwargs:  # type: ignore  #142 (line in Coconut source)
-                    _coconut_match_check_1 = True  # type: ignore  #142 (line in Coconut source)
-            if _coconut_match_check_1:  # type: ignore  #142 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  # type: ignore  #142 (line in Coconut source)
-                bs = _coconut_match_set_name_bs  # type: ignore  #142 (line in Coconut source)
-                if tp is bytes:  # type: ignore  #142 (line in Coconut source)
+        if not _coconut_match_check_1:  #142 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #142 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("tp" not in _coconut_match_kwargs):  #142 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_args[0]  #142 (line in Coconut source)
+                if not _coconut_match_kwargs:  #142 (line in Coconut source)
+                    _coconut_match_check_1 = True  #142 (line in Coconut source)
+            if _coconut_match_check_1:  #142 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #142 (line in Coconut source)
 
-                    return bs  # type: ignore  #142 (line in Coconut source)
-                else:  # type: ignore  #142 (line in Coconut source)
-                    _coconut_match_check_1 = False  # type: ignore  #142 (line in Coconut source)
-
-        if not _coconut_match_check_1:  # type: ignore  #143 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  # type: ignore  #143 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("bs" in _coconut_match_kwargs)):  # type: ignore  #143 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  # type: ignore  #143 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("bs")  # type: ignore  #143 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_temp_8  # type: ignore  #143 (line in Coconut source)
-                _coconut_match_set_name_bs = _coconut_match_temp_9  # type: ignore  #143 (line in Coconut source)
-                if not _coconut_match_kwargs:  # type: ignore  #143 (line in Coconut source)
-                    _coconut_match_check_1 = True  # type: ignore  #143 (line in Coconut source)
-            if _coconut_match_check_1:  # type: ignore  #143 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  # type: ignore  #143 (line in Coconut source)
-                bs = _coconut_match_set_name_bs  # type: ignore  #143 (line in Coconut source)
-                if (hasattr)(tp, "__fromLazyByteString__"):  # type: ignore  #143 (line in Coconut source)
-
-                    return _coconut_tail_call_of(tp.__fromLazyByteString__)(bs)  # type: ignore  #143 (line in Coconut source)
-                else:  # type: ignore  #143 (line in Coconut source)
-                    _coconut_match_check_1 = False  # type: ignore  #143 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #144 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #144 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("tp" not in _coconut_match_kwargs):  #144 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_args[0]  #144 (line in Coconut source)
-                if not _coconut_match_kwargs:  #144 (line in Coconut source)
-                    _coconut_match_check_1 = True  #144 (line in Coconut source)
-            if _coconut_match_check_1:  #144 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #144 (line in Coconut source)
-
-                raise TypeError(f"no WebSocketsData instance for {tp!r}")  #145 (line in Coconut source)
+                raise TypeError(f"no WebSocketsData instance for {tp!r}")  #143 (line in Coconut source)
 
 
 
-        if _coconut_match_check_1 is False:  #134 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def fromLazyByteString[A]:', _coconut_match_args, _coconut_match_kwargs)  #134 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #132 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def fromLazyByteString[A]:', _coconut_match_args, _coconut_match_kwargs)  #132 (line in Coconut source)
 
 
 
 
-if TYPE_CHECKING:  #148 (line in Coconut source)
-    _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #148 (line in Coconut source)
-    @_coconut_tco  #148 (line in Coconut source)
-    def fromDataMessage(tp: type[_coconut_typevar_A_1], message: DataMessage) -> _coconut_typevar_A_1:  #148 (line in Coconut source)
+if TYPE_CHECKING:  #146 (line in Coconut source)
+    _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #146 (line in Coconut source)
+    @_coconut_tco  #146 (line in Coconut source)
+    def fromDataMessage(tp: type[_coconut_typevar_A_1], message: DataMessage) -> _coconut_typevar_A_1:  #146 (line in Coconut source)
         """
     fromDataMessage :: WebSocketsData a => DataMessage -> a
     -- given the type to make. What was sent as text can be received as
     --  bytes, and the other way around.
-    """  #148 (line in Coconut source)
+    """  #146 (line in Coconut source)
 
-        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  # type: ignore  #155 (line in Coconut source)
-        if _coconut.isinstance(message, Text) and _coconut.isinstance(message.decoded, Just) and _coconut.bool():  # type: ignore  #155 (line in Coconut source)
-            decoded = _coconut.fields_of(Just)(message.decoded)[0]  # type: ignore  #155 (line in Coconut source)
-            if tp is str:  # type: ignore  #155 (line in Coconut source)
-                return decoded  # type: ignore  #155 (line in Coconut source)
-        return fromLazyByteString(tp, message.payload)  #156 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  # type: ignore  #153 (line in Coconut source)
+        if _coconut.isinstance(message, Text) and _coconut.isinstance(message.decoded, Just) and _coconut.bool():  # type: ignore  #153 (line in Coconut source)
+            decoded = _coconut.fields_of(Just)(message.decoded)[0]  # type: ignore  #153 (line in Coconut source)
+            if tp is str:  # type: ignore  #153 (line in Coconut source)
+                return decoded  # type: ignore  #153 (line in Coconut source)
+        return fromLazyByteString(tp, message.payload)  #154 (line in Coconut source)
 
 
-else:  #148 (line in Coconut source)
-    @_coconut_tco  #148 (line in Coconut source)
-    @_coconut_match_params('0 tp, message', {"message": 'DataMessage'})  #153 (line in Coconut source)
-    def fromDataMessage(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #148 (line in Coconut source)
+else:  #146 (line in Coconut source)
+    @_coconut_tco  #146 (line in Coconut source)
+    @_coconut_match_params('0 tp, message', {"message": 'DataMessage'})  #151 (line in Coconut source)
+    def fromDataMessage(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #146 (line in Coconut source)
         """
     fromDataMessage :: WebSocketsData a => DataMessage -> a
     -- given the type to make. What was sent as text can be received as
     --  bytes, and the other way around.
-    """  #148 (line in Coconut source)
+    """  #146 (line in Coconut source)
 
-        _coconut_match_check_2 = False  # type: _coconut.bool  #148 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #148 (line in Coconut source)
+        _coconut_match_check_2 = False  # type: _coconut.bool  #146 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #146 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #148 (line in Coconut source)
-        if not _coconut_match_check_2:  # type: ignore  #155 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("tp" not in _coconut_match_kwargs):  # type: ignore  #155 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_args[0]  # type: ignore  #155 (line in Coconut source)
-                _coconut_match_temp_10 = _coconut_match_args[1]  # type: ignore  #155 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_10, Text):  # type: ignore  #155 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is Text and _coconut.len(_coconut_match_temp_10) == 2 else _coconut_match_data_fields(_coconut_match_temp_10, Text, 'Text', 2)  # type: ignore  #155 (line in Coconut source)
-                    if _coconut_match_temp_11 is not None:  # type: ignore  #155 (line in Coconut source)
-                        _coconut_match_temp_12 = _coconut_match_temp_11[1]  # type: ignore  #155 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_match_temp_12, Just):  # type: ignore  #155 (line in Coconut source)
-                            _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_12, Just, 'Just', 1)  # type: _coconut_matched_fields  # type: ignore  #155 (line in Coconut source)
-                            if _coconut_match_temp_13 is not None:  # type: ignore  #155 (line in Coconut source)
-                                _coconut_match_set_name_decoded = _coconut_match_temp_13[0]  # type: ignore  #155 (line in Coconut source)
-                                if not _coconut_match_kwargs:  # type: ignore  #155 (line in Coconut source)
-                                    _coconut_match_check_2 = True  # type: ignore  #155 (line in Coconut source)
-            if _coconut_match_check_2:  # type: ignore  #155 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  # type: ignore  #155 (line in Coconut source)
-                decoded = _coconut_match_set_name_decoded  # type: ignore  #155 (line in Coconut source)
-                if tp is str:  # type: ignore  #155 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #146 (line in Coconut source)
+        if not _coconut_match_check_2:  # type: ignore  #153 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("tp" not in _coconut_match_kwargs):  # type: ignore  #153 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_args[0]  # type: ignore  #153 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[1]  # type: ignore  #153 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_10, Text):  # type: ignore  #153 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is Text and _coconut.len(_coconut_match_temp_10) == 2 else _coconut_match_data_fields(_coconut_match_temp_10, Text, 'Text', 2)  # type: ignore  #153 (line in Coconut source)
+                    if _coconut_match_temp_11 is not None:  # type: ignore  #153 (line in Coconut source)
+                        _coconut_match_temp_12 = _coconut_match_temp_11[1]  # type: ignore  #153 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_12, Just):  # type: ignore  #153 (line in Coconut source)
+                            _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_12, Just, 'Just', 1)  # type: _coconut_matched_fields  # type: ignore  #153 (line in Coconut source)
+                            if _coconut_match_temp_13 is not None:  # type: ignore  #153 (line in Coconut source)
+                                _coconut_match_set_name_decoded = _coconut_match_temp_13[0]  # type: ignore  #153 (line in Coconut source)
+                                if not _coconut_match_kwargs:  # type: ignore  #153 (line in Coconut source)
+                                    _coconut_match_check_2 = True  # type: ignore  #153 (line in Coconut source)
+            if _coconut_match_check_2:  # type: ignore  #153 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  # type: ignore  #153 (line in Coconut source)
+                decoded = _coconut_match_set_name_decoded  # type: ignore  #153 (line in Coconut source)
+                if tp is str:  # type: ignore  #153 (line in Coconut source)
 
-                    return decoded  # type: ignore  #155 (line in Coconut source)
-                else:  # type: ignore  #155 (line in Coconut source)
-                    _coconut_match_check_2 = False  # type: ignore  #155 (line in Coconut source)
+                    return decoded  # type: ignore  #153 (line in Coconut source)
+                else:  # type: ignore  #153 (line in Coconut source)
+                    _coconut_match_check_2 = False  # type: ignore  #153 (line in Coconut source)
 
-        if not _coconut_match_check_2:  #156 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("message" in _coconut_match_kwargs)):  #156 (line in Coconut source)
-                _coconut_match_temp_14 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #156 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("message")  #156 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_temp_14  #156 (line in Coconut source)
-                _coconut_match_set_name_message = _coconut_match_temp_15  #156 (line in Coconut source)
-                if not _coconut_match_kwargs:  #156 (line in Coconut source)
-                    _coconut_match_check_2 = True  #156 (line in Coconut source)
-            if _coconut_match_check_2:  #156 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #156 (line in Coconut source)
-                message = _coconut_match_set_name_message  #156 (line in Coconut source)
+        if not _coconut_match_check_2:  #154 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("message" in _coconut_match_kwargs)):  #154 (line in Coconut source)
+                _coconut_match_temp_14 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #154 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("message")  #154 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_14  #154 (line in Coconut source)
+                _coconut_match_set_name_message = _coconut_match_temp_15  #154 (line in Coconut source)
+                if not _coconut_match_kwargs:  #154 (line in Coconut source)
+                    _coconut_match_check_2 = True  #154 (line in Coconut source)
+            if _coconut_match_check_2:  #154 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #154 (line in Coconut source)
+                message = _coconut_match_set_name_message  #154 (line in Coconut source)
 
-                return _coconut_tail_call_of(fromLazyByteString)(tp, message.payload)  #156 (line in Coconut source)
-
-
-
-        if _coconut_match_check_2 is False:  #148 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def fromDataMessage[A]:', _coconut_match_args, _coconut_match_kwargs)  #148 (line in Coconut source)
+                return _coconut_tail_call_of(fromLazyByteString)(tp, message.payload)  #154 (line in Coconut source)
 
 
 
+        if _coconut_match_check_2 is False:  #146 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def fromDataMessage[A]:', _coconut_match_args, _coconut_match_kwargs)  #146 (line in Coconut source)
 
-__all__ = [  #159 (line in Coconut source)
-    "ControlMessage",  #160 (line in Coconut source)
-    "DataMessage",  #161 (line in Coconut source)
-    "Message",  #162 (line in Coconut source)
-    "ConnectionType",  #163 (line in Coconut source)
-    "ConnectionException",  #164 (line in Coconut source)
-    "CloseRequest",  #165 (line in Coconut source)
-    "ConnectionClosed",  #166 (line in Coconut source)
-    "ParseException",  #167 (line in Coconut source)
-    "UnicodeException",  #168 (line in Coconut source)
-    "decodeUtf8Strict",  #169 (line in Coconut source)
-    "decodeUtf8Lenient",  #170 (line in Coconut source)
-    "toLazyByteString",  #171 (line in Coconut source)
-    "fromLazyByteString",  #172 (line in Coconut source)
-    "fromDataMessage",  #173 (line in Coconut source)
-    "Close",  #174 (line in Coconut source)
-    "Ping",  #175 (line in Coconut source)
-    "Pong",  #176 (line in Coconut source)
-    "Text",  #177 (line in Coconut source)
-    "Binary",  #178 (line in Coconut source)
-    "Control",  #179 (line in Coconut source)
-    "Data",  #180 (line in Coconut source)
-    "ServerConnection",  #181 (line in Coconut source)
-    "ClientConnection"]  #182 (line in Coconut source)
+
+
+
+__all__ = [  #157 (line in Coconut source)
+    "ControlMessage",  #158 (line in Coconut source)
+    "DataMessage",  #159 (line in Coconut source)
+    "Message",  #160 (line in Coconut source)
+    "ConnectionType",  #161 (line in Coconut source)
+    "ConnectionException",  #162 (line in Coconut source)
+    "CloseRequest",  #163 (line in Coconut source)
+    "ConnectionClosed",  #164 (line in Coconut source)
+    "ParseException",  #165 (line in Coconut source)
+    "UnicodeException",  #166 (line in Coconut source)
+    "decodeUtf8Strict",  #167 (line in Coconut source)
+    "decodeUtf8Lenient",  #168 (line in Coconut source)
+    "toLazyByteString",  #169 (line in Coconut source)
+    "fromLazyByteString",  #170 (line in Coconut source)
+    "fromDataMessage",  #171 (line in Coconut source)
+    "Close",  #172 (line in Coconut source)
+    "Ping",  #173 (line in Coconut source)
+    "Pong",  #174 (line in Coconut source)
+    "Text",  #175 (line in Coconut source)
+    "Binary",  #176 (line in Coconut source)
+    "Control",  #177 (line in Coconut source)
+    "Data",  #178 (line in Coconut source)
+    "ServerConnection",  #179 (line in Coconut source)
+    "ClientConnection"]  #180 (line in Coconut source)

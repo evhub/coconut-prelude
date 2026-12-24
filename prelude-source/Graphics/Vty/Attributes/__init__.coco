@@ -5,8 +5,8 @@ that it goes to.
     defAttr `withForeColor` red `withStyle` bold
 """
 
+from prelude.base.deriving import deriving, Read
 from prelude.base.types import Maybe
-from prelude.util import deriving
 from prelude.Graphics.Vty.Attributes.Color import (
     Color,
     ColorMode,
@@ -41,6 +41,7 @@ from prelude.Graphics.Vty.Attributes.Color import (
 )  # NOQA (re-exported)
 
 
+@deriving(Read)
 union MaybeDefault[A]:
     """
     data MaybeDefault v = Default | KeepCurrent | SetTo v
@@ -49,9 +50,6 @@ union MaybeDefault[A]:
     data Default()
     data KeepCurrent()
     data SetTo(value: A)
-
-
-deriving("Read")(MaybeDefault)
 
 
 #: type Style = Word8 -- several, joined with |
@@ -71,6 +69,7 @@ strikethrough: Style = 0x80
 defaultStyleMask: Style = 0x00
 
 
+@deriving(Read)
 data Attr(
     attrStyle: MaybeDefault[Style],
     attrForeColor: MaybeDefault[Color],
@@ -81,9 +80,6 @@ data Attr(
     data Attr = Attr {attrStyle :: MaybeDefault Style, attrForeColor, attrBackColor :: MaybeDefault Color,
         attrURL :: MaybeDefault Text} deriving (Eq, Show, Read)
     """
-
-
-deriving("Read")(Attr)
 
 
 data FixedAttr(

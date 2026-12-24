@@ -8,14 +8,15 @@ a Forest is a list of trees.
 import typing as T
 
 from prelude.base.classes import \fmap, Monadic, bind, asTypeOf, liftA2, pure
+from prelude.base.deriving import deriving, Read
 from prelude.base.foldable import traverse, sequenceA
 from prelude.base.newtype import Wrapper
 from prelude.base.show import show
-from prelude.util import deriving
 from prelude.Data.List.NonEmpty import NonEmpty
 import prelude.Data.List.NonEmpty as NE
 
 
+@deriving(Read)
 data Node[A](rootLabel: A, subForest: T.List[Node[A]]) from Monadic[A]:
     """
     data Tree a = Node {rootLabel :: a, subForest :: [Tree a]}
@@ -49,8 +50,6 @@ data Node[A](rootLabel: A, subForest: T.List[Node[A]]) from Monadic[A]:
     def __traverse__(self, func: T.Any) -> T.Any =
         liftA2(Node, func(self.rootLabel), traverse(t => t.__traverse__(func), self.subForest))
 
-
-deriving("Read")(Node)
 
 Tree = Node
 

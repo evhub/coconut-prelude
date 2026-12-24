@@ -55,6 +55,9 @@ data Seq[A](*items: A) from Monadic[A]:
 
     def __traverse__(self, func: T.Any) -> T.Any = fmap(fromList, traverse(func, list(self)))
 
+    @staticmethod
+    def __fromList__(xs: T.List[T.Any]) -> Seq[T.Any] = fromList(xs)
+
     def __showsPrec__(self, d: int) -> str -> str =
         s => ("(" + inner + ")" if d > 10 else inner) + s where:
             inner = "fromList " + showsPrec(11, list(self))("")

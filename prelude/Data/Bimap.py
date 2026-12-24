@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe024d6ae
+# __coconut_hash__ = 0xef39544d
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Data/Bimap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -379,6 +379,11 @@ if TYPE_CHECKING:  #165 (line in Coconut source)
     @_coconut_tco  #165 (line in Coconut source)
     def _found(side: str, op: str, key: Maybe[T.Any]) -> T.Any:  #165 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #165 (line in Coconut source)
+            if _coconut.isinstance(key, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(key, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #165 (line in Coconut source)
+                pass  #165 (line in Coconut source)
+            else:  #165 (line in Coconut source)
+                _coconut.match_must_be_total(key)  #165 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #167 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #168 (line in Coconut source)
         if _coconut.isinstance(key, Just):  #167 (line in Coconut source)
@@ -390,12 +395,6 @@ if TYPE_CHECKING:  #165 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #165 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(side: str, op: str, key: Maybe[T.Any]) -> None:  #165 (line in Coconut source)
-        if _coconut.isinstance(key, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(key, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #165 (line in Coconut source)
-            pass  #165 (line in Coconut source)
-        else:  #165 (line in Coconut source)
-            _coconut.match_must_be_total(key)  #165 (line in Coconut source)
-
 else:  #165 (line in Coconut source)
     @_coconut_tco  #165 (line in Coconut source)
     @_coconut_match_params('3 side, op, key', {"side": 'str', "op": 'str', "key": 'Maybe[T.Any]', "return": 'T.Any'})  #166 (line in Coconut source)

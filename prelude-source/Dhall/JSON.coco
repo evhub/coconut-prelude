@@ -1,0 +1,344 @@
+"""
+Dhall.JSON (the dhall-json package): JSON from Dhall expressions.
+
+    codeToValue('{ name = "x", tags = toMap { a = 1 } }')       # an IO of { "name": "x", "tags": { "a": 1 } }
+
+Records are objects, lists are arrays, an Optional is its value or null, and a
+union's value is what's in it, or its name if there's nothing in it. A list of
+records of a mapKey and a mapValue (which toMap gives) is an object, and so
+that a union's name isn't lost, a record can say how to keep it:
+
+    { field = "type", nesting = < Inline | Nested : Text >.Inline, contents = shape }     # { "type": "Circle", … }
+
+An expression can also be any JSON, as a function of what makes it, as the
+Prelude's JSON package has it.
+"""
+
+import math as _math
+import os as _os
+import typing as T
+
+from prelude.base.classes import asTypeOf
+from prelude.base.foldable import traverse
+from prelude.base.io import IO, unIO
+from prelude.base.types import Either, Left, Right
+from prelude.Data.Aeson import Array, Bool, Null, Number, Object, String, Value
+from prelude.Dhall.Core import throws
+from prelude.Dhall.Eval import alphaNormalize, normalize
+from prelude.Dhall.Import import loadRelativeTo
+from prelude.Dhall.Parser import exprFromText
+from prelude.Dhall.Pretty import \pretty, temporalToText
+from prelude.Dhall.Syntax import (
+    App, BoolLit, Builtin, Const, DoubleLit, Expr, Field, IntegerLit, Lam, ListLit, NaturalLit, overSubExpressions, Pi,
+    Record, RecordLit, Some, TextLit, Union, Var,
+)
+import prelude.Dhall.Syntax as D
+from prelude.Dhall.TypeCheck import typeOf
+
+
+class CompileError(Exception):
+    """
+    data CompileError = Unsupported (Expr Void Void) | SpecialDouble Double | BareNone | InvalidInlineContents …
+    -- an expression that isn't JSON
+    """
+
+    def __init__(self, expression: Expr, message: str):
+        super().__init__(expression, message)
+        self.expression = expression  # NOQA (exceptions have to be mutable)
+        self.message = message  # NOQA (exceptions have to be mutable)
+
+    def __str__(self) -> str =
+        f"Error: {self.message}\n\nThe following Dhall expression could not be translated to JSON:\n\n↳ {\pretty(self.expression)}"
+
+
+# JSON as a function:
+
+
+def jsonFields(numbers: T.Mapping[str, Expr]) -> Record =
+    """
+    The type of what makes each kind of JSON, whose type is the variable JSON
+    (numbers are the kinds of them, which old versions of the Prelude's have
+    only one of, called number).
+    """
+    Record(dict(sorted({
+        "array": made_from(App(D.List, json)),
+        "bool": made_from(D.Bool),
+        "null": json,
+        "object": made_from(App(D.List, Record({"mapKey": D.Text, "mapValue": json}))),
+        "string": made_from(D.Text),
+        **{name: made_from(tp) for name, tp in numbers.items()},
+    }.items()))) where:
+        json = Var("JSON")
+        made_from = tp => Pi("_", tp, json)
+
+
+#: The types that arbitrary JSON has had, each a function of the type JSON and of what makes it.
+JSON_FIELDS: Record[] = [jsonFields({"double": D.Double, "integer": D.Integer}), jsonFields({"number": D.Double})]
+
+
+def _json_types() -> Expr[] =
+    [T.cast(Lam, alphaNormalize(Lam("JSON", Const("Type"), fields))).body for fields in JSON_FIELDS]
+
+
+case def _arbitrary:
+    """JSON from a function of what makes it, or None if it's something else."""
+    type(e: Expr) -> Value?
+    case(Field(Var(_, 0), "null")) = Null()
+    case(App(Field(Var(_, 0), "bool"), BoolLit(x))) = Bool(x)
+    case(App(Field(Var(_, 0), "string"), TextLit((), x))) = String(x)
+    case(App(Field(Var(_, 0), "integer"), IntegerLit(x))) = Number(x)
+    case(App(Field(Var(_, 0), "number" or "double"), DoubleLit(x))) = Number(x)
+    case(App(Field(Var(_, 0), "array"), ListLit(_, items))) =
+        Array(tuple(values)) if None not in values else None where:
+            values = [_arbitrary(item) for item in items]
+    case(App(Field(Var(_, 0), "object"), ListLit(_, items))) =
+        Object(frozendict(values)) if len(values) == len(items) else None where:
+            entries = map(_key_value$("mapKey", "mapValue"), items)
+            values = {
+                entry[0]: x for entry in entries if entry is not None for x in [_arbitrary(entry[1])] if x is not None
+            }
+    case(_) = None
+
+
+# Values:
+
+
+def dhallToJSON(e: Expr) -> Either[CompileError, Value] =
+    """
+    dhallToJSON :: Expr s Void -> Either CompileError Value
+    -- an expression that has a type (and doesn't have imports) as JSON
+    """
+    _json(normalize(e))
+
+
+case def _json:
+    type(e: Expr) -> Either[CompileError, Value]
+    case(BoolLit(x)) = Right(Bool(x))
+    case(NaturalLit(x) or IntegerLit(x) or DoubleLit(x)) = Right(Number(x))
+    case(TextLit((), x)) = Right(String(x))
+    case(ListLit(_, items)) = _each(items).__fmap__(xs => Array(tuple(xs)))
+    case(Some(x)) = _json(x)
+    case(App(Builtin("None"), _)) = Right(Null())
+    case(Builtin("None") as e) = Left(CompileError(e, "None needs the type of the value that isn't there"))
+    case(RecordLit(_) as e if temporalToText(e) is not None) = Right(String(T.cast(str, temporalToText(e))))
+    case(RecordLit(fields) as e) = (
+        _nested(e, fields) if fields.keys() == {"field", "nesting", "contents"} else _object(fields)
+    )
+    case(App(Field(Union(_), _), x)) = _json(x)
+    case(Field(Union(_), name)) = Right(String(name))
+    case(Lam(_, _, _) as e) =
+        match alphaNormalize(e):
+            case Lam(_, Const("Type"), Lam(_, tp, x)) if tp in _json_types() = _made_of(e, _arbitrary(x))
+            case _ = Left(CompileError(e, "A function isn't a value"))
+    case(e) =
+        Right(String(text)) if text is not None else Left(CompileError(e, "Not a value")) where:
+            text = temporalToText(e)
+
+
+def _each(items: Expr$[]) -> Either[CompileError, T.List[Value]] =
+    traverse(_json, list(items)) `asTypeOf` Right([])
+
+
+def _made_of(e: Expr, found: Value?) -> Either[CompileError, Value] =
+    Right(found) if found is not None else Left(CompileError(e, "Not JSON"))
+
+
+def _object(fields: T.Mapping[str, Expr]) -> Either[CompileError, Value] =
+    _each(fields.values()).__fmap__(xs => Object(frozendict(zip(fields, xs))))
+
+
+def _nested(e: Expr, fields: T.Mapping[str, Expr]) -> Either[CompileError, Value]:
+    """A record that says how to keep the name of a union's alternative, or one that only looks like it."""
+    name, contents = _alternative(fields["contents"])
+    match (fields["field"], fields["nesting"]):
+        case (TextLit((), field), App(Field(Union(ways), "Nested"), TextLit((), nested))) if name is not None and _is_nesting(ways):
+            value = _json(contents) if contents is not None else Right(Null())
+            return value.__fmap__(x => Object(fd{field: String(name), nested: x}))
+        case (TextLit((), field), way) if name is not None and _is_inline(way):
+            if contents is not None and not contents `isinstance` RecordLit:
+                return Left(
+                    CompileError(e, f"❰{\pretty(contents)}❱, which is the contents of an inline union, isn't a record")
+                )
+            others = contents.fields if contents is not None else {}
+            return _object(dict(sorted({**others, field: TextLit((), name)}.items())))
+        case _:
+            return _object(fields)
+
+
+case def _alternative:
+    """The name of a union's value, and what's in it."""
+    type(e: Expr) -> (str?; Expr?)
+    case(App(Field(_, name), x)) = (name, x)
+    case(Field(_, name)) = (name, None)
+    case(_) = (None, None)
+
+
+def _is_nesting(ways: T.Mapping[str, Expr?]) -> bool =
+    ways.keys() == {"Inline", "Nested"} and ways["Nested"] == D.Text and ways["Inline"] in (None, Record({}))
+
+
+case def _is_inline:
+    type(way: Expr) -> bool
+    case(Field(Union(ways), "Inline") or App(Field(Union(ways), "Inline"), RecordLit(_))) = _is_nesting(ways)
+    case(_) = False
+
+
+# Leaving things out:
+
+
+case def omitNull:
+    """
+    omitNull :: Value -> Value
+    -- without the fields that are null
+    """
+    type(x: Value) -> Value
+    case(Object(fields)) = Object(_present(omitNull, fields))
+    case(Array(xs)) = Array(tuple(map(omitNull, xs)))
+    case(x) = x
+
+
+case def omitEmpty:
+    """
+    omitEmpty :: Value -> Value
+    -- without the fields and items that are null, or that have nothing in them
+    """
+    type(x: Value) -> Value
+    case(Object(fields)) =
+        Object(rest) if rest else Null() where:
+            rest = _present(omitEmpty, fields)
+    case(Array(xs)) =
+        Array(rest) if rest else Null() where:
+            rest = tuple(x for x in map(omitEmpty, xs) if x != Null())
+    case(x) = x
+
+
+def _present(func: Value -> Value, fields: T.Mapping[str, Value]) -> T.Mapping[str, Value] =
+    frozendict({name: y for name, y in ((name, func(x)) for name, x in fields.items()) if y != Null()})
+
+
+# Maps:
+
+
+union Conversion:
+    """
+    data Conversion = NoConversion | Conversion { mapKey :: Text, mapValue :: Text }
+    -- the names of the fields in the lists of records that are objects in JSON
+    """
+    data NoConversion()
+    data MapConversion(mapKey: str, mapValue: str)
+
+
+#: defaultConversion :: Conversion
+defaultConversion = MapConversion("mapKey", "mapValue")
+
+
+def convertToHomogeneousMaps(conversion: Conversion, e: Expr) -> Expr =
+    """
+    convertToHomogeneousMaps :: Conversion -> Expr s Void -> Expr s Void
+    -- an expression with records for its maps
+    """
+    match conversion:
+        case NoConversion() = e
+        case MapConversion(key, value) = _with_maps(key, value, normalize(e))
+
+
+case def _with_maps:
+    type(key: str, value: str, e: Expr) -> Expr
+    case(_, _, Lam(_, _, _) as e) = e
+    case(
+        key, value, ListLit(App(Builtin("List"), Record(fields)), ()) if fields.keys() == {key, value}
+    ) = RecordLit({})
+    case(key, value, ListLit(_, items) if items and all(_key_value(key, value, x) is not None for x in items)) =
+        RecordLit({name: _with_maps(key, value, x) for name, x in map(_key_value$(key, value), items)})  # type: ignore
+    case(key, value, e) = overSubExpressions(_with_maps$(key, value), e)
+
+
+case def _key_value:
+    type(key: str, value: str, e: Expr) -> (str; Expr)?
+    case(key, value, RecordLit(fields) if fields.keys() == {key, value}) =
+        match fields[key]:
+            case TextLit((), name) = (name, fields[value])
+            case Field(Union(_), name) = (name, fields[value])
+            case _ = None
+    case(_, _, _) = None
+
+
+# Numbers that JSON doesn't have:
+
+
+union SpecialDoubleMode:
+    """
+    data SpecialDoubleMode = UseYAMLEncoding | ForbidWithinJSON | ApproximateWithinJSON
+    -- what to do with Infinity and NaN: write them as YAML does, raise an
+    --  error, or use the largest number, and null for NaN
+    """
+    data UseYAMLEncoding()
+    data ForbidWithinJSON()
+    data ApproximateWithinJSON()
+
+
+def handleSpecialDoubles(mode: SpecialDoubleMode, e: Expr) -> Either[CompileError, Expr]:
+    """
+    handleSpecialDoubles :: SpecialDoubleMode -> Expr s Void -> Either CompileError (Expr s Void)
+    """
+    try:
+        return Right(_special(mode, e))
+    except CompileError as err:
+        return Left(err)
+
+
+case def _special:
+    type(mode: SpecialDoubleMode, e: Expr) -> Expr
+    case(mode, DoubleLit(x) if not _math.isfinite(x)) =
+        match mode:
+            case UseYAMLEncoding() = TextLit((), "nan" if _math.isnan(x) else "inf" if x > 0 else "-inf")
+            case ForbidWithinJSON() = _not_a_number(x)
+            case ApproximateWithinJSON() = App(D.None_, D.Double) if _math.isnan(x) else DoubleLit(_math.copysign(1.7976931348623157e308, x))
+    case(mode, e) = overSubExpressions(_special$(mode), e)
+
+
+def _not_a_number(x: float) -> Expr:
+    raise CompileError(DoubleLit(x), "JSON doesn't have NaN or infinite numbers")
+
+
+# From text:
+
+
+def codeToValue(
+    code: str,
+    conversion: Conversion = defaultConversion,
+    mode: SpecialDoubleMode = ForbidWithinJSON(),
+    path: str? = None,
+) -> IO[Value] =
+    """
+    codeToValue :: Conversion -> SpecialDoubleMode -> Maybe FilePath -> Text -> IO Value
+    -- JSON from an expression's text, whose imports are relative to where the
+    --  path is, if there is one
+    """
+    IO(() => _value(code, conversion, mode, path))
+
+
+def _value(code: str, conversion: Conversion, mode: SpecialDoubleMode, path: str?) -> Value:
+    parsed = throws(exprFromText(path ?? "(input)", code))
+    resolved = unIO(loadRelativeTo(_os.path.dirname(path or "") or ".", parsed))
+    throws(typeOf(resolved))
+    return throws(dhallToJSON(throws(handleSpecialDoubles(mode, convertToHomogeneousMaps(conversion, resolved)))))
+
+
+__all__ = [
+    "CompileError",
+    "dhallToJSON",
+    "omitNull",
+    "omitEmpty",
+    "Conversion",
+    "NoConversion",
+    "MapConversion",
+    "defaultConversion",
+    "convertToHomogeneousMaps",
+    "SpecialDoubleMode",
+    "UseYAMLEncoding",
+    "ForbidWithinJSON",
+    "ApproximateWithinJSON",
+    "handleSpecialDoubles",
+    "codeToValue",
+]

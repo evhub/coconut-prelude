@@ -29,6 +29,7 @@ from numbers import Number as _Number
 from prelude.base.classes import (
     asTypeOf, ByType, Polymorphic, _is_function, _is_plain_tuple,
 )
+from prelude.base.deriving import deriving, Read
 from prelude.base.enum import enumFrom, minBound
 from prelude.base.foldable import toList
 from prelude.base.instances import defines, method, noInstance
@@ -40,7 +41,6 @@ from prelude.Data.Functor.Identity import Identity
 from prelude.Data.Map import intersectionWith, unionWith
 from prelude.Data.Monoid import All, \Any, Endo
 from prelude.Data.Tagged import Tagged
-from prelude.util import deriving
 
 
 #: the wrappers that are lattices in the same way as what's in them
@@ -210,6 +210,7 @@ def meetLeq(x: T.Any, y: T.Any) -> bool =
 # Monoids:
 
 
+@deriving(Read)
 data Join[A](getJoin: A) from Newtype:
     """
     newtype Join a = Join {getJoin :: a}
@@ -224,6 +225,7 @@ data Join[A](getJoin: A) from Newtype:
     def __leq__(self, other: Join[A]) -> bool = joinLeq(self.getJoin, other.getJoin)
 
 
+@deriving(Read)
 data Meet[A](getMeet: A) from Newtype:
     """
     newtype Meet a = Meet {getMeet :: a}
@@ -237,8 +239,6 @@ data Meet[A](getMeet: A) from Newtype:
 
     def __leq__(self, other: Meet[A]) -> bool = meetLeq(self.getMeet, other.getMeet)
 
-
-deriving("Read")(Join, Meet)
 
 getJoin = .getJoin
 getMeet = .getMeet

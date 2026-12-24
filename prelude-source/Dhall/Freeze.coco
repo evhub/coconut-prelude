@@ -1,0 +1,129 @@
+"""
+Dhall.Freeze (the dhall package): expressions whose imports have their hashes,
+so that what they import can't change.
+
+    freezeExpression(exprFromText("(input)", "https://…/map.dhall").x)     # an IO of https://…/map.dhall sha256:…
+"""
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import Left
+from prelude.Dhall.Eval import alphaNormalize, normalize
+from prelude.Dhall.Import import cacheExpression, loadWith, Status, statusAt
+from prelude.Dhall.Syntax import (
+    Embed, Expr, Import, Missing, Op, overSubExpressions, Remote, shallowDenote,
+)
+from prelude.Dhall.TypeCheck import typeOf
+
+
+union Scope:
+    """
+    data Scope = OnlyRemoteImports | AllImports
+    -- which imports to freeze
+    """
+    data OnlyRemoteImports()
+    data AllImports()
+
+
+union Intent:
+    """
+    data Intent = Secure | Cache
+    -- whether an import whose hash is wrong is an error, or only isn't found in
+    --  the cache (so that it can change, and is fast if it hasn't)
+    """
+    data Secure()
+    data Cache()
+
+
+def freezeImport(import_: Import, status: Status? = None) -> IO[Import] =
+    """
+    freezeImport :: FilePath -> Import -> IO Import
+    -- an import with the hash of what it is now (which is put in the cache)
+    """
+    IO(() => _frozen(status ?? statusAt("."), import_))
+
+
+def freezeRemoteImport(import_: Import, status: Status? = None) -> IO[Import] =
+    """
+    freezeRemoteImport :: FilePath -> Import -> IO Import
+    -- the same, if it's from the web
+    """
+    IO(() => _frozen_in(OnlyRemoteImports(), status ?? statusAt("."), import_))
+
+
+def freezeExpression(
+    e: Expr, scope: Scope = OnlyRemoteImports(), intent: Intent = Secure(), status: Status? = None
+) -> IO[Expr] =
+    """
+    freezeExpression :: FilePath -> Scope -> Intent -> Expr s Import -> IO (Expr s Import)
+    -- an expression whose imports have hashes. The status says where they're
+    --  from, as statusAt(directory) does.
+    """
+    IO(() => _within(_secured if intent == Secure() else _cached, _frozen_in$(scope, status ?? statusAt(".")), e))
+
+
+def _frozen(status: Status, import_: Import) -> Import:
+    e = unIO(loadWith(status, Embed(import_._replace(hash=None))))
+    match typeOf(e):
+        case Left(err):
+            raise err
+        case _:
+            return import_._replace(hash=cacheExpression(alphaNormalize(normalize(e))))
+
+
+case def _frozen_in:
+    type(scope: Scope, status: Status, import_: Import) -> Import
+    case(_, _, Import(Missing(), _, _) as import_) = import_
+    case(OnlyRemoteImports(), status, import_) = (
+        _frozen(status, import_) if import_.type `isinstance` Remote else import_
+    )
+    case(AllImports(), status, import_) = _frozen(status, import_)
+
+
+# How an import is written, without a hash that's wrong being an error or with one:
+
+
+type Freezer = Import -> Import
+
+
+case def _within:
+    """An expression with a function done to each import, or alternative of two imports."""
+    type(func: (Freezer, Import?, Import) -> Expr, freeze: Freezer, e: Expr) -> Expr
+    case(func, freeze, Embed(import_)) = func(freeze, None, import_)
+    case(func, freeze, Op("?", left, right) as e) =
+        match (shallowDenote(left), shallowDenote(right)):
+            case (Embed(Import(_, hash_, _) as first), Embed(Import(_, None, _) as second)) if hash_ is not None = (
+                func(freeze, first, second)
+            )
+            case _ = overSubExpressions(_within$(func, freeze), e)
+    case(func, freeze, e) = overSubExpressions(_within$(func, freeze), e)
+
+
+case def _secured:
+    type(freeze: Freezer, first: Import?, import_: Import) -> Expr
+    case(freeze, Import(Missing(), hash_, _), import_) = Embed(freeze(import_._replace(hash=hash_)))
+    case(freeze, None, import_) = Embed(freeze(import_))
+    case(freeze, first, import_) =
+        Embed(left) if left == right else Op("?", Embed(left), Embed(right)) where:
+            left, right = freeze(first), freeze(import_)
+
+
+def _cached(freeze: Freezer, first: Import?, import_: Import) -> Expr =
+    (
+        Embed(import_) if frozen.hash is None or import_.type == Missing()
+        else Op("?", Embed(frozen._replace(type=Missing())), Embed(import_._replace(hash=None)))
+    ) where:
+        frozen = freeze(import_ if first is None else import_._replace(hash=first.hash))
+
+
+__all__ = [
+    "Scope",
+    "OnlyRemoteImports",
+    "AllImports",
+    "Intent",
+    "Secure",
+    "Cache",
+    "freezeImport",
+    "freezeRemoteImport",
+    "freezeExpression",
+    "Freezer",
+]

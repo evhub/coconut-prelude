@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdcf1180e
+# __coconut_hash__ = 0xbc900530
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Network/WebSockets/Connection/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -372,6 +372,11 @@ if TYPE_CHECKING:  #151 (line in Coconut source)
     @_coconut_tco  #151 (line in Coconut source)
     def _requested(request: RequestHead, parsed: Either[str, ExtensionDescriptions]) -> Either[Exception, ExtensionDescriptions]:  #151 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #151 (line in Coconut source)
+            if _coconut.isinstance(parsed, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(parsed, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #151 (line in Coconut source)
+                pass  #151 (line in Coconut source)
+            else:  #151 (line in Coconut source)
+                _coconut.match_must_be_total(parsed)  #151 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #153 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #154 (line in Coconut source)
         if _coconut.isinstance(parsed, Right):  #153 (line in Coconut source)
@@ -383,12 +388,6 @@ if TYPE_CHECKING:  #151 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #151 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(request: RequestHead, parsed: Either[str, ExtensionDescriptions]) -> None:  #151 (line in Coconut source)
-        if _coconut.isinstance(parsed, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(parsed, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #151 (line in Coconut source)
-            pass  #151 (line in Coconut source)
-        else:  #151 (line in Coconut source)
-            _coconut.match_must_be_total(parsed)  #151 (line in Coconut source)
-
 else:  #151 (line in Coconut source)
     @_coconut_tco  #151 (line in Coconut source)
     @_coconut_match_params('2 request, parsed', {"request": 'RequestHead', "parsed": 'Either[str, ExtensionDescriptions]', "return": 'Either[Exception, ExtensionDescriptions]'})  #152 (line in Coconut source)
@@ -467,6 +466,11 @@ if TYPE_CHECKING:  #180 (line in Coconut source)
     @_coconut_tco  #180 (line in Coconut source)
     def _or_throw(result: Either[Exception, _coconut_typevar_A_0]) -> IO[_coconut_typevar_A_0]:  #180 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #180 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #180 (line in Coconut source)
+                pass  #180 (line in Coconut source)
+            else:  #180 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #180 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #182 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #183 (line in Coconut source)
         if _coconut.isinstance(result, Right):  #182 (line in Coconut source)
@@ -478,12 +482,6 @@ if TYPE_CHECKING:  #180 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #180 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(result: Either[Exception, _coconut_typevar_A_0]) -> None:  #180 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #180 (line in Coconut source)
-            pass  #180 (line in Coconut source)
-        else:  #180 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #180 (line in Coconut source)
-
 else:  #180 (line in Coconut source)
     @_coconut_tco  #180 (line in Coconut source)
     @_coconut_match_params('1 result')  #181 (line in Coconut source)
@@ -576,6 +574,11 @@ if TYPE_CHECKING:  #195 (line in Coconut source)
     @_coconut_tco  #195 (line in Coconut source)
     def _agreed_or_reject(pending: PendingConnection, negotiated: Either[str, Extension]) -> IO[T.List[Extension]]:  #195 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #195 (line in Coconut source)
+            if _coconut.isinstance(negotiated, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(negotiated, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #195 (line in Coconut source)
+                pass  #195 (line in Coconut source)
+            else:  #195 (line in Coconut source)
+                _coconut.match_must_be_total(negotiated)  #195 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #197 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #198 (line in Coconut source)
         if _coconut.isinstance(negotiated, Right):  #197 (line in Coconut source)
@@ -588,12 +591,6 @@ if TYPE_CHECKING:  #195 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #195 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(pending: PendingConnection, negotiated: Either[str, Extension]) -> None:  #195 (line in Coconut source)
-        if _coconut.isinstance(negotiated, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(negotiated, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #195 (line in Coconut source)
-            pass  #195 (line in Coconut source)
-        else:  #195 (line in Coconut source)
-            _coconut.match_must_be_total(negotiated)  #195 (line in Coconut source)
-
 else:  #195 (line in Coconut source)
     @_coconut_tco  #195 (line in Coconut source)
     @_coconut_match_params('2 pending, negotiated', {"pending": 'PendingConnection', "negotiated": 'Either[str, Extension]', "return": 'IO[T.List[Extension]]'})  #196 (line in Coconut source)
@@ -745,6 +742,11 @@ if TYPE_CHECKING:  #258 (line in Coconut source)
     @_coconut_tco  #258 (line in Coconut source)
     def _on_message(connection: Connection, message: Message) -> IO[DataMessage]:  #258 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #258 (line in Coconut source)
+            if _coconut.isinstance(message, _coconut.unhandled_data_type(Data, 4)[0] or Data) or _coconut.isinstance(message, _coconut.unhandled_data_type(Control, 1)[0] or Control):  #258 (line in Coconut source)
+                pass  #258 (line in Coconut source)
+            else:  #258 (line in Coconut source)
+                _coconut.match_must_be_total(message)  #258 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, Data, 'Data', 4)  # type: _coconut_matched_fields  #260 (line in Coconut source)
         _coconut_case_fields_7 = _coconut_match_fields(None, Control, 'Control', 1)  # type: _coconut_matched_fields  #261 (line in Coconut source)
         if _coconut.isinstance(message, Data):  #260 (line in Coconut source)
@@ -756,12 +758,6 @@ if TYPE_CHECKING:  #258 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #258 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(connection: Connection, message: Message) -> None:  #258 (line in Coconut source)
-        if _coconut.isinstance(message, _coconut.unhandled_data_type(Data, 4)[0] or Data) or _coconut.isinstance(message, _coconut.unhandled_data_type(Control, 1)[0] or Control):  #258 (line in Coconut source)
-            pass  #258 (line in Coconut source)
-        else:  #258 (line in Coconut source)
-            _coconut.match_must_be_total(message)  #258 (line in Coconut source)
-
 else:  #258 (line in Coconut source)
     @_coconut_tco  #258 (line in Coconut source)
     @_coconut_match_params('2 connection, message', {"connection": 'Connection', "message": 'Message', "return": 'IO[DataMessage]'})  #259 (line in Coconut source)
@@ -813,6 +809,11 @@ if TYPE_CHECKING:  #264 (line in Coconut source)
     @_coconut_tco  #264 (line in Coconut source)
     def _on_control(connection: Connection, message: ControlMessage) -> IO[DataMessage]:  #264 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #264 (line in Coconut source)
+            if _coconut.isinstance(message, _coconut.unhandled_data_type(Close, 2)[0] or Close) or _coconut.isinstance(message, _coconut.unhandled_data_type(Pong, 1)[0] or Pong) or _coconut.isinstance(message, _coconut.unhandled_data_type(Ping, 1)[0] or Ping):  #264 (line in Coconut source)
+                pass  #264 (line in Coconut source)
+            else:  #264 (line in Coconut source)
+                _coconut.match_must_be_total(message)  #264 (line in Coconut source)
         _coconut_case_fields_8 = _coconut_match_fields(None, Close, 'Close', 2)  # type: _coconut_matched_fields  #266 (line in Coconut source)
         _coconut_case_fields_9 = _coconut_match_fields(None, Pong, 'Pong', 1)  # type: _coconut_matched_fields  #270 (line in Coconut source)
         _coconut_case_fields_10 = _coconut_match_fields(None, Ping, 'Ping', 1)  # type: _coconut_matched_fields  #276 (line in Coconut source)
@@ -835,12 +836,6 @@ if TYPE_CHECKING:  #264 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #264 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_4(connection: Connection, message: ControlMessage) -> None:  #264 (line in Coconut source)
-        if _coconut.isinstance(message, _coconut.unhandled_data_type(Close, 2)[0] or Close) or _coconut.isinstance(message, _coconut.unhandled_data_type(Pong, 1)[0] or Pong) or _coconut.isinstance(message, _coconut.unhandled_data_type(Ping, 1)[0] or Ping):  #264 (line in Coconut source)
-            pass  #264 (line in Coconut source)
-        else:  #264 (line in Coconut source)
-            _coconut.match_must_be_total(message)  #264 (line in Coconut source)
-
 else:  #264 (line in Coconut source)
     @_coconut_tco  #264 (line in Coconut source)
     @_coconut_match_params('0 connection, message', {"connection": 'Connection', "message": 'ControlMessage', "return": 'IO[DataMessage]'})  #265 (line in Coconut source)

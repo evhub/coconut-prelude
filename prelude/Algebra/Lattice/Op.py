@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x938c32b2
+# __coconut_hash__ = 0xe2850927
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Algebra/Lattice/Op.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -91,89 +91,89 @@ from prelude.Algebra.Lattice import meet  #6 (line in Coconut source)
 from prelude.Algebra.Lattice import top  #6 (line in Coconut source)
 from prelude.Algebra.PartialOrd import leq  #7 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #8 (line in Coconut source)
-from prelude.base.newtype import Newtype  #9 (line in Coconut source)
-from prelude.util import deriving  #10 (line in Coconut source)
+from prelude.base.deriving import deriving  #9 (line in Coconut source)
+from prelude.base.deriving import Read  #9 (line in Coconut source)
+from prelude.base.newtype import Newtype  #10 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #14 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #20 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #22 (line in Coconut source)
-if TYPE_CHECKING:  #14 (line in Coconut source)
-    class _coconut_data_fields_Op(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #14 (line in Coconut source)
-        __match_args__ = ('getOp',)  #14 (line in Coconut source)
-        def __new__(cls, getOp: '_coconut_typevar_A_0'):  #14 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #14 (line in Coconut source)
-        @_coconut.property  #14 (line in Coconut source)
-        def getOp(self) -> '_coconut_typevar_A_0':  #14 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #14 (line in Coconut source)
-else:  #14 (line in Coconut source)
-    class _coconut_data_fields_Op(_coconut.typing.NamedTuple("Op", [("getOp", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #14 (line in Coconut source)
-        __slots__ = ()  #14 (line in Coconut source)
-@derive_data_methods  #13 (line in Coconut source)
-class Op(_coconut_data_fields_Op[_coconut_typevar_A_0], Newtype, _coconut.typing.Generic[_coconut_typevar_A_0]):  #14 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #15 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #21 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #23 (line in Coconut source)
+if TYPE_CHECKING:  #15 (line in Coconut source)
+    class _coconut_data_fields_Op(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #15 (line in Coconut source)
+        __match_args__ = ('getOp',)  #15 (line in Coconut source)
+        def __new__(cls, getOp: '_coconut_typevar_A_0'):  #15 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #15 (line in Coconut source)
+        @_coconut.property  #15 (line in Coconut source)
+        def getOp(self) -> '_coconut_typevar_A_0':  #15 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #15 (line in Coconut source)
+else:  #15 (line in Coconut source)
+    class _coconut_data_fields_Op(_coconut.typing.NamedTuple("Op", [("getOp", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #15 (line in Coconut source)
+        __slots__ = ()  #15 (line in Coconut source)
+@deriving(Read)  #13 (line in Coconut source)
+@derive_data_methods  #14 (line in Coconut source)
+class Op(_coconut_data_fields_Op[_coconut_typevar_A_0], Newtype, _coconut.typing.Generic[_coconut_typevar_A_0]):  #15 (line in Coconut source)
     """
     newtype Op a = Op {getOp :: a}
     -- whose order is the other way around too
-    """  #18 (line in Coconut source)
+    """  #19 (line in Coconut source)
 
-    __slots__ = ()  #14 (line in Coconut source)
-    _coconut_is_data = True  #14 (line in Coconut source)
-    __match_args__ = ('getOp',)  #14 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #14 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #14 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #14 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #14 (line in Coconut source)
-    def __eq__(self, other):  #14 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #14 (line in Coconut source)
-    def __hash__(self):  #14 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #14 (line in Coconut source)
-    if not TYPE_CHECKING:  #14 (line in Coconut source)
-        getOp: _coconut_typevar_A_0  #14 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #14 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #14 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #14 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #14 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #14 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getOp,) = _coconut.data_field_getters(1)  #14 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #14 (line in Coconut source)
+    __slots__ = ()  #15 (line in Coconut source)
+    _coconut_is_data = True  #15 (line in Coconut source)
+    __match_args__ = ('getOp',)  #15 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #15 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #15 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #15 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #15 (line in Coconut source)
+    def __eq__(self, other):  #15 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #15 (line in Coconut source)
+    def __hash__(self):  #15 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #15 (line in Coconut source)
+    if not TYPE_CHECKING:  #15 (line in Coconut source)
+        getOp: _coconut_typevar_A_0  #15 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #15 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #15 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #15 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #15 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #15 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getOp,) = _coconut.data_field_getters(1)  #15 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #15 (line in Coconut source)
 
-    @_coconut_tco  #20 (line in Coconut source)
-    def __or__(self, other: Op[_coconut_typevar_B_0]) -> Op[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_0]]:  #20 (line in Coconut source)
-        return _coconut_tail_call_of(Op)(meet(self.getOp, other.getOp))  #20 (line in Coconut source)
-
-
-    @_coconut_tco  #22 (line in Coconut source)
-    def __and__(self, other: Op[_coconut_typevar_B_1]) -> Op[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_1]]:  #22 (line in Coconut source)
-        return _coconut_tail_call_of(Op)(join(self.getOp, other.getOp))  #22 (line in Coconut source)
+    @_coconut_tco  #21 (line in Coconut source)
+    def __or__(self, other: Op[_coconut_typevar_B_0]) -> Op[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_0]]:  #21 (line in Coconut source)
+        return _coconut_tail_call_of(Op)(meet(self.getOp, other.getOp))  #21 (line in Coconut source)
 
 
-    @_coconut_tco  #24 (line in Coconut source)
-    def __bottom__(self) -> Op[_coconut_typevar_A_0]:  #24 (line in Coconut source)
-        return _coconut_tail_call_of(Op)((asTypeOf)(top, self.getOp))  #24 (line in Coconut source)
+    @_coconut_tco  #23 (line in Coconut source)
+    def __and__(self, other: Op[_coconut_typevar_B_1]) -> Op[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_1]]:  #23 (line in Coconut source)
+        return _coconut_tail_call_of(Op)(join(self.getOp, other.getOp))  #23 (line in Coconut source)
 
 
-    @_coconut_tco  #26 (line in Coconut source)
-    def __top__(self) -> Op[_coconut_typevar_A_0]:  #26 (line in Coconut source)
-        return _coconut_tail_call_of(Op)((asTypeOf)(bottom, self.getOp))  #26 (line in Coconut source)
+    @_coconut_tco  #25 (line in Coconut source)
+    def __bottom__(self) -> Op[_coconut_typevar_A_0]:  #25 (line in Coconut source)
+        return _coconut_tail_call_of(Op)((asTypeOf)(top, self.getOp))  #25 (line in Coconut source)
 
 
-    @_coconut_tco  #28 (line in Coconut source)
-    def __leq__(self, other: Op[_coconut_typevar_A_0]) -> bool:  #28 (line in Coconut source)
-        return _coconut_tail_call_of(leq)(other.getOp, self.getOp)  #28 (line in Coconut source)
+    @_coconut_tco  #27 (line in Coconut source)
+    def __top__(self) -> Op[_coconut_typevar_A_0]:  #27 (line in Coconut source)
+        return _coconut_tail_call_of(Op)((asTypeOf)(bottom, self.getOp))  #27 (line in Coconut source)
 
 
-    def __lt__(self, other: Op[_coconut_typevar_A_0]) -> bool:  # type: ignore  #30 (line in Coconut source)
-        return other.getOp < self.getOp  # type: ignore  #30 (line in Coconut source)
+    @_coconut_tco  #29 (line in Coconut source)
+    def __leq__(self, other: Op[_coconut_typevar_A_0]) -> bool:  #29 (line in Coconut source)
+        return _coconut_tail_call_of(leq)(other.getOp, self.getOp)  #29 (line in Coconut source)
+
+
+    def __lt__(self, other: Op[_coconut_typevar_A_0]) -> bool:  # type: ignore  #31 (line in Coconut source)
+        return other.getOp < self.getOp  # type: ignore  #31 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getOp',))  # type: ignore  #30 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getOp',))  # type: ignore  #31 (line in Coconut source)
 
-deriving("Read")(Op)  #33 (line in Coconut source)
-
-getOp = ((lambda _coconut_obj: _coconut_obj.getOp) if TYPE_CHECKING else _coconut.operator.attrgetter("getOp"))  #35 (line in Coconut source)
+getOp = ((lambda _coconut_obj: _coconut_obj.getOp) if TYPE_CHECKING else _coconut.operator.attrgetter("getOp"))  #34 (line in Coconut source)
 
 
-__all__ = [  #38 (line in Coconut source)
-    "Op",  #39 (line in Coconut source)
-    "getOp"]  #40 (line in Coconut source)
+__all__ = [  #37 (line in Coconut source)
+    "Op",  #38 (line in Coconut source)
+    "getOp"]  #39 (line in Coconut source)

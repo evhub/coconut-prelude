@@ -5,7 +5,9 @@ import typing as T
 
 import prelude.Data.Binary as B
 import prelude.Test.QuickCheck as Q
-from prelude import Maybe, Just, nothing, unIO
+from prelude import \fmap, Just, Maybe, nothing, show, toList, unIO
+from prelude.Data.Typeable import typeOf
+from prelude.base.deriving import deriving, Foldable, Functor
 from prelude.util import field_types
 
 
@@ -60,3 +62,23 @@ def test_binary_generic() -> None:
     assert B.decode(Box[Maybe[int]], B.encode(Box(Just(1), [nothing]))) == Box(Just(1), [nothing])
     trees = samples(IntTree)
     assert [B.decode(IntTree, B.encode(t, IntTree)) for t in trees] == trees
+
+
+# Code that's compiled for Python 3.12 or later has type parameters of its own
+# for each of a union's constructors, which are only the same by name:
+
+
+@deriving(Functor, Foldable)
+union Grove[A]:
+    data Bare()
+    data Branch(left: Grove[A], value: A, right: Grove[A])
+
+
+Branch.__annotations__["value"] = T.TypeVar(Grove.__parameters__[0].__name__)  # type: ignore  # NOQA (as it would be)
+
+
+def test_type_parameters_are_the_same_by_name() -> None:
+    assert field_types(Branch, (int,), Grove)["value"] is int
+    assert \fmap((.+1), Branch(Bare(), 1, Bare())) == Branch(Bare(), 2, Bare())
+    assert list(toList(Branch(Branch(Bare(), 1, Bare()), 2, Bare()))) == [1, 2]
+    assert show(typeOf(Branch(Bare(), 1, Bare()))) == "Grove Integer"

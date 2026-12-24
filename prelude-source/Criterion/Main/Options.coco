@@ -6,6 +6,7 @@ import typing as T
 
 from prelude import operator <$>, operator <*>, operator <|>, operator <**>, operator <>  # NOQA (operators)
 from prelude.base.classes import \fmap, asTypeOf, liftA2, mempty, pure
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 from prelude.base.types import Either, Just, Left, Maybe, Right, maybe
 from prelude.Control.Applicative import many, optional
 from prelude.Criterion.Analysis import validateAccessors
@@ -37,9 +38,10 @@ from prelude.Options.Applicative.Help.Chunk import tabulate
 from prelude.Prettyprinter import Doc, pretty, vsep
 from prelude.Statistics.Types import mkCL
 from prelude.Text.Read import readMaybe
-from prelude.util import curried, deriving
+from prelude.util import curried
 
 
+@deriving(Ord, Bounded, Enum, Read)
 union MatchType:
     """
     data MatchType = Prefix | Glob | Pattern | IPattern
@@ -51,9 +53,6 @@ union MatchType:
     data Glob()
     data Pattern()
     data IPattern()
-
-
-deriving("Ord", "Bounded", "Enum", "Read")(MatchType)
 
 
 union Mode:

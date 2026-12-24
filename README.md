@@ -101,13 +101,13 @@ main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
 unIO(main)
 ```
 
-For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser, evaluator, and prompt, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, a chat room over WebSockets, a build program that makes a website out of notes in Markdown, a board of tasks for the terminal, drawings of trees and snowflakes, and balls that bounce in an animated GIF.
+For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser, evaluator, and prompt, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, a chat room over WebSockets, a compose file from a description in Dhall, a build program that makes a website out of notes in Markdown, a board of tasks for the terminal, drawings of trees and snowflakes, and balls that bounce in an animated GIF.
 
 ## Modules
 
 | Module | Contents |
 | --- | --- |
-| `prelude` / `prelude.Prelude` | Everything in Haskell's Prelude (plus a few extras like `do`, `among`, `of`, `curried`, `deriving`, `instance`, `overloaded`) |
+| `prelude` / `prelude.Prelude` | Everything in Haskell's Prelude (plus a few extras like `do`, `among`, `of`, `curried`, `@deriving(Ord, Read)`, `instance`, `overloaded`) |
 | `prelude.Data.List` | All of Data.List: `sortOn`, `groupBy`, `permutations`, `subsequences`, `transpose`, `isInfixOf`, `nub`, `zipWith3`, … |
 | `prelude.Data.Maybe`, `.Either`, `.Tuple`, `.Bool`, `.Function`, `.Ord` | `fromMaybe`, `catMaybes`, `partitionEithers`, `on`, `fix`, `comparing`, `Down`, `clamp`, `bool_`, … |
 | `prelude.Data.Monoid`, `.Semigroup` | `Sum`, `Product`, `Min`, `Max`, `Any`, `All`, `First`, `Last`, `Endo`, `Dual`, `Ap`, `Alt` |
@@ -168,6 +168,9 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.Aeson` | JSON (the aeson package): the `Value` sum type, `encode`/`decode`/`eitherDecode` with conversions chosen by type (`decode(T.List[Person], s)`), Generic-style encodings of `data` types and unions, aeson's error messages with paths (`Error in $[0].age: …`), `withObject`, `field` (`.:`), `fieldMaybe` (`.:?`), and `.!=`; `Options` for how a type converts (`deriveJSON`, `genericToJSON`, `fieldLabelModifier`, `sumEncoding`, …), instances for `Data.Time` and the prelude's containers, and `.Types`, `.Key`, `.KeyMap`, `.Text`, and `.TH` |
 | `prelude.Data.Yaml` (`.Config`, `.Include`, `.Pretty`, `.Builder`, `.TH`) | YAML (the yaml package), with Aeson's conversions: `encode(x)`, `decodeThrow(Config, text)`, `decodeFileEither(Config, path)`, anchors and merge keys, errors with lines and columns; `loadYamlSettings(Settings, paths, defaults, useEnv)` merges files and environment variables |
 | `prelude.Toml` (`.Codec`, `.Parser`, `.Type`, `.Type.Edsl`) | TOML (the tomland package), with codecs that read and write: `decode(genericCodec(Config), text)`, `encode(codec, config)`, or by hand with `text`, `int`, `table`, `arrayOf`, …; every error is reported, not only the first |
+| `prelude.Dhall` (`.Core`, `.Parser`, `.TypeCheck`, `.Import`, `.Format`, `.Lint`, `.Freeze`, `.Diff`, `.Marshal.Decode`, `.Marshal.Encode`) | Dhall, a language for configuration with types, functions, and imports (the dhall package): `input_(Config, text)` and `inputFile(Config, path)` check a program against a `data` type's fields before they make one, functions included (`input_(type int -> int, ...)`), and `inject(Config).embed(x)` writes one |
+| `prelude.Dhall.JSON`, `.JSONToDhall`, `.Yaml` | JSON and YAML from Dhall, and Dhall from JSON and YAML (the dhall-json and dhall-yaml packages) |
+| `prelude.Codec.CBOR` (`.Term`) | CBOR's values (the cborg package's terms): `encodeTerm`, `decodeTerm` |
 | `prelude.Text.Libyaml` | YAML as a conduit of events (the libyaml package), for tags, anchors, styles, and marks: `decode(text) .\| encode` |
 | `prelude.Prettyprinter` | Wadler/Leijen pretty printing (the prettyprinter package): `group`, `nest`, `align`, `hang`, `sep`/`vsep`/`fillSep`, `list`/`tupled`, `fill`, `<+>`, annotations, and `layoutPretty` with page and ribbon widths (stack-safe), `layoutSmart`, renderers for HTML-like trees and ANSI terminals (`.Render.Util.SimpleDocTree`, `.Render.Util.StackMachine`, `.Render.Terminal`), `.Util`'s `reflow`, and Unicode symbols (`.Symbols.Unicode`) |
 | `prelude.Text.Show.Pretty` | `pPrint` and `ppShow`, which lay out what `show` gives for any value over several lines (the pretty-show package); `reify` reads it into a tree |
@@ -175,7 +178,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Options.Applicative` | Command-line parsing (the optparse-applicative package): `option`, `strOption`, `flag`, `switch`, `argument`, readers (`auto`, `str_`, `eitherReader`, `maybeReader`), modifiers (`long`, `short`, `metavar`, `help`, `value`, `showDefault`, `hidden`), parsers combined with `<*>`, `<\|>`, `many`, `some`, and `optional`, subcommands (`subparser`/`hsubparser` with `command`), `helper`, `execParser`/`execParserPure`, and optparse's usage lines, wrapped `--help` text (with `Doc`s, styles, and `parserOptionGroup`/`commandGroup` titles), `Missing:` errors, "Did you mean this?" suggestions, preferences (`disambiguate`, `columns`, `helpShowGlobals`, `subparserInline`, …), and bash, zsh, and fish completion (`completeWith`, `action`, `completer`) |
 | `prelude.Data.Profunctor` | Profunctors (the profunctors package): `dimap`, `lmap`, `rmap`, Strong (`first_`, `second_`, `strong`), Choice (`left_`, `right_`), Closed (`closed`, `curry_`), Mapping (`map_`), Traversing (`wander` over Control.Lens traversals, `traverseP`), Costrong (`unfirst`), and Cochoice (`unleft`), for functions, every `Arrow`, and the `Star`, `Costar`, and `Forget` profunctors |
 | `prelude.Data.Profunctor.*` | The rest of the profunctors package: `Procompose` and `Rift`, `Ran`, `Cayley`, `Yoneda`, `sieve` and `tabulate`, and each class's free and cofree profunctors (`Tambara`, `Pastro`, `Closure`, …) |
-| `prelude.Data.Functor.Rep`, `prelude.Data.Distributive` | Functors with a fixed set of positions (the adjunctions and distributive packages): `index`, `tabulate`, `distribute`, `cotraverse`, for functions, `complex`, `Compose`, …, and a `data` type with `deriving("Representable")` |
+| `prelude.Data.Functor.Rep`, `prelude.Data.Distributive` | Functors with a fixed set of positions (the adjunctions and distributive packages): `index`, `tabulate`, `distribute`, `cotraverse`, for functions, `complex`, `Compose`, …, and a `data` type with `@deriving(Representable)` |
 | `prelude.Control.Comonad.Representable.Store` | `Store` on a table rather than a function, so `extend` works out each position once |
 | `prelude.Data.Functor.Yoneda`, `.Coyoneda`, `.Day`, `.Kan.Ran`, `.Kan.Lan`, `prelude.Control.Monad.Codensity`, `prelude.Control.Comonad.Density` | The kan-extensions package: `liftCoyoneda` makes an instruction without a `Functor` instance work in a `Free` monad, and `Codensity(withFile(path, ReadMode))` opens a file for the rest of a `do` block |
 | `prelude.Data.Functor.Apply`, `.Alt`, `.Bind`, `.Extend`, `prelude.Data.Semigroup.Traversable`, `.Foldable`, `prelude.Data.Semigroupoid`, … | The semigroupoids package: classes without an identity, for mappings and what isn't empty. `liftF2((+), {"a": 1, "b": 2}, {"b": 3}) == {"b": 5}`, `alt1` (`<!>`), `bind1` (`>>-`), `traverse1`, `intercalateMap1` |
@@ -252,6 +255,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.Functor.WithIndex`, `.Foldable.WithIndex`, `.Traversable.WithIndex` | The indexed-traversable package: `imap`, `ifoldMap`, `ifoldr`, `itoList`, `itraverse`, `ifor` |
 | `prelude.Data.Tagged` | `Tagged`, `retag`, `untag` |
 | `prelude.Test.QuickCheck` | Property-based testing: `quickCheck` on functions whose parameter annotations choose the generators, the `Gen` monad (`choose`, `elements`, `frequency`, `listOf`, `sized`, …), `forAll`, `==>`, `===`, `label`/`classify`, modifiers like `Positive`, shrinking to minimal counterexamples, and `assertProperty` for pytest; random functions (`Fun`, or any `A -> B` annotation), coverage (`cover`, `tabulate`, `checkCoverage`), `within`, `expectFailure`, `quickCheckAll`, and monadic properties (`.Monadic`) |
+| `prelude.Test.QuickCheck.Classes` (`.Base`) | Checks that a type's instances obey their classes' laws (the quickcheck-classes package): `assertLaws(monadLaws(Maybe), traversableLaws(Tree))` in a test, or `lawsCheck` to print each; monads that have to be run take a function that does, `monadLaws(gen, runIt)` |
 | `prelude.Test.SmallCheck` (`.Series`, `.Drivers`), `prelude.Test.Tasty.SmallCheck` | Properties checked for every small value, rather than random ones (the smallcheck and tasty-smallcheck packages): `smallCheck(4, reversing)` finds one of the simplest counterexamples, and `exists` and `existsUnique` say what there should be. `listSeries(3, Shape)` has every value of a type up to a depth, functions included |
 | `prelude.Hedgehog` (`.Gen`, `.Range`, `.Main`) | Property-based testing where shrinking comes for free (the hedgehog package), since a generator makes each value along with what it shrinks to. A property is a `do` block: `xs = await forAll(Gen.list(Range.linear(0, 100), Gen.alpha))`, then checks such as `===`, `diff`, `tripping`, and `evalIO`. A failure is shown in the source of the test, with the smallest inputs that cause it, and the call that goes straight back to it. Also state machines (`Command`, `executeSequential`, and `executeParallel`, which looks for races), and coverage (`cover`, `withConfidence`) |
 | `prelude.Test.HUnit` | Unit tests as values (the HUnit package): `TestList`, `label`, `@?=`, `~?=`, `assertBool`, `runTestTT` |
@@ -314,6 +318,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Graphics.Vty` (`.Image`, `.Attributes`, `.Input`, `.Inline`, `.CrossPlatform`, …) | What Brick is made from (the vty packages): images made of text, which are drawn by writing only the lines that have changed, and events for keys, the mouse, pasting, and resizing |
 | `prelude.Codec.Picture` (`.Types`, `.Png`, `.Jpg`, `.Gif`, `.Bitmap`, `.Tga`, `.Tiff`, `.HDR`, `.Metadata`, `.ColorQuant`, `.Saving`) | Reading and writing images (the JuicyPixels package), without any libraries: `readImage("photo.jpg")` for PNG, JPEG (progressive too), GIF, BMP, TGA, TIFF, and Radiance files, `generateImage((x, y) => PixelRGB8(x, y, 128), 256, 256)`, `pixelMap`, `convertImage(Pixel8, img)`, `savePngImage`, `writeGifAnimation`, `palettize`, and what a file says about its image, Exif included |
 | `prelude.FRP.Yampa` (`.Event`, `.Switches`, `.Task`, `.Conditional`, …) | Programs whose inputs and outputs change over time, like games and simulations (the Yampa package): signal functions such as `integral`, `edge`, and `hold`, which `@proc` puts together in an `async def` as Haskell's arrow notation does (`speed = await integral(gravity)`), `switch` from one to another when something happens, `parB` and `pSwitch` for collections of them, and `reactimate` and `embed` to run them |
+| `prelude.Reactive.Banana` (`.Combinators`, `.Frameworks`, `.Model`), `prelude.Control.Event.Handler` | Functional reactive programming with events and behaviors (the reactive-banana package): `accumB`, `stepper`, `switchE`, ..., and networks that take events from handlers and run actions for them, `reactimate(fmap(print, event))` |
 | `prelude.Diagrams` (`.Prelude`, `.Backend.SVG`, `.TwoD.*`, `.Trail`, `.Animation`, …) | Pictures, made by putting smaller ones together (the diagrams packages, in two dimensions): `circle(1) \|\|\| square(2)`, `\|> fc$(red) \|> rotateBy$(1/8)`, with paths, arrows between named parts, splines, offsets, gradients, clipping, text, and images, saved as SVG by `renderSVG`, or by a program that `mainWith` makes from a diagram or a function (`import *` from `.Diagrams.Prelude`) |
 | `prelude.Graphics.Rendering.Chart` (`.Easy`, `.Plot.*`, `.Axis.*`, `.Layout`, `.Backend.Diagrams`, …) | Charts (the Chart package): lines, points, bars, areas, histograms, pies, candles, error bars, and vectors, on axes that suit the type of the values (numbers, dates, percentages, logarithms, names), beside or above each other, as SVG or an image. `Layout("Prices", plots=[PlotLines("ours", [prices])])`, or `await plot(line("ours", [prices]))` in a block, changed with lenses as in Haskell |
 | `prelude.Graphics.Rasterific` (`.Texture`, `.Transformations`, `.Immediate`) | Drawing on images of pixels, anti-aliased (the Rasterific package), without any libraries: `fill(circle(V2(50, 50), 30))`, `stroke`, `dashedStroke`, `withClipping`, `printTextAt`, gradients, patterns, and groups with an opacity, for `renderDrawing` |
@@ -421,6 +426,7 @@ Give your types the dunder methods for the type classes they belong to:
 For example:
 
 ```coconut
+@deriving(Ord, Read)  # Eq and Show come for free
 union Tree[A]:
     data Leaf()
     data Node(left: Tree[A], value: A, right: Tree[A])
@@ -432,8 +438,6 @@ union Tree[A]:
         def __toList__(self) = match self:
             case Node(l, x, r) = toList(l) :: (x,) :: toList(r)
             case _ = ()
-
-deriving(Ord, Read)(Tree)  # Eq and Show come for free
 
 t = Node(Leaf(), 1, Node(Leaf(), 2, Leaf()))
 assert sum(fmap((.*10), t)) == 30
@@ -456,7 +460,18 @@ class DecimalMonoid(Decimal):
 
 For a type class of your own, write each of its methods as an `@overloaded` function, whose body is the default implementation (or `noInstance("Shape", x)`, if there isn't one). `describe` then calls the `__describe__` method of its first argument, from its type or from an `@instance`.
 
-`deriving(...)` can derive `Ord`, `Enum`, `Bounded`, and `Read` for unions and groups of `data` types, and `"Functor"`, `"Foldable"`, and `"Traversable"` for generic ones whose fields have their types. Single-field wrappers can subclass `prelude.base.newtype.Newtype` to get the identity Functor/Monad/Traversable instances and Haskell record syntax in `show`/`read`.
+`@deriving(...)`, above a `data` type or a `union`, takes any of `Eq`, `Ord`, `Show`, `Read`, `Enum`, `Bounded`, `Functor`, `Foldable`, and `Traversable`, which come from the Prelude. The last three go by the fields' types, so the `Tree` above didn't have to define its methods:
+
+```coconut
+@deriving(Ord, Read, Functor, Foldable, Traversable)
+union Tree[A]:
+    data Leaf()
+    data Node(left: Tree[A], value: A, right: Tree[A])
+```
+
+For a type that's already defined, call it: `deriving(Ord)(TheirType)`. To make a type class of your own derivable, decorate a function that adds the class's methods to a type with `@derivable(TheClass)`.
+
+Single-field wrappers can subclass `prelude.base.newtype.Newtype` to get the identity Functor/Monad/Traversable instances and Haskell record syntax in `show`/`read`.
 
 ## Development
 
@@ -469,6 +484,25 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.44.0
+
+- **`deriving` is a decorator, which takes the type classes themselves:** `@deriving(Ord, Read, Functor)` goes above a `data` type or a `union`, where `deriving("Ord", "Read", "Functor")(Tree)` had to come after it. The names of classes in strings aren't accepted anymore, nor are several types at once. `Functor` is in the Prelude for this, and `Representable` in `Data.Functor.Rep`. A union has the methods that are derived for it itself, so its variants inherit them, and can define their own.
+- New: `derivable`, for deriving a program's own type classes.
+- New: `Dhall` (**dhall**): the whole language, in Coconut alone. Its parser, normalizer, type checker, imports, and binary encoding have been checked with the language's own tests, and it loads the whole of Dhall's Prelude. `inputFile(Config, "config.dhall")` makes a `data` type's values, and `Dhall.Marshal` has decoders and encoders to put together by hand. When types differ, an error shows only the fields that do. Comments inside of an expression aren't kept when it's formatted, and there's no command line, `Dhall.Schemas`, `Dhall.DirectoryTree`, or custom builtins.
+- New: `Dhall.JSON`, `Dhall.JSONToDhall`, and `Dhall.Yaml` (**dhall-json**, **dhall-yaml**), and `Codec.CBOR` (terms, from **cborg**).
+- Fixed: in code compiled with `--target sys` (or 3.12 and up), deriving `Functor` and the like on a generic `union` made instances that did nothing, and conversions such as Aeson's lost track of its type arguments, since Coconut then gives each constructor type parameters of its own.
+- New: `Test.QuickCheck.Classes` (**quickcheck-classes**): the laws of some forty type classes, from `Eq` to `Bitraversable`, as properties. The prelude's own types are now tested with it, which found the next few.
+- New: `Reactive.Banana` and `Control.Event.Handler` (**reactive-banana**). `laterE(() => e)` and `laterB(() => b)` stand for an event or behavior that's defined further down, where Haskell would use `mdo`. `Moment` and `MomentIO` are one type.
+- Fixed: `fmapDefault` and `foldMapDefault` raised an error on empty containers; `traverse` went over the wrong thing in `Data.Monoid`'s `First` and `Last`, and didn't work on a `Proxy`, which now is an `Alternative` too.
+- `read` can make a `Seq`, `DList`, `Heap`, `CList`, `Natural`, and the types of `Data.Word` and `Data.Int`, also inside of other types. A type that's shown as `fromList [...]` is read with its `__fromList__`.
+- Fixed: `traverse` raised an error on an empty `Reverse`, and `Data.Either.Validation` had no `empty`.
+- `Free` programs can be compared, folded, and traversed; a `Validation` is `Bifoldable` and `Bitraversable`; and conversions know the type of what's in a `Const`.
+- QuickCheck only shows a test's values if it fails, so properties of big values are much faster.
+- QuickCheck's random values of recursive types with lists in them, such as `Tree`, are no longer enormous.
+- `Text.Megaparsec` has `scanned`, for tokens that a function finds.
+- A new example, `examples/fleet.coco`: a compose file, from a description of some services in Dhall.
+- Compiled with coconut-develop 3.4.0.post0.dev37.
 
 ## Changes in 0.43.0
 

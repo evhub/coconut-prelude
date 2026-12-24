@@ -34,6 +34,7 @@ import time as _time
 from html import escape as _escape
 
 from prelude.base.classes import \fmap, bind, pure, seqM
+from prelude.base.deriving import deriving, Read
 from prelude.base.do_notation import do
 from prelude.base.io import IO, readFile, writeFile
 from prelude.base.show import show
@@ -63,7 +64,6 @@ from prelude.Test.Tasty.Patterns.Types import EQ, NF, And, Expr, Field, IntLit, 
 from prelude.Test.Tasty.Providers import IsTest, Progress, Result, TestName, singleTest, testFailed, testPassed
 from prelude.Test.Tasty.Run import Done, NotStarted, StatusMap
 from prelude.Text.Read import readMaybe
-from prelude.util import deriving
 
 
 #: a TestTree, with a Benchmarkable at each of its leaves
@@ -200,6 +200,7 @@ data BaselinePath(path: Maybe[str]) from IsOption:
 # Measuring. (Times are in picoseconds.)
 
 
+@deriving(Read)
 data Estimate(estMean: int, estStdev: int):
     """
     data Estimate = Estimate {estMean :: Measurement, estStdev :: Word64}
@@ -207,16 +208,13 @@ data Estimate(estMean: int, estStdev: int):
     """
 
 
+@deriving(Read)
 data WithLoHi(estimate: Estimate, low: float, high: float):
     """
     data WithLoHi a = WithLoHi a Double Double
     -- how much faster or slower than another it can be. A benchmark's result
     --  is one, shown as the description, which the reporters read
     """
-
-
-deriving("Read")(Estimate)
-deriving("Read")(WithLoHi)
 
 
 case def _clock:

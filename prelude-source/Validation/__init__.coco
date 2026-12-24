@@ -23,10 +23,11 @@ Control.Selective's ifS for a check that depends on another.
 import typing as T
 
 from prelude.base.classes import \fmap, bind, mappend, mempty, pure
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, nothing
-from prelude.util import deriving
 
 
+@deriving(Ord, Read)
 union Validation[E, A]:
     """
     data Validation e a = Failure e | Success a
@@ -74,6 +75,16 @@ union Validation[E, A]:
             case(Failure(e), f, _) = Failure(f(e))
             case(Success(x), _, g) = Success(g(x))
 
+        case def __bitoList__:
+            type(self) -> T.List[Either[E, A]]
+            case(Failure(e)) = [Left(e)]
+            case(Success(x)) = [Right(x)]
+
+        case def __bitraverse__:
+            type(self, f: E -> T.Any, g: A -> T.Any) -> T.Any
+            case(Failure(e), f, _) = \fmap(Failure, f(e))
+            case(Success(x), _, g) = \fmap(Success, g(x))
+
         case def __toList__:
             type(self) -> A[]
             case(Success(x)) = [x]
@@ -91,9 +102,6 @@ union Validation[E, A]:
             case(Success(Right(x)), _) = Success(x)
             case(Success(x), _):
                 raise TypeError(f"select: expected an Either, but got {x!r}")
-
-
-deriving("Ord", "Read")(Validation)
 
 
 # Interface functions:

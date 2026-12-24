@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xec65ea00
+# __coconut_hash__ = 0x22d04f03
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/base/num.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -158,7 +158,8 @@ class ExactNumber(_Rational):  #38 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #58 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #58 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #58 (line in Coconut source)
 
 class FloatingNumber():  #61 (line in Coconut source)
     """
@@ -287,11 +288,11 @@ if TYPE_CHECKING:  #120 (line in Coconut source)
     signum :: Num a => a -> a
     """  #120 (line in Coconut source)
 
-        _coconut_case_instance_0 = _coconut.instance_of(complex, _coconut.typing.cast(complex, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  # type: ignore  #125 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(complex, _coconut.typing.cast(complex, None))  # type: ignore  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #125 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_0):  # type: ignore  #125 (line in Coconut source)
             _coconut_case_x_0 = x  # type: ignore  #125 (line in Coconut source)
             return _coconut_case_x_0 / _abs(_coconut_case_x_0) if _coconut_case_x_0 else _coconut_case_x_0  # type: ignore  #125 (line in Coconut source)
-        _coconut_case_instance_1 = _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  # type: ignore[attr-defined]  #126 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))  # type: ignore[attr-defined]  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #126 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_1):  # type: ignore[attr-defined]  #126 (line in Coconut source)
             _coconut_case_x_1 = x  # type: ignore[attr-defined]  #126 (line in Coconut source)
             return _coconut_case_x_1.__signum__()  # type: ignore[attr-defined]  #126 (line in Coconut source)
@@ -637,7 +638,8 @@ class _FloatingFunction(T.Protocol):  #299 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #307 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #307 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #307 (line in Coconut source)
 
 @_coconut_tco  #310 (line in Coconut source)
 def _floating(name: str, for_float: _coconut.typing.Callable[..., T.Any], for_complex: _coconut.typing.Callable[[complex], complex]) -> _FloatingFunction:  #310 (line in Coconut source)
@@ -875,14 +877,14 @@ if TYPE_CHECKING:  #360 (line in Coconut source)
     -- atan2(y, x) is the angle of the point (x, y)
     """  #360 (line in Coconut source)
 
-        _coconut_case_instance_3 = _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  # type: ignore[attr-defined]  #367 (line in Coconut source)
+        _coconut_case_instance_3 = _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))  # type: ignore[attr-defined]  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #367 (line in Coconut source)
         if _coconut.is_instance(y, _coconut_case_instance_3):  # type: ignore[attr-defined]  #367 (line in Coconut source)
-            _coconut.match_must_fit(_coconut.class_fits(_coconut.exactly(_coconut.typing.cast(T.SupportsFloat, None)), FloatingNumber) or _coconut.instance_fits(_coconut.exactly(_coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))), _coconut.typing.cast(T.SupportsFloat, None)))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  # type: ignore[attr-defined]  #367 (line in Coconut source)
+            _coconut.match_must_fit(_coconut.class_fits(_coconut.exactly(_coconut.typing.cast(T.SupportsFloat, None)), FloatingNumber) or _coconut.instance_fits(_coconut.exactly(_coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))), _coconut.typing.cast(T.SupportsFloat, None)))  # type: ignore[attr-defined]  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #367 (line in Coconut source)
             _coconut_case_y_0 = y  # type: ignore[attr-defined]  #367 (line in Coconut source)
             return _coconut_case_y_0.__atan2__(x)  # type: ignore[attr-defined]  #367 (line in Coconut source)
-        _coconut_case_instance_4 = _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  # type: ignore[attr-defined]  #368 (line in Coconut source)
+        _coconut_case_instance_4 = _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))  # type: ignore[attr-defined]  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #368 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_4):  # type: ignore[attr-defined]  #368 (line in Coconut source)
-            _coconut.match_must_fit(_coconut.class_fits(_coconut.exactly(_coconut.typing.cast(T.SupportsFloat, None)), FloatingNumber) or _coconut.instance_fits(_coconut.exactly(_coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))), _coconut.typing.cast(T.SupportsFloat, None)))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  # type: ignore[attr-defined]  #368 (line in Coconut source)
+            _coconut.match_must_fit(_coconut.class_fits(_coconut.exactly(_coconut.typing.cast(T.SupportsFloat, None)), FloatingNumber) or _coconut.instance_fits(_coconut.exactly(_coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))), _coconut.typing.cast(T.SupportsFloat, None)))  # type: ignore[attr-defined]  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #368 (line in Coconut source)
             _coconut_case_x_8 = x  # type: ignore[attr-defined]  #368 (line in Coconut source)
             return _coconut_case_x_8.__ratan2__(y)  # type: ignore[attr-defined]  #368 (line in Coconut source)
         return _math.atan2(y, x)  #369 (line in Coconut source)
@@ -899,16 +901,16 @@ if TYPE_CHECKING:  #360 (line in Coconut source)
     -- atan2(y, x) is the angle of the point (x, y)
     """  #360 (line in Coconut source)
 
-        _coconut_case_instance_5 = _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  # type: ignore[attr-defined]  #367 (line in Coconut source)
+        _coconut_case_instance_5 = _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))  # type: ignore[attr-defined]  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #367 (line in Coconut source)
         if _coconut.is_instance(y, _coconut_case_instance_5):  # type: ignore[attr-defined]  #367 (line in Coconut source)
-            _coconut.match_must_fit(_coconut.class_fits(_coconut.exactly(_coconut.typing.cast(T.Any, None)), FloatingNumber) or _coconut.instance_fits(_coconut.exactly(_coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))), _coconut.typing.cast(T.Any, None)))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  # type: ignore[attr-defined]  #367 (line in Coconut source)
-            _coconut.match_must_be_first((_coconut.class_fits(_coconut.exactly(_coconut.typing.cast(T.SupportsFloat, None)), FloatingNumber) or _coconut.value_fits(_coconut.exactly(_coconut.typing.cast(T.SupportsFloat, None)), _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None)))))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  # type: ignore[attr-defined]  #367 (line in Coconut source)
+            _coconut.match_must_fit(_coconut.class_fits(_coconut.exactly(_coconut.typing.cast(T.Any, None)), FloatingNumber) or _coconut.instance_fits(_coconut.exactly(_coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))), _coconut.typing.cast(T.Any, None)))  # type: ignore[attr-defined]  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #367 (line in Coconut source)
+            _coconut.match_must_be_first((_coconut.class_fits(_coconut.exactly(_coconut.typing.cast(T.SupportsFloat, None)), FloatingNumber) or _coconut.value_fits(_coconut.exactly(_coconut.typing.cast(T.SupportsFloat, None)), _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None)))))  # type: ignore[attr-defined]  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #367 (line in Coconut source)
             _coconut_case_y_0 = y  # type: ignore[attr-defined]  #367 (line in Coconut source)
             return _coconut_case_y_0.__atan2__(x)  # type: ignore[attr-defined]  #367 (line in Coconut source)
-        _coconut_case_instance_6 = _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  # type: ignore[attr-defined]  #368 (line in Coconut source)
+        _coconut_case_instance_6 = _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))  # type: ignore[attr-defined]  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #368 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_6):  # type: ignore[attr-defined]  #368 (line in Coconut source)
-            _coconut.match_must_fit(_coconut.class_fits(_coconut.exactly(_coconut.typing.cast(T.Any, None)), FloatingNumber) or _coconut.instance_fits(_coconut.exactly(_coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))), _coconut.typing.cast(T.Any, None)))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  # type: ignore[attr-defined]  #368 (line in Coconut source)
-            _coconut.match_must_be_first((_coconut.class_fits(_coconut.exactly(_coconut.typing.cast(T.SupportsFloat, None)), FloatingNumber) or _coconut.value_fits(_coconut.exactly(_coconut.typing.cast(T.SupportsFloat, None)), _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None)))))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  # type: ignore[attr-defined]  #368 (line in Coconut source)
+            _coconut.match_must_fit(_coconut.class_fits(_coconut.exactly(_coconut.typing.cast(T.Any, None)), FloatingNumber) or _coconut.instance_fits(_coconut.exactly(_coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))), _coconut.typing.cast(T.Any, None)))  # type: ignore[attr-defined]  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #368 (line in Coconut source)
+            _coconut.match_must_be_first((_coconut.class_fits(_coconut.exactly(_coconut.typing.cast(T.SupportsFloat, None)), FloatingNumber) or _coconut.value_fits(_coconut.exactly(_coconut.typing.cast(T.SupportsFloat, None)), _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None)))))  # type: ignore[attr-defined]  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #368 (line in Coconut source)
             _coconut_case_x_8 = x  # type: ignore[attr-defined]  #368 (line in Coconut source)
             return _coconut_case_x_8.__ratan2__(y)  # type: ignore[attr-defined]  #368 (line in Coconut source)
         return _math.atan2(y, x)  #369 (line in Coconut source)
@@ -1068,7 +1070,7 @@ if TYPE_CHECKING:  #420 (line in Coconut source)
     isNaN :: RealFloat a => a -> Bool
     """  #420 (line in Coconut source)
 
-        _coconut_case_instance_7 = _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  # type: ignore[attr-defined]  #425 (line in Coconut source)
+        _coconut_case_instance_7 = _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))  # type: ignore[attr-defined]  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #425 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_7):  # type: ignore[attr-defined]  #425 (line in Coconut source)
             _coconut_case_x_9 = x  # type: ignore[attr-defined]  #425 (line in Coconut source)
             return _coconut_case_x_9.__isNaN__()  # type: ignore[attr-defined]  #425 (line in Coconut source)
@@ -1128,7 +1130,7 @@ if TYPE_CHECKING:  #429 (line in Coconut source)
     isInfinite :: RealFloat a => a -> Bool
     """  #429 (line in Coconut source)
 
-        _coconut_case_instance_8 = _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  # type: ignore[attr-defined]  #434 (line in Coconut source)
+        _coconut_case_instance_8 = _coconut.instance_of(FloatingNumber, _coconut.typing.cast(FloatingNumber, None))  # type: ignore[attr-defined]  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #434 (line in Coconut source)
         if _coconut.is_instance(x, _coconut_case_instance_8):  # type: ignore[attr-defined]  #434 (line in Coconut source)
             _coconut_case_x_10 = x  # type: ignore[attr-defined]  #434 (line in Coconut source)
             return _coconut_case_x_10.__isInfinite__()  # type: ignore[attr-defined]  #434 (line in Coconut source)

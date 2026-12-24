@@ -3,10 +3,11 @@ Statistics.Test.Types (the statistics package): what the tests of hypotheses
 give.
 """
 
-from prelude.util import deriving
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 from prelude.Statistics.Types import PValue
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union TestResult:
     """
     data TestResult = Significant | NotSignificant
@@ -16,9 +17,7 @@ union TestResult:
     data NotSignificant()
 
 
-deriving("Ord", "Enum", "Bounded", "Read")(TestResult)
-
-
+@deriving(Read)
 data Test[D](testSignificance: PValue[float], testStatistics: float, testDistribution: D):
     """
     data Test distr = Test {testSignificance :: PValue Double, testStatistics :: Double, testDistribution :: distr}
@@ -31,9 +30,7 @@ data Test[D](testSignificance: PValue[float], testStatistics: float, testDistrib
         Test(self.testSignificance, self.testStatistics, func(self.testDistribution))
 
 
-deriving("Read")(Test)
-
-
+@deriving(Ord, Enum, Bounded, Read)
 union PositionTest:
     """
     data PositionTest = SamplesDiffer | AGreater | BGreater
@@ -43,9 +40,6 @@ union PositionTest:
     data SamplesDiffer()
     data AGreater()
     data BGreater()
-
-
-deriving("Ord", "Enum", "Bounded", "Read")(PositionTest)
 
 
 def significant(b: bool) -> TestResult =

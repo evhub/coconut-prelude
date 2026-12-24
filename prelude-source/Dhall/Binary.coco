@@ -1,0 +1,370 @@
+"""
+Dhall.Binary (the dhall package): Dhall's binary encoding, in CBOR, and the
+hashes of expressions that are made from it.
+
+    encodeExpression(expr)                  # some bytes
+    decodeExpression(encoded)               # Right(expr)
+    hashExpression(normalize(expr))         # its SHA-256, as imports have
+"""
+
+import hashlib as _hashlib
+import typing as T
+
+from prelude.base.types import Either, Left, Right
+from prelude.Codec.CBOR.Term import decodeTerm, encodeTerm, Term, TTagged
+from prelude.Dhall.Syntax import (
+    Annot,
+    App,
+    Assert,
+    BoolIf,
+    BoolLit,
+    Builtin,
+    BUILTINS,
+    BytesLit,
+    Const,
+    DateLiteral,
+    DoubleLit,
+    Embed,
+    Env,
+    Expr,
+    Field,
+    Import,
+    ImportType,
+    IntegerLit,
+    Lam,
+    Let,
+    List,
+    ListLit,
+    Local,
+    Merge,
+    Missing,
+    NaturalLit,
+    Note,
+    Op,
+    Pi,
+    Project,
+    ProjectByType,
+    Record,
+    RecordLit,
+    Remote,
+    ShowConstructor,
+    Some,
+    TextLit,
+    TimeLiteral,
+    TimeZoneLiteral,
+    ToMap,
+    Union,
+    Var,
+    With,
+)
+
+_OPERATORS = ("||", "&&", "==", "!=", "+", "*", "++", "#", "/\\", "//", "//\\\\", "?", "===", "::")
+_MODES = ("Code", "Text", "Location", "Bytes")
+_PREFIXES = ("", ".", "..", "~")
+
+
+# Encoding:
+
+
+def encodeExpression(e: Expr) -> bytes =
+    """
+    encodeExpression :: Serialise (Expr Void a) => Expr Void a -> ByteString
+    """
+    encodeTerm(_term(e))
+
+
+def hashExpression(e: Expr) -> bytes =
+    """
+    hashExpression :: Expr Void Void -> SHA256Digest
+    -- the hash of an expression that's in alpha-normal form
+    """
+    _hashlib.sha256(encodeExpression(e)).digest()
+
+
+def _term(e: Expr) -> Term:
+    match e:
+        case Var(name, index):
+            return index if name == "_" else [name, index]
+        case App(*_):
+            function, args = _with_arguments(e, ())
+            return [0, _term(function), *map(_term, args)]
+        case Lam(name, tp, body):
+            return [1, *_name(name), _term(tp), _term(body)]
+        case Pi(name, tp, body):
+            return [2, *_name(name), _term(tp), _term(body)]
+        case Builtin(name) or Const(name):
+            return name
+        case Field(record, label):
+            return [9, _term(record), label]
+        case Op(op, left, right):
+            return [3, _OPERATORS.index(op), _term(left), _term(right)]
+        case ListLit(None, items):
+            return [4, None, *map(_term, items)]
+        case ListLit(App(==List, tp), _):
+            return [4, _term(tp)]
+        case ListLit(tp, _):
+            return [28, _optional(tp)]
+        case Some(x):
+            return [5, None, _term(x)]
+        case Merge(handlers, x, tp):
+            return [6, _term(handlers), _term(x), *_if_any(tp)]
+        case Record(fields):
+            return [7, {name: _term(fields[name]) for name in sorted(fields)}]
+        case RecordLit(fields):
+            return [8, {name: _term(fields[name]) for name in sorted(fields)}]
+        case Project(record, labels):
+            return [10, _term(record), *labels]
+        case ProjectByType(record, tp):
+            return [10, _term(record), [_term(tp)]]
+        case Union(alternatives):
+            return [11, {name: _optional(alternatives[name]) for name in sorted(alternatives)}]
+        case BoolLit(x):
+            return x
+        case BoolIf(condition, yes, no):
+            return [14, _term(condition), _term(yes), _term(no)]
+        case NaturalLit(n):
+            return [15, n]
+        case IntegerLit(n):
+            return [16, n]
+        case DoubleLit(x):
+            return x
+        case TextLit(chunks, end):
+            return [18, *(part for text, x in chunks for part in (text, _term(x))), end]
+        case Assert(tp):
+            return [19, _term(tp)]
+        case Embed(x):
+            return _import_term(x)
+        case Let(*_):
+            bindings, inner = _with_bindings(e, ())
+            return [25, *(part for name, tp, x in bindings for part in (name, _optional(tp), _term(x))), _term(inner)]
+        case Annot(x, tp):
+            return [26, _term(x), _term(tp)]
+        case ToMap(x, tp):
+            return [27, _term(x), *_if_any(tp)]
+        case With(x, path, value):
+            return [29, _term(x), [0 if label is None else label for label in path], _term(value)]
+        case DateLiteral(year, month, day):
+            return [30, year, month, day]
+        case TimeLiteral(hour, minute, second, fraction):
+            return [31, hour, minute, TTagged(4, [-len(fraction), int(f"{second}{fraction}")])]
+        case TimeZoneLiteral(minutes):
+            return [32, minutes >= 0, *divmod(\abs(minutes), 60)]
+        case BytesLit(x):
+            return [33, x]
+        case ShowConstructor(x):
+            return [34, _term(x)]
+        case Note(_, x):
+            return _term(x)
+        case _:
+            raise TypeError(f"{e} isn't an expression")
+
+
+def _name(name: str) -> str[] = [] if name == "_" else [name]
+
+
+def _optional(e: Expr?) -> Term = _term(e) if e is not None else None
+
+
+def _if_any(e: Expr?) -> Term[] = [_term(e)] if e is not None else []
+
+
+case def _with_arguments:
+    type(e: Expr, args: T.Tuple[Expr, ...]) -> (Expr; T.Tuple[Expr, ...])
+    case(App(f, x), args) = _with_arguments(f, (x, *args))
+    case(Note(_, e), args) = _with_arguments(e, args)
+    case(e, args) = (e, args)
+
+
+case def _with_bindings:
+    type(e: Expr, bindings: T.Tuple[(str; Expr?; Expr), ...]) -> (T.Tuple[(str; Expr?; Expr), ...]; Expr)
+    case(Let(name, tp, x, body), bindings) = _with_bindings(body, (*bindings, (name, tp, x)))
+    case(Note(_, Let(*_) as e), bindings) = _with_bindings(e, bindings)
+    case(e, bindings) = (bindings, e)
+
+
+def _import_term(x: T.Any) -> Term:
+    match x:
+        case Import(tp, hash_, mode):
+            return [
+                24, b"\x12\x20" + hash_ if hash_ is not None else None, _MODES.index(mode), *_import_type_terms(tp)
+            ]
+        case _:
+            raise TypeError(f"can't encode {x}, which isn't an import")
+
+
+case def _import_type_terms:
+    type(tp: ImportType) -> Term[]
+    case(Remote(scheme, authority, path, query, headers)) =
+        [int(scheme == "https"), _optional(headers), authority, *path, query]
+    case(Local(prefix, path)) = [2 + _PREFIXES.index(prefix), *path]
+    case(Env(name)) = [6, name]
+    case(Missing()) = [7]
+
+
+# Decoding:
+
+
+def decodeExpression(encoded: bytes) -> Either[str, Expr]:
+    """
+    decodeExpression :: Serialise (Expr s a) => ByteString -> Either DecodingFailure (Expr s a)
+    """
+    match decodeTerm(encoded):
+        case Left(err):
+            return Left(f"this isn't CBOR: {err}")
+        case Right(term):
+            try:
+                return Right(_expr(_untagged(term) if _SELF_DESCRIBED in encoded else term))
+            except (ValueError, IndexError) as exc:
+                return Left(f"this isn't a Dhall expression: {exc}")
+
+
+_SELF_DESCRIBED = b"\xd9\xd9\xf7"
+
+
+case def _untagged:
+    """A term without the tags that say that something is CBOR, which can be anywhere."""
+    type(term: Term) -> Term
+    case(TTagged(55799, term)) = _untagged(term)
+    case(terms `isinstance` list) = [*map(_untagged, terms)]
+    case(terms `isinstance` dict) = {_untagged(key): _untagged(x) for key, x in terms.items()}
+    case(term) = term
+
+
+case def _expr:
+    type(term: Term) -> Expr
+    case(bool(x)) = BoolLit(x)
+    case(int(n) if n >= 0) = Var("_", n)
+    case(float(x)) = DoubleLit(x)
+    case(str(name) if name in BUILTINS) = Builtin(name)
+    case(str(name) if name in ("Type", "Kind", "Sort")) = Const(name)
+    case([str(name), int(index)] if name != "_" and index >= 0) = Var(name, index)
+    case([int(label), *parts] if not label `isinstance` bool) = _labelled(label, parts)
+    case(term):
+        raise ValueError(f"{term!r}")
+
+
+def _labelled(label: int, parts: T.List[Term]) -> Expr:
+    match (label, parts):
+        case (0, [function, arg, *args]):
+            return reduce(App, map(_expr, [arg, *args]), _expr(function))
+        case (1, [*name, tp, body]) if _is_name(name):
+            return Lam(name[0] if name else "_", _expr(tp), _expr(body))
+        case (2, [*name, tp, body]) if _is_name(name):
+            return Pi(name[0] if name else "_", _expr(tp), _expr(body))
+        case (3, [int(op), left, right]) if 0 <= op < len(_OPERATORS):
+            return Op(_OPERATORS[op], _expr(left), _expr(right))
+        case (4, [None, *items]):
+            return ListLit(None, tuple(map(_expr, items)))
+        case (4, [tp]):
+            return ListLit(App(List, _expr(tp)), ())
+        case (28, [tp]):
+            return ListLit(_expr(tp), ())
+        case (5, [None, x]):
+            return Some(_expr(x))
+        case (6, [handlers, x]):
+            return Merge(_expr(handlers), _expr(x), None)
+        case (6, [handlers, x, tp]):
+            return Merge(_expr(handlers), _expr(x), _expr(tp))
+        case (7, [dict(fields)]) if _are_labels(fields):
+            return Record({name: _expr(tp) for name, tp in fields.items()})
+        case (8, [dict(fields)]) if _are_labels(fields):
+            return RecordLit({name: _expr(x) for name, x in fields.items()})
+        case (9, [record, str(name)]):
+            return Field(_expr(record), name)
+        case (10, [record, *labels]) if _are_labels(labels):
+            return Project(_expr(record), tuple(labels))
+        case (10, [record, [tp]]):
+            return ProjectByType(_expr(record), _expr(tp))
+        case (11, [dict(alternatives)]) if _are_labels(alternatives):
+            return Union({name: _expr(tp) if tp is not None else None for name, tp in alternatives.items()})
+        case (14, [condition, yes, no]):
+            return BoolIf(_expr(condition), _expr(yes), _expr(no))
+        case (15, [int(n)]) if n >= 0:
+            return NaturalLit(n)
+        case (16, [int(n)]):
+            return IntegerLit(n)
+        case (18, [*chunks, str(end)]) if len(chunks) % 2 == 0 and _are_labels(chunks[::2]):
+            return TextLit(tuple(zip(chunks[::2], map(_expr, chunks[1::2]))), end)
+        case (19, [tp]):
+            return Assert(_expr(tp))
+        case (24, [hash_, int(mode), int(kind), *rest]) if 0 <= mode < len(_MODES):
+            return Embed(Import(_import_type(kind, rest), _hash(hash_), _MODES[mode]))
+        case (25, [*bindings, body]) if bindings and len(bindings) % 3 == 0 and _are_labels(bindings[::3]):
+            return reduce(
+                (inner, binding) => Let(*binding, inner),
+                zip(
+                    bindings[::3], map(_optional_expr, bindings[1::3]), map(_expr, bindings[2::3])
+                ) |> list |> reversed,
+                _expr(body),
+            )
+        case (26, [x, tp]):
+            return Annot(_expr(x), _expr(tp))
+        case (27, [x]):
+            return ToMap(_expr(x), None)
+        case (27, [x, tp]):
+            return ToMap(_expr(x), _expr(tp))
+        case (29, [x, [first, *others], value]):
+            return With(_expr(x), tuple(map(_component, [first, *others])), _expr(value))
+        case (30, [int(year), int(month), int(day)]):
+            return DateLiteral(year, month, day)
+        case (31, [int(hour), int(minute), TTagged(4, [int(exponent), int(mantissa)])]) if exponent <= 0:
+            digits = str(mantissa).zfill(-exponent + 1)
+            whole, fraction = digits[: len(digits) + exponent], digits[len(digits) + exponent :]
+            return TimeLiteral(hour, minute, int(whole), fraction)
+        case (32, [bool(positive), int(hours), int(minutes)]):
+            return TimeZoneLiteral((hours * 60 + minutes) * (1 if positive else -1))
+        case (33, [bytes(x)]):
+            return BytesLit(x)
+        case (34, [x]):
+            return ShowConstructor(_expr(x))
+        case _:
+            raise ValueError(f"{[label, *parts]!r}")
+
+
+def _optional_expr(term: Term) -> Expr? = _expr(term) if term is not None else None
+
+
+def _is_name(name: Term[]) -> bool = not name or len(name) == 1 and name[0] `isinstance` str and name[0] != "_"
+
+
+def _are_labels(labels: Term$[]) -> bool = all(label `isinstance` str for label in labels)
+
+
+case def _component:
+    type(term: Term) -> str?
+    case(0) = None
+    case(str(label)) = label
+    case(term):
+        raise ValueError(f"{term!r} isn't part of a path")
+
+
+case def _hash:
+    type(term: Term) -> bytes?
+    case(None) = None
+    case(bytes(x) if x[:2] == b"\x12\x20" and len(x) == 34) = x[2:]
+    case(term):
+        raise ValueError(f"{term!r} isn't a hash")
+
+
+case def _import_type:
+    type(kind: int, parts: T.List[Term]) -> ImportType
+    case((0 or 1) as kind, [headers, str(authority), first, *others, query]) =
+        Remote("https" if kind else "http", authority, _path([first, *others]), query, _optional_expr(headers))
+    case(kind, [first, *others] if 2 <= kind <= 5) = Local(_PREFIXES[kind - 2], _path([first, *others]))
+    case(6, [str(name)]) = Env(name)
+    case(7, []) = Missing()
+    case(kind, parts):
+        raise ValueError(f"unknown kind of import {kind} {parts!r}")
+
+
+def _path(parts: T.List[Term]) -> T.Tuple[str, ...]:
+    if not _are_labels(parts):
+        raise ValueError(f"{parts!r} isn't a path")
+    return tuple(parts)
+
+
+__all__ = [
+    "encodeExpression",
+    "hashExpression",
+    "decodeExpression",
+]

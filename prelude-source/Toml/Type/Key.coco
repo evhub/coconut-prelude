@@ -6,7 +6,7 @@ import json as _json
 import re as _re
 import typing as T
 
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Ord
 
 
 #: type Piece = Text
@@ -14,15 +14,13 @@ from prelude.util import deriving
 type Piece = str
 
 
+@deriving(Ord)
 data Key(unKey: T.Tuple[Piece, ...]):
     """
     newtype Key = Key {unKey :: NonEmpty Piece}
     -- a dotted name: key("a.b") == Key(("a", "b"))
     """
     def __mappend__(self, other: Key) -> Key = Key(self.unKey + other.unKey)
-
-
-deriving("Ord")(Key)
 
 
 #: type Prefix = Key

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd0de6182
+# __coconut_hash__ = 0x7af2d6b0
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Network/Wreq/Internal/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -178,6 +178,11 @@ if TYPE_CHECKING:  #72 (line in Coconut source)
     def _authenticate(auth: Auth, req: Request) -> IO[Request]:  #72 (line in Coconut source)
         """The request with a header that says who it's from, which can depend on everything else in it."""  #72 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #72 (line in Coconut source)
+            if _coconut.isinstance(auth, _coconut.unhandled_data_type(BasicAuth, 2)[0] or BasicAuth) or _coconut.isinstance(auth, _coconut.unhandled_data_type(OAuth2Bearer, 1)[0] or OAuth2Bearer) or _coconut.isinstance(auth, _coconut.unhandled_data_type(OAuth2Token, 1)[0] or OAuth2Token) or _coconut.isinstance(auth, _coconut.unhandled_data_type(AWSAuth, 4)[0] or AWSAuth) or _coconut.isinstance(auth, _coconut.unhandled_data_type(AWSFullAuth, 5)[0] or AWSFullAuth) or _coconut.isinstance(auth, _coconut.unhandled_data_type(OAuth1, 4)[0] or OAuth1):  #72 (line in Coconut source)
+                pass  #72 (line in Coconut source)
+            else:  #72 (line in Coconut source)
+                _coconut.match_must_be_total(auth)  #72 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, BasicAuth, 'BasicAuth', 2)  # type: _coconut_matched_fields  #75 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, OAuth2Bearer, 'OAuth2Bearer', 1)  # type: _coconut_matched_fields  #76 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, OAuth2Token, 'OAuth2Token', 1)  # type: _coconut_matched_fields  #77 (line in Coconut source)
@@ -217,12 +222,6 @@ if TYPE_CHECKING:  #72 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #72 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(auth: Auth, req: Request) -> None:  #72 (line in Coconut source)
-        if _coconut.isinstance(auth, _coconut.unhandled_data_type(BasicAuth, 2)[0] or BasicAuth) or _coconut.isinstance(auth, _coconut.unhandled_data_type(OAuth2Bearer, 1)[0] or OAuth2Bearer) or _coconut.isinstance(auth, _coconut.unhandled_data_type(OAuth2Token, 1)[0] or OAuth2Token) or _coconut.isinstance(auth, _coconut.unhandled_data_type(AWSAuth, 4)[0] or AWSAuth) or _coconut.isinstance(auth, _coconut.unhandled_data_type(AWSFullAuth, 5)[0] or AWSFullAuth) or _coconut.isinstance(auth, _coconut.unhandled_data_type(OAuth1, 4)[0] or OAuth1):  #72 (line in Coconut source)
-            pass  #72 (line in Coconut source)
-        else:  #72 (line in Coconut source)
-            _coconut.match_must_be_total(auth)  #72 (line in Coconut source)
-
 else:  #72 (line in Coconut source)
     @_coconut_tco  #72 (line in Coconut source)
     @_coconut_match_params('1 auth, req', {"auth": 'Auth', "req": 'Request', "return": 'IO[Request]'})  #73 (line in Coconut source)
@@ -464,6 +463,11 @@ if TYPE_CHECKING:  #145 (line in Coconut source)
     @_coconut_tco  #145 (line in Coconut source)
     def _with_manager(mgr: Mgr, use: _coconut.typing.Callable[[Manager], IO[_coconut_typevar_A_0]]) -> IO[_coconut_typevar_A_0]:  #145 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #145 (line in Coconut source)
+            if _coconut.isinstance(mgr, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(mgr, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #145 (line in Coconut source)
+                pass  #145 (line in Coconut source)
+            else:  #145 (line in Coconut source)
+                _coconut.match_must_be_total(mgr)  #145 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #147 (line in Coconut source)
         _coconut_case_fields_7 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #148 (line in Coconut source)
         if _coconut.isinstance(mgr, Left):  #147 (line in Coconut source)
@@ -475,12 +479,6 @@ if TYPE_CHECKING:  #145 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #145 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(mgr: Mgr, use: _coconut.typing.Callable[[Manager], IO[_coconut_typevar_A_0]]) -> None:  #145 (line in Coconut source)
-        if _coconut.isinstance(mgr, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(mgr, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #145 (line in Coconut source)
-            pass  #145 (line in Coconut source)
-        else:  #145 (line in Coconut source)
-            _coconut.match_must_be_total(mgr)  #145 (line in Coconut source)
-
 else:  #145 (line in Coconut source)
     @_coconut_tco  #145 (line in Coconut source)
     @_coconut_match_params('1 mgr, use', {"mgr": 'Mgr'})  #146 (line in Coconut source)

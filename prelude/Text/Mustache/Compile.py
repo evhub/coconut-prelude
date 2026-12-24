@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6539690e
+# __coconut_hash__ = 0xdffd4b7c
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Text/Mustache/Compile.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -349,6 +349,11 @@ else:  #99 (line in Coconut source)
 if TYPE_CHECKING:  #107 (line in Coconut source)
     def _or_raise(result: Either[ParseError, Template]) -> Template:  #107 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #107 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #107 (line in Coconut source)
+                pass  #107 (line in Coconut source)
+            else:  #107 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #107 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #109 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #110 (line in Coconut source)
         if _coconut.isinstance(result, Right):  #109 (line in Coconut source)
@@ -360,12 +365,6 @@ if TYPE_CHECKING:  #107 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #107 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(result: Either[ParseError, Template]) -> None:  #107 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #107 (line in Coconut source)
-            pass  #107 (line in Coconut source)
-        else:  #107 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #107 (line in Coconut source)
-
 else:  #107 (line in Coconut source)
     @_coconut_match_params('1 result', {"result": 'Either[ParseError, Template]', "return": 'Template'})  #107 (line in Coconut source)
     def _or_raise(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #107 (line in Coconut source)

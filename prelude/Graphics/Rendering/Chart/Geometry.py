@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x64980357
+# __coconut_hash__ = 0x837ef91a
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Graphics/Rendering/Chart/Geometry.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -915,6 +915,11 @@ def foldPath(  #249 (line in Coconut source)
         @_coconut_tco  #261 (line in Coconut source)
         def folded(step: PathStep) -> T.Any:  #261 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #261 (line in Coconut source)
+                if _coconut.isinstance(step, MoveTo) or _coconut.isinstance(step, LineTo) or _coconut.isinstance(step, Arc) or _coconut.isinstance(step, ArcNeg) or _coconut.isinstance(step, Close):  #261 (line in Coconut source)
+                    pass  #261 (line in Coconut source)
+                else:  #261 (line in Coconut source)
+                    _coconut.match_must_be_total(step)  #261 (line in Coconut source)
             if _coconut.isinstance(step, MoveTo):  #263 (line in Coconut source)
                 _coconut_case_p_0 = step.point  #263 (line in Coconut source)
                 return move_to(_coconut_case_p_0)  #263 (line in Coconut source)
@@ -937,12 +942,6 @@ def foldPath(  #249 (line in Coconut source)
                 return closed  #267 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #261 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(step: PathStep) -> None:  #261 (line in Coconut source)
-            if _coconut.isinstance(step, MoveTo) or _coconut.isinstance(step, LineTo) or _coconut.isinstance(step, Arc) or _coconut.isinstance(step, ArcNeg) or _coconut.isinstance(step, Close):  #261 (line in Coconut source)
-                pass  #261 (line in Coconut source)
-            else:  #261 (line in Coconut source)
-                _coconut.match_must_be_total(step)  #261 (line in Coconut source)
-
     else:  #261 (line in Coconut source)
         @_coconut_tco  #261 (line in Coconut source)
         @_coconut_match_params('1 step', {"step": 'PathStep', "return": 'T.Any'}, closure={"PathStep": lambda: PathStep, "T": lambda: T})  #262 (line in Coconut source)

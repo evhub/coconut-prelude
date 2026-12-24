@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfadce12f
+# __coconut_hash__ = 0xe3c264a1
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/System/FilePath/Glob/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,7 +36,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -558,6 +558,11 @@ if TYPE_CHECKING:  #143 (line in Coconut source)
     @_coconut_tco  #143 (line in Coconut source)
     def _show_token(token: Token) -> str:  #143 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #143 (line in Coconut source)
+            if _coconut.isinstance(token, Literal) or _coconut.isinstance(token, PathSeparator) or _coconut.isinstance(token, NonPathSeparator) or _coconut.isinstance(token, AnyNonPathSeparator) or _coconut.isinstance(token, AnyDirectory) or _coconut.isinstance(token, OpenRange) or _coconut.isinstance(token, Unmatchable) or _coconut.isinstance(token, CharRange):  #143 (line in Coconut source)
+                pass  #143 (line in Coconut source)
+            else:  #143 (line in Coconut source)
+                _coconut.match_must_be_total(token)  #143 (line in Coconut source)
         if _coconut.isinstance(token, Literal):  #145 (line in Coconut source)
             text = token.text  #145 (line in Coconut source)
             return _re.sub(r"[*?\[<]", r"[\g<0>]", text)  #145 (line in Coconut source)
@@ -589,12 +594,6 @@ if TYPE_CHECKING:  #143 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #143 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(token: Token) -> None:  #143 (line in Coconut source)
-        if _coconut.isinstance(token, Literal) or _coconut.isinstance(token, PathSeparator) or _coconut.isinstance(token, NonPathSeparator) or _coconut.isinstance(token, AnyNonPathSeparator) or _coconut.isinstance(token, AnyDirectory) or _coconut.isinstance(token, OpenRange) or _coconut.isinstance(token, Unmatchable) or _coconut.isinstance(token, CharRange):  #143 (line in Coconut source)
-            pass  #143 (line in Coconut source)
-        else:  #143 (line in Coconut source)
-            _coconut.match_must_be_total(token)  #143 (line in Coconut source)
-
 else:  #143 (line in Coconut source)
     @_coconut_tco  #143 (line in Coconut source)
     @_coconut_match_params('1 token', {"token": 'Token', "return": 'str'})  #144 (line in Coconut source)
@@ -1257,6 +1256,18 @@ if TYPE_CHECKING:  #220 (line in Coconut source)
     def _tokenize_range(opts: CompOptions, start: str, after: str, found: Either[str, (_coconut.typing.Tuple[Token, str])], done: _coconut.typing.Sequence[Token],) -> Either[str, _coconut.typing.Sequence[Token]]:  #220 (line in Coconut source)
         """What comes after a [ or <, given what it turned out to be, with the rest of the pattern."""  #220 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #220 (line in Coconut source)
+            if _coconut.isinstance(found, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #220 (line in Coconut source)
+                pass  #220 (line in Coconut source)
+            elif _coconut.isinstance(found, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #220 (line in Coconut source)
+                _coconut.match_unhandled(found)  #220 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Right)(found)[0]  #220 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #220 (line in Coconut source)
+                    pass  #220 (line in Coconut source)
+                else:  #220 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #220 (line in Coconut source)
+            else:  #220 (line in Coconut source)
+                _coconut.match_must_be_total(found)  #220 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #225 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #228 (line in Coconut source)
         if _coconut.isinstance(found, Right) and _coconut.bool():  #225 (line in Coconut source)
@@ -1274,19 +1285,6 @@ if TYPE_CHECKING:  #220 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #220 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(opts: CompOptions, start: str, after: str, found: Either[str, (_coconut.typing.Tuple[Token, str])], done: _coconut.typing.Sequence[Token],) -> None:  #220 (line in Coconut source)
-        if _coconut.isinstance(found, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #220 (line in Coconut source)
-            pass  #220 (line in Coconut source)
-        elif _coconut.isinstance(found, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #220 (line in Coconut source)
-            _coconut.match_unhandled(found)  #220 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = _coconut.fields_of(Right)(found)[0]  #220 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #220 (line in Coconut source)
-                pass  #220 (line in Coconut source)
-            else:  #220 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #220 (line in Coconut source)
-        else:  #220 (line in Coconut source)
-            _coconut.match_must_be_total(found)  #220 (line in Coconut source)
-
 else:  #220 (line in Coconut source)
     @_coconut_tco  #220 (line in Coconut source)
     @_coconut_match_params('4 opts, start, after, found, done', {"opts": 'CompOptions', "start": 'str', "after": 'str', "found": 'Either[str, (_coconut.typing.Tuple[Token, str])]', "done": '_coconut.typing.Sequence[Token]', "return": 'Either[str, _coconut.typing.Sequence[Token]]'})  #221 (line in Coconut source)
@@ -3204,6 +3202,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unseparate)  #621 (line in Coc
 if TYPE_CHECKING:  #624 (line in Coconut source)
     def _part_tokens(part: _Part) -> _coconut.typing.Sequence[Token]:  #624 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #624 (line in Coconut source)
+            if _coconut.isinstance(part, _Any) or _coconut.isinstance(part, _Dir) or _coconut.isinstance(part, _AnyDir):  #624 (line in Coconut source)
+                pass  #624 (line in Coconut source)
+            else:  #624 (line in Coconut source)
+                _coconut.match_must_be_total(part)  #624 (line in Coconut source)
         if _coconut.isinstance(part, _Any):  #626 (line in Coconut source)
             _coconut_case_pattern_2 = part.pattern  #626 (line in Coconut source)
             return _coconut_case_pattern_2.unPattern  #626 (line in Coconut source)
@@ -3218,12 +3221,6 @@ if TYPE_CHECKING:  #624 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #624 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(part: _Part) -> None:  #624 (line in Coconut source)
-        if _coconut.isinstance(part, _Any) or _coconut.isinstance(part, _Dir) or _coconut.isinstance(part, _AnyDir):  #624 (line in Coconut source)
-            pass  #624 (line in Coconut source)
-        else:  #624 (line in Coconut source)
-            _coconut.match_must_be_total(part)  #624 (line in Coconut source)
-
 else:  #624 (line in Coconut source)
     @_coconut_match_params('1 part', {"part": '_Part', "return": '_coconut.typing.Sequence[Token]'})  #624 (line in Coconut source)
     def _part_tokens(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #624 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc086621c
+# __coconut_hash__ = 0xcb9f452
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/Quarter.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -92,7 +92,11 @@ else:  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
 
-from prelude.util import deriving  #7 (line in Coconut source)
+from prelude.base.deriving import Bounded  #7 (line in Coconut source)
+from prelude.base.deriving import deriving  #7 (line in Coconut source)
+from prelude.base.deriving import Enum  #7 (line in Coconut source)
+from prelude.base.deriving import Ord  #7 (line in Coconut source)
+from prelude.base.deriving import Read  #7 (line in Coconut source)
 from prelude.Data.Time.Calendar import Day  #8 (line in Coconut source)
 from prelude.Data.Time.Calendar import _show_year  #8 (line in Coconut source)
 from prelude.Data.Time.Calendar.Month import Month  #9 (line in Coconut source)
@@ -100,38 +104,19 @@ from prelude.Data.Time.Calendar.Month import fromYearMonth  #9 (line in Coconut 
 from prelude.Data.Time.Calendar.Month import toMonthDay  #9 (line in Coconut source)
 
 
-class _coconut_union_QuarterOfYear(_coconut.union_base):  #12 (line in Coconut source)
+@deriving(Ord, Enum, Bounded, Read)  #12 (line in Coconut source)
+@_coconut.class_named(_coconut_py_str('QuarterOfYear'))  #13 (line in Coconut source)
+class _coconut_union_QuarterOfYear(_coconut.union_base):  #13 (line in Coconut source)
     """
     data QuarterOfYear = Q1 | Q2 | Q3 | Q4
-    """  #15 (line in Coconut source)
-    __slots__ = ()  #12 (line in Coconut source)
-    if TYPE_CHECKING:  #12 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Q1], _coconut.typing.Type[Q2], _coconut.typing.Type[Q3], _coconut.typing.Type[Q4]], ...]]'  #12 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_QuarterOfYear]]'  #12 (line in Coconut source)
-    else:  #12 (line in Coconut source)
-        _coconut_union_variants = ('Q1', 'Q2', 'Q3', 'Q4')  #12 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('QuarterOfYear'))(_coconut_union_QuarterOfYear)  #12 (line in Coconut source)
-class Q1(_coconut_union_QuarterOfYear, _coconut.collections.namedtuple("Q1", ()), _coconut.union_variant):  #16 (line in Coconut source)
-    __slots__ = ()  #16 (line in Coconut source)
-    _coconut_is_data = True  #16 (line in Coconut source)
-    __match_args__ = ()  #16 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #16 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #16 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #16 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #16 (line in Coconut source)
-    def __eq__(self, other):  #16 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #16 (line in Coconut source)
-    def __hash__(self):  #16 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #16 (line in Coconut source)
-    if not TYPE_CHECKING:  #16 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #16 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #16 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #16 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #16 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #16 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #16 (line in Coconut source)
-
-class Q2(_coconut_union_QuarterOfYear, _coconut.collections.namedtuple("Q2", ()), _coconut.union_variant):  #17 (line in Coconut source)
+    """  #16 (line in Coconut source)
+    __slots__ = ()  #13 (line in Coconut source)
+    if TYPE_CHECKING:  #13 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Q1], _coconut.typing.Type[Q2], _coconut.typing.Type[Q3], _coconut.typing.Type[Q4]], ...]]'  #13 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_QuarterOfYear]]'  #13 (line in Coconut source)
+    else:  #13 (line in Coconut source)
+        _coconut_union_variants = ('Q1', 'Q2', 'Q3', 'Q4')  #13 (line in Coconut source)
+class Q1(_coconut_union_QuarterOfYear, _coconut.collections.namedtuple("Q1", ()), _coconut.union_variant):  #17 (line in Coconut source)
     __slots__ = ()  #17 (line in Coconut source)
     _coconut_is_data = True  #17 (line in Coconut source)
     __match_args__ = ()  #17 (line in Coconut source)
@@ -151,7 +136,7 @@ class Q2(_coconut_union_QuarterOfYear, _coconut.collections.namedtuple("Q2", ())
         __replace__ = _coconut.data_copy_replace  #17 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
 
-class Q3(_coconut_union_QuarterOfYear, _coconut.collections.namedtuple("Q3", ()), _coconut.union_variant):  #18 (line in Coconut source)
+class Q2(_coconut_union_QuarterOfYear, _coconut.collections.namedtuple("Q2", ()), _coconut.union_variant):  #18 (line in Coconut source)
     __slots__ = ()  #18 (line in Coconut source)
     _coconut_is_data = True  #18 (line in Coconut source)
     __match_args__ = ()  #18 (line in Coconut source)
@@ -171,7 +156,7 @@ class Q3(_coconut_union_QuarterOfYear, _coconut.collections.namedtuple("Q3", ())
         __replace__ = _coconut.data_copy_replace  #18 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #18 (line in Coconut source)
 
-class Q4(_coconut_union_QuarterOfYear, _coconut.collections.namedtuple("Q4", ()), _coconut.union_variant):  #19 (line in Coconut source)
+class Q3(_coconut_union_QuarterOfYear, _coconut.collections.namedtuple("Q3", ()), _coconut.union_variant):  #19 (line in Coconut source)
     __slots__ = ()  #19 (line in Coconut source)
     _coconut_is_data = True  #19 (line in Coconut source)
     __match_args__ = ()  #19 (line in Coconut source)
@@ -191,16 +176,35 @@ class Q4(_coconut_union_QuarterOfYear, _coconut.collections.namedtuple("Q4", ())
         __replace__ = _coconut.data_copy_replace  #19 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #19 (line in Coconut source)
 
+class Q4(_coconut_union_QuarterOfYear, _coconut.collections.namedtuple("Q4", ()), _coconut.union_variant):  #20 (line in Coconut source)
+    __slots__ = ()  #20 (line in Coconut source)
+    _coconut_is_data = True  #20 (line in Coconut source)
+    __match_args__ = ()  #20 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #20 (line in Coconut source)
+    def __eq__(self, other):  #20 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #20 (line in Coconut source)
+    def __hash__(self):  #20 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #20 (line in Coconut source)
+    if not TYPE_CHECKING:  #20 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #20 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #20 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #20 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #20 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #20 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #12 (line in Coconut source)
-    QuarterOfYear = Q1 | Q2 | Q3 | Q4  #12 (line in Coconut source)
-else:  #12 (line in Coconut source)
-    _coconut_union_QuarterOfYear.__union_variants__ = (Q1, Q2, Q3, Q4)  #12 (line in Coconut source)
-    _coconut_union_QuarterOfYear.__union__ = _coconut_union_QuarterOfYear  #12 (line in Coconut source)
-    QuarterOfYear = _coconut_union_QuarterOfYear  #12 (line in Coconut source)
 
-deriving("Ord", "Enum", "Bounded", "Read")(QuarterOfYear)  #22 (line in Coconut source)
+if TYPE_CHECKING:  #13 (line in Coconut source)
+    QuarterOfYear = Q1 | Q2 | Q3 | Q4  #13 (line in Coconut source)
+else:  #13 (line in Coconut source)
+    _coconut_union_QuarterOfYear.__union_variants__ = (Q1, Q2, Q3, Q4)  #13 (line in Coconut source)
+    _coconut_union_QuarterOfYear.__union__ = _coconut_union_QuarterOfYear  #13 (line in Coconut source)
+    QuarterOfYear = _coconut_union_QuarterOfYear  #13 (line in Coconut source)
+
 _quarters: T.Tuple[QuarterOfYear, ...] = (Q1(), Q2(), Q3(), Q4())  #23 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #23 (line in Coconut source)
 

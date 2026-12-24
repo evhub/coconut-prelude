@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1c13e3c4
+# __coconut_hash__ = 0x2e2510c9
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Map/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -427,6 +427,11 @@ if TYPE_CHECKING:  #233 (line in Coconut source)
     def _set(k: T.Any, m: T.Mapping[T.Any, V], mv: Maybe[V]) -> T.Mapping[T.Any, V]:  #233 (line in Coconut source)
         """Sets k to the value in mv, or deletes k if mv is Nothing."""  #233 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #233 (line in Coconut source)
+            if _coconut.isinstance(mv, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(mv, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #233 (line in Coconut source)
+                pass  #233 (line in Coconut source)
+            else:  #233 (line in Coconut source)
+                _coconut.match_must_be_total(mv)  #233 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #236 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #237 (line in Coconut source)
         if _coconut.isinstance(mv, Just):  #236 (line in Coconut source)
@@ -438,12 +443,6 @@ if TYPE_CHECKING:  #233 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #233 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(k: T.Any, m: T.Mapping[T.Any, V], mv: Maybe[V]) -> None:  #233 (line in Coconut source)
-        if _coconut.isinstance(mv, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(mv, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #233 (line in Coconut source)
-            pass  #233 (line in Coconut source)
-        else:  #233 (line in Coconut source)
-            _coconut.match_must_be_total(mv)  #233 (line in Coconut source)
-
 else:  #233 (line in Coconut source)
     @_coconut_tco  #233 (line in Coconut source)
     @_coconut_match_params('3 k, m, mv', {"k": 'T.Any', "m": 'T.Mapping[T.Any, V]', "mv": 'Maybe[V]', "return": 'T.Mapping[T.Any, V]'})  #234 (line in Coconut source)
@@ -537,6 +536,11 @@ if TYPE_CHECKING:  #266 (line in Coconut source)
     @_coconut_tco  #266 (line in Coconut source)
     def _updated(func: _coconut.typing.Callable[[T.Any, V], Maybe[V]], k: T.Any, m: T.Mapping[T.Any, V], old: Maybe[V]) -> (_coconut.typing.Tuple[Maybe[V], T.Mapping[T.Any, V]]):  #266 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #266 (line in Coconut source)
+            if _coconut.isinstance(old, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(old, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #266 (line in Coconut source)
+                pass  #266 (line in Coconut source)
+            else:  #266 (line in Coconut source)
+                _coconut.match_must_be_total(old)  #266 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #268 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #269 (line in Coconut source)
         if _coconut.isinstance(old, Just):  #268 (line in Coconut source)
@@ -548,12 +552,6 @@ if TYPE_CHECKING:  #266 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #266 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(func: _coconut.typing.Callable[[T.Any, V], Maybe[V]], k: T.Any, m: T.Mapping[T.Any, V], old: Maybe[V]) -> None:  #266 (line in Coconut source)
-        if _coconut.isinstance(old, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(old, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #266 (line in Coconut source)
-            pass  #266 (line in Coconut source)
-        else:  #266 (line in Coconut source)
-            _coconut.match_must_be_total(old)  #266 (line in Coconut source)
-
 else:  #266 (line in Coconut source)
     @_coconut_tco  #266 (line in Coconut source)
     @_coconut_match_params('4 func, k, m, old', {"func": '_coconut.typing.Callable[[T.Any, V], Maybe[V]]', "k": 'T.Any', "m": 'T.Mapping[T.Any, V]', "old": 'Maybe[V]', "return": '(_coconut.typing.Tuple[Maybe[V], T.Mapping[T.Any, V]])'})  #267 (line in Coconut source)
@@ -608,6 +606,11 @@ else:  #266 (line in Coconut source)
 if TYPE_CHECKING:  #272 (line in Coconut source)
     def _after_update(k: T.Any, m: T.Mapping[T.Any, V], old: V, new: Maybe[V]) -> (_coconut.typing.Tuple[Maybe[V], T.Mapping[T.Any, V]]):  #272 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #272 (line in Coconut source)
+            if _coconut.isinstance(new, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(new, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #272 (line in Coconut source)
+                pass  #272 (line in Coconut source)
+            else:  #272 (line in Coconut source)
+                _coconut.match_must_be_total(new)  #272 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #274 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #275 (line in Coconut source)
         if _coconut.isinstance(new, Just):  #274 (line in Coconut source)
@@ -623,12 +626,6 @@ if TYPE_CHECKING:  #272 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #272 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(k: T.Any, m: T.Mapping[T.Any, V], old: V, new: Maybe[V]) -> None:  #272 (line in Coconut source)
-        if _coconut.isinstance(new, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(new, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #272 (line in Coconut source)
-            pass  #272 (line in Coconut source)
-        else:  #272 (line in Coconut source)
-            _coconut.match_must_be_total(new)  #272 (line in Coconut source)
-
 else:  #272 (line in Coconut source)
     @_coconut_match_params('0 k, m, old, new', {"k": 'T.Any', "m": 'T.Mapping[T.Any, V]', "old": 'V', "new": 'Maybe[V]', "return": '(_coconut.typing.Tuple[Maybe[V], T.Mapping[T.Any, V]])'})  #272 (line in Coconut source)
     def _after_update(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #272 (line in Coconut source)

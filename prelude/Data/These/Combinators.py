@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x32dc7180
+# __coconut_hash__ = 0xe0a18160
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/These/Combinators.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -173,6 +173,11 @@ if TYPE_CHECKING:  #43 (line in Coconut source)
     swapThese :: These a b -> These b a
     """  #43 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #43 (line in Coconut source)
+            if _coconut.isinstance(t, _coconut.unhandled_data_type(This, 1)[0] or This) or _coconut.isinstance(t, _coconut.unhandled_data_type(That, 1)[0] or That) or _coconut.isinstance(t, _coconut.unhandled_data_type(These, 2)[0] or These):  #43 (line in Coconut source)
+                pass  #43 (line in Coconut source)
+            else:  #43 (line in Coconut source)
+                _coconut.match_must_be_total(t)  #43 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, This, 'This', 1)  # type: _coconut_matched_fields  #48 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, That, 'That', 1)  # type: _coconut_matched_fields  #49 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, These, 'These', 2)  # type: _coconut_matched_fields  #50 (line in Coconut source)
@@ -189,12 +194,6 @@ if TYPE_CHECKING:  #43 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #43 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(t: These_[_coconut_typevar_A_2, _coconut_typevar_B_2]) -> None:  #43 (line in Coconut source)
-        if _coconut.isinstance(t, _coconut.unhandled_data_type(This, 1)[0] or This) or _coconut.isinstance(t, _coconut.unhandled_data_type(That, 1)[0] or That) or _coconut.isinstance(t, _coconut.unhandled_data_type(These, 2)[0] or These):  #43 (line in Coconut source)
-            pass  #43 (line in Coconut source)
-        else:  #43 (line in Coconut source)
-            _coconut.match_must_be_total(t)  #43 (line in Coconut source)
-
 else:  #43 (line in Coconut source)
     @_coconut_tco  #43 (line in Coconut source)
     @_coconut_match_params('1 t')  #46 (line in Coconut source)
@@ -266,6 +265,25 @@ if TYPE_CHECKING:  #53 (line in Coconut source)
     assocThese :: These (These a b) c -> These a (These b c)
     """  #53 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #53 (line in Coconut source)
+            if _coconut.isinstance(t, _coconut.unhandled_data_type(That, 1)[0] or That) or _coconut.isinstance(t, _coconut.unhandled_data_type(This, 1)[0] or This) and _coconut.isinstance(t, _coconut.unhandled_data_type(These, 2)[0] or These):  #53 (line in Coconut source)
+                pass  #53 (line in Coconut source)
+            elif _coconut.isinstance(t, _coconut.unhandled_data_type(This, 1)[0] or This):  #53 (line in Coconut source)
+                _coconut.match_unhandled(t)  #53 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(This)(t)[0]  #53 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(This, 1)[0] or This) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(That, 1)[0] or That) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(These, 2)[0] or These):  #53 (line in Coconut source)
+                    pass  #53 (line in Coconut source)
+                else:  #53 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #53 (line in Coconut source)
+            elif _coconut.isinstance(t, _coconut.unhandled_data_type(These, 2)[0] or These):  #53 (line in Coconut source)
+                _coconut.match_unhandled(t)  #53 (line in Coconut source)
+                _coconut_exhaustiveness_field_1 = _coconut.fields_of(These)(t)[0]  #53 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(This, 1)[0] or This) or _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(That, 1)[0] or That) or _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(These, 2)[0] or These):  #53 (line in Coconut source)
+                    pass  #53 (line in Coconut source)
+                else:  #53 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #53 (line in Coconut source)
+            else:  #53 (line in Coconut source)
+                _coconut.match_must_be_total(t)  #53 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, This, 'This', 1)  # type: _coconut_matched_fields  #58 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, This, 'This', 1)  # type: _coconut_matched_fields  #59 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, That, 'That', 1)  # type: _coconut_matched_fields  #59 (line in Coconut source)
@@ -318,26 +336,6 @@ if TYPE_CHECKING:  #53 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #53 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(t: These_[These_[T.Any, T.Any], T.Any]) -> None:  #53 (line in Coconut source)
-        if _coconut.isinstance(t, _coconut.unhandled_data_type(That, 1)[0] or That) or _coconut.isinstance(t, _coconut.unhandled_data_type(This, 1)[0] or This) and _coconut.isinstance(t, _coconut.unhandled_data_type(These, 2)[0] or These):  #53 (line in Coconut source)
-            pass  #53 (line in Coconut source)
-        elif _coconut.isinstance(t, _coconut.unhandled_data_type(This, 1)[0] or This):  #53 (line in Coconut source)
-            _coconut.match_unhandled(t)  #53 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = _coconut.fields_of(This)(t)[0]  #53 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(This, 1)[0] or This) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(That, 1)[0] or That) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(These, 2)[0] or These):  #53 (line in Coconut source)
-                pass  #53 (line in Coconut source)
-            else:  #53 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #53 (line in Coconut source)
-        elif _coconut.isinstance(t, _coconut.unhandled_data_type(These, 2)[0] or These):  #53 (line in Coconut source)
-            _coconut.match_unhandled(t)  #53 (line in Coconut source)
-            _coconut_exhaustiveness_field_1 = _coconut.fields_of(These)(t)[0]  #53 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(This, 1)[0] or This) or _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(That, 1)[0] or That) or _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(These, 2)[0] or These):  #53 (line in Coconut source)
-                pass  #53 (line in Coconut source)
-            else:  #53 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #53 (line in Coconut source)
-        else:  #53 (line in Coconut source)
-            _coconut.match_must_be_total(t)  #53 (line in Coconut source)
-
 else:  #53 (line in Coconut source)
     @_coconut_tco  #53 (line in Coconut source)
     @_coconut_match_params('1 t', {"t": 'These_[These_[T.Any, T.Any], T.Any]', "return": 'These_[T.Any, These_[T.Any, T.Any]]'})  #56 (line in Coconut source)
@@ -505,6 +503,25 @@ if TYPE_CHECKING:  #67 (line in Coconut source)
     unassocThese :: These a (These b c) -> These (These a b) c
     """  #67 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #67 (line in Coconut source)
+            if _coconut.isinstance(t, _coconut.unhandled_data_type(This, 1)[0] or This) or _coconut.isinstance(t, _coconut.unhandled_data_type(That, 1)[0] or That) and _coconut.isinstance(t, _coconut.unhandled_data_type(These, 2)[0] or These):  #67 (line in Coconut source)
+                pass  #67 (line in Coconut source)
+            elif _coconut.isinstance(t, _coconut.unhandled_data_type(That, 1)[0] or That):  #67 (line in Coconut source)
+                _coconut.match_unhandled(t)  #67 (line in Coconut source)
+                _coconut_exhaustiveness_field_2 = _coconut.fields_of(That)(t)[0]  #67 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_2, _coconut.unhandled_data_type(This, 1)[0] or This) or _coconut.isinstance(_coconut_exhaustiveness_field_2, _coconut.unhandled_data_type(That, 1)[0] or That) or _coconut.isinstance(_coconut_exhaustiveness_field_2, _coconut.unhandled_data_type(These, 2)[0] or These):  #67 (line in Coconut source)
+                    pass  #67 (line in Coconut source)
+                else:  #67 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_2)  #67 (line in Coconut source)
+            elif _coconut.isinstance(t, _coconut.unhandled_data_type(These, 2)[0] or These):  #67 (line in Coconut source)
+                _coconut.match_unhandled(t)  #67 (line in Coconut source)
+                _coconut_exhaustiveness_field_3 = _coconut.fields_of(These)(t)[1]  #67 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_3, _coconut.unhandled_data_type(This, 1)[0] or This) or _coconut.isinstance(_coconut_exhaustiveness_field_3, _coconut.unhandled_data_type(That, 1)[0] or That) or _coconut.isinstance(_coconut_exhaustiveness_field_3, _coconut.unhandled_data_type(These, 2)[0] or These):  #67 (line in Coconut source)
+                    pass  #67 (line in Coconut source)
+                else:  #67 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_3)  #67 (line in Coconut source)
+            else:  #67 (line in Coconut source)
+                _coconut.match_must_be_total(t)  #67 (line in Coconut source)
         _coconut_case_fields_14 = _coconut_match_fields(None, This, 'This', 1)  # type: _coconut_matched_fields  #72 (line in Coconut source)
         _coconut_case_fields_15 = _coconut_match_fields(None, That, 'That', 1)  # type: _coconut_matched_fields  #73 (line in Coconut source)
         _coconut_case_fields_16 = _coconut_match_fields(None, This, 'This', 1)  # type: _coconut_matched_fields  #73 (line in Coconut source)
@@ -560,26 +577,6 @@ if TYPE_CHECKING:  #67 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #67 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(t: These_[T.Any, These_[T.Any, T.Any]]) -> None:  #67 (line in Coconut source)
-        if _coconut.isinstance(t, _coconut.unhandled_data_type(This, 1)[0] or This) or _coconut.isinstance(t, _coconut.unhandled_data_type(That, 1)[0] or That) and _coconut.isinstance(t, _coconut.unhandled_data_type(These, 2)[0] or These):  #67 (line in Coconut source)
-            pass  #67 (line in Coconut source)
-        elif _coconut.isinstance(t, _coconut.unhandled_data_type(That, 1)[0] or That):  #67 (line in Coconut source)
-            _coconut.match_unhandled(t)  #67 (line in Coconut source)
-            _coconut_exhaustiveness_field_2 = _coconut.fields_of(That)(t)[0]  #67 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_2, _coconut.unhandled_data_type(This, 1)[0] or This) or _coconut.isinstance(_coconut_exhaustiveness_field_2, _coconut.unhandled_data_type(That, 1)[0] or That) or _coconut.isinstance(_coconut_exhaustiveness_field_2, _coconut.unhandled_data_type(These, 2)[0] or These):  #67 (line in Coconut source)
-                pass  #67 (line in Coconut source)
-            else:  #67 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_2)  #67 (line in Coconut source)
-        elif _coconut.isinstance(t, _coconut.unhandled_data_type(These, 2)[0] or These):  #67 (line in Coconut source)
-            _coconut.match_unhandled(t)  #67 (line in Coconut source)
-            _coconut_exhaustiveness_field_3 = _coconut.fields_of(These)(t)[1]  #67 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_3, _coconut.unhandled_data_type(This, 1)[0] or This) or _coconut.isinstance(_coconut_exhaustiveness_field_3, _coconut.unhandled_data_type(That, 1)[0] or That) or _coconut.isinstance(_coconut_exhaustiveness_field_3, _coconut.unhandled_data_type(These, 2)[0] or These):  #67 (line in Coconut source)
-                pass  #67 (line in Coconut source)
-            else:  #67 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_3)  #67 (line in Coconut source)
-        else:  #67 (line in Coconut source)
-            _coconut.match_must_be_total(t)  #67 (line in Coconut source)
-
 else:  #67 (line in Coconut source)
     @_coconut_tco  #67 (line in Coconut source)
     @_coconut_match_params('1 t', {"t": 'These_[T.Any, These_[T.Any, T.Any]]', "return": 'These_[These_[T.Any, T.Any], T.Any]'})  #70 (line in Coconut source)

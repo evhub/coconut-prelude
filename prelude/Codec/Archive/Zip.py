@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfbb81f0
+# __coconut_hash__ = 0xf879ce9
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Codec/Archive/Zip.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -507,7 +507,8 @@ class ZipException(Exception):  #113 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #128 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #128 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #128 (line in Coconut source)
 
 class CRC32Mismatch(ZipException):  #131 (line in Coconut source)
     """CRC32Mismatch :: FilePath -> ZipException -- the file was damaged"""  #132 (line in Coconut source)
@@ -601,6 +602,11 @@ if TYPE_CHECKING:  #199 (line in Coconut source)
     @_coconut_tco  #199 (line in Coconut source)
     def _decompressed(method: CompressionMethod, contents: bytes) -> bytes:  #199 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #199 (line in Coconut source)
+            if _coconut.isinstance(method, Deflate) or _coconut.isinstance(method, NoCompression):  #199 (line in Coconut source)
+                pass  #199 (line in Coconut source)
+            else:  #199 (line in Coconut source)
+                _coconut.match_must_be_total(method)  #199 (line in Coconut source)
         if _coconut.isinstance(method, Deflate):  #201 (line in Coconut source)
             return decompress(contents)  #201 (line in Coconut source)
         if _coconut.isinstance(method, NoCompression):  #202 (line in Coconut source)
@@ -608,12 +614,6 @@ if TYPE_CHECKING:  #199 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #199 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(method: CompressionMethod, contents: bytes) -> None:  #199 (line in Coconut source)
-        if _coconut.isinstance(method, Deflate) or _coconut.isinstance(method, NoCompression):  #199 (line in Coconut source)
-            pass  #199 (line in Coconut source)
-        else:  #199 (line in Coconut source)
-            _coconut.match_must_be_total(method)  #199 (line in Coconut source)
-
 else:  #199 (line in Coconut source)
     @_coconut_tco  #199 (line in Coconut source)
     @_coconut_match_params('1 method, contents', {"method": 'CompressionMethod', "contents": 'bytes', "return": 'bytes'})  #200 (line in Coconut source)
@@ -867,6 +867,11 @@ _UTF8 = 0x800  #327 (line in Coconut source)
 if TYPE_CHECKING:  #330 (line in Coconut source)
     def _method_code(method: CompressionMethod) -> int:  #330 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #330 (line in Coconut source)
+            if _coconut.isinstance(method, NoCompression) or _coconut.isinstance(method, Deflate):  #330 (line in Coconut source)
+                pass  #330 (line in Coconut source)
+            else:  #330 (line in Coconut source)
+                _coconut.match_must_be_total(method)  #330 (line in Coconut source)
         if _coconut.isinstance(method, NoCompression):  #332 (line in Coconut source)
             return 0  #332 (line in Coconut source)
         if _coconut.isinstance(method, Deflate):  #333 (line in Coconut source)
@@ -874,12 +879,6 @@ if TYPE_CHECKING:  #330 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #330 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(method: CompressionMethod) -> None:  #330 (line in Coconut source)
-        if _coconut.isinstance(method, NoCompression) or _coconut.isinstance(method, Deflate):  #330 (line in Coconut source)
-            pass  #330 (line in Coconut source)
-        else:  #330 (line in Coconut source)
-            _coconut.match_must_be_total(method)  #330 (line in Coconut source)
-
 else:  #330 (line in Coconut source)
     @_coconut_match_params('1 method', {"method": 'CompressionMethod', "return": 'int'})  #330 (line in Coconut source)
     def _method_code(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #330 (line in Coconut source)

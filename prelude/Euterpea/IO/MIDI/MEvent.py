@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe70da9a9
+# __coconut_hash__ = 0x10d7da79
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Euterpea/IO/MIDI/MEvent.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -323,6 +323,18 @@ if TYPE_CHECKING:  #136 (line in Coconut source)
     musicToMEvents :: MContext -> Music1 -> (Performance, DurT)
     """  #136 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #136 (line in Coconut source)
+            if _coconut.isinstance(music, _coconut.unhandled_data_type(Seq, 2)[0] or Seq) or _coconut.isinstance(music, _coconut.unhandled_data_type(Par, 2)[0] or Par) or _coconut.isinstance(music, _coconut.unhandled_data_type(Modify, 2)[0] or Modify) or _coconut.isinstance(music, _coconut.unhandled_data_type(Forever, 1)[0] or Forever):  #136 (line in Coconut source)
+                pass  #136 (line in Coconut source)
+            elif _coconut.isinstance(music, _coconut.unhandled_data_type(Prim, 1)[0] or Prim):  #136 (line in Coconut source)
+                _coconut.match_unhandled(music)  #136 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Prim)(music)[0]  #136 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Note, 2)[0] or Note) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Rest, 1)[0] or Rest):  #136 (line in Coconut source)
+                    pass  #136 (line in Coconut source)
+                else:  #136 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #136 (line in Coconut source)
+            else:  #136 (line in Coconut source)
+                _coconut.match_must_be_total(music)  #136 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Prim, 'Prim', 1)  # type: _coconut_matched_fields  #141 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Note, 'Note', 2)  # type: _coconut_matched_fields  #141 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Prim, 'Prim', 1)  # type: _coconut_matched_fields  #142 (line in Coconut source)
@@ -359,19 +371,6 @@ if TYPE_CHECKING:  #136 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #136 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(ctx: MContext, music: Music1) -> None:  #136 (line in Coconut source)
-        if _coconut.isinstance(music, _coconut.unhandled_data_type(Seq, 2)[0] or Seq) or _coconut.isinstance(music, _coconut.unhandled_data_type(Par, 2)[0] or Par) or _coconut.isinstance(music, _coconut.unhandled_data_type(Modify, 2)[0] or Modify) or _coconut.isinstance(music, _coconut.unhandled_data_type(Forever, 1)[0] or Forever):  #136 (line in Coconut source)
-            pass  #136 (line in Coconut source)
-        elif _coconut.isinstance(music, _coconut.unhandled_data_type(Prim, 1)[0] or Prim):  #136 (line in Coconut source)
-            _coconut.match_unhandled(music)  #136 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = _coconut.fields_of(Prim)(music)[0]  #136 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Note, 2)[0] or Note) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Rest, 1)[0] or Rest):  #136 (line in Coconut source)
-                pass  #136 (line in Coconut source)
-            else:  #136 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #136 (line in Coconut source)
-        else:  #136 (line in Coconut source)
-            _coconut.match_must_be_total(music)  #136 (line in Coconut source)
-
 else:  #136 (line in Coconut source)
     @_coconut_tco  #136 (line in Coconut source)
     @_coconut_match_params('0 ctx, music', {"ctx": 'MContext', "music": 'Music1', "return": '(_coconut.typing.Tuple[Performance, DurT])'})  #139 (line in Coconut source)

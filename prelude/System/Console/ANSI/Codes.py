@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfc66c82
+# __coconut_hash__ = 0x45850f9e
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/System/Console/ANSI/Codes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -152,6 +152,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(osc)  #51 (line in Coconut sour
 if TYPE_CHECKING:  #60 (line in Coconut source)
     def _sgr_args(sgr: SGR) -> str:  #60 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #60 (line in Coconut source)
+            if _coconut.isinstance(sgr, _coconut.unhandled_data_type(Reset, 0)[0] or Reset) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetConsoleIntensity, 1)[0] or SetConsoleIntensity) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetItalicized, 1)[0] or SetItalicized) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetUnderlining, 1)[0] or SetUnderlining) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetBlinkSpeed, 1)[0] or SetBlinkSpeed) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetVisible, 1)[0] or SetVisible) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetSwapForegroundBackground, 1)[0] or SetSwapForegroundBackground) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetColor, 3)[0] or SetColor) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetPaletteColor, 2)[0] or SetPaletteColor) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetRGBColor, 2)[0] or SetRGBColor) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetDefaultColor, 1)[0] or SetDefaultColor):  #60 (line in Coconut source)
+                pass  #60 (line in Coconut source)
+            else:  #60 (line in Coconut source)
+                _coconut.match_must_be_total(sgr)  #60 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Reset, 'Reset', 0)  # type: _coconut_matched_fields  #62 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, SetConsoleIntensity, 'SetConsoleIntensity', 1)  # type: _coconut_matched_fields  #63 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, SetItalicized, 'SetItalicized', 1)  # type: _coconut_matched_fields  #64 (line in Coconut source)
@@ -231,12 +236,6 @@ if TYPE_CHECKING:  #60 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #60 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(sgr: SGR) -> None:  #60 (line in Coconut source)
-        if _coconut.isinstance(sgr, _coconut.unhandled_data_type(Reset, 0)[0] or Reset) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetConsoleIntensity, 1)[0] or SetConsoleIntensity) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetItalicized, 1)[0] or SetItalicized) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetUnderlining, 1)[0] or SetUnderlining) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetBlinkSpeed, 1)[0] or SetBlinkSpeed) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetVisible, 1)[0] or SetVisible) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetSwapForegroundBackground, 1)[0] or SetSwapForegroundBackground) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetColor, 3)[0] or SetColor) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetPaletteColor, 2)[0] or SetPaletteColor) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetRGBColor, 2)[0] or SetRGBColor) or _coconut.isinstance(sgr, _coconut.unhandled_data_type(SetDefaultColor, 1)[0] or SetDefaultColor):  #60 (line in Coconut source)
-            pass  #60 (line in Coconut source)
-        else:  #60 (line in Coconut source)
-            _coconut.match_must_be_total(sgr)  #60 (line in Coconut source)
-
 else:  #60 (line in Coconut source)
     @_coconut_match_params('1 sgr', {"sgr": 'SGR', "return": 'str'})  #60 (line in Coconut source)
     def _sgr_args(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #60 (line in Coconut source)

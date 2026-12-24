@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbf656244
+# __coconut_hash__ = 0xfbafff6b
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Graph/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -154,6 +154,11 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
     if TYPE_CHECKING:  #35 (line in Coconut source)
         def __toList__(self: _coconut.typing.Union[AcyclicSCC[_coconut_typevar_A_0], CyclicSCC[_coconut_typevar_A_0]]) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  # pyright: ignore[reportGeneralTypeIssues]  #35 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #35 (line in Coconut source)
+                if _coconut.isinstance(self, AcyclicSCC) or _coconut.isinstance(self, CyclicSCC):  #35 (line in Coconut source)
+                    pass  #35 (line in Coconut source)
+                else:  #35 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #35 (line in Coconut source)
             if _coconut.isinstance(self, AcyclicSCC):  #37 (line in Coconut source)
                 v = self.vertex  #37 (line in Coconut source)
                 return [v,]  #37 (line in Coconut source)
@@ -162,12 +167,6 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
                 return list(vs)  #38 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #35 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[AcyclicSCC[_coconut_typevar_A_0], CyclicSCC[_coconut_typevar_A_0]]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #35 (line in Coconut source)
-            if _coconut.isinstance(self, AcyclicSCC) or _coconut.isinstance(self, CyclicSCC):  #35 (line in Coconut source)
-                pass  #35 (line in Coconut source)
-            else:  #35 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #35 (line in Coconut source)
-
     else:  #35 (line in Coconut source)
         @_coconut_match_params('1 self', {"return": '_coconut.typing.Sequence[_coconut_typevar_A_0]'}, classdict=_coconut.locals())  #35 (line in Coconut source)
         def __toList__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #35 (line in Coconut source)
@@ -215,6 +214,11 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
     if TYPE_CHECKING:  #40 (line in Coconut source)
         def __fmap__(self: _coconut.typing.Union[AcyclicSCC[_coconut_typevar_A_0], CyclicSCC[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> SCC[_coconut_typevar_B_0]:  # pyright: ignore[reportGeneralTypeIssues]  #40 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #40 (line in Coconut source)
+                if _coconut.isinstance(self, AcyclicSCC) or _coconut.isinstance(self, CyclicSCC):  #40 (line in Coconut source)
+                    pass  #40 (line in Coconut source)
+                else:  #40 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #40 (line in Coconut source)
             if _coconut.isinstance(self, AcyclicSCC):  #42 (line in Coconut source)
                 _coconut_case_v_0 = self.vertex  #42 (line in Coconut source)
                 return AcyclicSCC(func(_coconut_case_v_0))  #42 (line in Coconut source)
@@ -223,12 +227,6 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
                 return CyclicSCC([func(v) for v in vs])  #43 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #40 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_1(self: _coconut.typing.Union[AcyclicSCC[_coconut_typevar_A_0], CyclicSCC[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #40 (line in Coconut source)
-            if _coconut.isinstance(self, AcyclicSCC) or _coconut.isinstance(self, CyclicSCC):  #40 (line in Coconut source)
-                pass  #40 (line in Coconut source)
-            else:  #40 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #40 (line in Coconut source)
-
     else:  #40 (line in Coconut source)
         @_coconut_match_params('1 self, func')  #40 (line in Coconut source)
         def __fmap__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #40 (line in Coconut source)
@@ -286,6 +284,11 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
         @_coconut_tco  #45 (line in Coconut source)
         def __traverse__(self: _coconut.typing.Union[AcyclicSCC[_coconut_typevar_A_0], CyclicSCC[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], T.Any]) -> T.Any:  # pyright: ignore[reportGeneralTypeIssues]  #45 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #45 (line in Coconut source)
+                if _coconut.isinstance(self, AcyclicSCC) or _coconut.isinstance(self, CyclicSCC):  #45 (line in Coconut source)
+                    pass  #45 (line in Coconut source)
+                else:  #45 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #45 (line in Coconut source)
             if _coconut.isinstance(self, AcyclicSCC):  #47 (line in Coconut source)
                 v = self.vertex  #47 (line in Coconut source)
                 return fmap(AcyclicSCC, func(v))  #47 (line in Coconut source)
@@ -295,12 +298,6 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
 
 
             raise _coconut.NotImplementedError  #45 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_2(self: _coconut.typing.Union[AcyclicSCC[_coconut_typevar_A_0], CyclicSCC[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #45 (line in Coconut source)
-            if _coconut.isinstance(self, AcyclicSCC) or _coconut.isinstance(self, CyclicSCC):  #45 (line in Coconut source)
-                pass  #45 (line in Coconut source)
-            else:  #45 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #45 (line in Coconut source)
-
     else:  #45 (line in Coconut source)
         @_coconut_tco  #45 (line in Coconut source)
         @_coconut_match_params('1 self, func', {"func": '_coconut.typing.Callable[[_coconut_typevar_A_0], T.Any]', "return": 'T.Any'}, classdict=_coconut.locals())  #46 (line in Coconut source)
@@ -680,6 +677,18 @@ if TYPE_CHECKING:  #188 (line in Coconut source)
     def _dfs(g: Array[T.List[int]], visited: T.Set[int], roots: T.Iterator[int], path: _Path, forest: _Trees) -> T.List[Node[int]]:  #188 (line in Coconut source)
         """Explores the next successor of the innermost vertex on the path, or finishes that vertex."""  #188 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #188 (line in Coconut source)
+            if _coconut.isinstance(path, _coconut.tuple) and _coconut.len(path) == 0:  #188 (line in Coconut source)
+                pass  #188 (line in Coconut source)
+            elif _coconut.isinstance(path, _coconut.tuple) and _coconut.len(path) == 2:  #188 (line in Coconut source)
+                _coconut.match_unhandled(path)  #188 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = path[0]  #188 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 3:  #188 (line in Coconut source)
+                    pass  #188 (line in Coconut source)
+                else:  #188 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #188 (line in Coconut source)
+            else:  #188 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(path, path if not _coconut.isinstance(path, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #188 (line in Coconut source)
         if _coconut.isinstance(path, _coconut.abc.Sequence) and not _coconut.isinstance(path, (_coconut.str, _coconut.bytes)) and _coconut.len(path) == 0:  #194 (line in Coconut source)
             root = next((r for r in roots if r not in visited), None)  #195 (line in Coconut source)
             return (  #196 (line in Coconut source)
@@ -701,19 +710,6 @@ if TYPE_CHECKING:  #188 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #188 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(g: Array[T.List[int]], visited: T.Set[int], roots: T.Iterator[int], path: _Path, forest: _Trees) -> None:  #188 (line in Coconut source)
-        if _coconut.isinstance(path, _coconut.tuple) and _coconut.len(path) == 0:  #188 (line in Coconut source)
-            pass  #188 (line in Coconut source)
-        elif _coconut.isinstance(path, _coconut.tuple) and _coconut.len(path) == 2:  #188 (line in Coconut source)
-            _coconut.match_unhandled(path)  #188 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = path[0]  #188 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 3:  #188 (line in Coconut source)
-                pass  #188 (line in Coconut source)
-            else:  #188 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #188 (line in Coconut source)
-        else:  #188 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(path, path if not _coconut.isinstance(path, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #188 (line in Coconut source)
-
 else:  #188 (line in Coconut source)
     @_coconut_tco  #188 (line in Coconut source)
     @_coconut_match_params('0 g, visited, roots, path, forest', {"g": 'Array[T.List[int]]', "visited": 'T.Set[int]', "roots": 'T.Iterator[int]', "path": '_Path', "forest": '_Trees', "return": 'T.List[Node[int]]'})  #189 (line in Coconut source)
@@ -825,6 +821,18 @@ if TYPE_CHECKING:  #208 (line in Coconut source)
     def _finished(g: Array[T.List[int]], visited: T.Set[int], roots: T.Iterator[int], tree: Node[int], path: _Path, forest: _Trees) -> T.List[Node[int]]:  #208 (line in Coconut source)
         """Adds a finished tree to its parent's children, or to the forest if it's a root's."""  #208 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #208 (line in Coconut source)
+            if _coconut.isinstance(path, _coconut.tuple) and _coconut.len(path) == 0:  #208 (line in Coconut source)
+                pass  #208 (line in Coconut source)
+            elif _coconut.isinstance(path, _coconut.tuple) and _coconut.len(path) == 2:  #208 (line in Coconut source)
+                _coconut.match_unhandled(path)  #208 (line in Coconut source)
+                _coconut_exhaustiveness_field_1 = path[0]  #208 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_1) == 3:  #208 (line in Coconut source)
+                    pass  #208 (line in Coconut source)
+                else:  #208 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_1, _coconut_exhaustiveness_field_1 if not _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #208 (line in Coconut source)
+            else:  #208 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(path, path if not _coconut.isinstance(path, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #208 (line in Coconut source)
         if _coconut.isinstance(path, _coconut.abc.Sequence) and not _coconut.isinstance(path, (_coconut.str, _coconut.bytes)) and _coconut.len(path) == 2 and _coconut.bool():  #213 (line in Coconut source)
             _coconut_case_item_1 = path[0]  # pyright: ignore[reportGeneralTypeIssues]  #213 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_1, _coconut.abc.Sequence) and not _coconut.isinstance(_coconut_case_item_1, (_coconut.str, _coconut.bytes))  #213 (line in Coconut source)
@@ -839,19 +847,6 @@ if TYPE_CHECKING:  #208 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #208 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_4(g: Array[T.List[int]], visited: T.Set[int], roots: T.Iterator[int], tree: Node[int], path: _Path, forest: _Trees) -> None:  #208 (line in Coconut source)
-        if _coconut.isinstance(path, _coconut.tuple) and _coconut.len(path) == 0:  #208 (line in Coconut source)
-            pass  #208 (line in Coconut source)
-        elif _coconut.isinstance(path, _coconut.tuple) and _coconut.len(path) == 2:  #208 (line in Coconut source)
-            _coconut.match_unhandled(path)  #208 (line in Coconut source)
-            _coconut_exhaustiveness_field_1 = path[0]  #208 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_1) == 3:  #208 (line in Coconut source)
-                pass  #208 (line in Coconut source)
-            else:  #208 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_1, _coconut_exhaustiveness_field_1 if not _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #208 (line in Coconut source)
-        else:  #208 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(path, path if not _coconut.isinstance(path, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #208 (line in Coconut source)
-
 else:  #208 (line in Coconut source)
     @_coconut_tco  #208 (line in Coconut source)
     @_coconut_match_params('5 g, visited, roots, tree, path, forest', {"g": 'Array[T.List[int]]', "visited": 'T.Set[int]', "roots": 'T.Iterator[int]', "tree": 'Node[int]', "path": '_Path', "forest": '_Trees', "return": 'T.List[Node[int]]'})  #209 (line in Coconut source)

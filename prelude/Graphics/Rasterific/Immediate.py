@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x580c2839
+# __coconut_hash__ = 0x658b1b25
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Graphics/Rasterific/Immediate.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -248,6 +248,11 @@ if TYPE_CHECKING:  #118 (line in Coconut source)
     def _on(layout: Layout, shade: Shade, x: int, y: int, amount: int, covered: int, below: bytes) -> bytes:  #118 (line in Coconut source)
         """A run of pixels, with a texture on top of it."""  #118 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #118 (line in Coconut source)
+            if _coconut.isinstance(shade, _coconut.unhandled_data_type(Flat, 2)[0] or Flat) or _coconut.isinstance(shade, _coconut.unhandled_data_type(Rows, 2)[0] or Rows):  #118 (line in Coconut source)
+                pass  #118 (line in Coconut source)
+            else:  #118 (line in Coconut source)
+                _coconut.match_must_be_total(shade)  #118 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Flat, 'Flat', 2)  # type: _coconut_matched_fields  #121 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Rows, 'Rows', 2)  # type: _coconut_matched_fields  #122 (line in Coconut source)
         if _coconut.isinstance(shade, Flat):  #121 (line in Coconut source)
@@ -261,12 +266,6 @@ if TYPE_CHECKING:  #118 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #118 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(layout: Layout, shade: Shade, x: int, y: int, amount: int, covered: int, below: bytes) -> None:  #118 (line in Coconut source)
-        if _coconut.isinstance(shade, _coconut.unhandled_data_type(Flat, 2)[0] or Flat) or _coconut.isinstance(shade, _coconut.unhandled_data_type(Rows, 2)[0] or Rows):  #118 (line in Coconut source)
-            pass  #118 (line in Coconut source)
-        else:  #118 (line in Coconut source)
-            _coconut.match_must_be_total(shade)  #118 (line in Coconut source)
-
 else:  #118 (line in Coconut source)
     @_coconut_tco  #118 (line in Coconut source)
     @_coconut_match_params('2 layout, shade, x, y, amount, covered, below', {"layout": 'Layout', "shade": 'Shade', "x": 'int', "y": 'int', "amount": 'int', "covered": 'int', "below": 'bytes', "return": 'bytes'})  #119 (line in Coconut source)
@@ -583,6 +582,11 @@ if TYPE_CHECKING:  #214 (line in Coconut source)
     def _shapes(context: _Context, command: DrawCommand) -> _coconut.typing.Iterable[DrawOrder]:  #214 (line in Coconut source)
         """What a command draws."""  #214 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #214 (line in Coconut source)
+            if _coconut.isinstance(command, _coconut.unhandled_data_type(Fill, 2)[0] or Fill) or _coconut.isinstance(command, _coconut.unhandled_data_type(Stroke, 4)[0] or Stroke) or _coconut.isinstance(command, _coconut.unhandled_data_type(DashedStroke, 6)[0] or DashedStroke) or _coconut.isinstance(command, _coconut.unhandled_data_type(TextFill, 2)[0] or TextFill) or _coconut.isinstance(command, _coconut.unhandled_data_type(SetTexture, 2)[0] or SetTexture) or _coconut.isinstance(command, _coconut.unhandled_data_type(WithTransform, 2)[0] or WithTransform) or _coconut.isinstance(command, _coconut.unhandled_data_type(WithClipping, 2)[0] or WithClipping) or _coconut.isinstance(command, _coconut.unhandled_data_type(WithGlobalOpacity, 2)[0] or WithGlobalOpacity) or _coconut.isinstance(command, _coconut.unhandled_data_type(WithPathOrientation, 3)[0] or WithPathOrientation):  #214 (line in Coconut source)
+                pass  #214 (line in Coconut source)
+            else:  #214 (line in Coconut source)
+                _coconut.match_must_be_total(command)  #214 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, Fill, 'Fill', 2)  # type: _coconut_matched_fields  #217 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Stroke, 'Stroke', 4)  # type: _coconut_matched_fields  #218 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, DashedStroke, 'DashedStroke', 6)  # type: _coconut_matched_fields  #220 (line in Coconut source)
@@ -640,12 +644,6 @@ if TYPE_CHECKING:  #214 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #214 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(context: _Context, command: DrawCommand) -> None:  #214 (line in Coconut source)
-        if _coconut.isinstance(command, _coconut.unhandled_data_type(Fill, 2)[0] or Fill) or _coconut.isinstance(command, _coconut.unhandled_data_type(Stroke, 4)[0] or Stroke) or _coconut.isinstance(command, _coconut.unhandled_data_type(DashedStroke, 6)[0] or DashedStroke) or _coconut.isinstance(command, _coconut.unhandled_data_type(TextFill, 2)[0] or TextFill) or _coconut.isinstance(command, _coconut.unhandled_data_type(SetTexture, 2)[0] or SetTexture) or _coconut.isinstance(command, _coconut.unhandled_data_type(WithTransform, 2)[0] or WithTransform) or _coconut.isinstance(command, _coconut.unhandled_data_type(WithClipping, 2)[0] or WithClipping) or _coconut.isinstance(command, _coconut.unhandled_data_type(WithGlobalOpacity, 2)[0] or WithGlobalOpacity) or _coconut.isinstance(command, _coconut.unhandled_data_type(WithPathOrientation, 3)[0] or WithPathOrientation):  #214 (line in Coconut source)
-            pass  #214 (line in Coconut source)
-        else:  #214 (line in Coconut source)
-            _coconut.match_must_be_total(command)  #214 (line in Coconut source)
-
 else:  #214 (line in Coconut source)
     @_coconut_tco  #214 (line in Coconut source)
     @_coconut_match_params('2 context, command', {"context": '_Context', "command": 'DrawCommand', "return": '_coconut.typing.Iterable[DrawOrder]'})  #215 (line in Coconut source)

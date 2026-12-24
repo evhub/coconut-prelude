@@ -19,12 +19,13 @@ focusMaybe runs one on a Maybe. This module is meant to be imported qualified.
 import typing as T
 
 from prelude.base.classes import Monadic, \fmap, asTypeOf, bind, mappend, pure, seqM
+from prelude.base.deriving import deriving, Ord
 from prelude.base.types import Just, Maybe, Nothing, Unit, maybe, nothing
 from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar
 from prelude.Control.Monad.State import State, runState
-from prelude.util import deriving
 
 
+@deriving(Ord)
 union Change[A]:
     """
     data Change a = Leave | Remove | Set a
@@ -43,9 +44,6 @@ union Change[A]:
 
         @staticmethod
         def __mempty__() -> Change[T.Any] = Leave()
-
-
-deriving("Ord")(Change)
 
 
 data Focus[E, A](absent: T.Any, present: E -> T.Any) from Monadic[A]:

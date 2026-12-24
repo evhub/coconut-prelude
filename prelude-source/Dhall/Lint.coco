@@ -1,0 +1,139 @@
+"""
+Dhall.Lint (the dhall package): improvements to an expression that don't change
+what it is.
+
+    lint(exprFromText("(input)", "let x = 1 let y = 2 in y").x)       # let y = 2 in y
+
+Each function takes an expression that's been parsed, and is Just what it's
+better as, if the improvement is one for the outside of that expression.
+"""
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Dhall.Syntax import (
+    App, Assert, Builtin, Embed, Expr, freeIn, Import, Let, ListLit, Local, Op, overSubExpressions, Record,
+    RecordLit, Remote, \shift, shallowDenote, subExpressions, TextLit, ToMap,
+)
+
+
+def lint(e: Expr) -> Expr =
+    """
+    lint :: Eq s => Expr s Import -> Expr s Import
+    -- does all of the improvements but useToMap, everywhere
+    """
+    rewritten([fixAssert, removeUnusedBindings, fixParentPath, addPreludeExtensions], overSubExpressions(lint, e))
+
+
+def rewritten(rules: (Expr -> Maybe[Expr])[], e: Expr) -> Expr:
+    """An expression, whose parts have been rewritten already, with the first rule that applies, until none does."""
+    better = next((new.x for rule in rules for new in [rule(e)] if new `isinstance` Just), None)
+    return e if better is None else rewritten(rules, overSubExpressions(rewritten$(rules), better))
+
+
+case def removeUnusedBindings:
+    """
+    removeUnusedBindings :: Eq a => Expr s a -> Maybe (Expr s a)
+    -- without a let whose name isn't used, unless it has an assert
+    """
+    type(e: Expr) -> Maybe[Expr]
+    case(Let(name, _, value, body) if not freeIn(name, 0, body) and not isOrContainsAssert(value)) =
+        Just(\shift(-1, name, 0, body))
+    case(_) = nothing
+
+
+def isOrContainsAssert(e: Expr) -> bool =
+    """
+    isOrContainsAssert :: Expr s a -> Bool
+    """
+    e `isinstance` Assert or any(map(isOrContainsAssert, subExpressions(e)))
+
+
+case def fixAssert:
+    """
+    fixAssert :: Expr s a -> Maybe (Expr s a)
+    -- an equivalence that's in a let, or that a let is of, as an assertion
+    """
+    type(e: Expr) -> Maybe[Expr]
+    case(Let(name, tp, value, body)) = (
+        Just(Let(name, tp, Assert(value), body)) if _is_equivalence(value)
+        else Just(Let(name, tp, value, Assert(body))) if _is_equivalence(body)
+        else nothing
+    )
+    case(_) = nothing
+
+
+def _is_equivalence(e: Expr) -> bool =
+    match shallowDenote(e):
+        case Op("===", _, _) = True
+        case _ = False
+
+
+case def fixParentPath:
+    """
+    fixParentPath :: Expr s Import -> Maybe (Expr s Import)
+    -- ./../x as ../x
+    """
+    type(e: Expr) -> Maybe[Expr]
+    case(
+        Embed(Import(Local(".", ("..", *path)), hash_, mode)) if path
+    ) = Just(Embed(Import(Local("..", tuple(path)), hash_, mode)))
+    case(_) = nothing
+
+
+case def addPreludeExtensions:
+    """
+    addPreludeExtensions :: Expr s Import -> Maybe (Expr s Import)
+    -- the URLs of the Prelude's files with their extension
+    """
+    type(e: Expr) -> Maybe[Expr]
+    case(
+        Embed(Import(Remote(_, "prelude.dhall-lang.org", (*path, file), _, _) as url, hash_, mode))
+        if not file.endswith(".dhall")
+    ) =
+        Just(Embed(Import(url._replace(path=(*path, file + ".dhall")), hash_, mode)))
+    case(_) = nothing
+
+
+case def useToMap:
+    """
+    useToMap :: Expr s a -> Maybe (Expr s a)
+    -- a list of records of a mapKey and a mapValue as what toMap gives
+    """
+    type(e: Expr) -> Maybe[Expr]
+    case(ListLit(tp, ())) = Just(ToMap(RecordLit({}), tp)) if tp is not None and _is_map(tp) else nothing
+    case(ListLit(_, items)) =
+        nothing if None in entries else Just(ToMap(RecordLit(dict(entries)), None)) where:  # type: ignore
+            entries = [_entry(shallowDenote(item)) for item in items]
+    case(_) = nothing
+
+
+def _is_map(tp: Expr) -> bool =
+    match shallowDenote(tp):
+        case App(f, x) = shallowDenote(f) == Builtin("List") and _is_entry(shallowDenote(x))
+        case _ = False
+
+
+case def _is_entry:
+    type(tp: Expr) -> bool
+    case(Record({"mapKey": key, "mapValue": _, **rest})) = not rest and shallowDenote(key) == Builtin("Text")
+    case(_) = False
+
+
+case def _entry:
+    type(e: Expr) -> (str; Expr)?
+    case(RecordLit({"mapKey": key, "mapValue": value, **rest}) if not rest) =
+        match shallowDenote(key):
+            case TextLit((), name) = (name, value)
+            case _ = None
+    case(_) = None
+
+
+__all__ = [
+    "lint",
+    "rewritten",
+    "removeUnusedBindings",
+    "isOrContainsAssert",
+    "fixAssert",
+    "fixParentPath",
+    "addPreludeExtensions",
+    "useToMap",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x22b4777e
+# __coconut_hash__ = 0x670cb543
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Bound/TH.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -96,19 +96,22 @@ else:  #6 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #8 (line in Coconut source)
 from prelude.base.classes import bind  #8 (line in Coconut source)
 from prelude.base.classes import fmap  #8 (line in Coconut source)
-from prelude.base.fields import Constant  #9 (line in Coconut source)
-from prelude.base.fields import Element  #9 (line in Coconut source)
-from prelude.base.fields import Inside  #9 (line in Coconut source)
-from prelude.base.fields import Parts  #9 (line in Coconut source)
-from prelude.base.fields import Perhaps  #9 (line in Coconut source)
-from prelude.base.fields import Result  #9 (line in Coconut source)
-from prelude.base.fields import Shape  #9 (line in Coconut source)
-from prelude.base.fields import shapes_of  #9 (line in Coconut source)
-from prelude.base.instances import defines  #10 (line in Coconut source)
-from prelude.Bound.Class import boundBind  #11 (line in Coconut source)
-from prelude.util import _constructors_of  #12 (line in Coconut source)
-from prelude.util import _set_attr  #12 (line in Coconut source)
-from prelude.util import deriving  #12 (line in Coconut source)
+from prelude.base.deriving import _set_attr  #9 (line in Coconut source)
+from prelude.base.deriving import constructors_of  #9 (line in Coconut source)
+from prelude.base.deriving import deriving  #9 (line in Coconut source)
+from prelude.base.deriving import Foldable  #9 (line in Coconut source)
+from prelude.base.deriving import Functor  #9 (line in Coconut source)
+from prelude.base.deriving import Traversable  #9 (line in Coconut source)
+from prelude.base.fields import Constant  #10 (line in Coconut source)
+from prelude.base.fields import Element  #10 (line in Coconut source)
+from prelude.base.fields import Inside  #10 (line in Coconut source)
+from prelude.base.fields import Parts  #10 (line in Coconut source)
+from prelude.base.fields import Perhaps  #10 (line in Coconut source)
+from prelude.base.fields import Result  #10 (line in Coconut source)
+from prelude.base.fields import Shape  #10 (line in Coconut source)
+from prelude.base.fields import shapes_of  #10 (line in Coconut source)
+from prelude.base.instances import defines  #11 (line in Coconut source)
+from prelude.Bound.Class import boundBind  #12 (line in Coconut source)
 
 
 def makeBound(tp: T.Any) -> None:  #15 (line in Coconut source)
@@ -121,7 +124,7 @@ def makeBound(tp: T.Any) -> None:  #15 (line in Coconut source)
     doesn't have yet. The other constructors can have terms, Scopes of them, and
     lists and tuples of either.
     """  #24 (line in Coconut source)
-    constructors = _constructors_of((tp,))  #25 (line in Coconut source)
+    constructors = constructors_of(tp)  #25 (line in Coconut source)
     shapes = {con: shapes_of(con) for con in constructors}  #26 (line in Coconut source)
     variables = [con for con in constructors if shapes[con] == (Element(),)]  #27 (line in Coconut source)
     if len(variables) != 1:  #28 (line in Coconut source)
@@ -146,11 +149,11 @@ def makeBound(tp: T.Any) -> None:  #15 (line in Coconut source)
 
     consume(map(set_methods, constructors))  #41 (line in Coconut source)
     if not (defines)(variable, "__fmap__"):  #42 (line in Coconut source)
-        deriving("Functor")(tp)  #43 (line in Coconut source)
+        deriving(Functor)(tp)  #43 (line in Coconut source)
     if not (defines)(variable, "__toList__"):  #44 (line in Coconut source)
-        deriving("Foldable")(tp)  #45 (line in Coconut source)
+        deriving(Foldable)(tp)  #45 (line in Coconut source)
     if not (defines)(variable, "__traverse__"):  #46 (line in Coconut source)
-        deriving("Traversable")(tp)  #47 (line in Coconut source)
+        deriving(Traversable)(tp)  #47 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(makeBound)  #15 (line in Coconut source)
@@ -161,6 +164,11 @@ if TYPE_CHECKING:  #50 (line in Coconut source)
     def _bind_in(shape: Shape, func: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #50 (line in Coconut source)
         """Substitutes in each of the terms and scopes in a value."""  #50 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #50 (line in Coconut source)
+            if _coconut.isinstance(shape, _coconut.unhandled_data_type(Constant, 0)[0] or Constant) or _coconut.isinstance(shape, _coconut.unhandled_data_type(Element, 0)[0] or Element) or _coconut.isinstance(shape, _coconut.unhandled_data_type(Inside, 1)[0] or Inside) or _coconut.isinstance(shape, _coconut.unhandled_data_type(Parts, 1)[0] or Parts) or _coconut.isinstance(shape, _coconut.unhandled_data_type(Perhaps, 1)[0] or Perhaps) or _coconut.isinstance(shape, _coconut.unhandled_data_type(Result, 2)[0] or Result):  #50 (line in Coconut source)
+                pass  #50 (line in Coconut source)
+            else:  #50 (line in Coconut source)
+                _coconut.match_must_be_total(shape)  #50 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Constant, 'Constant', 0)  # type: _coconut_matched_fields  #53 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Element, 'Element', 0)  # type: _coconut_matched_fields  #54 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Inside, 'Inside', 1)  # type: _coconut_matched_fields  #56 (line in Coconut source)
@@ -213,12 +221,6 @@ if TYPE_CHECKING:  #50 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #50 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(shape: Shape, func: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> None:  #50 (line in Coconut source)
-        if _coconut.isinstance(shape, _coconut.unhandled_data_type(Constant, 0)[0] or Constant) or _coconut.isinstance(shape, _coconut.unhandled_data_type(Element, 0)[0] or Element) or _coconut.isinstance(shape, _coconut.unhandled_data_type(Inside, 1)[0] or Inside) or _coconut.isinstance(shape, _coconut.unhandled_data_type(Parts, 1)[0] or Parts) or _coconut.isinstance(shape, _coconut.unhandled_data_type(Perhaps, 1)[0] or Perhaps) or _coconut.isinstance(shape, _coconut.unhandled_data_type(Result, 2)[0] or Result):  #50 (line in Coconut source)
-            pass  #50 (line in Coconut source)
-        else:  #50 (line in Coconut source)
-            _coconut.match_must_be_total(shape)  #50 (line in Coconut source)
-
 else:  #50 (line in Coconut source)
     @_coconut_tco  #50 (line in Coconut source)
     @_coconut_match_params('1 shape, func, x', {"shape": 'Shape', "func": '_coconut.typing.Callable[[T.Any], T.Any]', "x": 'T.Any', "return": 'T.Any'})  #51 (line in Coconut source)

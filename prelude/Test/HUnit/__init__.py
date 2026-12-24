@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4cce04ae
+# __coconut_hash__ = 0xf03c031e
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Test/HUnit/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -198,6 +198,11 @@ if TYPE_CHECKING:  #39 (line in Coconut source)
     formatFailureReason :: FailureReason -> String
     """  #39 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #39 (line in Coconut source)
+            if _coconut.isinstance(reason, Reason) or _coconut.isinstance(reason, ExpectedButGot):  #39 (line in Coconut source)
+                pass  #39 (line in Coconut source)
+            else:  #39 (line in Coconut source)
+                _coconut.match_must_be_total(reason)  #39 (line in Coconut source)
         if _coconut.isinstance(reason, Reason):  #44 (line in Coconut source)
             msg = reason.message  #44 (line in Coconut source)
             return msg  #44 (line in Coconut source)
@@ -209,12 +214,6 @@ if TYPE_CHECKING:  #39 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #39 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(reason: FailureReason) -> None:  #39 (line in Coconut source)
-        if _coconut.isinstance(reason, Reason) or _coconut.isinstance(reason, ExpectedButGot):  #39 (line in Coconut source)
-            pass  #39 (line in Coconut source)
-        else:  #39 (line in Coconut source)
-            _coconut.match_must_be_total(reason)  #39 (line in Coconut source)
-
 else:  #39 (line in Coconut source)
     @_coconut_match_params('1 reason', {"reason": 'FailureReason', "return": 'str'})  #39 (line in Coconut source)
     def formatFailureReason(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #39 (line in Coconut source)
@@ -280,7 +279,8 @@ class HUnitFailure(AssertionError):  #49 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # NOQA (setting an attribute of a new exception)  #59 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  # NOQA (setting an attribute of a new exception)  #59 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # NOQA (setting an attribute of a new exception)  #59 (line in Coconut source)
 
 if TYPE_CHECKING:  #62 (line in Coconut source)
     Assertion = _coconut.TypeAliasType("Assertion", 'IO[Unit]')  # type: _coconut.typing.TypeAlias  #62 (line in Coconut source)
@@ -802,6 +802,11 @@ if TYPE_CHECKING:  #222 (line in Coconut source)
     testCaseCount :: Test -> Int
     """  #222 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #222 (line in Coconut source)
+            if _coconut.isinstance(t, TestCase) or _coconut.isinstance(t, TestList) or _coconut.isinstance(t, TestLabel):  #222 (line in Coconut source)
+                pass  #222 (line in Coconut source)
+            else:  #222 (line in Coconut source)
+                _coconut.match_must_be_total(t)  #222 (line in Coconut source)
         if _coconut.isinstance(t, TestCase):  #227 (line in Coconut source)
             return 1  #227 (line in Coconut source)
         if _coconut.isinstance(t, TestList):  #228 (line in Coconut source)
@@ -813,12 +818,6 @@ if TYPE_CHECKING:  #222 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #222 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(t: Test) -> None:  #222 (line in Coconut source)
-        if _coconut.isinstance(t, TestCase) or _coconut.isinstance(t, TestList) or _coconut.isinstance(t, TestLabel):  #222 (line in Coconut source)
-            pass  #222 (line in Coconut source)
-        else:  #222 (line in Coconut source)
-            _coconut.match_must_be_total(t)  #222 (line in Coconut source)
-
 else:  #222 (line in Coconut source)
     @_coconut_tco  #222 (line in Coconut source)
     @_coconut_match_params('1 t', {"t": 'Test', "return": 'int'})  #225 (line in Coconut source)
@@ -980,6 +979,11 @@ if TYPE_CHECKING:  #252 (line in Coconut source)
     @_coconut_tco  #252 (line in Coconut source)
     def _cases(path: Path, t: Test) -> T.List[(_coconut.typing.Tuple[Path, Assertion])]:  #252 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #252 (line in Coconut source)
+            if _coconut.isinstance(t, TestCase) or _coconut.isinstance(t, TestLabel) or _coconut.isinstance(t, TestList):  #252 (line in Coconut source)
+                pass  #252 (line in Coconut source)
+            else:  #252 (line in Coconut source)
+                _coconut.match_must_be_total(t)  #252 (line in Coconut source)
         if _coconut.isinstance(t, TestCase):  #255 (line in Coconut source)
             assertion = t.assertion  #255 (line in Coconut source)
             return [(path, assertion),]  #255 (line in Coconut source)
@@ -993,12 +997,6 @@ if TYPE_CHECKING:  #252 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #252 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(path: Path, t: Test) -> None:  #252 (line in Coconut source)
-        if _coconut.isinstance(t, TestCase) or _coconut.isinstance(t, TestLabel) or _coconut.isinstance(t, TestList):  #252 (line in Coconut source)
-            pass  #252 (line in Coconut source)
-        else:  #252 (line in Coconut source)
-            _coconut.match_must_be_total(t)  #252 (line in Coconut source)
-
 else:  #252 (line in Coconut source)
     @_coconut_tco  #252 (line in Coconut source)
     @_coconut_match_params('2 path, t', {"path": 'Path', "t": 'Test', "return": 'T.List[(_coconut.typing.Tuple[Path, Assertion])]'})  # (the test cases in a test, with their paths)  #253 (line in Coconut source)
@@ -1095,6 +1093,11 @@ if TYPE_CHECKING:  #268 (line in Coconut source)
     @_coconut_tco  #268 (line in Coconut source)
     def _show_node(node: Node) -> str:  #268 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #268 (line in Coconut source)
+            if _coconut.isinstance(node, ListItem) or _coconut.isinstance(node, Label):  #268 (line in Coconut source)
+                pass  #268 (line in Coconut source)
+            else:  #268 (line in Coconut source)
+                _coconut.match_must_be_total(node)  #268 (line in Coconut source)
         if _coconut.isinstance(node, ListItem):  #270 (line in Coconut source)
             i = node.index  #270 (line in Coconut source)
             return str(i)  #270 (line in Coconut source)
@@ -1107,12 +1110,6 @@ if TYPE_CHECKING:  #268 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #268 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(node: Node) -> None:  #268 (line in Coconut source)
-        if _coconut.isinstance(node, ListItem) or _coconut.isinstance(node, Label):  #268 (line in Coconut source)
-            pass  #268 (line in Coconut source)
-        else:  #268 (line in Coconut source)
-            _coconut.match_must_be_total(node)  #268 (line in Coconut source)
-
 else:  #268 (line in Coconut source)
     @_coconut_tco  #268 (line in Coconut source)
     @_coconut_match_params('1 node', {"node": 'Node', "return": 'str'})  #269 (line in Coconut source)
@@ -1451,6 +1448,11 @@ if TYPE_CHECKING:  #354 (line in Coconut source)
     @_coconut_tco  #354 (line in Coconut source)
     def _reported(result: Result, tried: Counts, path: Path, us: T.Any, reportError: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]], reportFailure: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]],) -> IO[(_coconut.typing.Tuple[Counts, T.Any])]:  #354 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #354 (line in Coconut source)
+            if _coconut.isinstance(result, Success) or _coconut.isinstance(result, Error) or _coconut.isinstance(result, Failure):  #354 (line in Coconut source)
+                pass  #354 (line in Coconut source)
+            else:  #354 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #354 (line in Coconut source)
         if _coconut.isinstance(result, Success):  #363 (line in Coconut source)
             return IO(lambda: (tried, us))  #363 (line in Coconut source)
         if _coconut.isinstance(result, Error):  #364 (line in Coconut source)
@@ -1466,12 +1468,6 @@ if TYPE_CHECKING:  #354 (line in Coconut source)
             return (bind)(reportFailure(_coconut_case_msg_1, State(path, _coconut_where_new_1), us), (lambda x: IO(lambda: (_coconut_where_new_1, x))))  #366 (line in Coconut source)
 
         raise _coconut.NotImplementedError  #354 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_4(result: Result, tried: Counts, path: Path, us: T.Any, reportError: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]], reportFailure: _coconut.typing.Callable[[str, State, T.Any], IO[T.Any]],) -> None:  #354 (line in Coconut source)
-        if _coconut.isinstance(result, Success) or _coconut.isinstance(result, Error) or _coconut.isinstance(result, Failure):  #354 (line in Coconut source)
-            pass  #354 (line in Coconut source)
-        else:  #354 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #354 (line in Coconut source)
-
 else:  #354 (line in Coconut source)
     @_coconut_tco  #354 (line in Coconut source)
     @_coconut_match_params('1 result, tried, path, us, reportError, reportFailure', {"result": 'Result', "tried": 'Counts', "path": 'Path', "us": 'T.Any', "reportError": '_coconut.typing.Callable[[str, State, T.Any], IO[T.Any]]', "reportFailure": '_coconut.typing.Callable[[str, State, T.Any], IO[T.Any]]', "return": 'IO[(_coconut.typing.Tuple[Counts, T.Any])]'})  #355 (line in Coconut source)

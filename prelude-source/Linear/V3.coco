@@ -6,9 +6,10 @@ import typing as T
 
 from prelude.Linear.Internal import E, Vector, component, components
 from prelude.Linear.V2 import V2, _x, _xy, _y, _yx, ex, ey  # NOQA (re-exported)
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Ord, Read
 
 
+@deriving(Ord, Read)
 data V3[A](x: A, y: A, z: A) from Vector[A]:
     """
     data V3 a = V3 !a !a !a
@@ -17,9 +18,6 @@ data V3[A](x: A, y: A, z: A) from Vector[A]:
     def __fmap__[B](self, func: A -> B) -> V3[B] = V3(func(self.x), func(self.y), func(self.z))
 
     def __bind__[B](self, func: A -> V3[B]) -> V3[B] = V3(func(self.x).x, func(self.y).y, func(self.z).z)
-
-
-deriving("Ord", "Read")(V3)
 
 
 def cross(v: V3[T.Any], u: V3[T.Any]) -> V3[T.Any] =

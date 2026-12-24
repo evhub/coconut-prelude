@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x88112d50
+# __coconut_hash__ = 0x9d09831
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Web/Cookie.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -441,6 +441,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderSetCookieBS)  #164 (line 
 if TYPE_CHECKING:  #181 (line in Coconut source)
     def _same_site_name(option: SameSiteOption) -> bytes:  #181 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #181 (line in Coconut source)
+            if _coconut.isinstance(option, Lax) or _coconut.isinstance(option, Strict) or _coconut.isinstance(option, NoRestriction):  #181 (line in Coconut source)
+                pass  #181 (line in Coconut source)
+            else:  #181 (line in Coconut source)
+                _coconut.match_must_be_total(option)  #181 (line in Coconut source)
         if _coconut.isinstance(option, Lax):  #183 (line in Coconut source)
             return b"Lax"  #183 (line in Coconut source)
         if _coconut.isinstance(option, Strict):  #184 (line in Coconut source)
@@ -450,12 +455,6 @@ if TYPE_CHECKING:  #181 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #181 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(option: SameSiteOption) -> None:  #181 (line in Coconut source)
-        if _coconut.isinstance(option, Lax) or _coconut.isinstance(option, Strict) or _coconut.isinstance(option, NoRestriction):  #181 (line in Coconut source)
-            pass  #181 (line in Coconut source)
-        else:  #181 (line in Coconut source)
-            _coconut.match_must_be_total(option)  #181 (line in Coconut source)
-
 else:  #181 (line in Coconut source)
     @_coconut_match_params('1 option', {"option": 'SameSiteOption', "return": 'bytes'})  #181 (line in Coconut source)
     def _same_site_name(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #181 (line in Coconut source)

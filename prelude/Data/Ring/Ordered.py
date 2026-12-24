@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x170fb0d
+# __coconut_hash__ = 0xbd3c87f6
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Ring/Ordered.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -99,7 +99,8 @@ from prelude.base.instances import method  #9 (line in Coconut source)
 from prelude.base.classes import Polymorphic  #10 (line in Coconut source)
 from prelude.base.classes import Deferred  #10 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #10 (line in Coconut source)
-from prelude.util import deriving  #11 (line in Coconut source)
+from prelude.base.deriving import deriving  #11 (line in Coconut source)
+from prelude.base.deriving import Read  #11 (line in Coconut source)
 from prelude.Data.Semiring import Ring  #12 (line in Coconut source)
 from prelude.Data.Semiring import _Wrapped  #12 (line in Coconut source)
 from prelude.Data.Semiring import negate  #12 (line in Coconut source)
@@ -107,225 +108,223 @@ from prelude.Data.Semiring import zero  #12 (line in Coconut source)
 from prelude.Data.Semiring import one  #12 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #15 (line in Coconut source)
-if TYPE_CHECKING:  #15 (line in Coconut source)
-    class _coconut_data_fields_Modular(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #15 (line in Coconut source)
-        __match_args__ = ('getModular',)  #15 (line in Coconut source)
-        def __new__(cls, getModular: '_coconut_typevar_A_0'):  #15 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #15 (line in Coconut source)
-        @_coconut.property  #15 (line in Coconut source)
-        def getModular(self) -> '_coconut_typevar_A_0':  #15 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #15 (line in Coconut source)
-else:  #15 (line in Coconut source)
-    class _coconut_data_fields_Modular(_coconut.typing.NamedTuple("Modular", [("getModular", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #15 (line in Coconut source)
-        __slots__ = ()  #15 (line in Coconut source)
-class Modular(_coconut_data_fields_Modular[_coconut_typevar_A_0], _Wrapped, _coconut.typing.Generic[_coconut_typevar_A_0]):  #15 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #16 (line in Coconut source)
+if TYPE_CHECKING:  #16 (line in Coconut source)
+    class _coconut_data_fields_Modular(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #16 (line in Coconut source)
+        __match_args__ = ('getModular',)  #16 (line in Coconut source)
+        def __new__(cls, getModular: '_coconut_typevar_A_0'):  #16 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #16 (line in Coconut source)
+        @_coconut.property  #16 (line in Coconut source)
+        def getModular(self) -> '_coconut_typevar_A_0':  #16 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #16 (line in Coconut source)
+else:  #16 (line in Coconut source)
+    class _coconut_data_fields_Modular(_coconut.typing.NamedTuple("Modular", [("getModular", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #16 (line in Coconut source)
+        __slots__ = ()  #16 (line in Coconut source)
+@deriving(Read)  #15 (line in Coconut source)
+class Modular(_coconut_data_fields_Modular[_coconut_typevar_A_0], _Wrapped, _coconut.typing.Generic[_coconut_typevar_A_0]):  #16 (line in Coconut source)
     """
     newtype Modular a = Modular {getModular :: a}
     -- e.g. Modular(Word8(200))
-    """  #19 (line in Coconut source)
+    """  #20 (line in Coconut source)
 
 
-    __slots__ = ()  #15 (line in Coconut source)
-    _coconut_is_data = True  #15 (line in Coconut source)
-    __match_args__ = ('getModular',)  #15 (line in Coconut source)
-    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #15 (line in Coconut source)
-    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #15 (line in Coconut source)
-    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #15 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #15 (line in Coconut source)
-    def __eq__(self, other):  #15 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #15 (line in Coconut source)
-    def __hash__(self):  #15 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #15 (line in Coconut source)
-    if not TYPE_CHECKING:  #15 (line in Coconut source)
-        getModular: _coconut_typevar_A_0  #15 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #15 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #15 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #15 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #15 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #15 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (getModular,) = _coconut.data_field_getters(1)  #15 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #15 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getModular',))  #15 (line in Coconut source)
+    __slots__ = ()  #16 (line in Coconut source)
+    _coconut_is_data = True  #16 (line in Coconut source)
+    __match_args__ = ('getModular',)  #16 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #16 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #16 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #16 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #16 (line in Coconut source)
+    def __eq__(self, other):  #16 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #16 (line in Coconut source)
+    def __hash__(self):  #16 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #16 (line in Coconut source)
+    if not TYPE_CHECKING:  #16 (line in Coconut source)
+        getModular: _coconut_typevar_A_0  #16 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #16 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #16 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #16 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #16 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #16 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getModular,) = _coconut.data_field_getters(1)  #16 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #16 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getModular',))  #16 (line in Coconut source)
 
-deriving("Read")(Modular)  #22 (line in Coconut source)
-
-
-class OrderedRing(Ring, T.Protocol):  #25 (line in Coconut source)
+class OrderedRing(Ring, T.Protocol):  #23 (line in Coconut source)
     """
     class (Ring a, Ord a) => OrderedRing a where
         abs    :: a -> a
         signum :: a -> a
     -- (both have defaults)
-    """  #31 (line in Coconut source)
+    """  #29 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #34 (line in Coconut source)
-    @_coconut_tco  #34 (line in Coconut source)
-    def abs(x: T.Any) -> T.Any:  #34 (line in Coconut source)
+if TYPE_CHECKING:  #32 (line in Coconut source)
+    @_coconut_tco  #32 (line in Coconut source)
+    def abs(x: T.Any) -> T.Any:  #32 (line in Coconut source)
         """
     abs :: OrderedRing a => a -> a
-    """  #34 (line in Coconut source)
+    """  #32 (line in Coconut source)
 
-        _coconut_case_instance_0 = _coconut.instance_of(Polymorphic, _coconut.typing.cast(Polymorphic, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #39 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_0):  #39 (line in Coconut source)
-            _coconut_case_x_0 = x  #39 (line in Coconut source)
-            return Deferred(_coconut_case_x_0, abs)  #39 (line in Coconut source)
-        _coconut_case_x_1 = x  #40 (line in Coconut source)
-        if (defines)(_coconut_case_x_1, "__abs__"):  #40 (line in Coconut source)
-            return method(_coconut_case_x_1, "__abs__")()  #40 (line in Coconut source)
-        _coconut_case_x_2 = _coconut_sentinel  #41 (line in Coconut source)
-        return negate(_coconut_case_x_2) if _coconut_case_x_2 < ((asTypeOf)(zero, _coconut_case_x_2)) else _coconut_case_x_2  #41 (line in Coconut source)
+        _coconut_case_instance_0 = _coconut.instance_of(Polymorphic, _coconut.typing.cast(Polymorphic, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #37 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_0):  #37 (line in Coconut source)
+            _coconut_case_x_0 = x  #37 (line in Coconut source)
+            return Deferred(_coconut_case_x_0, abs)  #37 (line in Coconut source)
+        _coconut_case_x_1 = x  #38 (line in Coconut source)
+        if (defines)(_coconut_case_x_1, "__abs__"):  #38 (line in Coconut source)
+            return method(_coconut_case_x_1, "__abs__")()  #38 (line in Coconut source)
+        _coconut_case_x_2 = _coconut_sentinel  #39 (line in Coconut source)
+        return negate(_coconut_case_x_2) if _coconut_case_x_2 < ((asTypeOf)(zero, _coconut_case_x_2)) else _coconut_case_x_2  #39 (line in Coconut source)
 
 
-else:  #34 (line in Coconut source)
-    @_coconut_tco  #34 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'T.Any'})  #37 (line in Coconut source)
-    def abs(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #34 (line in Coconut source)
+else:  #32 (line in Coconut source)
+    @_coconut_tco  #32 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'T.Any'})  #35 (line in Coconut source)
+    def abs(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #32 (line in Coconut source)
         """
     abs :: OrderedRing a => a -> a
-    """  #34 (line in Coconut source)
+    """  #32 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #34 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #34 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #32 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #32 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #34 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #34 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #32 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #32 (line in Coconut source)
+        if not _coconut_match_check_0:  #37 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #37 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #37 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #37 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_0, Polymorphic):  #37 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_0  #37 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #37 (line in Coconut source)
+                        _coconut_match_check_0 = True  #37 (line in Coconut source)
+            if _coconut_match_check_0:  #37 (line in Coconut source)
+                x = _coconut_match_set_name_x  #37 (line in Coconut source)
+
+                return _coconut_tail_call_of(Deferred)(x, abs)  #37 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #38 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #38 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #38 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #38 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_1  #38 (line in Coconut source)
+                if not _coconut_match_kwargs:  #38 (line in Coconut source)
+                    _coconut_match_check_0 = True  #38 (line in Coconut source)
+            if _coconut_match_check_0:  #38 (line in Coconut source)
+                x = _coconut_match_set_name_x  #38 (line in Coconut source)
+                if (defines)(x, "__abs__"):  #38 (line in Coconut source)
+
+                    return _coconut_tail_call_of(method(x, "__abs__"))()  #38 (line in Coconut source)
+                else:  #38 (line in Coconut source)
+                    _coconut_match_check_0 = False  #38 (line in Coconut source)
+
         if not _coconut_match_check_0:  #39 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #39 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #39 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #39 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #39 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_0, Polymorphic):  #39 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_0  #39 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #39 (line in Coconut source)
-                        _coconut_match_check_0 = True  #39 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #39 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_2  #39 (line in Coconut source)
+                if not _coconut_match_kwargs:  #39 (line in Coconut source)
+                    _coconut_match_check_0 = True  #39 (line in Coconut source)
             if _coconut_match_check_0:  #39 (line in Coconut source)
                 x = _coconut_match_set_name_x  #39 (line in Coconut source)
 
-                return _coconut_tail_call_of(Deferred)(x, abs)  #39 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #40 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #40 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #40 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #40 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_1  #40 (line in Coconut source)
-                if not _coconut_match_kwargs:  #40 (line in Coconut source)
-                    _coconut_match_check_0 = True  #40 (line in Coconut source)
-            if _coconut_match_check_0:  #40 (line in Coconut source)
-                x = _coconut_match_set_name_x  #40 (line in Coconut source)
-                if (defines)(x, "__abs__"):  #40 (line in Coconut source)
-
-                    return _coconut_tail_call_of(method(x, "__abs__"))()  #40 (line in Coconut source)
-                else:  #40 (line in Coconut source)
-                    _coconut_match_check_0 = False  #40 (line in Coconut source)
-
-        if not _coconut_match_check_0:  #41 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #41 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #41 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #41 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_2  #41 (line in Coconut source)
-                if not _coconut_match_kwargs:  #41 (line in Coconut source)
-                    _coconut_match_check_0 = True  #41 (line in Coconut source)
-            if _coconut_match_check_0:  #41 (line in Coconut source)
-                x = _coconut_match_set_name_x  #41 (line in Coconut source)
-
-                if x < ((asTypeOf)(zero, x)):  #41 (line in Coconut source)
-                    return _coconut_tail_call_of(negate)(x)  #41 (line in Coconut source)
-                return x  #41 (line in Coconut source)
+                if x < ((asTypeOf)(zero, x)):  #39 (line in Coconut source)
+                    return _coconut_tail_call_of(negate)(x)  #39 (line in Coconut source)
+                return x  #39 (line in Coconut source)
 
 
 
-        if _coconut_match_check_0 is False:  #34 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def \\abs:', _coconut_match_args, _coconut_match_kwargs)  #34 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #32 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def \\abs:', _coconut_match_args, _coconut_match_kwargs)  #32 (line in Coconut source)
 
 
 
 
-if TYPE_CHECKING:  #44 (line in Coconut source)
-    @_coconut_tco  #44 (line in Coconut source)
-    def signum(x: T.Any) -> T.Any:  #44 (line in Coconut source)
+if TYPE_CHECKING:  #42 (line in Coconut source)
+    @_coconut_tco  #42 (line in Coconut source)
+    def signum(x: T.Any) -> T.Any:  #42 (line in Coconut source)
         """
     signum :: OrderedRing a => a -> a
     -- negate(one), zero, or one, with the sign of x
-    """  #44 (line in Coconut source)
+    """  #42 (line in Coconut source)
 
-        _coconut_case_instance_1 = _coconut.instance_of(Polymorphic, _coconut.typing.cast(Polymorphic, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #50 (line in Coconut source)
-        if _coconut.is_instance(x, _coconut_case_instance_1):  #50 (line in Coconut source)
-            _coconut_case_x_3 = x  #50 (line in Coconut source)
-            return Deferred(_coconut_case_x_3, signum)  #50 (line in Coconut source)
-        _coconut_case_x_4 = x  #51 (line in Coconut source)
-        if (defines)(_coconut_case_x_4, "__signum__"):  #51 (line in Coconut source)
-            return method(_coconut_case_x_4, "__signum__")()  #51 (line in Coconut source)
-        _coconut_case_x_5 = _coconut_sentinel  #52 (line in Coconut source)
-        _coconut_where_nil_0 = (asTypeOf)(zero, _coconut_case_x_5)  #53 (line in Coconut source)
+        _coconut_case_instance_1 = _coconut.instance_of(Polymorphic, _coconut.typing.cast(Polymorphic, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #48 (line in Coconut source)
+        if _coconut.is_instance(x, _coconut_case_instance_1):  #48 (line in Coconut source)
+            _coconut_case_x_3 = x  #48 (line in Coconut source)
+            return Deferred(_coconut_case_x_3, signum)  #48 (line in Coconut source)
+        _coconut_case_x_4 = x  #49 (line in Coconut source)
+        if (defines)(_coconut_case_x_4, "__signum__"):  #49 (line in Coconut source)
+            return method(_coconut_case_x_4, "__signum__")()  #49 (line in Coconut source)
+        _coconut_case_x_5 = _coconut_sentinel  #50 (line in Coconut source)
+        _coconut_where_nil_0 = (asTypeOf)(zero, _coconut_case_x_5)  #51 (line in Coconut source)
 
 
-        return _coconut_where_nil_0 if _coconut_case_x_5 == _coconut_where_nil_0 else (asTypeOf)((negate(one) if _coconut_case_x_5 < _coconut_where_nil_0 else one), _coconut_case_x_5)  #52 (line in Coconut source)
+        return _coconut_where_nil_0 if _coconut_case_x_5 == _coconut_where_nil_0 else (asTypeOf)((negate(one) if _coconut_case_x_5 < _coconut_where_nil_0 else one), _coconut_case_x_5)  #50 (line in Coconut source)
 
-else:  #44 (line in Coconut source)
-    @_coconut_tco  #44 (line in Coconut source)
-    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'T.Any'})  #48 (line in Coconut source)
-    def signum(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #44 (line in Coconut source)
+else:  #42 (line in Coconut source)
+    @_coconut_tco  #42 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'T.Any'})  #46 (line in Coconut source)
+    def signum(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #42 (line in Coconut source)
         """
     signum :: OrderedRing a => a -> a
     -- negate(one), zero, or one, with the sign of x
-    """  #44 (line in Coconut source)
+    """  #42 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #44 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #44 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #42 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #42 (line in Coconut source)
 
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #44 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #44 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #42 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #42 (line in Coconut source)
+        if not _coconut_match_check_1:  #48 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #48 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #48 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #48 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_3, Polymorphic):  #48 (line in Coconut source)
+                    _coconut_match_set_name_x = _coconut_match_temp_3  #48 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #48 (line in Coconut source)
+                        _coconut_match_check_1 = True  #48 (line in Coconut source)
+            if _coconut_match_check_1:  #48 (line in Coconut source)
+                x = _coconut_match_set_name_x  #48 (line in Coconut source)
+
+                return _coconut_tail_call_of(Deferred)(x, signum)  #48 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #49 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #49 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #49 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #49 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_4  #49 (line in Coconut source)
+                if not _coconut_match_kwargs:  #49 (line in Coconut source)
+                    _coconut_match_check_1 = True  #49 (line in Coconut source)
+            if _coconut_match_check_1:  #49 (line in Coconut source)
+                x = _coconut_match_set_name_x  #49 (line in Coconut source)
+                if (defines)(x, "__signum__"):  #49 (line in Coconut source)
+
+                    return _coconut_tail_call_of(method(x, "__signum__"))()  #49 (line in Coconut source)
+                else:  #49 (line in Coconut source)
+                    _coconut_match_check_1 = False  #49 (line in Coconut source)
+
         if not _coconut_match_check_1:  #50 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #50 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #50 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #50 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #50 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_3, Polymorphic):  #50 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_3  #50 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #50 (line in Coconut source)
-                        _coconut_match_check_1 = True  #50 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #50 (line in Coconut source)
+                _coconut_match_set_name_x = _coconut_match_temp_5  #50 (line in Coconut source)
+                if not _coconut_match_kwargs:  #50 (line in Coconut source)
+                    _coconut_match_check_1 = True  #50 (line in Coconut source)
             if _coconut_match_check_1:  #50 (line in Coconut source)
                 x = _coconut_match_set_name_x  #50 (line in Coconut source)
 
-                return _coconut_tail_call_of(Deferred)(x, signum)  #50 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #51 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #51 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #51 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #51 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_4  #51 (line in Coconut source)
-                if not _coconut_match_kwargs:  #51 (line in Coconut source)
-                    _coconut_match_check_1 = True  #51 (line in Coconut source)
-            if _coconut_match_check_1:  #51 (line in Coconut source)
-                x = _coconut_match_set_name_x  #51 (line in Coconut source)
-                if (defines)(x, "__signum__"):  #51 (line in Coconut source)
-
-                    return _coconut_tail_call_of(method(x, "__signum__"))()  #51 (line in Coconut source)
-                else:  #51 (line in Coconut source)
-                    _coconut_match_check_1 = False  #51 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #52 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #52 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)):  #52 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #52 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_match_temp_5  #52 (line in Coconut source)
-                if not _coconut_match_kwargs:  #52 (line in Coconut source)
-                    _coconut_match_check_1 = True  #52 (line in Coconut source)
-            if _coconut_match_check_1:  #52 (line in Coconut source)
-                x = _coconut_match_set_name_x  #52 (line in Coconut source)
-
-                _coconut_where_nil_0 = (asTypeOf)(zero, x)  #53 (line in Coconut source)
+                _coconut_where_nil_0 = (asTypeOf)(zero, x)  #51 (line in Coconut source)
 
 
-                if x == _coconut_where_nil_0:  #52 (line in Coconut source)
-                    return _coconut_where_nil_0  #52 (line in Coconut source)
-                return _coconut_tail_call_of((asTypeOf))((negate(one) if x < _coconut_where_nil_0 else one), x)  #52 (line in Coconut source)
+                if x == _coconut_where_nil_0:  #50 (line in Coconut source)
+                    return _coconut_where_nil_0  #50 (line in Coconut source)
+                return _coconut_tail_call_of((asTypeOf))((negate(one) if x < _coconut_where_nil_0 else one), x)  #50 (line in Coconut source)
 
 
-        if _coconut_match_check_1 is False:  #44 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def signum:', _coconut_match_args, _coconut_match_kwargs)  #44 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #42 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def signum:', _coconut_match_args, _coconut_match_kwargs)  #42 (line in Coconut source)
 
 
 
 
-__all__ = ["Modular", "OrderedRing", "abs", "signum"]  #56 (line in Coconut source)
+__all__ = ["Modular", "OrderedRing", "abs", "signum"]  #54 (line in Coconut source)

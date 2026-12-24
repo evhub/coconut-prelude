@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5aaaeffa
+# __coconut_hash__ = 0x9f7b3543
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Commonmark/Extensions/Alerts.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -255,6 +255,11 @@ if TYPE_CHECKING:  #42 (line in Coconut source)
     alertName :: AlertType -> Text
     """  #42 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #42 (line in Coconut source)
+            if _coconut.isinstance(kind, NoteAlert) or _coconut.isinstance(kind, TipAlert) or _coconut.isinstance(kind, ImportantAlert) or _coconut.isinstance(kind, WarningAlert) or _coconut.isinstance(kind, CautionAlert):  #42 (line in Coconut source)
+                pass  #42 (line in Coconut source)
+            else:  #42 (line in Coconut source)
+                _coconut.match_must_be_total(kind)  #42 (line in Coconut source)
         if _coconut.isinstance(kind, NoteAlert):  #47 (line in Coconut source)
             return "Note"  #47 (line in Coconut source)
         if _coconut.isinstance(kind, TipAlert):  #48 (line in Coconut source)
@@ -268,12 +273,6 @@ if TYPE_CHECKING:  #42 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #42 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(kind: AlertType) -> None:  #42 (line in Coconut source)
-        if _coconut.isinstance(kind, NoteAlert) or _coconut.isinstance(kind, TipAlert) or _coconut.isinstance(kind, ImportantAlert) or _coconut.isinstance(kind, WarningAlert) or _coconut.isinstance(kind, CautionAlert):  #42 (line in Coconut source)
-            pass  #42 (line in Coconut source)
-        else:  #42 (line in Coconut source)
-            _coconut.match_must_be_total(kind)  #42 (line in Coconut source)
-
 else:  #42 (line in Coconut source)
     @_coconut_match_params('1 kind', {"kind": 'AlertType', "return": 'str'})  #42 (line in Coconut source)
     def alertName(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #42 (line in Coconut source)
@@ -366,6 +365,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(alertClass)  #54 (line in Cocon
 if TYPE_CHECKING:  #61 (line in Coconut source)
     def _svg_path(kind: AlertType) -> str:  #61 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #61 (line in Coconut source)
+            if _coconut.isinstance(kind, NoteAlert) or _coconut.isinstance(kind, TipAlert) or _coconut.isinstance(kind, ImportantAlert) or _coconut.isinstance(kind, WarningAlert) or _coconut.isinstance(kind, CautionAlert):  #61 (line in Coconut source)
+                pass  #61 (line in Coconut source)
+            else:  #61 (line in Coconut source)
+                _coconut.match_must_be_total(kind)  #61 (line in Coconut source)
         if _coconut.isinstance(kind, NoteAlert):  #63 (line in Coconut source)
             return ("M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 "  #64 (line in Coconut source)
                 + "1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 "  #65 (line in Coconut source)
@@ -397,12 +401,6 @@ if TYPE_CHECKING:  #61 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #61 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(kind: AlertType) -> None:  #61 (line in Coconut source)
-        if _coconut.isinstance(kind, NoteAlert) or _coconut.isinstance(kind, TipAlert) or _coconut.isinstance(kind, ImportantAlert) or _coconut.isinstance(kind, WarningAlert) or _coconut.isinstance(kind, CautionAlert):  #61 (line in Coconut source)
-            pass  #61 (line in Coconut source)
-        else:  #61 (line in Coconut source)
-            _coconut.match_must_be_total(kind)  #61 (line in Coconut source)
-
 else:  #61 (line in Coconut source)
     @_coconut_match_params('1 kind', {"kind": 'AlertType', "return": 'str'})  #61 (line in Coconut source)
     def _svg_path(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #61 (line in Coconut source)

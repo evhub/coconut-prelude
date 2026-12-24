@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x41e1a107
+# __coconut_hash__ = 0xd6934d3f
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Traversing.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -381,6 +381,11 @@ if TYPE_CHECKING:  #114 (line in Coconut source)
     @_coconut_tco  #114 (line in Coconut source)
     def _to_baz(m: T.Any) -> T.Any:  #114 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #114 (line in Coconut source)
+            if _coconut.isinstance(m, _coconut.unhandled_data_type(Pure, 1)[0] or Pure) or _coconut.isinstance(m, _coconut.unhandled_data_type(Compose, 1)[0] or Compose):  #114 (line in Coconut source)
+                pass  #114 (line in Coconut source)
+            else:  #114 (line in Coconut source)
+                _coconut.match_must_be_total(m)  #114 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #116 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Compose, 'Compose', 1)  # type: _coconut_matched_fields  # type: ignore  #117 (line in Coconut source)
         if _coconut.isinstance(m, Pure):  #116 (line in Coconut source)
@@ -392,12 +397,6 @@ if TYPE_CHECKING:  #114 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #114 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(m: T.Any) -> None:  #114 (line in Coconut source)
-        if _coconut.isinstance(m, _coconut.unhandled_data_type(Pure, 1)[0] or Pure) or _coconut.isinstance(m, _coconut.unhandled_data_type(Compose, 1)[0] or Compose):  #114 (line in Coconut source)
-            pass  #114 (line in Coconut source)
-        else:  #114 (line in Coconut source)
-            _coconut.match_must_be_total(m)  #114 (line in Coconut source)
-
 else:  #114 (line in Coconut source)
     @_coconut_tco  #114 (line in Coconut source)
     @_coconut_match_params('1 m', {"m": 'T.Any', "return": 'T.Any'})  #115 (line in Coconut source)

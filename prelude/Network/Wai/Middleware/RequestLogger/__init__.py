@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfce243e4
+# __coconut_hash__ = 0xb1b9dfb3
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../../prelude-source/Network/Wai/Middleware/RequestLogger/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -691,6 +691,11 @@ if TYPE_CHECKING:  #193 (line in Coconut source)
     def _writer(destination: Destination, flushes: bool) -> _coconut.typing.Callable[[str], IO[T.Any]]:  #193 (line in Coconut source)
         """How to write something to the destination, all at once."""  #193 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #193 (line in Coconut source)
+            if _coconut.isinstance(destination, Callback_) or _coconut.isinstance(destination, Handle):  #193 (line in Coconut source)
+                pass  #193 (line in Coconut source)
+            else:  #193 (line in Coconut source)
+                _coconut.match_must_be_total(destination)  #193 (line in Coconut source)
         if _coconut.isinstance(destination, Callback_):  #196 (line in Coconut source)
             func = destination.func  #196 (line in Coconut source)
             return func  #196 (line in Coconut source)
@@ -702,12 +707,6 @@ if TYPE_CHECKING:  #193 (line in Coconut source)
             return lambda text: IO(lambda: _write_to(_coconut_where_lock_0, handle, text, flushes))  #198 (line in Coconut source)
 
         raise _coconut.NotImplementedError  #193 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(destination: Destination, flushes: bool) -> None:  #193 (line in Coconut source)
-        if _coconut.isinstance(destination, Callback_) or _coconut.isinstance(destination, Handle):  #193 (line in Coconut source)
-            pass  #193 (line in Coconut source)
-        else:  #193 (line in Coconut source)
-            _coconut.match_must_be_total(destination)  #193 (line in Coconut source)
-
 else:  #193 (line in Coconut source)
     @_coconut_match_params('1 destination, flushes', {"destination": 'Destination', "flushes": 'bool', "return": '_coconut.typing.Callable[[str], IO[T.Any]]'})  #193 (line in Coconut source)
     def _writer(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #193 (line in Coconut source)
@@ -789,6 +788,11 @@ if TYPE_CHECKING:  #218 (line in Coconut source)
     @_coconut_tco  #218 (line in Coconut source)
     def _logger(format: OutputFormat, write: _Write) -> Middleware:  #218 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #218 (line in Coconut source)
+            if _coconut.isinstance(format, Apache) or _coconut.isinstance(format, ApacheWithSettings) or _coconut.isinstance(format, Detailed) or _coconut.isinstance(format, DetailedWithSettings) or _coconut.isinstance(format, CustomOutputFormat) or _coconut.isinstance(format, CustomOutputFormatWithDetails) or _coconut.isinstance(format, CustomOutputFormatWithDetailsAndHeaders):  #218 (line in Coconut source)
+                pass  #218 (line in Coconut source)
+            else:  #218 (line in Coconut source)
+                _coconut.match_must_be_total(format)  #218 (line in Coconut source)
         if _coconut.isinstance(format, Apache):  #220 (line in Coconut source)
             source = format.source  #220 (line in Coconut source)
             return _simple(_coconut_partial(_apache_line, ApacheSettings(source)), const(True), write)  #220 (line in Coconut source)
@@ -814,12 +818,6 @@ if TYPE_CHECKING:  #218 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #218 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(format: OutputFormat, write: _Write) -> None:  #218 (line in Coconut source)
-        if _coconut.isinstance(format, Apache) or _coconut.isinstance(format, ApacheWithSettings) or _coconut.isinstance(format, Detailed) or _coconut.isinstance(format, DetailedWithSettings) or _coconut.isinstance(format, CustomOutputFormat) or _coconut.isinstance(format, CustomOutputFormatWithDetails) or _coconut.isinstance(format, CustomOutputFormatWithDetailsAndHeaders):  #218 (line in Coconut source)
-            pass  #218 (line in Coconut source)
-        else:  #218 (line in Coconut source)
-            _coconut.match_must_be_total(format)  #218 (line in Coconut source)
-
 else:  #218 (line in Coconut source)
     @_coconut_tco  #218 (line in Coconut source)
     @_coconut_match_params('1 format, write', {"format": 'OutputFormat', "write": '_Write', "return": 'Middleware'})  #219 (line in Coconut source)
@@ -988,6 +986,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_now)  #242 (line in Coconut so
 if TYPE_CHECKING:  #245 (line in Coconut source)
     def _address(source: IPAddrSource, req: Request) -> str:  #245 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #245 (line in Coconut source)
+            if _coconut.isinstance(source, FromSocket) or _coconut.isinstance(source, FromHeader) or _coconut.isinstance(source, FromFallback):  #245 (line in Coconut source)
+                pass  #245 (line in Coconut source)
+            else:  #245 (line in Coconut source)
+                _coconut.match_must_be_total(source)  #245 (line in Coconut source)
         if _coconut.isinstance(source, FromSocket):  #247 (line in Coconut source)
             return req.remoteHost.host  #247 (line in Coconut source)
         if _coconut.isinstance(source, FromHeader):  #248 (line in Coconut source)
@@ -997,12 +1000,6 @@ if TYPE_CHECKING:  #245 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #245 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(source: IPAddrSource, req: Request) -> None:  #245 (line in Coconut source)
-        if _coconut.isinstance(source, FromSocket) or _coconut.isinstance(source, FromHeader) or _coconut.isinstance(source, FromFallback):  #245 (line in Coconut source)
-            pass  #245 (line in Coconut source)
-        else:  #245 (line in Coconut source)
-            _coconut.match_must_be_total(source)  #245 (line in Coconut source)
-
 else:  #245 (line in Coconut source)
     @_coconut_match_params('1 source, req', {"source": 'IPAddrSource', "req": 'Request', "return": 'str'})  #245 (line in Coconut source)
     def _address(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #245 (line in Coconut source)

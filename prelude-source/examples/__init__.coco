@@ -18,4 +18,10 @@ Complete programs that use the prelude:
 - site: a build program that makes a website out of notes (Shake, Mustache)
 - weather: a command that draws a CSV file of the weather (Chart, Data.Csv)
 - board: a board of tasks in the terminal, whose keys can be changed (Brick)
+- drawing: a tree and a snowflake (Diagrams)
+- bouncing: balls that bounce in a box, as an animated GIF (FRP.Yampa, Codec.Picture)
+- canon: a round for four voices, as MIDI or sound (Euterpea)
+- pendulum: how strong gravity is, from some pendulums' swings (Control.Monad.Bayes,
+  Numeric.Units.Dimensional)
+- fleet: a compose file from a description of some services (Dhall, Data.Yaml)
 """

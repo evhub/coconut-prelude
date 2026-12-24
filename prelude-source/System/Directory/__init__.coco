@@ -12,10 +12,10 @@ import tempfile as _tempfile
 import datetime as _datetime
 
 from prelude.base.classes import \fmap, seqM
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 from prelude.base.types import Unit, Maybe, Just, nothing
 from prelude.base.io import IO, unIO
 from prelude.System.FilePath import makeRelative, getSearchPath, splitSearchPath
-from prelude.util import deriving
 from prelude.Control.Exception import bracket
 
 
@@ -189,6 +189,7 @@ def getAppUserDataDirectory(app: str) -> IO[str] =
     )
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union XdgDirectory:
     """
     data XdgDirectory = XdgData | XdgConfig | XdgCache | XdgState
@@ -201,6 +202,7 @@ union XdgDirectory:
     data XdgState()
 
 
+@deriving(Ord, Enum, Bounded, Read)
 union XdgDirectoryList:
     """
     data XdgDirectoryList = XdgDataDirs | XdgConfigDirs
@@ -209,10 +211,6 @@ union XdgDirectoryList:
     """
     data XdgDataDirs()
     data XdgConfigDirs()
-
-
-deriving("Ord", "Enum", "Bounded", "Read")(XdgDirectory)
-deriving("Ord", "Enum", "Bounded", "Read")(XdgDirectoryList)
 
 
 case def _xdg_place:

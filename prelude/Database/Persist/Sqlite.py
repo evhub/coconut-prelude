@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd7f6f91b
+# __coconut_hash__ = 0x57215da0
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Database/Persist/Sqlite.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -765,6 +765,18 @@ else:  #294 (line in Coconut source)
 if TYPE_CHECKING:  #312 (line in Coconut source)
     def _cascade_sql(event: str, action: Maybe[CascadeAction]) -> str:  #312 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #312 (line in Coconut source)
+            if _coconut.isinstance(action, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #312 (line in Coconut source)
+                pass  #312 (line in Coconut source)
+            elif _coconut.isinstance(action, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #312 (line in Coconut source)
+                _coconut.match_unhandled(action)  #312 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Just)(action)[0]  #312 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Cascade, 0)[0] or Cascade) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Restrict, 0)[0] or Restrict) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(SetNull, 0)[0] or SetNull) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(SetDefault, 0)[0] or SetDefault):  #312 (line in Coconut source)
+                    pass  #312 (line in Coconut source)
+                else:  #312 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #312 (line in Coconut source)
+            else:  #312 (line in Coconut source)
+                _coconut.match_must_be_total(action)  #312 (line in Coconut source)
         _coconut_case_fields_15 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #314 (line in Coconut source)
         _coconut_case_fields_16 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #315 (line in Coconut source)
         _coconut_case_fields_17 = _coconut_match_fields(None, Cascade, 'Cascade', 0)  # type: _coconut_matched_fields  #315 (line in Coconut source)
@@ -800,19 +812,6 @@ if TYPE_CHECKING:  #312 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #312 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(event: str, action: Maybe[CascadeAction]) -> None:  #312 (line in Coconut source)
-        if _coconut.isinstance(action, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #312 (line in Coconut source)
-            pass  #312 (line in Coconut source)
-        elif _coconut.isinstance(action, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #312 (line in Coconut source)
-            _coconut.match_unhandled(action)  #312 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = _coconut.fields_of(Just)(action)[0]  #312 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Cascade, 0)[0] or Cascade) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Restrict, 0)[0] or Restrict) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(SetNull, 0)[0] or SetNull) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(SetDefault, 0)[0] or SetDefault):  #312 (line in Coconut source)
-                pass  #312 (line in Coconut source)
-            else:  #312 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #312 (line in Coconut source)
-        else:  #312 (line in Coconut source)
-            _coconut.match_must_be_total(action)  #312 (line in Coconut source)
-
 else:  #312 (line in Coconut source)
     @_coconut_match_params('2 event, action', {"event": 'str', "action": 'Maybe[CascadeAction]', "return": 'str'})  #312 (line in Coconut source)
     def _cascade_sql(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #312 (line in Coconut source)

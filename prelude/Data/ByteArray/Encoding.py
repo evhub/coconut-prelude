@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcf3d05f2
+# __coconut_hash__ = 0xd506065a
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/ByteArray/Encoding.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -229,6 +229,11 @@ if TYPE_CHECKING:  #31 (line in Coconut source)
     convertToBase :: (ByteArrayAccess bin, ByteArray bout) => Base -> bin -> bout
     """  #31 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #31 (line in Coconut source)
+            if _coconut.isinstance(base, Base16) or _coconut.isinstance(base, Base32) or _coconut.isinstance(base, Base64) or _coconut.isinstance(base, Base64URLUnpadded) or _coconut.isinstance(base, Base64OpenBSD):  #31 (line in Coconut source)
+                pass  #31 (line in Coconut source)
+            else:  #31 (line in Coconut source)
+                _coconut.match_must_be_total(base)  #31 (line in Coconut source)
         if _coconut.isinstance(base, Base16):  #36 (line in Coconut source)
             return base64.b16encode(convert(b)).lower()  #36 (line in Coconut source)
         if _coconut.isinstance(base, Base32):  #37 (line in Coconut source)
@@ -242,12 +247,6 @@ if TYPE_CHECKING:  #31 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #31 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(base: Base, b: ByteArrayAccess) -> None:  #31 (line in Coconut source)
-        if _coconut.isinstance(base, Base16) or _coconut.isinstance(base, Base32) or _coconut.isinstance(base, Base64) or _coconut.isinstance(base, Base64URLUnpadded) or _coconut.isinstance(base, Base64OpenBSD):  #31 (line in Coconut source)
-            pass  #31 (line in Coconut source)
-        else:  #31 (line in Coconut source)
-            _coconut.match_must_be_total(base)  #31 (line in Coconut source)
-
 else:  #31 (line in Coconut source)
     @_coconut_tco  #31 (line in Coconut source)
     @_coconut_match_params('1 base, b', {"base": 'Base', "b": 'ByteArrayAccess', "return": 'bytes'})  #34 (line in Coconut source)
@@ -404,6 +403,11 @@ if TYPE_CHECKING:  #71 (line in Coconut source)
     convertFromBase :: (ByteArrayAccess bin, ByteArray bout) => Base -> bin -> Either String bout
     """  #71 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #71 (line in Coconut source)
+            if _coconut.isinstance(base, Base16) or _coconut.isinstance(base, Base32) or _coconut.isinstance(base, Base64) or _coconut.isinstance(base, Base64URLUnpadded) or _coconut.isinstance(base, Base64OpenBSD):  #71 (line in Coconut source)
+                pass  #71 (line in Coconut source)
+            else:  #71 (line in Coconut source)
+                _coconut.match_must_be_total(base)  #71 (line in Coconut source)
         if _coconut.isinstance(base, Base16):  #76 (line in Coconut source)
             return _decoded("base16", b"0123456789abcdefABCDEF", _multiple(2), _coconut_partial(base64.b16decode, casefold=True), convert(b))  #77 (line in Coconut source)
         if _coconut.isinstance(base, Base32):  #78 (line in Coconut source)
@@ -429,12 +433,6 @@ if TYPE_CHECKING:  #71 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #71 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(base: Base, b: ByteArrayAccess) -> None:  #71 (line in Coconut source)
-        if _coconut.isinstance(base, Base16) or _coconut.isinstance(base, Base32) or _coconut.isinstance(base, Base64) or _coconut.isinstance(base, Base64URLUnpadded) or _coconut.isinstance(base, Base64OpenBSD):  #71 (line in Coconut source)
-            pass  #71 (line in Coconut source)
-        else:  #71 (line in Coconut source)
-            _coconut.match_must_be_total(base)  #71 (line in Coconut source)
-
 else:  #71 (line in Coconut source)
     @_coconut_tco  #71 (line in Coconut source)
     @_coconut_match_params('1 base, b', {"base": 'Base', "b": 'ByteArrayAccess', "return": 'Either[str, bytes]'})  #74 (line in Coconut source)

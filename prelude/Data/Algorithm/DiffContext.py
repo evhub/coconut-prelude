@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7fdca868
+# __coconut_hash__ = 0x19948df9
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Algorithm/DiffContext.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -346,6 +346,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unnumber_all)  #96 (line in Co
 if TYPE_CHECKING:  #99 (line in Coconut source)
     def _shown_run(pretty: _coconut.typing.Callable[[T.Any], str], run: T.Any) -> T.List[str]:  #99 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #99 (line in Coconut source)
+            if _coconut.isinstance(run, _coconut.unhandled_data_type(First, 1)[0] or First) or _coconut.isinstance(run, _coconut.unhandled_data_type(Second, 1)[0] or Second) or _coconut.isinstance(run, _coconut.unhandled_data_type(Both, 2)[0] or Both):  #99 (line in Coconut source)
+                pass  #99 (line in Coconut source)
+            else:  #99 (line in Coconut source)
+                _coconut.match_must_be_total(run)  #99 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, First, 'First', 1)  # type: _coconut_matched_fields  #101 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, Second, 'Second', 1)  # type: _coconut_matched_fields  #102 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Both, 'Both', 2)  # type: _coconut_matched_fields  #103 (line in Coconut source)
@@ -361,12 +366,6 @@ if TYPE_CHECKING:  #99 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #99 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(pretty: _coconut.typing.Callable[[T.Any], str], run: T.Any) -> None:  #99 (line in Coconut source)
-        if _coconut.isinstance(run, _coconut.unhandled_data_type(First, 1)[0] or First) or _coconut.isinstance(run, _coconut.unhandled_data_type(Second, 1)[0] or Second) or _coconut.isinstance(run, _coconut.unhandled_data_type(Both, 2)[0] or Both):  #99 (line in Coconut source)
-            pass  #99 (line in Coconut source)
-        else:  #99 (line in Coconut source)
-            _coconut.match_must_be_total(run)  #99 (line in Coconut source)
-
 else:  #99 (line in Coconut source)
     @_coconut_match_params('2 pretty, run', {"pretty": '_coconut.typing.Callable[[T.Any], str]', "run": 'T.Any', "return": 'T.List[str]'})  #99 (line in Coconut source)
     def _shown_run(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #99 (line in Coconut source)

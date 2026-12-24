@@ -5,8 +5,8 @@ Codec.Compression.GZip, .Zlib, and .Zlib.Raw share.
 
 import zlib as _zlib
 
+from prelude.base.deriving import Bounded, deriving, Enum, Ord
 from prelude.base.types import Maybe, error, maybe, nothing
-from prelude.util import deriving
 
 
 union Format:
@@ -103,6 +103,7 @@ def memoryLevel(n: int) -> MemoryLevel =
     MemoryLevel(n) if 1 <= n <= 9 else error("MemoryLevel must be in the range 1..9")
 
 
+@deriving(Ord, Enum, Bounded)
 union CompressionStrategy:
     """
     data CompressionStrategy = DefaultStrategy | Filtered | HuffmanOnly | RLE | Fixed
@@ -113,8 +114,6 @@ union CompressionStrategy:
     data RLE()
     data Fixed()
 
-
-deriving("Ord", "Enum", "Bounded")(CompressionStrategy)
 
 #: defaultStrategy, filteredStrategy, huffmanOnlyStrategy, rleStrategy, fixedStrategy :: CompressionStrategy
 #: -- filteredStrategy is for small, somewhat random values, rleStrategy for

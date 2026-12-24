@@ -13,8 +13,8 @@ works as the identity (and as a pure arrow) of every Category.
 import typing as T
 
 from prelude.base.instances import defines, method, noInstance
-from prelude.base.classes import Polymorphic, asTypeOf
-from prelude.base.types import \id, bot  # NOQA (re-exported)
+from prelude.base.classes import asTypeOf, bot, Polymorphic
+from prelude.base.types import \id  # NOQA (re-exported)
 
 
 class SupportsAndThen(T.Protocol):

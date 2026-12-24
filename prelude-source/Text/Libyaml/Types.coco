@@ -5,14 +5,15 @@ go wrong when reading them.
 
 import typing as T
 
+from prelude.base.deriving import Bounded, deriving, Enum, Ord, Read
 from prelude.base.types import Maybe
-from prelude.util import deriving
 
 
 type AnchorName = str
 type Anchor = Maybe[AnchorName]
 
 
+@deriving(Ord, Read, Enum, Bounded)
 union Style:
     """
     data Style = Any | Plain | SingleQuoted | DoubleQuoted | Literal | Folded | PlainNoTag
@@ -29,6 +30,7 @@ union Style:
     data PlainNoTag()
 
 
+@deriving(Ord, Enum, Bounded)
 union SequenceStyle:
     """
     data SequenceStyle = AnySequence | BlockSequence | FlowSequence
@@ -39,6 +41,7 @@ union SequenceStyle:
     data FlowSequence()
 
 
+@deriving(Ord, Enum, Bounded)
 union MappingStyle:
     """
     data MappingStyle = AnyMapping | BlockMapping | FlowMapping
@@ -49,6 +52,7 @@ union MappingStyle:
     data FlowMapping()
 
 
+@deriving(Read)
 union Tag:
     """
     data Tag = StrTag | FloatTag | NullTag | BoolTag | SetTag | IntTag | SeqTag | MapTag | UriTag String | NoTag
@@ -66,11 +70,6 @@ union Tag:
     data UriTag(uri: str)
     data NoTag()
 
-
-deriving("Ord", "Read", "Enum", "Bounded")(Style)
-deriving("Ord", "Enum", "Bounded")(SequenceStyle)
-deriving("Ord", "Enum", "Bounded")(MappingStyle)
-deriving("Read")(Tag)
 
 _PREFIX = "tag:yaml.org,2002:"
 

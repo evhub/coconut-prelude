@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x45e200f3
+# __coconut_hash__ = 0xf214832e
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Euterpea/IO/MIDI/FromMidi.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -551,6 +551,11 @@ if TYPE_CHECKING:  #173 (line in Coconut source)
     chunkOnset :: Chunk -> Onset
     """  #173 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #173 (line in Coconut source)
+            if _coconut.isinstance(chunk, ChunkPar) or _coconut.isinstance(chunk, ChunkSeq) or _coconut.isinstance(chunk, ChunkChord) or _coconut.isinstance(chunk, ChunkEvent) or _coconut.isinstance(chunk, ChunkRest):  #173 (line in Coconut source)
+                pass  #173 (line in Coconut source)
+            else:  #173 (line in Coconut source)
+                _coconut.match_must_be_total(chunk)  #173 (line in Coconut source)
         if _coconut.isinstance(chunk, ChunkPar):  #178 (line in Coconut source)
             _coconut_case_chunks_0 = chunk.chunks  #178 (line in Coconut source)
             return min(map(chunkOnset, _coconut_case_chunks_0), default=0)  #178 (line in Coconut source)
@@ -569,12 +574,6 @@ if TYPE_CHECKING:  #173 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #173 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(chunk: Chunk) -> None:  #173 (line in Coconut source)
-        if _coconut.isinstance(chunk, ChunkPar) or _coconut.isinstance(chunk, ChunkSeq) or _coconut.isinstance(chunk, ChunkChord) or _coconut.isinstance(chunk, ChunkEvent) or _coconut.isinstance(chunk, ChunkRest):  #173 (line in Coconut source)
-            pass  #173 (line in Coconut source)
-        else:  #173 (line in Coconut source)
-            _coconut.match_must_be_total(chunk)  #173 (line in Coconut source)
-
 else:  #173 (line in Coconut source)
     @_coconut_tco  #173 (line in Coconut source)
     @_coconut_match_params('1 chunk', {"chunk": 'Chunk', "return": 'Dur'})  #176 (line in Coconut source)
@@ -705,6 +704,11 @@ if TYPE_CHECKING:  #192 (line in Coconut source)
     chunkDur :: Chunk -> Dur
     """  #192 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #192 (line in Coconut source)
+            if _coconut.isinstance(chunk, ChunkPar) or _coconut.isinstance(chunk, ChunkSeq) or _coconut.isinstance(chunk, ChunkChord) or _coconut.isinstance(chunk, ChunkEvent) or _coconut.isinstance(chunk, ChunkRest):  #192 (line in Coconut source)
+                pass  #192 (line in Coconut source)
+            else:  #192 (line in Coconut source)
+                _coconut.match_must_be_total(chunk)  #192 (line in Coconut source)
         if _coconut.isinstance(chunk, ChunkPar):  #197 (line in Coconut source)
             _coconut_case_chunks_3 = chunk.chunks  #197 (line in Coconut source)
             _coconut_case_chunk_0 = chunk  #197 (line in Coconut source)
@@ -724,12 +728,6 @@ if TYPE_CHECKING:  #192 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #192 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(chunk: Chunk) -> None:  #192 (line in Coconut source)
-        if _coconut.isinstance(chunk, ChunkPar) or _coconut.isinstance(chunk, ChunkSeq) or _coconut.isinstance(chunk, ChunkChord) or _coconut.isinstance(chunk, ChunkEvent) or _coconut.isinstance(chunk, ChunkRest):  #192 (line in Coconut source)
-            pass  #192 (line in Coconut source)
-        else:  #192 (line in Coconut source)
-            _coconut.match_must_be_total(chunk)  #192 (line in Coconut source)
-
 else:  #192 (line in Coconut source)
     @_coconut_tco  #192 (line in Coconut source)
     @_coconut_match_params('0 chunk', {"chunk": 'Chunk', "return": 'Dur'})  #195 (line in Coconut source)
@@ -921,6 +919,11 @@ if TYPE_CHECKING:  #263 (line in Coconut source)
     chunkToMusic :: Chunk -> Music (Pitch, Volume)
     """  #263 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #263 (line in Coconut source)
+            if _coconut.isinstance(chunk, ChunkEvent) or _coconut.isinstance(chunk, ChunkRest) or _coconut.isinstance(chunk, ChunkSeq) or _coconut.isinstance(chunk, ChunkChord) or _coconut.isinstance(chunk, ChunkPar):  #263 (line in Coconut source)
+                pass  #263 (line in Coconut source)
+            else:  #263 (line in Coconut source)
+                _coconut.match_must_be_total(chunk)  #263 (line in Coconut source)
         if _coconut.isinstance(chunk, ChunkEvent):  #269 (line in Coconut source)
             event = chunk.event  #269 (line in Coconut source)
             return note(event.eDur / 2, (pitch(event.ePitch), event.eVol))  #269 (line in Coconut source)
@@ -939,12 +942,6 @@ if TYPE_CHECKING:  #263 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #263 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(chunk: Chunk) -> None:  #263 (line in Coconut source)
-        if _coconut.isinstance(chunk, ChunkEvent) or _coconut.isinstance(chunk, ChunkRest) or _coconut.isinstance(chunk, ChunkSeq) or _coconut.isinstance(chunk, ChunkChord) or _coconut.isinstance(chunk, ChunkPar):  #263 (line in Coconut source)
-            pass  #263 (line in Coconut source)
-        else:  #263 (line in Coconut source)
-            _coconut.match_must_be_total(chunk)  #263 (line in Coconut source)
-
 else:  #263 (line in Coconut source)
     @_coconut_tco  #263 (line in Coconut source)
     @_coconut_match_params('1 chunk', {"chunk": 'Chunk', "return": 'Music[(_coconut.typing.Tuple[Pitch, Volume])]'})  #266 (line in Coconut source)

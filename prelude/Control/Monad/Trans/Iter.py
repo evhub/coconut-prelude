@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7f8bc346
+# __coconut_hash__ = 0x3c36174c
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Iter.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -149,6 +149,18 @@ if TYPE_CHECKING:  #32 (line in Coconut source)
     @_coconut_tco  #32 (line in Coconut source)
     def _to_either(result: FreeF) -> Either[T.Any, T.Any]:  #32 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #32 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Pure, 1)[0] or Pure):  #32 (line in Coconut source)
+                pass  #32 (line in Coconut source)
+            elif _coconut.isinstance(result, _coconut.unhandled_data_type(Free, 1)[0] or Free):  #32 (line in Coconut source)
+                _coconut.match_unhandled(result)  #32 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Free)(result)[0]  #32 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Identity, 1)[0] or Identity):  #32 (line in Coconut source)
+                    pass  #32 (line in Coconut source)
+                else:  #32 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #32 (line in Coconut source)
+            else:  #32 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #32 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Pure, 'Pure', 1)  # type: _coconut_matched_fields  #34 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Free, 'Free', 1)  # type: _coconut_matched_fields  #35 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Identity, 'Identity', 1)  # type: _coconut_matched_fields  #35 (line in Coconut source)
@@ -163,19 +175,6 @@ if TYPE_CHECKING:  #32 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #32 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(result: FreeF) -> None:  #32 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Pure, 1)[0] or Pure):  #32 (line in Coconut source)
-            pass  #32 (line in Coconut source)
-        elif _coconut.isinstance(result, _coconut.unhandled_data_type(Free, 1)[0] or Free):  #32 (line in Coconut source)
-            _coconut.match_unhandled(result)  #32 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = _coconut.fields_of(Free)(result)[0]  #32 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Identity, 1)[0] or Identity):  #32 (line in Coconut source)
-                pass  #32 (line in Coconut source)
-            else:  #32 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #32 (line in Coconut source)
-        else:  #32 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #32 (line in Coconut source)
-
 else:  #32 (line in Coconut source)
     @_coconut_tco  #32 (line in Coconut source)
     @_coconut_match_params('1 result', {"result": 'FreeF', "return": 'Either[T.Any, T.Any]'})  #33 (line in Coconut source)
@@ -335,6 +334,11 @@ if TYPE_CHECKING:  # (a case def rather than either, so that it's a tail call)  
     @_coconut_tco  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
     def _retract_rest(result: Either[T.Any, T.Any]) -> T.Any:  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
+            if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
+                pass  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
+            else:  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
+                _coconut.match_must_be_total(result)  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #110 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #111 (line in Coconut source)
         if _coconut.isinstance(result, Left):  #110 (line in Coconut source)
@@ -346,12 +350,6 @@ if TYPE_CHECKING:  # (a case def rather than either, so that it's a tail call)  
 
 
         raise _coconut.NotImplementedError  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(result: Either[T.Any, T.Any]) -> None:  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
-        if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
-            pass  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
-        else:  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
-            _coconut.match_must_be_total(result)  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
-
 else:  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
     @_coconut_tco  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
     @_coconut_match_params('1 result', {"result": 'Either[T.Any, T.Any]', "return": 'T.Any'})  #109 (line in Coconut source)

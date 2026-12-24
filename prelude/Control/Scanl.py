@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x10245920
+# __coconut_hash__ = 0xe32d14e9
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Control/Scanl.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -125,6 +125,14 @@ if TYPE_CHECKING:  #24 (line in Coconut source)
     def _combined(fx: (_coconut.typing.Tuple[T.Any, T.Any]), ay: (_coconut.typing.Tuple[T.Any, T.Any])) -> (_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[T.Any, T.Any])]):  #24 (line in Coconut source)
         """(f, x) and (a, y) into (f(a), (x, y)), for scans that run side by side."""  #24 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #24 (line in Coconut source)
+            if _coconut.isinstance(fx, _coconut.tuple) and _coconut.len(fx) == 2:  #24 (line in Coconut source)
+                if _coconut.isinstance(ay, _coconut.tuple) and _coconut.len(ay) == 2:  #24 (line in Coconut source)
+                    pass  #24 (line in Coconut source)
+                else:  #24 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(ay, ay if not _coconut.isinstance(ay, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #24 (line in Coconut source)
+            else:  #24 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(fx, fx if not _coconut.isinstance(fx, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #24 (line in Coconut source)
         _coconut_case_item_0 = fx  #27 (line in Coconut source)
         _coconut_case_item_1 = ay  #27 (line in Coconut source)
         if _coconut.bool():  #27 (line in Coconut source)
@@ -140,15 +148,6 @@ if TYPE_CHECKING:  #24 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #24 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(fx: (_coconut.typing.Tuple[T.Any, T.Any]), ay: (_coconut.typing.Tuple[T.Any, T.Any])) -> None:  #24 (line in Coconut source)
-        if _coconut.isinstance(fx, _coconut.tuple) and _coconut.len(fx) == 2:  #24 (line in Coconut source)
-            if _coconut.isinstance(ay, _coconut.tuple) and _coconut.len(ay) == 2:  #24 (line in Coconut source)
-                pass  #24 (line in Coconut source)
-            else:  #24 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(ay, ay if not _coconut.isinstance(ay, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #24 (line in Coconut source)
-        else:  #24 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(fx, fx if not _coconut.isinstance(fx, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #24 (line in Coconut source)
-
 else:  #24 (line in Coconut source)
     @_coconut_match_params('2 fx, ay', {"fx": '(_coconut.typing.Tuple[T.Any, T.Any])', "ay": '(_coconut.typing.Tuple[T.Any, T.Any])', "return": '(_coconut.typing.Tuple[T.Any, (_coconut.typing.Tuple[T.Any, T.Any])])'})  #24 (line in Coconut source)
     def _combined(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #24 (line in Coconut source)

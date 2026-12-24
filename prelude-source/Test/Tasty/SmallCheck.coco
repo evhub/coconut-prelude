@@ -16,6 +16,7 @@ import sys as _sys
 
 import prelude.Test.SmallCheck as _SC
 from prelude.base.classes import \fmap
+from prelude.base.deriving import deriving, Ord
 from prelude.base.io import IO, unIO
 from prelude.base.types import Just, Maybe, Nothing
 from prelude.Options.Applicative import Parser, metavar
@@ -25,9 +26,9 @@ from prelude.Test.Tasty.Options import IsOption, Option, OptionSet, lookupOption
 from prelude.Test.Tasty.Providers import (
     IsTest, Progress, Result as TestResult, TestName, TestTree, singleTest, testFailed, testPassed,
 )
-from prelude.util import deriving
 
 
+@deriving(Ord)
 data SmallCheckDepth(getDepth: int) from IsOption:
     """
     newtype SmallCheckDepth = SmallCheckDepth Int
@@ -48,6 +49,7 @@ data SmallCheckDepth(getDepth: int) from IsOption:
     def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("NUMBER"))
 
 
+@deriving(Ord)
 data SmallCheckMaxCount(getMaxCount: int) from IsOption:
     """
     newtype SmallCheckMaxCount = SmallCheckMaxCount Int
@@ -63,10 +65,6 @@ data SmallCheckMaxCount(getMaxCount: int) from IsOption:
 
     @classmethod
     def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("NUMBER"))
-
-
-deriving("Ord")(SmallCheckDepth)
-deriving("Ord")(SmallCheckMaxCount)
 
 
 class _Finish(BaseException):

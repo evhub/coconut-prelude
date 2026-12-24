@@ -8,11 +8,12 @@ Control.Lens turns a prism around into a function that builds a value.
 
 import typing as T
 
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.types import Left, Right
 from prelude.base.newtype import Newtype
-from prelude.util import deriving
 
 
+@deriving(Ord, Read)
 data Tagged[A](unTagged: A) from Newtype:
     """
     newtype Tagged s b = Tagged {unTagged :: b}
@@ -28,9 +29,6 @@ data Tagged[A](unTagged: A) from Newtype:
     def __closed__(self) -> Tagged = Tagged(const(self.unTagged))
 
     def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Tagged = Tagged(g(self.unTagged))
-
-
-deriving("Ord", "Read")(Tagged)
 
 
 def unTagged[A](t: Tagged[A]) -> A =

@@ -9,8 +9,8 @@ namespace, as "{http://www.w3.org/1999/xhtml}p"; and it's equal to that str.
 import typing as T
 
 from prelude.base.classes import \fmap
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.types import Just, Maybe, maybe, nothing
-from prelude.util import deriving
 
 
 data Name(nameLocalName: str, nameNamespace: Maybe[str] = nothing, namePrefix: Maybe[str] = nothing):
@@ -59,6 +59,7 @@ case def toName:
         return Name(local, Just(namespace))
 
 
+@deriving(Ord, Read)
 union Content:
     """
     data Content = ContentText Text | ContentEntity Text
@@ -68,6 +69,7 @@ union Content:
     data ContentEntity(name: str)
 
 
+@deriving(Ord, Read)
 data Instruction(instructionTarget: str, instructionData: str):
     """
     data Instruction = Instruction {instructionTarget :: Text, instructionData :: Text}
@@ -75,6 +77,7 @@ data Instruction(instructionTarget: str, instructionData: str):
     """
 
 
+@deriving(Ord, Read)
 union Miscellaneous:
     """
     data Miscellaneous = MiscInstruction Instruction | MiscComment Text
@@ -84,6 +87,7 @@ union Miscellaneous:
     data MiscComment(comment: str)
 
 
+@deriving(Ord, Read)
 union ExternalID:
     """
     data ExternalID = SystemID Text | PublicID Text Text
@@ -92,12 +96,14 @@ union ExternalID:
     data PublicID(public: str, uri: str)
 
 
+@deriving(Ord, Read)
 data Doctype(doctypeName: str, doctypeID: Maybe[ExternalID] = nothing):
     """
     data Doctype = Doctype {doctypeName :: Text, doctypeID :: Maybe ExternalID}
     """
 
 
+@deriving(Ord, Read)
 data Prologue(
     prologueBefore: Miscellaneous[] = (),
     prologueDoctype: Maybe[Doctype] = nothing,
@@ -112,12 +118,14 @@ data Prologue(
 type Attributes = (Name; Content[])[]
 
 
+@deriving(Ord, Read)
 data Element(elementName: Name, elementAttributes: Attributes = (), elementNodes: Node[] = ()):
     """
     data Element = Element {elementName :: Name, elementAttributes :: [(Name, [Content])], elementNodes :: [Node]}
     """
 
 
+@deriving(Ord, Read)
 union Node:
     """
     data Node = NodeElement Element | NodeInstruction Instruction | NodeContent Content | NodeComment Text
@@ -128,6 +136,7 @@ union Node:
     data NodeComment(comment: str)
 
 
+@deriving(Ord, Read)
 data Document(documentPrologue: Prologue, documentRoot: Element, documentEpilogue: Miscellaneous[] = ()):
     """
     data Document = Document {documentPrologue :: Prologue, documentRoot :: Element, documentEpilogue :: [Miscellaneous]}
@@ -159,17 +168,6 @@ union Event:
     data EventContent(content: Content)
     data EventComment(comment: str)
     data EventCDATA(text: str)
-
-
-deriving("Ord", "Read")(ContentText, ContentEntity)
-deriving("Ord", "Read")(Instruction)
-deriving("Ord", "Read")(MiscInstruction, MiscComment)
-deriving("Ord", "Read")(SystemID, PublicID)
-deriving("Ord", "Read")(Doctype)
-deriving("Ord", "Read")(Prologue)
-deriving("Ord", "Read")(Element)
-deriving("Ord", "Read")(NodeElement, NodeInstruction, NodeContent, NodeComment)
-deriving("Ord", "Read")(Document)
 
 
 # Finding things in them. Each gives a list, so that they go together with (>=>):

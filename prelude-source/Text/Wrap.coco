@@ -7,9 +7,10 @@ Text.Wrap (the word-wrap package): breaking text into lines that fit.
 import typing as T
 from itertools import groupby
 
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Read
 
 
+@deriving(Read)
 union FillStrategy:
     """data FillStrategy = NoFill | FillIndent Int | FillPrefix Text -- what goes before a line"""
     data NoFill()
@@ -17,18 +18,14 @@ union FillStrategy:
     data FillPrefix(prefix: str)
 
 
-deriving("Read")(FillStrategy)
-
-
+@deriving(Read)
 union FillScope:
     """data FillScope = FillAfterFirst | FillAll -- which lines it goes before"""
     data FillAfterFirst()
     data FillAll()
 
 
-deriving("Read")(FillScope)
-
-
+@deriving(Read)
 data WrapSettings(
     preserveIndentation: bool = False,
     breakLongWords: bool = False,
@@ -39,9 +36,6 @@ data WrapSettings(
     data WrapSettings = WrapSettings {preserveIndentation, breakLongWords :: Bool, fillStrategy :: FillStrategy,
         fillScope :: FillScope}
     """
-
-
-deriving("Read")(WrapSettings)
 
 
 #: defaultWrapSettings :: WrapSettings

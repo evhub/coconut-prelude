@@ -13,15 +13,16 @@ import builtins as _builtins
 import cmath as _cmath
 import typing as T
 
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.num import acos, atan2, cos, cosh, exp, log, pi, sin, sinh, sqrt, tan, tanh
 from prelude.Control.Lens.Lens import lens
 from prelude.Linear.Internal import E, Vector, component
 from prelude.Linear.Metric import dot, norm, normalize, quadrance
 from prelude.Linear.V3 import V3, cross
 from prelude.Linear.Vector import operator *^
-from prelude.util import deriving
 
 
+@deriving(Ord, Read)
 data Quaternion[A](e: A, v: V3[A]) from Vector[A]:
     """
     data Quaternion a = Quaternion !a !(V3 a)
@@ -120,9 +121,6 @@ data Quaternion[A](e: A, v: V3[A]) from Vector[A]:
     def __log1p__(self) -> T.Any = log(1 + self)
 
     def __expm1__(self) -> T.Any = exp(self) - 1
-
-
-deriving("Ord", "Read")(Quaternion)
 
 
 # Arithmetic:

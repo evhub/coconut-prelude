@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x92e485fb
+# __coconut_hash__ = 0xd35db328
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -136,6 +136,11 @@ if TYPE_CHECKING:  #24 (line in Coconut source)
     -- a vector, from a pair or two numbers
     """  #24 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #24 (line in Coconut source)
+            if _coconut.isinstance(xy, _coconut.tuple) and _coconut.len(xy) == 2:  #24 (line in Coconut source)
+                pass  #24 (line in Coconut source)
+            else:  #24 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(xy, xy if not _coconut.isinstance(xy, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #24 (line in Coconut source)
         if _coconut.isinstance(xy, _coconut.abc.Sequence) and _coconut.len(xy) == 2:  #32 (line in Coconut source)
             _coconut.match_must_fit(_coconut.class_fits(_coconut.exactly(_coconut.typing.cast((_coconut.typing.Tuple[float, float]), None)), _coconut.abc.Sequence) or _coconut.class_fits(_coconut.exactly(_coconut.typing.cast((_coconut.typing.Tuple[float, float]), None)), _coconut.list) or _coconut.class_fits(_coconut.exactly(_coconut.typing.cast((_coconut.typing.Tuple[float, float]), None)), _coconut.tuple) or _coconut.sequence_fits(_coconut.typing.cast(_coconut.typing.Tuple[float, float], None)))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #32 (line in Coconut source)
             _coconut_case_x_0 = xy[0]  # pyright: ignore[reportGeneralTypeIssues]  #32 (line in Coconut source)
@@ -163,12 +168,6 @@ if TYPE_CHECKING:  #24 (line in Coconut source)
     """  #24 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #24 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(xy: (_coconut.typing.Tuple[float, float])) -> None:  #24 (line in Coconut source)
-        if _coconut.isinstance(xy, _coconut.tuple) and _coconut.len(xy) == 2:  #24 (line in Coconut source)
-            pass  #24 (line in Coconut source)
-        else:  #24 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(xy, xy if not _coconut.isinstance(xy, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #24 (line in Coconut source)
-
 else:  #24 (line in Coconut source)
     @_coconut_tco  #24 (line in Coconut source)
     @_coconut_match_params(('1 _coconut_match_arg_0', '0 x, y'))  #29 (line in Coconut source)
@@ -244,6 +243,11 @@ if TYPE_CHECKING:  #46 (line in Coconut source)
     -- a point, from a pair or two numbers
     """  #46 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #46 (line in Coconut source)
+            if _coconut.isinstance(xy, _coconut.tuple) and _coconut.len(xy) == 2:  #46 (line in Coconut source)
+                pass  #46 (line in Coconut source)
+            else:  #46 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(xy, xy if not _coconut.isinstance(xy, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #46 (line in Coconut source)
         if _coconut.isinstance(xy, _coconut.abc.Sequence) and _coconut.len(xy) == 2:  #54 (line in Coconut source)
             _coconut.match_must_fit(_coconut.class_fits(_coconut.exactly(_coconut.typing.cast((_coconut.typing.Tuple[float, float]), None)), _coconut.abc.Sequence) or _coconut.class_fits(_coconut.exactly(_coconut.typing.cast((_coconut.typing.Tuple[float, float]), None)), _coconut.list) or _coconut.class_fits(_coconut.exactly(_coconut.typing.cast((_coconut.typing.Tuple[float, float]), None)), _coconut.tuple) or _coconut.sequence_fits(_coconut.typing.cast(_coconut.typing.Tuple[float, float], None)))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #54 (line in Coconut source)
             _coconut_case_x_1 = xy[0]  # pyright: ignore[reportGeneralTypeIssues]  #54 (line in Coconut source)
@@ -271,12 +275,6 @@ if TYPE_CHECKING:  #46 (line in Coconut source)
     """  #46 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #46 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(xy: (_coconut.typing.Tuple[float, float])) -> None:  #46 (line in Coconut source)
-        if _coconut.isinstance(xy, _coconut.tuple) and _coconut.len(xy) == 2:  #46 (line in Coconut source)
-            pass  #46 (line in Coconut source)
-        else:  #46 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(xy, xy if not _coconut.isinstance(xy, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #46 (line in Coconut source)
-
 else:  #46 (line in Coconut source)
     @_coconut_tco  #46 (line in Coconut source)
     @_coconut_match_params(('1 _coconut_match_arg_0', '0 x, y'))  #51 (line in Coconut source)

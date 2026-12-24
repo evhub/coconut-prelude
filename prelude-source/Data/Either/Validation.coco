@@ -15,13 +15,14 @@ a Monad: use andThen for a check that needs the result of another.
 import typing as T
 
 from prelude.base.classes import \fmap, mappend, mempty, pure
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.types import Either, Left, Right
 from prelude.Control.Lens.Iso import iso
 from prelude.Control.Lens.Prism import prism
 from prelude.Control.Lens.Type import Iso, Prism
-from prelude.util import deriving
 
 
+@deriving(Ord, Read)
 union Validation[E, A]:
     """
     data Validation e a = Failure e | Success a
@@ -44,6 +45,9 @@ union Validation[E, A]:
             case(Failure(e), _) = Failure(e)
             case(_, Failure(e)) = Failure(e)
             case(Success(f), Success(x)) = Success(T.cast(T.Any, f)(x))
+
+        @staticmethod
+        def __empty__() -> Validation[T.Any, T.Any] = Failure(mempty)
 
         case def __alt__:
             type(self, other: Validation[E, A]) -> Validation[E, A]
@@ -78,9 +82,6 @@ union Validation[E, A]:
             case(Success(Right(x)), _) = Success(x)
             case(Success(x), _):
                 raise TypeError(f"select: expected an Either, but got {x!r}")
-
-
-deriving("Ord", "Read")(Validation)
 
 
 case def validation[E, A, B]:

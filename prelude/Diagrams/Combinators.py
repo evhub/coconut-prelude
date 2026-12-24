@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8b41a846
+# __coconut_hash__ = 0x48e0316b
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Diagrams/Combinators.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -467,6 +467,11 @@ if TYPE_CHECKING:  #204 (line in Coconut source)
     cat' :: (HasOrigin a, Juxtaposable a, Monoid a) => v n -> CatOpts n -> [a] -> a
     """  #204 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #204 (line in Coconut source)
+            if _coconut.isinstance(opts, CatOpts):  #204 (line in Coconut source)
+                pass  #204 (line in Coconut source)
+            else:  #204 (line in Coconut source)
+                _coconut.match_must_be_total(opts)  #204 (line in Coconut source)
         if _coconut.isinstance(opts, CatOpts) and _coconut.isinstance(opts.catMethod, Distrib) and _coconut.bool():  #209 (line in Coconut source)
             _coconut_case_s_0 = opts.sep  #209 (line in Coconut source)
             step = signorm(v) * _coconut_case_s_0  #210 (line in Coconut source)
@@ -478,12 +483,6 @@ if TYPE_CHECKING:  #204 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #204 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(v: Vector, opts: CatOpts, xs: _coconut.typing.Iterable[_coconut_typevar_A_6]) -> None:  #204 (line in Coconut source)
-        if _coconut.isinstance(opts, CatOpts):  #204 (line in Coconut source)
-            pass  #204 (line in Coconut source)
-        else:  #204 (line in Coconut source)
-            _coconut.match_must_be_total(opts)  #204 (line in Coconut source)
-
 else:  #204 (line in Coconut source)
     @_coconut_tco  #204 (line in Coconut source)
     @_coconut_match_params('2 v, opts, xs', {"v": 'Vector', "opts": 'CatOpts'})  #207 (line in Coconut source)

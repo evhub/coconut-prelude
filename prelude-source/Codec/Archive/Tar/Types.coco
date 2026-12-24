@@ -6,8 +6,8 @@ prelude.Codec.Archive.Tar and its Entry module re-export.
 import os as _os
 import typing as T
 
+from prelude.base.deriving import Bounded, deriving, Enum, Ord
 from prelude.base.types import Either, Just, Left, Maybe, Right, either, nothing
-from prelude.util import deriving
 
 #: type FileSize = Int64 -- in bytes
 FileSize = int
@@ -37,6 +37,7 @@ data Ownership(ownerName: str = "", groupName: str = "", ownerId: int = 0, group
     """
 
 
+@deriving(Ord, Enum, Bounded)
 union Format:
     """
     data Format = V7Format | UstarFormat | GnuFormat
@@ -45,9 +46,6 @@ union Format:
     data V7Format()
     data UstarFormat()
     data GnuFormat()
-
-
-deriving("Ord", "Enum", "Bounded")(Format)
 
 
 union GenEntryContent[C, L]:

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3a8c70cc
+# __coconut_hash__ = 0x16db8614
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Text/Mustache/Parser.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -585,6 +585,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_finish)  #176 (line in Coconut
 if TYPE_CHECKING:  #186 (line in Coconut source)
     def _named(name: DataIdentifier) -> str:  #186 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #186 (line in Coconut source)
+            if _coconut.isinstance(name, _coconut.unhandled_data_type(NamedData, 1)[0] or NamedData) or _coconut.isinstance(name, _coconut.unhandled_data_type(Implicit, 0)[0] or Implicit):  #186 (line in Coconut source)
+                pass  #186 (line in Coconut source)
+            else:  #186 (line in Coconut source)
+                _coconut.match_must_be_total(name)  #186 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, NamedData, 'NamedData', 1)  # type: _coconut_matched_fields  #188 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Implicit, 'Implicit', 0)  # type: _coconut_matched_fields  #189 (line in Coconut source)
         if _coconut.isinstance(name, NamedData):  #188 (line in Coconut source)
@@ -596,12 +601,6 @@ if TYPE_CHECKING:  #186 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #186 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(name: DataIdentifier) -> None:  #186 (line in Coconut source)
-        if _coconut.isinstance(name, _coconut.unhandled_data_type(NamedData, 1)[0] or NamedData) or _coconut.isinstance(name, _coconut.unhandled_data_type(Implicit, 0)[0] or Implicit):  #186 (line in Coconut source)
-            pass  #186 (line in Coconut source)
-        else:  #186 (line in Coconut source)
-            _coconut.match_must_be_total(name)  #186 (line in Coconut source)
-
 else:  #186 (line in Coconut source)
     @_coconut_match_params('1 name', {"name": 'DataIdentifier', "return": 'str'})  #186 (line in Coconut source)
     def _named(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #186 (line in Coconut source)
@@ -648,6 +647,11 @@ if TYPE_CHECKING:  #192 (line in Coconut source)
     @_coconut_tco  #192 (line in Coconut source)
     def _after_tag(tag: _Tag) -> Parser[STree]:  #192 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #192 (line in Coconut source)
+            if _coconut.isinstance(tag, _Begin) or _coconut.isinstance(tag, _End) or _coconut.isinstance(tag, _Tagged) or _coconut.isinstance(tag, _Handled):  #192 (line in Coconut source)
+                pass  #192 (line in Coconut source)
+            else:  #192 (line in Coconut source)
+                _coconut.match_must_be_total(tag)  #192 (line in Coconut source)
         if _coconut.isinstance(tag, _Begin):  #194 (line in Coconut source)
             inverted = tag.inverted  #194 (line in Coconut source)
             _coconut_case_name_0 = tag.name  #194 (line in Coconut source)
@@ -670,12 +674,6 @@ if TYPE_CHECKING:  #192 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #192 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(tag: _Tag) -> None:  #192 (line in Coconut source)
-        if _coconut.isinstance(tag, _Begin) or _coconut.isinstance(tag, _End) or _coconut.isinstance(tag, _Tagged) or _coconut.isinstance(tag, _Handled):  #192 (line in Coconut source)
-            pass  #192 (line in Coconut source)
-        else:  #192 (line in Coconut source)
-            _coconut.match_must_be_total(tag)  #192 (line in Coconut source)
-
 else:  #192 (line in Coconut source)
     @_coconut_tco  #192 (line in Coconut source)
     @_coconut_match_params('1 tag', {"tag": '_Tag', "return": 'Parser[STree]'})  #193 (line in Coconut source)
@@ -786,6 +784,11 @@ if TYPE_CHECKING:  #218 (line in Coconut source)
     @_coconut_tco  #218 (line in Coconut source)
     def _end_section(name: DataIdentifier, expected: Maybe[DataIdentifier]) -> Parser[STree]:  #218 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #218 (line in Coconut source)
+            if _coconut.isinstance(expected, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(expected, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #218 (line in Coconut source)
+                pass  #218 (line in Coconut source)
+            else:  #218 (line in Coconut source)
+                _coconut.match_must_be_total(expected)  #218 (line in Coconut source)
         _coconut_case_fields_3 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #220 (line in Coconut source)
         _coconut_case_fields_4 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #221 (line in Coconut source)
         _coconut_case_fields_5 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #223 (line in Coconut source)
@@ -802,12 +805,6 @@ if TYPE_CHECKING:  #218 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #218 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(name: DataIdentifier, expected: Maybe[DataIdentifier]) -> None:  #218 (line in Coconut source)
-        if _coconut.isinstance(expected, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(expected, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #218 (line in Coconut source)
-            pass  #218 (line in Coconut source)
-        else:  #218 (line in Coconut source)
-            _coconut.match_must_be_total(expected)  #218 (line in Coconut source)
-
 else:  #218 (line in Coconut source)
     @_coconut_tco  #218 (line in Coconut source)
     @_coconut_match_params('2 name, expected', {"name": 'DataIdentifier', "expected": 'Maybe[DataIdentifier]', "return": 'Parser[STree]'})  #219 (line in Coconut source)
@@ -908,6 +905,11 @@ if TYPE_CHECKING:  #250 (line in Coconut source)
     @_coconut_tco  #250 (line in Coconut source)
     def _inverted(name: DataIdentifier) -> Parser[_Tag]:  #250 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #250 (line in Coconut source)
+            if _coconut.isinstance(name, _coconut.unhandled_data_type(NamedData, 1)[0] or NamedData) or _coconut.isinstance(name, _coconut.unhandled_data_type(Implicit, 0)[0] or Implicit):  #250 (line in Coconut source)
+                pass  #250 (line in Coconut source)
+            else:  #250 (line in Coconut source)
+                _coconut.match_must_be_total(name)  #250 (line in Coconut source)
         _coconut_case_fields_6 = _coconut_match_fields(None, NamedData, 'NamedData', 1)  # type: _coconut_matched_fields  #252 (line in Coconut source)
         _coconut_case_fields_7 = _coconut_match_fields(None, Implicit, 'Implicit', 0)  # type: _coconut_matched_fields  #253 (line in Coconut source)
         if _coconut.isinstance(name, NamedData):  #252 (line in Coconut source)
@@ -919,12 +921,6 @@ if TYPE_CHECKING:  #250 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #250 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(name: DataIdentifier) -> None:  #250 (line in Coconut source)
-        if _coconut.isinstance(name, _coconut.unhandled_data_type(NamedData, 1)[0] or NamedData) or _coconut.isinstance(name, _coconut.unhandled_data_type(Implicit, 0)[0] or Implicit):  #250 (line in Coconut source)
-            pass  #250 (line in Coconut source)
-        else:  #250 (line in Coconut source)
-            _coconut.match_must_be_total(name)  #250 (line in Coconut source)
-
 else:  #250 (line in Coconut source)
     @_coconut_tco  #250 (line in Coconut source)
     @_coconut_match_params('0 name', {"name": 'DataIdentifier', "return": 'Parser[_Tag]'})  #251 (line in Coconut source)

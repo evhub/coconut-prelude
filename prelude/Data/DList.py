@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x93c27191
+# __coconut_hash__ = 0xb7e0ff8c
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Data/DList.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -112,10 +112,10 @@ from prelude.base.types import Maybe  #21 (line in Coconut source)
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #24 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #55 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #57 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #59 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  # type: ignore  #67 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #58 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #60 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #62 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  # type: ignore  #70 (line in Coconut source)
 class DList(Rope, Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #24 (line in Coconut source)
     """
     newtype DList a
@@ -168,261 +168,268 @@ class DList(Rope, Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconu
 
     @staticmethod  #54 (line in Coconut source)
     @_coconut_tco  #55 (line in Coconut source)
-    def __pure__(x: _coconut_typevar_B_0) -> DList[_coconut_typevar_B_0]:  #55 (line in Coconut source)
-        return _coconut_tail_call_of(singleton)(x)  #55 (line in Coconut source)
+    def __fromList__(xs: T.List[T.Any]) -> DList[T.Any]:  #55 (line in Coconut source)
+        return _coconut_tail_call_of(fromList)(xs)  #55 (line in Coconut source)
 
 
-    @_coconut_tco  #57 (line in Coconut source)
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> DList[_coconut_typevar_B_1]:  #57 (line in Coconut source)
-        return _coconut_tail_call_of(fromList)((func(x) for x in self))  #57 (line in Coconut source)
+    @staticmethod  #57 (line in Coconut source)
+    @_coconut_tco  #58 (line in Coconut source)
+    def __pure__(x: _coconut_typevar_B_0) -> DList[_coconut_typevar_B_0]:  #58 (line in Coconut source)
+        return _coconut_tail_call_of(singleton)(x)  #58 (line in Coconut source)
 
 
-    @_coconut_tco  #59 (line in Coconut source)
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], DList[_coconut_typevar_B_2]]) -> DList[_coconut_typevar_B_2]:  #59 (line in Coconut source)
-        return _coconut_tail_call_of(concat)(((asTypeOf)(func(x), empty) for x in self))  #59 (line in Coconut source)
+    @_coconut_tco  #60 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> DList[_coconut_typevar_B_1]:  #60 (line in Coconut source)
+        return _coconut_tail_call_of(fromList)((func(x) for x in self))  #60 (line in Coconut source)
 
 
-    @staticmethod  #61 (line in Coconut source)
-    def __fail__(msg: str) -> DList[T.Any]:  #62 (line in Coconut source)
-        return empty  #62 (line in Coconut source)
+    @_coconut_tco  #62 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], DList[_coconut_typevar_B_2]]) -> DList[_coconut_typevar_B_2]:  #62 (line in Coconut source)
+        return _coconut_tail_call_of(concat)(((asTypeOf)(func(x), empty) for x in self))  #62 (line in Coconut source)
 
 
     @staticmethod  #64 (line in Coconut source)
-    def __empty__() -> DList[T.Any]:  #65 (line in Coconut source)
+    def __fail__(msg: str) -> DList[T.Any]:  #65 (line in Coconut source)
         return empty  #65 (line in Coconut source)
 
 
-    @_coconut_tco  # type: ignore  #67 (line in Coconut source)
-    def __alt__(self, other: DList[_coconut_typevar_B_3]) -> DList[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  # type: ignore  #67 (line in Coconut source)
-        return _coconut_tail_call_of(append)(self, other)  # type: ignore  #67 (line in Coconut source)
+    @staticmethod  #67 (line in Coconut source)
+    def __empty__() -> DList[T.Any]:  #68 (line in Coconut source)
+        return empty  #68 (line in Coconut source)
 
 
-    @_coconut_tco  #69 (line in Coconut source)
-    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  #69 (line in Coconut source)
-        return _coconut_tail_call_of(toList)(self)  #69 (line in Coconut source)
+    @_coconut_tco  # type: ignore  #70 (line in Coconut source)
+    def __alt__(self, other: DList[_coconut_typevar_B_3]) -> DList[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  # type: ignore  #70 (line in Coconut source)
+        return _coconut_tail_call_of(append)(self, other)  # type: ignore  #70 (line in Coconut source)
 
 
-    @_coconut_tco  #71 (line in Coconut source)
-    def __traverse__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], T.Any]) -> T.Any:  #71 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(fromList, _F.traverse(func, toList(self)))  #71 (line in Coconut source)
+    @_coconut_tco  #72 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  #72 (line in Coconut source)
+        return _coconut_tail_call_of(toList)(self)  #72 (line in Coconut source)
+
+
+    @_coconut_tco  #74 (line in Coconut source)
+    def __traverse__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], T.Any]) -> T.Any:  #74 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(fromList, _F.traverse(func, toList(self)))  #74 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #71 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #74 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #74 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #74 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #77 (line in Coconut source)
 
-def fromList(xs: _coconut.typing.Iterable[_coconut_typevar_A_1]) -> DList[_coconut_typevar_A_1]:  #74 (line in Coconut source)
+def fromList(xs: _coconut.typing.Iterable[_coconut_typevar_A_1]) -> DList[_coconut_typevar_A_1]:  #77 (line in Coconut source)
     """
     fromList :: [a] -> DList a
-    """  #77 (line in Coconut source)
-    return DList(tuple(xs))  #78 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return DList(tuple(xs))  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #77 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #81 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #84 (line in Coconut source)
 
-def toList(xs: DList[_coconut_typevar_A_2]) -> T.List[_coconut_typevar_A_2]:  #81 (line in Coconut source)
+def toList(xs: DList[_coconut_typevar_A_2]) -> T.List[_coconut_typevar_A_2]:  #84 (line in Coconut source)
     """
     toList :: DList a -> [a]
     -- in linear time
-    """  #85 (line in Coconut source)
-    return list(flatten(xs.chunks()))  #86 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    return list(flatten(xs.chunks()))  #89 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toList)  #84 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #89 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #92 (line in Coconut source)
 
-def apply(xs: DList[_coconut_typevar_A_3], ys: _coconut.typing.Iterable[_coconut_typevar_A_3]) -> T.List[_coconut_typevar_A_3]:  #89 (line in Coconut source)
+def apply(xs: DList[_coconut_typevar_A_3], ys: _coconut.typing.Iterable[_coconut_typevar_A_3]) -> T.List[_coconut_typevar_A_3]:  #92 (line in Coconut source)
     """
     apply :: DList a -> [a] -> [a]
-    """  #92 (line in Coconut source)
-    return [*xs, *ys]  #93 (line in Coconut source)
+    """  #95 (line in Coconut source)
+    return [*xs, *ys]  #96 (line in Coconut source)
 
 
 #: empty :: DList a
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(apply)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(apply)  #92 (line in Coconut source)
 
 
-empty: DList[T.Any] = DList(())  #97 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #97 (line in Coconut source)
+empty: DList[T.Any] = DList(())  #100 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #100 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #100 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #103 (line in Coconut source)
 
-def singleton(x: _coconut_typevar_A_4) -> DList[_coconut_typevar_A_4]:  #100 (line in Coconut source)
+def singleton(x: _coconut_typevar_A_4) -> DList[_coconut_typevar_A_4]:  #103 (line in Coconut source)
     """
     singleton :: a -> DList a
-    """  #103 (line in Coconut source)
-    return DList((x,))  #104 (line in Coconut source)
+    """  #106 (line in Coconut source)
+    return DList((x,))  #107 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #103 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #107 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #110 (line in Coconut source)
 
-@_coconut_tco  #107 (line in Coconut source)
-def cons(x: _coconut_typevar_A_5, xs: DList[_coconut_typevar_A_5]) -> DList[_coconut_typevar_A_5]:  #107 (line in Coconut source)
+@_coconut_tco  #110 (line in Coconut source)
+def cons(x: _coconut_typevar_A_5, xs: DList[_coconut_typevar_A_5]) -> DList[_coconut_typevar_A_5]:  #110 (line in Coconut source)
     """
     cons :: a -> DList a -> DList a
-    """  #110 (line in Coconut source)
-    return _coconut_tail_call_of(append)(singleton(x), xs)  #111 (line in Coconut source)
+    """  #113 (line in Coconut source)
+    return _coconut_tail_call_of(append)(singleton(x), xs)  #114 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cons)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cons)  #110 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #114 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #117 (line in Coconut source)
 
-@_coconut_tco  #114 (line in Coconut source)
-def snoc(xs: DList[_coconut_typevar_A_6], x: _coconut_typevar_A_6) -> DList[_coconut_typevar_A_6]:  #114 (line in Coconut source)
+@_coconut_tco  #117 (line in Coconut source)
+def snoc(xs: DList[_coconut_typevar_A_6], x: _coconut_typevar_A_6) -> DList[_coconut_typevar_A_6]:  #117 (line in Coconut source)
     """
     snoc :: DList a -> a -> DList a
     -- in constant time, like cons and append
-    """  #118 (line in Coconut source)
-    return _coconut_tail_call_of(append)(xs, singleton(x))  #119 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    return _coconut_tail_call_of(append)(xs, singleton(x))  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(snoc)  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(snoc)  #117 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #122 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #125 (line in Coconut source)
 
-@_coconut_tco  #122 (line in Coconut source)
-def append(xs: DList[_coconut_typevar_A_7], ys: DList[_coconut_typevar_A_7]) -> DList[_coconut_typevar_A_7]:  #122 (line in Coconut source)
+@_coconut_tco  #125 (line in Coconut source)
+def append(xs: DList[_coconut_typevar_A_7], ys: DList[_coconut_typevar_A_7]) -> DList[_coconut_typevar_A_7]:  #125 (line in Coconut source)
     """
     append :: DList a -> DList a -> DList a
-    """  #125 (line in Coconut source)
-    return _coconut_tail_call_of(xs.__mappend__)(ys)  #126 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return _coconut_tail_call_of(xs.__mappend__)(ys)  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(append)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(append)  #125 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #129 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #132 (line in Coconut source)
 
-def concat(xss: _coconut.typing.Iterable[DList[_coconut_typevar_A_8]]) -> DList[_coconut_typevar_A_8]:  #129 (line in Coconut source)
+def concat(xss: _coconut.typing.Iterable[DList[_coconut_typevar_A_8]]) -> DList[_coconut_typevar_A_8]:  #132 (line in Coconut source)
     """
     concat :: [DList a] -> DList a
-    """  #132 (line in Coconut source)
-    return reduce(append, xss, empty)  #133 (line in Coconut source)
+    """  #135 (line in Coconut source)
+    return reduce(append, xss, empty)  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(concat)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(concat)  #132 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #136 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #139 (line in Coconut source)
 
-def replicate(n: int, x: _coconut_typevar_A_9) -> DList[_coconut_typevar_A_9]:  #136 (line in Coconut source)
+def replicate(n: int, x: _coconut_typevar_A_9) -> DList[_coconut_typevar_A_9]:  #139 (line in Coconut source)
     """
     replicate :: Int -> a -> DList a
-    """  #139 (line in Coconut source)
-    return DList((x,) * n)  #140 (line in Coconut source)
+    """  #142 (line in Coconut source)
+    return DList((x,) * n)  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicate)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicate)  #139 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #143 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #146 (line in Coconut source)
 
-@_coconut_tco  #143 (line in Coconut source)
-def head(xs: DList[_coconut_typevar_A_10]) -> _coconut_typevar_A_10:  #143 (line in Coconut source)
+@_coconut_tco  #146 (line in Coconut source)
+def head(xs: DList[_coconut_typevar_A_10]) -> _coconut_typevar_A_10:  #146 (line in Coconut source)
     """
     head :: DList a -> a
-    """  #146 (line in Coconut source)
-    return _coconut_tail_call_of(_L.head)(toList(xs))  #147 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    return _coconut_tail_call_of(_L.head)(toList(xs))  #150 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(head)  #143 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(head)  #146 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #150 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #153 (line in Coconut source)
 
-def tail(xs: DList[_coconut_typevar_A_11]) -> T.List[_coconut_typevar_A_11]:  #150 (line in Coconut source)
+def tail(xs: DList[_coconut_typevar_A_11]) -> T.List[_coconut_typevar_A_11]:  #153 (line in Coconut source)
     """
     tail :: DList a -> [a]
-    """  #153 (line in Coconut source)
-    return list(_L.tail(toList(xs)))  #154 (line in Coconut source)
+    """  #156 (line in Coconut source)
+    return list(_L.tail(toList(xs)))  #157 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tail)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tail)  #153 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #157 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #157 (line in Coconut source)
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #160 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #160 (line in Coconut source)
 
-@_coconut_tco  #157 (line in Coconut source)
-def unfoldr(func: _coconut.typing.Callable[[_coconut_typevar_B_4], Maybe[(_coconut.typing.Tuple[_coconut_typevar_A_12, _coconut_typevar_B_4])]], seed: _coconut_typevar_B_4) -> DList[_coconut_typevar_A_12]:  #157 (line in Coconut source)
+@_coconut_tco  #160 (line in Coconut source)
+def unfoldr(func: _coconut.typing.Callable[[_coconut_typevar_B_4], Maybe[(_coconut.typing.Tuple[_coconut_typevar_A_12, _coconut_typevar_B_4])]], seed: _coconut_typevar_B_4) -> DList[_coconut_typevar_A_12]:  #160 (line in Coconut source)
     """
     unfoldr :: (b -> Maybe (a, b)) -> b -> DList a
-    """  #160 (line in Coconut source)
-    return _coconut_tail_call_of(fromList)(_L.unfoldr(func, seed))  #161 (line in Coconut source)
+    """  #163 (line in Coconut source)
+    return _coconut_tail_call_of(fromList)(_L.unfoldr(func, seed))  #164 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldr)  #157 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldr)  #160 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #164 (line in Coconut source)
-_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #164 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #167 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #167 (line in Coconut source)
 
-@_coconut_tco  #164 (line in Coconut source)
-def foldr(func: _coconut.typing.Callable[[_coconut_typevar_A_13, _coconut_typevar_B_5], _coconut_typevar_B_5], end: _coconut_typevar_B_5, xs: DList[_coconut_typevar_A_13]) -> _coconut_typevar_B_5:  #164 (line in Coconut source)
+@_coconut_tco  #167 (line in Coconut source)
+def foldr(func: _coconut.typing.Callable[[_coconut_typevar_A_13, _coconut_typevar_B_5], _coconut_typevar_B_5], end: _coconut_typevar_B_5, xs: DList[_coconut_typevar_A_13]) -> _coconut_typevar_B_5:  #167 (line in Coconut source)
     """
     foldr :: (a -> b -> b) -> b -> DList a -> b
-    """  #167 (line in Coconut source)
-    return _coconut_tail_call_of(_F.foldr)(func, end, toList(xs))  #168 (line in Coconut source)
+    """  #170 (line in Coconut source)
+    return _coconut_tail_call_of(_F.foldr)(func, end, toList(xs))  #171 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr)  #164 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr)  #167 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #171 (line in Coconut source)
-_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #171 (line in Coconut source)
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #174 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #174 (line in Coconut source)
 
-@_coconut_tco  #171 (line in Coconut source)
-def map(func: _coconut.typing.Callable[[_coconut_typevar_A_14], _coconut_typevar_B_6], xs: DList[_coconut_typevar_A_14]) -> DList[_coconut_typevar_B_6]:  #171 (line in Coconut source)
+@_coconut_tco  #174 (line in Coconut source)
+def map(func: _coconut.typing.Callable[[_coconut_typevar_A_14], _coconut_typevar_B_6], xs: DList[_coconut_typevar_A_14]) -> DList[_coconut_typevar_B_6]:  #174 (line in Coconut source)
     """
     map :: (a -> b) -> DList a -> DList b
-    """  #174 (line in Coconut source)
-    return _coconut_tail_call_of(xs.__fmap__)(func)  #175 (line in Coconut source)
+    """  #177 (line in Coconut source)
+    return _coconut_tail_call_of(xs.__fmap__)(func)  #178 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #171 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #174 (line in Coconut source)
 
 
-_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #178 (line in Coconut source)
+_coconut_typevar_A_15 = _coconut.typing.TypeVar("_coconut_typevar_A_15", infer_variance=True)  #181 (line in Coconut source)
 
-@_coconut_tco  #178 (line in Coconut source)
-def intercalate(sep: DList[_coconut_typevar_A_15], xss: _coconut.typing.Iterable[DList[_coconut_typevar_A_15]]) -> DList[_coconut_typevar_A_15]:  #178 (line in Coconut source)
+@_coconut_tco  #181 (line in Coconut source)
+def intercalate(sep: DList[_coconut_typevar_A_15], xss: _coconut.typing.Iterable[DList[_coconut_typevar_A_15]]) -> DList[_coconut_typevar_A_15]:  #181 (line in Coconut source)
     """
     intercalate :: DList a -> [DList a] -> DList a
-    """  #181 (line in Coconut source)
-    return _coconut_tail_call_of(concat)(_coconut_iter_getitem(flatten(((sep, xs) for xs in xss)), _coconut.slice(1, None)))  #182 (line in Coconut source)
+    """  #184 (line in Coconut source)
+    return _coconut_tail_call_of(concat)(_coconut_iter_getitem(flatten(((sep, xs) for xs in xss)), _coconut.slice(1, None)))  #185 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intercalate)  #178 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intercalate)  #181 (line in Coconut source)
 
 
-__all__ = [  #185 (line in Coconut source)
-    "DList",  #186 (line in Coconut source)
-    "fromList",  #187 (line in Coconut source)
-    "toList",  #188 (line in Coconut source)
-    "apply",  #189 (line in Coconut source)
-    "empty",  #190 (line in Coconut source)
-    "singleton",  #191 (line in Coconut source)
-    "cons",  #192 (line in Coconut source)
-    "snoc",  #193 (line in Coconut source)
-    "append",  #194 (line in Coconut source)
-    "concat",  #195 (line in Coconut source)
-    "replicate",  #196 (line in Coconut source)
-    "head",  #197 (line in Coconut source)
-    "tail",  #198 (line in Coconut source)
-    "unfoldr",  #199 (line in Coconut source)
-    "foldr",  #200 (line in Coconut source)
-    "map",  #201 (line in Coconut source)
-    "intercalate"]  #202 (line in Coconut source)
+__all__ = [  #188 (line in Coconut source)
+    "DList",  #189 (line in Coconut source)
+    "fromList",  #190 (line in Coconut source)
+    "toList",  #191 (line in Coconut source)
+    "apply",  #192 (line in Coconut source)
+    "empty",  #193 (line in Coconut source)
+    "singleton",  #194 (line in Coconut source)
+    "cons",  #195 (line in Coconut source)
+    "snoc",  #196 (line in Coconut source)
+    "append",  #197 (line in Coconut source)
+    "concat",  #198 (line in Coconut source)
+    "replicate",  #199 (line in Coconut source)
+    "head",  #200 (line in Coconut source)
+    "tail",  #201 (line in Coconut source)
+    "unfoldr",  #202 (line in Coconut source)
+    "foldr",  #203 (line in Coconut source)
+    "map",  #204 (line in Coconut source)
+    "intercalate"]  #205 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xee159a52
+# __coconut_hash__ = 0xda5c7d2e
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Diagrams/Backend/SVG/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -374,6 +374,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_rgb)  #217 (line in Coconut so
 if TYPE_CHECKING:  #222 (line in Coconut source)
     def _segment_text(segment: Segment) -> str:  #222 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #222 (line in Coconut source)
+            if _coconut.isinstance(segment, _coconut.unhandled_data_type(Linear, 1)[0] or Linear) or _coconut.isinstance(segment, _coconut.unhandled_data_type(Cubic, 3)[0] or Cubic):  #222 (line in Coconut source)
+                pass  #222 (line in Coconut source)
+            else:  #222 (line in Coconut source)
+                _coconut.match_must_be_total(segment)  #222 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Linear, 'Linear', 1)  # type: _coconut_matched_fields  #224 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, V2, 'V2', 2)  # type: _coconut_matched_fields  #224 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Linear, 'Linear', 1)  # type: _coconut_matched_fields  #225 (line in Coconut source)
@@ -405,12 +410,6 @@ if TYPE_CHECKING:  #222 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #222 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(segment: Segment) -> None:  #222 (line in Coconut source)
-        if _coconut.isinstance(segment, _coconut.unhandled_data_type(Linear, 1)[0] or Linear) or _coconut.isinstance(segment, _coconut.unhandled_data_type(Cubic, 3)[0] or Cubic):  #222 (line in Coconut source)
-            pass  #222 (line in Coconut source)
-        else:  #222 (line in Coconut source)
-            _coconut.match_must_be_total(segment)  #222 (line in Coconut source)
-
 else:  #222 (line in Coconut source)
     @_coconut_match_params('1 segment', {"segment": 'Segment', "return": 'str'})  #222 (line in Coconut source)
     def _segment_text(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #222 (line in Coconut source)
@@ -588,6 +587,15 @@ else:  #230 (line in Coconut source)
 if TYPE_CHECKING:  #238 (line in Coconut source)
     def _placed_text(trail: Located[Trail]) -> str:  #238 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #238 (line in Coconut source)
+            if _coconut.isinstance(trail, _coconut.unhandled_data_type(Located, 2)[0] or Located):  #238 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Located)(trail)[0]  #238 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(P, 1)[0] or P):  #238 (line in Coconut source)
+                    pass  #238 (line in Coconut source)
+                else:  #238 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #238 (line in Coconut source)
+            else:  #238 (line in Coconut source)
+                _coconut.match_must_be_total(trail)  #238 (line in Coconut source)
         _coconut_case_fields_9 = _coconut_match_fields(None, Located, 'Located', 2)  # type: _coconut_matched_fields  #240 (line in Coconut source)
         _coconut_case_fields_10 = _coconut_match_fields(None, P, 'P', 1)  # type: _coconut_matched_fields  #240 (line in Coconut source)
         if _coconut.isinstance(trail, Located) and _coconut.bool():  #240 (line in Coconut source)
@@ -599,16 +607,6 @@ if TYPE_CHECKING:  #238 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #238 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(trail: Located[Trail]) -> None:  #238 (line in Coconut source)
-        if _coconut.isinstance(trail, _coconut.unhandled_data_type(Located, 2)[0] or Located):  #238 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = _coconut.fields_of(Located)(trail)[0]  #238 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(P, 1)[0] or P):  #238 (line in Coconut source)
-                pass  #238 (line in Coconut source)
-            else:  #238 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #238 (line in Coconut source)
-        else:  #238 (line in Coconut source)
-            _coconut.match_must_be_total(trail)  #238 (line in Coconut source)
-
 else:  #238 (line in Coconut source)
     @_coconut_match_params('1 trail', {"trail": 'Located[Trail]', "return": 'str'})  #238 (line in Coconut source)
     def _placed_text(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #238 (line in Coconut source)
@@ -659,6 +657,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_path_text)  #243 (line in Coco
 if TYPE_CHECKING:  #249 (line in Coconut source)
     def _spread(spread: SpreadMethod) -> str:  #249 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #249 (line in Coconut source)
+            if _coconut.isinstance(spread, _coconut.unhandled_data_type(GradPad, 0)[0] or GradPad) or _coconut.isinstance(spread, _coconut.unhandled_data_type(GradReflect, 0)[0] or GradReflect) or _coconut.isinstance(spread, _coconut.unhandled_data_type(GradRepeat, 0)[0] or GradRepeat):  #249 (line in Coconut source)
+                pass  #249 (line in Coconut source)
+            else:  #249 (line in Coconut source)
+                _coconut.match_must_be_total(spread)  #249 (line in Coconut source)
         _coconut_case_fields_11 = _coconut_match_fields(None, GradPad, 'GradPad', 0)  # type: _coconut_matched_fields  #251 (line in Coconut source)
         _coconut_case_fields_12 = _coconut_match_fields(None, GradReflect, 'GradReflect', 0)  # type: _coconut_matched_fields  #252 (line in Coconut source)
         _coconut_case_fields_13 = _coconut_match_fields(None, GradRepeat, 'GradRepeat', 0)  # type: _coconut_matched_fields  #253 (line in Coconut source)
@@ -674,12 +677,6 @@ if TYPE_CHECKING:  #249 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #249 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(spread: SpreadMethod) -> None:  #249 (line in Coconut source)
-        if _coconut.isinstance(spread, _coconut.unhandled_data_type(GradPad, 0)[0] or GradPad) or _coconut.isinstance(spread, _coconut.unhandled_data_type(GradReflect, 0)[0] or GradReflect) or _coconut.isinstance(spread, _coconut.unhandled_data_type(GradRepeat, 0)[0] or GradRepeat):  #249 (line in Coconut source)
-            pass  #249 (line in Coconut source)
-        else:  #249 (line in Coconut source)
-            _coconut.match_must_be_total(spread)  #249 (line in Coconut source)
-
 else:  #249 (line in Coconut source)
     @_coconut_match_params('1 spread', {"spread": 'SpreadMethod', "return": 'str'})  #249 (line in Coconut source)
     def _spread(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #249 (line in Coconut source)
@@ -1020,6 +1017,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fill_attributes)  #310 (line i
 if TYPE_CHECKING:  #315 (line in Coconut source)
     def _cap(cap: LineCap) -> T.List[Attribute]:  #315 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #315 (line in Coconut source)
+            if _coconut.isinstance(cap, _coconut.unhandled_data_type(LineCapButt, 0)[0] or LineCapButt) or _coconut.isinstance(cap, _coconut.unhandled_data_type(LineCapRound, 0)[0] or LineCapRound) or _coconut.isinstance(cap, _coconut.unhandled_data_type(LineCapSquare, 0)[0] or LineCapSquare):  #315 (line in Coconut source)
+                pass  #315 (line in Coconut source)
+            else:  #315 (line in Coconut source)
+                _coconut.match_must_be_total(cap)  #315 (line in Coconut source)
         _coconut_case_fields_21 = _coconut_match_fields(None, LineCapButt, 'LineCapButt', 0)  # type: _coconut_matched_fields  #317 (line in Coconut source)
         _coconut_case_fields_22 = _coconut_match_fields(None, LineCapRound, 'LineCapRound', 0)  # type: _coconut_matched_fields  #318 (line in Coconut source)
         _coconut_case_fields_23 = _coconut_match_fields(None, LineCapSquare, 'LineCapSquare', 0)  # type: _coconut_matched_fields  #319 (line in Coconut source)
@@ -1035,12 +1037,6 @@ if TYPE_CHECKING:  #315 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #315 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(cap: LineCap) -> None:  #315 (line in Coconut source)
-        if _coconut.isinstance(cap, _coconut.unhandled_data_type(LineCapButt, 0)[0] or LineCapButt) or _coconut.isinstance(cap, _coconut.unhandled_data_type(LineCapRound, 0)[0] or LineCapRound) or _coconut.isinstance(cap, _coconut.unhandled_data_type(LineCapSquare, 0)[0] or LineCapSquare):  #315 (line in Coconut source)
-            pass  #315 (line in Coconut source)
-        else:  #315 (line in Coconut source)
-            _coconut.match_must_be_total(cap)  #315 (line in Coconut source)
-
 else:  #315 (line in Coconut source)
     @_coconut_match_params('1 cap', {"cap": 'LineCap', "return": 'T.List[Attribute]'})  #315 (line in Coconut source)
     def _cap(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #315 (line in Coconut source)
@@ -1096,6 +1092,11 @@ else:  #315 (line in Coconut source)
 if TYPE_CHECKING:  #322 (line in Coconut source)
     def _join(join: LineJoin) -> T.List[Attribute]:  #322 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #322 (line in Coconut source)
+            if _coconut.isinstance(join, _coconut.unhandled_data_type(LineJoinMiter, 0)[0] or LineJoinMiter) or _coconut.isinstance(join, _coconut.unhandled_data_type(LineJoinRound, 0)[0] or LineJoinRound) or _coconut.isinstance(join, _coconut.unhandled_data_type(LineJoinBevel, 0)[0] or LineJoinBevel):  #322 (line in Coconut source)
+                pass  #322 (line in Coconut source)
+            else:  #322 (line in Coconut source)
+                _coconut.match_must_be_total(join)  #322 (line in Coconut source)
         _coconut_case_fields_24 = _coconut_match_fields(None, LineJoinMiter, 'LineJoinMiter', 0)  # type: _coconut_matched_fields  #324 (line in Coconut source)
         _coconut_case_fields_25 = _coconut_match_fields(None, LineJoinRound, 'LineJoinRound', 0)  # type: _coconut_matched_fields  #325 (line in Coconut source)
         _coconut_case_fields_26 = _coconut_match_fields(None, LineJoinBevel, 'LineJoinBevel', 0)  # type: _coconut_matched_fields  #326 (line in Coconut source)
@@ -1111,12 +1112,6 @@ if TYPE_CHECKING:  #322 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #322 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_4(join: LineJoin) -> None:  #322 (line in Coconut source)
-        if _coconut.isinstance(join, _coconut.unhandled_data_type(LineJoinMiter, 0)[0] or LineJoinMiter) or _coconut.isinstance(join, _coconut.unhandled_data_type(LineJoinRound, 0)[0] or LineJoinRound) or _coconut.isinstance(join, _coconut.unhandled_data_type(LineJoinBevel, 0)[0] or LineJoinBevel):  #322 (line in Coconut source)
-            pass  #322 (line in Coconut source)
-        else:  #322 (line in Coconut source)
-            _coconut.match_must_be_total(join)  #322 (line in Coconut source)
-
 else:  #322 (line in Coconut source)
     @_coconut_match_params('1 join', {"join": 'LineJoin', "return": 'T.List[Attribute]'})  #322 (line in Coconut source)
     def _join(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #322 (line in Coconut source)
@@ -1192,6 +1187,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_line_attributes)  #329 (line i
 if TYPE_CHECKING:  #348 (line in Coconut source)
     def _weight(weight: FontWeight) -> str:  #348 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_5() -> None:  #348 (line in Coconut source)
+            if _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightNormal, 0)[0] or FontWeightNormal) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightBold, 0)[0] or FontWeightBold) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightBolder, 0)[0] or FontWeightBolder) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightLighter, 0)[0] or FontWeightLighter) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightThin, 0)[0] or FontWeightThin) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightUltraLight, 0)[0] or FontWeightUltraLight) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightLight, 0)[0] or FontWeightLight) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightMedium, 0)[0] or FontWeightMedium) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightSemiBold, 0)[0] or FontWeightSemiBold) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightUltraBold, 0)[0] or FontWeightUltraBold) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightHeavy, 0)[0] or FontWeightHeavy):  #348 (line in Coconut source)
+                pass  #348 (line in Coconut source)
+            else:  #348 (line in Coconut source)
+                _coconut.match_must_be_total(weight)  #348 (line in Coconut source)
         _coconut_case_fields_27 = _coconut_match_fields(None, FontWeightNormal, 'FontWeightNormal', 0)  # type: _coconut_matched_fields  #350 (line in Coconut source)
         _coconut_case_fields_28 = _coconut_match_fields(None, FontWeightBold, 'FontWeightBold', 0)  # type: _coconut_matched_fields  #351 (line in Coconut source)
         _coconut_case_fields_29 = _coconut_match_fields(None, FontWeightBolder, 'FontWeightBolder', 0)  # type: _coconut_matched_fields  #352 (line in Coconut source)
@@ -1239,12 +1239,6 @@ if TYPE_CHECKING:  #348 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #348 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_5(weight: FontWeight) -> None:  #348 (line in Coconut source)
-        if _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightNormal, 0)[0] or FontWeightNormal) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightBold, 0)[0] or FontWeightBold) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightBolder, 0)[0] or FontWeightBolder) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightLighter, 0)[0] or FontWeightLighter) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightThin, 0)[0] or FontWeightThin) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightUltraLight, 0)[0] or FontWeightUltraLight) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightLight, 0)[0] or FontWeightLight) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightMedium, 0)[0] or FontWeightMedium) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightSemiBold, 0)[0] or FontWeightSemiBold) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightUltraBold, 0)[0] or FontWeightUltraBold) or _coconut.isinstance(weight, _coconut.unhandled_data_type(FontWeightHeavy, 0)[0] or FontWeightHeavy):  #348 (line in Coconut source)
-            pass  #348 (line in Coconut source)
-        else:  #348 (line in Coconut source)
-            _coconut.match_must_be_total(weight)  #348 (line in Coconut source)
-
 else:  #348 (line in Coconut source)
     @_coconut_match_params('1 weight', {"weight": 'FontWeight', "return": 'str'})  #348 (line in Coconut source)
     def _weight(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #348 (line in Coconut source)
@@ -1714,6 +1708,11 @@ if TYPE_CHECKING:  #443 (line in Coconut source)
     def _text_alignment(alignment: T.Any) -> (_coconut.typing.Tuple[str, str]):  #443 (line in Coconut source)
         """The attributes for where text is around its origin, which only have three choices."""  #443 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_6() -> None:  #443 (line in Coconut source)
+            if _coconut.isinstance(alignment, _coconut.unhandled_data_type(BaselineText, 0)[0] or BaselineText) or _coconut.isinstance(alignment, _coconut.unhandled_data_type(BoxAlignedText, 2)[0] or BoxAlignedText):  #443 (line in Coconut source)
+                pass  #443 (line in Coconut source)
+            else:  #443 (line in Coconut source)
+                _coconut.match_must_be_total(alignment)  #443 (line in Coconut source)
         _coconut_case_fields_41 = _coconut_match_fields(None, BaselineText, 'BaselineText', 0)  # type: _coconut_matched_fields  #446 (line in Coconut source)
         _coconut_case_fields_42 = _coconut_match_fields(None, BoxAlignedText, 'BoxAlignedText', 2)  # type: _coconut_matched_fields  #447 (line in Coconut source)
         _coconut_case_instance_23 = _coconut.instance_of(BaselineText, _coconut.typing.cast(BaselineText, None))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #446 (line in Coconut source)
@@ -1727,12 +1726,6 @@ if TYPE_CHECKING:  #443 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #443 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_6(alignment: T.Any) -> None:  #443 (line in Coconut source)
-        if _coconut.isinstance(alignment, _coconut.unhandled_data_type(BaselineText, 0)[0] or BaselineText) or _coconut.isinstance(alignment, _coconut.unhandled_data_type(BoxAlignedText, 2)[0] or BoxAlignedText):  #443 (line in Coconut source)
-            pass  #443 (line in Coconut source)
-        else:  #443 (line in Coconut source)
-            _coconut.match_must_be_total(alignment)  #443 (line in Coconut source)
-
 else:  #443 (line in Coconut source)
     @_coconut_match_params('1 alignment', {"alignment": 'T.Any', "return": '(_coconut.typing.Tuple[str, str])'})  #443 (line in Coconut source)
     def _text_alignment(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #443 (line in Coconut source)
@@ -1783,6 +1776,11 @@ if TYPE_CHECKING:  #453 (line in Coconut source)
     @_coconut_tco  #453 (line in Coconut source)
     def _image_link(contents: ImageData) -> str:  #453 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_7() -> None:  #453 (line in Coconut source)
+            if _coconut.isinstance(contents, _coconut.unhandled_data_type(ImageRaster, 2)[0] or ImageRaster) or _coconut.isinstance(contents, _coconut.unhandled_data_type(ImageRef, 1)[0] or ImageRef) or _coconut.isinstance(contents, _coconut.unhandled_data_type(ImageNative, 1)[0] or ImageNative):  #453 (line in Coconut source)
+                pass  #453 (line in Coconut source)
+            else:  #453 (line in Coconut source)
+                _coconut.match_must_be_total(contents)  #453 (line in Coconut source)
         _coconut_case_fields_43 = _coconut_match_fields(None, ImageRaster, 'ImageRaster', 2)  # type: _coconut_matched_fields  #455 (line in Coconut source)
         _coconut_case_fields_44 = _coconut_match_fields(None, ImageRef, 'ImageRef', 1)  # type: _coconut_matched_fields  #456 (line in Coconut source)
         _coconut_case_fields_45 = _coconut_match_fields(None, ImageNative, 'ImageNative', 1)  # type: _coconut_matched_fields  #457 (line in Coconut source)
@@ -1799,12 +1797,6 @@ if TYPE_CHECKING:  #453 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #453 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_7(contents: ImageData) -> None:  #453 (line in Coconut source)
-        if _coconut.isinstance(contents, _coconut.unhandled_data_type(ImageRaster, 2)[0] or ImageRaster) or _coconut.isinstance(contents, _coconut.unhandled_data_type(ImageRef, 1)[0] or ImageRef) or _coconut.isinstance(contents, _coconut.unhandled_data_type(ImageNative, 1)[0] or ImageNative):  #453 (line in Coconut source)
-            pass  #453 (line in Coconut source)
-        else:  #453 (line in Coconut source)
-            _coconut.match_must_be_total(contents)  #453 (line in Coconut source)
-
 else:  #453 (line in Coconut source)
     @_coconut_tco  #453 (line in Coconut source)
     @_coconut_match_params('1 contents', {"contents": 'ImageData', "return": 'str'})  #454 (line in Coconut source)
@@ -2041,7 +2033,8 @@ class SVG(Backend):  #493 (line in Coconut source)
 
 #: type B = SVG
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #518 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #518 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #518 (line in Coconut source)
 
 B = SVG  #522 (line in Coconut source)
 
@@ -2117,6 +2110,11 @@ if TYPE_CHECKING:  #568 (line in Coconut source)
     @_coconut_tco  #568 (line in Coconut source)
     def _loaded(path: str, img: Either[str, DImage]) -> IO[QDiagram]:  #568 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_8() -> None:  #568 (line in Coconut source)
+            if _coconut.isinstance(img, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(img, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #568 (line in Coconut source)
+                pass  #568 (line in Coconut source)
+            else:  #568 (line in Coconut source)
+                _coconut.match_must_be_total(img)  #568 (line in Coconut source)
         _coconut_case_fields_46 = _coconut_match_fields(None, Right, 'Right', 1)  # type: _coconut_matched_fields  #570 (line in Coconut source)
         _coconut_case_fields_47 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #571 (line in Coconut source)
         if _coconut.isinstance(img, Right):  #570 (line in Coconut source)
@@ -2131,12 +2129,6 @@ if TYPE_CHECKING:  #568 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #568 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_8(path: str, img: Either[str, DImage]) -> None:  #568 (line in Coconut source)
-        if _coconut.isinstance(img, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(img, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #568 (line in Coconut source)
-            pass  #568 (line in Coconut source)
-        else:  #568 (line in Coconut source)
-            _coconut.match_must_be_total(img)  #568 (line in Coconut source)
-
 else:  #568 (line in Coconut source)
     @_coconut_tco  #568 (line in Coconut source)
     @_coconut_match_params('2 path, img', {"path": 'str', "img": 'Either[str, DImage]', "return": 'IO[QDiagram]'})  #569 (line in Coconut source)

@@ -3,9 +3,10 @@ Data.Fix (the data-fix package): the types that recursive data types are the fix
 points of functors as, and folds and unfolds between them.
 
     # expressions, whose subexpressions are an A:
+    @deriving(Functor, Foldable, Traversable)
     data Lit[A](n: int)
+    @deriving(Functor, Foldable, Traversable)
     data Add[A](x: A, y: A)
-    deriving("Functor", "Foldable", "Traversable")(Lit, Add)
 
     case def value:
         case(Lit(n)) = n

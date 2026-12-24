@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x788d9c57
+# __coconut_hash__ = 0x11747674
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Diagrams/Core/Style.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -239,6 +239,11 @@ class _coconut_union_Attribute_(_coconut.union_base):  #25 (line in Coconut sour
     if TYPE_CHECKING:  #42 (line in Coconut source)
         def __transform__(self: Attribute_, t: Transformation) -> Attribute_:  # pyright: ignore[reportGeneralTypeIssues]  #42 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #42 (line in Coconut source)
+                if _coconut.isinstance(self, Attribute) or _coconut.isinstance(self, MAttribute) or _coconut.isinstance(self, TAttribute):  #42 (line in Coconut source)
+                    pass  #42 (line in Coconut source)
+                else:  #42 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #42 (line in Coconut source)
             if _coconut.isinstance(self, Attribute):  #44 (line in Coconut source)
                 _coconut_case_self_0 = self  #44 (line in Coconut source)
                 return _coconut_case_self_0  #44 (line in Coconut source)
@@ -252,12 +257,6 @@ class _coconut_union_Attribute_(_coconut.union_base):  #25 (line in Coconut sour
 
 
             raise _coconut.NotImplementedError  #42 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self: Attribute_, t: Transformation) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #42 (line in Coconut source)
-            if _coconut.isinstance(self, Attribute) or _coconut.isinstance(self, MAttribute) or _coconut.isinstance(self, TAttribute):  #42 (line in Coconut source)
-                pass  #42 (line in Coconut source)
-            else:  #42 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #42 (line in Coconut source)
-
     else:  #42 (line in Coconut source)
         @_coconut_match_params('0 self, t', {"t": 'Transformation', "return": 'Attribute_'}, classdict=_coconut.locals())  #42 (line in Coconut source)
         def __transform__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #42 (line in Coconut source)
@@ -408,6 +407,11 @@ if TYPE_CHECKING:  #49 (line in Coconut source)
     attributeType :: Attribute v n -> TypeRep
     """  #49 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #49 (line in Coconut source)
+            if _coconut.isinstance(attribute, Attribute) or _coconut.isinstance(attribute, MAttribute) or _coconut.isinstance(attribute, TAttribute):  #49 (line in Coconut source)
+                pass  #49 (line in Coconut source)
+            else:  #49 (line in Coconut source)
+                _coconut.match_must_be_total(attribute)  #49 (line in Coconut source)
         if _coconut.isinstance(attribute, Attribute):  #54 (line in Coconut source)
             _coconut_case_x_5 = attribute.value  #54 (line in Coconut source)
             return _coconut_case_x_5.__class__  #54 (line in Coconut source)
@@ -420,12 +424,6 @@ if TYPE_CHECKING:  #49 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #49 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(attribute: Attribute_) -> None:  #49 (line in Coconut source)
-        if _coconut.isinstance(attribute, Attribute) or _coconut.isinstance(attribute, MAttribute) or _coconut.isinstance(attribute, TAttribute):  #49 (line in Coconut source)
-            pass  #49 (line in Coconut source)
-        else:  #49 (line in Coconut source)
-            _coconut.match_must_be_total(attribute)  #49 (line in Coconut source)
-
 else:  #49 (line in Coconut source)
     @_coconut_match_params('1 attribute', {"attribute": 'Attribute_', "return": 'type'})  #49 (line in Coconut source)
     def attributeType(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #49 (line in Coconut source)
@@ -559,6 +557,11 @@ if TYPE_CHECKING:  #69 (line in Coconut source)
     -- unless it's still measured
     """  #69 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #69 (line in Coconut source)
+            if _coconut.isinstance(attribute, Attribute) or _coconut.isinstance(attribute, MAttribute) or _coconut.isinstance(attribute, TAttribute):  #69 (line in Coconut source)
+                pass  #69 (line in Coconut source)
+            else:  #69 (line in Coconut source)
+                _coconut.match_must_be_total(attribute)  #69 (line in Coconut source)
         if _coconut.isinstance(attribute, Attribute):  #75 (line in Coconut source)
             _coconut_case_x_7 = attribute.value  #75 (line in Coconut source)
             return Just(_coconut_case_x_7)  #75 (line in Coconut source)
@@ -570,12 +573,6 @@ if TYPE_CHECKING:  #69 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #69 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(attribute: Attribute_) -> None:  #69 (line in Coconut source)
-        if _coconut.isinstance(attribute, Attribute) or _coconut.isinstance(attribute, MAttribute) or _coconut.isinstance(attribute, TAttribute):  #69 (line in Coconut source)
-            pass  #69 (line in Coconut source)
-        else:  #69 (line in Coconut source)
-            _coconut.match_must_be_total(attribute)  #69 (line in Coconut source)
-
 else:  #69 (line in Coconut source)
     @_coconut_tco  #69 (line in Coconut source)
     @_coconut_match_params('1 attribute', {"attribute": 'Attribute_', "return": 'Maybe[T.Any]'})  #73 (line in Coconut source)
@@ -671,6 +668,14 @@ class Style(_coconut.typing.NamedTuple("Style", [("attributes", 'T.Mapping[type,
     if TYPE_CHECKING:  #85 (line in Coconut source)
         def __mappend__(self, other: Style) -> Style:  #85 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #85 (line in Coconut source)
+                if _coconut.isinstance(self, _coconut.unhandled_data_type(Style, 1)[0] or Style):  #85 (line in Coconut source)
+                    if _coconut.isinstance(other, _coconut.unhandled_data_type(Style, 1)[0] or Style):  #85 (line in Coconut source)
+                        pass  #85 (line in Coconut source)
+                    else:  #85 (line in Coconut source)
+                        _coconut.match_must_be_total(other)  #85 (line in Coconut source)
+                else:  #85 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #85 (line in Coconut source)
             _coconut_case_fields_0 = _coconut_match_fields(None, Style, 'Style', 1)  # type: _coconut_matched_fields  #87 (line in Coconut source)
             _coconut_case_fields_1 = _coconut_match_fields(None, Style, 'Style', 1)  # type: _coconut_matched_fields  #88 (line in Coconut source)
             _coconut_case_fields_2 = _coconut_match_fields(None, Style, 'Style', 1)  # type: _coconut_matched_fields  #89 (line in Coconut source)
@@ -688,15 +693,6 @@ class Style(_coconut.typing.NamedTuple("Style", [("attributes", 'T.Mapping[type,
                     **_coconut_case_xs_1, **{k: _coconut_case_xs_1[k].__mappend__(y) if k in _coconut_case_xs_1 else y for k, y in _coconut_case_ys_1.items()}}))  #90 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #85 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_3(self, other: Style) -> None:  #85 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(Style, 1)[0] or Style):  #85 (line in Coconut source)
-                if _coconut.isinstance(other, _coconut.unhandled_data_type(Style, 1)[0] or Style):  #85 (line in Coconut source)
-                    pass  #85 (line in Coconut source)
-                else:  #85 (line in Coconut source)
-                    _coconut.match_must_be_total(other)  #85 (line in Coconut source)
-            else:  #85 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #85 (line in Coconut source)
-
     else:  #85 (line in Coconut source)
         @_coconut_match_params('0 self, other', {"other": 'Style', "return": 'Style'}, classdict=_coconut.locals())  #85 (line in Coconut source)
         def __mappend__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #85 (line in Coconut source)
@@ -832,6 +828,14 @@ def _at(kind: type, unwrapped: _coconut.typing.Callable[[Attribute_], Maybe[T.An
     if TYPE_CHECKING:  #125 (line in Coconut source)
         def put(style: Style, x: Maybe[T.Any]) -> Style:  #125 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_4() -> None:  #125 (line in Coconut source)
+                if _coconut.isinstance(style, Style):  #125 (line in Coconut source)
+                    if _coconut.isinstance(x, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(x, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #125 (line in Coconut source)
+                        pass  #125 (line in Coconut source)
+                    else:  #125 (line in Coconut source)
+                        _coconut.match_must_be_total(x)  #125 (line in Coconut source)
+                else:  #125 (line in Coconut source)
+                    _coconut.match_must_be_total(style)  #125 (line in Coconut source)
             _coconut_case_fields_3 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #127 (line in Coconut source)
             _coconut_case_fields_4 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #128 (line in Coconut source)
             _coconut_case_item_0 = x  #127 (line in Coconut source)
@@ -848,15 +852,6 @@ def _at(kind: type, unwrapped: _coconut.typing.Callable[[Attribute_], Maybe[T.An
                 return Style(frozendict({**_coconut_case_attributes_1, kind: wrapped(_coconut_case_x_9)}))  #128 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #125 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_4(style: Style, x: Maybe[T.Any]) -> None:  #125 (line in Coconut source)
-            if _coconut.isinstance(style, Style):  #125 (line in Coconut source)
-                if _coconut.isinstance(x, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(x, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #125 (line in Coconut source)
-                    pass  #125 (line in Coconut source)
-                else:  #125 (line in Coconut source)
-                    _coconut.match_must_be_total(x)  #125 (line in Coconut source)
-            else:  #125 (line in Coconut source)
-                _coconut.match_must_be_total(style)  #125 (line in Coconut source)
-
     else:  #125 (line in Coconut source)
         @_coconut_match_params('2 style, x', {"style": 'Style', "x": 'Maybe[T.Any]', "return": 'Style'}, closure={"Style": lambda: Style, "Maybe": lambda: Maybe, "T": lambda: T})  #125 (line in Coconut source)
         def put(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #125 (line in Coconut source)

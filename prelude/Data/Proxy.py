@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x96e4c3e5
+# __coconut_hash__ = 0x2322c584
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Data/Proxy.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -92,91 +92,110 @@ else:  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
 
+from prelude.base.classes import pure  #7 (line in Coconut source)
 
-class Proxy(_coconut.typing.NamedTuple("Proxy", [("typ", 'T.Any')])):  #8 (line in Coconut source)
+
+class Proxy(_coconut.typing.NamedTuple("Proxy", [("typ", 'T.Any')])):  #10 (line in Coconut source)
     """
     data Proxy t = Proxy
     -- Proxy(t) stands for the type t (which Python can pass as a value, so
     --  Proxy is mostly useful for porting Haskell code)
-    """  #13 (line in Coconut source)
-    __slots__ = ()  #8 (line in Coconut source)
-    _coconut_is_data = True  #8 (line in Coconut source)
-    __match_args__ = ('typ',)  #8 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #8 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #8 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #8 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #8 (line in Coconut source)
-    if not TYPE_CHECKING:  #8 (line in Coconut source)
-        typ: T.Any  #8 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #8 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #8 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #8 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #8 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (typ,) = _coconut.data_field_getters(1)  #8 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #8 (line in Coconut source)
-    def __new__(cls, typ: T.Any=None):  #8 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (typ,))  #8 (line in Coconut source)
-    if not TYPE_CHECKING:  #8 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0]}  #8 (line in Coconut source)
-        _field_defaults = {"typ": __new__.__defaults__[0]}  #8 (line in Coconut source)
+    """  #15 (line in Coconut source)
+    __slots__ = ()  #10 (line in Coconut source)
+    _coconut_is_data = True  #10 (line in Coconut source)
+    __match_args__ = ('typ',)  #10 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #10 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #10 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #10 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #10 (line in Coconut source)
+    if not TYPE_CHECKING:  #10 (line in Coconut source)
+        typ: T.Any  #10 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #10 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #10 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #10 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #10 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (typ,) = _coconut.data_field_getters(1)  #10 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #10 (line in Coconut source)
+    def __new__(cls, typ: T.Any=None):  #10 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (typ,))  #10 (line in Coconut source)
+    if not TYPE_CHECKING:  #10 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0]}  #10 (line in Coconut source)
+        _field_defaults = {"typ": __new__.__defaults__[0]}  #10 (line in Coconut source)
 
-    def __fmap__(self, func: T.Any) -> Proxy:  #14 (line in Coconut source)
-        return self  #14 (line in Coconut source)
-
-
-    @staticmethod  #16 (line in Coconut source)
-    def __pure__(x: T.Any) -> Proxy:  #17 (line in Coconut source)
-        return Proxy()  #17 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> Proxy:  #16 (line in Coconut source)
+        return self  #16 (line in Coconut source)
 
 
-    def __bind__(self, func: T.Any) -> Proxy:  #19 (line in Coconut source)
-        return self  #19 (line in Coconut source)
+    @staticmethod  #18 (line in Coconut source)
+    def __pure__(x: T.Any) -> Proxy:  #19 (line in Coconut source)
+        return Proxy()  #19 (line in Coconut source)
 
 
-    def __toList__(self) -> _coconut.typing.Sequence[T.Any]:  #21 (line in Coconut source)
-        return []  #21 (line in Coconut source)
+    def __bind__(self, func: T.Any) -> Proxy:  #21 (line in Coconut source)
+        return self  #21 (line in Coconut source)
 
 
-    def __mappend__(self, other: Proxy) -> Proxy:  #23 (line in Coconut source)
-        return self  #23 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Sequence[T.Any]:  #23 (line in Coconut source)
+        return []  #23 (line in Coconut source)
 
 
-    @staticmethod  #25 (line in Coconut source)
-    def __mempty__() -> Proxy:  #26 (line in Coconut source)
-        return Proxy()  #26 (line in Coconut source)
+    @_coconut_tco  #25 (line in Coconut source)
+    def __traverse__(self, func: T.Any) -> T.Any:  #25 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(self)  #25 (line in Coconut source)
 
 
-    def __eq__(self, other: object) -> bool:  #28 (line in Coconut source)
-        return (isinstance)(other, Proxy)  #28 (line in Coconut source)
+    def __empty__(self) -> Proxy:  #27 (line in Coconut source)
+        return self  #27 (line in Coconut source)
 
 
-    def __hash__(self) -> int:  #30 (line in Coconut source)
-        return hash(Proxy)  #30 (line in Coconut source)
+    def __alt__(self, other: Proxy) -> Proxy:  #29 (line in Coconut source)
+        return self  #29 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #32 (line in Coconut source)
-        return "Proxy"  #32 (line in Coconut source)
+    def __mappend__(self, other: Proxy) -> Proxy:  #31 (line in Coconut source)
+        return self  #31 (line in Coconut source)
+
+
+    @staticmethod  #33 (line in Coconut source)
+    def __mempty__() -> Proxy:  #34 (line in Coconut source)
+        return Proxy()  #34 (line in Coconut source)
+
+
+    def __eq__(self, other: object) -> bool:  #36 (line in Coconut source)
+        return (isinstance)(other, Proxy)  #36 (line in Coconut source)
+
+
+    def __hash__(self) -> int:  #38 (line in Coconut source)
+        return hash(Proxy)  #38 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #40 (line in Coconut source)
+        return "Proxy"  #40 (line in Coconut source)
+
+
+    def __show__(self) -> str:  #42 (line in Coconut source)
+        return "Proxy"  #42 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('typ',))  #32 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('typ',))  #42 (line in Coconut source)
 
-def asProxyTypeOf(x: T.Any, proxy: Proxy) -> T.Any:  #35 (line in Coconut source)
+def asProxyTypeOf(x: T.Any, proxy: Proxy) -> T.Any:  #45 (line in Coconut source)
     """
     asProxyTypeOf :: a -> proxy a -> a
-    """  #38 (line in Coconut source)
-    return x  #39 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    return x  #49 (line in Coconut source)
 
 
 #: data KProxy t = KProxy
 #: -- a Proxy for a kind, which Python doesn't tell apart from a type
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asProxyTypeOf)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asProxyTypeOf)  #45 (line in Coconut source)
 
 
-KProxy = Proxy  #44 (line in Coconut source)
+KProxy = Proxy  #54 (line in Coconut source)
 
 
-__all__ = [  #47 (line in Coconut source)
-    "Proxy",  #48 (line in Coconut source)
-    "asProxyTypeOf",  #49 (line in Coconut source)
-    "KProxy"]  #50 (line in Coconut source)
+__all__ = [  #57 (line in Coconut source)
+    "Proxy",  #58 (line in Coconut source)
+    "asProxyTypeOf",  #59 (line in Coconut source)
+    "KProxy"]  #60 (line in Coconut source)

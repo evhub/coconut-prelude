@@ -9,9 +9,9 @@ CubicBezierPrim, which only put those three in one type, aren't needed here.
 import typing as T
 
 from prelude.base.classes import \fmap
+from prelude.base.deriving import Bounded, deriving, Enum
 from prelude.base.foldable import traverse
 from prelude.Linear.V2 import V2
-from prelude.util import deriving
 
 #: type Point = V2 Float
 type Point = V2[float]
@@ -92,6 +92,7 @@ union Join:
     data JoinMiter(limit: float)
 
 
+@deriving(Enum, Bounded)
 union FillMethod:
     """
     data FillMethod = FillWinding | FillEvenOdd
@@ -102,9 +103,7 @@ union FillMethod:
     data FillEvenOdd()
 
 
-deriving("Enum", "Bounded")(FillMethod)
-
-
+@deriving(Enum, Bounded)
 union Sampler:
     """
     data SamplerRepeat = SamplerPad | SamplerRepeat | SamplerReflect
@@ -114,8 +113,6 @@ union Sampler:
     data SamplerRepeat()
     data SamplerReflect()
 
-
-deriving("Enum", "Bounded")(Sampler)
 
 #: type DashPattern = [Float]
 #: -- the lengths of dashes and the gaps between them, by turns

@@ -6,10 +6,11 @@ Algebra.Lattice.Op: a lattice upside down.
 from prelude.Algebra.Lattice import bottom, join, meet, top
 from prelude.Algebra.PartialOrd import leq
 from prelude.base.classes import asTypeOf
+from prelude.base.deriving import deriving, Read
 from prelude.base.newtype import Newtype
-from prelude.util import deriving
 
 
+@deriving(Read)
 @derive_data_methods
 data Op[A](getOp: A) from Newtype:
     """
@@ -29,8 +30,6 @@ data Op[A](getOp: A) from Newtype:
 
     def __lt__(self, other: Op[A]) -> bool = other.getOp < self.getOp  # type: ignore
 
-
-deriving("Read")(Op)
 
 getOp = .getOp
 

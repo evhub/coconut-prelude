@@ -3,6 +3,7 @@
 import typing as T
 
 from prelude.base.classes import \fmap, bind, pure
+from prelude.base.deriving import deriving, Ord
 from prelude.base.do_notation import do
 from prelude.base.io import IO
 from prelude.base.types import Left, Maybe, Just, Nothing, Right
@@ -14,7 +15,6 @@ from prelude.Test.Tasty.Options import (
     IsOption, Option, OptionSet, lookupOption, mkFlagCLParser, mkOptionCLParser, safeRead, safeReadBool,
 )
 from prelude.Test.Tasty.Providers import IsTest, Progress, Result, testFailed, testPassed
-from prelude.util import deriving
 
 
 data AcceptTests(accepted: bool) from IsOption:
@@ -74,6 +74,7 @@ data SizeCutoff(getSizeCutoff: int) from IsOption:
     def __optionCLParser__(cls) -> Parser[T.Any] = mkOptionCLParser(cls, metavar("n"))
 
 
+@deriving(Ord)
 union DeleteOutputFile from IsOption:
     """
     data DeleteOutputFile = Never | OnPass | Always
@@ -101,9 +102,6 @@ union DeleteOutputFile from IsOption:
         def __optionCLParser__(cls) -> Parser[T.Any] = mkOptionCLParser(
             DeleteOutputFile, metavar("never|onpass|always")
         )
-
-
-deriving("Ord")(DeleteOutputFile)
 
 
 data Golden[A](

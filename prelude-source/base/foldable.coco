@@ -19,6 +19,7 @@ from prelude.base.classes import (
     alt,
     empty,
 )
+from prelude.base.deriving import Foldable, Traversable  # NOQA (re-exported)
 from prelude.util import with_arity
 from prelude.base.types import (
     Ordering,
@@ -39,8 +40,6 @@ _builtin_min: T.Any = min
 
 
 # Foldable:
-
-type Foldable[A] = A$[]
 
 
 def toList[A](xs: A$[]) -> A$[] =
@@ -378,8 +377,6 @@ def foldlM[A, B](func: (B, A) -> T.Any, init: B, xs: A$[]) -> T.Any =
 
 
 # Traversable:
-
-type Traversable[A] = A$[]
 
 
 def _push(stack: T.Any, x: T.Any) -> T.Any = (x, stack)

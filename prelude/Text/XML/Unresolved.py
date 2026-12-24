@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x55482b1d
+# __coconut_hash__ = 0x3fa34ee2
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Text/XML/Unresolved.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -184,7 +184,8 @@ class ContentAfterRoot(InvalidEventStream):  #76 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #79 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #79 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #79 (line in Coconut source)
 
 class MissingRootElement(InvalidEventStream):  #82 (line in Coconut source)
     """There aren't any elements."""  #83 (line in Coconut source)
@@ -194,7 +195,8 @@ class MissingRootElement(InvalidEventStream):  #82 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #85 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #85 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #85 (line in Coconut source)
 
 class InvalidInlineDoctype(InvalidEventStream):  #88 (line in Coconut source)
     """There's something (this exception's argument) in the doctype."""  #89 (line in Coconut source)
@@ -204,7 +206,8 @@ class InvalidInlineDoctype(InvalidEventStream):  #88 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #91 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #91 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #91 (line in Coconut source)
 
 class UnterminatedInlineDoctype(InvalidEventStream):  #94 (line in Coconut source)
     """The doctype doesn't end."""  #95 (line in Coconut source)
@@ -214,7 +217,8 @@ class UnterminatedInlineDoctype(InvalidEventStream):  #94 (line in Coconut sourc
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #97 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #97 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #97 (line in Coconut source)
 
 class MissingEndElement(InvalidEventStream):  #100 (line in Coconut source)
     """The element with this name (the first argument) doesn't end before something else (the second) does."""  #101 (line in Coconut source)
@@ -231,7 +235,8 @@ class MissingEndElement(InvalidEventStream):  #100 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #103 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #103 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #103 (line in Coconut source)
 
 class _Open(_coconut.typing.NamedTuple("_Open", [("name", 'Name'), ("attributes", 'Attributes'), ("nodes", 'T.Any'), ("outer", '_coconut.typing.Optional[_Open]')])):  #113 (line in Coconut source)
     """An element that hasn't ended: its nodes so far, last first, and the one that it's in."""  #114 (line in Coconut source)
@@ -838,6 +843,11 @@ if TYPE_CHECKING:  #242 (line in Coconut source)
     @_coconut_tco  #242 (line in Coconut source)
     def _on_first(positioned: Maybe[EventPos]) -> ConduitT[EventPos, T.Any, Maybe[Element]]:  #242 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #242 (line in Coconut source)
+            if _coconut.isinstance(positioned, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(positioned, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #242 (line in Coconut source)
+                pass  #242 (line in Coconut source)
+            else:  #242 (line in Coconut source)
+                _coconut.match_must_be_total(positioned)  #242 (line in Coconut source)
         _coconut_case_fields_11 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #244 (line in Coconut source)
         _coconut_case_fields_12 = _coconut_match_fields(None, EventBeginElement, 'EventBeginElement', 2)  # type: _coconut_matched_fields  #244 (line in Coconut source)
         _coconut_case_fields_13 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #245 (line in Coconut source)
@@ -860,12 +870,6 @@ if TYPE_CHECKING:  #242 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #242 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(positioned: Maybe[EventPos]) -> None:  #242 (line in Coconut source)
-        if _coconut.isinstance(positioned, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(positioned, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #242 (line in Coconut source)
-            pass  #242 (line in Coconut source)
-        else:  #242 (line in Coconut source)
-            _coconut.match_must_be_total(positioned)  #242 (line in Coconut source)
-
 else:  #242 (line in Coconut source)
     @_coconut_tco  #242 (line in Coconut source)
     @_coconut_match_params('1 positioned', {"positioned": 'Maybe[EventPos]', "return": 'ConduitT[EventPos, T.Any, Maybe[Element]]'})  #243 (line in Coconut source)
@@ -1018,6 +1022,11 @@ if TYPE_CHECKING:  #290 (line in Coconut source)
     @_coconut_tco  #290 (line in Coconut source)
     def _misc_event(misc: Miscellaneous) -> Event:  #290 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #290 (line in Coconut source)
+            if _coconut.isinstance(misc, _coconut.unhandled_data_type(MiscInstruction, 1)[0] or MiscInstruction) or _coconut.isinstance(misc, _coconut.unhandled_data_type(MiscComment, 1)[0] or MiscComment):  #290 (line in Coconut source)
+                pass  #290 (line in Coconut source)
+            else:  #290 (line in Coconut source)
+                _coconut.match_must_be_total(misc)  #290 (line in Coconut source)
         _coconut_case_fields_15 = _coconut_match_fields(None, MiscInstruction, 'MiscInstruction', 1)  # type: _coconut_matched_fields  #292 (line in Coconut source)
         _coconut_case_fields_16 = _coconut_match_fields(None, MiscComment, 'MiscComment', 1)  # type: _coconut_matched_fields  #293 (line in Coconut source)
         if _coconut.isinstance(misc, MiscInstruction):  #292 (line in Coconut source)
@@ -1029,12 +1038,6 @@ if TYPE_CHECKING:  #290 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #290 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(misc: Miscellaneous) -> None:  #290 (line in Coconut source)
-        if _coconut.isinstance(misc, _coconut.unhandled_data_type(MiscInstruction, 1)[0] or MiscInstruction) or _coconut.isinstance(misc, _coconut.unhandled_data_type(MiscComment, 1)[0] or MiscComment):  #290 (line in Coconut source)
-            pass  #290 (line in Coconut source)
-        else:  #290 (line in Coconut source)
-            _coconut.match_must_be_total(misc)  #290 (line in Coconut source)
-
 else:  #290 (line in Coconut source)
     @_coconut_tco  #290 (line in Coconut source)
     @_coconut_match_params('1 misc', {"misc": 'Miscellaneous', "return": 'Event'})  #291 (line in Coconut source)
@@ -1114,6 +1117,11 @@ if TYPE_CHECKING:  #321 (line in Coconut source)
     def _next_piece(waiting: T.Any) -> _coconut.typing.Optional[(_coconut.typing.Tuple[Event, T.Any])]:  #321 (line in Coconut source)
         """The next event of a linked list of nodes and events, and what's left of it."""  #321 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #321 (line in Coconut source)
+            if _coconut.isinstance(waiting, _coconut.tuple) and _coconut.len(waiting) == 0 or _coconut.isinstance(waiting, _coconut.tuple) and _coconut.len(waiting) == 2:  #321 (line in Coconut source)
+                pass  #321 (line in Coconut source)
+            else:  #321 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(waiting, waiting if not _coconut.isinstance(waiting, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #321 (line in Coconut source)
         _coconut_case_fields_17 = _coconut_match_fields(None, NodeElement, 'NodeElement', 1)  # type: _coconut_matched_fields  #325 (line in Coconut source)
         _coconut_case_fields_18 = _coconut_match_fields(None, Element, 'Element', 3)  # type: _coconut_matched_fields  #325 (line in Coconut source)
         _coconut_case_fields_19 = _coconut_match_fields(None, NodeContent, 'NodeContent', 1)  # type: _coconut_matched_fields  #330 (line in Coconut source)
@@ -1161,12 +1169,6 @@ if TYPE_CHECKING:  #321 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #321 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(waiting: T.Any) -> None:  #321 (line in Coconut source)
-        if _coconut.isinstance(waiting, _coconut.tuple) and _coconut.len(waiting) == 0 or _coconut.isinstance(waiting, _coconut.tuple) and _coconut.len(waiting) == 2:  #321 (line in Coconut source)
-            pass  #321 (line in Coconut source)
-        else:  #321 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(waiting, waiting if not _coconut.isinstance(waiting, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #321 (line in Coconut source)
-
 else:  #321 (line in Coconut source)
     @_coconut_match_params('1 waiting', {"waiting": 'T.Any', "return": '_coconut.typing.Optional[(_coconut.typing.Tuple[Event, T.Any])]'})  #321 (line in Coconut source)
     def _next_piece(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #321 (line in Coconut source)

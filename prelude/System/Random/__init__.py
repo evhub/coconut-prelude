@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdf49f62f
+# __coconut_hash__ = 0x52ccd029
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/System/Random/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -38,7 +38,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -1293,7 +1293,8 @@ class RandomGen(T.Protocol):  #298 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #302 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #302 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #302 (line in Coconut source)
 
 class SplitGen(RandomGen, T.Protocol):  #305 (line in Coconut source)
     """
@@ -1304,7 +1305,8 @@ class SplitGen(RandomGen, T.Protocol):  #305 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #309 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #309 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #309 (line in Coconut source)
 
 def _low_bits(bits: int, g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #312 (line in Coconut source)
     _coconut_where_w_0, _coconut_where_g2_0 = genWord64(g)  #314 (line in Coconut source)
@@ -1417,6 +1419,11 @@ if TYPE_CHECKING:  #378 (line in Coconut source)
     -- whether a value is one that uniformR(bounds) could give
     """  #378 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #378 (line in Coconut source)
+            if _coconut.isinstance(bounds, _coconut.tuple) and _coconut.len(bounds) == 2:  #378 (line in Coconut source)
+                pass  #378 (line in Coconut source)
+            else:  #378 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(bounds, bounds if not _coconut.isinstance(bounds, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #378 (line in Coconut source)
         _coconut_case_item_10 = bounds  #384 (line in Coconut source)
         if _coconut.bool():  #384 (line in Coconut source)
             assert _coconut.isinstance(_coconut_case_item_10, _coconut.abc.Sequence)  #384 (line in Coconut source)
@@ -1439,12 +1446,6 @@ if TYPE_CHECKING:  #378 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #378 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(bounds: (_coconut.typing.Tuple[T.Any, T.Any]), x: T.Any) -> None:  #378 (line in Coconut source)
-        if _coconut.isinstance(bounds, _coconut.tuple) and _coconut.len(bounds) == 2:  #378 (line in Coconut source)
-            pass  #378 (line in Coconut source)
-        else:  #378 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(bounds, bounds if not _coconut.isinstance(bounds, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #378 (line in Coconut source)
-
 else:  #378 (line in Coconut source)
     @_coconut_match_params('1 bounds, x', {"bounds": '(_coconut.typing.Tuple[T.Any, T.Any])', "x": 'T.Any', "return": 'bool'})  #378 (line in Coconut source)
     def isInRange(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #378 (line in Coconut source)
@@ -1534,7 +1535,8 @@ class SeedGen(T.Protocol):  #393 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #405 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #405 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #405 (line in Coconut source)
 
 class Seed(_coconut.typing.NamedTuple("Seed", [("unSeed", 'bytes')])):  #408 (line in Coconut source)
     """

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8767f801
+# __coconut_hash__ = 0x3c4d44b4
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Pipes/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -47,7 +47,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -1308,6 +1308,11 @@ if TYPE_CHECKING:  #260 (line in Coconut source)
     going on with again(the rest of the proxy).
     """  #260 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #260 (line in Coconut source)
+            if _coconut.isinstance(stepped, Finished) or _coconut.isinstance(stepped, Awaited) or _coconut.isinstance(stepped, Yielded):  #260 (line in Coconut source)
+                pass  #260 (line in Coconut source)
+            else:  #260 (line in Coconut source)
+                _coconut.match_must_be_total(stepped)  #260 (line in Coconut source)
         if _coconut.isinstance(stepped, Finished):  #269 (line in Coconut source)
             result = stepped.result  #269 (line in Coconut source)
             return _Return(done(result))  #269 (line in Coconut source)
@@ -1322,12 +1327,6 @@ if TYPE_CHECKING:  #260 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #260 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(done: _coconut.typing.Callable[[T.Any], T.Any], again: _coconut.typing.Callable[[T.Any], Proxy[T.Any, T.Any, T.Any]], stepped: Stepped[T.Any, T.Any, T.Any]) -> None:  #260 (line in Coconut source)
-        if _coconut.isinstance(stepped, Finished) or _coconut.isinstance(stepped, Awaited) or _coconut.isinstance(stepped, Yielded):  #260 (line in Coconut source)
-            pass  #260 (line in Coconut source)
-        else:  #260 (line in Coconut source)
-            _coconut.match_must_be_total(stepped)  #260 (line in Coconut source)
-
 else:  #260 (line in Coconut source)
     @_coconut_tco  #260 (line in Coconut source)
     @_coconut_match_params('3 done, again, stepped', {"done": '_coconut.typing.Callable[[T.Any], T.Any]', "again": '_coconut.typing.Callable[[T.Any], Proxy[T.Any, T.Any, T.Any]]', "stepped": 'Stepped[T.Any, T.Any, T.Any]', "return": 'Proxy[T.Any, T.Any, T.Any]'})  #265 (line in Coconut source)
@@ -1433,6 +1432,11 @@ if TYPE_CHECKING:  #286 (line in Coconut source)
     @_coconut_tco  #286 (line in Coconut source)
     def _as_either(stepped: Stepped[T.Any, _coconut_typevar_B_7, _coconut_typevar_R_9]) -> Either[_coconut_typevar_R_9, (_coconut.typing.Tuple[_coconut_typevar_B_7, Producer[_coconut_typevar_B_7, _coconut_typevar_R_9]])]:  #286 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #286 (line in Coconut source)
+            if _coconut.isinstance(stepped, Finished) or _coconut.isinstance(stepped, Yielded) or _coconut.isinstance(stepped, Awaited):  #286 (line in Coconut source)
+                pass  #286 (line in Coconut source)
+            else:  #286 (line in Coconut source)
+                _coconut.match_must_be_total(stepped)  #286 (line in Coconut source)
         if _coconut.isinstance(stepped, Finished):  #288 (line in Coconut source)
             result = stepped.result  #288 (line in Coconut source)
             return Left(result)  #288 (line in Coconut source)
@@ -1450,12 +1454,6 @@ if TYPE_CHECKING:  #286 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #286 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(stepped: Stepped[T.Any, _coconut_typevar_B_7, _coconut_typevar_R_9]) -> None:  #286 (line in Coconut source)
-        if _coconut.isinstance(stepped, Finished) or _coconut.isinstance(stepped, Yielded) or _coconut.isinstance(stepped, Awaited):  #286 (line in Coconut source)
-            pass  #286 (line in Coconut source)
-        else:  #286 (line in Coconut source)
-            _coconut.match_must_be_total(stepped)  #286 (line in Coconut source)
-
 else:  #286 (line in Coconut source)
     @_coconut_tco  #286 (line in Coconut source)
     @_coconut_match_params('1 stepped')  #287 (line in Coconut source)

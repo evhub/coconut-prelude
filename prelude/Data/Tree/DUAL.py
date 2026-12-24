@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x408c038
+# __coconut_hash__ = 0xc0435dcc
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Tree/DUAL.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -818,6 +818,11 @@ if TYPE_CHECKING:  #113 (line in Coconut source)
     -- where func(act(d, u)) should be act(d, func(u))
     """  #113 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #113 (line in Coconut source)
+            if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _LeafU) or _coconut.isinstance(tree, _Leaf) or _coconut.isinstance(tree, _Concat) or _coconut.isinstance(tree, _Act) or _coconut.isinstance(tree, _Annot):  #113 (line in Coconut source)
+                pass  #113 (line in Coconut source)
+            else:  #113 (line in Coconut source)
+                _coconut.match_must_be_total(tree)  #113 (line in Coconut source)
         if _coconut.isinstance(tree, _Empty):  #119 (line in Coconut source)
             return empty  #119 (line in Coconut source)
         if _coconut.isinstance(tree, _LeafU):  #120 (line in Coconut source)
@@ -844,12 +849,6 @@ if TYPE_CHECKING:  #113 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #113 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(func: _coconut.typing.Callable[[T.Any], T.Any], tree: DUALTree[T.Any, T.Any, T.Any, T.Any]) -> None:  #113 (line in Coconut source)
-        if _coconut.isinstance(tree, _Empty) or _coconut.isinstance(tree, _LeafU) or _coconut.isinstance(tree, _Leaf) or _coconut.isinstance(tree, _Concat) or _coconut.isinstance(tree, _Act) or _coconut.isinstance(tree, _Annot):  #113 (line in Coconut source)
-            pass  #113 (line in Coconut source)
-        else:  #113 (line in Coconut source)
-            _coconut.match_must_be_total(tree)  #113 (line in Coconut source)
-
 else:  #113 (line in Coconut source)
     @_coconut_match_params('2 func, tree', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "tree": 'DUALTree[T.Any, T.Any, T.Any, T.Any]', "return": 'DUALTree[T.Any, T.Any, T.Any, T.Any]'})  #113 (line in Coconut source)
     def mapU(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #113 (line in Coconut source)
@@ -1082,6 +1081,27 @@ def _folded(  #156 (line in Coconut source)
     if TYPE_CHECKING:  #169 (line in Coconut source)
         def join(done: T.Any, place: T.Any) -> T.Any:  #169 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #169 (line in Coconut source)
+                if _coconut.isinstance(place, _coconut.tuple) and _coconut.len(place) == 2:  #169 (line in Coconut source)
+                    _coconut_exhaustiveness_field_0 = place[1]  #169 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_exhaustiveness_field_0, _LeafU) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _Leaf) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _Concat):  #169 (line in Coconut source)
+                        pass  #169 (line in Coconut source)
+                    elif _coconut.isinstance(_coconut_exhaustiveness_field_0, _Act):  #169 (line in Coconut source)
+                        _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #169 (line in Coconut source)
+                        if _coconut.isinstance(done, _coconut.tuple) and _coconut.len(done) == 2:  #169 (line in Coconut source)
+                            pass  #169 (line in Coconut source)
+                        else:  #169 (line in Coconut source)
+                            _coconut.match_must_be_total(_coconut.tuple_leftover(done, done if not _coconut.isinstance(done, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #169 (line in Coconut source)
+                    elif _coconut.isinstance(_coconut_exhaustiveness_field_0, _Annot):  #169 (line in Coconut source)
+                        _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #169 (line in Coconut source)
+                        if _coconut.isinstance(done, _coconut.tuple) and _coconut.len(done) == 2:  #169 (line in Coconut source)
+                            pass  #169 (line in Coconut source)
+                        else:  #169 (line in Coconut source)
+                            _coconut.match_must_be_total(_coconut.tuple_leftover(done, done if not _coconut.isinstance(done, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #169 (line in Coconut source)
+                    else:  #169 (line in Coconut source)
+                        _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #169 (line in Coconut source)
+                else:  #169 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut.tuple_leftover(place, place if not _coconut.isinstance(place, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #169 (line in Coconut source)
             if _coconut.isinstance(place, _coconut.abc.Sequence) and not _coconut.isinstance(place, (_coconut.str, _coconut.bytes)) and _coconut.len(place) == 2 and _coconut.bool():  #171 (line in Coconut source)
                 _coconut_case_item_0 = place[1]  # pyright: ignore[reportGeneralTypeIssues]  #171 (line in Coconut source)
                 assert _coconut.isinstance(_coconut_case_item_0, _LeafU)  #171 (line in Coconut source)
@@ -1128,28 +1148,6 @@ def _folded(  #156 (line in Coconut source)
                 return (con([stack[0] for stack in stacks[:-1]]), stacks[-1])  #177 (line in Coconut source)
 
             raise _coconut.NotImplementedError  #169 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_1(done: T.Any, place: T.Any) -> None:  #169 (line in Coconut source)
-            if _coconut.isinstance(place, _coconut.tuple) and _coconut.len(place) == 2:  #169 (line in Coconut source)
-                _coconut_exhaustiveness_field_0 = place[1]  #169 (line in Coconut source)
-                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _LeafU) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _Leaf) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _Concat):  #169 (line in Coconut source)
-                    pass  #169 (line in Coconut source)
-                elif _coconut.isinstance(_coconut_exhaustiveness_field_0, _Act):  #169 (line in Coconut source)
-                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #169 (line in Coconut source)
-                    if _coconut.isinstance(done, _coconut.tuple) and _coconut.len(done) == 2:  #169 (line in Coconut source)
-                        pass  #169 (line in Coconut source)
-                    else:  #169 (line in Coconut source)
-                        _coconut.match_must_be_total(_coconut.tuple_leftover(done, done if not _coconut.isinstance(done, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #169 (line in Coconut source)
-                elif _coconut.isinstance(_coconut_exhaustiveness_field_0, _Annot):  #169 (line in Coconut source)
-                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #169 (line in Coconut source)
-                    if _coconut.isinstance(done, _coconut.tuple) and _coconut.len(done) == 2:  #169 (line in Coconut source)
-                        pass  #169 (line in Coconut source)
-                    else:  #169 (line in Coconut source)
-                        _coconut.match_must_be_total(_coconut.tuple_leftover(done, done if not _coconut.isinstance(done, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #169 (line in Coconut source)
-                else:  #169 (line in Coconut source)
-                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #169 (line in Coconut source)
-            else:  #169 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut.tuple_leftover(place, place if not _coconut.isinstance(place, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #169 (line in Coconut source)
-
     else:  #169 (line in Coconut source)
         @_coconut_match_params('2 done, place', {"done": 'T.Any', "place": 'T.Any', "return": 'T.Any'}, closure={"T": lambda: T})  #169 (line in Coconut source)
         def join(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #169 (line in Coconut source)
@@ -1297,6 +1295,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_places)  #182 (line in Coconut
 if TYPE_CHECKING:  #187 (line in Coconut source)
     def _next_place(stack: T.Any) -> T.Any:  #187 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #187 (line in Coconut source)
+            if _coconut.isinstance(stack, _coconut.tuple) and _coconut.len(stack) == 0 or _coconut.isinstance(stack, _coconut.tuple) and _coconut.len(stack) == 2:  #187 (line in Coconut source)
+                pass  #187 (line in Coconut source)
+            else:  #187 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(stack, stack if not _coconut.isinstance(stack, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #187 (line in Coconut source)
         if _coconut.isinstance(stack, _coconut.abc.Sequence) and not _coconut.isinstance(stack, (_coconut.str, _coconut.bytes)) and _coconut.len(stack) == 0:  #189 (line in Coconut source)
             return None  #189 (line in Coconut source)
         if _coconut.isinstance(stack, _coconut.abc.Sequence) and not _coconut.isinstance(stack, (_coconut.str, _coconut.bytes)) and _coconut.len(stack) == 2:  #190 (line in Coconut source)
@@ -1307,12 +1310,6 @@ if TYPE_CHECKING:  #187 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #187 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(stack: T.Any) -> None:  #187 (line in Coconut source)
-        if _coconut.isinstance(stack, _coconut.tuple) and _coconut.len(stack) == 0 or _coconut.isinstance(stack, _coconut.tuple) and _coconut.len(stack) == 2:  #187 (line in Coconut source)
-            pass  #187 (line in Coconut source)
-        else:  #187 (line in Coconut source)
-            _coconut.match_must_be_total(_coconut.tuple_leftover(stack, stack if not _coconut.isinstance(stack, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #187 (line in Coconut source)
-
 else:  #187 (line in Coconut source)
     @_coconut_match_params('1 stack', {"stack": 'T.Any', "return": 'T.Any'})  #187 (line in Coconut source)
     def _next_place(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #187 (line in Coconut source)

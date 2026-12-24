@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8a68ec64
+# __coconut_hash__ = 0x4de8a8aa
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/Resource/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
     _coconut_pop_path = False
@@ -262,7 +262,8 @@ class InvalidAccess(Exception):  #51 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # NOQA (an exception's own fields)  #61 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  # NOQA (an exception's own fields)  #61 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # NOQA (an exception's own fields)  #61 (line in Coconut source)
 
 class ResourceCleanupException(Exception):  #64 (line in Coconut source)
     """
@@ -287,7 +288,8 @@ class ResourceCleanupException(Exception):  #64 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # NOQA  #80 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  # NOQA  #80 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # NOQA  #80 (line in Coconut source)
 
 _coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_variance=True)  #86 (line in Coconut source)
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #86 (line in Coconut source)
@@ -734,6 +736,11 @@ if TYPE_CHECKING:  #269 (line in Coconut source)
     @_coconut_tco  #269 (line in Coconut source)
     def _free_now(releasing: Maybe[_coconut.typing.Callable[[ReleaseType], IO[T.Any]]]) -> IO[Unit]:  #269 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #269 (line in Coconut source)
+            if _coconut.isinstance(releasing, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(releasing, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #269 (line in Coconut source)
+                pass  #269 (line in Coconut source)
+            else:  #269 (line in Coconut source)
+                _coconut.match_must_be_total(releasing)  #269 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #271 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #272 (line in Coconut source)
         if _coconut.isinstance(releasing, Just):  #271 (line in Coconut source)
@@ -745,12 +752,6 @@ if TYPE_CHECKING:  #269 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #269 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(releasing: Maybe[_coconut.typing.Callable[[ReleaseType], IO[T.Any]]]) -> None:  #269 (line in Coconut source)
-        if _coconut.isinstance(releasing, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(releasing, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #269 (line in Coconut source)
-            pass  #269 (line in Coconut source)
-        else:  #269 (line in Coconut source)
-            _coconut.match_must_be_total(releasing)  #269 (line in Coconut source)
-
 else:  #269 (line in Coconut source)
     @_coconut_tco  #269 (line in Coconut source)
     @_coconut_match_params('1 releasing', {"releasing": 'Maybe[_coconut.typing.Callable[[ReleaseType], IO[T.Any]]]', "return": 'IO[Unit]'})  #270 (line in Coconut source)
@@ -855,6 +856,11 @@ def _register(state: InternalState, free: _coconut.typing.Callable[[ReleaseType]
     if TYPE_CHECKING:  #319 (line in Coconut source)
         def _coconut_where_registered_0(releases: ReleaseMap) -> (_coconut.typing.Tuple[ReleaseMap, ReleaseKey]):  #319 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #319 (line in Coconut source)
+                if _coconut.isinstance(releases, _Open) or _coconut.isinstance(releases, _Closed):  #319 (line in Coconut source)
+                    pass  #319 (line in Coconut source)
+                else:  #319 (line in Coconut source)
+                    _coconut.match_must_be_total(releases)  #319 (line in Coconut source)
             if _coconut.isinstance(releases, _Open):  #321 (line in Coconut source)
                 key = releases.next_key  #321 (line in Coconut source)
                 threads = releases.threads  #321 (line in Coconut source)
@@ -865,12 +871,6 @@ def _register(state: InternalState, free: _coconut.typing.Callable[[ReleaseType]
 
 
             raise _coconut.NotImplementedError  #319 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_1(releases: ReleaseMap) -> None:  #319 (line in Coconut source)
-            if _coconut.isinstance(releases, _Open) or _coconut.isinstance(releases, _Closed):  #319 (line in Coconut source)
-                pass  #319 (line in Coconut source)
-            else:  #319 (line in Coconut source)
-                _coconut.match_must_be_total(releases)  #319 (line in Coconut source)
-
     else:  #319 (line in Coconut source)
         @_coconut_match_params('1 releases', {"releases": 'ReleaseMap', "return": '(_coconut.typing.Tuple[ReleaseMap, ReleaseKey])'}, closure={"ReleaseMap": lambda: ReleaseMap, "_coconut": lambda: _coconut, "ReleaseKey": lambda: ReleaseKey})  #319 (line in Coconut source)
         def _coconut_where_registered_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #319 (line in Coconut source)
@@ -998,6 +998,11 @@ def _enter(state: InternalState) -> IO[Unit]:  #339 (line in Coconut source)
     if TYPE_CHECKING:  #342 (line in Coconut source)
         def _coconut_where_entered_0(releases: ReleaseMap) -> (_coconut.typing.Tuple[ReleaseMap, Unit]):  #342 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #342 (line in Coconut source)
+                if _coconut.isinstance(releases, _Open) or _coconut.isinstance(releases, _Closed):  #342 (line in Coconut source)
+                    pass  #342 (line in Coconut source)
+                else:  #342 (line in Coconut source)
+                    _coconut.match_must_be_total(releases)  #342 (line in Coconut source)
             if _coconut.isinstance(releases, _Open):  #344 (line in Coconut source)
                 next_key = releases.next_key  #344 (line in Coconut source)
                 threads = releases.threads  #344 (line in Coconut source)
@@ -1008,12 +1013,6 @@ def _enter(state: InternalState) -> IO[Unit]:  #339 (line in Coconut source)
 
 
             raise _coconut.NotImplementedError  #342 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_2(releases: ReleaseMap) -> None:  #342 (line in Coconut source)
-            if _coconut.isinstance(releases, _Open) or _coconut.isinstance(releases, _Closed):  #342 (line in Coconut source)
-                pass  #342 (line in Coconut source)
-            else:  #342 (line in Coconut source)
-                _coconut.match_must_be_total(releases)  #342 (line in Coconut source)
-
     else:  #342 (line in Coconut source)
         @_coconut_match_params('1 releases', {"releases": 'ReleaseMap', "return": '(_coconut.typing.Tuple[ReleaseMap, Unit])'}, closure={"ReleaseMap": lambda: ReleaseMap, "_coconut": lambda: _coconut, "Unit": lambda: Unit})  #342 (line in Coconut source)
         def _coconut_where_entered_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #342 (line in Coconut source)
@@ -1069,6 +1068,11 @@ if TYPE_CHECKING:  #349 (line in Coconut source)
     def _left(releases: ReleaseMap) -> (_coconut.typing.Tuple[ReleaseMap, T.List[_coconut.typing.Callable[[ReleaseType], IO[T.Any]]]]):  #349 (line in Coconut source)
         """What to free when a thread stops using the resources, newest first, which is everything if it's the last one."""  #349 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #349 (line in Coconut source)
+            if _coconut.isinstance(releases, _Open) or _coconut.isinstance(releases, _Closed):  #349 (line in Coconut source)
+                pass  #349 (line in Coconut source)
+            else:  #349 (line in Coconut source)
+                _coconut.match_must_be_total(releases)  #349 (line in Coconut source)
         if _coconut.isinstance(releases, _Open) and releases.threads == 1:  #352 (line in Coconut source)
             _coconut_case_releases_3 = releases.releases  #352 (line in Coconut source)
             return (_Closed(), [_coconut_case_releases_3[key] for key in sorted(_coconut_case_releases_3, reverse=True)])  #352 (line in Coconut source)
@@ -1082,12 +1086,6 @@ if TYPE_CHECKING:  #349 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #349 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(releases: ReleaseMap) -> None:  #349 (line in Coconut source)
-        if _coconut.isinstance(releases, _Open) or _coconut.isinstance(releases, _Closed):  #349 (line in Coconut source)
-            pass  #349 (line in Coconut source)
-        else:  #349 (line in Coconut source)
-            _coconut.match_must_be_total(releases)  #349 (line in Coconut source)
-
 else:  #349 (line in Coconut source)
     @_coconut_match_params('1 releases', {"releases": 'ReleaseMap', "return": '(_coconut.typing.Tuple[ReleaseMap, T.List[_coconut.typing.Callable[[ReleaseType], IO[T.Any]]]])'})  #349 (line in Coconut source)
     def _left(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #349 (line in Coconut source)

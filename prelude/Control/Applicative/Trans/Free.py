@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6fab341c
+# __coconut_hash__ = 0x6b1f6050
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Control/Applicative/Trans/Free.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -125,6 +125,11 @@ class _coconut_union_ApF(_coconut.union_base, _coconut.typing.Generic[_coconut_t
     if TYPE_CHECKING:  #24 (line in Coconut source)
         def __fmap__(self: _coconut.typing.Union[Pure[_coconut_typevar_A_0], Ap[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[T.Any], T.Any]) -> ApF[T.Any]:  # pyright: ignore[reportGeneralTypeIssues]  #24 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #24 (line in Coconut source)
+                if _coconut.isinstance(self, Pure) or _coconut.isinstance(self, Ap):  #24 (line in Coconut source)
+                    pass  #24 (line in Coconut source)
+                else:  #24 (line in Coconut source)
+                    _coconut.match_must_be_total(self)  #24 (line in Coconut source)
             if _coconut.isinstance(self, Pure):  #26 (line in Coconut source)
                 x = self.x  #26 (line in Coconut source)
                 return Pure(func(x))  #26 (line in Coconut source)
@@ -135,12 +140,6 @@ class _coconut_union_ApF(_coconut.union_base, _coconut.typing.Generic[_coconut_t
 
 
             raise _coconut.NotImplementedError  #24 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[Pure[_coconut_typevar_A_0], Ap[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[T.Any], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #24 (line in Coconut source)
-            if _coconut.isinstance(self, Pure) or _coconut.isinstance(self, Ap):  #24 (line in Coconut source)
-                pass  #24 (line in Coconut source)
-            else:  #24 (line in Coconut source)
-                _coconut.match_must_be_total(self)  #24 (line in Coconut source)
-
     else:  #24 (line in Coconut source)
         @_coconut_match_params('1 self, func', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "return": 'ApF[T.Any]'}, classdict=_coconut.locals())  #24 (line in Coconut source)
         def __fmap__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #24 (line in Coconut source)
@@ -347,6 +346,15 @@ if TYPE_CHECKING:  #48 (line in Coconut source)
     @_coconut_tco  #48 (line in Coconut source)
     def _apply(func: ApF[T.Any], x: ApF[T.Any]) -> ApF[T.Any]:  #48 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #48 (line in Coconut source)
+            if _coconut.isinstance(func, Pure) or _coconut.isinstance(func, Ap):  #48 (line in Coconut source)
+                pass  #48 (line in Coconut source)
+            else:  #48 (line in Coconut source)
+                _coconut.match_unhandled(func)  #48 (line in Coconut source)
+                if _coconut.isinstance(x, Pure):  #48 (line in Coconut source)
+                    pass  #48 (line in Coconut source)
+                else:  #48 (line in Coconut source)
+                    _coconut.match_must_be_total(x)  #48 (line in Coconut source)
         if _coconut.isinstance(func, Pure):  #50 (line in Coconut source)
             _coconut_case_func_0 = func.x  #50 (line in Coconut source)
             return x.__fmap__(_coconut_case_func_0)  #50 (line in Coconut source)
@@ -360,16 +368,6 @@ if TYPE_CHECKING:  #48 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #48 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(func: ApF[T.Any], x: ApF[T.Any]) -> None:  #48 (line in Coconut source)
-        if _coconut.isinstance(func, Pure) or _coconut.isinstance(func, Ap):  #48 (line in Coconut source)
-            pass  #48 (line in Coconut source)
-        else:  #48 (line in Coconut source)
-            _coconut.match_unhandled(func)  #48 (line in Coconut source)
-            if _coconut.isinstance(x, Pure):  #48 (line in Coconut source)
-                pass  #48 (line in Coconut source)
-            else:  #48 (line in Coconut source)
-                _coconut.match_must_be_total(x)  #48 (line in Coconut source)
-
 else:  #48 (line in Coconut source)
     @_coconut_tco  #48 (line in Coconut source)
     @_coconut_match_params('0 func, x', {"func": 'ApF[T.Any]', "x": 'ApF[T.Any]', "return": 'ApF[T.Any]'})  #49 (line in Coconut source)
@@ -543,6 +541,11 @@ if TYPE_CHECKING:  #87 (line in Coconut source)
     runApF :: (Applicative h, Functor g) => (forall a. f a -> h a) -> (forall a. g (h a) -> h a) -> ApF f g b -> h b
     """  #87 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #87 (line in Coconut source)
+            if _coconut.isinstance(x, Pure) or _coconut.isinstance(x, Ap):  #87 (line in Coconut source)
+                pass  #87 (line in Coconut source)
+            else:  #87 (line in Coconut source)
+                _coconut.match_must_be_total(x)  #87 (line in Coconut source)
         if _coconut.isinstance(x, Pure):  #92 (line in Coconut source)
             _coconut_case_x_1 = x.x  #92 (line in Coconut source)
             return pure(_coconut_case_x_1)  #92 (line in Coconut source)
@@ -553,12 +556,6 @@ if TYPE_CHECKING:  #87 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #87 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(nat: _coconut.typing.Callable[[T.Any], T.Any], outer: _coconut.typing.Callable[[T.Any], T.Any], x: ApF[T.Any]) -> None:  #87 (line in Coconut source)
-        if _coconut.isinstance(x, Pure) or _coconut.isinstance(x, Ap):  #87 (line in Coconut source)
-            pass  #87 (line in Coconut source)
-        else:  #87 (line in Coconut source)
-            _coconut.match_must_be_total(x)  #87 (line in Coconut source)
-
 else:  #87 (line in Coconut source)
     @_coconut_tco  #87 (line in Coconut source)
     @_coconut_match_params('3 nat, outer, x', {"nat": '_coconut.typing.Callable[[T.Any], T.Any]', "outer": '_coconut.typing.Callable[[T.Any], T.Any]', "x": 'ApF[T.Any]', "return": 'T.Any'})  #90 (line in Coconut source)
@@ -685,6 +682,11 @@ if TYPE_CHECKING:  #137 (line in Coconut source)
     @_coconut_tco  #137 (line in Coconut source)
     def _join_step(x: ApF[T.Any]) -> T.Any:  #137 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #137 (line in Coconut source)
+            if _coconut.isinstance(x, Pure) or _coconut.isinstance(x, Ap):  #137 (line in Coconut source)
+                pass  #137 (line in Coconut source)
+            else:  #137 (line in Coconut source)
+                _coconut.match_must_be_total(x)  #137 (line in Coconut source)
         if _coconut.isinstance(x, Pure):  #139 (line in Coconut source)
             _coconut_case_x_2 = x.x  #139 (line in Coconut source)
             return pure(_FreeAp.__pure__(_coconut_case_x_2))  #139 (line in Coconut source)
@@ -695,12 +697,6 @@ if TYPE_CHECKING:  #137 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #137 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(x: ApF[T.Any]) -> None:  #137 (line in Coconut source)
-        if _coconut.isinstance(x, Pure) or _coconut.isinstance(x, Ap):  #137 (line in Coconut source)
-            pass  #137 (line in Coconut source)
-        else:  #137 (line in Coconut source)
-            _coconut.match_must_be_total(x)  #137 (line in Coconut source)
-
 else:  #137 (line in Coconut source)
     @_coconut_tco  #137 (line in Coconut source)
     @_coconut_match_params('1 x', {"x": 'ApF[T.Any]', "return": 'T.Any'})  #138 (line in Coconut source)

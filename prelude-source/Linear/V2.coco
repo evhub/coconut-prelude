@@ -4,12 +4,13 @@ Linear.V2: vectors with two elements.
 
 import typing as T
 
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.num import atan2, cos, pi, sin
 from prelude.Linear.Internal import E, Vector, component, components
 from prelude.Linear.V1 import _x, ex  # NOQA (re-exported)
-from prelude.util import deriving
 
 
+@deriving(Ord, Read)
 data V2[A](x: A, y: A) from Vector[A]:
     """
     data V2 a = V2 !a !a
@@ -18,9 +19,6 @@ data V2[A](x: A, y: A) from Vector[A]:
     def __fmap__[B](self, func: A -> B) -> V2[B] = V2(func(self.x), func(self.y))
 
     def __bind__[B](self, func: A -> V2[B]) -> V2[B] = V2(func(self.x).x, func(self.y).y)
-
-
-deriving("Ord", "Read")(V2)
 
 
 def perp[A](v: V2[A]) -> V2[A] =

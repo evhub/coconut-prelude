@@ -21,27 +21,23 @@ import typing as T
 from functools import cached_property as _cached_property
 from struct import calcsize, error as StructError, unpack_from
 
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.io import IO
 from prelude.base.types import Either, Just, Left, Maybe, nothing, Right
-from prelude.util import deriving
 
 type Dpi = int
 
 type Contour = T.List[(float; float)]
 
 
+@deriving(Ord, Read)
 data PointSize(getPointSize: float):
     """newtype PointSize = PointSize {getPointSize :: Float}"""
 
 
-deriving("Ord", "Read")(PointSize)
-
-
+@deriving(Ord, Read)
 data FontStyle(fontStyleBold: bool = False, fontStyleItalic: bool = False):
     """data FontStyle = FontStyle {_fontStyleBold, _fontStyleItalic :: !Bool}"""
-
-
-deriving("Ord", "Read")(FontStyle)
 
 
 data CompositeScaling(a: float, b: float, c: float, d: float):
@@ -70,11 +66,9 @@ data BoundingBox(xMin: float, yMin: float, xMax: float, yMax: float, baselineHei
     """
 
 
+@deriving(Ord, Read)
 data FontDescriptor(descriptorFamilyName: str, descriptorStyle: FontStyle = FontStyle()):
     """data FontDescriptor = FontDescriptor {_descriptorFamilyName :: !Text, _descriptorStyle :: !FontStyle}"""
-
-
-deriving("Ord", "Read")(FontDescriptor)
 
 
 data FontCache(fonts: T.Mapping[FontDescriptor, str]):

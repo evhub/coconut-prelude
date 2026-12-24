@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd2ce050c
+# __coconut_hash__ = 0x69e9b8bf
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Network/WebSockets/Stream.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -165,6 +165,11 @@ class _Source(_io.RawIOBase):  #25 (line in Coconut source)
     if TYPE_CHECKING:  #39 (line in Coconut source)
         def _take(self, piece: Maybe[bytes]) -> None:  #39 (line in Coconut source)
 
+            def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #39 (line in Coconut source)
+                if _coconut.isinstance(piece, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(piece, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #39 (line in Coconut source)
+                    pass  #39 (line in Coconut source)
+                else:  #39 (line in Coconut source)
+                    _coconut.match_must_be_total(piece)  #39 (line in Coconut source)
             _coconut_case_fields_0 = _coconut_match_fields(None, Just, 'Just', 1)  # type: _coconut_matched_fields  #41 (line in Coconut source)
             _coconut_case_fields_1 = _coconut_match_fields(None, Nothing, 'Nothing', 0)  # type: _coconut_matched_fields  #43 (line in Coconut source)
             if _coconut.isinstance(piece, Just):  #41 (line in Coconut source)
@@ -177,12 +182,6 @@ class _Source(_io.RawIOBase):  #25 (line in Coconut source)
 
                 return None  #43 (line in Coconut source)
             raise _coconut.NotImplementedError  #39 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self, piece: Maybe[bytes]) -> None:  #39 (line in Coconut source)
-            if _coconut.isinstance(piece, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(piece, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #39 (line in Coconut source)
-                pass  #39 (line in Coconut source)
-            else:  #39 (line in Coconut source)
-                _coconut.match_must_be_total(piece)  #39 (line in Coconut source)
-
     else:  #39 (line in Coconut source)
         @_coconut_match_params('2 self, piece', {"piece": 'Maybe[bytes]', "return": 'None'}, classdict=_coconut.locals())  #39 (line in Coconut source)
         def _take(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #39 (line in Coconut source)
@@ -238,7 +237,8 @@ class _Source(_io.RawIOBase):  #25 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #51 (line in Coconut source)
+    if not TYPE_CHECKING:  # type: ignore[misc, unused-ignore]  #51 (line in Coconut source)
+        _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #51 (line in Coconut source)
 
 def makeStream(receive: IO[Maybe[bytes]], send: _coconut.typing.Callable[[Maybe[bytes]], IO[Unit]]) -> Stream:  #54 (line in Coconut source)
     """

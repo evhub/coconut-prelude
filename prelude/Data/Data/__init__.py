@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x138eb6e2
+# __coconut_hash__ = 0x5a098a8b
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Data/Data/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -491,6 +491,11 @@ if TYPE_CHECKING:  #100 (line in Coconut source)
     -- the constructors of a data type or a union, in order
     """  #100 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #100 (line in Coconut source)
+            if _coconut.isinstance(tp, DataType):  #100 (line in Coconut source)
+                pass  #100 (line in Coconut source)
+            else:  #100 (line in Coconut source)
+                _coconut.match_must_be_total(tp)  #100 (line in Coconut source)
         if _coconut.isinstance(tp, DataType):  #106 (line in Coconut source)
             _coconut_case_tycon_0 = tp.tycon  #106 (line in Coconut source)
             if _coconut_case_tycon_0 is bool:  #106 (line in Coconut source)
@@ -514,12 +519,6 @@ if TYPE_CHECKING:  #100 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #100 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(tp: DataType) -> None:  #100 (line in Coconut source)
-        if _coconut.isinstance(tp, DataType):  #100 (line in Coconut source)
-            pass  #100 (line in Coconut source)
-        else:  #100 (line in Coconut source)
-            _coconut.match_must_be_total(tp)  #100 (line in Coconut source)
-
 else:  #100 (line in Coconut source)
     @_coconut_tco  #100 (line in Coconut source)
     @_coconut_match_params('1 tp', {"tp": 'DataType', "return": 'T.List[Constr]'})  #104 (line in Coconut source)
@@ -723,6 +722,11 @@ if TYPE_CHECKING:  #179 (line in Coconut source)
     -- a value made with con, calling make (with no arguments) for each field
     """  #179 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #179 (line in Coconut source)
+            if _coconut.isinstance(con, Constr):  #179 (line in Coconut source)
+                pass  #179 (line in Coconut source)
+            else:  #179 (line in Coconut source)
+                _coconut.match_must_be_total(con)  #179 (line in Coconut source)
         if _coconut.isinstance(con, Constr) and _coconut.isinstance(con.conFields, _coconut.abc.Sequence) and not _coconut.isinstance(con.conFields, (_coconut.str, _coconut.bytes)) and _coconut.len(con.conFields) == 0 and _coconut.bool():  #185 (line in Coconut source)
             value = con.value  #185 (line in Coconut source)
             if value is not None:  #185 (line in Coconut source)
@@ -743,12 +747,6 @@ if TYPE_CHECKING:  #179 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #179 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(make: _coconut.typing.Callable[[], T.Any], con: Constr) -> None:  #179 (line in Coconut source)
-        if _coconut.isinstance(con, Constr):  #179 (line in Coconut source)
-            pass  #179 (line in Coconut source)
-        else:  #179 (line in Coconut source)
-            _coconut.match_must_be_total(con)  #179 (line in Coconut source)
-
 else:  #179 (line in Coconut source)
     @_coconut_tco  #179 (line in Coconut source)
     @_coconut_match_params('2 make, con', {"make": '_coconut.typing.Callable[[], T.Any]', "con": 'Constr', "return": 'T.Any'})  #183 (line in Coconut source)
@@ -1593,6 +1591,11 @@ if TYPE_CHECKING:  #368 (line in Coconut source)
     -- the constructor of tp that rep describes
     """  #368 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #368 (line in Coconut source)
+            if _coconut.isinstance(rep, AlgConstr) or _coconut.isinstance(rep, IntConstr) or _coconut.isinstance(rep, FloatConstr) or _coconut.isinstance(rep, CharConstr):  #368 (line in Coconut source)
+                pass  #368 (line in Coconut source)
+            else:  #368 (line in Coconut source)
+                _coconut.match_must_be_total(rep)  #368 (line in Coconut source)
         if _coconut.isinstance(rep, AlgConstr):  #374 (line in Coconut source)
             n = rep.index  #374 (line in Coconut source)
             return indexConstr(tp, n)  #374 (line in Coconut source)
@@ -1608,12 +1611,6 @@ if TYPE_CHECKING:  #368 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #368 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(tp: DataType, rep: ConstrRep) -> None:  #368 (line in Coconut source)
-        if _coconut.isinstance(rep, AlgConstr) or _coconut.isinstance(rep, IntConstr) or _coconut.isinstance(rep, FloatConstr) or _coconut.isinstance(rep, CharConstr):  #368 (line in Coconut source)
-            pass  #368 (line in Coconut source)
-        else:  #368 (line in Coconut source)
-            _coconut.match_must_be_total(rep)  #368 (line in Coconut source)
-
 else:  #368 (line in Coconut source)
     @_coconut_tco  #368 (line in Coconut source)
     @_coconut_match_params('2 tp, rep', {"tp": 'DataType', "rep": 'ConstrRep', "return": 'Constr'})  #372 (line in Coconut source)

@@ -1,0 +1,109 @@
+"""
+Dhall.Diff (the dhall package): how two expressions differ, without the parts
+that are the same.
+
+    diff(expected, actual)      # such as
+
+    { host : …
+    , port : - Natural
+             + Text
+    , …
+    }
+"""
+
+import typing as T
+
+from prelude.Dhall.Eval import alphaNormalize
+from prelude.Dhall.Pretty import prettyExpr, prettyLabel
+from prelude.Dhall.Syntax import App, Builtin, denote, Expr, Lam, ListLit, Op, Pi, Record, RecordLit, Some, Union
+from prelude.Prettyprinter import align, _cat, defaultLayoutOptions, Doc, hardline, layoutPretty, renderString
+
+
+def diff(expected: Expr, actual: Expr) -> str =
+    """
+    diffNormalized :: (Eq a, Pretty a) => Expr s a -> Expr s a -> Doc Ann
+    -- the differences of two expressions, which should be in normal form
+    """
+    (
+        _diff(denote(expected), denote(actual))
+        |> layoutPretty$(defaultLayoutOptions)
+        |> renderString
+    )
+
+
+_SAME = _cat("…")
+
+
+def _diff(x: Expr, y: Expr) -> Doc = _SAME if alphaNormalize(x) == alphaNormalize(y) else _inside(x, y)
+
+
+case def _inside:
+    """
+    The parts that differ of two expressions of the same kind, or else both of
+    them. (A decoder's type can have a ? for either of two types, and a _ for any.)
+    """
+    type(x: Expr, y: Expr) -> Doc
+    case(Builtin("_"), _) = _SAME
+    case(Op("?", a, b) as x, y) = _SAME if _SAME in (_diff(a, y), _diff(b, y)) else _both(prettyExpr(x), prettyExpr(y))
+    case(Record(xs), Record(ys)) = _fields("{", ":", "}", xs, ys)
+    case(RecordLit(xs), RecordLit(ys)) = _fields("{", "=", "}", xs, ys)
+    case(Union(xs), Union(ys)) = _fields("<", ":", ">", xs, ys)
+    case(ListLit(_, xs), ListLit(_, ys) if len(xs) == len(ys) and xs) =
+        _around([_diff(x, y) for x, y in zip(xs, ys)], items => _listed("[", ",", "]", items))
+    case(Some(x), Some(y)) = _around([_diff(x, y)], def ([inner]) => _cat("Some ", inner))
+    case(App(f, x), App(g, y) if f == g) = _around([_diff(x, y)], def ([inner]) => _cat(prettyExpr(f), " ", inner))
+    case(Pi(_, a, x), Pi(_, b, y)) = _around([_diff(a, b), _diff(x, y)], def ([domain, result]) => align(_cat(
+        "  ", domain, hardline, "→ ", result
+    )))
+    case(Lam(_, a, x), Lam(_, b, y)) = _around([_diff(a, b), _diff(x, y)], def ([domain, result]) => align(_cat(
+        "λ(… : ", domain, ")", hardline, "→ ", result
+    )))
+    case(x, y) = _both(prettyExpr(x), prettyExpr(y))
+
+
+def _both(x: Doc, y: Doc) -> Doc = align(_cat("- ", align(x), hardline, "+ ", align(y)))
+
+
+def _around(inner: Doc[], func: Doc[] -> Doc) -> Doc =
+    """What goes around some differences, if there are any."""
+    func(inner) if any(x is not _SAME for x in inner) else _SAME
+
+
+def _fields(start: str, sign: str, end: str, xs: T.Mapping[str, Expr?], ys: T.Mapping[str, Expr?]) -> Doc =
+    _SAME if not changed else (
+        _listed(start, "|" if start == "<" else ",", end, [*changed, *([_SAME] if len(changed) < len(names) else [])])
+    ) where:
+        names = sorted({*xs, *ys})
+        changed = [x for name in names for x in [_changed(name, sign, xs, ys)] if x is not _SAME]
+
+
+def _changed(name: str, sign: str, xs: T.Mapping[str, Expr?], ys: T.Mapping[str, Expr?]) -> Doc:
+    """How a field differs."""
+    if name not in ys:
+        return _cat("- ", _field(name, sign, xs[name]))
+    if name not in xs:
+        return _cat("+ ", _field(name, sign, ys[name]))
+    match (xs[name], ys[name]):
+        case (None, None):
+            return _SAME
+        case (x, y) if x is not None and y is not None:
+            return _around([_diff(x, y)], def ([inner]) => _cat(prettyLabel(name), f" {sign} ", inner))
+        case (x, y):
+            return _both(_field(name, sign, x), _field(name, sign, y))
+
+
+def _field(name: str, sign: str, x: Expr?) -> Doc =
+    _cat(prettyLabel(name), *([f" {sign} ", align(prettyExpr(x))] if x is not None else []))
+
+
+def _listed(start: str, between: str, end: str, items: Doc[]) -> Doc =
+    align(_cat(start, " ", _joined(hardline, between, items), hardline, end))
+
+
+def _joined(line: Doc, between: str, items: Doc[]) -> Doc =
+    _cat(*(_cat(line, between, " ", item) if i else item for i, item in enumerate(items)))
+
+
+__all__ = [
+    "diff",
+]

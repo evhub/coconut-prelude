@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5c4173cb
+# __coconut_hash__ = 0x7ed2c64c
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../prelude-source/Control/Debounce.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
     _coconut_pop_path = False
@@ -341,6 +341,11 @@ if TYPE_CHECKING:  #99 (line in Coconut source)
     @_coconut_tco  #99 (line in Coconut source)
     def _debounce(edge: DebounceEdge, action: IO[Unit], freq: int, fork: _Fork, baton: MVar[Unit]) -> IO[IO[Unit]]:  #99 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #99 (line in Coconut source)
+            if _coconut.isinstance(edge, Leading) or _coconut.isinstance(edge, LeadingMute) or _coconut.isinstance(edge, Trailing) or _coconut.isinstance(edge, TrailingDelay):  #99 (line in Coconut source)
+                pass  #99 (line in Coconut source)
+            else:  #99 (line in Coconut source)
+                _coconut.match_must_be_total(edge)  #99 (line in Coconut source)
         if _coconut.isinstance(edge, Leading):  #101 (line in Coconut source)
             return fmap(_coconut_partial(_leading, action, freq, fork, baton), newEmptyMVar)  #101 (line in Coconut source)
         if _coconut.isinstance(edge, LeadingMute):  #102 (line in Coconut source)
@@ -354,12 +359,6 @@ if TYPE_CHECKING:  #99 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #99 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(edge: DebounceEdge, action: IO[Unit], freq: int, fork: _Fork, baton: MVar[Unit]) -> None:  #99 (line in Coconut source)
-        if _coconut.isinstance(edge, Leading) or _coconut.isinstance(edge, LeadingMute) or _coconut.isinstance(edge, Trailing) or _coconut.isinstance(edge, TrailingDelay):  #99 (line in Coconut source)
-            pass  #99 (line in Coconut source)
-        else:  #99 (line in Coconut source)
-            _coconut.match_must_be_total(edge)  #99 (line in Coconut source)
-
 else:  #99 (line in Coconut source)
     @_coconut_tco  #99 (line in Coconut source)
     @_coconut_match_params('1 edge, action, freq, fork, baton', {"edge": 'DebounceEdge', "action": 'IO[Unit]', "freq": 'int', "fork": '_Fork', "baton": 'MVar[Unit]', "return": 'IO[IO[Unit]]'})  #100 (line in Coconut source)

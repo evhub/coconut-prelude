@@ -7,13 +7,13 @@ import typing as T
 import itertools as _it
 
 from prelude.base.classes import \fmap, bind
+from prelude.base.deriving import deriving, Read
 from prelude.base.io import IO
 from prelude.base.types import Just, Maybe, Unit, nothing
 from prelude.Control.DeepSeq import rnf
 from prelude.Control.Monad import replicateM_
 from prelude.Data.Aeson import parseJSON, toJSON
 from prelude.Data.Vector import Vector, fromList
-from prelude.util import deriving
 
 
 # Benchmarks:
@@ -233,6 +233,7 @@ case def benchNames:
 # Measurements:
 
 
+@deriving(Read)
 data Measured(
     measTime: float,
     measCpuTime: float,
@@ -269,8 +270,6 @@ type _Fields = (
     float; float; Maybe[int]; int; Maybe[int]; Maybe[int]; Maybe[int]; Maybe[int];
     Maybe[float]; Maybe[float]; Maybe[float]; Maybe[float]
 )
-
-deriving("Read")(Measured)
 
 
 #: measureAccessors_ :: [(String, (Measured -> Maybe Double, String))]

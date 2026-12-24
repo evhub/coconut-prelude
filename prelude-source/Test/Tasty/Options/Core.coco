@@ -5,6 +5,7 @@ Test.Tasty.Options.Core: the options that every test suite has.
 import re as _re
 
 from prelude.base.classes import mappend, \fmap
+from prelude.base.deriving import deriving, Ord
 from prelude.base.types import Maybe, Just, nothing
 from prelude.Control.Concurrent import getNumCapabilities
 from prelude.base.io import unsafePerformIO
@@ -13,9 +14,9 @@ from prelude.Test.Tasty.Options import (
     IsOption, Option, mkFlagCLParser, mkOptionCLParser, safeRead, safeReadBool, idm,
 )
 from prelude.Test.Tasty.Patterns import TestPattern
-from prelude.util import deriving
 
 
+@deriving(Ord)
 data NumThreads(getNumThreads: int) from IsOption:
     """
     newtype NumThreads = NumThreads {getNumThreads :: Int}
@@ -40,6 +41,7 @@ data NumThreads(getNumThreads: int) from IsOption:
     def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, short("j") `mappend` metavar("NUMBER"))
 
 
+@deriving(Ord)
 union Timeout from IsOption:
     """
     data Timeout = Timeout Integer String | NoTimeout
@@ -82,6 +84,7 @@ def mkTimeout(micros: int) -> Timeout =
     TimeoutAfter(micros, f"{micros / 10**6:.6f}".rstrip("0").rstrip(".") + "s")
 
 
+@deriving(Ord)
 data HideProgress(getHideProgress: bool) from IsOption:
     """
     newtype HideProgress = HideProgress {getHideProgress :: Bool}
@@ -97,11 +100,6 @@ data HideProgress(getHideProgress: bool) from IsOption:
 
     @classmethod
     def __optionCLParser__(cls) -> Parser = mkFlagCLParser(idm, HideProgress(True))
-
-
-deriving("Ord")(NumThreads)
-deriving("Ord")(Timeout)
-deriving("Ord")(HideProgress)
 
 
 #: coreOptions :: [OptionDescription]

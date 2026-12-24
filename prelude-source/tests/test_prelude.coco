@@ -11,6 +11,7 @@ from prelude import operator <>
 import prelude.Data.Tree as Tree
 from prelude.System.Console.ANSI import Dull
 from prelude.tests.helpers import raised
+from prelude.util import constructors_of
 from prelude import (
     operator <$>,
     operator <*>,
@@ -718,12 +719,12 @@ def test_function_monad() -> None:
 
 
 def test_deriving() -> None:
+    @deriving(Ord, Enum, Bounded, Read)
     union Color:
         data Red()
         data Green()
         data Blue()
 
-    deriving(Ord, Enum, Bounded, Read)(Color)
     assert Red() < Green() < Blue()
     assert minBound(Color) == Red()
     assert maxBound(Green()) == Blue()
@@ -733,33 +734,72 @@ def test_deriving() -> None:
     assert fromEnum(Blue()) == 2
     assert read("[Red,Blue]") == [Red(), Blue()]
     assert show(Green()) == "Green"
-    data Pt(x, y)
-    deriving("Read")(Pt)
+
+
+@deriving(Ord, Read)
+data Pt[A](x: A, y: A)
+
+
+def test_deriving_for_one_constructor() -> None:
     assert read("Pt 1 (-2)") == Pt(1, -2)
-    try:
-        deriving("Monad")
-    except TypeError:
-        pass
-    else:
-        assert False
+    assert Pt(1, 2) < Pt(1, 3) <= Pt(1, 3) and max(Pt(0, 9), Pt(1, 0)) == Pt(1, 0)
+
+
+def test_deriving_errors() -> None:
+    assert "import Ord, and give that" in str(raised(() => deriving("Ord")))
+    assert "cannot derive Pt (can derive Eq, " in str(raised(() => deriving(Pt)))
+    assert "nullary, unlike Pt" in str(raised(() => deriving(Enum)(Pt)))
+    assert "nullary, unlike Shape" in str(raised(() => toEnum(0, Shape)))
+
+
+@deriving(Enum)
+union Shape:
+    data Dot()
+    data Circle(radius: float)
+
+
+class Described(T.Protocol):
+    """A program's own class, which says what a value is made of."""
+    def described(self) -> str = "?"
+
+
+@derivable(Described)
+def _(tp: T.Any) -> None:
+    tp.described = self => (  # NOQA (deriving a method)
+        f"{type(self).__name__}, one of {len(constructors_of(tp))}, with {', '.join(self._fields) or 'no fields'}"
+    )
+
+
+@deriving(Described, Eq, Show)
+union Animal:
+    data Cat(name: str, lives: int)
+    data Fish()
+
+
+def test_derivable() -> None:
+    cat: T.Any = Cat("Tom", 9)
+    fish: T.Any = Fish()
+    assert (
+        cat.described() == "Cat, one of 2, with name, lives" and fish.described() == "Fish, one of 2, with no fields"
+    )
 
 
 def lipstick() -> T.Any:
+    @deriving(Read)
     union Lipstick:
         data Rouge()
         data Vivid()
 
-    deriving("Read")(Lipstick)
     return Lipstick
 
 
 def wine() -> T.Any:
+    @deriving(Read)
     union Wine:
         data Rouge()
         data Bottles(n: int)
         data Node(x: int)
 
-    deriving("Read")(Wine)
     return Wine
 
 

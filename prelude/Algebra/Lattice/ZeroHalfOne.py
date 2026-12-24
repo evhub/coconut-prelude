@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf6a4851f
+# __coconut_hash__ = 0x5c7929a1
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Algebra/Lattice/ZeroHalfOne.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -85,66 +85,51 @@ if not TYPE_CHECKING:
 
 
 
-from prelude.util import deriving  #6 (line in Coconut source)
+from prelude.base.deriving import Bounded  #6 (line in Coconut source)
+from prelude.base.deriving import deriving  #6 (line in Coconut source)
+from prelude.base.deriving import Enum  #6 (line in Coconut source)
+from prelude.base.deriving import Ord  #6 (line in Coconut source)
+from prelude.base.deriving import Read  #6 (line in Coconut source)
 
 
-class _coconut_union_ZeroHalfOne(_coconut.union_base):  #9 (line in Coconut source)
+@deriving(Ord, Enum, Bounded, Read)  #9 (line in Coconut source)
+@_coconut.class_named(_coconut_py_str('ZeroHalfOne'))  #10 (line in Coconut source)
+class _coconut_union_ZeroHalfOne(_coconut.union_base):  #10 (line in Coconut source)
     """
     data ZeroHalfOne = Zero | Half | One
-    """  #12 (line in Coconut source)
-    __slots__ = ()  #9 (line in Coconut source)
-    if TYPE_CHECKING:  #9 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Zero], _coconut.typing.Type[Half], _coconut.typing.Type[One]], ...]]'  #9 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_ZeroHalfOne]]'  #9 (line in Coconut source)
-    else:  #9 (line in Coconut source)
-        _coconut_union_variants = ('Zero', 'Half', 'One')  #9 (line in Coconut source)
+    """  #13 (line in Coconut source)
+    __slots__ = ()  #10 (line in Coconut source)
+    if TYPE_CHECKING:  #10 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Zero], _coconut.typing.Type[Half], _coconut.typing.Type[One]], ...]]'  #10 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_ZeroHalfOne]]'  #10 (line in Coconut source)
+    else:  #10 (line in Coconut source)
+        _coconut_union_variants = ('Zero', 'Half', 'One')  #10 (line in Coconut source)
 
-    def __or__(self: ZeroHalfOne, other: ZeroHalfOne) -> ZeroHalfOne:  # pyright: ignore[reportGeneralTypeIssues]  # type: ignore  #18 (line in Coconut source)
-        return max(self, other)  # type: ignore  #18 (line in Coconut source)
-
-
-    def __and__(self: ZeroHalfOne, other: ZeroHalfOne) -> ZeroHalfOne:  # pyright: ignore[reportGeneralTypeIssues]  # type: ignore  #20 (line in Coconut source)
-        return min(self, other)  # type: ignore  #20 (line in Coconut source)
+    def __or__(self: ZeroHalfOne, other: ZeroHalfOne) -> ZeroHalfOne:  # type: ignore  # pyright: ignore[reportGeneralTypeIssues]  #19 (line in Coconut source)
+        return max(self, other)  # type: ignore  #19 (line in Coconut source)
 
 
-    @staticmethod  #22 (line in Coconut source)
-    def __bottom__() -> ZeroHalfOne:  #23 (line in Coconut source)
-        return Zero()  #23 (line in Coconut source)
+    def __and__(self: ZeroHalfOne, other: ZeroHalfOne) -> ZeroHalfOne:  # type: ignore  # pyright: ignore[reportGeneralTypeIssues]  #21 (line in Coconut source)
+        return min(self, other)  # type: ignore  #21 (line in Coconut source)
 
 
-    @staticmethod  #25 (line in Coconut source)
-    def __top__() -> ZeroHalfOne:  #26 (line in Coconut source)
-        return One()  #26 (line in Coconut source)
+    @staticmethod  #23 (line in Coconut source)
+    def __bottom__() -> ZeroHalfOne:  #24 (line in Coconut source)
+        return Zero()  #24 (line in Coconut source)
 
 
-    def __implies__(self: ZeroHalfOne, other: ZeroHalfOne) -> ZeroHalfOne:  # pyright: ignore[reportGeneralTypeIssues]  # type: ignore  #28 (line in Coconut source)
-        return One() if self <= other else other  # type: ignore  #28 (line in Coconut source)
+    @staticmethod  #26 (line in Coconut source)
+    def __top__() -> ZeroHalfOne:  #27 (line in Coconut source)
+        return One()  #27 (line in Coconut source)
+
+
+    def __implies__(self: ZeroHalfOne, other: ZeroHalfOne) -> ZeroHalfOne:  # type: ignore  # pyright: ignore[reportGeneralTypeIssues]  #29 (line in Coconut source)
+        return One() if self <= other else other  # type: ignore  #29 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #9 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('ZeroHalfOne'))(_coconut_union_ZeroHalfOne)  #9 (line in Coconut source)
-class Zero(_coconut_union_ZeroHalfOne, _coconut.collections.namedtuple("Zero", ()), _coconut.union_variant):  #13 (line in Coconut source)
-    __slots__ = ()  #13 (line in Coconut source)
-    _coconut_is_data = True  #13 (line in Coconut source)
-    __match_args__ = ()  #13 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #13 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #13 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #13 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #13 (line in Coconut source)
-    def __eq__(self, other):  #13 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #13 (line in Coconut source)
-    def __hash__(self):  #13 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #13 (line in Coconut source)
-    if not TYPE_CHECKING:  #13 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #13 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #13 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #13 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #13 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #13 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #13 (line in Coconut source)
-
-class Half(_coconut_union_ZeroHalfOne, _coconut.collections.namedtuple("Half", ()), _coconut.union_variant):  #14 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #10 (line in Coconut source)
+class Zero(_coconut_union_ZeroHalfOne, _coconut.collections.namedtuple("Zero", ()), _coconut.union_variant):  #14 (line in Coconut source)
     __slots__ = ()  #14 (line in Coconut source)
     _coconut_is_data = True  #14 (line in Coconut source)
     __match_args__ = ()  #14 (line in Coconut source)
@@ -164,7 +149,7 @@ class Half(_coconut_union_ZeroHalfOne, _coconut.collections.namedtuple("Half", (
         __replace__ = _coconut.data_copy_replace  #14 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #14 (line in Coconut source)
 
-class One(_coconut_union_ZeroHalfOne, _coconut.collections.namedtuple("One", ()), _coconut.union_variant):  #15 (line in Coconut source)
+class Half(_coconut_union_ZeroHalfOne, _coconut.collections.namedtuple("Half", ()), _coconut.union_variant):  #15 (line in Coconut source)
     __slots__ = ()  #15 (line in Coconut source)
     _coconut_is_data = True  #15 (line in Coconut source)
     __match_args__ = ()  #15 (line in Coconut source)
@@ -184,19 +169,36 @@ class One(_coconut_union_ZeroHalfOne, _coconut.collections.namedtuple("One", ())
         __replace__ = _coconut.data_copy_replace  #15 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #15 (line in Coconut source)
 
+class One(_coconut_union_ZeroHalfOne, _coconut.collections.namedtuple("One", ()), _coconut.union_variant):  #16 (line in Coconut source)
+    __slots__ = ()  #16 (line in Coconut source)
+    _coconut_is_data = True  #16 (line in Coconut source)
+    __match_args__ = ()  #16 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #16 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #16 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #16 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #16 (line in Coconut source)
+    def __eq__(self, other):  #16 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #16 (line in Coconut source)
+    def __hash__(self):  #16 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #16 (line in Coconut source)
+    if not TYPE_CHECKING:  #16 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #16 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #16 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #16 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #16 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #16 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #16 (line in Coconut source)
 
-if TYPE_CHECKING:  #9 (line in Coconut source)
-    ZeroHalfOne = Zero | Half | One  #9 (line in Coconut source)
-else:  #9 (line in Coconut source)
-    _coconut_union_ZeroHalfOne.__union_variants__ = (Zero, Half, One)  #9 (line in Coconut source)
-    _coconut_union_ZeroHalfOne.__union__ = _coconut_union_ZeroHalfOne  #9 (line in Coconut source)
-    ZeroHalfOne = _coconut_union_ZeroHalfOne  #9 (line in Coconut source)
 
-deriving("Ord", "Enum", "Bounded", "Read")(ZeroHalfOne)  #31 (line in Coconut source)
+if TYPE_CHECKING:  #10 (line in Coconut source)
+    ZeroHalfOne = Zero | Half | One  #10 (line in Coconut source)
+else:  #10 (line in Coconut source)
+    _coconut_union_ZeroHalfOne.__union_variants__ = (Zero, Half, One)  #10 (line in Coconut source)
+    _coconut_union_ZeroHalfOne.__union__ = _coconut_union_ZeroHalfOne  #10 (line in Coconut source)
+    ZeroHalfOne = _coconut_union_ZeroHalfOne  #10 (line in Coconut source)
 
-
-__all__ = [  #34 (line in Coconut source)
-    "ZeroHalfOne",  #35 (line in Coconut source)
-    "Zero",  #36 (line in Coconut source)
-    "Half",  #37 (line in Coconut source)
-    "One"]  #38 (line in Coconut source)
+__all__ = [  #32 (line in Coconut source)
+    "ZeroHalfOne",  #33 (line in Coconut source)
+    "Zero",  #34 (line in Coconut source)
+    "Half",  #35 (line in Coconut source)
+    "One"]  #36 (line in Coconut source)

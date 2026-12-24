@@ -5,6 +5,7 @@ Brick.Types.Internal: what widgets are, and what drawing them needs and gives.
 import typing as T
 
 from prelude.base.classes import Monadic, asTypeOf
+from prelude.base.deriving import deriving, Ord, Read
 from prelude.base.io import IO
 from prelude.base.types import Just, Maybe, Unit, nothing
 from prelude.Brick.AttrMap import AttrMap, AttrName, attrMapLookup
@@ -18,16 +19,13 @@ from prelude.Graphics.Vty import Vty
 from prelude.Graphics.Vty.Attributes import Attr
 from prelude.Graphics.Vty.Image import DisplayRegion, Image, emptyImage
 from prelude.Graphics.Vty.Input.Events import Button, Event, Modifier
-from prelude.util import deriving
 
 
+@deriving(Read)
 union Direction:
     """data Direction = Up | Down"""
     data Up()
     data Down()
-
-
-deriving("Read")(Direction)
 
 
 union ScrollRequest:
@@ -44,6 +42,7 @@ union ScrollRequest:
     data SetLeft(column: int)
 
 
+@deriving(Ord)
 union Size:
     """
     data Size = Fixed | Greedy
@@ -51,9 +50,6 @@ union Size:
     """
     data Fixed()
     data Greedy()
-
-
-deriving("Ord")(Size)
 
 
 union ViewportType:

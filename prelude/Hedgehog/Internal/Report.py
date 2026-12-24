@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2dc90d45
+# __coconut_hash__ = 0x51becd66
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Report.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -416,6 +416,11 @@ if TYPE_CHECKING:  #79 (line in Coconut source)
     fromResult :: Result -> Summary
     """  #79 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #79 (line in Coconut source)
+            if _coconut.isinstance(result, Failed) or _coconut.isinstance(result, GaveUp) or _coconut.isinstance(result, OK):  #79 (line in Coconut source)
+                pass  #79 (line in Coconut source)
+            else:  #79 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #79 (line in Coconut source)
         if _coconut.isinstance(result, Failed):  #84 (line in Coconut source)
             return Summary(summaryFailed=1)  #84 (line in Coconut source)
         if _coconut.isinstance(result, GaveUp):  #85 (line in Coconut source)
@@ -425,12 +430,6 @@ if TYPE_CHECKING:  #79 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #79 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(result: Result) -> None:  #79 (line in Coconut source)
-        if _coconut.isinstance(result, Failed) or _coconut.isinstance(result, GaveUp) or _coconut.isinstance(result, OK):  #79 (line in Coconut source)
-            pass  #79 (line in Coconut source)
-        else:  #79 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #79 (line in Coconut source)
-
 else:  #79 (line in Coconut source)
     @_coconut_match_params('1 result', {"result": 'Result', "return": 'Summary'})  #79 (line in Coconut source)
     def fromResult(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #79 (line in Coconut source)
@@ -695,6 +694,11 @@ if TYPE_CHECKING:  #180 (line in Coconut source)
     @_coconut_tco  #180 (line in Coconut source)
     def _progress_lines(paint: Paint, name: _coconut.typing.Optional[PropertyName], report: Report[Progress], status: Progress) -> T.List[str]:  #180 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #180 (line in Coconut source)
+            if _coconut.isinstance(status, Running) or _coconut.isinstance(status, Shrinking):  #180 (line in Coconut source)
+                pass  #180 (line in Coconut source)
+            else:  #180 (line in Coconut source)
+                _coconut.match_must_be_total(status)  #180 (line in Coconut source)
         if _coconut.isinstance(status, Running):  #182 (line in Coconut source)
             return [f"● {_name(name)}passed {_count(report.reportTests, 'test')}{_with_discards(report)} (running)",  #183 (line in Coconut source)
                 *_coverage_lines(paint, report)]  #184 (line in Coconut source)
@@ -707,12 +711,6 @@ if TYPE_CHECKING:  #180 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #180 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(paint: Paint, name: _coconut.typing.Optional[PropertyName], report: Report[Progress], status: Progress) -> None:  #180 (line in Coconut source)
-        if _coconut.isinstance(status, Running) or _coconut.isinstance(status, Shrinking):  #180 (line in Coconut source)
-            pass  #180 (line in Coconut source)
-        else:  #180 (line in Coconut source)
-            _coconut.match_must_be_total(status)  #180 (line in Coconut source)
-
 else:  #180 (line in Coconut source)
     @_coconut_tco  #180 (line in Coconut source)
     @_coconut_match_params('4 paint, name, report, status', {"paint": 'Paint', "name": '_coconut.typing.Optional[PropertyName]', "report": 'Report[Progress]', "status": 'Progress', "return": 'T.List[str]'})  #181 (line in Coconut source)
@@ -792,6 +790,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderResult)  #197 (line in Co
 if TYPE_CHECKING:  #204 (line in Coconut source)
     def _result_lines(paint: Paint, name: _coconut.typing.Optional[PropertyName], report: Report[Result], result: Result) -> T.List[str]:  #204 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #204 (line in Coconut source)
+            if _coconut.isinstance(result, OK) or _coconut.isinstance(result, GaveUp) or _coconut.isinstance(result, Failed):  #204 (line in Coconut source)
+                pass  #204 (line in Coconut source)
+            else:  #204 (line in Coconut source)
+                _coconut.match_must_be_total(result)  #204 (line in Coconut source)
         if _coconut.isinstance(result, OK):  #206 (line in Coconut source)
             return _under_icon(paint, "ok", "✓", [  #206 (line in Coconut source)
                 f"{_name(name)}passed {_count(report.reportTests, 'test')}.",  #207 (line in Coconut source)
@@ -812,12 +815,6 @@ if TYPE_CHECKING:  #204 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #204 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(paint: Paint, name: _coconut.typing.Optional[PropertyName], report: Report[Result], result: Result) -> None:  #204 (line in Coconut source)
-        if _coconut.isinstance(result, OK) or _coconut.isinstance(result, GaveUp) or _coconut.isinstance(result, Failed):  #204 (line in Coconut source)
-            pass  #204 (line in Coconut source)
-        else:  #204 (line in Coconut source)
-            _coconut.match_must_be_total(result)  #204 (line in Coconut source)
-
 else:  #204 (line in Coconut source)
     @_coconut_match_params('4 paint, name, report, result', {"paint": 'Paint', "name": '_coconut.typing.Optional[PropertyName]', "report": 'Report[Result]', "result": 'Result', "return": 'T.List[str]'})  #204 (line in Coconut source)
     def _result_lines(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #204 (line in Coconut source)
@@ -957,6 +954,11 @@ if TYPE_CHECKING:  #266 (line in Coconut source)
     @_coconut_tco  #266 (line in Coconut source)
     def _diff_line(paint: Paint, line: LineDiff) -> str:  #266 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #266 (line in Coconut source)
+            if _coconut.isinstance(line, _coconut.unhandled_data_type(LineSame, 1)[0] or LineSame) or _coconut.isinstance(line, _coconut.unhandled_data_type(LineRemoved, 1)[0] or LineRemoved) or _coconut.isinstance(line, _coconut.unhandled_data_type(LineAdded, 1)[0] or LineAdded):  #266 (line in Coconut source)
+                pass  #266 (line in Coconut source)
+            else:  #266 (line in Coconut source)
+                _coconut.match_must_be_total(line)  #266 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, LineSame, 'LineSame', 1)  # type: _coconut_matched_fields  #268 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, LineRemoved, 'LineRemoved', 1)  # type: _coconut_matched_fields  #269 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, LineAdded, 'LineAdded', 1)  # type: _coconut_matched_fields  #270 (line in Coconut source)
@@ -975,12 +977,6 @@ if TYPE_CHECKING:  #266 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #266 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(paint: Paint, line: LineDiff) -> None:  #266 (line in Coconut source)
-        if _coconut.isinstance(line, _coconut.unhandled_data_type(LineSame, 1)[0] or LineSame) or _coconut.isinstance(line, _coconut.unhandled_data_type(LineRemoved, 1)[0] or LineRemoved) or _coconut.isinstance(line, _coconut.unhandled_data_type(LineAdded, 1)[0] or LineAdded):  #266 (line in Coconut source)
-            pass  #266 (line in Coconut source)
-        else:  #266 (line in Coconut source)
-            _coconut.match_must_be_total(line)  #266 (line in Coconut source)
-
 else:  #266 (line in Coconut source)
     @_coconut_tco  #266 (line in Coconut source)
     @_coconut_match_params('2 paint, line', {"paint": 'Paint', "line": 'LineDiff', "return": 'str'})  #267 (line in Coconut source)

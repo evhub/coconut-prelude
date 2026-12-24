@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd551c22e
+# __coconut_hash__ = 0x208763b5
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Statistics/Test/StudentT.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -112,6 +112,11 @@ if TYPE_CHECKING:  #19 (line in Coconut source)
     @_coconut_tco  #19 (line in Coconut source)
     def _significance(test: PositionTest, d: StudentT, t: float) -> PValue[float]:  #19 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #19 (line in Coconut source)
+            if _coconut.isinstance(test, _coconut.unhandled_data_type(SamplesDiffer, 0)[0] or SamplesDiffer) or _coconut.isinstance(test, _coconut.unhandled_data_type(AGreater, 0)[0] or AGreater) or _coconut.isinstance(test, _coconut.unhandled_data_type(BGreater, 0)[0] or BGreater):  #19 (line in Coconut source)
+                pass  #19 (line in Coconut source)
+            else:  #19 (line in Coconut source)
+                _coconut.match_must_be_total(test)  #19 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, SamplesDiffer, 'SamplesDiffer', 0)  # type: _coconut_matched_fields  #21 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, AGreater, 'AGreater', 0)  # type: _coconut_matched_fields  #22 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, BGreater, 'BGreater', 0)  # type: _coconut_matched_fields  #23 (line in Coconut source)
@@ -127,12 +132,6 @@ if TYPE_CHECKING:  #19 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #19 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(test: PositionTest, d: StudentT, t: float) -> None:  #19 (line in Coconut source)
-        if _coconut.isinstance(test, _coconut.unhandled_data_type(SamplesDiffer, 0)[0] or SamplesDiffer) or _coconut.isinstance(test, _coconut.unhandled_data_type(AGreater, 0)[0] or AGreater) or _coconut.isinstance(test, _coconut.unhandled_data_type(BGreater, 0)[0] or BGreater):  #19 (line in Coconut source)
-            pass  #19 (line in Coconut source)
-        else:  #19 (line in Coconut source)
-            _coconut.match_must_be_total(test)  #19 (line in Coconut source)
-
 else:  #19 (line in Coconut source)
     @_coconut_tco  #19 (line in Coconut source)
     @_coconut_match_params('1 test, d, t', {"test": 'PositionTest', "d": 'StudentT', "t": 'float', "return": 'PValue[float]'})  #20 (line in Coconut source)

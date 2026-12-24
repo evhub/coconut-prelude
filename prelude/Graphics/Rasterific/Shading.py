@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x51e1e14a
+# __coconut_hash__ = 0x1d3e88ea
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../prelude-source/Graphics/Rasterific/Shading.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
     _coconut_pop_path = False
@@ -219,6 +219,11 @@ if TYPE_CHECKING:  #46 (line in Coconut source)
     def _shaded(trans: Transformation, sampler: Sampler, texture: Texture[T.Any]) -> Shade:  #46 (line in Coconut source)
         """A texture, after a transformation of the points that it's asked for."""  #46 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #46 (line in Coconut source)
+            if _coconut.isinstance(texture, _coconut.unhandled_data_type(SolidTexture, 1)[0] or SolidTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(LinearGradientTexture, 2)[0] or LinearGradientTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(RadialGradientTexture, 3)[0] or RadialGradientTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(RadialGradientWithFocusTexture, 4)[0] or RadialGradientWithFocusTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(WithSampler, 2)[0] or WithSampler) or _coconut.isinstance(texture, _coconut.unhandled_data_type(WithTextureTransform, 2)[0] or WithTextureTransform) or _coconut.isinstance(texture, _coconut.unhandled_data_type(SampledTexture, 1)[0] or SampledTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(RawTexture, 1)[0] or RawTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(ShaderTexture, 1)[0] or ShaderTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(PatternTexture, 5)[0] or PatternTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(ModulateTexture, 2)[0] or ModulateTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(AlphaModulateTexture, 2)[0] or AlphaModulateTexture):  #46 (line in Coconut source)
+                pass  #46 (line in Coconut source)
+            else:  #46 (line in Coconut source)
+                _coconut.match_must_be_total(texture)  #46 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, SolidTexture, 'SolidTexture', 1)  # type: _coconut_matched_fields  #49 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, LinearGradientTexture, 'LinearGradientTexture', 2)  # type: _coconut_matched_fields  #52 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, RadialGradientTexture, 'RadialGradientTexture', 3)  # type: _coconut_matched_fields  #69 (line in Coconut source)
@@ -313,12 +318,6 @@ if TYPE_CHECKING:  #46 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #46 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(trans: Transformation, sampler: Sampler, texture: Texture[T.Any]) -> None:  #46 (line in Coconut source)
-        if _coconut.isinstance(texture, _coconut.unhandled_data_type(SolidTexture, 1)[0] or SolidTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(LinearGradientTexture, 2)[0] or LinearGradientTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(RadialGradientTexture, 3)[0] or RadialGradientTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(RadialGradientWithFocusTexture, 4)[0] or RadialGradientWithFocusTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(WithSampler, 2)[0] or WithSampler) or _coconut.isinstance(texture, _coconut.unhandled_data_type(WithTextureTransform, 2)[0] or WithTextureTransform) or _coconut.isinstance(texture, _coconut.unhandled_data_type(SampledTexture, 1)[0] or SampledTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(RawTexture, 1)[0] or RawTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(ShaderTexture, 1)[0] or ShaderTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(PatternTexture, 5)[0] or PatternTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(ModulateTexture, 2)[0] or ModulateTexture) or _coconut.isinstance(texture, _coconut.unhandled_data_type(AlphaModulateTexture, 2)[0] or AlphaModulateTexture):  #46 (line in Coconut source)
-            pass  #46 (line in Coconut source)
-        else:  #46 (line in Coconut source)
-            _coconut.match_must_be_total(texture)  #46 (line in Coconut source)
-
 else:  #46 (line in Coconut source)
     @_coconut_tco  #46 (line in Coconut source)
     @_coconut_match_params('3 trans, sampler, texture', {"trans": 'Transformation', "sampler": 'Sampler', "texture": 'Texture[T.Any]', "return": 'Shade'})  #47 (line in Coconut source)
@@ -597,6 +596,11 @@ else:  #46 (line in Coconut source)
 if TYPE_CHECKING:  #102 (line in Coconut source)
     def _as_rows(shade: Shade) -> (_coconut.typing.Tuple[_coconut.typing.Callable[[int, int, int], bytes], Layout]):  #102 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_1() -> None:  #102 (line in Coconut source)
+            if _coconut.isinstance(shade, Rows) or _coconut.isinstance(shade, Flat):  #102 (line in Coconut source)
+                pass  #102 (line in Coconut source)
+            else:  #102 (line in Coconut source)
+                _coconut.match_must_be_total(shade)  #102 (line in Coconut source)
         if _coconut.isinstance(shade, Rows):  #104 (line in Coconut source)
             row = shade.row  #104 (line in Coconut source)
             layout = shade.layout  #104 (line in Coconut source)
@@ -611,12 +615,6 @@ if TYPE_CHECKING:  #102 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #102 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_1(shade: Shade) -> None:  #102 (line in Coconut source)
-        if _coconut.isinstance(shade, Rows) or _coconut.isinstance(shade, Flat):  #102 (line in Coconut source)
-            pass  #102 (line in Coconut source)
-        else:  #102 (line in Coconut source)
-            _coconut.match_must_be_total(shade)  #102 (line in Coconut source)
-
 else:  #102 (line in Coconut source)
     @_coconut_match_params('1 shade', {"shade": 'Shade', "return": '(_coconut.typing.Tuple[_coconut.typing.Callable[[int, int, int], bytes], Layout])'})  #102 (line in Coconut source)
     def _as_rows(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #102 (line in Coconut source)
@@ -730,6 +728,11 @@ if TYPE_CHECKING:  #143 (line in Coconut source)
     def _wrapped(sampler: Sampler) -> _coconut.typing.Callable[[float], float]:  #143 (line in Coconut source)
         """Somewhere that's between 0 and 1, for anywhere."""  #143 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_2() -> None:  #143 (line in Coconut source)
+            if _coconut.isinstance(sampler, _coconut.unhandled_data_type(SamplerPad, 0)[0] or SamplerPad) or _coconut.isinstance(sampler, _coconut.unhandled_data_type(SamplerRepeat, 0)[0] or SamplerRepeat) or _coconut.isinstance(sampler, _coconut.unhandled_data_type(SamplerReflect, 0)[0] or SamplerReflect):  #143 (line in Coconut source)
+                pass  #143 (line in Coconut source)
+            else:  #143 (line in Coconut source)
+                _coconut.match_must_be_total(sampler)  #143 (line in Coconut source)
         _coconut_case_fields_12 = _coconut_match_fields(None, SamplerPad, 'SamplerPad', 0)  # type: _coconut_matched_fields  #146 (line in Coconut source)
         _coconut_case_fields_13 = _coconut_match_fields(None, SamplerRepeat, 'SamplerRepeat', 0)  # type: _coconut_matched_fields  #147 (line in Coconut source)
         _coconut_case_fields_14 = _coconut_match_fields(None, SamplerReflect, 'SamplerReflect', 0)  # type: _coconut_matched_fields  #148 (line in Coconut source)
@@ -745,12 +748,6 @@ if TYPE_CHECKING:  #143 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #143 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_2(sampler: Sampler) -> None:  #143 (line in Coconut source)
-        if _coconut.isinstance(sampler, _coconut.unhandled_data_type(SamplerPad, 0)[0] or SamplerPad) or _coconut.isinstance(sampler, _coconut.unhandled_data_type(SamplerRepeat, 0)[0] or SamplerRepeat) or _coconut.isinstance(sampler, _coconut.unhandled_data_type(SamplerReflect, 0)[0] or SamplerReflect):  #143 (line in Coconut source)
-            pass  #143 (line in Coconut source)
-        else:  #143 (line in Coconut source)
-            _coconut.match_must_be_total(sampler)  #143 (line in Coconut source)
-
 else:  #143 (line in Coconut source)
     @_coconut_match_params('1 sampler', {"sampler": 'Sampler', "return": '_coconut.typing.Callable[[float], float]'})  #143 (line in Coconut source)
     def _wrapped(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #143 (line in Coconut source)
@@ -885,6 +882,11 @@ if TYPE_CHECKING:  #210 (line in Coconut source)
     def _index(sampler: Sampler, size: int) -> _coconut.typing.Callable[[int], int]:  #210 (line in Coconut source)
         """Which row or column is seen at a place."""  #210 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_3() -> None:  #210 (line in Coconut source)
+            if _coconut.isinstance(sampler, _coconut.unhandled_data_type(SamplerPad, 0)[0] or SamplerPad) or _coconut.isinstance(sampler, _coconut.unhandled_data_type(SamplerRepeat, 0)[0] or SamplerRepeat) or _coconut.isinstance(sampler, _coconut.unhandled_data_type(SamplerReflect, 0)[0] or SamplerReflect):  #210 (line in Coconut source)
+                pass  #210 (line in Coconut source)
+            else:  #210 (line in Coconut source)
+                _coconut.match_must_be_total(sampler)  #210 (line in Coconut source)
         _coconut_case_fields_15 = _coconut_match_fields(None, SamplerPad, 'SamplerPad', 0)  # type: _coconut_matched_fields  #213 (line in Coconut source)
         _coconut_case_fields_16 = _coconut_match_fields(None, SamplerRepeat, 'SamplerRepeat', 0)  # type: _coconut_matched_fields  #214 (line in Coconut source)
         _coconut_case_fields_17 = _coconut_match_fields(None, SamplerReflect, 'SamplerReflect', 0)  # type: _coconut_matched_fields  #215 (line in Coconut source)
@@ -900,12 +902,6 @@ if TYPE_CHECKING:  #210 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #210 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_3(sampler: Sampler, size: int) -> None:  #210 (line in Coconut source)
-        if _coconut.isinstance(sampler, _coconut.unhandled_data_type(SamplerPad, 0)[0] or SamplerPad) or _coconut.isinstance(sampler, _coconut.unhandled_data_type(SamplerRepeat, 0)[0] or SamplerRepeat) or _coconut.isinstance(sampler, _coconut.unhandled_data_type(SamplerReflect, 0)[0] or SamplerReflect):  #210 (line in Coconut source)
-            pass  #210 (line in Coconut source)
-        else:  #210 (line in Coconut source)
-            _coconut.match_must_be_total(sampler)  #210 (line in Coconut source)
-
 else:  #210 (line in Coconut source)
     @_coconut_match_params('1 sampler, size', {"sampler": 'Sampler', "size": 'int', "return": '_coconut.typing.Callable[[int], int]'})  #210 (line in Coconut source)
     def _index(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #210 (line in Coconut source)

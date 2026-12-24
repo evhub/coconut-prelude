@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7ec1ea9f
+# __coconut_hash__ = 0x6bcdf487
 
-# Compiled with Coconut version 3.4.0-post_dev36
+# Compiled with Coconut version 3.4.0-post_dev37
 # This file was compiled from ../../../../prelude-source/Network/WebSockets/Hybi13/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ import sys as _coconut_sys
 TYPE_CHECKING = False
 if not TYPE_CHECKING:
     import os as _coconut_os
-    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_header_info = ('3.4.0-post_dev37', '39', True)
     _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
     _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
     _coconut_pop_path = False
@@ -346,6 +346,25 @@ if TYPE_CHECKING:  #160 (line in Coconut source)
     @_coconut_tco  #160 (line in Coconut source)
     def _frame_of(message: Message) -> Frame:  #160 (line in Coconut source)
 
+        def _coconut_case_def_exhaustiveness_check_0_0() -> None:  #160 (line in Coconut source)
+            if _coconut.isinstance(message, _coconut.unhandled_data_type(Data, 4)[0] or Data) and _coconut.isinstance(message, _coconut.unhandled_data_type(Control, 1)[0] or Control):  #160 (line in Coconut source)
+                pass  #160 (line in Coconut source)
+            elif _coconut.isinstance(message, _coconut.unhandled_data_type(Data, 4)[0] or Data):  #160 (line in Coconut source)
+                _coconut.match_unhandled(message)  #160 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Data)(message)[0]  #160 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Text, 2)[0] or Text) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Binary, 1)[0] or Binary):  #160 (line in Coconut source)
+                    pass  #160 (line in Coconut source)
+                else:  #160 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #160 (line in Coconut source)
+            elif _coconut.isinstance(message, _coconut.unhandled_data_type(Control, 1)[0] or Control):  #160 (line in Coconut source)
+                _coconut.match_unhandled(message)  #160 (line in Coconut source)
+                _coconut_exhaustiveness_field_1 = _coconut.fields_of(Control)(message)[0]  #160 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(Close, 2)[0] or Close) or _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(Ping, 1)[0] or Ping) or _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(Pong, 1)[0] or Pong):  #160 (line in Coconut source)
+                    pass  #160 (line in Coconut source)
+                else:  #160 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #160 (line in Coconut source)
+            else:  #160 (line in Coconut source)
+                _coconut.match_must_be_total(message)  #160 (line in Coconut source)
         _coconut_case_fields_0 = _coconut_match_fields(None, Data, 'Data', 4)  # type: _coconut_matched_fields  #162 (line in Coconut source)
         _coconut_case_fields_1 = _coconut_match_fields(None, Text, 'Text', 2)  # type: _coconut_matched_fields  #162 (line in Coconut source)
         _coconut_case_fields_2 = _coconut_match_fields(None, Data, 'Data', 4)  # type: _coconut_matched_fields  #163 (line in Coconut source)
@@ -391,26 +410,6 @@ if TYPE_CHECKING:  #160 (line in Coconut source)
 
 
         raise _coconut.NotImplementedError  #160 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(message: Message) -> None:  #160 (line in Coconut source)
-        if _coconut.isinstance(message, _coconut.unhandled_data_type(Data, 4)[0] or Data) and _coconut.isinstance(message, _coconut.unhandled_data_type(Control, 1)[0] or Control):  #160 (line in Coconut source)
-            pass  #160 (line in Coconut source)
-        elif _coconut.isinstance(message, _coconut.unhandled_data_type(Data, 4)[0] or Data):  #160 (line in Coconut source)
-            _coconut.match_unhandled(message)  #160 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = _coconut.fields_of(Data)(message)[0]  #160 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Text, 2)[0] or Text) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Binary, 1)[0] or Binary):  #160 (line in Coconut source)
-                pass  #160 (line in Coconut source)
-            else:  #160 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #160 (line in Coconut source)
-        elif _coconut.isinstance(message, _coconut.unhandled_data_type(Control, 1)[0] or Control):  #160 (line in Coconut source)
-            _coconut.match_unhandled(message)  #160 (line in Coconut source)
-            _coconut_exhaustiveness_field_1 = _coconut.fields_of(Control)(message)[0]  #160 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(Close, 2)[0] or Close) or _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(Ping, 1)[0] or Ping) or _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.unhandled_data_type(Pong, 1)[0] or Pong):  #160 (line in Coconut source)
-                pass  #160 (line in Coconut source)
-            else:  #160 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_1)  #160 (line in Coconut source)
-        else:  #160 (line in Coconut source)
-            _coconut.match_must_be_total(message)  #160 (line in Coconut source)
-
 else:  #160 (line in Coconut source)
     @_coconut_tco  #160 (line in Coconut source)
     @_coconut_match_params('1 message', {"message": 'Message', "return": 'Frame'})  #161 (line in Coconut source)

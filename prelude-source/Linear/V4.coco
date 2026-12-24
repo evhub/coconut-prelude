@@ -28,9 +28,10 @@ from prelude.Linear.V3 import (  # NOQA (re-exported)
     ey,
     ez,
 )
-from prelude.util import deriving
+from prelude.base.deriving import deriving, Ord, Read
 
 
+@deriving(Ord, Read)
 data V4[A](x: A, y: A, z: A, w: A) from Vector[A]:
     """
     data V4 a = V4 !a !a !a !a
@@ -41,9 +42,6 @@ data V4[A](x: A, y: A, z: A, w: A) from Vector[A]:
     def __bind__[B](self, func: A -> V4[B]) -> V4[B] = V4(
         func(self.x).x, func(self.y).y, func(self.z).z, func(self.w).w
     )
-
-
-deriving("Ord", "Read")(V4)
 
 
 def _extended(v: V3[T.Any], w: T.Any) -> V4[T.Any] = V4(v.x, v.y, v.z, w)
