@@ -147,6 +147,9 @@ from prelude.Database.Persist import (
 from prelude.Database.Persist import operator ==., operator !=., operator <., operator <=., operator >., operator >=., operator <-., operator /<-., operator ||., operator =., operator +=., operator -=., operator *=., operator /=.  # NOQA (re-exported)
 from prelude.Database.Persist.Sql import (
     IsolationLevel,
+    InsertSqlResult,
+    ISRSingle,
+    ISRInsertGet,
     SqlBackend,
     setConnLogFunc,
     withBackend,
@@ -205,6 +208,8 @@ from prelude.Database.Persist import (
     PersistNull,
     PersistList,
     PersistMap,
+    PersistArray,
+    PersistLiteral,
     SqlString,
     SqlInt32,
     SqlInt64,
@@ -273,7 +278,7 @@ case def _to_sqlite:
     case(PersistUTCTime(time)) = _iso(time)
     case(PersistRational(r)) = show(r)
     case(PersistNull()) = None
-    case(x `isinstance` (PersistList, PersistMap)) = toPersistJSON(x)
+    case(x `isinstance` (PersistList, PersistMap, PersistArray)) = toPersistJSON(x)
     case(x) = x[0]
 
 
@@ -309,6 +314,8 @@ case def showSqlType:
     case(SqlDayTime()) = "TIMESTAMP"
     case(SqlBlob()) = "BLOB"
     case(SqlBool()) = "BOOLEAN"
+    # (which would be numbers, if they look like them)
+    case(SqlOther(name) if name in ("JSONB", "UUID")) = "VARCHAR"
     case(SqlOther(name)) = name
     case(tp) = str(tp)
 
@@ -412,9 +419,12 @@ def _would_cascade(conn: _sqlite3.Connection, table: str) -> bool =
     )
 
 
-def _inserted_id(definition: EntityDef) -> str =
+def _insert_sql(definition: EntityDef, sql: str) -> InsertSqlResult =
     names = ",".join(_escape(field.fieldDB) for field in getEntityKeyFields(definition))
-    f"SELECT {names} FROM {_escape(definition.entityDB)} WHERE _ROWID_=last_insert_rowid()"
+    ISRInsertGet(
+        sql,
+        f"SELECT {names} FROM {_escape(definition.entityDB)} WHERE _ROWID_=last_insert_rowid()",
+    )
 
 
 # Connections:
@@ -460,11 +470,14 @@ def wrapConnection(conn: _simple.Connection) -> SqlBackend =
         connRollback=IO(() => conn.connectionHandle.rollback()).__fmap__(const(())),
         connClose=_simple.close(conn),
         connEscape=_escape,
-        connInsertedId=_inserted_id,
+        connInsertSql=_insert_sql,
+        # (and RETURNING, which is newer)
+        connOnConflict=_sqlite3.sqlite_version_info >= (3, 35),
         connNoLimit="LIMIT -1",
         connRDBMS="sqlite",
         connMaxParams=999,
         connLogFunc=nothing,
+        connUnderlying=conn,
     )
 
 
@@ -812,6 +825,8 @@ __all__ = [
     "PersistNull",
     "PersistList",
     "PersistMap",
+    "PersistArray",
+    "PersistLiteral",
     "SqlString",
     "SqlInt32",
     "SqlInt64",

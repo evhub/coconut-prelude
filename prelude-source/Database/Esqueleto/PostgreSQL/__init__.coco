@@ -1,0 +1,581 @@
+"""
+Database.Esqueleto.PostgreSQL: what only PostgreSQL has: more aggregate
+functions, INSERT that changes what's already there, DISTINCT ON, tables of
+values, and locks. Database.Esqueleto.PostgreSQL.JSON has the operators of
+JSON.
+
+    @do
+    async def titles() -> SqlQuery[T.Any]:
+        p, b = await from_(table(Person) `innerJoin` table(BlogPost) `on` (def ((p, b)) => p.Id ==. b.author))
+        await groupBy(p.name)
+        return pure((p.name, arrayAgg(b.title)))
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Data.Time import UTCTime
+from prelude.Database.Esqueleto.Internal import (
+    Clause,
+    Context,
+    EntityRef,
+    From,
+    LockingKind,
+    NoWait,
+    OnLockedBehavior,
+    OrderBy,
+    Render,
+    SkipLocked,
+    SqlExpr,
+    SqlQuery,
+    Wait,
+    _add,
+    _affected,
+    _all_of,
+    _around,
+    _columns,
+    _expr,
+    _group_key,
+    _in_parens,
+    _insert_sql,
+    _labels,
+    _leaves,
+    _new_name,
+    _on_locked,
+    _refs_to,
+    _set_sql,
+    _with,
+    coalesceDefault,
+    orderBy,
+    unsafeSqlFunction,
+    unsafeSqlValue,
+)
+from prelude.Database.Persist.Class import _insert_sql as _insert_row
+from prelude.Database.Persist.Class import onlyUnique
+from prelude.Database.Persist.Sql.Raw import queryRows
+from prelude.Database.Persist.SqlBackend import SqlBackend, SqlPersistT
+from prelude.Database.Persist.Types import (
+    EntityField,
+    _checked_field,
+    persistFieldDef,
+    Entity,
+    Unique,
+    Update,
+    entityDef,
+    fromEntityValues,
+    keyAndEntityFields,
+    persistUniqueToFieldNames,
+    toPersistFields,
+)
+from prelude.util import type_parts
+
+
+# Functions:
+
+
+def random_() -> SqlExpr[float] =
+    """
+    random_ :: (PersistField a, Num a) => SqlExpr (Value a)
+    -- from 0 up to 1, and another for each row
+    """
+    unsafeSqlValue("RANDOM()", float)
+
+
+def now_() -> SqlExpr[UTCTime] =
+    """
+    now_ :: SqlExpr (Value UTCTime)
+    -- when the transaction started
+    """
+    unsafeSqlFunction("NOW", tp=UTCTime)
+
+
+def \chr(x: T.Any) -> SqlExpr[str] =
+    """
+    chr :: SqlString s => SqlExpr (Value Int) -> SqlExpr (Value s)
+    """
+    unsafeSqlFunction("chr", x, tp=str)
+
+
+# Aggregates:
+
+
+union AggMode:
+    """
+    data AggMode = AggModeAll | AggModeDistinct
+    -- whether an aggregate has values that are the same once or as often as they are there
+    """
+    data AggModeAll()
+    data AggModeDistinct()
+
+
+def unsafeSqlAggregateFunction(
+    name: str,
+    mode: AggMode,
+    args: T.Any[],
+    orders: OrderBy[],
+    tp: T.Any = T.Any,
+) -> SqlExpr[T.Any] =
+    """
+    unsafeSqlAggregateFunction :: UnsafeSqlFunctionArgument a => Builder -> AggMode -> a -> [OrderByClause] -> SqlExpr (Value b)
+    -- one of the database's aggregate functions, and the type of what it gives
+    """
+    distinct = "DISTINCT " if mode `isinstance` AggModeDistinct else ""
+    arguments = _all_of(", ", [_expr(x).render for x in args])
+    ordering = _all_of(", ", [order.render for order in orders])
+    SqlExpr(
+        ctx => _around(
+            f"{name}({distinct}",
+            _all_of(" ORDER BY ", [arguments, ordering] if orders else [arguments])(ctx),
+            ")",
+        ),
+        tp,
+    )
+
+
+def arrayAggWith(
+    mode: AggMode,
+    x: T.Any,
+    orders: OrderBy[],
+) -> SqlExpr[Maybe[T.List[T.Any]]] =
+    """
+    arrayAggWith :: AggMode -> SqlExpr (Value a) -> [OrderByClause] -> SqlExpr (Value (Maybe [a]))
+    """
+    unsafeSqlAggregateFunction(
+        "array_agg", mode, [x], orders, Maybe[T.List[_expr(x).tp]]
+    )
+
+
+def arrayAgg(x: T.Any) -> SqlExpr[Maybe[T.List[T.Any]]] =
+    """
+    arrayAgg :: PersistField a => SqlExpr (Value a) -> SqlExpr (Value (Maybe [a]))
+    -- a list of a group's values
+    """
+    arrayAggWith(AggModeAll(), x, [])
+
+
+def arrayAggDistinct(x: T.Any) -> SqlExpr[Maybe[T.List[T.Any]]] =
+    """
+    arrayAggDistinct :: PersistField a => SqlExpr (Value a) -> SqlExpr (Value (Maybe [a]))
+    """
+    arrayAggWith(AggModeDistinct(), x, [])
+
+
+def maybeArray(xs: SqlExpr[T.Any]) -> SqlExpr[T.List[T.Any]] =
+    """
+    maybeArray :: SqlExpr (Value (Maybe [a])) -> SqlExpr (Value [a])
+    -- an empty list for Nothing
+    """
+    coalesceDefault([xs], unsafeSqlValue("'{}'", _without_maybe(xs.tp)))
+
+
+def _without_maybe(tp: T.Any) -> T.Any =
+    args[0] if origin is Maybe and args else tp where:
+        origin, args = type_parts(tp)
+
+
+def arrayRemove(xs: SqlExpr[T.Any], x: T.Any) -> SqlExpr[T.List[T.Any]] =
+    """
+    arrayRemove :: SqlExpr (Value [a]) -> SqlExpr (Value a) -> SqlExpr (Value [a])
+    -- a list without the values that are x
+    """
+    unsafeSqlFunction("array_remove", xs, x, tp=xs.tp)
+
+
+def arrayRemoveNull(xs: SqlExpr[T.Any]) -> SqlExpr[T.List[T.Any]] =
+    """
+    arrayRemoveNull :: SqlExpr (Value [Maybe a]) -> SqlExpr (Value [a])
+    """
+    (_, args) = type_parts(xs.tp)
+    unsafeSqlFunction(
+        "array_remove",
+        xs,
+        unsafeSqlValue("NULL"),
+        tp=T.List[_without_maybe(args[0]) if args else T.Any],
+    )
+
+
+def stringAggWith(
+    mode: AggMode,
+    x: T.Any,
+    delimiter: T.Any,
+    orders: OrderBy[],
+) -> SqlExpr[Maybe[str]] =
+    """
+    stringAggWith :: SqlString s => AggMode -> SqlExpr (Value s) -> SqlExpr (Value s) -> [OrderByClause] -> SqlExpr (Value (Maybe s))
+    """
+    unsafeSqlAggregateFunction("string_agg", mode, [x, delimiter], orders, Maybe[str])
+
+
+def stringAgg(x: T.Any, delimiter: T.Any) -> SqlExpr[Maybe[str]] =
+    """
+    stringAgg :: SqlString s => SqlExpr (Value s) -> SqlExpr (Value s) -> SqlExpr (Value (Maybe s))
+    -- a group's texts, with delimiter between them
+    """
+    stringAggWith(AggModeAll(), x, delimiter, [])
+
+
+def filterWhere(aggregate: SqlExpr[T.Any], cond: SqlExpr[bool]) -> SqlExpr[T.Any] =
+    """
+    filterWhere :: SqlExpr (Value a) -> SqlExpr (Value Bool) -> SqlExpr (Value a)
+    -- an aggregate of only the rows that cond is true of
+    """
+    SqlExpr(
+        _all_of(
+            "",
+            [
+                aggregate.render,
+                (ctx => _around(" FILTER (WHERE ", cond.render(ctx), ")")),
+            ],
+        ),
+        aggregate.tp,
+    )
+
+
+# Orders:
+
+
+def _order(direction: str, x: T.Any) -> OrderBy =
+    OrderBy(ctx => _around("", _in_parens(_expr(x))(ctx), direction))
+
+
+def ascNullsFirst(x: T.Any) -> OrderBy =
+    """
+    ascNullsFirst :: PersistField a => SqlExpr (Value a) -> SqlExpr OrderBy
+    """
+    _order(" ASC NULLS FIRST", x)
+
+
+def ascNullsLast(x: T.Any) -> OrderBy =
+    """
+    ascNullsLast :: PersistField a => SqlExpr (Value a) -> SqlExpr OrderBy
+    -- which is what asc is in PostgreSQL
+    """
+    _order(" ASC NULLS LAST", x)
+
+
+def descNullsFirst(x: T.Any) -> OrderBy =
+    """
+    descNullsFirst :: PersistField a => SqlExpr (Value a) -> SqlExpr OrderBy
+    -- which is what desc is in PostgreSQL
+    """
+    _order(" DESC NULLS FIRST", x)
+
+
+def descNullsLast(x: T.Any) -> OrderBy =
+    """
+    descNullsLast :: PersistField a => SqlExpr (Value a) -> SqlExpr OrderBy
+    """
+    _order(" DESC NULLS LAST", x)
+
+
+def distinctOn(exprs: T.Any[]) -> SqlQuery[Unit] =
+    """
+    distinctOn :: [SqlExpr DistinctOn] -> SqlQuery ()
+    -- only the first row for each value of exprs, which the order has to start with
+    """
+    _add(distinct_on=tuple(map(_group_key, exprs)))
+
+
+def distinctOnOrderBy(orders: (T.Any -> OrderBy; T.Any)[]) -> SqlQuery[Unit] =
+    """
+    distinctOnOrderBy :: [SqlExpr OrderBy] -> SqlQuery ()
+    -- both distinctOn and orderBy. Each order is a pair here:
+    --  distinctOnOrderBy([(asc, p.name), (desc, p.age)])
+    """
+    distinctOn([x for _, x in orders]).__bind__(
+        _ => orderBy([order(x) for order, x in orders])
+    )
+
+
+# Tables:
+
+
+case def values:
+    """
+    values :: (ToSomeValues a, ToAliasReference a, ToAlias a) => NonEmpty a -> From a
+    -- a table that's in the query: from_(values([("a", 1), ("b", 2)])),
+    --  whose values can be expressions too
+    """
+    type(rows: T.Any[]) -> From
+    case(rows if not rows):
+        raise ValueError("values needs at least one row")
+    case(rows) = From(_new_name("vq").__fmap__(name => (
+        (_refs_to(name, rows[0]),),
+        _table_of(name, rows),
+    )))
+
+
+def _table_of(name: str, rows: T.Any[]) -> Render = (
+    def (ctx: Context) => _around(
+        "(VALUES ",
+        _all_of(", ", [_row(row) for row in rows])(ctx),
+        f") AS {ctx.conn.connEscape(name)}({_labels_of(rows[0], ctx)})",
+    )
+)
+
+
+def _labels_of(row: T.Any, ctx: Context) -> str = ", ".join(
+    ctx.conn.connEscape(label) for label, _ in _labels(row)
+)
+
+
+def _row(row: T.Any) -> Render =
+    columns = _all_of(", ", [column for _, column in _columns(row)])
+    ctx => _around("(", columns(ctx), ")")
+
+
+def withMaterialized(query: T.Any) -> SqlQuery[From] =
+    """
+    withMaterialized :: (ToAlias a, ToAliasReference a, SqlSelect a r) => SqlQuery a -> SqlQuery (From a)
+    -- with_, but the query is certainly run once, by itself
+    """
+    _with(query, "MATERIALIZED ")
+
+
+def withNotMaterialized(query: T.Any) -> SqlQuery[From] =
+    """
+    withNotMaterialized :: (ToAlias a, ToAliasReference a, SqlSelect a r) => SqlQuery a -> SqlQuery (From a)
+    -- with_, but the query is made part of the ones that use it
+    """
+    _with(query, "NOT MATERIALIZED ")
+
+
+# Changing what's already there:
+
+
+#: the changes of a row that's already there, or a function from the row to them
+type Changes[R] = Update[R][] | (EntityRef[R] -> Update[R][])
+
+
+def _set_all(entity: T.Any, updates: Update[T.Any][]) -> Render =
+    """What ON CONFLICT does."""
+    ctx => _around("UPDATE SET ", _all_of(", ", [
+        _set_sql(change, entityDef(entity).entityDB) for change in updates
+    ])(ctx), "") if updates else ("NOTHING", [])
+
+
+def upsert[R](record: R, updates: Changes[R]) -> SqlPersistT[Entity[R]] =
+    """
+    upsert :: OnlyOneUniqueKey record => record -> NonEmpty (SqlExpr (Entity record) -> SqlExpr Update) -> ReaderT SqlBackend m (Entity record)
+    -- inserts a record, or updates the row that has its unique key, with
+    --  changes that can use the old values:
+    --  upsert(ann, p => [P.age =. (p.age *. 2)])
+    """
+    onlyUnique(record).__bind__(key => upsertBy(key, record, updates))
+
+
+def upsertBy[R](
+    key: Unique[R],
+    record: R,
+    updates: Changes[R],
+) -> SqlPersistT[Entity[R]] =
+    """
+    upsertBy :: Unique record -> record -> NonEmpty (SqlExpr (Entity record) -> SqlExpr Update) -> ReaderT SqlBackend m (Entity record)
+    """
+    upsertMaybeBy(key, record, updates).__fmap__(_changed)
+
+
+case def _changed[R]:
+    type(found: Maybe[Entity[R]]) -> Entity[R]
+    case(Just(row)) = row
+    case(Nothing()):
+        raise ValueError("upsert needs at least one update (or use upsertMaybe)")
+
+
+def upsertMaybe[R](record: R, updates: Changes[R]) -> SqlPersistT[Maybe[Entity[R]]] =
+    """
+    upsertMaybe :: OnlyOneUniqueKey record => record -> [SqlExpr (Entity record) -> SqlExpr Update] -> ReaderT SqlBackend m (Maybe (Entity record))
+    -- without any updates, it's Nothing if there's already a row
+    """
+    onlyUnique(record).__bind__(key => upsertMaybeBy(key, record, updates))
+
+
+def upsertMaybeBy[R](
+    key: Unique[R],
+    record: R,
+    updates: Changes[R],
+) -> SqlPersistT[Maybe[Entity[R]]] =
+    """
+    upsertMaybeBy :: Unique record -> record -> [SqlExpr (Entity record) -> SqlExpr Update] -> ReaderT SqlBackend m (Maybe (Entity record))
+    """
+    entity = type(record)
+    definition = entityDef(entity)
+
+    def sql(conn: SqlBackend) -> Clause =
+        ctx = Context(conn, frozenset([definition.entityDB]))
+        current = EntityRef(entity, definition.entityDB)
+        changes = updates(current) if callable(updates) else updates
+        keys = [name for _, name in persistUniqueToFieldNames(key)]
+        new_row = (
+            _insert_row(conn, definition, definition.entityFields),
+            toPersistFields(record),
+        )
+        all_names = _names(
+            conn, [field.fieldDB for field in keyAndEntityFields(definition)]
+        )
+        _all_of("", [
+            _ => new_row,
+            _on_conflict(entity, keys, changes),
+            _ => (f" RETURNING {all_names}", []),
+        ])(ctx)
+
+    queryRows(fromEntityValues$(entity), sql).__fmap__(
+        rows => Just(rows[0]) if rows else nothing
+    )
+
+
+def _names(conn: SqlBackend, names: str[]) -> str = ",".join(map(conn.connEscape, names))
+
+
+def _on_conflict(entity: T.Any, keys: str[], updates: Update[T.Any][]) -> Render =
+    changes = _set_all(entity, updates)
+    ctx => _around(f" ON CONFLICT ({_names(ctx.conn, keys)}) DO ", changes(ctx), "")
+
+
+def insertSelectWithConflict[R](
+    entity: type[R],
+    key: str[],
+    query: SqlQuery[T.Any],
+    changes: (EntityRef[R], EntityRef[R]) -> Update[R][],
+) -> SqlPersistT[Unit] =
+    """
+    insertSelectWithConflict ::
+        a -> SqlQuery (SqlExpr (Insertion val)) -> (SqlExpr (Entity val) -> SqlExpr (Entity val) -> [SqlExpr (Entity val) -> SqlExpr Update]) -> ReaderT backend m ()
+    -- insertSelect, but where there's already a row with the same key (the
+    --  names of a unique key's fields), it changes, by a function of it and of
+    --  the row that would be new:
+    --  insertSelectWithConflict(Score, ["name"], query, (old, new) => [S.points =. (old.points +. new.points)])
+    """
+    insertSelectWithConflictCount(entity, key, query, changes).__fmap__(const(()))
+
+
+def insertSelectWithConflictCount[R](
+    entity: type[R],
+    key: str[],
+    query: SqlQuery[T.Any],
+    changes: (EntityRef[R], EntityRef[R]) -> Update[R][],
+) -> SqlPersistT[int] =
+    """
+    insertSelectWithConflictCount ::
+        a -> SqlQuery (SqlExpr (Insertion val)) -> (SqlExpr (Entity val) -> SqlExpr (Entity val) -> [SqlExpr (Entity val) -> SqlExpr Update]) -> ReaderT backend m Int64
+    """
+    definition = entityDef(entity)
+    columns = [
+        persistFieldDef(EntityField(entity, _checked_field(entity, name))).fieldDB
+        for name in key
+    ]
+    current, excluded = (
+        EntityRef(entity, definition.entityDB), EntityRef(entity, "excluded")
+    )
+    ending = _on_conflict(entity, columns, changes(current, excluded))
+    _affected(conn => _all_of("", [_ => _insert_sql(entity, query, conn), ending])(
+        Context(conn, frozenset())
+    ))
+
+
+# Locks:
+
+
+#: noWait :: OnLockedBehavior
+#: -- it's an error if a row is locked
+noWait = NoWait()
+
+#: skipLocked :: OnLockedBehavior
+#: -- leaves out the rows that are locked
+skipLocked = SkipLocked()
+
+#: wait :: OnLockedBehavior
+wait = Wait()
+
+#: forShare :: LockingKind
+#: -- for `locking`, which locks the rows of every table
+forShare = LockingKind("FOR SHARE")
+
+
+def _lock(strength: str, tables: T.Any, behavior: OnLockedBehavior) -> SqlQuery[Unit] =
+    refs = _leaves(tables)
+    _add(locks=(
+        (
+            def (ctx: Context) => (
+                f"{strength} OF {', '.join(ctx.conn.connEscape(ref._alias) for ref in refs)}{_on_locked(behavior)}",
+                [],
+            )
+        ),
+    ))
+
+
+def forUpdateOf(tables: T.Any, behavior: OnLockedBehavior) -> SqlQuery[Unit] =
+    """
+    forUpdateOf :: LockableEntity a => a -> OnLockedBehavior -> SqlQuery ()
+    -- locks the rows of a table (or of a tuple of them) that the query gives,
+    --  so that nothing else can change them before the transaction ends:
+    --  forUpdateOf(job, skipLocked)
+    """
+    _lock("FOR UPDATE", tables, behavior)
+
+
+def forNoKeyUpdateOf(tables: T.Any, behavior: OnLockedBehavior) -> SqlQuery[Unit] =
+    """
+    forNoKeyUpdateOf :: LockableEntity a => a -> OnLockedBehavior -> SqlQuery ()
+    -- others can still refer to the rows
+    """
+    _lock("FOR NO KEY UPDATE", tables, behavior)
+
+
+def forShareOf(tables: T.Any, behavior: OnLockedBehavior) -> SqlQuery[Unit] =
+    """
+    forShareOf :: LockableEntity a => a -> OnLockedBehavior -> SqlQuery ()
+    -- others can have the same lock, but not change the rows
+    """
+    _lock("FOR SHARE", tables, behavior)
+
+
+def forKeyShareOf(tables: T.Any, behavior: OnLockedBehavior) -> SqlQuery[Unit] =
+    """
+    forKeyShareOf :: LockableEntity a => a -> OnLockedBehavior -> SqlQuery ()
+    """
+    _lock("FOR KEY SHARE", tables, behavior)
+
+
+__all__ = [
+    "random_",
+    "now_",
+    "chr",
+    "AggMode",
+    "AggModeAll",
+    "AggModeDistinct",
+    "unsafeSqlAggregateFunction",
+    "arrayAggWith",
+    "arrayAgg",
+    "arrayAggDistinct",
+    "maybeArray",
+    "arrayRemove",
+    "arrayRemoveNull",
+    "stringAggWith",
+    "stringAgg",
+    "filterWhere",
+    "ascNullsFirst",
+    "ascNullsLast",
+    "descNullsFirst",
+    "descNullsLast",
+    "distinctOn",
+    "distinctOnOrderBy",
+    "values",
+    "withMaterialized",
+    "withNotMaterialized",
+    "Changes",
+    "upsert",
+    "upsertBy",
+    "upsertMaybe",
+    "upsertMaybeBy",
+    "insertSelectWithConflict",
+    "insertSelectWithConflictCount",
+    "noWait",
+    "skipLocked",
+    "wait",
+    "forShare",
+    "forUpdateOf",
+    "forNoKeyUpdateOf",
+    "forShareOf",
+    "forKeyShareOf",
+]

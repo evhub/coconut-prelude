@@ -1,0 +1,456 @@
+"""Tests for Database.Persist.Postgresql, with those of persistent-postgresql."""
+
+import typing as T
+
+import pytest
+
+from prelude import pure, seqM, unIO
+from prelude.base.do_notation import do
+from prelude.base.types import Just, Maybe, Right, nothing
+from prelude.Data.Aeson import eitherDecode
+from prelude.Data.Time import DiffTime, NominalDiffTime, UTCTime, fromGregorian
+from prelude.Data.Pool import destroyAllResources
+from prelude.Data.UUID import UUID
+from prelude.Database.Persist.Postgresql import (
+    Asc,
+    Cascade,
+    SetNull,
+    createPostgresqlPool,
+    get,
+    insert,
+    rawExecute,
+    runSqlPool,
+    Entity,
+    Key,
+    PgInterval,
+    PostgresArray,
+    PostgresConf,
+    SqlOther,
+    SqlPersistT,
+    copyField,
+    copyUnlessEmpty,
+    copyUnlessEq,
+    copyUnlessNull,
+    entity,
+    entityFields,
+    excludeNotEqualToOriginal,
+    insertMany_,
+    insert_,
+    migrateEnableExtension,
+    migrateModels,
+    mockMigration,
+    rawSql,
+    runMigrationSilent,
+    selectList,
+    showMigration,
+    upsertManyWhere,
+    upsertWhere,
+)
+from prelude.Database.Persist.Postgresql import (
+    operator ==.,
+    operator !=.,
+    operator =.,
+    operator +=.,
+)
+from prelude.tests.databases import on_new_postgres  # NOQA (a fixture)
+from prelude.tests.postgres_server import PostgresServer, can_run
+from prelude.tests.helpers import raised
+
+
+@entity(unique=[("name",)])
+data Item(
+    name: str,
+    description: str,
+    price: Maybe[int],
+    quantity: Maybe[int],
+)
+
+
+I = entityFields(Item)
+item1 = Item("item1", "", Just(3), nothing)
+item2 = Item("item2", "hello world", nothing, Just(2))
+items = [item1, item2]
+
+
+def after(on_database: T.Any, *actions: T.Any) -> T.List[Item]:
+    """The items that are there, in the order of their names, after actions."""
+
+    @do
+    async def result() -> SqlPersistT[T.Any]:
+        await runMigrationSilent(migrateModels([Item]))
+        await reduce((seqM), actions)
+        return selectList(Item, [], [Asc(I.name)])
+
+    return [row.entityVal for row in on_database(result())]
+
+
+# upsertWhere:
+
+
+def test_upsertWhere(\on_new_postgres: T.Any) -> None:
+    change = I.description =. "I am a new description"
+    assert after(on_new_postgres, upsertWhere(item1, [change], [])) == [item1]
+    other = Item("item1", "i am an inserted description", Just(1), Just(2))
+    assert after(on_new_postgres, insert_(item1), upsertWhere(other, [change], [])) == [
+        item1._replace(description="I am a new description")
+    ]
+
+
+more = [it._replace(quantity=it.quantity.__fmap__((.+1))) for it in items]
+friends = Item("item3", "hi friends!", nothing, nothing)
+add_one = I.quantity +=. Just(1)
+
+
+@pytest.mark.parametrize("records, copies, updates, filters, expected", [
+    ([friends, *items], [copyField(I.description)], [], [], [*items, friends]),
+    (items, [], [add_one], [], more),
+    (
+        [it._replace(quantity=Just(0), price=it.price.__fmap__((.*2))) for it in items],
+        [copyUnlessEq(I.quantity, Just(0)), copyField(I.price)],
+        [],
+        [],
+        [it._replace(price=it.price.__fmap__((.*2))) for it in items],
+    ),
+    ([friends, *items], [], [], [], [*items, friends]),
+    ([friends, *items], [], [], [I.description ==. "hi friends!"], [*items, friends]),
+    (
+        [friends, *items],
+        [],
+        [add_one],
+        [I.description ==. "hi friends!"],
+        [*items, friends],
+    ),
+    (
+        [friends, *items],
+        [],
+        [add_one],
+        [excludeNotEqualToOriginal(I.description)],
+        [*items, friends],
+    ),
+    ([friends, *items], [], [add_one], [], [*more, friends]),
+    (
+        [friends, *items],
+        [copyUnlessEq(I.description, "hi friends!"), copyField(I.price)],
+        [add_one],
+        [I.description !=. "bye friends!"],
+        [*more, friends],
+    ),
+    (
+        [Item("item1", "", nothing, Just(9)), Item("item2", "new", Just(1), nothing)],
+        [
+            copyUnlessEmpty(I.description),
+            copyUnlessNull(I.price),
+            copyUnlessNull(I.quantity),
+        ],
+        [],
+        [],
+        [Item("item1", "", Just(3), Just(9)), Item("item2", "new", Just(1), Just(2))],
+    ),
+    ([], [copyField(I.price)], [], [], items),
+])
+def test_upsertManyWhere(
+    \on_new_postgres: T.Any,
+    records: T.List[Item],
+    copies: T.Any,
+    updates: T.Any,
+    filters: T.Any,
+    expected: T.List[Item],
+) -> None:
+    assert after(
+        on_new_postgres,
+        insertMany_(items),
+        upsertManyWhere(records, copies, updates, filters),
+    ) == expected
+
+
+# Types:
+
+
+data Sample(
+    interval: PgInterval,
+    tags: PostgresArray[str],
+    numbers: PostgresArray[int],
+    when: UTCTime,
+    code: UUID,
+    photo: bytes,
+    ratio: float,
+    maybe: Maybe[bool],
+)
+
+
+def test_types(\on_new_postgres: T.Any) -> None:
+    samples = [
+        Sample(
+            PgInterval(NominalDiffTime(seconds * 10**12)),
+            PostgresArray(tags),
+            PostgresArray([1, -2, 3][:n]),
+            UTCTime(fromGregorian(2015, 1, n + 1), DiffTime(n * 10**6)),
+            UUID(n * 2**100 + 7),
+            bytes(range(n * 100)),
+            n / 7,
+            maybe,
+        )
+        for n, (seconds, tags, maybe) in enumerate([
+            (0, [], nothing),
+            (
+                -3 * 86400 - 5,
+                ["", "NULL", "a,b", 'say "hi"', "back\\slash", "{}", "é"],
+                Just(True),
+            ),
+            (10**7, ["x"], Just(False)),
+        ])
+    ]
+
+    @do
+    async def stored() -> SqlPersistT[T.Any]:
+        await runMigrationSilent(migrateModels([Sample]))
+        await insertMany_(samples)
+        again = await runMigrationSilent(migrateModels([Sample]))
+        rows = await selectList(Sample, [], [])
+        return pure((again, rows))
+
+    again, rows = on_new_postgres(stored())
+    assert again == []
+    assert [row.entityVal for row in rows] == samples
+
+
+def test_arrayAgg(\on_new_postgres: T.Any) -> None:
+    sql = "SELECT array_agg(x) FROM (SELECT * FROM unnest(ARRAY[{}]::{}[]) AS x) AS y"
+    read = (tp, xs, sql_type) => rawSql(tp, sql.format(xs, sql_type), [])
+    assert on_new_postgres(read(type str[], "'a', 'c', 'd'", "text")) == [
+        ["a", "c", "d"]
+    ]
+    assert on_new_postgres(read(type int[], "1, 2, 3", "bigint")) == [[1, 2, 3]]
+    assert on_new_postgres(read(type Maybe[int][], "1, NULL", "int")) == [
+        [Just(1), nothing]
+    ]
+
+
+# Migrations:
+
+
+@entity(table="users", defaults={"admin": "false"})
+data User0(name: str, admin: bool)
+
+
+@entity(table="users", unique=[("name",)], defaults={"admin": "true"})
+data User1(name: Maybe[str], admin: bool, age: Maybe[int])
+
+
+@entity(
+    table="users",
+    unique=[("name",)],
+    columns={"age": "years"},
+    sqlTypes={"age": SqlOther("INT2")},
+)
+data User2(name: Maybe[str], age: Maybe[int])
+
+
+def test_changes_of_a_table(\on_new_postgres: T.Any) -> None:
+    @do
+    async def changes() -> SqlPersistT[T.Any]:
+        await runMigrationSilent(migrateModels([User0]))
+        await insert_(User0("Ann", True))
+        first = await runMigrationSilent(migrateModels([User1]))
+        rows = await selectList(User1, [], [])
+        again = await runMigrationSilent(migrateModels([User1]))
+        refused = await showMigration(migrateModels([User2])).__fmap__(list)
+        return pure((first, rows, again, refused))
+
+    first, rows, again, refused = on_new_postgres(changes())
+    assert first == [
+        'ALTER TABLE "users" ALTER COLUMN "name" DROP NOT NULL',
+        'ALTER TABLE "users" ALTER COLUMN "admin" SET DEFAULT true',
+        'ALTER TABLE "users" ADD COLUMN "age" INT8 NULL',
+        'ALTER TABLE "users" ADD CONSTRAINT "unique_name" UNIQUE("name")',
+    ]
+    assert rows == [Entity(Key(User1, 1), User1(Just("Ann"), True, nothing))]
+    assert again == []
+    assert refused == [
+        'ALTER TABLE "users" ADD COLUMN "years" INT2 NULL;',
+        'ALTER TABLE "users" DROP COLUMN "admin";',
+        'ALTER TABLE "users" DROP COLUMN "age";',
+    ]
+
+
+@entity(table="users")
+data User(name: str, title: Maybe[str])
+
+
+@entity(
+    table="passwords",
+    unique={"unique_user_id": ("userId",)},
+    onDelete={"userId": Cascade()},
+    onUpdate={"userId": SetNull()},
+)
+data Password(passwordHash: str, userId: Maybe[Key[User]])
+
+
+@entity(table="admin_users", primary=["userId"], unique=[("promotedByUserId",)])
+data AdminUser(userId: Key[User], promotedByUserId: Key[User])
+
+
+@entity(idType=str)
+data Named(note: str)
+
+
+@entity(table="child")
+data Child0()
+
+
+@entity(table="child")
+data Child1(parentId: Key[Named])
+
+
+MADE_BY_HAND = [
+    "CREATE TABLE users(id int8 primary key, name text not null, title text)",
+    "CREATE TABLE passwords(id int8 primary key, password_hash text not null, "
+    + "user_id int8 references users(id) on delete cascade on update set null)",
+    "ALTER TABLE passwords ADD CONSTRAINT unique_user_id UNIQUE(user_id)",
+    "ALTER TABLE passwords ADD CONSTRAINT duplicate_fkey FOREIGN KEY (user_id) REFERENCES users(id)",
+    "CREATE TABLE admin_users(user_id int8 not null references users(id) primary key, "
+    + "promoted_by_user_id int8 not null references users(id))",
+    "ALTER TABLE admin_users ADD CONSTRAINT unique_promoted_by_user_id UNIQUE(promoted_by_user_id)",
+    "CREATE TABLE named(id text primary key, note text not null)",
+    "CREATE TABLE child(id int8 primary key)",
+    "CREATE TABLE ignored(id int8 primary key)",
+]
+MODELS = [AdminUser, Password, User, Named]
+
+
+def by_hand() -> SqlPersistT[T.Any] = reduce(
+    (seqM), [rawExecute(sql, []) for sql in MADE_BY_HAND]
+)
+
+
+def test_tables_made_by_hand(\on_new_postgres: T.Any) -> None:
+    models = migrateModels([*MODELS, Child0])
+    assert on_new_postgres(by_hand() `seqM` showMigration(models)) == []
+
+
+def test_new_tables(\on_new_postgres: T.Any) -> None:
+    models = migrateModels([*MODELS, Child1])
+    first = runMigrationSilent(models)
+    assert on_new_postgres(first `seqM` runMigrationSilent(models)) == []
+
+
+def test_new_reference(\on_new_postgres: T.Any) -> None:
+    assert on_new_postgres(by_hand() `seqM` runMigrationSilent(migrateModels([Child1, Named]))) == [
+        'ALTER TABLE "child" ADD COLUMN "parent_id" VARCHAR NOT NULL',
+        'ALTER TABLE "child" ADD CONSTRAINT "child_parent_id_fkey" FOREIGN KEY("parent_id") REFERENCES "named"("id")',
+    ]
+
+
+def test_tables_later_in_the_search_path(\on_new_postgres: T.Any) -> None:
+    models = runMigrationSilent(migrateModels([User]))
+    names = schema => rawSql(str, f"SELECT name FROM {schema}.users", [])
+
+    @do
+    async def both() -> SqlPersistT[T.Any]:
+        await rawExecute("CREATE SCHEMA migration_other", [])
+        await rawExecute("CREATE SCHEMA migration_target", [])
+        await rawExecute("SET LOCAL search_path TO migration_other", [])
+        await models
+        await insert_(User("original", nothing))
+        await rawExecute(
+            "SET LOCAL search_path TO migration_target, migration_other", []
+        )
+        await models
+        await insert_(User("new", nothing))
+        target = await names("migration_target")
+        other = await names("migration_other")
+        again = await models
+        return pure((target, other, again))
+
+    assert on_new_postgres(both()) == (["new"], ["original"], [])
+
+
+@entity(
+    table="places",
+    sqlTypes={"a": SqlOther("bigint"), "code": SqlOther("us_postal_code")},
+)
+data Place1(a: int, b: str, code: str)
+
+
+@entity(
+    table="places", sqlTypes={"a": SqlOther("int8"), "code": SqlOther("us_postal_code")}
+)
+data Place2(a: int, b: str, code: str)
+
+
+def test_types_with_several_names(\on_new_postgres: T.Any) -> None:
+    domain = rawExecute(
+        r"CREATE DOMAIN us_postal_code AS TEXT CHECK(VALUE ~ '^\d{5}$')", []
+    )
+    first = runMigrationSilent(migrateModels([Place1]))
+    second = runMigrationSilent(migrateModels([Place2]))
+    assert on_new_postgres(domain `seqM` first `seqM` second) == []
+
+
+@entity(idType=UUID, defaults={"Id": "gen_random_uuid()"})
+data WithUUID(name: str)
+
+
+def test_uuid_keys(\on_new_postgres: T.Any) -> None:
+    @do
+    async def stored() -> SqlPersistT[T.Any]:
+        await runMigrationSilent(migrateModels([WithUUID]))
+        again = await runMigrationSilent(migrateModels([WithUUID]))
+        key = await insert(WithUUID("Matt"))
+        found = await get(key)
+        return pure((again, key, found))
+
+    again, key, found = on_new_postgres(stored())
+    assert again == []
+    assert key.unKey `isinstance` UUID
+    assert found == Just(WithUUID("Matt"))
+
+
+def test_mockMigration(capsys: T.Any) -> None:
+    unIO(mockMigration(migrateModels([Item])))
+    assert capsys.readouterr().out.startswith('CREATe TABLE "item"(')
+
+
+def test_extensions(\on_new_postgres: T.Any) -> None:
+    on_new_postgres(runMigrationSilent(migrateEnableExtension("plpgsql")))
+    assert (
+        raised(() => on_new_postgres(
+            runMigrationSilent(migrateEnableExtension("no_such_extension"))
+        ))
+        `isinstance` Exception
+    )
+
+
+# Settings:
+
+
+def test_PostgresConf() -> None:
+    found = eitherDecode(
+        PostgresConf,
+        '{"host": "localhost", "port": 5432, "user": "ann", "password": "it\'s", "database": "shop", "poolsize": 5}',
+    )
+    assert found `isinstance` Right
+    assert found.x.pgPoolSize == 5
+    assert (
+        found.x.pgConnStr
+        == r"host='localhost' port='5432' user='ann' password='it\'s' dbname='shop'"
+    )
+
+
+def test_pools() -> None:
+    if not can_run:
+        pytest.skip("there's no PostgreSQL server")
+    with PostgresServer() as server:
+        pool = unIO(createPostgresqlPool(server.connstr, 2))
+        run = action => unIO(runSqlPool(action, pool))
+        run(runMigrationSilent(migrateModels([Item])) `seqM` insert_(item1))
+        failing = insert_(item2) `seqM` rawExecute("not SQL", [])
+        assert raised(() => run(failing)) is not None
+        assert [row.entityVal for row in run(selectList(Item, [], []))] == [item1]
+        # (its thread would go on until the connection has been idle for long enough)
+        unIO(destroyAllResources(pool))
+
+
+def test_many_parameters(\on_new_postgres: T.Any) -> None:
+    many = [item1._replace(name=f"n{i:05}") for i in range(3000)]
+    assert after(on_new_postgres, insertMany_(many)) == many

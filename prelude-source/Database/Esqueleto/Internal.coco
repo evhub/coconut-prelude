@@ -616,6 +616,8 @@ data _Parts(
     sets: T.Tuple[Update[T.Any], ...] = (),
     ctes: T.Tuple[Render, ...] = (),
     recursive: bool = False,
+    distinct_on: T.Tuple[Render, ...] = (),
+    locks: T.Tuple[Render, ...] = (),
     used: frozenset[str] = frozenset(),
 ):
     """The clauses of a query so far, and the names that its tables have."""
@@ -733,6 +735,46 @@ def distinct[A](query: SqlQuery[A]) -> SqlQuery[A] =
     query.__bind__(result => modify(._replace(distinct=True)).__fmap__(const(result)))
 
 
+union OnLockedBehavior:
+    """
+    data OnLockedBehavior = NoWait | SkipLocked | Wait
+    -- what to do about rows that another transaction has locked
+    """
+    data NoWait()
+    data SkipLocked()
+    data Wait()
+
+
+case def _on_locked:
+    type(behavior: OnLockedBehavior) -> str
+    case(NoWait()) = " NOWAIT"
+    case(SkipLocked()) = " SKIP LOCKED"
+    case(Wait()) = ""
+
+
+data LockingKind(clause: str):
+    """
+    data LockingKind
+    -- a clause that keeps others from changing a query's rows until the
+    --  transaction ends. Not every database has them, and SQLite has none
+    """
+
+
+#: forUpdate :: LockingKind
+forUpdate = LockingKind("FOR UPDATE")
+
+#: forUpdateSkipLocked :: LockingKind
+forUpdateSkipLocked = LockingKind("FOR UPDATE SKIP LOCKED")
+
+
+def locking(kind: LockingKind) -> SqlQuery[Unit] =
+    """
+    locking :: LockingKind -> SqlQuery ()
+    -- (as in Haskell, the last one is the one that counts)
+    """
+    modify(._replace(locks=(_raw(kind.clause),)))
+
+
 # Tables, and joining them:
 
 
@@ -744,10 +786,17 @@ data From(run: SqlQuery[(T.Tuple[T.Any, ...]; Render)], is_join: bool = False):
     """
 
 
-data Join(kind: str, left: From, right: From, left_null: bool, right_null: bool):
+data Join(
+    kind: str,
+    left: From,
+    right: From | (T.Any -> From),
+    left_null: bool,
+    right_null: bool,
+):
     """
     data InnerJoin a b, data LeftOuterJoin a b, …
-    -- a join, which needs `on` to be a From
+    -- a join, which needs `on` to be a From. In a lateral one, the right side
+    --  is a function of the left's tables
     """
 
 
@@ -867,6 +916,42 @@ def crossJoin(a: T.Any, b: T.Any) -> From =
     _join(_joined_with("CROSS JOIN")(a, b), const(nothing))
 
 
+def _lateral(func: T.Any -> T.Any) -> (T.Any -> From) =
+    refs => _before("LATERAL ", _as_from(func(refs)))
+
+
+def _before(text: str, source: From) -> From =
+    From(source.run.__fmap__(def ((refs, render)) => (
+        (refs, (ctx => _around(text, render(ctx), "")))
+    )))
+
+
+def innerJoinLateral(a: T.Any, func: T.Any -> SqlQuery[T.Any]) -> Join =
+    """
+    innerJoinLateral ::
+        (ToFrom a a', SqlSelect b r) => a -> (a' -> SqlQuery b, (a' :& b) -> SqlExpr (Value Bool)) -> From (a' :& b)
+    -- innerJoin, but with a query that uses the table before it (or a tuple of
+    --  them): table(Person) `innerJoinLateral` (p => last_posts(p)) `on` (_ => val(True)).
+    --  SQLite doesn't have these
+    """
+    Join("INNER JOIN", _as_from(a), _lateral(func), False, False)
+
+
+def leftJoinLateral(a: T.Any, func: T.Any -> SqlQuery[T.Any]) -> Join =
+    """
+    leftJoinLateral ::
+        (ToFrom a a', SqlSelect b r) => a -> (a' -> SqlQuery b, (a' :& Maybe b) -> SqlExpr (Value Bool)) -> From (a' :& Maybe b)
+    """
+    Join("LEFT OUTER JOIN", _as_from(a), _lateral(func), False, True)
+
+
+def crossJoinLateral(a: T.Any, func: T.Any -> SqlQuery[T.Any]) -> From =
+    """
+    crossJoinLateral :: (ToFrom a a', SqlSelect b r) => a -> (a' -> SqlQuery b) -> From (a' :& b)
+    """
+    _join(Join("CROSS JOIN", _as_from(a), _lateral(func), False, False), const(nothing))
+
+
 def on(join: Join, cond: T.Any -> SqlExpr[bool]) -> From =
     """
     on :: ToFrom a a' => a -> (b -> SqlExpr (Value Bool)) -> (a, b -> SqlExpr (Value Bool))
@@ -880,8 +965,16 @@ def on(join: Join, cond: T.Any -> SqlExpr[bool]) -> From =
 
 
 def _join(join: Join, cond: T.Any -> Maybe[SqlExpr[bool]]) -> From =
+    def right_side(refs: T.Tuple[T.Any, ...]) -> From =
+        (
+            join.right
+            if join.right `isinstance` From
+            else join.right(refs[0] if len(refs) == 1 else refs)
+        )
+
     def both(
-        left: (T.Tuple[T.Any, ...]; Render), right: (T.Tuple[T.Any, ...]; Render)
+        left: (T.Tuple[T.Any, ...]; Render),
+        right: (T.Tuple[T.Any, ...]; Render),
     ) -> (T.Tuple[T.Any, ...]; Render) =
         refs = tuple(map(_nullable, left[0])) if join.left_null else left[0]
         other_refs = tuple(map(_nullable, right[0])) if join.right_null else right[0]
@@ -890,7 +983,9 @@ def _join(join: Join, cond: T.Any -> Maybe[SqlExpr[bool]]) -> From =
         def render(ctx: Context) -> Clause = _joined("", [
             left[1](ctx),
             (f" {join.kind} ", []),
-            _around("(", right[1](ctx), ")") if join.right.is_join else right[1](ctx),
+            _around("(", right[1](ctx), ")") if right_side(left[0]).is_join else right[
+                1
+            ](ctx),
             *(
                 [_around(" ON ", found.x.render(ctx), "")]
                 if found `isinstance` Just
@@ -902,7 +997,7 @@ def _join(join: Join, cond: T.Any -> Maybe[SqlExpr[bool]]) -> From =
 
     From(
         join.left.run.__bind__(
-            left => join.right.run.__fmap__(right => both(left, right))
+            left => right_side(left[0]).run.__fmap__(right => both(left, right))
         ),
         True,
     )
@@ -955,8 +1050,11 @@ def _select_sql(parts: _Parts, columns: Render[], ctx: Context) -> Clause =
         *clause("WITH RECURSIVE " if parts.recursive else "WITH ", ", ", parts.ctes),
         *([(" ", [])] if parts.ctes else []),
         _around(
-            "SELECT DISTINCT " if parts.distinct else "SELECT ",
-            _all_of(", ", columns or [_raw("NULL")])(inner),
+            "SELECT DISTINCT " if parts.distinct and not parts.distinct_on else "SELECT ",
+            _all_of("", [
+                _parenthesized("DISTINCT ON (", parts.distinct_on, ") "),
+                _all_of(", ", columns or [_raw("NULL")]),
+            ])(inner),
             "",
         ),
         *clause(" FROM ", ", ", parts.from_),
@@ -965,17 +1063,30 @@ def _select_sql(parts: _Parts, columns: Render[], ctx: Context) -> Clause =
         *clause(" HAVING ", " AND ", _conditions(parts.having)),
         *clause(" ORDER BY ", ", ", parts.order_by),
     ])
-    (
-        decorateSQLWithLimitOffset(ctx.conn.connNoLimit, parts.limit, parts.offset, sql),
-        values,
-    )
+    _joined("", [
+        (
+            decorateSQLWithLimitOffset(
+                ctx.conn.connNoLimit, parts.limit, parts.offset, sql
+            ),
+            values,
+        ),
+        *clause(" ", " ", parts.locks),
+    ])
+
+
+def _parenthesized(before: str, renders: Render[], after: str) -> Render =
+    """Renders with something around them, or nothing if there aren't any."""
+    ctx => _around(before, _all_of(", ", renders)(ctx), after) if renders else ("", [])
 
 
 def _conditions(conds: SqlExpr[bool][]) -> T.List[Render] =
     [conds[0].render] if len(conds) == 1 else list(map(_in_parens, conds))
 
 
-def _run_query[A](query: SqlQuery[A], used: frozenset[str] = frozenset()) -> (A; _Parts) = runState(asState(query), _Parts(used=used))
+def _run_query[A](
+    query: SqlQuery[A],
+    used: frozenset[str] = frozenset(),
+) -> (A; _Parts) = runState(asState(query), _Parts(used=used))
 
 
 # Queries in queries:
@@ -1107,12 +1218,12 @@ def _cte(name: str, result: T.Any) -> From =
     )))
 
 
-def _define(name: str, render: Render) -> SqlQuery[Unit] =
+def _define(name: str, render: Render, hint: str = "") -> SqlQuery[Unit] =
     _add(
         ctes=(
             (
                 def (ctx: Context) => _around(
-                    f"{ctx.conn.connEscape(name)} AS (", render(ctx), ")"
+                    f"{ctx.conn.connEscape(name)} AS {hint}(", render(ctx), ")"
                 )
             ),
         )
@@ -1126,8 +1237,12 @@ def with_(query: T.Any) -> SqlQuery[From] =
     --  adults = await with_(adults_query)
     --  p, q = await from_(adults `crossJoin` adults)
     """
+    _with(query)
+
+
+def _with(query: T.Any, hint: str = "") -> SqlQuery[From] =
     _new_name("cte").__bind__(name => _inner_query(query).__bind__(def ((result, render)) => (
-        _define(name, render).__fmap__(_ => _cte(name, result))
+        _define(name, render, hint).__fmap__(_ => _cte(name, result))
     )))
 
 
@@ -1424,13 +1539,15 @@ def _update_sql(
     return _changed_table(table_and_sets, parts, conn)
 
 
-def _set_sql(change: Update[T.Any]) -> Render =
+def _set_sql(change: Update[T.Any], table_name: str = "") -> Render =
+    """A change of a column, whose old value may need the table's name before it."""
     name = persistFieldDef(change.updateField).fieldDB
 
     def render(ctx: Context) -> Clause =
         column = ctx.conn.connEscape(name)
+        old = f"{ctx.conn.connEscape(table_name)}.{column}" if table_name else column
         _around(
-            f"{column} = {_operator_before(change.updateUpdate, column)}",
+            f"{column} = {_operator_before(change.updateUpdate, old)}",
             _in_parens(_expr(change.updateValue))(ctx),
             "",
         )
@@ -1559,6 +1676,14 @@ __all__ = [
     "limit",
     "offset",
     "distinct",
+    "OnLockedBehavior",
+    "NoWait",
+    "SkipLocked",
+    "Wait",
+    "LockingKind",
+    "forUpdate",
+    "forUpdateSkipLocked",
+    "locking",
     "From",
     "Join",
     "OnClauseWithoutMatchingJoinException",
@@ -1569,6 +1694,9 @@ __all__ = [
     "rightJoin",
     "fullOuterJoin",
     "crossJoin",
+    "innerJoinLateral",
+    "leftJoinLateral",
+    "crossJoinLateral",
     "on",
     "SetOperation",
     "union_",

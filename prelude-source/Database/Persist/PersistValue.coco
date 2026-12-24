@@ -4,7 +4,7 @@ Haskell's values are converted to it and back (Database.Persist.Class's
 PersistField, and Database.Persist.Sql's PersistFieldSql).
 
 Text, bytes, numbers, bools, times, a Key, and a Maybe (or T | None) of one
-have columns of their own kinds. A newtype is what's in it, and a union whose
+have columns of their own kinds, as do a UUID and Aeson's Value. A newtype is what's in it, and a union whose
 constructors have no fields is the name of one. Lists, tuples, sets, and maps
 with text keys are JSON, as is a data type with one constructor, which is a
 map of its fields. For anything else, define __toPersistValue__(self), and the
@@ -24,7 +24,17 @@ from prelude.base.newtype import Wrapper
 from prelude.Text.Read import readEither
 from prelude.base.show import show
 from prelude.base.rows import _is_enumeration, _is_subclass, _variants
-from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, either, nothing
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    either,
+    maybe,
+    nothing,
+)
 from prelude.Control.Monad import mapM
 from prelude.Data.Aeson import Array, Object, Value, eitherDecode, encode, toJSON
 from prelude.Data.Time import (
@@ -36,6 +46,7 @@ from prelude.Data.Time import (
     parseTimeM,
 )
 from prelude.Database.SQLite.Simple.Time import parseDay, parseUTCTime
+from prelude.Data.UUID import UUID, fromText, toText
 from prelude.Numeric.Natural import Natural
 from prelude.typevars import TypeForm
 from prelude.base.deriving import deriving, Read
@@ -49,7 +60,9 @@ union PersistValue:
       | PersistDouble Double | PersistRational Rational | PersistBool Bool
       | PersistDay Day | PersistTimeOfDay TimeOfDay | PersistUTCTime UTCTime
       | PersistNull | PersistList [PersistValue] | PersistMap [(Text, PersistValue)]
-    -- a value in a database
+      | PersistArray [PersistValue] | PersistLiteral ByteString
+    -- a value in a database. A PersistArray is one of PostgreSQL's arrays, and
+    --  a PersistLiteral is SQL there, rather than a value
     """
     data PersistText(text: str)
     data PersistByteString(byteString: bytes)
@@ -63,6 +76,8 @@ union PersistValue:
     data PersistNull()
     data PersistList(values: T.Tuple[T.Any, ...])
     data PersistMap(items: T.Tuple[T.Any, ...])
+    data PersistArray(elements: T.Tuple[T.Any, ...])
+    data PersistLiteral(sql: str)
     with:
         def __toJSON__(self) -> Value = _to_json(self)
 
@@ -78,6 +93,8 @@ case def _to_json:
     case(PersistUTCTime(time)) = toJSON("u" + _iso(time))
     case(PersistNull()) = toJSON(None)
     case(PersistList(xs)) = Array(tuple(map(_to_json, xs)))
+    case(PersistArray(xs)) = Array(tuple(map(_to_json, xs)))
+    case(PersistLiteral(sql)) = toJSON("l" + sql)
     case(PersistMap(items)) = Object(frozendict((k, _to_json(x)) for k, x in items))
     case(x) = toJSON(T.cast(T.Any, x)[0])
 
@@ -180,6 +197,8 @@ case def toPersistValue:
     case(x `isinstance` Day) = PersistDay(x)
     case(x `isinstance` TimeOfDay) = PersistTimeOfDay(x)
     case(x `isinstance` UTCTime) = PersistUTCTime(x)
+    case(x `isinstance` Value) = PersistText(encode(x).decode())
+    case(x `isinstance` UUID) = PersistText(toText(x))
     case(x `isinstance` Wrapper) = toPersistValue(x.unwrap())
     case(x `isinstance` _abc.Mapping) = PersistMap(
         tuple((str(k), toPersistValue(v)) for k, v in x.items())
@@ -298,6 +317,15 @@ case def _parser:
                 )
             ),
         ),
+        # (what PostgreSQL's sum of integers is)
+        (
+            PersistRational,
+            (
+                def (x: _Fraction) => _made(origin)(x.numerator) if x.denominator == 1 else Left(
+                    f"not an integer: {x}"
+                )
+            ),
+        ),
         (PersistBool, int ..> _made(origin)),
     ])
     case(origin, _, _ if origin `_is_subclass` float) = _expecting(
@@ -335,6 +363,12 @@ case def _parser:
             "UTC time or text",
             [(PersistUTCTime, Right), (PersistText, parseUTCTime)],
         )
+    )
+    case(origin, _, _ if origin `_is_subclass` Value) = _expecting(Value, "JSON", [
+        (PersistText, eitherDecode$(Value)), (PersistByteString, eitherDecode$(Value))
+    ])
+    case(==UUID, _, _) = _expecting(
+        UUID, "text", [(PersistText, maybe$(Left("not a UUID"), Right) <.. fromText)]
     )
     case(origin, args, _ if origin is Maybe or origin is Just) = _nullable(
         persistParser(args[0] if args else T.Any), nothing, Just
@@ -447,6 +481,7 @@ def _list_of(parser: _Parser, make: T.Any, value: PersistValue) -> Either[str, T
     match value:
         case PersistNull() = Right(make())
         case PersistList(xs) = either(Left, make ..> Right, mapM(parser, list(xs)))
+        case PersistArray(xs) = either(Left, make ..> Right, mapM(parser, list(xs)))
         case _ = None
 
 
@@ -540,6 +575,8 @@ case def _sql_type:
     case(==Day, _) = SqlDay()
     case(==TimeOfDay, _) = SqlTime()
     case(==UTCTime, _) = SqlDayTime()
+    case(origin, _ if origin `_is_subclass` Value) = SqlOther("JSONB")
+    case(==UUID, _) = SqlOther("UUID")
     case(
         origin,
         args if origin `_is_subclass` Wrapper
@@ -570,6 +607,8 @@ __all__ = [
     "PersistNull",
     "PersistList",
     "PersistMap",
+    "PersistArray",
+    "PersistLiteral",
     "SqlString",
     "SqlInt32",
     "SqlInt64",

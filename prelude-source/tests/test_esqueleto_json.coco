@@ -1,0 +1,203 @@
+"""Tests for Database.Esqueleto.PostgreSQL.JSON, with those of esqueleto."""
+
+import typing as T
+
+import pytest
+
+from prelude import pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.types import Just, Left, Right
+from prelude.Data.Aeson import Value, toJSON
+from prelude.Database.Esqueleto import (
+    SqlPersistT,
+    SqlQuery,
+    asc,
+    from_,
+    insertMany_,
+    migrateModels,
+    not_,
+    orderBy,
+    runMigrationSilent,
+    select,
+    where_,
+)
+from prelude.Database.Esqueleto import operator ==.
+from prelude.Database.Esqueleto.PostgreSQL.JSON import (
+    JSONB,
+    atPath,
+    hasAllKeys,
+    hasAnyKey,
+    hasKey,
+    jsonbVal,
+    textAtPath,
+    withoutPath,
+)
+from prelude.Database.Esqueleto.PostgreSQL.JSON import (
+    operator ->.,
+    operator ->>.,
+    operator @>.,
+    operator <@.,
+    operator ||.,
+    operator -.,
+    operator --.,
+)
+from prelude.Database.PostgreSQL.Simple import SqlError
+from prelude.tests.databases import on_new_postgres  # NOQA (a fixture)
+from prelude.tests.helpers import raised
+
+
+data Json(value: Value)
+
+
+VALUES: T.List[T.Any] = [
+    None,
+    True,
+    1,
+    "test",
+    [],
+    [1, True, None],
+    ["test", {"a": 3.14}, None, True],
+    {"a": 1, "b": False},
+    {"a": {"b": {"c": "message"}}},
+]
+
+
+@pytest.fixture
+def run(\on_new_postgres: T.Any) -> T.Any =
+    ready = (
+        runMigrationSilent(migrateModels([Json, Account]))
+        `seqM` insertMany_([Json(toJSON(x)) for x in VALUES])
+    )
+    action => on_new_postgres(ready `seqM` action)
+
+
+def \where(run: T.Any, *conds: T.Any) -> T.List[int] =
+    """The numbers of the values that all of the conditions are true of."""
+
+    @do
+    async def query() -> SqlQuery[T.Any]:
+        row = await from_(Json)
+        await where_(*[cond(row.value) for cond in conds])
+        await orderBy([asc(row.Id)])
+        return pure(row.Id)
+
+    [key.unKey - 1 for key in run(select(query()))]
+
+
+@pytest.mark.parametrize("cond, expected", [
+    (v => (v ->. "b") ==. jsonbVal(False), [7]),
+    (v => (v ->. 1) ==. jsonbVal(True), [5]),
+    (v => (v ->. "a" ->. "b" ->. "c") ==. jsonbVal("message"), [8]),
+    (v => (v ->>. "b") ==. "false", [7]),
+    (v => (v ->>. 1) ==. "true", [5]),
+    (v => (v ->. "a" ->. "b" ->>. "c") ==. "message", [8]),
+    (v => (v `atPath` ["a", "b", "c"]) ==. jsonbVal("message"), [8]),
+    (v => (v `atPath` ["1", "a"]) ==. jsonbVal(3.14), [6]),
+    (v => (v `atPath` ["1"] `atPath` ["a"]) ==. jsonbVal(3.14), [6]),
+    (v => (v `textAtPath` ["a", "b", "c"]) ==. "message", [8]),
+    (v => (v `textAtPath` ["1", "a"]) ==. "3.14", [6]),
+    (v => (v `atPath` ["1"] `textAtPath` ["a"]) ==. "3.14", [6]),
+    (v => v @>. 1, [2, 5]),
+    (v => v @>. [{"a": 3.14}], [6]),
+    (v => v ->. 1 @>. {"a": 3.14}, [6]),
+    (v => v <@. [1], [2, 4]),
+    (v => v <@. {"a": 1, "b": False, "c": None}, [7]),
+    (v => (v `atPath` ["a", "b"]) <@. {"b": False, "c": "message"}, [8]),
+    (v => v `hasKey` "a", [7, 8]),
+    (v => v `hasKey` "test", [3, 6]),
+    (v => (v ->. "a") `hasKey` "b", [8]),
+    (v => v `hasAnyKey` ["b", "test"], [3, 6, 7]),
+    (v => v `hasAnyKey` ["a"], [7, 8]),
+    (v => (v ->. -3) `hasAnyKey` ["a"], [6]),
+    (v => v `hasAnyKey` [], []),
+    (v => v `hasAllKeys` ["test"], [3, 6]),
+    (v => v `hasAllKeys` ["a", "b"], [7]),
+    (v => (v ->. "a") `hasAllKeys` ["b"], [8]),
+    (v => v `hasAllKeys` [], list(range(9))),
+    (v => ((v ||. ["a", "b"]) ->>. 4) ==. "b", [5]),
+    (v => (v ||. [False]) ->. 0 @>. 1, [2, 5]),
+])
+def test_operators(run: T.Any, cond: T.Any, expected: T.List[int]) -> None:
+    assert \where(run, cond) == expected
+
+
+is_object = v => v @>. {}
+is_array = v => v @>. []
+
+
+@pytest.mark.parametrize("conds, expected", [
+    ((is_object, v => v ||. {"x": True} @>. {"x": True}), [7, 8]),
+    (
+        (v => not_(is_object(v)), v => (jsonbVal("test1") ||. v ->>. 0) ==. "test1"),
+        list(range(7)),
+    ),
+    ((is_array, v => v -. 0 @>. [True]), [5, 6]),
+    ((is_array, v => v -. -1 @>. [None]), [6]),
+    ((is_object, v => (v -. "b") `hasAllKeys` ["a", "b"]), []),
+    ((is_array, v => v -. "test" @>. ["test"]), []),
+    ((is_array, v => v --. ["test", "a"] @>. ["test"]), []),
+    ((is_object, v => v --. ["a", "b"] <@. {}), [7, 8]),
+    ((is_object, v => v --. ["b"] <@. {"a": 1}), [7]),
+    ((is_object, v => v --. [] @>. {"b": False}), [7]),
+    ((is_array, v => v `withoutPath` ["1", "a"] @>. [{}]), [6]),
+    ((is_array, v => v `withoutPath` ["-3", "a"] @>. [{}]), [6]),
+    (
+        (
+            is_object,
+            v => v `withoutPath` ["a", "b", "c"] @>. {"a": {"b": {"c": "message"}}},
+        ),
+        [],
+    ),
+    ((is_object, v => (v `withoutPath` ["a", "b"]) `hasKey` "b"), [7]),
+])
+def test_changing_operators(run: T.Any, conds: T.Any, expected: T.List[int]) -> None:
+    assert \where(run, *conds) == expected
+
+
+@pytest.mark.parametrize("change", [
+    v => v -. 0,
+    v => v --. ["a"],
+    v => v `withoutPath` ["0"],
+])
+def test_errors(run: T.Any, change: T.Any) -> None:
+    error = raised(() => \where(run, v => change(v) @>. []))
+    assert error `isinstance` SqlError and error.sqlState == "22023"
+
+
+# Fields of any type:
+
+
+data Settings(theme: str, sizes: int[])
+
+
+data Account(name: str, settings: JSONB[Settings])
+
+
+def test_JSONB(run: T.Any) -> None:
+    settings = [JSONB(Settings("dark", [1, 2])), JSONB(Settings("light", []))]
+
+    @do
+    async def results() -> SqlPersistT[T.Any]:
+        await insertMany_([Account("Ann", settings[0]), Account("Bob", settings[1])])
+        everyone = await select(from_(Account).__fmap__(.settings))
+        dark = await select(dark_sizes())
+        return pure((everyone, dark))
+
+    @do
+    async def dark_sizes() -> SqlQuery[T.Any]:
+        a = await from_(Account)
+        await where_(a.settings @>. {"theme": "dark"})
+        return pure((a.name, a.settings ->. "sizes", a.settings ->. "sizes" ->>. 0))
+
+    everyone, dark = run(results())
+    assert everyone == settings
+    assert dark == [("Ann", Just(toJSON([1, 2])), Just("1"))]
+
+
+def test_JSONB_itself() -> None:
+    assert JSONB(3).__fmap__((.+1)) == JSONB(4)
+    assert JSONB.__parseJSON__(toJSON([1]), type int[]) == Right(JSONB([1]))
+    assert JSONB.__fromPersistValue__(JSONB({"a": 1}).__toPersistValue__()) == Right(
+        JSONB({"a": 1})
+    )
+    assert JSONB.__parseJSON__(toJSON("x"), int) `isinstance` Left

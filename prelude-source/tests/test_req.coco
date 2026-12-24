@@ -1,0 +1,422 @@
+"""Tests for Network.HTTP.Req: the req package's own ones for the requests that it makes, and others with Warp as the server."""
+
+import typing as T
+import pytest
+
+from prelude import (
+    IO,
+    Just,
+    bind,
+    either,
+    mconcat,
+    nothing,
+    pure,
+    unIO,
+)
+from prelude.base.do_notation import do
+from prelude import operator <>
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Reader import ask
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
+from prelude.Control.Monad.Trans.State import StateT, evalStateT, get
+from prelude.Control.Monad.Trans.Except import ExceptT, runExceptT, throwE
+from prelude.Control.Retry import constantDelay, limitRetries
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.IORef import atomicModifyIORef, newIORef, readIORef
+from prelude.Data.List import lookup
+from prelude.Data.Maybe import Maybe, fromJust
+from prelude.Network.HTTP.Client import (
+    CookieJar,
+    Proxy,
+    Request,
+    RequestBodyLBS,
+    ResponseTimeoutException,
+    brConsume,
+)
+from prelude.Network.HTTP.Client.MultipartFormData import partBS
+from prelude.Network.HTTP.Req import *
+from prelude.Network.HTTP.Types import (
+    HttpVersion,
+    encodePathSegments,
+    status200,
+    status404,
+    status503,
+    status504,
+)
+from prelude.Control.Concurrent import threadDelay
+from prelude.Network.Wai import consumeRequestBodyStrict, responseLBS
+from prelude.Network.Wai.Handler.Warp import withApplication
+from prelude.Test.QuickCheck import isSuccess, property as prop, quickCheckResult
+from prelude.Web.FormUrlEncoded import urlEncodeAsFormStable
+from prelude.Data.ByteString.Builder import toLazyByteString
+from prelude.tests.helpers import raised
+
+
+data Thing(flag: bool, text: str)
+
+base = https("httpbin.org")
+
+
+def made(
+    verb: HttpMethod = GET,
+    url: Url = base,
+    body: HttpBody = NoReqBody(),
+    options: Option = Option(),
+) -> T.Any =
+    """The request, without sending it."""
+    unIO(runReq(defaultHttpConfig, req_(verb, url, body, options, (r, _) => pure(r))))
+
+
+def header_of(name: str, request: Request) -> T.Any = lookup(
+    mk(name.encode()), request.requestHeaders
+)
+
+
+def holds(p: T.Any) -> bool = isSuccess(unIO(quickCheckResult(prop(p))))
+
+
+@pytest.mark.parametrize("verb", [
+    GET, POST, HEAD, PUT, DELETE, TRACE, CONNECT, OPTIONS, PATCH,
+])
+def test_methods(verb):
+    assert made(verb).method == verb.httpMethodName
+
+
+def test_hosts():
+    r = made(url=http("a b.org"))
+    s = made(url=https("example.org"))
+    assert (r.secure, r.port, r.host) == (False, 80, b"a%20b.org")
+    assert (s.secure, s.port, s.host) == (True, 443, b"example.org")
+
+
+def test_paths():
+    assert holds(def (pieces: T.List[str]) => (
+        made(url=reduce((/), pieces, base)).path
+        == toLazyByteString(encodePathSegments(pieces))
+    ))
+    assert holds(def (pieces: T.List[str]) => (
+        renderUrl(reduce((/), pieces, base))
+        == "https://httpbin.org" + made(url=reduce((/), pieces, base)).path.decode()
+    ))
+    assert made(url=base / "n" / 5 / True).path == b"/n/5/true"
+    assert (
+        made(url=rawPiece(https("example.com") / "v1", "hash(value='foo')")).path
+        == b"/v1/hash(value='foo')"
+    )
+    assert renderUrl(rawPiece(base / "foo" / "bar/baz" / "a b", "c(d)")) == (
+        "https://httpbin.org/foo/bar%2Fbaz/a%20b/c(d)"
+    )
+
+
+@pytest.mark.parametrize("uri, path", [
+    ("https://example.org", b""),
+    ("https://example.org/", b"/"),
+    ("https://example.org/a//b/", b"/a//b/"),
+    ("https://example.org/b;c/%3B/a%20b", b"/b;c/%3B/a%20b"),
+])
+def test_uri_paths(uri, path):
+    url, options = fromJust(useHttpsURI(uri))
+    assert made(url=url, options=options).path == path
+
+
+def test_uris():
+    assert useHttpURI("https://a.org") == nothing
+    assert useHttpsURI("http://a.org") == nothing
+    assert useURI("ftp://a.org") == nothing
+    assert raised(() => urlQ("not a url")) `isinstance` ValueError
+    url, options = urlQ("http://me%40x:pass:word@a.org:8080/b?c=d+e&flag&g=%26=#frag")
+    r = made(url=url, options=options)
+    assert renderUrl(url) == str(url) == "http://a.org/b"
+    assert (r.host, r.port, r.path, r.queryString) == (
+        b"a.org", 8080, b"/b", b"?c=d%20e&flag&g=%26%3D",
+    )
+    assert header_of("Authorization", r) == header_of(
+        "Authorization", made(options=basicAuth("me@x", "pass:word"))
+    )
+
+
+def test_bodies():
+    assert made(POST).requestBody.contents == b""
+    assert made(POST, body=ReqBodyJson(Thing(True, "é"))).requestBody.contents == (
+        '{"flag":true,"text":"é"}'.encode()
+    )
+    assert made(POST, body=ReqBodyBs(b"abc")).requestBody.contents == b"abc"
+    assert made(POST, body=ReqBodyLbs(b"abc")).requestBody.contents == b"abc"
+    params = param("a", 1) <> queryFlag("b") <> param("c", "d e")
+    assert made(POST, body=ReqBodyUrlEnc(params)).requestBody == RequestBodyLBS(
+        b"a=1&b&c=d%20e"
+    )
+    assert (
+        made(POST, body=ReqBodyUrlEnc({"a": [1, 2]})).requestBody.contents == b"a=1&a=2"
+    )
+
+
+def test_params():
+    assert holds(def (params: T.List[(str; Maybe[str])]) => (
+        queryParamToList(mconcat([Option(), *(queryParam(*p) for p in params)]))
+        == params
+    ))
+    assert made(options=param("a", True) <> param("a", 2)).queryString == b"?a=true&a=2"
+    assert made(POST, body=ReqBodyUrlEnc(Thing(True, "x y"))).requestBody.contents == (
+        urlEncodeAsFormStable(Thing(True, "x y")).replace(b"+", b"%20")
+    )
+
+
+def test_headers():
+    assert (
+        header_of("X-A", made(options=header("x-a", "1") <> header("X-A", b"2")))
+        == Just(b"1")
+    )
+    assert header_of("Content-Type", made(
+        POST, body=ReqBodyUrlEnc({}), options=header("Content-Type", "x"),
+    )) == Just(b"x")
+    assert header_of("Content-Type", made(POST, body=ReqBodyJson(1))) == Just(
+        b"application/json; charset=utf-8"
+    )
+    secret = made(options=headerRedacted("X-Key", "hidden"))
+    assert header_of("X-Key", secret) == Just(b"hidden") and "hidden" not in repr(secret)
+
+
+def test_auth():
+    basic = Just(b"Basic dXNlcjpwYXNz")
+    manual = header("Authorization", "x")
+    for_user = basicAuth("user", "pass")
+    assert [
+        header_of("Authorization", made(options=options))
+        for options in (
+            for_user,
+            for_user <> manual,
+            manual <> for_user,
+            for_user <> oAuth2Token("t"),
+        )
+    ] == [basic] * 4
+    assert header_of("Authorization", made(options=manual <> oAuth2Bearer("t"))) == Just(
+        b"Bearer t"
+    )
+    assert header_of("Authorization", made(options=oAuth2Token(b"t"))) == Just(
+        b"token t"
+    )
+    assert (
+        header_of("Proxy-Authorization", made(options=basicProxyAuth("user", "pass")))
+        == basic
+    )
+    signed = fromJust(
+        header_of("Authorization", made(options=oAuth1("a", "b", "c", "d")))
+    )
+    assert signed.startswith(b"OAuth ") and b'oauth_consumer_key="a"' in signed
+
+
+def test_other_options():
+    r = made(options=mconcat([
+        port(8080),
+        decompress(.!=b"text/plain"),
+        httpVersion(1, 0),
+        cookieJar(CookieJar([])),
+        port(1),
+    ]))
+    assert (r.port, r.decompress(b"text/plain"), r.requestVersion) == (
+        8080, False, HttpVersion(1, 0),
+    )
+    assert r.cookieJar == Just(CookieJar([]))
+    config = defaultHttpConfig._replace(
+        httpConfigProxy=Just(Proxy(b"p", 1)), httpConfigRedirectCount=3
+    )
+    changed = unIO(
+        runReq(config, req_(GET, base, NoReqBody(), Option(), (x, _) => pure(x)))
+    )
+    assert (changed.proxy, changed.redirectCount) == (Just(Proxy(b"p", 1)), 3)
+
+
+def test_what_types_check():
+    assert raised(() => made(GET, body=ReqBodyJson(1))) `isinstance` TypeError
+    assert (
+        raised(() => made(url=http("a"), options=basicAuth("a", "b")))
+        `isinstance` ValueError
+    )
+    assert made(url=http("a"), options=basicAuthUnsafe("a", "b")).secure is False
+
+
+# With a server:
+
+
+def app(tries: T.Any, request: T.Any, respond: T.Any) -> T.Any =
+    match request.rawPathInfo:
+        case b"/thing" = respond(
+            responseLBS(status200, [("X-A", b"b"), ("Set-Cookie", b"k=v")], b'{"flag":true,"text":"t"}')
+        )
+        case b"/accept" = respond(
+            responseLBS(status200, [], fromJust(lookup(mk(b"Accept"), request.requestHeaders)))
+        )
+        case b"/big" = respond(responseLBS(status200, [], b"abcde" * 1000))
+        case b"/missing" = respond(responseLBS(status404, [], b"nothing here"))
+        case b"/slow" = threadDelay(2_000_000) `bind` (_ => respond(responseLBS(status200, [], b"")))
+        case b"/third" = atomicModifyIORef(tries, n => (n + 1, n)) `bind` (n => respond(
+            responseLBS(status504 if n < 2 else status200, [], str(n).encode())
+        ))
+        case b"/echo" = consumeRequestBodyStrict(request) `bind` (
+            body => respond(responseLBS(status200, [], body))
+        )
+        case _ = respond(responseLBS(status503, [], b""))
+
+
+def served(func: (Url; Option) -> T.Any) -> T.Any =
+    """The result of func's action, given the server's URL and port."""
+    unIO(newIORef(0) `bind` (tries => withApplication(
+        IO.__pure__(app$(tries)), n => func((http("localhost"), port(n)))
+    )))
+
+
+quick = defaultHttpConfig._replace(
+    httpConfigRetryPolicy=constantDelay(1000) <> limitRetries(3)
+)
+
+
+def test_responses():
+    @do
+    async def go(at) -> Req[T.Any]:
+        url, options = at
+        thing = await req(GET, url / "thing", NoReqBody(), jsonResponse(Thing), options)
+        raw = await req(GET, url / "thing", NoReqBody(), bsResponse, options)
+        none = await req(GET, url / "thing", NoReqBody(), ignoreResponse, options)
+        accepted = await req(GET, url / "accept", NoReqBody(), HttpResponse(
+            bsResponse.getHttpResponse, Just(b"text/plain")
+        ), options)
+        echo = await req(
+            POST, url / "echo", ReqBodyUrlEnc({"a": ["b"]}), lbsResponse, options
+        )
+        parts = await reqBodyMultipart([partBS("name", b"contents")])
+        form = await req(POST, url / "echo", parts, lbsResponse, options)
+        return pure((thing, raw, none, accepted, echo, form))
+
+    thing, raw, none, accepted, echo, form = served(runReq$(defaultHttpConfig) <.. go)
+    assert responseBody(thing) == Thing(True, "t")
+    assert (responseStatusCode(thing), responseStatusMessage(thing)) == (200, b"OK")
+    assert (responseHeader(thing, "x-a"), responseHeader(thing, "x-b")) == (
+        Just(b"b"), nothing
+    )
+    assert [cookie.cookie_name for cookie in responseCookieJar(thing).expose] == [b"k"]
+    assert responseBody(raw) == b'{"flag":true,"text":"t"}'
+    assert responseBody(none) == ()
+    assert responseBody(accepted) == b"text/plain"
+    assert responseBody(echo) == b"a=b"
+    assert b'name="name"\r\n\r\ncontents\r\n' in responseBody(form)
+
+
+def failure(
+    path: str,
+    response: T.Any = bsResponse,
+    config: HttpConfig = quick,
+    more: Option = Option(),
+) -> T.Any =
+    raised(() => served(def ((url, options)) => runReq(
+        config, req(GET, url / path, NoReqBody(), response, options <> more)
+    )))
+
+
+def content(exc: T.Any) -> T.Any = exc.exception.content
+
+
+def test_failures():
+    missing = failure("missing")
+    assert missing `isinstance` VanillaHttpException
+    assert content(missing).body == b"nothing here"
+    assert responseStatusCode(fromJust(isStatusCodeException(missing))) == 404
+    bad = failure("missing", config=quick._replace(httpConfigBodyPreviewLength=3))
+    assert content(bad).body == b"not"
+    not_json = failure("accept", jsonResponse(int))
+    assert (
+        not_json `isinstance` JsonHttpException
+        and isStatusCodeException(not_json) == nothing
+    )
+    assert failure("big", config=quick._replace(httpConfigMaxResponseBodySize=Just(4999))) == (
+        ResponseBodyTooLargeException(4999)
+    )
+    assert (
+        failure("big", config=quick._replace(httpConfigMaxResponseBodySize=Just(5000)))
+        is None
+    )
+    late = failure(
+        "slow",
+        config=quick._replace(httpConfigRetryPolicy=limitRetries(0)),
+        more=responseTimeout(50_000),
+    )
+    assert content(late) `isinstance` ResponseTimeoutException
+
+
+def test_big_body():
+    for_size = def (n: int) => responseBody(served(def ((url, options)) => runReq(
+        quick._replace(httpConfigBodyPreviewLength=n),
+        req(GET, url / "big", NoReqBody(), bsResponse, options),
+    )))
+    assert (
+        [for_size(n) == b"abcde" * 1000 for n in (0, 1, 1024, 5000, 9999)] == [True] * 5
+    )
+
+
+def test_retries():
+    seen = unIO(newIORef([]))
+    noting = quick._replace(httpConfigOnResponse=(request, r, preview) => atomicModifyIORef(
+        seen, xs => ([*xs, (request.path, responseStatusCode(r), preview)], ())
+    ))
+    got = served(def ((url, options)) => runReq(
+        noting, req(GET, url / "third", NoReqBody(), bsResponse, options)
+    ))
+    assert responseBody(got) == b"2"
+    assert unIO(readIORef(seen)) == [(b"/third", 200, b"2")]
+    gave_up = failure(
+        "third", config=quick._replace(httpConfigRetryPolicy=limitRetries(1))
+    )
+    assert responseStatusCode(fromJust(isStatusCodeException(gave_up))) == 504
+
+
+def test_streaming():
+    chunks = served(def ((url, options)) => runReq(quick, reqBr(
+        GET, url / "big", NoReqBody(), options, r => brConsume(r.responseBody)
+    )))
+    assert b"".join(chunks) == b"abcde" * 1000
+    adjusted = served(def ((url, options)) => runReq(quick, reqCb(
+        GET, url / "nowhere", NoReqBody(), bsResponse, options,
+        r => pure(r._replace(path=b"/thing")),
+    )))
+    assert responseStatusCode(adjusted) == 200
+
+
+# In other monads:
+
+
+data App[A](unApp: ExceptT[HttpException, IO, A]) from MonadNewtype[A]:
+    @staticmethod
+    def __handleHttpException__(exc: HttpException) -> App[T.Any] = App.over(throwE(exc))
+
+
+def test_own_monad():
+    @do
+    async def go(at) -> App[T.Any]:
+        url, options = at
+        ok = await req(GET, url / "thing", NoReqBody(), jsonResponse(Thing), options)
+        await req(GET, url / ok.responseBody.text, NoReqBody(), ignoreResponse, options)
+        return pure("not reached")
+
+    result = served(at => runExceptT(App.resolve(go(at)).unApp))
+    assert either(isStatusCodeException, const(nothing), result) != nothing
+
+
+def test_transformers():
+    @do
+    async def go(at) -> StateT[int, Req, T.Any]:
+        url, options = at
+        n = await get
+        r = await req(GET, url / "thing", NoReqBody(), jsonResponse(Thing), options)
+        return pure((n, r.responseBody.text))
+
+    assert served(at => runReq(quick, evalStateT(go(at), 5))) == (5, "t")
+
+    @do
+    async def plain(at) -> ReaderT[str, IO, T.Any]:
+        url, options = at
+        path = await ask
+        r = await req(GET, url / path, NoReqBody(), jsonResponse(Thing), options)
+        config = await getHttpConfig
+        return pure((r.responseBody.flag, config.httpConfigRedirectCount))
+
+    assert served(at => runReaderT(plain(at), "thing")) == (True, 10)

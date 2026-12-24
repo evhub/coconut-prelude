@@ -24,8 +24,14 @@ from prelude.base.types import (
 from prelude.Control.Exception import throwIO
 from prelude.Control.Monad import mapM, mapM_
 from prelude.Data.Conduit import ConduitT
-from prelude.Database.Persist.PersistValue import PersistInt64, PersistValue
+from prelude.Database.Persist.PersistValue import (
+    PersistBool,
+    PersistInt64,
+    PersistNull,
+    PersistValue,
+)
 from prelude.Database.Persist.Sql.Filter import (
+    PrefixTableName,
     decorateSQLWithLimitOffset,
     filterClauseWithVals,
     orderClause,
@@ -39,7 +45,12 @@ from prelude.Database.Persist.Sql.Raw import (
     queryRows,
     withBackend,
 )
-from prelude.Database.Persist.SqlBackend import SqlBackend, SqlPersistT
+from prelude.Database.Persist.SqlBackend import (
+    ISRInsertGet,
+    ISRSingle,
+    SqlBackend,
+    SqlPersistT,
+)
 from prelude.Database.Persist.Types import (
     Entity,
     EntityDef,
@@ -106,7 +117,11 @@ def _insert_sql(
 
 
 def _select[R](
-    entity: type[R], filters: Filter[R][], opts: SelectOpt[R][], columns: EntityDef -> FieldDef$[], conn: SqlBackend
+    entity: type[R],
+    filters: Filter[R][],
+    opts: SelectOpt[R][],
+    columns: EntityDef -> FieldDef$[],
+    conn: SqlBackend,
 ) -> (str; T.List[PersistValue]) =
     limit, offset, orders = limitOffsetOrder(opts)
     where_sql, values = filterClauseWithVals(nothing, conn, filters)
@@ -281,7 +296,10 @@ def selectKeys[R](
 
 def _number(sql: SqlBackend -> (str; PersistValue[])) -> SqlPersistT[int] =
     queryRows((def (row: T.List[PersistValue]) -> Either[str, int] => (
-        Right(row[0].int64) if row[0] `isinstance` PersistInt64 else Left("not a number")
+        # (whether something exists is a number in SQLite, and a bool in PostgreSQL)
+        Right(int(row[0][0]))
+        if row[0] `isinstance` (PersistInt64, PersistBool)
+        else Left("not a number")
     )), sql).__fmap__(.[0])
 
 
@@ -334,14 +352,24 @@ def insert[R](record: R) -> SqlPersistT[Key[R]] =
     insert :: record -> ReaderT backend m (Key record)
     -- a new row, whose key is the result
     """
+    withBackend(_inserted$(?, record))
+
+
+def _inserted[R](conn: SqlBackend, record: R) -> IO[Key[R]]:
     entity: type[R] = type(record)
     definition = entityDef(entity)
+    sql = _insert_sql(conn, definition, definition.entityFields)
     values = toPersistFields(record)
-    withBackend(conn => _execute(conn, _insert_sql(conn, definition, definition.entityFields), values).__bind__(
-        _ => IO.__pure__(_natural_key(record)) if definition.entityPrimary else _rows(
-            conn, conn.connInsertedId(definition), []
-        ).__bind__(rows => _parsed(keyFromValues(entity, rows[0]), rows[0]))
-    ))
+    if definition.entityPrimary:
+        return _execute(conn, sql, values).__fmap__(_ => _natural_key(record))
+    rows = match conn.connInsertSql(definition, sql):
+        case ISRSingle(returning) = _rows(conn, returning, values)
+        case ISRInsertGet(first, query) = _execute(conn, first, values).__bind__(_ => _rows(conn, query, []))
+    return rows.__bind__(found => _key_from(entity, found[0]))
+
+
+def _key_from[R](entity: type[R], row: T.List[PersistValue]) -> IO[Key[R]] =
+    _parsed(keyFromValues(entity, row), row)
 
 
 def _natural_key[R](record: R) -> Key[R] =
@@ -364,25 +392,60 @@ def insertMany[R](records: R[]) -> SqlPersistT[T.List[Key[R]]] =
     """
     insertMany :: [record] -> ReaderT backend m [Key record]
     """
-    mapM(insert, list(records))
+    withBackend(conn => mapM(
+        chunk => _inserted_many(conn, chunk),
+        [
+            *_chunks(
+                _rows_at_once(conn, len(entityDef(type(records[0])).entityFields)),
+                list(records),
+            )
+        ],
+    ).__fmap__(flatten ..> list) if records else IO.__pure__([]))
+
+
+def _inserted_many[R](conn: SqlBackend, records: T.List[R]) -> IO[T.List[Key[R]]]:
+    """In one statement, if the keys can come back in the order of the rows."""
+    entity: type[R] = type(records[0])
+    definition = entityDef(entity)
+    fields = definition.entityFields
+    match conn.connInsertSql(definition, _insert_sql(conn, definition, fields, len(records))):
+        case ISRSingle(sql) if (
+            fields
+            and not definition.entityPrimary
+            and all(type(record) is entity for record in records)
+        ):
+            values = (
+                records
+                |> map$(toPersistFields)
+                |> flatten
+                |> list
+            )
+            return _rows(conn, sql, values).__bind__(mapM$(_key_from$(entity)))
+        case _:
+            return mapM(_inserted$(conn), records)
 
 
 def _insert_all(
     entity: T.Any,
     fields: FieldDef[],
     rows: T.List[T.List[PersistValue]],
+    ending: SqlBackend -> str = const(""),
 ) -> SqlPersistT[Unit] =
-    """Several rows of the same table, in as few statements as there can be."""
+    """Several rows of the same table, in as few statements as there can be, each with ending after it."""
     withBackend(conn => (
         mapM_(
             (def (chunk: T.Any) => _execute(
                 conn,
-                _insert_sql(conn, entityDef(entity), fields, len(chunk)),
+                _insert_sql(conn, entityDef(entity), fields, len(chunk)) + ending(conn),
                 chunk |> flatten |> list,
             )),
-            _chunks(max(1, conn.connMaxParams // len(fields)) if fields else 1, rows),
+            _chunks(_rows_at_once(conn, len(fields)), rows),
         )
     ))
+
+
+def _rows_at_once(conn: SqlBackend, fields: int) -> int =
+    max(1, conn.connMaxParams // fields) if fields else 1
 
 
 def _chunks[A](size: int, xs: T.List[A]) -> T.List[T.List[A]] = [
@@ -456,7 +519,27 @@ def insertUnique[R](record: R) -> SqlPersistT[Maybe[Key[R]]] =
     insertUnique :: record -> ReaderT backend m (Maybe (Key record))
     -- Nothing if there's already a row with one of its unique keys
     """
-    insertBy(record).__fmap__(result => either(const(nothing), Just, result))
+    withBackend(IO.__pure__).__bind__(conn => _inserted_unless_there(record) if conn.connOnConflict else (
+        insertBy(record).__fmap__(result => either(const(nothing), Just, result))
+    ))
+
+
+def _inserted_unless_there[R](record: R) -> SqlPersistT[Maybe[Key[R]]] =
+    entity: type[R] = type(record)
+    definition = entityDef(entity)
+
+    def run(conn: SqlBackend) -> IO[Maybe[Key[R]]] =
+        sql = _insert_sql(conn, definition, definition.entityFields) + (
+            " ON CONFLICT DO NOTHING RETURNING "
+            + _names(conn, getEntityKeyFields(definition))
+        )
+        _rows(conn, sql, toPersistFields(record)).__bind__(
+            rows => _key_from(entity, rows[0]).__fmap__(Just) if rows else IO.__pure__(
+                nothing
+            )
+        )
+
+    withBackend(run)
 
 
 def insertUnique_(record: T.Any) -> SqlPersistT[Maybe[Unit]] =
@@ -491,7 +574,10 @@ async def insertBy[R](record: R) -> SqlPersistT[Either[Entity[R], Key[R]]]:
 # Changing:
 
 
-def _change_by_key(start: SqlBackend -> (str; T.List[PersistValue]), key: Key[T.Any]) -> SqlPersistT[int] =
+def _change_by_key(
+    start: SqlBackend -> (str; T.List[PersistValue]),
+    key: Key[T.Any],
+) -> SqlPersistT[int] =
     """How many rows (0 or 1) a statement about the one with a key changed."""
 
     def run(conn: SqlBackend) -> IO[int] =
@@ -529,7 +615,7 @@ def update[R](key: Key[R], updates: Update[R][]) -> SqlPersistT[Unit] =
     """
 
     def start(conn: SqlBackend) -> (str; T.List[PersistValue]) =
-        sql, values = updateClause(conn, updates)
+        sql, values = updateClause(nothing, conn, updates)
         (f"UPDATE {_table(conn, key.entity)} SET {sql}", values)
 
     (
@@ -572,7 +658,7 @@ def updateWhereCount[R](
     """
 
     def run(conn: SqlBackend) -> IO[int] =
-        changes, new_values = updateClause(conn, updates)
+        changes, new_values = updateClause(nothing, conn, updates)
         where_sql, values = filterClauseWithVals(nothing, conn, filters)
         _execute(
             conn,
@@ -626,21 +712,57 @@ def deleteWhereCount[R](entity: type[R], filters: Filter[R][]) -> SqlPersistT[in
 # Changing or inserting:
 
 
-@do
-async def repsert[R](key: Key[R], record: R) -> SqlPersistT[Unit]:
+def _replacing(
+    conn: SqlBackend,
+    keys: FieldDef$[],
+    fields: FieldDef$[],
+) -> str =
+    """What makes an INSERT replace the fields of the rows that have the same keys."""
+    changes = ",".join(f"{name}=EXCLUDED.{name}" for name in names) where:
+        names = [conn.connEscape(field.fieldDB) for field in fields]
+    f" ON CONFLICT ({_names(conn, keys)}) DO " + (
+        f"UPDATE SET {changes}" if changes else "NOTHING"
+    )
+
+
+def repsert[R](key: Key[R], record: R) -> SqlPersistT[Unit] =
     """
     repsert :: Key record -> record -> ReaderT backend m ()
     -- replaces a row, or inserts it if it isn't there
     """
-    changed = await _replaced(key, record)
-    return withBackend(_ => IO.__pure__(())) if changed else insertKey(key, record)
+    repsertMany([(key, record)])
 
 
 def repsertMany[R](rows: (Key[R]; R)[]) -> SqlPersistT[Unit] =
     """
     repsertMany :: [(Key record, record)] -> ReaderT backend m ()
     """
-    mapM_((def ((key, record)) => repsert(key, record)), list(rows))
+    # (a statement can't replace a row twice)
+    last = [*{key: Entity(key, record) for key, record in rows}.values()]
+    withBackend(IO.__pure__).__bind__(conn => (
+        _repsert_all(last) if conn.connOnConflict else mapM_(_repsert_one, last)
+    ))
+
+
+def _repsert_all(rows: T.List[Entity[T.Any]]) -> SqlPersistT[Unit] =
+    mapM_((def ((entity, group)) => (_insert_all(
+        entity,
+        keyAndEntityFields(entityDef(entity)),
+        list(map(_entity_values, group)),
+        conn => _replacing(
+            conn, getEntityKeyFields(entityDef(entity)), entityDef(entity).entityFields
+        ),
+    ))), rows |> collectby$(.entityKey.entity) |> .items() |> list)
+
+
+@do
+async def _repsert_one(row: Entity[T.Any]) -> SqlPersistT[Unit]:
+    changed = await _replaced(row.entityKey, row.entityVal)
+    return (
+        withBackend(_ => IO.__pure__(()))
+        if changed
+        else insertKey(row.entityKey, row.entityVal)
+    )
 
 
 def upsert[R](record: R, updates: Update[R][]) -> SqlPersistT[Entity[R]] =
@@ -652,15 +774,56 @@ def upsert[R](record: R, updates: Update[R][]) -> SqlPersistT[Entity[R]] =
     onlyUnique(record).__bind__(key => upsertBy(key, record, updates))
 
 
+def upsertBy[R](
+    key: Unique[R],
+    record: R,
+    updates: Update[R][],
+) -> SqlPersistT[Entity[R]] =
+    """
+    upsertBy :: Unique record -> record -> [Update record] -> ReaderT backend m (Entity record)
+    """
+    # (whose record can have another unique key than the one to look for)
+    in_one = key in persistUniqueKeys(record)
+    withBackend(IO.__pure__).__bind__(conn => (
+        _upsert_in_one if conn.connOnConflict and in_one else _upsert_in_steps
+    )(key, record, updates))
+
+
+def _upsert_in_one[R](
+    key: Unique[R],
+    record: R,
+    updates: Update[R][],
+) -> SqlPersistT[Entity[R]] =
+    entity: type[R] = type(record)
+    definition = entityDef(entity)
+
+    def run(conn: SqlBackend) -> IO[Entity[R]] =
+        keys = ",".join(
+            conn.connEscape(name) for _, name in persistUniqueToFieldNames(key)
+        )
+        changes, new_values = (
+            updateClause(Just(PrefixTableName()), conn, updates) if updates
+            else (",".join(f"{name}=EXCLUDED.{name}" for name in names), [])
+        ) where:
+            names = [conn.connEscape(field.fieldDB) for field in definition.entityFields]
+        sql = (
+            _insert_sql(conn, definition, definition.entityFields)
+            + f" ON CONFLICT ({keys}) DO UPDATE SET {changes} RETURNING "
+            + _names(conn, keyAndEntityFields(definition))
+        )
+        _rows(conn, sql, toPersistFields(record) + new_values).__bind__(
+            rows => _parsed(fromEntityValues(entity, rows[0]), rows[0])
+        )
+
+    withBackend(run)
+
+
 @do
-async def upsertBy[R](
+async def _upsert_in_steps[R](
     key: Unique[R],
     record: R,
     updates: Update[R][],
 ) -> SqlPersistT[Entity[R]]:
-    """
-    upsertBy :: Unique record -> record -> [Update record] -> ReaderT backend m (Entity record)
-    """
     match (await getBy(key)):
         case Nothing():
             return insertEntity(record)
@@ -677,9 +840,41 @@ def putMany[R](records: R[]) -> SqlPersistT[Unit] =
     putMany :: [record] -> ReaderT backend m ()
     -- inserts each record, or replaces the row that has one of its unique keys
     """
-    mapM_((def (record: R) => getByValue(record).__bind__(found => maybe(
+    withBackend(IO.__pure__).__bind__(conn => (
+        mapM_((def ((entity, group)) => (
+            _put_all(entity, group)
+            if conn.connOnConflict and len(entityDef(entity).entityUniques) == 1
+            else mapM_(_put_one, group)
+        )), _same_type(records))
+    ))
+
+
+def _put_all(entity: T.Any, records: T.List[T.Any]) -> SqlPersistT[Unit] =
+    """Of an entity with one unique key, whose rows can each be replaced only once."""
+    fields = entityDef(entity).entityFields
+    names = {name for _, name in entityDef(entity).entityUniques[0].uniqueFields}
+    # (NULL isn't the same as another NULL)
+    last = {
+        tuple(
+            i if x == PersistNull() else x
+            for x in persistUniqueToValues(persistUniqueKeys(record)[0])
+        ): record
+        for i, record in enumerate(records)
+    }
+    _insert_all(
+        entity,
+        fields,
+        [toPersistFields(record) for record in last.values()],
+        conn => _replacing(
+            conn, [field for field in fields if field.fieldDB in names], fields
+        ),
+    )
+
+
+def _put_one(record: T.Any) -> SqlPersistT[Unit] =
+    getByValue(record).__bind__(found => maybe(
         insert_(record), row => replace(row.entityKey, record), found
-    ))), list(records))
+    ))
 
 
 # Unique keys:

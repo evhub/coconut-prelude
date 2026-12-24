@@ -124,7 +124,13 @@ def _in_reader(m: T.Any) -> SqlPersistT[T.Any] =
 
 def _statements(migration: Migration) -> SqlPersistT[CautiousMigration] =
     parseMigration(migration).__bind__(result => withBackend(_ => either(
-        errs => throwIO(ValueError("\n".join(errs))), IO.__pure__, result
+        errs => throwIO(ValueError("\n".join(errs))),
+        # (as in Haskell, a table that's made is before what refers to it, if
+        #  its statement starts with this and not with CREATE)
+        statements => IO.__pure__(sorted(
+            statements, key=(def ((_, sql)) => not sql.startswith("CREATe "))
+        )),
+        result,
     )))
 
 

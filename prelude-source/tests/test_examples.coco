@@ -37,6 +37,7 @@ from prelude.examples import (
     links,
     pendulum,
     site,
+    tasks,
     todo,
     weather,
 )
@@ -64,6 +65,7 @@ import prelude.Test.Hspec.Wai as W
 from prelude.Control.Monad.State import evalState
 from prelude.tests.brick_helpers import press
 from prelude.tests.helpers import raised
+from prelude.tests.postgres_server import PostgresServer, can_run
 from prelude.tests.shake_helpers import build, read, write
 
 
@@ -497,6 +499,32 @@ def test_library(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
         runSqlite(database, library.lend("Emma", "Bob", fromGregorian(2020, 1, 31)))
     )
     assert (long_ago, said("late")) == (Right(()), ["Bob: Emma, due 2020-01-31"])
+
+
+@pytest.mark.skipif(not can_run, reason="there's no PostgreSQL server")
+def test_tasks(capsys: pytest.CaptureFixture[str]) -> None:
+    with PostgresServer() as server:
+        def said(*args: str) -> T.List[str]:
+            unIO(withArgs([server.connstr, *args], tasks.main))
+            return capsys.readouterr().out.splitlines()
+
+        consume(
+            said("add", "total", encode({"numbers": [1, n]}).decode()) for n in range(20)
+        )
+        said("add", "greet", '{"name": "Ann"}')
+        said("add", "total", '{"name": "Bob"}')
+        assert said("about", "name") == [
+            'greet {"name":"Ann"}: waiting', 'total {"name":"Bob"}: waiting'
+        ]
+        # (one task fails, and is tried three times)
+        assert said("work", "4") == ["did 24 tasks"]
+        listed = said("list")
+        assert listed[:20] == [
+            f'total {{"numbers":[1,{n}]}}: {n + 1}' for n in range(20)
+        ]
+        assert listed[20:] == [
+            'greet {"name":"Ann"}: "Hello, Ann!"', 'total {"name":"Bob"}: failed 3 times'
+        ]
 
 
 def test_blog(capsys: pytest.CaptureFixture[str]) -> None:

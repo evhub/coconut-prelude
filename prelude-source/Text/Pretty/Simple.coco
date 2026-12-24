@@ -1,0 +1,759 @@
+"""
+Text.Pretty.Simple (the pretty-simple package): shows values over several
+lines, indented, and in color on a terminal.
+
+    pPrint([Just((1, "hello")), nothing])
+    # [ Just
+    #     ( 1
+    #     , "hello"
+    #     )
+    # , Nothing
+    # ]
+
+It works on what show makes, so it's for anything that has it, and pPrintString
+does the same for any text with quotes and brackets, such as JSON.
+"""
+
+import typing as T
+import re as _re
+
+from prelude.base.classes import mappend
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Unit, maybe, nothing
+from prelude.Prettyprinter import (
+    AvailablePerLine,
+    Doc,
+    LayoutOptions,
+    SAnnPush,
+    SimpleDoc,
+    SimpleDocStream,
+    annotate,
+    concatWith,
+    enclose,
+    group,
+    hcat,
+    indent,
+    layoutSmart,
+    line,
+    line_,
+    nest,
+    pretty,
+    reAnnotateS,
+    removeTrailingWhitespace,
+    space,
+    unAnnotateS,
+)
+from prelude.Prettyprinter.Render.Terminal import (
+    AnsiStyle,
+    Black,
+    Blue,
+    Color,
+    Cyan,
+    Green,
+    Magenta,
+    Red,
+    White,
+    Yellow,
+    bold,
+    color as _ansi_color,
+    colorDull as _ansi_dull,
+    italicized,
+    renderIO,
+    renderStrict,
+    underlined,
+)
+from prelude.System.IO import Handle, hIsTerminalDevice, hPutStrLn, stdout
+from prelude.Text.Read import readMaybe
+
+
+# Colors:
+
+
+union Intensity:
+    """
+    data Intensity = Vivid | Dull
+    """
+    data Vivid()
+    data Dull()
+
+
+data Style(
+    styleColor: Maybe[(Color; Intensity)] = nothing,
+    styleBold: bool = False,
+    styleItalic: bool = False,
+    styleUnderlined: bool = False,
+):
+    """
+    data Style = Style
+      { styleColor :: Maybe (Color, Intensity), styleBold :: Bool, styleItalic :: Bool, styleUnderlined :: Bool }
+    """
+
+
+#: colorNull :: Style
+#: -- text as it is
+colorNull = Style()
+
+
+def _color(intensity: Intensity, c: Color) -> Style = Style(Just((c, intensity)))
+def _bold(intensity: Intensity, c: Color) -> Style = Style(Just((c, intensity)), True)
+
+
+data ColorOptions(
+    colorQuote: Style,
+    colorString: Style,
+    colorError: Style,
+    colorNum: Style,
+    colorRainbowParens: Style[],
+):
+    """
+    data ColorOptions = ColorOptions
+      { colorQuote :: Style, colorString :: Style, colorError :: Style, colorNum :: Style
+      , colorRainbowParens :: [Style] }
+    -- brackets take their colors from a list, by how deep they are
+    """
+
+
+#: defaultColorOptionsDarkBg :: ColorOptions
+defaultColorOptionsDarkBg = ColorOptions(
+    colorQuote=_bold(Vivid(), White()),
+    colorString=_bold(Vivid(), Blue()),
+    colorError=_bold(Vivid(), Red()),
+    colorNum=_bold(Vivid(), Green()),
+    colorRainbowParens=[
+        style(intensity, c)
+        for style, intensity in [
+            (_bold, Vivid()), (_color, Dull()), (_bold, Dull()), (_color, Vivid())
+        ]
+        for c in [Magenta(), Cyan(), Yellow()]
+    ],
+)
+
+#: defaultColorOptionsLightBg :: ColorOptions
+defaultColorOptionsLightBg = ColorOptions(
+    colorQuote=_bold(Vivid(), Black()),
+    colorString=_bold(Vivid(), Blue()),
+    colorError=_bold(Vivid(), Red()),
+    colorNum=_bold(Vivid(), Green()),
+    colorRainbowParens=[
+        style(intensity, c)
+        for style, intensity in [
+            (_bold, Vivid()), (_color, Dull()), (_bold, Dull()), (_color, Vivid())
+        ]
+        for c in [Magenta(), Cyan()]
+    ],
+)
+
+
+def convertStyle(style: Style) -> AnsiStyle =
+    """
+    convertStyle :: Style -> AnsiStyle
+    """
+    reduce(mappend, [
+        AnsiStyle.__mempty__(),
+        *maybe([], (def ((c, intensity)) => [_shade(intensity)(c)]), style.styleColor),
+        *([bold] if style.styleBold else []),
+        *([italicized] if style.styleItalic else []),
+        *([underlined] if style.styleUnderlined else []),
+    ])
+
+
+case def _shade:
+    type(intensity: Intensity) -> (Color -> AnsiStyle)
+    case(Vivid()) = _ansi_color
+    case(Dull()) = _ansi_dull
+
+
+# Options:
+
+
+union CheckColorTty:
+    """
+    data CheckColorTty = CheckColorTty | NoCheckColorTty
+    -- whether there are only colors if the output is a terminal
+    """
+    data CheckColor()
+    data NoCheckColor()
+
+
+union StringOutputStyle:
+    """
+    data StringOutputStyle = Literal | EscapeNonPrintable | DoNotEscapeNonPrintable
+    -- strings as show writes them, or with their newlines and characters like é,
+    --  and either with or without escapes for what can't be printed
+    """
+    data Literal()
+    data EscapeNonPrintable()
+    data DoNotEscapeNonPrintable()
+
+
+data OutputOptions(
+    outputOptionsIndentAmount: int = 4,
+    outputOptionsPageWidth: int = 80,
+    outputOptionsCompact: bool = False,
+    outputOptionsCompactParens: bool = False,
+    outputOptionsInitialIndent: int = 0,
+    outputOptionsColorOptions: Maybe[ColorOptions] = nothing,
+    outputOptionsStringStyle: StringOutputStyle = EscapeNonPrintable(),
+):
+    """
+    data OutputOptions = OutputOptions
+      { outputOptionsIndentAmount :: Int, outputOptionsPageWidth :: Int, outputOptionsCompact :: Bool
+      , outputOptionsCompactParens :: Bool, outputOptionsInitialIndent :: Int
+      , outputOptionsColorOptions :: Maybe ColorOptions, outputOptionsStringStyle :: StringOutputStyle }
+    -- compact output has whatever fits on a line (of the page's width) there,
+    --  and compact parentheses close on the line of the last element
+    """
+
+
+#: defaultOutputOptionsNoColor :: OutputOptions
+defaultOutputOptionsNoColor = OutputOptions()
+
+#: defaultOutputOptionsDarkBg :: OutputOptions
+defaultOutputOptionsDarkBg = OutputOptions(
+    outputOptionsColorOptions=Just(defaultColorOptionsDarkBg)
+)
+
+#: defaultOutputOptionsLightBg :: OutputOptions
+defaultOutputOptionsLightBg = OutputOptions(
+    outputOptionsColorOptions=Just(defaultColorOptionsLightBg)
+)
+
+
+# Reading what show made:
+
+
+union Expr:
+    """
+    data Expr
+      = Brackets (CommaSeparated [Expr]) | Braces (CommaSeparated [Expr]) | Parens (CommaSeparated [Expr])
+      | StringLit String | CharLit String | NumberLit String | Other String
+    -- text, by its quotes and brackets
+    """
+    data Brackets(elements: T.Any)
+    data Braces(elements: T.Any)
+    data Parens(elements: T.Any)
+    data StringLit(text: str)
+    data CharLit(text: str)
+    data NumberLit(text: str)
+    data Other(text: str)
+
+
+_TOKEN = _re.compile(r"""
+    (?P<Open> [(\[{])
+    | (?P<Close> [)\]}])
+    | (?P<Comma> ,)
+    | "(?P<String> (?:\\.|[^"\\]|\\\Z)*) (?:"|\Z)
+    | '(?P<Char> (?:\\.|[^'\\]|\\\Z)*) (?:'|\Z)
+    | (?P<Number> [0-9]+ (?:\.[0-9]*)?)
+    | (?P<Other> (?: [^\W0-9][\w']* | [^\w{}\[\]()"',] )+ )
+""", _re.VERBOSE | _re.DOTALL)
+
+_CLOSING = {"(": (")", Parens), "[": ("]", Brackets), "{": ("}", Braces)}
+
+
+data _Group(opening: str, elements: T.Any = (), exprs: T.Any = ()):
+    """What's inside a bracket so far. Both are linked lists from the end, of elements and of the last one's parts."""
+    def add(self, expr: Expr) -> _Group = self._replace(exprs=(expr, self.exprs))
+
+    def next_element(self) -> _Group = (
+        _Group(self.opening, (_unlinked(self.exprs), self.elements))
+        if self.exprs
+        else self
+    )
+
+    def closed(self) -> Expr = _CLOSING[self.opening][1](
+        _unlinked(self.next_element().elements)
+    )
+
+
+def _unlinked(xs: T.Any) -> T.List[T.Any] =
+    list(unfold((def (rest) => rest or None), xs))[::-1]
+
+
+def expressionParse(s: str) -> T.List[Expr] =
+    """
+    expressionParse :: String -> [Expr]
+    -- (it ends at a comma or a closing bracket that isn't inside of anything)
+    """
+    _parsed(_TOKEN.finditer(s), _Group(""), ())
+
+
+def _parsed(tokens: T.Any, top: _Group, outer: T.Any) -> T.List[Expr]:
+    """outer is a linked list of the groups around top."""
+    found = next(tokens, None)
+    if found is None:
+        return _unlinked(_finished(top, outer).exprs)
+    text = found[found.lastgroup]
+    match found.lastgroup:
+        case "Open":
+            return _parsed(tokens, _Group(text), (top, outer))
+        case "Close":
+            closed = _close(text, top, outer)
+            return (
+                _unlinked(_finished(top, outer).exprs)
+                if closed is None
+                else _parsed(tokens, *closed)
+            )
+        case "Comma" if not outer:
+            return _unlinked(top.exprs)
+        case "Comma":
+            return _parsed(tokens, top.next_element(), outer)
+        case "String":
+            return _parsed(tokens, top.add(StringLit(text)), outer)
+        case "Char":
+            return _parsed(tokens, top.add(CharLit(text)), outer)
+        case "Number":
+            return _parsed(tokens, top.add(NumberLit(text)), outer)
+        case _:
+            return _parsed(tokens, top.add(Other(text)), outer)
+
+
+def _close(text: str, top: _Group, outer: T.Any) -> (_Group; T.Any)?:
+    """Ends the innermost group with this bracket, and those inside it, unless there isn't one."""
+    if not outer:
+        return None
+    parent, rest = outer
+    around = parent.add(top.closed())
+    return (
+        (around, rest)
+        if _CLOSING[top.opening][0] == text
+        else _close(text, around, rest)
+    )
+
+
+def _finished(top: _Group, outer: T.Any) -> _Group =
+    _finished(outer[0].add(top.closed()), outer[1]) if outer else top
+
+
+# Laying it out:
+
+
+union Annotation:
+    """
+    data Annotation = Open | Close | Comma | Quote | String | Num
+    """
+    data Open()
+    data Close()
+    data Comma()
+    data Quote()
+    data String()
+    data Num()
+
+
+def prettyExprs_(opts: OutputOptions, exprs: Expr[]) -> Doc =
+    """
+    prettyExprs' :: OutputOptions -> [Expr] -> Doc Annotation
+    """
+    hcat([prettyExpr(opts, x) for x in exprs[:1]] + [prettyExprs(opts, exprs[1:])])
+
+
+def prettyExprs(opts: OutputOptions, exprs: Expr[]) -> Doc =
+    """
+    prettyExprs :: OutputOptions -> [Expr] -> Doc Annotation
+    -- those with several elements go on lines of their own
+    """
+    hcat([
+        (
+            nest(2, prettyExpr(opts, x))
+            if isSimple(x)
+            else nest(
+                opts.outputOptionsIndentAmount, line_ `mappend` prettyExpr(opts, x)
+            )
+        )
+        for x in exprs
+    ])
+
+
+def prettyExpr(opts: OutputOptions, expr: Expr) -> Doc =
+    """
+    prettyExpr :: OutputOptions -> Expr -> Doc Annotation
+    """
+    (group(doc) if opts.outputOptionsCompact else doc) where:
+        doc = _pretty(opts, expr)
+
+
+case def _pretty:
+    type(opts: OutputOptions, expr: Expr) -> Doc
+    case(opts, Brackets(xss)) = _elements(opts, "[", "]", xss)
+    case(opts, Braces(xss)) = _elements(opts, "{", "}", xss)
+    case(opts, Parens(xss)) = _elements(opts, "(", ")", xss)
+    case(opts, StringLit(s)) = _quoted('"', _string(opts.outputOptionsStringStyle, s))
+    case(opts, CharLit(s)) = _quoted("'", _string(opts.outputOptionsStringStyle, s))
+    case(_, NumberLit(s)) = annotate(Num(), pretty(s))
+    case(_, Other(s)) = pretty(s)
+
+
+def _quoted(mark: str, s: str) -> Doc =
+    enclose(quote, quote, annotate(String(), pretty(s))) where:
+        quote = annotate(Quote(), mark)
+
+
+case def _string:
+    type(style: StringOutputStyle, s: str) -> str
+    case(Literal(), s) = s
+    case(EscapeNonPrintable(), s) = "".join(map(_escaped, _read(s)))
+    case(DoNotEscapeNonPrintable(), s) = _read(s)
+
+
+def _read(s: str) -> str = maybe(s, ident, readMaybe('"' + s + '"', str))
+
+
+def _escaped(c: str) -> str = c if c.isprintable() or c == "\n" else f"\\x{ord(c):x}"
+
+
+def _elements(opts: OutputOptions, opening: str, closing: str, xss: T.Any) -> Doc =
+    inside = match xss:
+        case [] = pretty("")
+        case [xs] if all(map(isSimple, xs)) = (
+            space `mappend` hcat([prettyExpr(opts, x) for x in xs]) `mappend` space
+        )
+        case _ = concatWith(
+            _with_comma$(opts.outputOptionsCompact),
+            [_space_before(xs) `mappend` prettyExprs(opts, xs) for xs in xss],
+        ) `mappend` (space if opts.outputOptionsCompactParens else line)
+    enclose(annotate(Open(), opening), annotate(Close(), closing), inside)
+
+
+def _with_comma(compact: bool, a: Doc, b: Doc) -> Doc =
+    (a if compact else a `mappend` line_) `mappend` annotate(Comma(), ",") `mappend` b
+
+
+case def _space_before:
+    type(xs: T.Any) -> Doc
+    case([Other(s)] + _ if s.startswith(" ")) = pretty("")
+    case(_) = space
+
+
+case def isSimple:
+    """
+    isSimple :: Expr -> Bool
+    -- whether it goes on the line of what's before it
+    """
+    type(expr: Expr) -> bool
+    case(Brackets(xss)) = _is_list_simple(xss)
+    case(Braces(xss)) = _is_list_simple(xss)
+    case(Parens(xss)) = _is_list_simple(xss)
+    case(_) = True
+
+
+def _is_list_simple(xss: T.Any) -> bool =
+    match xss:
+        case [] = True
+        case [[x]] = isSimple(x)
+        case _ = False
+
+
+def layoutStringAbstract(opts: OutputOptions, s: str) -> SimpleDocStream =
+    """
+    layoutStringAbstract :: OutputOptions -> String -> SimpleDocStream Annotation
+    """
+    expressionParse(s) |> prettyExprs_$(opts) |> indent$(
+        opts.outputOptionsInitialIndent
+    ) |> layoutSmart$(
+        LayoutOptions(AvailablePerLine(opts.outputOptionsPageWidth, 1))
+    ) |> removeTrailingWhitespace
+
+
+def layoutString(opts: OutputOptions, s: str) -> SimpleDocStream =
+    """
+    layoutString :: OutputOptions -> String -> SimpleDocStream Style
+    """
+    layoutStringAbstract(opts, s) |> maybe(
+        unAnnotateS, colors => annotateStyle$(colors), opts.outputOptionsColorOptions
+    )
+
+
+def annotateStyle(colors: ColorOptions, stream: SimpleDocStream) -> SimpleDocStream =
+    """
+    annotateStyle :: OutputOptions -> SimpleDocStream Annotation -> SimpleDocStream Style
+    """
+    initial: T.Any = (0, None)
+    states = scan((def ((depth, _), elem) => _styled(colors, depth, elem)), stream, initial)
+    tuple(elem for _, elem in states)[1:]
+
+
+def _styled(colors: ColorOptions, depth: int, elem: SimpleDoc) -> (int; SimpleDoc) =
+    """An element with its style, and how deep in brackets the next one is."""
+    match elem:
+        case SAnnPush(Open()) = (depth + 1, SAnnPush(_rainbow(colors, depth + 1)))
+        case SAnnPush(Close()) = (depth - 1, SAnnPush(_rainbow(colors, depth)))
+        case SAnnPush(Comma()) = (depth, SAnnPush(_rainbow(colors, depth)))
+        case SAnnPush(Quote()) = (depth, SAnnPush(colors.colorQuote))
+        case SAnnPush(String()) = (depth, SAnnPush(colors.colorString))
+        case SAnnPush(Num()) = (depth, SAnnPush(colors.colorNum))
+        case _ = (depth, elem)
+
+
+def _rainbow(colors: ColorOptions, depth: int) -> Style =
+    styles = colors.colorRainbowParens or [colorNull]
+    styles[(depth - 1) % len(styles)] if depth > 0 else colors.colorError
+
+
+# With options:
+
+
+def pStringOpt(opts: OutputOptions, s: str) -> str =
+    """
+    pStringOpt :: OutputOptions -> String -> Text
+    """
+    renderStrict(reAnnotateS(convertStyle, layoutString(opts, s)))
+
+
+def pShowOpt(opts: OutputOptions, x: T.Any) -> str =
+    """
+    pShowOpt :: Show a => OutputOptions -> a -> Text
+    """
+    pStringOpt(opts, show(x))
+
+
+def pHPrintStringOpt(
+    check: CheckColorTty,
+    opts: OutputOptions,
+    handle: Handle,
+    s: str,
+) -> IO[Unit] =
+    """
+    pHPrintStringOpt :: MonadIO m => CheckColorTty -> OutputOptions -> Handle -> String -> m ()
+    """
+    hCheckTTY(check, handle, opts).__bind__(
+        opts => renderIO(handle, reAnnotateS(convertStyle, layoutString(opts, s)))
+    ).__bind__(_ => hPutStrLn(handle, ""))
+
+
+case def hCheckTTY:
+    """
+    hCheckTTY :: MonadIO m => Handle -> OutputOptions -> m OutputOptions
+    """
+    type(check: CheckColorTty, handle: Handle, opts: OutputOptions) -> IO[OutputOptions]
+    case(NoCheckColor(), _, opts) = IO.__pure__(opts)
+    case(CheckColor(), handle, opts) = hIsTerminalDevice(handle).__fmap__(
+        found => opts if found else opts._replace(outputOptionsColorOptions=nothing)
+    )
+
+
+def pHPrintOpt(
+    check: CheckColorTty,
+    opts: OutputOptions,
+    handle: Handle,
+    x: T.Any,
+) -> IO[Unit] =
+    """
+    pHPrintOpt :: (MonadIO m, Show a) => CheckColorTty -> OutputOptions -> Handle -> a -> m ()
+    """
+    pHPrintStringOpt(check, opts, handle, show(x))
+
+
+def pPrintOpt(check: CheckColorTty, opts: OutputOptions, x: T.Any) -> IO[Unit] =
+    """
+    pPrintOpt :: (MonadIO m, Show a) => CheckColorTty -> OutputOptions -> a -> m ()
+    """
+    pHPrintOpt(check, opts, stdout, x)
+
+
+def pPrintStringOpt(check: CheckColorTty, opts: OutputOptions, s: str) -> IO[Unit] =
+    """
+    pPrintStringOpt :: MonadIO m => CheckColorTty -> OutputOptions -> String -> m ()
+    """
+    pHPrintStringOpt(check, opts, stdout, s)
+
+
+# Colors on a dark background:
+
+#: pPrint :: (MonadIO m, Show a) => a -> m ()
+pPrint = pPrintOpt$(CheckColor(), defaultOutputOptionsDarkBg)
+
+#: pHPrint :: (MonadIO m, Show a) => Handle -> a -> m ()
+pHPrint = pHPrintOpt$(CheckColor(), defaultOutputOptionsDarkBg)
+
+#: pPrintString :: MonadIO m => String -> m ()
+pPrintString = pPrintStringOpt$(CheckColor(), defaultOutputOptionsDarkBg)
+
+#: pHPrintString :: MonadIO m => Handle -> String -> m ()
+pHPrintString = pHPrintStringOpt$(CheckColor(), defaultOutputOptionsDarkBg)
+
+#: pShow :: Show a => a -> Text
+pShow = pShowOpt$(defaultOutputOptionsDarkBg)
+
+#: pString :: String -> Text
+pString = pStringOpt$(defaultOutputOptionsDarkBg)
+
+
+# Colors on a dark background, even if the output isn't a terminal:
+
+#: pPrintForceColor :: (MonadIO m, Show a) => a -> m ()
+pPrintForceColor = pPrintOpt$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+#: pHPrintForceColor :: (MonadIO m, Show a) => Handle -> a -> m ()
+pHPrintForceColor = pHPrintOpt$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+#: pPrintStringForceColor :: MonadIO m => String -> m ()
+pPrintStringForceColor = pPrintStringOpt$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+#: pHPrintStringForceColor :: MonadIO m => Handle -> String -> m ()
+pHPrintStringForceColor = pHPrintStringOpt$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+
+# The same, by another name:
+
+pPrintDarkBg = pPrint
+pHPrintDarkBg = pHPrint
+pPrintStringDarkBg = pPrintString
+pHPrintStringDarkBg = pHPrintString
+pShowDarkBg = pShow
+pStringDarkBg = pString
+pPrintForceColorDarkBg = pPrintForceColor
+pHPrintForceColorDarkBg = pHPrintForceColor
+pPrintStringForceColorDarkBg = pPrintStringForceColor
+pHPrintStringForceColorDarkBg = pHPrintStringForceColor
+
+# Colors on a light background:
+
+#: pPrintLightBg :: (MonadIO m, Show a) => a -> m ()
+pPrintLightBg = pPrintOpt$(CheckColor(), defaultOutputOptionsLightBg)
+
+#: pHPrintLightBg :: (MonadIO m, Show a) => Handle -> a -> m ()
+pHPrintLightBg = pHPrintOpt$(CheckColor(), defaultOutputOptionsLightBg)
+
+#: pPrintStringLightBg :: MonadIO m => String -> m ()
+pPrintStringLightBg = pPrintStringOpt$(CheckColor(), defaultOutputOptionsLightBg)
+
+#: pHPrintStringLightBg :: MonadIO m => Handle -> String -> m ()
+pHPrintStringLightBg = pHPrintStringOpt$(CheckColor(), defaultOutputOptionsLightBg)
+
+#: pShowLightBg :: Show a => a -> Text
+pShowLightBg = pShowOpt$(defaultOutputOptionsLightBg)
+
+#: pStringLightBg :: String -> Text
+pStringLightBg = pStringOpt$(defaultOutputOptionsLightBg)
+
+
+# Colors on a light background, even if the output isn't a terminal:
+
+#: pPrintForceColorLightBg :: (MonadIO m, Show a) => a -> m ()
+pPrintForceColorLightBg = pPrintOpt$(NoCheckColor(), defaultOutputOptionsLightBg)
+
+#: pHPrintForceColorLightBg :: (MonadIO m, Show a) => Handle -> a -> m ()
+pHPrintForceColorLightBg = pHPrintOpt$(NoCheckColor(), defaultOutputOptionsLightBg)
+
+#: pPrintStringForceColorLightBg :: MonadIO m => String -> m ()
+pPrintStringForceColorLightBg = pPrintStringOpt$(
+    NoCheckColor(), defaultOutputOptionsLightBg
+)
+
+#: pHPrintStringForceColorLightBg :: MonadIO m => Handle -> String -> m ()
+pHPrintStringForceColorLightBg = pHPrintStringOpt$(
+    NoCheckColor(), defaultOutputOptionsLightBg
+)
+
+
+# No colors:
+
+#: pPrintNoColor :: (MonadIO m, Show a) => a -> m ()
+pPrintNoColor = pPrintOpt$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+#: pHPrintNoColor :: (MonadIO m, Show a) => Handle -> a -> m ()
+pHPrintNoColor = pHPrintOpt$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+#: pPrintStringNoColor :: MonadIO m => String -> m ()
+pPrintStringNoColor = pPrintStringOpt$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+#: pHPrintStringNoColor :: MonadIO m => Handle -> String -> m ()
+pHPrintStringNoColor = pHPrintStringOpt$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+#: pShowNoColor :: Show a => a -> Text
+pShowNoColor = pShowOpt$(defaultOutputOptionsNoColor)
+
+#: pStringNoColor :: String -> Text
+pStringNoColor = pStringOpt$(defaultOutputOptionsNoColor)
+
+
+__all__ = [
+    "pPrint",
+    "pHPrint",
+    "pPrintString",
+    "pHPrintString",
+    "pShow",
+    "pString",
+    "pPrintForceColor",
+    "pHPrintForceColor",
+    "pPrintStringForceColor",
+    "pHPrintStringForceColor",
+    "pPrintDarkBg",
+    "pHPrintDarkBg",
+    "pPrintStringDarkBg",
+    "pHPrintStringDarkBg",
+    "pShowDarkBg",
+    "pStringDarkBg",
+    "pPrintForceColorDarkBg",
+    "pHPrintForceColorDarkBg",
+    "pPrintStringForceColorDarkBg",
+    "pHPrintStringForceColorDarkBg",
+    "pPrintLightBg",
+    "pHPrintLightBg",
+    "pPrintStringLightBg",
+    "pHPrintStringLightBg",
+    "pShowLightBg",
+    "pStringLightBg",
+    "pPrintForceColorLightBg",
+    "pHPrintForceColorLightBg",
+    "pPrintStringForceColorLightBg",
+    "pHPrintStringForceColorLightBg",
+    "pPrintNoColor",
+    "pHPrintNoColor",
+    "pPrintStringNoColor",
+    "pHPrintStringNoColor",
+    "pShowNoColor",
+    "pStringNoColor",
+    "colorNull",
+    "defaultColorOptionsDarkBg",
+    "defaultColorOptionsLightBg",
+    "defaultOutputOptionsNoColor",
+    "defaultOutputOptionsDarkBg",
+    "defaultOutputOptionsLightBg",
+    "Color",
+    "Intensity",
+    "Vivid",
+    "Dull",
+    "Style",
+    "ColorOptions",
+    "convertStyle",
+    "CheckColorTty",
+    "CheckColor",
+    "NoCheckColor",
+    "StringOutputStyle",
+    "Literal",
+    "EscapeNonPrintable",
+    "DoNotEscapeNonPrintable",
+    "OutputOptions",
+    "Expr",
+    "Brackets",
+    "Braces",
+    "Parens",
+    "StringLit",
+    "CharLit",
+    "NumberLit",
+    "Other",
+    "expressionParse",
+    "Annotation",
+    "Open",
+    "Close",
+    "Comma",
+    "Quote",
+    "String",
+    "Num",
+    "prettyExprs_",
+    "prettyExprs",
+    "prettyExpr",
+    "isSimple",
+    "layoutStringAbstract",
+    "layoutString",
+    "annotateStyle",
+    "pStringOpt",
+    "pShowOpt",
+    "pHPrintStringOpt",
+    "hCheckTTY",
+    "pHPrintOpt",
+    "pPrintOpt",
+    "pPrintStringOpt",
+]

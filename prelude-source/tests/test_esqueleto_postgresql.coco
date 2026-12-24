@@ -1,0 +1,457 @@
+"""Tests for Database.Esqueleto.PostgreSQL, with those of esqueleto."""
+
+import typing as T
+
+import pytest
+
+from prelude import pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Time import UTCTime
+from prelude.Database.Esqueleto import (
+    Entity,
+    Key,
+    SqlPersistT,
+    SqlQuery,
+    asc,
+    coalesce,
+    \count,
+    countRows,
+    crossJoinLateral,
+    desc,
+    entity,
+    entityFields,
+    forUpdate,
+    forUpdateSkipLocked,
+    from_,
+    groupBy,
+    innerJoin,
+    innerJoinLateral,
+    insertMany_,
+    insert_,
+    just,
+    leftJoinLateral,
+    limit,
+    locking,
+    migrateModels,
+    on,
+    orderBy,
+    renderQuerySelect,
+    runMigrationSilent,
+    select,
+    sum_,
+    table,
+    union_,
+    unsafeSqlFunction,
+    val,
+    where_,
+    with_,
+)
+from prelude.Database.Esqueleto import (
+    operator ==.,
+    operator >=.,
+    operator <.,
+    operator =.,
+    operator +.,
+)
+from prelude.Database.Esqueleto.PostgreSQL import (
+    AggModeAll,
+    AggModeDistinct,
+    arrayAgg,
+    arrayAggDistinct,
+    arrayAggWith,
+    arrayRemove,
+    arrayRemoveNull,
+    ascNullsFirst,
+    ascNullsLast,
+    \chr,
+    descNullsFirst,
+    descNullsLast,
+    distinctOn,
+    distinctOnOrderBy,
+    filterWhere,
+    forKeyShareOf,
+    forNoKeyUpdateOf,
+    forShare,
+    forShareOf,
+    forUpdateOf,
+    insertSelectWithConflict,
+    insertSelectWithConflictCount,
+    maybeArray,
+    noWait,
+    now_,
+    random_,
+    skipLocked,
+    stringAgg,
+    stringAggWith,
+    upsert,
+    upsertBy,
+    upsertMaybe,
+    values,
+    wait,
+    withMaterialized,
+    withNotMaterialized,
+)
+from prelude.Database.Persist import unique
+from prelude.tests.databases import on_new_postgres  # NOQA (a fixture)
+from prelude.tests.helpers import raised
+
+
+data Person(name: str, age: Maybe[int], weight: Maybe[int], favNum: int)
+
+
+data BlogPost(title: str, authorId: Key[Person])
+
+
+@entity(unique=[("value",)])
+data OneUnique(name: str, value: int)
+
+
+U = entityFields(OneUnique)
+p1 = Person("John", Just(36), nothing, 1)
+p2 = Person("Rachel", nothing, Just(37), 2)
+p3 = Person("Mike", Just(17), nothing, 3)
+p4 = Person("Livia", Just(17), Just(18), 4)
+p5 = Person("Mitch", nothing, nothing, 5)
+people = [p1, p2, p3, p4, p5]
+keys = [Key(Person, n) for n in range(1, 6)]
+entities = [Entity(key, person) for key, person in zip(keys, people)]
+posts = [
+    BlogPost("A", keys[0]), BlogPost("B", keys[0]), BlogPost("C", keys[3])
+]
+
+
+@pytest.fixture
+def run(\on_new_postgres: T.Any) -> T.Any =
+    """What runs an action on a new database, with some people and posts."""
+    ready = (
+        runMigrationSilent(migrateModels([Person, BlogPost, OneUnique]))
+        `seqM` insertMany_(people)
+        `seqM` insertMany_(posts)
+    )
+    action => on_new_postgres(ready `seqM` action)
+
+
+def of_all(run: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """The one result of a query of everyone."""
+    results = run(select(from_(Person).__fmap__(func)))
+    assert len(results) == 1
+    results[0]
+
+
+def sql_of(run: T.Any, query: SqlQuery[T.Any]) -> str = run(renderQuerySelect(query))[0].replace(
+    '"', ""
+)
+
+
+names = [person.name for person in people]
+all_words = text => sorted(text.x.split(" "))
+
+
+# Functions and aggregates:
+
+
+def test_functions(run: T.Any) -> None:
+    @do
+    async def query() -> SqlQuery[T.Any]:
+        return pure((\chr(65), now_(), random_(), unsafeSqlFunction("now", tp=UTCTime)))
+
+    [(letter, now, number, again)] = run(select(query()))
+    assert letter == "A"
+    assert now `isinstance` UTCTime and now == again
+    assert 0 <= number < 1
+
+
+def test_arrayAgg(run: T.Any) -> None:
+    assert sorted(of_all(run, p => arrayAgg(p.name)).x) == sorted(names)
+    ages = of_all(run, p => arrayAgg(p.age)).x
+    assert ages.count(nothing) == 2 and len(ages) == 5
+    distinct_ages = of_all(run, p => arrayAggDistinct(p.age)).x
+    assert len(distinct_ages) == 3
+    in_order = p => arrayAggWith(AggModeDistinct(), p.age, [asc(p.age)])
+    assert of_all(run, in_order) == Just([Just(17), Just(36), nothing])
+    by_number = p => arrayAggWith(AggModeAll(), p.name, [desc(p.favNum)])
+    assert of_all(run, by_number) == Just(names[::-1])
+
+
+def test_no_rows(run: T.Any) -> None:
+    @do
+    async def nobody() -> SqlQuery[T.Any]:
+        p = await from_(Person)
+        await where_(p.favNum ==. 0)
+        return pure(
+            (arrayAgg(p.name), maybeArray(arrayAgg(p.name)), stringAgg(p.name, " "))
+        )
+
+    assert run(select(nobody())) == [(nothing, [], nothing)]
+
+
+def test_stringAgg(run: T.Any) -> None:
+    assert all_words(of_all(run, p => stringAgg(p.name, " "))) == sorted(names)
+    in_order = p => stringAggWith(AggModeAll(), p.name, " ", [desc(p.name)])
+    assert of_all(run, in_order) == Just(" ".join(sorted(names, reverse=True)))
+    run2 = action => run(insert_(p3) `seqM` action)
+    once = p => stringAggWith(AggModeDistinct(), p.name, "", [])
+    assert len(of_all(run2, once).x) == len("".join(names))
+    assert sql_of(run, from_(Person).__fmap__(in_order)) == (
+        "SELECT string_agg(person.name, ? ORDER BY person.name DESC) FROM person"
+    )
+
+
+def test_removing_from_arrays(run: T.Any) -> None:
+    @do
+    async def ages(change: T.Any) -> SqlQuery[T.Any]:
+        p = await from_(Person)
+        await groupBy(isEven(p.favNum))
+        await orderBy([asc(isEven(p.favNum))])
+        return pure(
+            change(maybeArray(arrayAggWith(AggModeAll(), p.age, [asc(p.favNum)])))
+        )
+
+    isEven = x => unsafeSqlFunction("mod", x, 2, tp=int)
+    assert run(select(ages(arrayRemoveNull))) == [[17], [36, 17]]
+    assert run(select(ages(xs => arrayRemove(xs, 17)))) == [
+        [nothing], [Just(36), nothing]
+    ]
+
+
+def test_filterWhere(run: T.Any) -> None:
+    @do
+    async def by_age(aggregate: T.Any) -> SqlQuery[T.Any]:
+        p = await from_(Person)
+        await groupBy(p.age)
+        await orderBy([asc(p.age)])
+        return pure((
+            p.age,
+            aggregate(p.favNum) `filterWhere` (p.favNum >=. 2),
+            aggregate(p.favNum) `filterWhere` (p.favNum <. 2),
+        ))
+
+    assert run(select(by_age(\count))) == [
+        (Just(17), 2, 0), (Just(36), 0, 1), (nothing, 2, 0)
+    ]
+    assert run(select(by_age(sum_))) == [
+        (Just(17), Just(7), nothing),
+        (Just(36), nothing, Just(1)),
+        (nothing, Just(7), nothing),
+    ]
+
+
+# Orders:
+
+
+@pytest.mark.parametrize("order, expected", [
+    (ascNullsFirst, [p2, p5, p3, p4, p1]),
+    (ascNullsLast, [p3, p4, p1, p2, p5]),
+    (descNullsFirst, [p2, p5, p1, p3, p4]),
+    (descNullsLast, [p1, p3, p4, p2, p5]),
+])
+def test_nulls(run: T.Any, order: T.Any, expected: T.List[Person]) -> None:
+    @do
+    async def query() -> SqlQuery[T.Any]:
+        p = await from_(Person)
+        await orderBy([order(p.age), asc(p.favNum)])
+        return pure(p)
+
+    assert [row.entityVal for row in run(select(query()))] == expected
+
+
+def test_distinctOn(run: T.Any) -> None:
+    @do
+    async def first(ask: T.Any) -> SqlQuery[T.Any]:
+        p = await from_(Person)
+        await ask(p)
+        return pure(p.name)
+
+    both = p => distinctOn([p.age]) `seqM` orderBy([asc(p.age), desc(p.favNum)])
+    assert run(select(first(both))) == ["Livia", "John", "Mitch"]
+    in_one = p => distinctOnOrderBy([(asc, p.age), (desc, p.favNum)])
+    assert sql_of(run, first(in_one)) == (
+        "SELECT DISTINCT ON (person.age, person.favnum) person.name FROM person"
+        + " ORDER BY person.age ASC, person.favnum DESC"
+    ).replace("favnum", "fav_num")
+
+
+# Tables:
+
+
+def test_values(run: T.Any) -> None:
+    @do
+    async def older_than() -> SqlQuery[T.Any]:
+        source = values([(10, "ten"), (20, "twenty"), (30, val("thirty"))]) `innerJoin` table(Person) `on` (
+            def (((bound, _), p)) => p.age >=. just(bound)
+        )
+        (bound, _), p = await from_(source)
+        await groupBy(bound)
+        await orderBy([asc(bound)])
+        return pure((bound, \count(p.name)))
+
+    assert run(select(older_than())) == [(10, 3), (20, 1), (30, 1)]
+    assert run(select(from_(values([1, 2, 3])))) == [1, 2, 3]
+    rows = [
+        (1, "str1", coalesce([Just(1.0), nothing])),
+        (2, "str2", Just(2.5)),
+        (3, "str3", nothing),
+    ]
+    assert run(select(from_(values(rows)))) == [
+        (1, "str1", Just(1.0)), (2, "str2", Just(2.5)), (3, "str3", nothing)
+    ]
+    assert raised(() => values([])) `isinstance` ValueError
+
+
+@pytest.mark.parametrize("define, sql", [
+    (withMaterialized, "MATERIALIZED "),
+    (withNotMaterialized, "NOT MATERIALIZED "),
+    (with_, ""),
+])
+def test_materialized(run: T.Any, define: T.Any, sql: str) -> None:
+    @do
+    async def few() -> SqlQuery[T.Any]:
+        p = await from_(Person)
+        await limit(3)
+        return pure(p)
+
+    @do
+    async def query() -> SqlQuery[T.Any]:
+        cte = await define(few())
+        p = await from_(cte)
+        await orderBy([asc(p.name)])
+        return pure(p)
+
+    assert f"WITH cte AS {sql}(SELECT" in sql_of(run, query())
+    assert run(select(query())) == [entities[0], entities[2], entities[1]]
+
+
+@do
+async def posts_of(p: T.Any) -> SqlQuery[T.Any]:
+    b = await from_(BlogPost)
+    await where_(b.authorId ==. p.Id)
+    return pure(countRows)
+
+
+def test_lateral_joins(run: T.Any) -> None:
+    @do
+    async def counts(source: T.Any) -> SqlQuery[T.Any]:
+        p, n = await from_(source)
+        await orderBy([asc(p.Id)])
+        return pure((p.name, n))
+
+    number = {"John": 2, "Livia": 1}
+    expected = [(name, number.get(name, 0)) for name in names]
+    always = def (_) => val(True)
+    assert run(select(counts(table(Person) `crossJoinLateral` posts_of))) == expected
+    assert (
+        run(select(counts((table(Person) `innerJoinLateral` posts_of) `on` always)))
+        == expected
+    )
+    assert run(select(counts((table(Person) `leftJoinLateral` posts_of) `on` always))) == [
+        (name, Just(n)) for name, n in expected
+    ]
+
+
+def test_lateral_join_after_a_union(run: T.Any) -> None:
+    @do
+    async def ages() -> SqlQuery[T.Any]:
+        p = await from_(Person)
+        return pure((p.Id, p.age))
+
+    @do
+    async def age_of(row: T.Any) -> SqlQuery[T.Any]:
+        key, _ = row
+        p = await from_(Person)
+        await where_(p.Id ==. key)
+        return pure(p.age)
+
+    @do
+    async def query() -> SqlQuery[T.Any]:
+        cte = await with_(ages())
+        (key, age), again = await from_(
+            (from_(cte) `union_` ages()) `crossJoinLateral` age_of
+        )
+        await orderBy([asc(key)])
+        return pure((key, age, again))
+
+    assert run(select(query())) == [(key, p.age, p.age) for key, p in zip(keys, people)]
+
+
+# Changing what's there:
+
+
+def test_upsert(run: T.Any) -> None:
+    u1, u2, u3 = OneUnique("First", 0), OneUnique("Second", 1), OneUnique("Third", 0)
+
+    @do
+    async def changes() -> SqlPersistT[T.Any]:
+        a = await upsert(u1, [U.name =. "fifth"])
+        b = await upsert(u2, [U.name =. "fifth"])
+        c = await upsert(u3, [U.name =. "fifth"])
+        d = await upsertBy(
+            unique(OneUnique, value=1), u2, old => [U.value =. (old.value +. 10)]
+        )
+        e = await upsertMaybe(u1, [])
+        f = await upsertMaybe(OneUnique("New", 5), [])
+        return pure((a, b, c, d, e, f))
+
+    a, b, c, d, e, f = run(changes())
+    assert [x.entityVal for x in (a, b, c, d)] == [
+        u1, u2, OneUnique("fifth", 0), OneUnique("Second", 11)
+    ]
+    assert e == nothing
+    assert f.x.entityVal == OneUnique("New", 5)
+    assert (
+        raised(() => run(upsert(u1, []) `seqM` upsert(u1, []))) `isinstance` ValueError
+    )
+
+
+def test_insertSelectWithConflict(run: T.Any) -> None:
+    query = from_(Person).__fmap__(p => ("test", p.favNum))
+    rows = select(from_(OneUnique)).__fmap__(
+        def (found) => sorted(row.entityVal for row in found)
+    )
+
+    @do
+    async def twice(changes: T.Any) -> SqlPersistT[T.Any]:
+        n1 = await insertSelectWithConflictCount(OneUnique, ["value"], query, changes)
+        first = await rows
+        n2 = await insertSelectWithConflictCount(OneUnique, ["value"], query, changes)
+        second = await rows
+        return pure((n1, first, n2, second))
+
+    expected = [OneUnique("test", n) for n in range(1, 6)]
+    assert run(twice((_old, _new) => [])) == (5, expected, 0, expected)
+    # (5 more, so that the new values aren't those of other rows)
+    add = (old, new) => [U.value =. (old.value +. new.value +. 5)]
+    doubled = [OneUnique("test", 2 * n + 5) for n in range(1, 6)]
+    assert run(twice(add)) == (5, expected, 5, doubled)
+    assert run(insertSelectWithConflict(OneUnique, ["value"], query, add)) == ()
+
+
+# Locks:
+
+
+def test_locks(run: T.Any) -> None:
+    @do
+    async def locked(*locks: T.Any) -> SqlQuery[T.Any]:
+        p = await from_(Person)
+        await reduce((seqM), [lock(p) for lock in locks])
+        return pure(p.name)
+
+    locks = [
+        p => forUpdateOf(p, skipLocked),
+        p => forNoKeyUpdateOf(p, noWait),
+        p => forShareOf(p, wait),
+        p => forKeyShareOf((p,), skipLocked),
+    ]
+    assert sql_of(run, locked(*locks)) == (
+        "SELECT person.name FROM person FOR UPDATE OF person SKIP LOCKED"
+        + " FOR NO KEY UPDATE OF person NOWAIT FOR SHARE OF person FOR KEY SHARE OF person SKIP LOCKED"
+    )
+    assert sorted(run(select(locked(locks[0])))) == sorted(names)
+    kinds = [
+        (forUpdate, "FOR UPDATE"),
+        (forUpdateSkipLocked, "FOR UPDATE SKIP LOCKED"),
+        (forShare, "FOR SHARE"),
+    ]
+    assert [sql_of(run, locked(_ => locking(kind))) for kind, _ in kinds] == [
+        "SELECT person.name FROM person " + sql for _, sql in kinds
+    ]

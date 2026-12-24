@@ -45,6 +45,7 @@ from prelude.Database.Persist.Sqlite import (
 )
 from prelude.Database.Persist.Types import Asc, Cascade, Desc, LimitTo, OffsetBy, SetNull
 from prelude.Text.Show import show
+from prelude.tests.databases import on_new_database  # NOQA (a fixture)
 from prelude.tests.helpers import raised
 from prelude.Database.Persist.Sqlite import (
     \count,
@@ -177,13 +178,18 @@ ann, bob, cy = (
 )
 
 
-def run[A](action: SqlPersistT[A], *setup: SqlPersistT[T.Any]) -> A =
-    """Runs an action on a new database in memory, that has all of the tables."""
-    migration: SqlPersistT[T.Any] = runMigrationSilent(migrateModels(MODELS))
-    before: SqlPersistT[T.Any] = reduce(
-        (m, step) => m.__bind__(_ => step), setup, migration
-    )
-    unIO(runSqlite(":memory:", before.__bind__(_ => action)))
+@pytest.fixture
+def run(\on_new_database: T.Any) -> T.Any:
+    """What runs an action on a new database that has all of the tables."""
+
+    def running(action: SqlPersistT[T.Any], *setup: SqlPersistT[T.Any]) -> T.Any =
+        migration: SqlPersistT[T.Any] = runMigrationSilent(migrateModels(MODELS))
+        before: SqlPersistT[T.Any] = reduce(
+            (m, step) => m.__bind__(_ => step), setup, migration
+        )
+        on_new_database(before.__bind__(_ => action))
+
+    return running
 
 
 people: SqlPersistT[Unit] = insertMany_([ann, bob, cy])
@@ -269,7 +275,7 @@ def test_derived() -> None:
     assert fromPersistValue(Point, PersistText("Point 1")) `isinstance` Left
 
 
-def test_every_kind_of_column() -> None:
+def test_every_kind_of_column(run: T.Any) -> None:
     row = Everything(
         True,
         fromGregorian(2024, 2, 29),
@@ -335,7 +341,7 @@ def test_entity_json() -> None:
     ([P.name ==. "Ann"] ||. [P.age ==. nothing, P.score >. 5.0], ["Ann"]),
     ([P.Id >. Key(Person, 1)], ["Bob", "Cy"]),
 ])
-def test_filters(filters: T.Any, names: T.List[str]) -> None:
+def test_filters(run: T.Any, filters: T.Any, names: T.List[str]) -> None:
     rows, n, there = run(_query(filters), people)
     assert ([row.entityVal.name for row in rows], n, there) == (
         names, len(names), bool(names)
@@ -352,19 +358,19 @@ async def _query(filters: T.Any) -> SqlPersistT[(T.List[Entity[Person]]; int; bo
 
 @pytest.mark.parametrize("opts, names", [
     ([Desc(P.name)], ["Cy", "Bob", "Ann"]),
-    ([Asc(P.age)], ["Bob", "Cy", "Ann"]),
+    ([Asc(P.score)], ["Ann", "Bob", "Cy"]),
     ([Desc(P.name), LimitTo(2)], ["Cy", "Bob"]),
     ([Asc(P.name), OffsetBy(1)], ["Bob", "Cy"]),
     ([Asc(P.name), LimitTo(1), OffsetBy(1)], ["Bob"]),
 ])
-def test_options(opts: T.Any, names: T.List[str]) -> None:
+def test_options(run: T.Any, opts: T.Any, names: T.List[str]) -> None:
     assert (
         [row.entityVal.name for row in run(selectList(Person, [], opts), people)]
         == names
     )
 
 
-def test_other_selects() -> None:
+def test_other_selects(run: T.Any) -> None:
     assert run(selectFirst(Person, [P.name ==. "Bob"], []), people) == Just(
         Entity(Key(Person, 2), bob)
     )
@@ -389,7 +395,7 @@ def test_other_selects() -> None:
     )
 
 
-def test_updates() -> None:
+def test_updates(run: T.Any) -> None:
     first = Key(Person, 1)
     changed = [
         updateGet(first, [P.age =. Just(5), P.score +=. 1.0]),
@@ -414,7 +420,7 @@ def test_updates() -> None:
     )
 
 
-def test_insertions() -> None:
+def test_insertions(run: T.Any) -> None:
     di = Person("Di", Just(1))
     assert run(insertUnique(ann), people) == nothing
     assert run(insertUnique(di), people) == Just(Key(Person, 4))
@@ -436,13 +442,13 @@ def test_insertions() -> None:
     assert raised(() => run(insert(ann), people)) `isinstance` Exception
 
 
-def test_many_rows() -> None:
+def test_many_rows(run: T.Any) -> None:
     """More than fit in one statement's parameters."""
     rows = [Person(str(n), Just(n)) for n in range(2000)]
     assert run(count(Person, []), insertMany_(rows)) == 2000
 
 
-def test_unique_keys() -> None:
+def test_unique_keys(run: T.Any) -> None:
     older = Person("Ann", Just(31))
     assert run(upsert(older, [P.age +=. Just(5)]), people).entityVal.age == Just(35)
     assert run(upsert(older, []), people).entityVal == older
@@ -468,7 +474,7 @@ def test_unique_keys() -> None:
     assert raised(() => unique(Person, nme="a")) `isinstance` Exception
 
 
-def test_repsert() -> None:
+def test_repsert(run: T.Any) -> None:
     key = Key(Person, 5)
     assert run(get(key), repsert(key, ann)) == Just(ann)
     assert run(get(key), repsert(key, ann), repsert(key, bob)) == Just(bob)
@@ -484,7 +490,7 @@ def test_repsert() -> None:
     )
 
 
-def test_primary_keys() -> None:
+def test_primary_keys(run: T.Any) -> None:
     grade = Grade("math", 1, 5.0)
     key = Key(Grade, ("math", 1))
     assert run(insert(grade)) == key
@@ -502,7 +508,7 @@ def test_primary_keys() -> None:
     ]
 
 
-def test_references() -> None:
+def test_references(run: T.Any) -> None:
     post = BlogPost("Hi", Key(Person, 1), Just(Key(Person, 2)))
     assert run(belongsTo(.editor, post), people) == Just(bob)
     assert run(belongsToJust(.author, post), people) == ann
@@ -510,9 +516,9 @@ def test_references() -> None:
     assert run(selectFirst(BlogPost, [], []), people, insert(post), delete(Key(Person, 2))) == (
         Just(Entity(Key(BlogPost, 1), post._replace(editor=nothing)))
     )
-    assert "FOREIGN KEY" in str(
+    assert "foreign key" in str(
         raised(() => run(insert(BlogPost("Hi", Key(Person, 9))), people))
-    )
+    ).lower()
 
 
 # SQL:
@@ -521,7 +527,7 @@ def test_references() -> None:
 type Joined = (Entity[Person]; Single[str])
 
 
-def test_raw_sql() -> None:
+def test_raw_sql(run: T.Any) -> None:
     post = insert(BlogPost("Hi", Key(Person, 1)))
     assert run(rawSql(Single[int], "SELECT count(*) FROM person", []), people) == [
         Single(3)
@@ -716,4 +722,4 @@ def test_retrying() -> None:
         )
         `isinstance` sqlite3.OperationalError
     )
-    assert run(waitForDatabase) == ()
+    assert unIO(runSqlite(":memory:", waitForDatabase)) == ()

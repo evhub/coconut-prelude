@@ -1,0 +1,179 @@
+"""Tests for Database.Persist.Postgresql.JSON, with the cases of persistent-postgresql's JSONTest."""
+
+import typing as T
+
+
+from prelude.base.do_notation import do
+from prelude.Control.Monad import mapM
+from prelude.Data.Aeson import Value, toJSON
+from prelude.Database.Persist.Postgresql import (
+    BackendSpecificFilter,
+    Key,
+    SqlPersistT,
+    entityFields,
+    insertMany,
+    migrateModels,
+    runMigrationQuiet,
+    selectList,
+    showSqlType,
+    sqlType,
+)
+from prelude.Database.Persist.Postgresql.JSON import (
+    hasAllKeys,
+    hasAnyKey,
+    hasKey,
+)
+from prelude.Database.Persist.Postgresql.JSON import operator @>., operator <@.
+from prelude.tests.databases import on_new_postgres  # NOQA (a fixture)
+
+
+data Document(json: Value)
+
+
+V = entityFields(Document)
+
+filled: T.List[T.Any] = [None, 4, "b", {}, [], {"test": [None], "test2": "yes"}]
+VALUES: T.Mapping[str, T.Any] = {
+    "null": None,
+    "boolT": True,
+    "boolF": False,
+    "num0": 0,
+    "num1": 1,
+    "numBig": 1234567890,
+    "numFloat": 0.0,
+    "numSmall": 0.0000000000000000123,
+    "numFloat2": 1.5,
+    "numBigFloat": 9876543210.123457,
+    "strNull": "",
+    "strObj": "{}",
+    "strArr": "[]",
+    "strA": "a",
+    "strTest": "testing",
+    "str2": "2",
+    "strFloat": "0.45876",
+    "arrNull": [],
+    "arrList": [[], [], [[], []]],
+    "arrList2": [[], [3, False], [[], [{}]]],
+    "arrFilled": filled,
+    "arrList3": [["a"], 1],
+    "arrList4": ["a", "b", "c", "d"],
+    "objNull": {},
+    "objTest": {"test": None, "test1": "no"},
+    "objDeep": {"c": 24.986, "foo": {"deep1": True}},
+    "objEmpty": {"": 9001},
+    "objFull": {"a": 1, "b": 2, "c": 3, "d": 4},
+}
+
+CASES: T.List[(T.Any; T.List[str])] = [
+    # what an object has:
+    (V.json @>. {}, ["objNull", "objTest", "objDeep", "objEmpty", "objFull"]),
+    (V.json @>. {"test": None}, ["objTest"]),
+    (V.json @>. {"foo": {}}, ["objDeep"]),
+    (V.json @>. {"foo": "nope"}, []),
+    (V.json @>. {"foo": {"deep1": True}}, ["objDeep"]),
+    (V.json @>. {"deep1": True}, []),
+    # what an array has:
+    (
+        V.json @>. [],
+        ["arrNull", "arrList", "arrList2", "arrFilled", "arrList3", "arrList4"],
+    ),
+    (V.json @>. [4], ["arrFilled"]),
+    (V.json @>. [None, "b"], ["arrFilled"]),
+    (V.json @>. [[], "d"], []),
+    (V.json @>. filled[::-1], ["arrFilled"]),
+    (V.json @>. [*filled, False], []),
+    (V.json @>. [{}], ["arrFilled"]),
+    (V.json @>. [{"test": []}], ["arrFilled"]),
+    (V.json @>. [{"test1": [None]}], []),
+    (V.json @>. [[]], ["arrList", "arrList2", "arrFilled", "arrList3"]),
+    (V.json @>. [[3]], ["arrList2"]),
+    (V.json @>. [[True, 3]], []),
+    (V.json @>. 4, ["arrFilled"]),
+    (V.json @>. 99, []),
+    (V.json @>. "b", ["arrFilled", "arrList4"]),
+    (V.json @>. "{}", ["strObj"]),
+    (V.json @>. {"test": [None], "test2": "yes"}, []),
+    # and any other value:
+    (V.json @>. "testing", ["strTest"]),
+    (V.json @>. "Testing", []),
+    (V.json @>. "test", []),
+    (V.json @>. {"testing": 1}, []),
+    (V.json @>. 1, ["num1", "arrList3"]),
+    (V.json @>. 0.0, ["num0", "numFloat"]),
+    (V.json @>. 123456789, []),
+    (V.json @>. "1", []),
+    (V.json @>. [1, 2, 3, 4, 5, 6, 7, 8, 9, 0], []),
+    (V.json @>. True, ["boolT"]),
+    (V.json @>. False, ["boolF"]),
+    (V.json @>. "true", []),
+    (V.json @>. toJSON(None), ["null", "arrFilled"]),
+    (V.json @>. "null", []),
+    # what has all of it:
+    (V.json <@. {"test": None, "test1": "no", "blabla": []}, ["objNull", "objTest"]),
+    (V.json <@. [*filled, False], ["null", "boolF", "arrNull", "arrFilled"]),
+    (V.json <@. "a", ["strA"]),
+    (V.json <@. 9876543210.123457, ["numBigFloat"]),
+    (V.json <@. 9876543210.1234, []),
+    (V.json <@. None, ["null"]),
+    # its keys:
+    (V.json `hasKey` "test", ["objTest"]),
+    (V.json `hasKey` "deep1", []),
+    (V.json `hasKey` "{}", ["strObj"]),
+    (V.json `hasKey` "", ["strNull", "objEmpty"]),
+    (V.json `hasKey` "b", ["arrFilled", "arrList4", "objFull"]),
+    (V.json `hasKey` "a", ["strA", "arrList4", "objFull"]),
+    (V.json `hasKey` "[]", ["strArr"]),
+    (V.json `hasKey` "null", []),
+    (V.json `hasKey` "true", []),
+    (
+        V.json `hasAnyKey` ["a", "b", "c"],
+        ["strA", "arrFilled", "arrList4", "objDeep", "objFull"],
+    ),
+    (V.json `hasAnyKey` ["{}"], ["strObj"]),
+    (V.json `hasAnyKey` ["test"], ["objTest"]),
+    (V.json `hasAnyKey` ["deep1"], []),
+    (V.json `hasAnyKey` [], []),
+    (V.json `hasAnyKey` ["true", "null", "1"], []),
+    (V.json `hasAnyKey` ["[]"], ["strArr"]),
+    (V.json `hasAllKeys` [], list(VALUES)),
+    (V.json `hasAllKeys` ["a"], ["strA", "arrList4", "objFull"]),
+    (V.json `hasAllKeys` ["b", "c"], ["arrList4", "objFull"]),
+    (V.json `hasAllKeys` ["{}"], ["strObj"]),
+    (V.json `hasAllKeys` ["test"], ["objTest"]),
+    (V.json `hasAllKeys` ["deep1"], []),
+    (V.json `hasAllKeys` ["a", "e"], []),
+    (V.json `hasAllKeys` ["[]"], ["strArr"]),
+    (V.json `hasAllKeys` ["null"], []),
+    (V.json `hasAllKeys` [""], ["strNull", "objEmpty"]),
+]
+
+
+def test_operators(\on_new_postgres: T.Any) -> None:
+    @do
+    async def found() -> SqlPersistT[T.Any]:
+        await runMigrationQuiet(migrateModels([Document]))
+        await insertMany([Document(toJSON(x)) for x in VALUES.values()])
+        return mapM((def ((condition, _)) => selectList(Document, [condition], [])), CASES)
+
+    names = {Key(Document, n): name for n, name in enumerate(VALUES, 1)}
+    results = [
+        sorted(names[row.entityKey] for row in rows) for rows in on_new_postgres(found())
+    ]
+    assert results == [sorted(expected) for _, expected in CASES]
+
+
+def test_values_come_back(\on_new_postgres: T.Any) -> None:
+    @do
+    async def stored() -> SqlPersistT[T.Any]:
+        await runMigrationQuiet(migrateModels([Document]))
+        await insertMany([Document(toJSON(x)) for x in VALUES.values()])
+        return selectList(Document, [], [])
+
+    assert [row.entityVal.json for row in on_new_postgres(stored())] == [
+        toJSON(x) for x in VALUES.values()
+    ]
+
+
+def test_types() -> None:
+    assert showSqlType(sqlType(Value)) == "JSONB"
+    assert (V.json @>. 1).filterFilter == BackendSpecificFilter("@>")

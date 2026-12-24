@@ -1,0 +1,182 @@
+"""
+Database.Esqueleto.PostgreSQL.JSON: PostgreSQL's operators of JSON, for fields
+that are a Value of Data.Aeson, or the JSONB of any type that is JSON.
+
+    data Account(name: str, settings: JSONB[Settings])
+
+    a = await from_(Account)
+    await where_(a.settings @>. {"theme": "dark"})
+    return pure((a.name, a.settings ->. "sizes" ->>. 0))
+
+Haskell's ?., ?|., ?&., #>., #>>., and #-. aren't operators in Coconut: they're
+hasKey, hasAnyKey, hasAllKeys, atPath, textAtPath, and withoutPath. `-.` and
+`||.` are other operators than Database.Esqueleto's, so a file can import only
+one of each.
+"""
+
+import typing as T
+
+from prelude.base.deriving import Ord, deriving
+from prelude.base.types import Either, Maybe
+from prelude.Data.Aeson import Value, encode, parseJSON, toJSON
+from prelude.Database.Esqueleto.Internal import (
+    SqlExpr,
+    _around,
+    unsafeSqlBinOp,
+    val,
+)
+from prelude.Database.Persist.PersistValue import (
+    PersistText,
+    PersistValue,
+    SqlOther,
+    SqlType,
+    persistParser,
+)
+from prelude.Database.Persist.Postgresql.JSON import (
+    _as_json,
+    _texts,
+    hasAllKeys,
+    hasAnyKey,
+    hasKey,
+)
+from prelude.Database.Persist.Postgresql.JSON import operator @>., operator <@.  # NOQA (re-exported)
+
+operator ->.
+operator ->>.
+operator -.
+operator --.
+operator ||.
+
+
+@deriving(Ord)
+data JSONB[A](unJSONB: A):
+    """
+    newtype JSONB a = JSONB { unJSONB :: a }
+    -- something that's stored as JSON
+    """
+    def __fmap__[B](self, func: A -> B) -> JSONB[B] = JSONB(func(self.unJSONB))
+
+    def __toJSON__(self) -> Value = toJSON(self.unJSONB)
+
+    @staticmethod
+    def __parseJSON__(value: Value, tp: T.Any = T.Any) -> Either[str, JSONB[T.Any]] =
+        parseJSON(tp, value).__fmap__(JSONB)
+
+    def __toPersistValue__(self) -> PersistValue =
+        PersistText(encode(self.unJSONB).decode())
+
+    @staticmethod
+    def __fromPersistValue__(
+        value: PersistValue,
+        tp: T.Any = T.Any,
+    ) -> Either[str, JSONB[T.Any]] =
+        persistParser(Value)(value).__bind__(parseJSON$(tp)).__fmap__(JSONB)
+
+    @staticmethod
+    def __sqlType__(*_: T.Any) -> SqlType = SqlOther("JSONB")
+
+
+def jsonbVal(x: T.Any) -> SqlExpr[JSONB[T.Any]] =
+    """
+    jsonbVal :: (FromJSON a, ToJSON a) => a -> JSONBExpr a
+    """
+    val(JSONB(x))
+
+
+def _json(op: str, a: T.Any, b: T.Any) -> SqlExpr[Maybe[Value]] = unsafeSqlBinOp(
+    op, _expression(a), b, Maybe[Value]
+)
+
+
+def _expression(x: T.Any) -> SqlExpr[T.Any] = (
+    x if x `isinstance` SqlExpr else val(_as_json(x))
+)
+
+
+def _array(xs: str[]) -> SqlExpr[T.Any] =
+    texts = val(_texts(xs))
+    SqlExpr(ctx => _around("", texts.render(ctx), "::text[]"), T.Any)
+
+
+def (x: T.Any) ->. (key: str | int) -> SqlExpr[Maybe[Value]] =
+    """
+    (->.) :: JSONBExpr a -> JSONAccessor -> JSONBExpr b
+    -- the value of an object's key, or the element of an array at an index
+    --  (from its end, if it's negative)
+    """
+    _json(" -> ", x, key)
+
+
+def (x: T.Any) ->>. (key: str | int) -> SqlExpr[Maybe[str]] =
+    """
+    (->>.) :: JSONBExpr a -> JSONAccessor -> SqlExpr (Value (Maybe Text))
+    -- the same as text: a string without its quotes, or anything else's JSON
+    """
+    unsafeSqlBinOp(" ->> ", _expression(x), key, Maybe[str])
+
+
+def atPath(x: T.Any, path: str[]) -> SqlExpr[Maybe[Value]] =
+    """
+    (#>.) :: JSONBExpr a -> [Text] -> JSONBExpr b
+    -- ->. for each of the keys (or the indices, as text) of a path
+    """
+    _json(" #> ", x, _array(path))
+
+
+def textAtPath(x: T.Any, path: str[]) -> SqlExpr[Maybe[str]] =
+    """
+    (#>>.) :: JSONBExpr a -> [Text] -> SqlExpr (Value (Maybe Text))
+    """
+    unsafeSqlBinOp(" #>> ", _expression(x), _array(path), Maybe[str])
+
+
+def (a: T.Any) ||. (b: T.Any) -> SqlExpr[Maybe[Value]] =
+    """
+    (||.) :: JSONBExpr a -> JSONBExpr b -> JSONBExpr c
+    -- the keys of both objects (b's values, for those in both), or the
+    --  elements of both arrays, where another value is an array with one
+    """
+    _json(" || ", a, _expression(b))
+
+
+def (x: T.Any) -. (key: str | int) -> SqlExpr[Maybe[Value]] =
+    """
+    (-.) :: JSONBExpr a -> JSONAccessor -> JSONBExpr b
+    -- without a key of an object, a string of an array, or what's at an index
+    """
+    _json(" - ", x, key)
+
+
+def (x: T.Any) --. (keys: str[]) -> SqlExpr[Maybe[Value]] =
+    """
+    (--.) :: JSONBExpr a -> [Text] -> JSONBExpr b
+    -- without any of the keys or strings
+    """
+    _json(" - ", x, _array(keys))
+
+
+def withoutPath(x: T.Any, path: str[]) -> SqlExpr[Maybe[Value]] =
+    """
+    (#-.) :: JSONBExpr a -> [Text] -> JSONBExpr b
+    -- without what's at the end of a path
+    """
+    _json(" #- ", x, _array(path))
+
+
+__all__ = [
+    "JSONB",
+    "jsonbVal",
+    (->.).__name__,
+    (->>.).__name__,
+    "atPath",
+    "textAtPath",
+    (@>.).__name__,
+    (<@.).__name__,
+    "hasKey",
+    "hasAnyKey",
+    "hasAllKeys",
+    (-.).__name__,
+    (--.).__name__,
+    "withoutPath",
+    (||.).__name__,
+]

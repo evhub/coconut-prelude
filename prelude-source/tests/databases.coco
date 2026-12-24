@@ -1,0 +1,43 @@
+"""Running the same tests on each of the databases that Database.Persist knows."""
+
+import typing as T
+
+import pytest
+
+from prelude import seqM, unIO
+from prelude.Database.Persist.Postgresql import runPostgresql
+from prelude.Database.Persist.Sql import SqlPersistT, rawExecute, transactionUndo
+from prelude.Database.Persist.Sqlite import runSqlite
+from prelude.tests.postgres_server import PostgresServer, can_run
+
+
+def on_postgres(connstr: str, action: SqlPersistT[T.Any]) -> T.Any =
+    """Runs an action in a schema of its own, which isn't there any more afterwards."""
+    unIO(runPostgresql(connstr, schema `seqM` action.__bind__(result => (
+        transactionUndo().__fmap__(const(result))
+    )))) where:
+        schema = rawExecute("CREATE SCHEMA testing", []) `seqM` rawExecute(
+            "SET LOCAL search_path TO testing", []
+        )
+
+
+@pytest.fixture(scope="module", params=["SQLite", "PostgreSQL"])
+def on_new_database(request: T.Any) -> T.Iterator[T.Any]:
+    """What runs an action on a database that has nothing in it."""
+    if request.param == "SQLite":
+        yield runSqlite$(":memory:") ..> unIO
+    elif not can_run:
+        pytest.skip("there's no PostgreSQL server")
+    else:
+        with PostgresServer() as server:
+            yield on_postgres$(server.connstr)
+
+
+@pytest.fixture(scope="module")
+def on_new_postgres() -> T.Iterator[T.Any]:
+    """The same, for what only PostgreSQL can do."""
+    if can_run:
+        with PostgresServer() as server:
+            yield on_postgres$(server.connstr)
+    else:
+        pytest.skip("there's no PostgreSQL server")

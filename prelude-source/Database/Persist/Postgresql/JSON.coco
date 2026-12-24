@@ -1,0 +1,86 @@
+"""
+Database.Persist.Postgresql.JSON: conditions about columns of JSON. A field
+whose type is Data.Aeson's Value is a jsonb column, and
+
+    data Event(details: Value)
+
+    E = entityFields(Event)
+    selectList(Event, [E.details @>. {"kind": "login"}], [])
+    selectList(Event, [E.details `hasKey` "user"], [])
+
+They work on Esqueleto's expressions too. The other side is a Value, or
+anything that toJSON makes into one.
+"""
+
+import typing as T
+
+from prelude.Data.Aeson import Value, toJSON
+from prelude.Database.Persist import _compared
+from prelude.Database.Persist.PersistValue import PersistArray, toPersistValue
+from prelude.Database.Persist.Types import BackendSpecificFilter, EntityField
+from prelude.base.instances import defines
+
+operator @>.
+operator <@.
+
+
+case def _as_json:
+    """What a column is compared with, unless it's another column."""
+    type(x: T.Any) -> T.Any
+    case(x `isinstance` (Value, EntityField)) = x
+    case(x if x `defines` "__sqlCompare__" or x `defines` "__toPersistValue__") = x
+    case(x) = toJSON(x)
+
+
+def _texts(xs: str[]) -> PersistArray = PersistArray(tuple(map(toPersistValue, xs)))
+
+
+def (field: T.Any) @>. (x: T.Any) -> T.Any =
+    """
+    (@>.) :: EntityField record Value -> Value -> Filter record
+    -- whether it has all of x: the same value, an array with (at least) x's
+    --  elements in any order, or an object with x's keys, whose values have
+    --  the values of x's. An array also has a string or a number that's in it
+    """
+    _compared(BackendSpecificFilter("@>"), field, _as_json(x))
+
+
+def (field: T.Any) <@. (x: T.Any) -> T.Any =
+    """
+    (<@.) :: EntityField record Value -> Value -> Filter record
+    -- whether x has all of it
+    """
+    _compared(BackendSpecificFilter("<@"), field, _as_json(x))
+
+
+def hasKey(field: T.Any, key: str) -> T.Any =
+    """
+    (?.) :: EntityField record Value -> Text -> Filter record
+    -- whether key is one of an object's keys, or a string in an array, or the
+    --  string itself
+    """
+    _compared(BackendSpecificFilter("??"), field, key)
+
+
+def hasAnyKey(field: T.Any, keys: str[]) -> T.Any =
+    """
+    (?|.) :: EntityField record Value -> [Text] -> Filter record
+    """
+    _compared(BackendSpecificFilter("??|"), field, _texts(keys))
+
+
+def hasAllKeys(field: T.Any, keys: str[]) -> T.Any =
+    """
+    (?&.) :: EntityField record Value -> [Text] -> Filter record
+    """
+    _compared(BackendSpecificFilter("??&"), field, _texts(keys))
+
+
+__all__ = [
+    (@>.).__name__,
+    (<@.).__name__,
+    "hasKey",
+    "hasAnyKey",
+    "hasAllKeys",
+    "Value",  # NOQA (re-exported)
+]

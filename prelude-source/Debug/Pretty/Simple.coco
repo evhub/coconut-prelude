@@ -1,0 +1,344 @@
+"""
+Debug.Pretty.Simple (from the pretty-simple package): Debug.Trace's functions,
+whose messages are laid out as pPrint does it, in color if stderr is a
+terminal.
+
+    pTraceShow(settings, start(settings))
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.io import IO, unIO
+from prelude.base.show import show
+from prelude.base.types import Unit
+from prelude.Debug.Trace import (
+    trace,
+    traceEvent,
+    traceEventIO,
+    traceIO,
+    traceMarker,
+    traceMarkerIO,
+    traceStack,
+)
+from prelude.System.IO import stderr
+from prelude.Text.Pretty.Simple import (
+    CheckColor,
+    CheckColorTty,
+    NoCheckColor,
+    OutputOptions,
+    defaultOutputOptionsDarkBg,
+    defaultOutputOptionsNoColor,
+    hCheckTTY,
+    pStringOpt,
+)
+
+
+def _laid_out(check: CheckColorTty, opts: OutputOptions, msg: str) -> str =
+    pStringOpt(unIO(hCheckTTY(check, stderr, opts)), msg)
+
+
+# With options:
+
+
+def pTraceOpt[A](check: CheckColorTty, opts: OutputOptions, msg: str, x: A) -> A =
+    """
+    pTraceOpt :: CheckColorTty -> OutputOptions -> String -> a -> a
+    """
+    trace(_laid_out(check, opts, msg), x)
+
+
+def pTraceIdOpt(check: CheckColorTty, opts: OutputOptions, msg: str) -> str =
+    """
+    pTraceIdOpt :: CheckColorTty -> OutputOptions -> String -> String
+    """
+    pTraceOpt(check, opts, msg, msg)
+
+
+def pTraceShowOpt[A](check: CheckColorTty, opts: OutputOptions, obj: T.Any, x: A) -> A =
+    """
+    pTraceShowOpt :: Show a => CheckColorTty -> OutputOptions -> a -> b -> b
+    """
+    pTraceOpt(check, opts, show(obj), x)
+
+
+def pTraceShowIdOpt[A](check: CheckColorTty, opts: OutputOptions, x: A) -> A =
+    """
+    pTraceShowIdOpt :: Show a => CheckColorTty -> OutputOptions -> a -> a
+    """
+    pTraceShowOpt(check, opts, x, x)
+
+
+def pTraceWithOpt[A](
+    check: CheckColorTty,
+    opts: OutputOptions,
+    func: A -> str,
+    x: A,
+) -> A =
+    """
+    pTraceWithOpt :: CheckColorTty -> OutputOptions -> (a -> String) -> a -> a
+    """
+    pTraceOpt(check, opts, func(x), x)
+
+
+def pTraceShowWithOpt[A](
+    check: CheckColorTty,
+    opts: OutputOptions,
+    func: A -> T.Any,
+    x: A,
+) -> A =
+    """
+    pTraceShowWithOpt :: Show b => CheckColorTty -> OutputOptions -> (a -> b) -> a -> a
+    """
+    pTraceShowOpt(check, opts, func(x), x)
+
+
+def pTraceOptM(check: CheckColorTty, opts: OutputOptions, msg: str) -> T.Any =
+    """
+    pTraceOptM :: Applicative f => CheckColorTty -> OutputOptions -> String -> f ()
+    """
+    pTraceOpt(check, opts, msg, pure(()))
+
+
+def pTraceShowOptM(check: CheckColorTty, opts: OutputOptions, obj: T.Any) -> T.Any =
+    """
+    pTraceShowOptM :: (Show a, Applicative f) => CheckColorTty -> OutputOptions -> a -> f ()
+    """
+    pTraceOptM(check, opts, show(obj))
+
+
+def pTraceStackOpt[A](check: CheckColorTty, opts: OutputOptions, msg: str, x: A) -> A =
+    """
+    pTraceStackOpt :: CheckColorTty -> OutputOptions -> String -> a -> a
+    """
+    traceStack(_laid_out(check, opts, msg), x)
+
+
+def pTraceEventOpt[A](check: CheckColorTty, opts: OutputOptions, msg: str, x: A) -> A =
+    """
+    pTraceEventOpt :: CheckColorTty -> OutputOptions -> String -> a -> a
+    """
+    traceEvent(_laid_out(check, opts, msg), x)
+
+
+def pTraceMarkerOpt[A](check: CheckColorTty, opts: OutputOptions, msg: str, x: A) -> A =
+    """
+    pTraceMarkerOpt :: CheckColorTty -> OutputOptions -> String -> a -> a
+    """
+    traceMarker(_laid_out(check, opts, msg), x)
+
+
+def pTraceOptIO(check: CheckColorTty, opts: OutputOptions, msg: str) -> IO[Unit] =
+    """
+    pTraceOptIO :: CheckColorTty -> OutputOptions -> String -> IO ()
+    """
+    IO(() => _laid_out(check, opts, msg)).__bind__(traceIO)
+
+
+def pTraceEventOptIO(check: CheckColorTty, opts: OutputOptions, msg: str) -> IO[Unit] =
+    """
+    pTraceEventOptIO :: CheckColorTty -> OutputOptions -> String -> IO ()
+    """
+    IO(() => _laid_out(check, opts, msg)).__bind__(traceEventIO)
+
+
+def pTraceMarkerOptIO(check: CheckColorTty, opts: OutputOptions, msg: str) -> IO[Unit] =
+    """
+    pTraceMarkerOptIO :: CheckColorTty -> OutputOptions -> String -> IO ()
+    """
+    IO(() => _laid_out(check, opts, msg)).__bind__(traceMarkerIO)
+
+
+# Colors on a dark background, on a terminal:
+
+#: pTrace :: String -> a -> a
+pTrace = pTraceOpt$(CheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceId :: String -> String
+pTraceId = pTraceIdOpt$(CheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceShow :: Show a => a -> b -> b
+pTraceShow = pTraceShowOpt$(CheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceShowId :: Show a => a -> a
+pTraceShowId = pTraceShowIdOpt$(CheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceWith :: (a -> String) -> a -> a
+pTraceWith = pTraceWithOpt$(CheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceShowWith :: Show b => (a -> b) -> a -> a
+pTraceShowWith = pTraceShowWithOpt$(CheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceM :: Applicative f => String -> f ()
+pTraceM = pTraceOptM$(CheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceShowM :: (Show a, Applicative f) => a -> f ()
+pTraceShowM = pTraceShowOptM$(CheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceStack :: String -> a -> a
+pTraceStack = pTraceStackOpt$(CheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceEvent :: String -> a -> a
+pTraceEvent = pTraceEventOpt$(CheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceMarker :: String -> a -> a
+pTraceMarker = pTraceMarkerOpt$(CheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceIO :: String -> IO ()
+pTraceIO = pTraceOptIO$(CheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceEventIO :: String -> IO ()
+pTraceEventIO = pTraceEventOptIO$(CheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceMarkerIO :: String -> IO ()
+pTraceMarkerIO = pTraceMarkerOptIO$(CheckColor(), defaultOutputOptionsDarkBg)
+
+
+# Colors, even if stderr isn't a terminal:
+
+#: pTraceForceColor :: String -> a -> a
+pTraceForceColor = pTraceOpt$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceIdForceColor :: String -> String
+pTraceIdForceColor = pTraceIdOpt$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceShowForceColor :: Show a => a -> b -> b
+pTraceShowForceColor = pTraceShowOpt$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceShowIdForceColor :: Show a => a -> a
+pTraceShowIdForceColor = pTraceShowIdOpt$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceWithForceColor :: (a -> String) -> a -> a
+pTraceWithForceColor = pTraceWithOpt$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceShowWithForceColor :: Show b => (a -> b) -> a -> a
+pTraceShowWithForceColor = pTraceShowWithOpt$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceMForceColor :: Applicative f => String -> f ()
+pTraceMForceColor = pTraceOptM$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceShowMForceColor :: (Show a, Applicative f) => a -> f ()
+pTraceShowMForceColor = pTraceShowOptM$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceStackForceColor :: String -> a -> a
+pTraceStackForceColor = pTraceStackOpt$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceEventForceColor :: String -> a -> a
+pTraceEventForceColor = pTraceEventOpt$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceMarkerForceColor :: String -> a -> a
+pTraceMarkerForceColor = pTraceMarkerOpt$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceIOForceColor :: String -> IO ()
+pTraceIOForceColor = pTraceOptIO$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceEventIOForceColor :: String -> IO ()
+pTraceEventIOForceColor = pTraceEventOptIO$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+#: pTraceMarkerIOForceColor :: String -> IO ()
+pTraceMarkerIOForceColor = pTraceMarkerOptIO$(NoCheckColor(), defaultOutputOptionsDarkBg)
+
+
+# No colors:
+
+#: pTraceNoColor :: String -> a -> a
+pTraceNoColor = pTraceOpt$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+#: pTraceIdNoColor :: String -> String
+pTraceIdNoColor = pTraceIdOpt$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+#: pTraceShowNoColor :: Show a => a -> b -> b
+pTraceShowNoColor = pTraceShowOpt$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+#: pTraceShowIdNoColor :: Show a => a -> a
+pTraceShowIdNoColor = pTraceShowIdOpt$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+#: pTraceWithNoColor :: (a -> String) -> a -> a
+pTraceWithNoColor = pTraceWithOpt$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+#: pTraceShowWithNoColor :: Show b => (a -> b) -> a -> a
+pTraceShowWithNoColor = pTraceShowWithOpt$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+#: pTraceMNoColor :: Applicative f => String -> f ()
+pTraceMNoColor = pTraceOptM$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+#: pTraceShowMNoColor :: (Show a, Applicative f) => a -> f ()
+pTraceShowMNoColor = pTraceShowOptM$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+#: pTraceStackNoColor :: String -> a -> a
+pTraceStackNoColor = pTraceStackOpt$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+#: pTraceEventNoColor :: String -> a -> a
+pTraceEventNoColor = pTraceEventOpt$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+#: pTraceMarkerNoColor :: String -> a -> a
+pTraceMarkerNoColor = pTraceMarkerOpt$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+#: pTraceIONoColor :: String -> IO ()
+pTraceIONoColor = pTraceOptIO$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+#: pTraceEventIONoColor :: String -> IO ()
+pTraceEventIONoColor = pTraceEventOptIO$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+#: pTraceMarkerIONoColor :: String -> IO ()
+pTraceMarkerIONoColor = pTraceMarkerOptIO$(NoCheckColor(), defaultOutputOptionsNoColor)
+
+
+__all__ = [
+    "pTraceOpt",
+    "pTraceIdOpt",
+    "pTraceShowOpt",
+    "pTraceShowIdOpt",
+    "pTraceWithOpt",
+    "pTraceShowWithOpt",
+    "pTraceOptM",
+    "pTraceShowOptM",
+    "pTraceStackOpt",
+    "pTraceEventOpt",
+    "pTraceMarkerOpt",
+    "pTraceOptIO",
+    "pTraceEventOptIO",
+    "pTraceMarkerOptIO",
+    "pTrace",
+    "pTraceId",
+    "pTraceShow",
+    "pTraceShowId",
+    "pTraceWith",
+    "pTraceShowWith",
+    "pTraceM",
+    "pTraceShowM",
+    "pTraceStack",
+    "pTraceEvent",
+    "pTraceMarker",
+    "pTraceIO",
+    "pTraceEventIO",
+    "pTraceMarkerIO",
+    "pTraceForceColor",
+    "pTraceIdForceColor",
+    "pTraceShowForceColor",
+    "pTraceShowIdForceColor",
+    "pTraceWithForceColor",
+    "pTraceShowWithForceColor",
+    "pTraceMForceColor",
+    "pTraceShowMForceColor",
+    "pTraceStackForceColor",
+    "pTraceEventForceColor",
+    "pTraceMarkerForceColor",
+    "pTraceIOForceColor",
+    "pTraceEventIOForceColor",
+    "pTraceMarkerIOForceColor",
+    "pTraceNoColor",
+    "pTraceIdNoColor",
+    "pTraceShowNoColor",
+    "pTraceShowIdNoColor",
+    "pTraceWithNoColor",
+    "pTraceShowWithNoColor",
+    "pTraceMNoColor",
+    "pTraceShowMNoColor",
+    "pTraceStackNoColor",
+    "pTraceEventNoColor",
+    "pTraceMarkerNoColor",
+    "pTraceIONoColor",
+    "pTraceEventIONoColor",
+    "pTraceMarkerIONoColor",
+]

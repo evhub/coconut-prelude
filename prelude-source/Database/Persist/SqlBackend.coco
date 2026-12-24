@@ -32,6 +32,16 @@ union IsolationLevel:
     data Serializable()
 
 
+union InsertSqlResult:
+    """
+    data InsertSqlResult = ISRSingle Text | ISRInsertGet Text Text
+    -- how to insert a row and get its key: with one statement that gives it,
+    --  or with one that doesn't and then a query for it
+    """
+    data ISRSingle(sql: str)
+    data ISRInsertGet(sql: str, query: str)
+
+
 data SqlBackend(
     connExecute: (str, PersistValue[]) -> IO[int],
     connQuery: (str, PersistValue[]) -> Acquire[T.Iterator[Row]],
@@ -41,18 +51,21 @@ data SqlBackend(
     connRollback: IO[Unit],
     connClose: IO[Unit],
     connEscape: str -> str,
-    connInsertedId: (EntityDef) -> str,
+    connInsertSql: (EntityDef, str) -> InsertSqlResult,
+    connOnConflict: bool,
     connNoLimit: str,
     connRDBMS: str,
     connMaxParams: int,
     connLogFunc: Maybe[LogFunc],
+    connUnderlying: T.Any,
 ):
     """
     data SqlBackend
     -- connExecute runs a statement, and says how many rows it changed;
-    --  connQuery gives the rows of a query, one at a time; connInsertedId is
-    --  a query for the key of the last row to be inserted; and
-    --  connMaxParams is how many ? a statement can have
+    --  connQuery gives the rows of a query, one at a time; connInsertSql is
+    --  given an INSERT without RETURNING; connOnConflict is whether there's
+    --  ON CONFLICT, with DO UPDATE and RETURNING; connMaxParams is how many ?
+    --  a statement can have; and connUnderlying is the connection itself
     """
     def __repr__(self) -> str = f"<SqlBackend {self.connRDBMS}>"
 
@@ -70,6 +83,7 @@ def setConnLogFunc(logFunc: LogFunc, backend: SqlBackend) -> SqlBackend =
 
 __all__ = [
     "IsolationLevel",
+    "InsertSqlResult",
     "SqlBackend",
     "setConnLogFunc",
     "Row",
@@ -79,4 +93,6 @@ __all__ = [
     "ReadCommitted",
     "RepeatableRead",
     "Serializable",
+    "ISRSingle",
+    "ISRInsertGet",
 ]

@@ -1,0 +1,1184 @@
+"""
+Network.HTTP.Req (the req package): HTTP requests, where everything about one
+is an argument of one function.
+
+    data Repo(name: str, stargazers_count: int)
+
+    @do
+    async def stars(owner: str, name: str) -> Req[int]:
+        r = await req(
+            GET,
+            https("api.github.com") / "repos" / owner / name,
+            NoReqBody(),
+            jsonResponse(Repo),
+            header("User-Agent", "stars") <> responseTimeout(5_000_000),
+        )
+        return pure(responseBody(r).stargazers_count)
+
+    unIO(runReq(defaultHttpConfig, stars("evhub", "coconut")))
+
+A response with a status that isn't 2xx is an HttpException, and a request that
+times out is tried again, which an HttpConfig can change.
+
+A path is made with /, for Haskell's (/~) and (/:), which encodes what's after
+it, and query parameters with param("page", 2) for Haskell's "page" =: 2, joined
+with (<>) like all options. req works in any monad that has
+__handleHttpException__ (and __getHttpConfig__), or that wraps one, and in IO.
+Haskell's types also check that a GET has no body, and that basicAuth is only
+used with https; here, these are a TypeError and a ValueError.
+"""
+
+import typing as T
+from urllib.parse import unquote as _unquote
+
+from prelude.base.classes import (
+    ByType,
+    Polymorphic,
+    asTypeOf,
+    bind,
+    liftIO,
+    mconcat,
+    noInstance,
+    pure,
+)
+from prelude.base.instances import defines, method
+from prelude.base.do_notation import \do
+from prelude.base.io import IO
+from prelude.base.types import (
+    Just,
+    Left,
+    Maybe,
+    Right,
+    Unit,
+    either,
+    maybe,
+    Nothing,
+    nothing,
+)
+from prelude.Control.Exception import Handler, bracket, mask_, throwIO
+from prelude.Control.Monad import mapM_
+from prelude.Control.Monad.Catch import handle, try_
+from prelude.Control.Monad.Newtype import MonadNewtype
+from prelude.Control.Monad.Reader import ask
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
+from prelude.Control.Retry import (
+    RetryPolicyM,
+    RetryStatus,
+    recovering,
+    retryPolicyDefault,
+    retrying,
+    skipAsyncExceptions,
+)
+from prelude.Data.Aeson import eitherDecode, encode
+from prelude.Data.CaseInsensitive import CI, mk
+from prelude.Data.IORef import newIORef, readIORef, writeIORef
+from prelude.Data.List import lookup, nubBy
+import prelude.Network.HTTP.Client as L
+from prelude.Network.HTTP.Client.MultipartFormData import (
+    Part,
+    renderParts,
+    webkitBoundary,
+)
+from prelude.Network.HTTP.Client.TLS import getGlobalManager
+from prelude.Network.HTTP.Types import (
+    HttpVersion,
+    QueryText,
+    hContentType,
+    queryTextToQuery,
+    renderQuery,
+    urlEncode,
+)
+from prelude.Network.URI import URI, parseURI
+from prelude.typevars import TypeForm
+from prelude.Web.Authenticate.OAuth import newCredential, newOAuth, signOAuth
+from prelude.Web.FormUrlEncoded import toForm, toListStable
+from prelude.Web.HttpApiData import toQueryParam, toUrlPiece
+
+
+type _Bytes = bytes | str
+
+
+def _bytes(s: _Bytes) -> bytes = s.encode() if s `isinstance` str else s
+
+
+# Exceptions:
+
+
+class HttpException(Exception):
+    """
+    data HttpException = VanillaHttpException L.HttpException | JsonHttpException String | ResponseBodyTooLargeException Int
+    -- catch this for any of them
+    """
+
+    def __eq__(self, other: object) -> bool = (
+        type(self) is type(other) and self.args == T.cast(HttpException, other).args
+    )
+
+    def __hash__(self) -> int = hash((type(self), self.args))
+
+
+class VanillaHttpException(HttpException):
+    """
+    VanillaHttpException :: L.HttpException -> HttpException
+    -- an exception of Network.HTTP.Client's
+    """
+    @property
+    def exception(self) -> L.HttpException = self.args[0]
+
+
+class JsonHttpException(HttpException):
+    """
+    JsonHttpException :: String -> HttpException
+    -- why a response's body can't be read as what was asked for
+    """
+
+
+class ResponseBodyTooLargeException(HttpException):
+    """
+    ResponseBodyTooLargeException :: Int -> HttpException
+    -- the httpConfigMaxResponseBodySize that a response's body went over
+    """
+
+
+def isStatusCodeException(exc: HttpException) -> Maybe[L.Response[Unit]] =
+    """
+    isStatusCodeException :: HttpException -> Maybe (L.Response ())
+    -- the response, if its status is what was wrong
+    """
+    match _content(exc):
+        case L.StatusCodeException(response, _) = Just(response)
+        case _ = nothing
+
+
+def _content(exc: BaseException) -> L.HttpExceptionContent? =
+    inner: object = exc.exception if exc `isinstance` VanillaHttpException else exc
+    inner.content if inner `isinstance` L.HttpExceptionRequest else None
+
+
+# Methods:
+
+
+data HttpMethod(httpMethodName: bytes, allowsBody: bool = True):
+    """
+    class HttpMethod a where
+        type AllowsBody a :: CanHaveBody
+        httpMethodName :: Proxy a -> ByteString
+    -- a method is a value of this
+    """
+
+
+GET = HttpMethod(b"GET", False)
+POST = HttpMethod(b"POST")
+HEAD = HttpMethod(b"HEAD", False)
+PUT = HttpMethod(b"PUT")
+DELETE = HttpMethod(b"DELETE")
+TRACE = HttpMethod(b"TRACE")
+CONNECT = HttpMethod(b"CONNECT")
+OPTIONS = HttpMethod(b"OPTIONS", False)
+PATCH = HttpMethod(b"PATCH")
+
+
+# URLs:
+
+
+union Scheme:
+    """
+    data Scheme = Http | Https
+    """
+    data Http()
+    data Https()
+
+
+data Url(urlScheme: Scheme, urlHost: str, urlPath: T.Tuple[str, ...] = ()):
+    """
+    data Url (scheme :: Scheme)
+    -- a scheme, a host, and the pieces of a path, already encoded
+    """
+
+    def __truediv__(self, piece: T.Any) -> Url =
+        """
+        (/~) :: ToHttpApiData a => Url scheme -> a -> Url scheme
+        (/:) :: Url scheme -> Text -> Url scheme
+        -- another piece of the path, which is encoded
+        """
+        rawPiece(self, _encoded(toUrlPiece(piece)))
+
+    def __str__(self) -> str = renderUrl(self)
+
+
+def _encoded(s: str) -> str = urlEncode(False, s.encode()).decode()
+
+
+def rawPiece(url: Url, piece: str) -> Url =
+    """
+    (/!) :: Url scheme -> Text -> Url scheme
+    -- another piece of the path, just as it is
+    """
+    url._replace(urlPath=(*url.urlPath, piece))
+
+
+def http(host: str) -> Url =
+    """
+    http :: Text -> Url 'Http
+    """
+    Url(Http(), host)
+
+
+def https(host: str) -> Url =
+    """
+    https :: Text -> Url 'Https
+    """
+    Url(Https(), host)
+
+
+def renderUrl(url: Url) -> str =
+    """
+    renderUrl :: Url scheme -> Text
+    """
+    _prefix(url.urlScheme) + "/".join([url.urlHost, *url.urlPath])
+
+
+case def _prefix:
+    type(scheme: Scheme) -> str
+    case(Http()) = "http://"
+    case(Https()) = "https://"
+
+
+def useHttpURI(uri: URI | str) -> Maybe[(Url; Option)] =
+    """
+    useHttpURI :: URI -> Maybe (Url 'Http, Option scheme)
+    -- its URL, and its port, query, and user, unless it's not http
+    """
+    _used(["http:"], uri)
+
+
+def useHttpsURI(uri: URI | str) -> Maybe[(Url; Option)] =
+    """
+    useHttpsURI :: URI -> Maybe (Url 'Https, Option scheme)
+    """
+    _used(["https:"], uri)
+
+
+def useURI(uri: URI | str) -> Maybe[(Url; Option)] =
+    """
+    useURI :: URI -> Maybe (Either (Url 'Http, Option scheme0) (Url 'Https, Option scheme1))
+    -- the URL says which one it is, so there's no Either
+    """
+    _used(["http:", "https:"], uri)
+
+
+def urlQ(uri: str) -> (Url; Option):
+    """
+    urlQ :: QuasiQuoter
+    -- a URL that's written out, which has to be right
+    """
+    found = useURI(uri)
+    match found:
+        case Just(result):
+            return result
+        case Nothing():
+            raise ValueError(f"not an HTTP or HTTPS URL: {uri}")
+
+
+case def _used:
+    type(schemes: str[], uri: URI | str) -> Maybe[(Url; Option)]
+    case(schemes, uri `isinstance` str) = parseURI(uri) `bind` _used$(schemes)
+    case(schemes, uri) = (
+        uri.uriAuthority `bind` (auth => Just(_from_uri(uri, auth)))
+        if uri.uriScheme.lower() in schemes
+        else nothing
+    )
+
+
+def _from_uri(uri: URI, auth: T.Any) -> (Url; Option) =
+    scheme: Scheme = Http() if uri.uriScheme.lower() == "http:" else Https()
+    url = Url(scheme, _unquote(auth.uriRegName), tuple(uri.uriPath.split("/")[1:]))
+    user, has_user, _ = auth.uriUserInfo.rpartition("@")
+    name, _, password = user.partition(":")
+    (url, mconcat([
+        *([basicAuthUnsafe(_unquote(name), _unquote(password))] if has_user else []),
+        *([port(int(auth.uriPort[1:]))] if auth.uriPort[1:] else []),
+        *map(_query_item, filter(None, uri.uriQuery[1:].split("&"))),
+    ]) `asTypeOf` Option())
+
+
+def _query_item(item: str) -> Option =
+    name, has_value, value = item.partition("=")
+    queryParam(
+        _from_query(name), Just(_from_query(value)) if has_value else nothing
+    )
+
+
+def _from_query(s: str) -> str = _unquote(s.replace("+", " "))
+
+
+# Options:
+
+
+def _unchanged(request: L.Request) -> L.Request = request
+
+
+data Option(
+    optionQuery: QueryText = [],
+    optionRequest: L.Request -> L.Request = _unchanged,
+    optionAuth: Maybe[L.Request -> IO[L.Request]] = nothing,
+    optionNeedsHttps: bool = False,
+):
+    """
+    data Option (scheme :: Scheme)
+    -- everything about a request that it can also do without, as a Monoid: of
+    --  two that set the same thing, the first one wins. Query parameters are
+    --  options too, and can be a form with ReqBodyUrlEnc
+    """
+    def __mappend__(self, other: Option) -> Option = Option(
+        [*self.optionQuery, *other.optionQuery],
+        self.optionRequest <.. other.optionRequest,
+        other.optionAuth if self.optionAuth == nothing else self.optionAuth,
+        self.optionNeedsHttps or other.optionNeedsHttps,
+    )
+
+    @staticmethod
+    def __mempty__() -> Option = Option()
+
+    def __repr__(self) -> str = "<Option>"
+
+
+# req has a type of its own for a form's parameters, but it's the same thing:
+FormUrlEncodedParam = Option
+
+
+def _with(func: L.Request -> L.Request) -> Option = Option([], func)
+
+
+def queryParam(name: str, value: Maybe[T.Any]) -> Option =
+    """
+    queryParam :: (QueryParam param, ToHttpApiData a) => Text -> Maybe a -> param
+    """
+    Option([(name, value.__fmap__(toQueryParam))])
+
+
+def param(name: str, value: T.Any) -> Option =
+    """
+    (=:) :: (QueryParam param, ToHttpApiData a) => Text -> a -> param
+    """
+    queryParam(name, Just(value))
+
+
+def queryFlag(name: str) -> Option =
+    """
+    queryFlag :: QueryParam param => Text -> param
+    -- a parameter without a value
+    """
+    queryParam(name, nothing)
+
+
+def queryParamToList(params: Option) -> QueryText =
+    """
+    queryParamToList :: QueryParam param => param -> [(Text, Maybe Text)]
+    """
+    params.optionQuery
+
+
+def formToQuery(form: T.Any) -> Option =
+    """
+    formToQuery :: (QueryParam param, Monoid param, ToForm f) => f -> param
+    -- the fields of a data type or a dict (an empty one has no value)
+    """
+    Option([
+        (name, Just(value) if value else nothing)
+        for name, value in toListStable(toForm(form))
+    ])
+
+
+def header(name: _Bytes, value: _Bytes) -> Option =
+    """
+    header :: ByteString -> ByteString -> Option scheme
+    """
+    _with(attachHeader$(name, value))
+
+
+def attachHeader(name: _Bytes, value: _Bytes, request: L.Request) -> L.Request =
+    """
+    attachHeader :: ByteString -> ByteString -> L.Request -> L.Request
+    """
+    request._replace(
+        requestHeaders=[(mk(_bytes(name)), _bytes(value)), *request.requestHeaders]
+    )
+
+
+def headerRedacted(name: _Bytes, value: _Bytes) -> Option =
+    """
+    headerRedacted :: ByteString -> ByteString -> Option scheme
+    -- a header whose value isn't shown with the request
+    """
+    _with(request => _redacted(mk(_bytes(name)), attachHeader(name, value, request)))
+
+
+def _redacted(name: CI[bytes], request: L.Request) -> L.Request =
+    request._replace(redactHeaders=request.redactHeaders | {name})
+
+
+def cookieJar(jar: L.CookieJar) -> Option =
+    """
+    cookieJar :: CookieJar -> Option scheme
+    """
+    _with(._replace(cookieJar=Just(jar)))
+
+
+def customAuth(func: L.Request -> IO[L.Request]) -> Option =
+    """
+    customAuth :: (L.Request -> IO L.Request) -> Option scheme
+    -- changes the request once everything else about it has been done
+    """
+    Option([], _unchanged, Just(func))
+
+
+def _secret(func: L.Request -> L.Request) -> Option =
+    customAuth(func ..> IO.__pure__)._replace(optionNeedsHttps=True)
+
+
+def basicAuth(username: _Bytes, password: _Bytes) -> Option =
+    """
+    basicAuth :: ByteString -> ByteString -> Option 'Https
+    """
+    _secret(L.applyBasicAuth$(username, password))
+
+
+def basicAuthUnsafe(username: _Bytes, password: _Bytes) -> Option =
+    """
+    basicAuthUnsafe :: ByteString -> ByteString -> Option scheme
+    -- basicAuth, also without encryption
+    """
+    basicAuth(username, password)._replace(optionNeedsHttps=False)
+
+
+def basicProxyAuth(username: _Bytes, password: _Bytes) -> Option =
+    """
+    basicProxyAuth :: ByteString -> ByteString -> Option scheme
+    """
+    _with(L.applyBasicProxyAuth$(username, password))
+
+
+def oAuth1(
+    consumer_token: _Bytes,
+    consumer_secret: _Bytes,
+    token: _Bytes,
+    token_secret: _Bytes,
+) -> Option =
+    """
+    oAuth1 :: ByteString -> ByteString -> ByteString -> ByteString -> Option scheme
+    -- the consumer's token and secret, and the OAuth token and its secret
+    """
+    customAuth(signOAuth$(app, newCredential(_bytes(token), _bytes(token_secret)))) where:
+        app = newOAuth._replace(
+            oauthConsumerKey=_bytes(consumer_token),
+            oauthConsumerSecret=_bytes(consumer_secret),
+        )
+
+
+def oAuth2Bearer(token: _Bytes) -> Option =
+    """
+    oAuth2Bearer :: ByteString -> Option 'Https
+    """
+    _secret(attachHeader$("Authorization", b"Bearer " + _bytes(token)))
+
+
+def oAuth2Token(token: _Bytes) -> Option =
+    """
+    oAuth2Token :: ByteString -> Option 'Https
+    -- like oAuth2Bearer, but with "token" before it (as GitHub has it)
+    """
+    _secret(attachHeader$("Authorization", b"token " + _bytes(token)))
+
+
+def port(n: int) -> Option =
+    """
+    port :: Int -> Option scheme
+    """
+    _with(._replace(port=n))
+
+
+def decompress(func: bytes -> bool) -> Option =
+    """
+    decompress :: (ByteString -> Bool) -> Option scheme
+    -- whether to decompress a body, by its type
+    """
+    _with(._replace(decompress=func))
+
+
+def responseTimeout(microseconds: int) -> Option =
+    """
+    responseTimeout :: Int -> Option scheme
+    """
+    _with(._replace(responseTimeout=L.responseTimeoutMicro(microseconds)))
+
+
+def httpVersion(major: int, minor: int) -> Option =
+    """
+    httpVersion :: Int -> Int -> Option scheme
+    """
+    _with(._replace(requestVersion=HttpVersion(major, minor)))
+
+
+# Bodies:
+
+
+class HttpBody:
+    """
+    class HttpBody body where
+        getRequestBody :: body -> L.RequestBody
+        getRequestContentType :: body -> Maybe ByteString
+    """
+    __slots__ = ()
+
+    def getRequestBody(self) -> L.RequestBody:
+        raise NotImplementedError
+
+    def getRequestContentType(self) -> Maybe[bytes] = nothing
+
+
+data NoReqBody() from HttpBody:
+    """
+    data NoReqBody = NoReqBody
+    """
+    def getRequestBody(self) -> L.RequestBody = L.RequestBodyBS(b"")
+
+
+data ReqBodyJson(value: T.Any) from HttpBody:
+    """
+    newtype ReqBodyJson a = ReqBodyJson a
+    """
+    def getRequestBody(self) -> L.RequestBody = L.RequestBodyLBS(encode(self.value))
+
+    def getRequestContentType(self) -> Maybe[bytes] = Just(
+        b"application/json; charset=utf-8"
+    )
+
+
+data ReqBodyFile(path: str) from HttpBody:
+    """
+    newtype ReqBodyFile = ReqBodyFile FilePath
+    -- a file, read as it's sent
+    """
+    def getRequestBody(self) -> L.RequestBody = L.RequestBodyIO(L.streamFile(self.path))
+
+
+data ReqBodyBs(contents: bytes) from HttpBody:
+    """
+    newtype ReqBodyBs = ReqBodyBs ByteString
+    """
+    def getRequestBody(self) -> L.RequestBody = L.RequestBodyBS(self.contents)
+
+
+data ReqBodyLbs(contents: bytes) from HttpBody:
+    """
+    newtype ReqBodyLbs = ReqBodyLbs ByteString
+    """
+    def getRequestBody(self) -> L.RequestBody = L.RequestBodyLBS(self.contents)
+
+
+data ReqBodyUrlEnc(params: T.Any) from HttpBody:
+    """
+    newtype ReqBodyUrlEnc = ReqBodyUrlEnc FormUrlEncodedParam
+    -- params are query parameters, or anything that formToQuery takes
+    """
+    def getRequestBody(self) -> L.RequestBody = L.RequestBodyLBS(
+        renderQuery(False, queryTextToQuery(_form_params(self.params).optionQuery))
+    )
+
+    def getRequestContentType(self) -> Maybe[bytes] = Just(
+        b"application/x-www-form-urlencoded"
+    )
+
+
+case def _form_params:
+    type(params: T.Any) -> Option
+    case(params `isinstance` Option) = params
+    case(params `isinstance` Polymorphic) = T.cast(
+        Option, params `asTypeOf` Option()
+    )
+    case(form) = formToQuery(form)
+
+
+data ReqBodyMultipart(boundary: bytes, body: L.RequestBody) from HttpBody:
+    """
+    data ReqBodyMultipart
+    -- a form with files; make one with reqBodyMultipart
+    """
+    def getRequestBody(self) -> L.RequestBody = self.body
+
+    def getRequestContentType(self) -> Maybe[bytes] = Just(
+        b"multipart/form-data; boundary=" + self.boundary
+    )
+
+
+def reqBodyMultipart(parts: Part[]) -> T.Any =
+    """
+    reqBodyMultipart :: MonadIO m => [Part] -> m ReqBodyMultipart
+    """
+    liftIO(webkitBoundary.__bind__(
+        boundary => (renderParts(boundary, parts) `asTypeOf` IO.__pure__(None)).__fmap__(
+            ReqBodyMultipart$(boundary)
+        )
+    ))
+
+
+# Responses:
+
+
+data HttpResponse[A](
+    getHttpResponse: L.Response[L.BodyReader] -> IO[L.Response[A]],
+    acceptHeader: Maybe[bytes] = nothing,
+):
+    """
+    class HttpResponse response where
+        type HttpResponseBody response :: Type
+        toVanillaResponse :: response -> L.Response (HttpResponseBody response)
+        getHttpResponse :: L.Response L.BodyReader -> IO response
+        acceptHeader :: Proxy response -> Maybe ByteString
+    -- what to make of a response: a value of this is given to req, which then
+    --  results in an ordinary response of Network.HTTP.Client's
+    """
+
+
+def _consumed[A](func: bytes -> A) -> (L.Response[L.BodyReader] -> IO[L.Response[A]]) =
+    r => L.brConsume(r.responseBody).__fmap__(
+        chunks => r.__fmap__(_ => func(b"".join(chunks)))
+    )
+
+
+#: ignoreResponse :: Proxy IgnoreResponse
+#: -- without reading the body
+ignoreResponse: HttpResponse[Unit] = HttpResponse(
+    r => IO.__pure__(r.__fmap__(_ => ()))
+)
+
+#: bsResponse :: Proxy BsResponse
+bsResponse: HttpResponse[bytes] = HttpResponse(_consumed(ident))
+
+#: lbsResponse :: Proxy LbsResponse
+lbsResponse: HttpResponse[bytes] = bsResponse
+
+
+def jsonResponse[A](tp: TypeForm[A]) -> HttpResponse[A] =
+    """
+    jsonResponse :: Proxy (JsonResponse a)
+    -- given the type of the body
+    """
+    HttpResponse(_consumed(_decoded$(tp)), Just(b"application/json"))
+
+
+def _decoded[A](tp: TypeForm[A], body: bytes) -> A:
+    result = eitherDecode(tp, body)
+    match result:
+        case Right(x):
+            return x
+        case Left(err):
+            raise JsonHttpException(err)
+
+
+def responseBody[A](r: L.Response[A]) -> A =
+    """
+    responseBody :: HttpResponse response => response -> HttpResponseBody response
+    """
+    r.responseBody
+
+
+def responseStatusCode(r: L.Response[T.Any]) -> int =
+    """
+    responseStatusCode :: HttpResponse response => response -> Int
+    """
+    r.responseStatus.statusCode
+
+
+def responseStatusMessage(r: L.Response[T.Any]) -> bytes =
+    """
+    responseStatusMessage :: HttpResponse response => response -> ByteString
+    """
+    r.responseStatus.statusMessage
+
+
+def responseHeader(r: L.Response[T.Any], name: _Bytes) -> Maybe[bytes] =
+    """
+    responseHeader :: HttpResponse response => response -> ByteString -> Maybe ByteString
+    """
+    lookup(mk(_bytes(name)), r.responseHeaders)
+
+
+def responseCookieJar(r: L.Response[T.Any]) -> L.CookieJar =
+    """
+    responseCookieJar :: HttpResponse response => response -> CookieJar
+    """
+    r.responseCookieJar
+
+
+# Configuration:
+
+
+type _Checker = (L.Request, L.Response[T.Any], bytes) -> Maybe[L.HttpExceptionContent]
+
+
+def _check_status(
+    _: L.Request,
+    response: L.Response[T.Any],
+    preview: bytes,
+) -> Maybe[L.HttpExceptionContent] = (
+    nothing
+    if 200 <= responseStatusCode(response) < 300
+    else Just(L.StatusCodeException(response._replace(responseBody=()), preview))
+)
+
+
+def _no_action(
+    _request: L.Request,
+    _response: L.Response[T.Any],
+    _preview: bytes,
+) -> IO[Unit] =
+    IO.__pure__(())
+
+
+def _timed_out_there(_: RetryStatus, response: L.Response[T.Any]) -> bool =
+    """Whether the response is about a timeout (524, 598, and 599 aren't standard)."""
+    responseStatusCode(response) in (408, 504, 524, 598, 599)
+
+
+def _timed_out_here(_: RetryStatus, exc: BaseException) -> bool =
+    _content(exc) `isinstance` (L.ResponseTimeoutException, L.ConnectionTimeout)
+
+
+data HttpConfig(
+    httpConfigProxy: Maybe[L.Proxy] = nothing,
+    httpConfigRedirectCount: int = 10,
+    httpConfigAltManager: Maybe[L.Manager] = nothing,
+    httpConfigCheckResponse: _Checker = _check_status,
+    httpConfigOnResponse: (L.Request, L.Response[T.Any], bytes) -> IO[Unit] = _no_action,
+    httpConfigRetryPolicy: RetryPolicyM = retryPolicyDefault,
+    httpConfigRetryJudge: (RetryStatus, L.Response[T.Any]) -> bool = _timed_out_there,
+    httpConfigRetryJudgeException: (RetryStatus, BaseException) -> bool = _timed_out_here,
+    httpConfigBodyPreviewLength: int = 1024,
+    httpConfigMaxResponseBodySize: Maybe[int] = nothing,
+):
+    """
+    data HttpConfig = HttpConfig { httpConfigProxy :: Maybe L.Proxy, httpConfigRedirectCount :: Int, ... }
+    -- the proxy, how many redirects to follow, the manager instead of the global
+    --  one, what's wrong with a response (given the start of its body), what to
+    --  do with each one, when to try again, how much of a body to give those,
+    --  and how long one can be
+    """
+
+
+#: defaultHttpConfig :: HttpConfig
+#: -- responses that aren't 2xx are exceptions, and timeouts are tried again, up
+#: --  to 5 times
+defaultHttpConfig = HttpConfig()
+
+
+# Monads:
+
+
+class MonadHttp(T.Protocol):
+    """
+    class MonadIO m => MonadHttp m where
+        handleHttpException :: HttpException -> m a
+        getHttpConfig :: m HttpConfig
+        getHttpConfig = return defaultHttpConfig
+    -- a transformer without the methods uses its inner monad's
+    """
+    @staticmethod
+    def __handleHttpException__(exc: HttpException, /) -> T.Any: ...
+
+    @staticmethod
+    def __getHttpConfig__() -> T.Any: ...
+
+
+def handleHttpException(exc: HttpException) -> T.Any =
+    """
+    handleHttpException :: MonadHttp m => HttpException -> m a
+    """
+    ByType("handleHttpException", _handled_in$(exc))
+
+
+case def _handled_in:
+    type(exc: HttpException, example: T.Any) -> T.Any
+    case(exc, example if example `defines` "__handleHttpException__") = method(
+        example, "__handleHttpException__"
+    )(exc)
+    case(exc, example `isinstance` IO) = throwIO(exc)
+    case(exc, example if example `defines` "__lift__") = method(example, "__lift__")(
+        handleHttpException(exc)
+    )
+    case(_, example) = noInstance("MonadHttp", example)
+
+
+case def _config_in:
+    type(example: T.Any) -> T.Any
+    case(example if example `defines` "__getHttpConfig__") = method(
+        example, "__getHttpConfig__"
+    )()
+    case(
+        example if example `defines` "__handleHttpException__"
+    ) = pure(defaultHttpConfig)
+    case(example `isinstance` IO) = IO.__pure__(defaultHttpConfig)
+    case(example if example `defines` "__lift__") = method(example, "__lift__")(
+        getHttpConfig
+    )
+    case(example) = noInstance("MonadHttp", example)
+
+
+#: getHttpConfig :: MonadHttp m => m HttpConfig
+getHttpConfig: T.Any = ByType("getHttpConfig", _config_in)
+
+
+data Req[A](unReq: ReaderT[HttpConfig, IO, A]) from MonadNewtype[A]:
+    """
+    newtype Req a
+    -- a monad that makes requests with an HttpConfig, for programs that don't
+    --  have one of their own
+    """
+    @staticmethod
+    def __handleHttpException__(exc: HttpException) -> Req[T.Any] = Req.over(
+        liftIO(throwIO(exc))
+    )
+
+    @staticmethod
+    def __getHttpConfig__() -> Req[HttpConfig] = Req.over(ask)
+
+
+def runReq[A](config: HttpConfig, m: Req[A]) -> IO[A] =
+    """
+    runReq :: MonadIO m => HttpConfig -> Req a -> m a
+    """
+    runReaderT(Req.resolve(m).unReq, config)
+
+
+# Making requests:
+
+
+def req[A](
+    verb: HttpMethod,
+    url: Url,
+    body: HttpBody,
+    response: HttpResponse[A],
+    options: Option = Option(),
+) -> Req[L.Response[A]] =
+    """
+    req :: (MonadHttp m, HttpMethod method, HttpBody body, HttpResponse response) => method -> Url scheme -> body -> Proxy response -> Option scheme -> m response
+    -- in Req, or any other MonadHttp
+    """
+    reqCb(verb, url, body, response, options, pure)
+
+
+def reqBr[A](
+    verb: HttpMethod,
+    url: Url,
+    body: HttpBody,
+    options: Option,
+    respond: L.Response[L.BodyReader] -> IO[A],
+) -> Req[A] =
+    """
+    reqBr :: (MonadHttp m, HttpMethod method, HttpBody body) => method -> Url scheme -> body -> Option scheme -> (L.Response L.BodyReader -> IO a) -> m a
+    -- req, with a function of the response while its body is still being received
+    """
+    req_(verb, url, body, options, _handler$(respond))
+
+
+def reqCb[A](
+    verb: HttpMethod,
+    url: Url,
+    body: HttpBody,
+    response: HttpResponse[A],
+    options: Option,
+    adjust: L.Request -> T.Any,
+) -> Req[L.Response[A]] =
+    """
+    reqCb :: (MonadHttp m, HttpMethod method, HttpBody body, HttpResponse response) => method -> Url scheme -> body -> Proxy response -> Option scheme -> (L.Request -> m L.Request) -> m response
+    -- req, with an action that has the last word on the request
+    """
+    req_(
+        verb,
+        url,
+        body,
+        mconcat([options, *map(header$("Accept"), response.acceptHeader)]),
+        (request, manager) => adjust(request) `bind` (
+            _handler$(response.getHttpResponse, ?, manager)
+        ),
+    )
+
+
+def req_[A](
+    verb: HttpMethod,
+    url: Url,
+    body: HttpBody,
+    options: Option,
+    use: (L.Request, L.Manager) -> T.Any,
+) -> Req[A] =
+    """
+    req' :: (MonadHttp m, HttpMethod method, HttpBody body) => method -> Url scheme -> body -> Option scheme -> (L.Request -> L.Manager -> m a) -> m a
+    -- an action with the request, and the manager to send it with
+    """
+    checked = _checked(verb, url, body, options `asTypeOf` Option())
+    getHttpConfig `bind` (config => liftIO(
+        _finalized(checked, _request(config, verb, url, body, checked))
+    ) `bind` (request => withReqManager(use$(request))))
+
+
+def _checked(
+    verb: HttpMethod,
+    url: Url,
+    body: HttpBody,
+    options: Option,
+) -> Option:
+    """The options, if what Haskell's types would check is right."""
+    if not verb.allowsBody and not body `isinstance` NoReqBody:
+        raise TypeError(
+            f"a {verb.httpMethodName.decode()} request can't have a body"
+        )
+    if options.optionNeedsHttps and url.urlScheme != Https():
+        raise ValueError("this way to log in needs https (see basicAuthUnsafe)")
+    return options
+
+
+def _finalized(options: Option, request: L.Request) -> IO[L.Request] =
+    maybe(IO.__pure__(request), auth => auth(request), options.optionAuth)
+
+
+def _request(
+    config: HttpConfig,
+    verb: HttpMethod,
+    url: Url,
+    body: HttpBody,
+    options: Option,
+) -> L.Request =
+    """What each of them says about the request, where the options go last."""
+    secure = url.urlScheme == Https()
+    changed = options.optionRequest(L.Request(
+        \method=verb.httpMethodName,
+        secure=secure,
+        host=urlEncode(False, url.urlHost.encode()),
+        port=443 if secure else 80,
+        path="".join(map(("/"+.), url.urlPath)).encode(),
+        requestHeaders=[(hContentType, tp) for tp in body.getRequestContentType()],
+        requestBody=body.getRequestBody(),
+        proxy=config.httpConfigProxy,
+        redirectCount=config.httpConfigRedirectCount,
+        requestManagerOverride=config.httpConfigAltManager,
+    ))
+    changed._replace(
+        queryString=renderQuery(True, queryTextToQuery(options.optionQuery)),
+        requestHeaders=nubBy((a, b) => a[0] == b[0], changed.requestHeaders),
+    )
+
+
+def withReqManager(func: L.Manager -> T.Any) -> T.Any =
+    """
+    withReqManager :: MonadIO m => (L.Manager -> m a) -> m a
+    -- with the manager that all requests share
+    """
+    liftIO(getGlobalManager) `bind` func
+
+
+def _handler(
+    respond: L.Response[L.BodyReader] -> IO[T.Any],
+    request: L.Request,
+    manager: L.Manager,
+) -> T.Any =
+    getHttpConfig `bind` (config => liftIO(
+        try_(_sent(config, respond, request, manager), HttpException)
+    )) `bind` either$(handleHttpException, pure)
+
+
+def _sent(
+    config: HttpConfig,
+    respond: L.Response[L.BodyReader] -> IO[T.Any],
+    request: L.Request,
+    manager: L.Manager,
+) -> IO[T.Any] =
+    handle(
+        (def (e: L.HttpException) => throwIO(VanillaHttpException(e))),
+        bracket(
+            newIORef(nothing),
+            opened => readIORef(opened) `bind` mapM_$(L.responseClose),
+            opened => _opened(config, request, manager, opened) `bind` (
+                _previewed$(config, respond, request)
+            ),
+        ),
+    )
+
+
+def _opened(
+    config: HttpConfig,
+    request: L.Request,
+    manager: L.Manager,
+    opened: T.Any,
+) -> IO[L.Response[L.BodyReader]] =
+    """The first response that doesn't have to be asked for again. opened has the one that's open, to close it."""
+    retrying(
+        policy,
+        (status, r) => pure(config.httpConfigRetryJudge(status, r)),
+        _ => recovering(policy, handlers, _ => mask_(open_next)),
+    ) where:
+        policy = config.httpConfigRetryPolicy
+        handlers: T.Any = [
+            *skipAsyncExceptions,
+            status => Handler(
+                def (e: Exception) => pure(
+                    config.httpConfigRetryJudgeException(status, e)
+                )
+            ),
+        ]
+        open_next = (
+            readIORef(opened)
+            `bind` mapM_$(L.responseClose)
+            `bind` (_ => writeIORef(opened, nothing))
+            `bind` (_ => L.responseOpen(request, manager))
+            `bind` (r => writeIORef(opened, Just(r)).__fmap__(_ => r))
+        )
+
+
+@do
+async def _previewed(
+    config: HttpConfig,
+    respond: L.Response[L.BodyReader] -> IO[T.Any],
+    request: L.Request,
+    response: L.Response[L.BodyReader],
+) -> IO[T.Any]:
+    """Checks the response with the start of its body, and then gives it, with all of it."""
+    preview, rest = await _read_start(
+        response.responseBody, config.httpConfigBodyPreviewLength
+    )
+    pieces = await newIORef([preview, rest])
+    whole = response._replace(responseBody=_after(pieces, response.responseBody))
+    await config.httpConfigOnResponse(request, whole, preview)
+    await mapM_(
+        content => throwIO(L.HttpExceptionRequest(request, content)),
+        config.httpConfigCheckResponse(request, whole, preview),
+    )
+    limited = await maybe(
+        IO.__pure__(whole), _limited$(whole), config.httpConfigMaxResponseBodySize
+    )
+    return respond(limited)
+
+
+def _read_start(
+    reader: L.BodyReader,
+    size: int,
+    so_far: bytes = b"",
+) -> IO[(bytes; bytes)] =
+    """The first size bytes, and what was read after them."""
+    IO.__pure__((so_far[:size], so_far[size:])) if len(so_far) >= size else reader.__bind__(
+        chunk => _read_start(reader, size, so_far + chunk) if chunk else IO.__pure__(
+            (so_far, b"")
+        )
+    )
+
+
+def _after(pieces: T.Any, reader: L.BodyReader) -> L.BodyReader =
+    """A reader of these pieces, and then of what the other one has."""
+    readIORef(pieces).__bind__(def (left: bytes[]) => (
+        writeIORef(pieces, left[1:]).__bind__(
+            _ => IO.__pure__(left[0]) if left[0] else _after(pieces, reader)
+        )
+        if left
+        else reader
+    ))
+
+
+def _limited(
+    response: L.Response[L.BodyReader],
+    size: int,
+) -> IO[L.Response[L.BodyReader]] =
+    newIORef(0).__fmap__(seen => response._replace(
+        responseBody=response.responseBody.__bind__(_counted$(seen, size))
+    ))
+
+
+def _counted(seen: T.Any, size: int, chunk: bytes) -> IO[bytes] =
+    readIORef(seen).__bind__(def (n: int) => (
+        throwIO(ResponseBodyTooLargeException(size))
+        if n + len(chunk) > size
+        else writeIORef(seen, n + len(chunk)).__fmap__(_ => chunk)
+    ))
+
+
+__all__ = [
+    "GET",
+    "POST",
+    "HEAD",
+    "PUT",
+    "DELETE",
+    "TRACE",
+    "CONNECT",
+    "OPTIONS",
+    "PATCH",
+    "FormUrlEncodedParam",
+    "ignoreResponse",
+    "bsResponse",
+    "lbsResponse",
+    "defaultHttpConfig",
+    "getHttpConfig",
+    "HttpException",
+    "VanillaHttpException",
+    "JsonHttpException",
+    "ResponseBodyTooLargeException",
+    "isStatusCodeException",
+    "HttpMethod",
+    "Scheme",
+    "Http",
+    "Https",
+    "Url",
+    "rawPiece",
+    "http",
+    "https",
+    "renderUrl",
+    "useHttpURI",
+    "useHttpsURI",
+    "useURI",
+    "urlQ",
+    "Option",
+    "queryParam",
+    "param",
+    "queryFlag",
+    "queryParamToList",
+    "formToQuery",
+    "header",
+    "attachHeader",
+    "headerRedacted",
+    "cookieJar",
+    "customAuth",
+    "basicAuth",
+    "basicAuthUnsafe",
+    "basicProxyAuth",
+    "oAuth1",
+    "oAuth2Bearer",
+    "oAuth2Token",
+    "port",
+    "decompress",
+    "responseTimeout",
+    "httpVersion",
+    "HttpBody",
+    "NoReqBody",
+    "ReqBodyJson",
+    "ReqBodyFile",
+    "ReqBodyBs",
+    "ReqBodyLbs",
+    "ReqBodyUrlEnc",
+    "ReqBodyMultipart",
+    "reqBodyMultipart",
+    "HttpResponse",
+    "jsonResponse",
+    "responseBody",
+    "responseStatusCode",
+    "responseStatusMessage",
+    "responseHeader",
+    "responseCookieJar",
+    "HttpConfig",
+    "MonadHttp",
+    "handleHttpException",
+    "Req",
+    "runReq",
+    "req",
+    "reqBr",
+    "reqCb",
+    "req_",
+    "withReqManager",
+]

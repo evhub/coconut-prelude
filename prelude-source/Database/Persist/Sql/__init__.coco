@@ -5,6 +5,9 @@ of your own.
 
 from prelude.Database.Persist.SqlBackend import (
     IsolationLevel,
+    InsertSqlResult,
+    ISRSingle,
+    ISRInsertGet,
     SqlBackend,
     setConnLogFunc,
 )  # NOQA (re-exported)
@@ -81,6 +84,9 @@ from prelude.Database.Persist.Sql.Run import (
 
 __all__ = [
     "IsolationLevel",
+    "InsertSqlResult",
+    "ISRSingle",
+    "ISRInsertGet",
     "SqlBackend",
     "setConnLogFunc",
     "withBackend",

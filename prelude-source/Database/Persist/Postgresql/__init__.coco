@@ -1,0 +1,973 @@
+"""
+Database.Persist.Postgresql (the persistent-postgresql package): Persistent,
+on PostgreSQL. This has everything that Database.Persist and
+Database.Persist.Sql do.
+
+    @entity(unique=[("name",)])
+    data Person(name: str, age: Maybe[int])
+
+    P = entityFields(Person)
+
+    @do
+    async def example() -> SqlPersistT[Unit]:
+        await runMigration(migrateModels([Person]))
+        await insertMany_([Person("John Doe", Just(35)), Person("Jane Doe", nothing)])
+        # what's already there is changed instead, in one statement
+        await upsertWhere(Person("John Doe", Just(1)), [P.age +=. Just(1)], [])
+        adults = await selectList(Person, [P.age >=. Just(18)], [Asc(P.name)])
+        return liftIO(putStrLn(show(adults)))
+
+    unIO(runPostgresql("host=localhost dbname=example user=example", example()))
+
+A connection string is as in Database.PostgreSQL.Simple. Lists and maps are
+JSON in a VARCHAR, one of Aeson's Values is a JSONB (which
+Database.Persist.Postgresql.JSON can look into), and PostgresArray is an array.
+"""
+
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    Unit,
+    either,
+    nothing,
+)
+from prelude.Control.Exception import bracket, onException
+from prelude.Data.Acquire import Acquire, mkAcquire
+from prelude.Data.Aeson import Value, parseJSON
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Pool import (
+    destroyAllResources,
+    defaultPoolConfig,
+    newPool,
+    setNumStripes,
+)
+from prelude.Database.Persist.Class import _insert_sql
+from prelude.Database.Persist.Postgresql.Internal import (
+    convertedRow,
+    creation,
+    escape,
+    migration,
+    resultFields,
+    toParameter,
+)
+from prelude.Database.Persist.Postgresql.Internal import (
+    PgInterval,
+    PostgresArray,
+    showSqlType,
+)  # NOQA (re-exported)
+from prelude.base.instances import defines, method
+from prelude.util import type_parts
+from prelude.Database.Persist.Sql.Filter import updateClause
+from prelude.Database.Persist.Sql.Migration import _in_database
+from prelude.Database.Persist.Sql.Raw import _execute
+from prelude.Database.Persist.Sql.Run import _unwrapped
+import prelude.Database.PostgreSQL.LibPQ as _PQ
+import prelude.Database.PostgreSQL.Simple as _simple
+from prelude.Database.PostgreSQL.Simple.Internal import (
+    buildQuery,
+    \exec,
+    finishExecute,
+    throwResultError,
+)
+import prelude.Database.PostgreSQL.Simple.Transaction as _transaction
+from prelude.Database.Persist import (
+    listToJSON,
+    mapToJSON,
+    derivePersistField,
+    PersistValue,
+    toPersistValue,
+    fromPersistValueError,
+    fromPersistValue,
+    SqlType,
+    sqlType,
+    Key,
+    toSqlKey,
+    fromSqlKey,
+    keyToValues,
+    keyFromValues,
+    Entity,
+    EntityField,
+    EntityFields,
+    entityFields,
+    persistIdField,
+    CascadeAction,
+    FieldDef,
+    UniqueDef,
+    EntityDef,
+    entity,
+    toDatabaseName,
+    entityDef,
+    getEntityKeyFields,
+    keyAndEntityFields,
+    persistFieldDef,
+    toPersistFields,
+    fromPersistValues,
+    fromEntityValues,
+    Unique,
+    unique,
+    persistUniqueKeys,
+    persistUniqueToFieldNames,
+    persistUniqueToValues,
+    PersistFilter,
+    Filter,
+    PersistUpdate,
+    Update,
+    SelectOpt,
+    limitOffsetOrder,
+    PersistException,
+    PersistError,
+    PersistMarshalError,
+    PersistInvalidField,
+    PersistForeignConstraintUnmet,
+    OnlyUniqueException,
+    UpdateException,
+    KeyNotFound,
+    UpsertError,
+    get,
+    getEntity,
+    getJust,
+    getJustEntity,
+    getMany,
+    getBy,
+    existsBy,
+    getByValue,
+    selectList,
+    selectFirst,
+    selectSource,
+    selectKeysList,
+    selectKeys,
+    \count,
+    exists,
+    belongsTo,
+    belongsToJust,
+    insert,
+    insert_,
+    insertMany,
+    insertMany_,
+    insertEntityMany,
+    insertKey,
+    insertEntity,
+    insertRecord,
+    insertUnique,
+    insertUniqueEntity,
+    insertBy,
+    replace,
+    update,
+    updateGet,
+    updateWhere,
+    updateWhereCount,
+    delete,
+    deleteBy,
+    deleteWhere,
+    deleteWhereCount,
+    repsert,
+    repsertMany,
+    upsert,
+    upsertBy,
+    putMany,
+    onlyUnique,
+    checkUnique,
+    checkUniqueUpdateable,
+    replaceUnique,
+)  # NOQA (re-exported)
+from prelude.Database.Persist import operator ==., operator !=., operator <., operator <=., operator >., operator >=., operator <-., operator /<-., operator ||., operator =., operator +=., operator -=., operator *=., operator /=.  # NOQA (re-exported)
+from prelude.Database.Persist.Sql import (
+    IsolationLevel,
+    InsertSqlResult,
+    ISRSingle,
+    ISRInsertGet,
+    SqlBackend,
+    setConnLogFunc,
+    withBackend,
+    rawExecute,
+    rawExecuteCount,
+    rawQueryRes,
+    rawQuery,
+    Single,
+    rawSql,
+    FilterTablePrefix,
+    filterClause,
+    filterClauseWithVals,
+    showSqlFilter,
+    orderClause,
+    decorateSQLWithLimitOffset,
+    PersistUnsafeMigrationException,
+    migrate,
+    migrateModels,
+    reportError,
+    reportErrors,
+    addMigration,
+    addMigrations,
+    runSqlCommand,
+    parseMigration,
+    getMigration,
+    showMigration,
+    printMigration,
+    runMigration,
+    runMigrationQuiet,
+    runMigrationSilent,
+    runMigrationUnsafe,
+    runMigrationUnsafeQuiet,
+    runSqlConn,
+    runSqlConnWithIsolation,
+    runSqlPool,
+    runSqlPoolWithIsolation,
+    runSqlPoolNoTransaction,
+    runSqlPersistMPool,
+    runSqlPersistM,
+    withSqlConn,
+    createSqlPool,
+    withSqlPool,
+    transactionSave,
+    transactionUndo,
+)  # NOQA (re-exported)
+from prelude.Database.Persist import (
+    PersistText,
+    PersistByteString,
+    PersistInt64,
+    PersistDouble,
+    PersistRational,
+    PersistBool,
+    PersistDay,
+    PersistTimeOfDay,
+    PersistUTCTime,
+    PersistNull,
+    PersistList,
+    PersistMap,
+    PersistArray,
+    PersistLiteral,
+    SqlString,
+    SqlInt32,
+    SqlInt64,
+    SqlReal,
+    SqlNumeric,
+    SqlBool,
+    SqlDay,
+    SqlTime,
+    SqlDayTime,
+    SqlBlob,
+    SqlOther,
+    Cascade,
+    Restrict,
+    SetNull,
+    SetDefault,
+    Eq,
+    Ne,
+    Gt,
+    Lt,
+    Ge,
+    Le,
+    In,
+    NotIn,
+    BackendSpecificFilter,
+    FieldFilter,
+    FilterAnd,
+    FilterOr,
+    Assign,
+    Add,
+    Subtract,
+    Multiply,
+    Divide,
+    Asc,
+    Desc,
+    OffsetBy,
+    LimitTo,
+)  # NOQA (re-exported)
+from prelude.Database.Persist.Sql import (
+    Row,
+    CautiousMigration,
+    SqlPersistT,
+    ReadUncommitted,
+    ReadCommitted,
+    RepeatableRead,
+    Serializable,
+    PrefixTableName,
+    PrefixExcluded,
+    Migration,
+    ConnectionPool,
+)  # NOQA (re-exported)
+from prelude.Database.Persist import (
+    fieldLens,
+    insertUnique_,
+)  # NOQA (re-exported)
+
+
+# Connections:
+
+
+def openSimpleConn(conn: _simple.Connection) -> SqlBackend =
+    """
+    openSimpleConn :: LogFunc -> Connection -> IO SqlBackend
+    -- a connection of Database.PostgreSQL.Simple's, which can also go on
+    --  being used itself: in an action, that's
+    --  withBackend(conn => ... getSimpleConn(conn) ...)
+    """
+    SqlBackend(
+        connExecute=(sql, values) => _run(conn, sql, values).__bind__(
+            finishExecute$(sql)
+        ),
+        connQuery=(sql, values) => _query(conn, sql, values),
+        connMigrateSql=migration$(conn),
+        connBegin=_begin$(conn),
+        connCommit=_transaction.commit(conn),
+        connRollback=_transaction._undo(conn),
+        connClose=_simple.close(conn),
+        connEscape=escape,
+        connInsertSql=_insert_returning,
+        connOnConflict=True,
+        connNoLimit="LIMIT ALL",
+        connRDBMS="postgresql",
+        connMaxParams=2**15,
+        connLogFunc=nothing,
+        connUnderlying=conn,
+    )
+
+
+def getSimpleConn(backend: SqlBackend) -> Maybe[_simple.Connection] =
+    """
+    getSimpleConn :: BackendCompatible SqlBackend backend => backend -> Maybe Connection
+    """
+    conn = backend.connUnderlying
+    Just(conn) if conn `isinstance` _simple.Connection else nothing
+
+
+def _insert_returning(definition: EntityDef, sql: str) -> InsertSqlResult =
+    names = ",".join(escape(field.fieldDB) for field in getEntityKeyFields(definition))
+    ISRSingle(f"{sql} RETURNING {names}")
+
+
+def _run(conn: _simple.Connection, sql: str, values: PersistValue[]) -> IO[_PQ.Result] =
+    buildQuery(conn, sql, sql, [toParameter(x) for x in values]).__bind__(exec$(conn))
+
+
+def _query(
+    conn: _simple.Connection,
+    sql: str,
+    values: PersistValue[],
+) -> Acquire[T.Iterator[Row]] =
+    mkAcquire(_run(conn, sql, values), _ => IO.__pure__(())).__fmap__(
+        _rows_of$(conn, sql)
+    )
+
+
+def _rows_of(
+    conn: _simple.Connection,
+    sql: str,
+    result: _PQ.Result,
+) -> T.Iterator[Row]:
+    match result.status:
+        case _PQ.TuplesOk():
+            fields = resultFields(conn, result)
+            return map(convertedRow$(fields), result.rows)
+        case _PQ.CommandOk():
+            # (which has no rows)
+            return iter(())
+        case _PQ.EmptyQuery():
+            raise _simple.QueryError("query: Empty query", sql)
+        case _:
+            return unIO(throwResultError(result))
+
+
+case def _begin:
+    type(conn: _simple.Connection, level: Maybe[IsolationLevel]) -> IO[Unit]
+    case(conn, Nothing()) = _transaction.begin(conn)
+    case(conn, Just(RepeatableRead())) = _transaction.beginLevel(
+        _transaction.RepeatableRead(), conn
+    )
+    case(conn, Just(Serializable())) = _transaction.beginLevel(
+        _transaction.Serializable(), conn
+    )
+    # (there's no ReadUncommitted in PostgreSQL)
+    case(conn, _) = _transaction.beginLevel(_transaction.ReadCommitted(), conn)
+
+
+def _open(
+    connstr: str | bytes,
+    modify: _simple.Connection -> IO[Unit] = const(IO.__pure__(())),
+) -> IO[SqlBackend] =
+    _simple.connectPostgreSQL(connstr).__bind__(conn => (
+        onException(modify(conn), _simple.close(conn)).__fmap__(
+            _ => openSimpleConn(conn)
+        )
+    ))
+
+
+def withPostgresqlConn[A](connstr: str | bytes, use: SqlBackend -> IO[A]) -> IO[A] =
+    """
+    withPostgresqlConn :: (MonadUnliftIO m, MonadLoggerIO m) => ConnectionString -> (SqlBackend -> m a) -> m a
+    """
+    withSqlConn(_open(connstr), use)
+
+
+def runPostgresql[A](connstr: str | bytes, action: SqlPersistT[A]) -> IO[A] =
+    """
+    -- (not in Haskell) runs an action in a transaction, on a connection that's
+    --  only for it, as runSqlite does
+    """
+    withPostgresqlConn(connstr, runSqlConn$(action))
+
+
+def createPostgresqlPool(connstr: str | bytes, size: int) -> IO[ConnectionPool] =
+    """
+    createPostgresqlPool :: (MonadUnliftIO m, MonadLoggerIO m) => ConnectionString -> Int -> m (Pool SqlBackend)
+    -- of at most size connections, which don't close until destroyAllResources
+    --  or ten minutes of not being used
+    """
+    createSqlPool(_open(connstr), size)
+
+
+def createPostgresqlPoolModified(
+    modify: _simple.Connection -> IO[Unit],
+    connstr: str | bytes,
+    size: int,
+) -> IO[ConnectionPool] =
+    """
+    createPostgresqlPoolModified :: (Connection -> IO ()) -> ConnectionString -> Int -> m (Pool SqlBackend)
+    -- does something with each new connection, such as setting its search_path
+    """
+    createSqlPool(_open(connstr, modify), size)
+
+
+def withPostgresqlPool[A](
+    connstr: str | bytes,
+    size: int,
+    use: ConnectionPool -> IO[A],
+) -> IO[A] =
+    """
+    withPostgresqlPool :: (MonadLoggerIO m, MonadUnliftIO m) => ConnectionString -> Int -> (Pool SqlBackend -> m a) -> m a
+    """
+    withSqlPool(_open(connstr), size, use)
+
+
+def withPostgresqlPoolModified[A](
+    modify: _simple.Connection -> IO[Unit],
+    connstr: str | bytes,
+    size: int,
+    use: ConnectionPool -> IO[A],
+) -> IO[A] =
+    """
+    withPostgresqlPoolModified :: (Connection -> IO ()) -> ConnectionString -> Int -> (Pool SqlBackend -> m t) -> m t
+    """
+    withSqlPool(_open(connstr, modify), size, use)
+
+
+data PostgresConf(
+    pgConnStr: str,
+    pgPoolStripes: int = 1,
+    pgPoolIdleTimeout: int = 600,
+    pgPoolSize: int = 10,
+):
+    """
+    data PostgresConf
+      = PostgresConf { pgConnStr :: ConnectionString, pgPoolStripes :: Int, pgPoolIdleTimeout :: Integer, pgPoolSize :: Int }
+    -- settings for a pool, which can be read from JSON or YAML that has a
+    --  database, host, user, and password, and maybe a port, poolsize,
+    --  stripes, and idleTimeout
+    """
+
+    @staticmethod
+    def __parseJSON__(v: Value) -> Either[str, PostgresConf] =
+        either(
+            err => Left("Persistent: error loading PostgreSQL conf: " + err),
+            conf => Right(conf.settings()),
+            parseJSON(_Settings, v),
+        )
+
+
+data _Settings(
+    database: str,
+    host: str,
+    user: str,
+    password: str,
+    port: Maybe[int],
+    poolsize: Maybe[int],
+    stripes: Maybe[int],
+    idleTimeout: Maybe[int],
+):
+    """PostgresConf, as it's in JSON."""
+
+    def settings(self) -> PostgresConf =
+        PostgresConf(
+            _simple.postgreSQLConnectionString(_simple.ConnectInfo(
+                connectHost=self.host,
+                connectPort=fromMaybe(5432, self.port),
+                connectUser=self.user,
+                connectPassword=self.password,
+                connectDatabase=self.database,
+            )),
+            fromMaybe(1, self.stripes),
+            fromMaybe(600, self.idleTimeout),
+            fromMaybe(10, self.poolsize),
+        )
+
+
+def createPostgresqlPoolWithConf(conf: PostgresConf) -> IO[ConnectionPool] =
+    """
+    createPostgresqlPoolWithConf :: PostgresConf -> PostgresConfHooks -> m (Pool SqlBackend)
+    """
+    newPool(setNumStripes(Just(conf.pgPoolStripes), defaultPoolConfig(
+        _open(conf.pgConnStr), .connClose, conf.pgPoolIdleTimeout, conf.pgPoolSize
+    )))
+
+
+def withPostgresqlPoolWithConf[A](
+    conf: PostgresConf,
+    use: ConnectionPool -> IO[A],
+) -> IO[A] =
+    """
+    withPostgresqlPoolWithConf :: PostgresConf -> PostgresConfHooks -> (Pool SqlBackend -> m a) -> m a
+    """
+    bracket(createPostgresqlPoolWithConf(conf), destroyAllResources, use)
+
+
+# Migrations:
+
+
+def mockMigration(wanted: Migration) -> IO[Unit] =
+    """
+    mockMigration :: Migration -> IO ()
+    -- writes what a migration would do to a database with nothing in it, without one
+    """
+    backend = SqlBackend(
+        connExecute=(_sql, _values) => IO.__pure__(0),
+        connQuery=(_sql, _values) => mkAcquire(IO(() => iter(())), _ => IO.__pure__(())),
+        connMigrateSql=definition => IO.__pure__(creation(definition)),
+        connBegin=_ => IO.__pure__(()),
+        connCommit=IO.__pure__(()),
+        connRollback=IO.__pure__(()),
+        connClose=IO.__pure__(()),
+        connEscape=escape,
+        connInsertSql=_insert_returning,
+        connOnConflict=True,
+        connNoLimit="LIMIT ALL",
+        connRDBMS="postgresql",
+        connMaxParams=2**15,
+        connLogFunc=nothing,
+        connUnderlying=None,
+    )
+    _unwrapped(printMigration(wanted), backend)
+
+
+def migrateEnableExtension(name: str) -> Migration =
+    """
+    migrateEnableExtension :: Text -> Migration
+    -- so that there's an extension that comes with PostgreSQL, such as pgcrypto
+    """
+    _in_database(rawSql(
+        Single[int],
+        "SELECT COUNT(*) FROM pg_catalog.pg_extension WHERE extname = ?",
+        [PersistText(name)],
+    )).__bind__(found => addMigrations(
+        [] if found[0].unSingle else [(False, f"CREATe EXTENSION {escape(name)}")]
+    ))
+
+
+# Changing what's already there:
+
+
+union HandleUpdateCollision[R]:
+    """
+    data HandleUpdateCollision record
+    -- what to do with a field of a row that's already there
+    """
+    data CopyField(field: EntityField[R, T.Any])
+    data CopyUnlessEq(field: EntityField[R, T.Any], value: T.Any)
+
+
+def copyField[R](field: EntityField[R, T.Any]) -> HandleUpdateCollision[R] =
+    """
+    copyField :: PersistField typ => EntityField record typ -> HandleUpdateCollision record
+    -- takes the new row's
+    """
+    CopyField(field)
+
+
+def copyUnlessEq[R, A](field: EntityField[R, A], x: A) -> HandleUpdateCollision[R] =
+    """
+    copyUnlessEq :: PersistField typ => EntityField record typ -> typ -> HandleUpdateCollision record
+    -- takes the new row's, unless it's x
+    """
+    CopyUnlessEq(field, x)
+
+
+def copyUnlessNull[R](field: EntityField[R, T.Any]) -> HandleUpdateCollision[R] =
+    """
+    copyUnlessNull :: PersistField typ => EntityField record (Maybe typ) -> HandleUpdateCollision record
+    """
+    CopyUnlessEq(field, nothing)
+
+
+def copyUnlessEmpty[R](field: EntityField[R, T.Any]) -> HandleUpdateCollision[R] =
+    """
+    copyUnlessEmpty :: (Monoid typ, PersistField typ) => EntityField record typ -> HandleUpdateCollision record
+    """
+    tp = persistFieldDef(field).fieldType
+    CopyUnlessEq(field, _empty_of(*type_parts(tp)))
+
+
+case def _empty_of:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> T.Any
+    case(origin, _ if origin `defines` "__mempty__") = method(origin, "__mempty__")()
+    case(origin, _ if origin is Maybe) = nothing
+    case(origin, _) = origin()
+
+
+def excludeNotEqualToOriginal[R](field: EntityField[R, T.Any]) -> Filter[R] =
+    """
+    excludeNotEqualToOriginal :: (PersistField typ, PersistEntity rec) => EntityField rec typ -> Filter rec
+    -- a filter for upsertWhere: whether the new row's isn't what's there
+    """
+    FieldFilter(field, PersistLiteral("EXCLUDED." + fieldName(field)), Ne())
+
+
+def tableName(record: T.Any) -> str =
+    """
+    tableName :: PersistEntity record => record -> Text
+    -- of a record, or an entity, in quotes
+    """
+    escape(entityDef(record if record `isinstance` type else type(record)).entityDB)
+
+
+def fieldName(field: EntityField[T.Any, T.Any]) -> str =
+    """
+    fieldName :: PersistEntity record => EntityField record typ -> Text
+    """
+    escape(persistFieldDef(field).fieldDB)
+
+
+def upsertWhere[R](
+    record: R,
+    updates: Update[R][],
+    filters: Filter[R][],
+) -> SqlPersistT[Unit] =
+    """
+    upsertWhere :: OnlyOneUniqueKey record => record -> [Update record] -> [Filter record] -> ReaderT backend m ()
+    -- inserts a record, or updates the row that has its unique key, if that
+    --  fits the filters
+    """
+    upsertManyWhere([record], [], updates, filters)
+
+
+def upsertManyWhere[R](
+    records: R[],
+    collisions: HandleUpdateCollision[R][],
+    updates: Update[R][],
+    filters: Filter[R][],
+) -> SqlPersistT[Unit] =
+    """
+    upsertManyWhere ::
+        OnlyOneUniqueKey record => [record] -> [HandleUpdateCollision record] -> [Update record] -> [Filter record] -> ReaderT backend m ()
+    -- inserts records. For one whose unique key a row already has, the row's
+    --  fields change as collisions and updates say, if it fits the filters
+    """
+    (
+        onlyUnique(records[0]).__bind__(key => withBackend(conn => _execute(
+            conn, *_upsert_sql(conn, key, records, collisions, updates, filters)
+        ))).__fmap__(const(()))
+        if records
+        else withBackend(_ => IO.__pure__(()))
+    )
+
+
+def _upsert_sql(
+    conn: SqlBackend,
+    key: Unique[T.Any],
+    records: T.Any[],
+    collisions: HandleUpdateCollision[T.Any][],
+    updates: Update[T.Any][],
+    filters: Filter[T.Any][],
+) -> (str; T.List[PersistValue]) =
+    definition = entityDef(key.entity)
+    fields = definition.entityFields
+    copied = [_copied(definition, collision) for collision in collisions]
+    changes, new_values = updateClause(Just(PrefixTableName()), conn, updates)
+    where_sql, where_values = filterClauseWithVals(
+        Just(PrefixTableName()), conn, filters
+    )
+    first = escape(fields[0].fieldDB)
+    sets = [*([changes] if updates else []), *(sql for sql, _ in copied)] or (
+        # (so that the row counts as changed)
+        [f"{first}={escape(definition.entityDB)}.{first}"]
+    )
+    conflict = ",".join(escape(name) for _, name in persistUniqueToFieldNames(key))
+    (
+        _insert_sql(conn, definition, fields, len(records))
+        + f" ON CONFLICT ({conflict}) DO UPDATE SET {','.join(sets)}{where_sql}",
+        [
+            *flatten(map(toPersistFields, records)),
+            *new_values,
+            *flatten(values for _, values in copied),
+            *where_values,
+        ],
+    )
+
+
+case def _copied:
+    type(
+        definition: EntityDef,
+        collision: HandleUpdateCollision[T.Any],
+    ) -> (str; T.List[PersistValue])
+    case(_, CopyField(field)) = (f"{fieldName(field)}=EXCLUDED.{fieldName(field)}", [])
+    case(definition, CopyUnlessEq(field, x)) =
+        name = fieldName(field)
+        (
+            f"{name}=COALESCE(NULLIF(EXCLUDED.{name},?),{escape(definition.entityDB)}.{name})",
+            [toPersistValue(x)],
+        )
+
+
+__all__ = [
+    "openSimpleConn",
+    "getSimpleConn",
+    "withPostgresqlConn",
+    "runPostgresql",
+    "createPostgresqlPool",
+    "createPostgresqlPoolModified",
+    "withPostgresqlPool",
+    "withPostgresqlPoolModified",
+    "PostgresConf",
+    "createPostgresqlPoolWithConf",
+    "withPostgresqlPoolWithConf",
+    "mockMigration",
+    "migrateEnableExtension",
+    "HandleUpdateCollision",
+    "copyField",
+    "copyUnlessEq",
+    "copyUnlessNull",
+    "copyUnlessEmpty",
+    "excludeNotEqualToOriginal",
+    "tableName",
+    "fieldName",
+    "upsertWhere",
+    "upsertManyWhere",
+    "PgInterval",
+    "PostgresArray",
+    "showSqlType",
+    "listToJSON",
+    "mapToJSON",
+    "derivePersistField",
+    "PersistValue",
+    "toPersistValue",
+    "fromPersistValueError",
+    "fromPersistValue",
+    "SqlType",
+    "sqlType",
+    "Key",
+    "toSqlKey",
+    "fromSqlKey",
+    "keyToValues",
+    "keyFromValues",
+    "Entity",
+    "EntityField",
+    "EntityFields",
+    "entityFields",
+    "persistIdField",
+    "CascadeAction",
+    "FieldDef",
+    "UniqueDef",
+    "EntityDef",
+    "entity",
+    "toDatabaseName",
+    "entityDef",
+    "getEntityKeyFields",
+    "keyAndEntityFields",
+    "persistFieldDef",
+    "toPersistFields",
+    "fromPersistValues",
+    "fromEntityValues",
+    "Unique",
+    "unique",
+    "persistUniqueKeys",
+    "persistUniqueToFieldNames",
+    "persistUniqueToValues",
+    "PersistFilter",
+    "Filter",
+    "PersistUpdate",
+    "Update",
+    "SelectOpt",
+    "limitOffsetOrder",
+    "PersistException",
+    "PersistError",
+    "PersistMarshalError",
+    "PersistInvalidField",
+    "PersistForeignConstraintUnmet",
+    "OnlyUniqueException",
+    "UpdateException",
+    "KeyNotFound",
+    "UpsertError",
+    "get",
+    "getEntity",
+    "getJust",
+    "getJustEntity",
+    "getMany",
+    "getBy",
+    "existsBy",
+    "getByValue",
+    "selectList",
+    "selectFirst",
+    "selectSource",
+    "selectKeysList",
+    "selectKeys",
+    "count",
+    "exists",
+    "belongsTo",
+    "belongsToJust",
+    "insert",
+    "insert_",
+    "insertMany",
+    "insertMany_",
+    "insertEntityMany",
+    "insertKey",
+    "insertEntity",
+    "insertRecord",
+    "insertUnique",
+    "insertUniqueEntity",
+    "insertBy",
+    "replace",
+    "update",
+    "updateGet",
+    "updateWhere",
+    "updateWhereCount",
+    "delete",
+    "deleteBy",
+    "deleteWhere",
+    "deleteWhereCount",
+    "repsert",
+    "repsertMany",
+    "upsert",
+    "upsertBy",
+    "putMany",
+    "onlyUnique",
+    "checkUnique",
+    "checkUniqueUpdateable",
+    "replaceUnique",
+    "IsolationLevel",
+    "SqlBackend",
+    "setConnLogFunc",
+    "withBackend",
+    "rawExecute",
+    "rawExecuteCount",
+    "rawQueryRes",
+    "rawQuery",
+    "Single",
+    "rawSql",
+    "FilterTablePrefix",
+    "filterClause",
+    "filterClauseWithVals",
+    "showSqlFilter",
+    "orderClause",
+    "decorateSQLWithLimitOffset",
+    "PersistUnsafeMigrationException",
+    "migrate",
+    "migrateModels",
+    "reportError",
+    "reportErrors",
+    "addMigration",
+    "addMigrations",
+    "runSqlCommand",
+    "parseMigration",
+    "getMigration",
+    "showMigration",
+    "printMigration",
+    "runMigration",
+    "runMigrationQuiet",
+    "runMigrationSilent",
+    "runMigrationUnsafe",
+    "runMigrationUnsafeQuiet",
+    "runSqlConn",
+    "runSqlConnWithIsolation",
+    "runSqlPool",
+    "runSqlPoolWithIsolation",
+    "runSqlPoolNoTransaction",
+    "runSqlPersistMPool",
+    "runSqlPersistM",
+    "withSqlConn",
+    "createSqlPool",
+    "withSqlPool",
+    "transactionSave",
+    "transactionUndo",
+    (==.).__name__,
+    (!=.).__name__,
+    (<.).__name__,
+    (<=.).__name__,
+    (>.).__name__,
+    (>=.).__name__,
+    (<-.).__name__,
+    (/<-.).__name__,
+    (||.).__name__,
+    (=.).__name__,
+    (+=.).__name__,
+    (-=.).__name__,
+    (*=.).__name__,
+    (/=.).__name__,
+    "PersistText",
+    "PersistByteString",
+    "PersistInt64",
+    "PersistDouble",
+    "PersistRational",
+    "PersistBool",
+    "PersistDay",
+    "PersistTimeOfDay",
+    "PersistUTCTime",
+    "PersistNull",
+    "PersistList",
+    "PersistMap",
+    "PersistArray",
+    "PersistLiteral",
+    "SqlString",
+    "SqlInt32",
+    "SqlInt64",
+    "SqlReal",
+    "SqlNumeric",
+    "SqlBool",
+    "SqlDay",
+    "SqlTime",
+    "SqlDayTime",
+    "SqlBlob",
+    "SqlOther",
+    "Cascade",
+    "Restrict",
+    "SetNull",
+    "SetDefault",
+    "Eq",
+    "Ne",
+    "Gt",
+    "Lt",
+    "Ge",
+    "Le",
+    "In",
+    "NotIn",
+    "BackendSpecificFilter",
+    "FieldFilter",
+    "FilterAnd",
+    "FilterOr",
+    "Assign",
+    "Add",
+    "Subtract",
+    "Multiply",
+    "Divide",
+    "Asc",
+    "Desc",
+    "OffsetBy",
+    "LimitTo",
+    "Row",
+    "CautiousMigration",
+    "SqlPersistT",
+    "ReadUncommitted",
+    "ReadCommitted",
+    "RepeatableRead",
+    "Serializable",
+    "PrefixTableName",
+    "PrefixExcluded",
+    "Migration",
+    "ConnectionPool",
+    "fieldLens",
+    "insertUnique_",
+]

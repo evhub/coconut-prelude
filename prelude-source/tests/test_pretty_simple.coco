@@ -1,0 +1,251 @@
+"""Tests for Text.Pretty.Simple and Debug.Pretty.Simple, mostly with the examples in pretty-simple's documentation."""
+
+import pytest
+
+from prelude import Just, nothing, unIO
+from prelude.Debug.Pretty.Simple import (
+    pTrace,
+    pTraceForceColor,
+    pTraceIO,
+    pTraceM,
+    pTraceShowId,
+    pTraceShowWith,
+)
+from prelude.Text.Pretty.Simple import (
+    CheckColor,
+    DoNotEscapeNonPrintable,
+    Literal,
+    NumberLit,
+    Other,
+    Parens,
+    StringLit,
+    defaultOutputOptionsDarkBg,
+    defaultOutputOptionsNoColor as plain,
+    expressionParse,
+    pPrint,
+    pPrintForceColor,
+    pPrintOpt,
+    pPrintString,
+    pShow,
+    pShowNoColor,
+    pStringNoColor,
+    pStringOpt,
+)
+
+
+data Foo(items: object, name: str, letter: int)
+data Bar(barInt: int, barA: object, barList: object)
+
+
+def lines(*xs: str) -> str = "\n".join(xs)
+
+
+@pytest.mark.parametrize("shown, expected", [
+    ("[1,2,3]", lines("[ 1", ", 2", ", 3", "]")),
+    ("Foo 3 \"hello\" 'a'", "Foo 3 \"hello\" 'a'"),
+    (
+        "Just [\"hello\",\"bye\"]",
+        lines("Just", "    [ \"hello\"", "    , \"bye\"", "    ]"),
+    ),
+    ("[Nothing,Just (1,\"hello\")]", lines(
+        "[ Nothing", ", Just", "    ( 1", "    , \"hello\"", "    )", "]",
+    )),
+    ("[Foo [(),()] \"hello\" 'b']", lines(
+        "[ Foo", "    [ ()", "    , ()", "    ] \"hello\" 'b'", "]",
+    )),
+    ("[Foo [\"bar\",\"baz\"] \"hello\" 'a',Foo [] \"bye\" 'b']", lines(
+        "[ Foo",
+        "    [ \"bar\"",
+        "    , \"baz\"",
+        "    ] \"hello\" 'a'",
+        ", Foo [] \"bye\" 'b'",
+        "]",
+    )),
+    ("Bar {barInt = 1, barA = [10,11], barList = [Foo 1.1 \"\" 'a',Foo 2.2 \"hello\" 'b']}", lines(
+        "Bar",
+        "    { barInt = 1",
+        "    , barA =",
+        "        [ 10",
+        "        , 11",
+        "        ]",
+        "    , barList =",
+        "        [ Foo 1.1 \"\" 'a'",
+        "        , Foo 2.2 \"hello\" 'b'",
+        "        ]",
+        "    }",
+    )),
+    ("B (B A)", "B ( B A )"),
+    ("B (B (B A))", lines("B", "    ( B ( B A ) )")),
+    ("B (B (B (B A)))", lines("B", "    ( B", "        ( B ( B A ) )", "    )")),
+    ("B (C [A,A] [B A,B (B (B A))])", lines(
+        "B",
+        "    ( C",
+        "        [ A",
+        "        , A",
+        "        ]",
+        "        [ B A",
+        "        , B",
+        "            ( B ( B A ) )",
+        "        ]",
+        "    )",
+    )),
+    ("(1,(2,\"foo\\nbar\\nbaz\",3))", lines(
+        "( 1",
+        ",",
+        "    ( 2",
+        "    , \"foo",
+        "      bar",
+        "      baz\"",
+        "    , 3",
+        "    )",
+        ")",
+    )),
+    ("(1,(2,foo\nbar\nbaz,3))", lines(
+        "( 1",
+        ",",
+        "    ( 2",
+        "    , foo",
+        "      bar",
+        "      baz",
+        "    , 3",
+        "    )",
+        ")",
+    )),
+    ("Baz {unBaz = [\"\\29483\",\"\\29356\"]}", lines(
+        "Baz",
+        "    { unBaz =",
+        "        [ \"猫\"",
+        "        , \"犬\"",
+        "        ]",
+        "    }",
+    )),
+    ("\"tabs \\b and \\t\"", "\"tabs \\x8 and \\x9\""),
+])
+def test_layout(shown, expected):
+    assert pStringNoColor(shown) == expected
+
+
+@pytest.mark.parametrize("shown", [
+    "2019-02-18 20:56:24.265489 UTC",
+    "a7ed86f7-7f2c-4be5-a760-46a3950c2abf",
+    "192.168.0.1:8000",
+    "A @\"type\" 1",
+    "2+2",
+    "1.0e-2",
+    "0x1b",
+    "",
+    "f' x1 _y",
+])
+def test_odd_instances(shown):
+    assert pStringNoColor(shown) == shown
+
+
+def test_values():
+    assert pShowNoColor([Just((1, "hello")), nothing]) == pStringNoColor(
+        "[Just (1,\"hello\"),Nothing]"
+    )
+    assert pShowNoColor(Bar(1, [10, 11], [Foo([], "bye", 2)])) == lines(
+        "Bar 1",
+        "    [ 10",
+        "    , 11",
+        "    ]",
+        "    [ Foo [] \"bye\" 2 ]",
+    )
+
+
+def test_options():
+    ast = "AST [] [Def ((3,1),(5,30)) (Id \"fact'\" \"fact'\") [] (Forall ((3,9),(3,26)) [((Id \"n\" \"n_0\"),KPromote (TyCon (Id \"Nat\" \"Nat\")))])]"
+    assert pStringOpt(plain._replace(outputOptionsCompact=True), ast) == lines(
+        "AST []",
+        "    [ Def",
+        "        ( ( 3, 1 ), ( 5, 30 ) )",
+        "        ( Id \"fact'\" \"fact'\" ) []",
+        "        ( Forall",
+        "            ( ( 3, 9 ), ( 3, 26 ) )",
+        "            [ ( ( Id \"n\" \"n_0\" ), KPromote ( TyCon ( Id \"Nat\" \"Nat\" ) ) ) ]",
+        "        )",
+        "    ]",
+    )
+    assert pStringOpt(plain._replace(outputOptionsCompact=True), "[(\"id\",123),(\"state\",1),(\"pass\",1),(\"tested\",100),(\"time\",12345)]") == lines(
+        "[",
+        "    ( \"id\", 123 ),",
+        "    ( \"state\", 1 ),",
+        "    ( \"pass\", 1 ),",
+        "    ( \"tested\", 100 ),",
+        "    ( \"time\", 12345 )",
+        "]",
+    )
+    assert pStringOpt(
+        plain._replace(outputOptionsCompactParens=True), "B (C [A,A] [B A,B (B (B A))])"
+    ) == lines(
+        "B",
+        "    ( C",
+        "        [ A",
+        "        , A ]",
+        "        [ B A",
+        "        , B",
+        "            ( B ( B A ) ) ] )",
+    )
+    assert pStringOpt(plain._replace(outputOptionsInitialIndent=3), "B (B (B (B A)))") == lines(
+        "   B", "       ( B", "           ( B ( B A ) )", "       )",
+    )
+    assert pStringOpt(plain._replace(outputOptionsIndentAmount=1), "Just (1,2)") == lines(
+        "Just", " ( 1", " , 2", " )",
+    )
+
+
+def test_string_styles():
+    shown = "\"\\233 \\t \\n\""
+    assert [
+        pStringOpt(plain._replace(outputOptionsStringStyle=style), shown)
+        for style in (Literal(), DoNotEscapeNonPrintable())
+    ] == [shown, "\"é \t \n\""]
+
+
+def test_unbalanced():
+    assert expressionParse("(1 \"a") == [
+        Parens([[NumberLit("1"), Other(" "), StringLit("a")]])
+    ]
+    assert expressionParse("a, b") == [Other("a")]
+    assert expressionParse("([x)y") == expressionParse("([x])y")
+    assert expressionParse("x) y") == [Other("x")]
+
+
+def test_color(capsys):
+    assert pStringNoColor("[1]") == "[ 1 ]"
+    assert pShow([1]) == (
+        "\x1b[0;1;95m[\x1b[0m \x1b[0;1;92m1\x1b[0m \x1b[0;1;95m]\x1b[0m"
+    )
+    unIO(pPrint([1]))
+    unIO(pPrintForceColor([1]))
+    unIO(pPrintString("(1)"))
+    unIO(pPrintOpt(CheckColor(), defaultOutputOptionsDarkBg, "a"))
+    assert capsys.readouterr().out == lines("[ 1 ]", pShow([1]), "( 1 )", "\"a\"", "")
+
+
+def test_nested_colors():
+    # each depth has the next color, and commas are in their brackets' color:
+    codes = [
+        part.split("m")[0]
+        for part in pShow([(1, [2])]).split("\x1b[")
+        if part[-1:] in ("[", "]", "(", ")", ",")
+    ]
+    assert codes == [
+        "0;1;95", "0;1;96", "0;1;96", "0;1;93", "0;1;93", "0;1;96", "0;1;95"
+    ]
+
+
+def test_deep():
+    assert pStringNoColor("B (" * 60 + "1" + ")" * 60).count("\n") == 2 * 59 - 1
+
+
+def test_debug(capsys):
+    assert pTrace("[1]", 5) == 5
+    assert pTraceShowId((1, 2)) == (1, 2)
+    assert pTraceShowWith((.+1), 3) == 3
+    unIO(pTraceIO("(x)"))
+    pTraceM("m")
+    pTraceForceColor("7", ())
+    assert capsys.readouterr().err == lines(
+        "[ 1 ]", "( 1", ", 2", ")", "4", "( x )", "m", "\x1b[0;1;92m7\x1b[0m", "",
+    )

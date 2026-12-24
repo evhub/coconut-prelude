@@ -1,6 +1,7 @@
 """
 Database.Persist (the persistent package): a database whose tables are data
-types. Database.Persist.Sqlite has this, and how to use it with SQLite.
+types. Database.Persist.Sqlite and Database.Persist.Postgresql have this, and
+how to use it with each of those databases.
 
 Haskell has a constructor for each field of an entity, such as PersonAge. Here
 they're attributes of entityFields(Person):
@@ -137,6 +138,8 @@ from prelude.Database.Persist.PersistValue import (
     PersistNull,
     PersistList,
     PersistMap,
+    PersistArray,
+    PersistLiteral,
     SqlString,
     SqlInt32,
     SqlInt64,
@@ -459,6 +462,8 @@ __all__ = [
     "PersistNull",
     "PersistList",
     "PersistMap",
+    "PersistArray",
+    "PersistLiteral",
     "SqlString",
     "SqlInt32",
     "SqlInt64",

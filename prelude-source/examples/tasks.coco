@@ -1,0 +1,225 @@
+"""
+A queue of tasks in a PostgreSQL database, for any number of workers in any
+number of programs: a worker locks the task that it's doing, and the others
+skip it, so each task is done once, and if a worker dies in the middle of one,
+another can have it. What a task is about is JSON, as is its result.
+
+    python -m prelude.examples.tasks "host=localhost user=postgres" add total '{"numbers": [1, 2, 3]}'
+    python -m prelude.examples.tasks "host=localhost user=postgres" add greet '{"name": "Ann"}'
+    python -m prelude.examples.tasks "host=localhost user=postgres" work 4
+    python -m prelude.examples.tasks "host=localhost user=postgres" list
+    python -m prelude.examples.tasks "host=localhost user=postgres" about name
+"""
+
+import typing as T
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude import (
+    operator <$>,
+    operator <*>,
+    operator <**>,
+    operator >>>,
+    operator >>>=,
+)
+from prelude.base.io import unsafePerformIO
+from prelude.Control.Concurrent.Async import replicateConcurrently
+from prelude.Control.Exception import evaluate, try_
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Data.Aeson import Value, eitherDecode, encode, parseJSON, toJSON
+from prelude.Database.Esqueleto import (
+    Entity,
+    SqlPersistT,
+    SqlQuery,
+    asc,
+    entityFields,
+    from_,
+    insert_,
+    isNothing,
+    limit,
+    migrateModels,
+    orderBy,
+    runMigrationSilent,
+    runSqlPool,
+    select,
+    selectOne,
+    update,
+    set_,
+    where_,
+)
+from prelude.Database.Esqueleto import (
+    operator ==.,
+    operator <.,
+    operator =.,
+    operator +=.,
+)
+from prelude.Database.Esqueleto.PostgreSQL import forUpdateOf, skipLocked
+from prelude.Database.Esqueleto.PostgreSQL.JSON import hasKey
+from prelude.Database.Persist.Postgresql import ConnectionPool, withPostgresqlPool
+from prelude.Options.Applicative import (
+    Parser,
+    auto,
+    command,
+    eitherReader,
+    argument,
+    execParser,
+    helper,
+    hsubparser,
+    info,
+    metavar,
+    progDesc,
+    strArgument,
+)
+
+
+data Task(
+    kind: str,
+    details: Value,
+    result: Maybe[Value] = nothing,
+    failures: int = 0,
+)
+
+
+F = entityFields(Task)
+
+
+# What tasks do:
+
+
+data Numbers(numbers: int[])
+
+
+data Person(name: str)
+
+
+case def perform:
+    """The result of a task, or an exception."""
+    type(kind: str, details: Value) -> Value
+    case(=="total", details) = toJSON(sum(parsed(Numbers, details).numbers))
+    case(=="greet", details) = toJSON(f"Hello, {parsed(Person, details).name}!")
+    case(kind, _):
+        raise ValueError(f"no such kind of task: {kind}")
+
+
+def parsed[A](tp: type[A], details: Value) -> A = either(
+    error, ident, parseJSON(tp, details)
+)
+
+
+# The queue:
+
+
+@do
+async def next_task() -> SqlQuery[T.Any]:
+    """The first task that isn't done, that no other worker is doing, and that hasn't failed three times."""
+    task = await from_(Task)
+    await where_(isNothing(task.result), task.failures <. 3)
+    await orderBy([asc(task.failures), asc(task.Id)])
+    await limit(1)
+    await forUpdateOf(task, skipLocked)
+    return pure(task)
+
+
+@do
+async def do_one() -> SqlPersistT[bool]:
+    """Does a task, if there is one. It stays locked until this transaction ends."""
+    found = await selectOne(next_task())
+    return maybe(pure(False), did, found)
+
+
+@do
+async def did(row: Entity[Task]) -> SqlPersistT[bool]:
+    task = row.entityVal
+    result = await liftIO(try_(evaluate(() => perform(task.kind, task.details))))
+    await update(
+        Task, t => set_(t, [outcome(result)]) >>> where_(t.Id ==. row.entityKey)
+    )
+    return pure(True)
+
+
+case def outcome:
+    type(result: Either[Exception, Value]) -> T.Any
+    case(Left(_)) = F.failures +=. 1
+    case(Right(x)) = F.result =. Just(x)
+
+
+def work(pool: ConnectionPool, so_far: int = 0) -> IO[int] =
+    """Does tasks until there are none left, and says how many it did."""
+    runSqlPool(do_one(), pool) >>>= (
+        found => work(pool, so_far + 1) if found else IO.__pure__(so_far)
+    )
+
+
+@do
+async def about(key: str) -> SqlQuery[T.Any]:
+    """The tasks whose details have a key."""
+    task = await from_(Task)
+    await where_(task.details `hasKey` key)
+    await orderBy([asc(task.Id)])
+    return pure(task)
+
+
+# Commands:
+
+
+#: What a command does: the lines to write, or what's wrong.
+type Command = ConnectionPool -> IO[T.List[str]]
+
+
+def add(kind: str, details: Value) -> Command =
+    pool => runSqlPool(insert_(Task(kind, details)), pool).__fmap__(const([]))
+
+
+def work_together(n: int) -> Command =
+    pool => replicateConcurrently(n, work(pool)).__fmap__(
+        done => [f"did {sum(done)} tasks"]
+    )
+
+
+def list_tasks(query: SqlQuery[T.Any]) -> Command =
+    pool => runSqlPool(select(query), pool).__fmap__(map$(described) ..> list)
+
+
+def described(row: Entity[Task]) -> str =
+    f"{task.kind} {encode(task.details).decode()}: {state}" where:
+        task = row.entityVal
+        state = maybe(
+            f"failed {task.failures} times" if task.failures else "waiting",
+            encode ..> .decode(),
+            task.result,
+        )
+
+
+everything: SqlQuery[T.Any] = from_(Task) >>>= (
+    task => orderBy([asc(task.Id)]) >>> pure(task)
+)
+
+json_arg = argument(eitherReader(eitherDecode$(Value)), metavar("JSON"))
+
+commands: Parser = hsubparser(mconcat([command(name, info(parser, progDesc(what))) for name, parser, what in [
+    ("add", curried(add) <$> strArgument(metavar("KIND")) <*> json_arg, "Add a task"),
+    ("work", work_together <$> argument(auto, metavar("WORKERS")), "Do every task"),
+    ("list", pure(list_tasks(everything)), "List the tasks and their results"),
+    (
+        "about",
+        (about ..> list_tasks) <$> strArgument(metavar("KEY")),
+        "List the tasks with a key",
+    ),
+]]))
+
+
+def run(server: str, what: Command) -> IO[Unit] =
+    withPostgresqlPool(server, 8, pool => (
+        runSqlPool(runMigrationSilent(migrateModels([Task])), pool) >>> what(pool)
+    )) >>>= mapM_$(putStrLn)
+
+
+arguments: Parser = curried(run) <$> strArgument(metavar("CONNECTION")) <*> commands
+
+main: IO[Unit] = (
+    execParser(info(arguments <**> helper, progDesc("A queue of tasks in PostgreSQL")))
+    >>>= ident
+)
+
+
+if __name__ == "__main__":
+    unsafePerformIO(main)

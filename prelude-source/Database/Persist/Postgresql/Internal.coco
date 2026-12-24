@@ -1,0 +1,677 @@
+"""
+Database.Persist.Postgresql.Internal: how Database.Persist.Postgresql reads
+and writes values, and what makes a table be as its entity says.
+"""
+
+import re as _re
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO, unIO
+from prelude.base.ok import Errors, Ok
+from prelude.base.types import (
+    Either,
+    Just,
+    Left,
+    Maybe,
+    Nothing,
+    Right,
+    either,
+    maybe,
+    nothing,
+)
+from prelude.Control.Monad import mapM
+from prelude.Data.Time import NominalDiffTime, UTCTime
+from prelude.Data.Time.LocalTime import (
+    CalendarDiffTime,
+    LocalTime,
+    TimeOfDay,
+    localTimeToUTC,
+    utc,
+)
+from prelude.Data.Time.Calendar import Day
+from prelude.Database.Persist.PersistValue import (
+    PersistArray,
+    PersistBool,
+    PersistByteString,
+    PersistDay,
+    PersistDouble,
+    PersistInt64,
+    PersistList,
+    PersistLiteral,
+    PersistMap,
+    PersistNull,
+    PersistRational,
+    PersistText,
+    PersistTimeOfDay,
+    PersistUTCTime,
+    PersistValue,
+    SqlBlob,
+    SqlBool,
+    SqlDay,
+    SqlDayTime,
+    SqlInt32,
+    SqlInt64,
+    SqlNumeric,
+    SqlOther,
+    SqlReal,
+    SqlString,
+    SqlTime,
+    SqlType,
+    fromPersistValueError,
+    persistParser,
+    sqlType,
+    toPersistJSON,
+    toPersistValue,
+)
+from prelude.Database.Persist.SqlBackend import CautiousMigration, Row
+from prelude.Database.Persist.Types import (
+    Cascade,
+    CascadeAction,
+    EntityDef,
+    FieldDef,
+    Restrict,
+    SetDefault,
+    SetNull,
+    entityDef,
+    getEntityKeyFields,
+)
+from prelude.Database.PostgreSQL.LibPQ import Oid
+from prelude.Database.PostgreSQL.Simple import Connection, query
+from prelude.Database.PostgreSQL.Simple.FromField import (
+    Conversion,
+    Field,
+    FieldParser,
+    fromField,
+    pgArrayFieldParser,
+    typeInfo,
+)
+from prelude.Database.PostgreSQL.Simple.Internal import Action, Many, Plain
+from prelude.Database.PostgreSQL.Simple.Time import (
+    nominalDiffTimeToBuilder,
+    parseCalendarDiffTime,
+)
+from prelude.Database.PostgreSQL.Simple.ToField import toField
+from prelude.Database.PostgreSQL.Simple.TypeInfo import Array
+import prelude.Database.PostgreSQL.Simple.TypeInfo.Static as _TI
+import prelude.Database.PostgreSQL.LibPQ as _PQ
+
+
+# Values:
+
+
+case def toParameter:
+    """
+    -- (Haskell's instance ToField P) what a value is in a query. Lists and maps
+    --  are JSON
+    """
+    type(x: PersistValue) -> Action
+    case(PersistNull()) = Plain(b"null")
+    case(PersistLiteral(sql)) = Plain(sql.encode())
+    case(PersistRational(x)) = Plain(_decimal(x))
+    case(PersistArray(())) = Plain(b"'{}'")
+    case(PersistArray(xs)) =
+        elements = flatten((Plain(b","), toParameter(x)) for x in xs)
+        Many([Plain(b"ARRAY["), *elements$[1:], Plain(b"]")])
+    case(x `isinstance` (PersistList, PersistMap)) = toField(toPersistJSON(x))
+    case(x) = toField(T.cast(T.Any, x)[0])
+
+
+# (as many digits as sqlType gives a Fraction, if it doesn't come out even before that)
+_DIGITS = 20
+
+
+def _decimal(x: _Fraction) -> bytes =
+    whole, part = divmod(round(abs(x) * 10**_DIGITS), 10**_DIGITS)
+    # (a space keeps -- from being the start of a comment)
+    f"{' -' if x < 0 else ''}{whole}.{part:0{_DIGITS}}".rstrip("0").rstrip(".").encode()
+
+
+def _from[A](tp: type[A], make: A -> PersistValue) -> FieldParser[PersistValue] =
+    parser = fromField(tp)
+    (f, value) => parser(f, value) |> fmap$(make)
+
+
+def _local_time(t: LocalTime) -> PersistValue = PersistUTCTime(localTimeToUTC(utc, t))
+
+
+#: Haskell's builtinGetters
+_PARSERS: dict[Oid, FieldParser[PersistValue]] = {
+    _TI.boolOid: _from(bool, PersistBool),
+    _TI.byteaOid: _from(bytes, PersistByteString),
+    **{
+        oid: _from(int, PersistInt64)
+        for oid in (_TI.int2Oid, _TI.int4Oid, _TI.int8Oid)
+    },
+    **{oid: _from(float, PersistDouble) for oid in (_TI.float4Oid, _TI.float8Oid)},
+    **{
+        oid: _from(str, PersistText)
+        for oid in (_TI.charOid, _TI.nameOid, _TI.textOid, _TI.bpcharOid, _TI.varcharOid)
+    },
+    _TI.numericOid: _from(_Fraction, PersistRational),
+    _TI.dateOid: _from(Day, PersistDay),
+    _TI.timeOid: _from(TimeOfDay, PersistTimeOfDay),
+    _TI.timestampOid: _from(LocalTime, _local_time),
+    _TI.timestamptzOid: _from(UTCTime, PersistUTCTime),
+    _TI.voidOid: (_, _value) => Ok(PersistNull()),
+}
+
+
+case def fromColumn:
+    """
+    -- (Haskell's instance FromField P) a column of a result. Any type that
+    --  isn't one of the usual ones is its text, as is JSON
+    """
+    type(f: Field, value: Maybe[bytes]) -> Conversion[PersistValue]
+    case(_, Nothing()) = Ok(PersistNull())
+    case(f, value if f.typeOid in _PARSERS) = _PARSERS[f.typeOid](f, value)
+    case(f, value if typeInfo(f) `isinstance` Array) = (
+        pgArrayFieldParser(fromColumn)(f, value)
+        |> fmap$(xs => PersistArray(tuple(xs.unwrap())))
+    )
+    case(_, Just(text)) = Ok(PersistText(text.decode("utf-8", "replace")))
+
+
+def convertedRow(fields: Field[], row: (bytes?)[]) -> Row = [
+    _converted(fromColumn(f, nothing if value is None else Just(value)))
+    for f, value in zip(fields, row)
+]
+
+
+case def _converted:
+    type(result: Conversion[PersistValue]) -> PersistValue
+    case(Ok(x)) = x
+    case(Errors(errs)):
+        raise errs[0]
+
+
+def resultFields(conn: Connection, result: _PQ.Result) -> T.List[Field] = [
+    Field(result, i, Oid(column.typeOid), conn)
+    for i, column in enumerate(result.columns)
+]
+
+
+data PgInterval(getPgInterval: NominalDiffTime):
+    """
+    newtype PgInterval = PgInterval { getPgInterval :: NominalDiffTime }
+    -- a length of time in an INTERVAL column
+    """
+
+    def __toPersistValue__(self) -> PersistValue =
+        PersistText(nominalDiffTimeToBuilder(self.getPgInterval).decode())
+
+    @staticmethod
+    def __fromPersistValue__(value: PersistValue) -> Either[str, PgInterval] =
+        match value:
+            case PersistText(text) = parseCalendarDiffTime(text.encode()).__bind__(_interval)
+            case _ = Left(fromPersistValueError("PgInterval", "interval", value))
+
+    @staticmethod
+    def __sqlType__() -> SqlType = SqlOther("INTERVAL")
+
+
+case def _interval:
+    type(t: CalendarDiffTime) -> Either[str, PgInterval]
+    case(CalendarDiffTime(==0, time)) = Right(PgInterval(time))
+    case(t) = Left(f"an interval with months isn't a length of time: {t}")
+
+
+data PostgresArray[A](getPostgresArray: T.List[A]):
+    """
+    newtype PostgresArray a = PostgresArray [a]
+    -- one of PostgreSQL's arrays, where a list is JSON
+    """
+
+    def __toPersistValue__(self) -> PersistValue =
+        PersistArray(tuple(map(toPersistValue, self.getPostgresArray)))
+
+    @staticmethod
+    def __fromPersistValue__(
+        value: PersistValue,
+        tp: T.Any = T.Any,
+    ) -> Either[str, PostgresArray[T.Any]] =
+        match value:
+            case PersistArray(xs) = either(Left, PostgresArray ..> Right, mapM(persistParser(tp), list(xs)))
+            case _ = Left(fromPersistValueError("PostgresArray", "array", value))
+
+    @staticmethod
+    def __sqlType__(tp: T.Any = str) -> SqlType =
+        SqlOther(showSqlType(sqlType(tp)) + "[]")
+
+
+# SQL:
+
+
+def escape(name: str) -> str =
+    """
+    escape :: Text -> Text
+    -- a name, in quotes
+    """
+    '"' + name.replace('"', '""') + '"'
+
+
+case def showSqlType:
+    """
+    showSqlType :: SqlType -> Text
+    """
+    type(tp: SqlType) -> str
+    case(SqlString()) = "VARCHAR"
+    case(SqlInt32()) = "INT4"
+    case(SqlInt64()) = "INT8"
+    case(SqlReal()) = "DOUBLE PRECISION"
+    case(SqlNumeric(precision, scale)) = f"NUMERIC({precision},{scale})"
+    case(SqlDay()) = "DATE"
+    case(SqlTime()) = "TIME"
+    case(SqlDayTime()) = "TIMESTAMP WITH TIME ZONE"
+    case(SqlBlob()) = "BYTEA"
+    case(SqlBool()) = "BOOLEAN"
+    case(SqlOther(name)) = name
+    case(tp) = str(tp)
+
+
+# Migrations:
+
+
+data ColumnReference(
+    crTableName: str,
+    crConstraintName: str,
+    crColumns: str,
+    crOnDelete: str,
+    crOnUpdate: str,
+):
+    """
+    data ColumnReference
+      = ColumnReference { crTableName :: EntityNameDB, crConstraintName :: ConstraintNameDB, crFieldCascade :: FieldCascade }
+    -- a foreign key, whose actions are PostgreSQL's letters for them
+    """
+
+
+data Column(
+    cName: str,
+    cNull: bool,
+    cSqlType: str,
+    cDefault: Maybe[str],
+    cReference: Maybe[ColumnReference],
+):
+    """
+    data Column
+    -- one of a table's, either as it is or as it should be
+    """
+
+
+_ACTIONS: dict[str, str] = {
+    "c": "CASCADE", "r": "RESTRICT", "n": "SET NULL", "d": "SET DEFAULT"
+}
+
+
+case def _action_letter:
+    type(action: Maybe[CascadeAction]) -> str
+    case(Nothing()) = "a"
+    case(Just(Cascade())) = "c"
+    case(Just(Restrict())) = "r"
+    case(Just(SetNull())) = "n"
+    case(Just(SetDefault())) = "d"
+
+
+#: maximumIdentifierLength :: Int
+#: -- PostgreSQL leaves out the rest of a longer name
+maximumIdentifierLength = 63
+
+
+def refName(table: str, column: str) -> str =
+    """
+    refName :: EntityNameDB -> FieldNameDB -> ConstraintNameDB
+    -- a foreign key's name, with less of the longer of the two if it's too long
+    """
+    room = maximumIdentifierLength - len("__fkey")
+    half = room // 2
+    of_table = max(half, room - len(column))
+    of_column = max(room - half, room - len(table))
+    f"{table[:of_table]}_{column[:of_column]}_fkey" if len(table) + len(column) > room else (
+        f"{table}_{column}_fkey"
+    )
+
+
+def _wanted_column(definition: EntityDef, field: FieldDef) -> Column =
+    Column(
+        field.fieldDB,
+        field.fieldNullable,
+        showSqlType(field.fieldSqlType),
+        field.fieldDefault,
+        field.fieldReference |> fmap$(_reference$(definition, field)),
+    )
+
+
+def _reference(definition: EntityDef, field: FieldDef, entity: type) -> ColumnReference =
+    referred = entityDef(entity)
+    ColumnReference(
+        referred.entityDB,
+        refName(definition.entityDB, field.fieldDB),
+        _names(key.fieldDB for key in getEntityKeyFields(referred)),
+        _action_letter(field.fieldOnDelete),
+        _action_letter(field.fieldOnUpdate),
+    )
+
+
+def _names(names: str$[]) -> str = ",".join(map(escape, names))
+
+
+def _default(default: Maybe[str]) -> str = maybe("", (" DEFAULT "+.), default)
+
+
+def _column_sql(column: Column) -> str =
+    null = "NULL" if column.cNull else "NOT NULL"
+    f"{escape(column.cName)} {column.cSqlType} {null}{_default(column.cDefault)}"
+
+
+def _add_reference(table: str, column: Column) -> CautiousMigration = [
+    (
+        False,
+        f"{_alter(table)} ADD CONSTRAINT {escape(found.crConstraintName)} FOREIGN KEY({escape(column.cName)}) "
+        + f"REFERENCES {escape(found.crTableName)}({found.crColumns})"
+        + _action_sql("DELETE", found.crOnDelete)
+        + _action_sql("UPDATE", found.crOnUpdate),
+    )
+    for found in column.cReference
+]
+
+
+def _action_sql(event: str, letter: str) -> str =
+    f" ON {event} {_ACTIONS[letter]}" if letter in _ACTIONS else ""
+
+
+def _alter(table: str) -> str = f"ALTER TABLE {escape(table)}"
+
+
+def _add_unique(table: str, name: str, columns: str$[]) -> (bool; str) =
+    (False, f"{_alter(table)} ADD CONSTRAINT {escape(name)} UNIQUE({_names(columns)})")
+
+
+def _uniques(definition: EntityDef) -> T.List[(str; T.List[str])] = [
+    (found.uniqueDBName, [name for _, name in found.uniqueFields])
+    for found in definition.entityUniques
+]
+
+
+def creation(definition: EntityDef) -> CautiousMigration =
+    """
+    -- what makes a table that isn't there: first the table, then the keys that
+    --  it refers to others with, since those might not be there yet
+    """
+    columns = [_wanted_column(definition, field) for field in definition.entityFields]
+    rows = ",".join(map(_column_sql, columns))
+    table = definition.entityDB
+    contents = match definition.entityId:
+        case Just(field) = ",".join([_key_sql(field), *([rows] if rows else [])])
+        case Nothing() = f"{rows},PRIMARY KEY ({_names(key.fieldDB for key in definition.entityPrimary)})"
+    [
+        # (whose capitals runMigration goes by)
+        (False, f"CREATe TABLE {escape(table)}({contents})"),
+        *(_add_unique(table, name, names) for name, names in _uniques(definition)),
+        *(step for column in columns for step in _add_reference(table, column)),
+    ]
+
+
+def _key_sql(field: FieldDef) -> str =
+    # (whose values are from a sequence, if there's no other default)
+    serial = (
+        field.fieldSqlType `isinstance` SqlInt64
+        and field.fieldDefault `isinstance` Nothing
+    )
+    tp = "SERIAL8" if serial else showSqlType(field.fieldSqlType)
+    f"{escape(field.fieldDB)} {tp} PRIMARY KEY{_default(field.fieldDefault)}"
+
+
+def migration(conn: Connection, definition: EntityDef) -> IO[CautiousMigration] =
+    """
+    -- (Haskell's migrateStructured) what makes a table be as its definition says
+    """
+    IO(() =>
+        _changes(
+            definition,
+            _columns(conn, definition.entityDB),
+            _existing_uniques(conn, definition.entityDB),
+        )
+        if _exists(conn, definition.entityDB)
+        else creation(definition)
+    )
+
+
+def _exists(conn: Connection, table: str) -> bool =
+    bool(unIO(query(
+        str,
+        conn,
+        "SELECT tablename::text FROM pg_catalog.pg_tables WHERE schemaname=current_schema() AND tablename=?",
+        [table],
+    )))
+
+
+type _ColumnRow = (str; bool; str; str?; int?; int?; int?)
+
+
+def _columns(conn: Connection, table: str) -> T.List[Column] =
+    """The columns that a table has, with their foreign keys."""
+    [
+        Column(
+            name,
+            null,
+            _type_name(tp, length, precision, scale),
+            nothing if default is None else Just(_without_casts(default)),
+            references.get(name, nothing),
+        )
+        for name, null, tp, default, length, precision, scale in unIO(query(
+            _ColumnRow,
+            conn,
+            "SELECT column_name::text, is_nullable = 'YES', COALESCE(domain_name, udt_name)::text, column_default::text, "
+            + "character_maximum_length::int, numeric_precision::int, numeric_scale::int FROM information_schema.columns "
+            + "WHERE table_schema=current_schema() AND table_name=? ORDER BY ordinal_position",
+            [table],
+        ))
+    ] where:
+        references = _references(conn, table)
+
+
+def _type_name(tp: str, length: int?, precision: int?, scale: int?) -> str = (
+    f"{tp}({length})" if length is not None else
+    f"numeric({precision},{scale})" if tp == "numeric" and precision is not None else
+    tp[1:] + "[]" if tp.startswith("_") else tp
+)
+
+
+def _without_casts(default: str) -> str =
+    """A default as it was given, more or less: 'a' is 'a'::character varying."""
+    default.removesuffix("::character varying").removesuffix("::text")
+
+
+type _ReferenceRow = (str; str; str; str; str; str)
+
+
+def _references(conn: Connection, table: str) -> T.Mapping[str, Maybe[ColumnReference]] =
+    """The foreign keys that a migration made, by their columns."""
+    {
+        column: Just(ColumnReference(referred, name, escape(key), on_delete, on_update))
+        for column, name, referred, key, on_delete, on_update in unIO(query(
+            _ReferenceRow,
+            conn,
+            "SELECT a.attname::text, c.conname::text, t.relname::text, k.attname::text, c.confdeltype::text, c.confupdtype::text "
+            + "FROM pg_constraint c JOIN pg_class s ON s.oid = c.conrelid JOIN pg_class t ON t.oid = c.confrelid "
+            + "JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1] "
+            + "JOIN pg_attribute k ON k.attrelid = c.confrelid AND k.attnum = c.confkey[1] "
+            + "JOIN pg_namespace n ON n.oid = s.relnamespace "
+            + "WHERE c.contype = 'f' AND array_length(c.conkey, 1) = 1 AND n.nspname = current_schema() AND s.relname = ?",
+            [table],
+        ))
+        if name == refName(table, column)
+    }
+
+
+type _UniqueRow = (str; str)
+
+
+def _existing_uniques(conn: Connection, table: str) -> T.Mapping[str, T.List[str]] =
+    unIO(query(
+        _UniqueRow,
+        conn,
+        "SELECT c.conname::text, a.attname::text FROM pg_constraint c JOIN pg_class s ON s.oid = c.conrelid "
+        + "JOIN pg_namespace n ON n.oid = s.relnamespace "
+        + "JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey) "
+        + "WHERE c.contype = 'u' AND n.nspname = current_schema() AND s.relname = ?",
+        [table],
+    )) |> collectby$(.[0], value_func=.[1])
+
+
+def _changes(
+    definition: EntityDef,
+    old: T.List[Column],
+    old_uniques: T.Mapping[str, T.List[str]],
+) -> CautiousMigration =
+    table = definition.entityDB
+    before = {column.cName: column for column in old}
+    keys = [_wanted_column(definition, field) for field in definition.entityId]
+    wanted = [_wanted_column(definition, field) for field in definition.entityFields]
+    names = {column.cName for column in keys + wanted}
+    uniques = dict(_uniques(definition))
+    [
+        *(
+            step
+            for key in keys
+            if key.cName in before
+            for step in _alterations(table, key, before[key.cName])
+        ),
+        *(
+            step
+            for column in wanted
+            for step in (
+                _alterations(table, column, before[column.cName])
+                if column.cName in before
+                else [
+                    (False, f"{_alter(table)} ADD COLUMN {_column_sql(column)}"),
+                    *_add_reference(table, column),
+                ]
+            )
+        ),
+        *(
+            (
+                name not in definition.entitySafeToRemove,
+                f"{_alter(table)} DROP COLUMN {escape(name)}",
+            )
+            for name in before
+            if name not in names
+        ),
+        *(
+            # (as in Haskell, one whose name says so is somebody's own)
+            (False, f"{_alter(table)} DROP CONSTRAINT {escape(name)}")
+            for name, columns in old_uniques.items()
+            if not name.startswith("__manual_") and sorted(
+                uniques.get(name, [])
+            ) != sorted(columns)
+            # (which goes with its column)
+            and (name in uniques or all(column in names for column in columns))
+        ),
+        *(
+            _add_unique(table, name, columns)
+            for name, columns in uniques.items()
+            if sorted(old_uniques.get(name, [])) != sorted(columns)
+        ),
+    ]
+
+
+def _alterations(table: str, new: Column, old: Column) -> CautiousMigration =
+    """What makes a column be as it should."""
+    same_reference = new.cReference == old.cReference
+    [
+        *(
+            (False, f"{_alter(table)} DROP CONSTRAINT {escape(found.crConstraintName)}")
+            for found in old.cReference
+            if not same_reference
+        ),
+        *((False, step) for step in (
+            *_default_changes(column, new, old),
+            *_null_changes(table, column, new, old),
+            *_type_changes(column, new, old),
+        )),
+        *([] if same_reference else _add_reference(table, new)),
+    ] where:
+        column = f"{_alter(table)} ALTER COLUMN {escape(new.cName)}"
+
+
+def _default_changes(column: str, new: Column, old: Column) -> T.List[str] =
+    match (new.cDefault, old.cDefault):
+        case (_, Just(default)) if default.startswith("nextval") = []
+        case (wanted, ==wanted) = []
+        case (Nothing(), _) = [f"{column} DROP DEFAULT"]
+        case (Just(default), _) = [f"{column} SET DEFAULT {default}"]
+
+
+def _null_changes(table: str, column: str, new: Column, old: Column) -> T.List[str] =
+    match (new.cNull, old.cNull, new.cDefault):
+        case (True, False, _) = [f"{column} DROP NOT NULL"]
+        case (False, True, Just(default)) = [
+            f"UPDATE {escape(table)} SET {name}={default} WHERE {name} IS NULL",
+            f"{column} SET NOT NULL",
+        ]
+        case (False, True, _) = [f"{column} SET NOT NULL"]
+        case _ = []
+    where:
+        name = escape(new.cName)
+
+
+def _type_changes(column: str, new: Column, old: Column) -> T.List[str] =
+    match (_normal_type(new.cSqlType), _normal_type(old.cSqlType)):
+        case (tp, ==tp) = []
+        case (("timestamptz", _, _), ("timestamp", _, _)) = [
+            f"{column} TYPE {new.cSqlType} USING {escape(new.cName)} AT TIME ZONE 'UTC'"
+        ]
+        case _ = [f"{column} TYPE {new.cSqlType}"]
+
+
+# (and a VARCHAR without a length is TEXT)
+_SAME_TYPES: dict[str, str] = {
+    "text": "varchar",
+    "character varying": "varchar",
+    "character": "bpchar",
+    "char": "bpchar",
+    "smallint": "int2",
+    "integer": "int4",
+    "int": "int4",
+    "serial": "int4",
+    "bigint": "int8",
+    "bigserial": "int8",
+    "serial8": "int8",
+    "real": "float4",
+    "double precision": "float8",
+    "decimal": "numeric",
+    "boolean": "bool",
+    "time without time zone": "time",
+    "time with time zone": "timetz",
+    "timestamp without time zone": "timestamp",
+    "timestamp with time zone": "timestamptz",
+}
+
+
+_TYPE = _re.compile(r"(.*?)\s*(\([^)]*\))?\s*((?:\[\])?)")
+
+
+def _normal_type(name: str) -> (str; str; str) =
+    """A type without what can be written in other ways: its name, size, and whether it's an array."""
+    (str(_SAME_TYPES.get(base, base)), (size ?? "").replace(" ", ""), array) where:
+        base, size, array = T.cast(T.Any, _TYPE.fullmatch(name.lower())).groups()
+
+
+__all__ = [
+    "toParameter",
+    "fromColumn",
+    "convertedRow",
+    "resultFields",
+    "PgInterval",
+    "PostgresArray",
+    "escape",
+    "showSqlType",
+    "ColumnReference",
+    "Column",
+    "maximumIdentifierLength",
+    "refName",
+    "creation",
+    "migration",
+]
